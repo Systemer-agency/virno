@@ -557,6 +557,19 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
     );
   }
 
+  /// The underline of the current tab, as wide as its label: the default of a
+  /// Material 3 `TabBar`, which since material_ui 1.11 is at least 24 px wide,
+  /// so under a short label («Усі») it would stick out on both sides.
+  static Decoration _underline(Color color) => UnderlineTabIndicator(
+    borderRadius: const BorderRadius.vertical(
+      top: Radius.circular(_underlineWeight),
+    ),
+    borderSide: BorderSide(width: _underlineWeight, color: color),
+  );
+
+  /// The thickness Material 3 gives the underline of a label.
+  static const double _underlineWeight = 3;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -590,7 +603,7 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
                 ),
               ),
             )
-          : null,
+          : _underline(none ? Colors.transparent : scheme.primary),
       onTap: (i) => _tap(context, i),
       onHover: (on, i) {
         final to = on ? i : (_hovered == i ? null : _hovered);

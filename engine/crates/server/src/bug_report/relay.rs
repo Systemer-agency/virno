@@ -176,7 +176,7 @@ pub fn payload(report: &Report, install: &str) -> Value {
 
 /// Sends `report`; `Ok` means the backend has it (stored now, or already stored on a retry).
 pub fn send(cfg: &RelayConfig, report: &Report, install: &str) -> Result<(), ApiError> {
-    let agent: ureq::Agent = ureq::Agent::config_builder()
+    let agent: ureq::Agent = crate::https::agent_config()
         .timeout_global(Some(cfg.timeout))
         .http_status_as_error(false)
         .user_agent(concat!("chekchek/", env!("CARGO_PKG_VERSION")))

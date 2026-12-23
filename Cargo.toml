@@ -132,7 +132,11 @@ brotli = "8.0"
 clap = { version = "4.6", features = ["derive"] }
 # Bug reports: a small blocking HTTPS client for the GitHub API (rustls with ring, the webpki-roots
 # root certificates; it brings no async runtime)
-ureq = { version = "3.4", default-features = false, features = ["rustls", "json"] }
+# The TLS provider is ring, named explicitly: since ureq 3.6 its feature `rustls` brings aws-lc-rs,
+# a second C library to build for every target. `server::https::agent_config` gives ring to every
+# agent that may meet an https address: without a provider ureq panics on such a request
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "json"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
 # The allocator of the static Linux ledgerd (target x86_64-unknown-linux-musl only): mimalloc v3,
 # the crate's default. `override` makes it the malloc/free of the whole binary, so the bundled
 # SQLite stops using musl's malloc, which maps and unmaps memory for every large block (with that
@@ -148,7 +152,7 @@ serde_yaml = "0.9"
 # source of its fields, their metadata and their typed reading
 proc-macro2 = "1.0.107"
 quote = "1.0.47"
-syn = { version = "2.0.119", features = ["full"] }
+syn = { version = "3.0.9", features = ["full"] }
 
 # Input validation of the JSON-RPC use cases (all field errors at once, mapped to 1001)
 livr = "0.2.0"
@@ -158,7 +162,7 @@ encoding_rs = "0.8"
 base64 = "0.22"
 regex = "1"
 quick-xml = "0.42"
-sha2 = "0.10"
+sha2 = "0.11"
 # Database users: argon2id password hashes, random login tokens
 argon2 = "0.6"
 getrandom = "0.3"
@@ -174,16 +178,16 @@ itertools = "0.14"
 typst = "0.15.1"
 typst-pdf = "0.15.1"
 typst-layout = "0.15.1"
-lopdf = { version = "0.46", default-features = false }
+lopdf = { version = "0.48", default-features = false }
 # XLSX export of any report; zip reads the files back in tests
 rust_xlsxwriter = { version = "0.102", default-features = false }
 zip = { version = "9", default-features = false, features = ["deflate"] }
 # Prebuilt demo database images (`ledgerd demo-image build`): zstd-compressed SQLite
-zstd = { version = "0.13", default-features = false }
+zstd = { version = "0.14", default-features = false }
 # Free space on the data directory's disk before a copy or an upgrade (server::jobs): statvfs /
-# GetDiskFreeSpaceExW without unsafe code. 1.1.0 builds on the rustix 1 and windows-sys 0.61 that
-# the lock file already has.
-fs4 = { version = "=1.1.0", default-features = false }
+# GetDiskFreeSpaceExW without unsafe code. Its windows-sys 0.101 (1.1.0 had 0.61) is a second copy in
+# the lock file, built for Windows only.
+fs4 = { version = "=1.1.1", default-features = false }
 
 # Testing
 proptest = "1"

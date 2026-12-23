@@ -220,7 +220,7 @@ Future<void> openBugReport(BuildContext context, WidgetRef ref) async {
     final shot = secret ? null : await ref.read(screenshotTakerProvider)();
     if (!context.mounted) return;
     final client = collectBugReportContext(context, ref);
-    final info = ref.exists(systemInfoProvider)
+    final info = ref.read(systemInfoProvider.exists)
         ? ref.read(systemInfoProvider).value
         : null;
     final collected = withSections(client, await parts);

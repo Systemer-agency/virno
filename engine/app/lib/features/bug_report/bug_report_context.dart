@@ -184,10 +184,10 @@ BugReportContext collectBugReportContext(BuildContext context, WidgetRef ref) {
   final ratio = MediaQuery.devicePixelRatioOf(context);
   // Uses only providers that already exist, because collecting a report must
   // not start its own requests (the login screen has no session).
-  final info = ref.exists(systemInfoProvider)
+  final info = ref.read(systemInfoProvider.exists)
       ? ref.read(systemInfoProvider).value
       : null;
-  final org = ref.exists(activeOrganizationProvider)
+  final org = ref.read(activeOrganizationProvider.exists)
       ? ref.read(activeOrganizationProvider).value
       : null;
   final user = ref.read(currentUserProvider);

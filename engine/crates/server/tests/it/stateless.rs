@@ -908,13 +908,22 @@ async fn only_one_caller_becomes_the_first_user() {
     for i in 0..8 {
         let (s, id) = (s.clone(), id.clone());
         jobs.push(tokio::spawn(async move {
-            call(
-                &s,
-                None,
-                "auth.firstUser.create",
-                json!({"serverPassword": crate::app_client::ADMIN_PASSWORD, "baseId": id, "name": format!("Перший {i}"), "password": crate::app_client::PASSWORD}),
-            )
-            .await
+            // on a slow machine a caller may wait for the database longer than the server lets it:
+            // «busy, try again» creates nobody, so the caller does try again
+            for _ in 0..60 {
+                let v = call(
+                    &s,
+                    None,
+                    "auth.firstUser.create",
+                    json!({"serverPassword": crate::app_client::ADMIN_PASSWORD, "baseId": id, "name": format!("Перший {i}"), "password": crate::app_client::PASSWORD}),
+                )
+                .await;
+                if v["error"]["code"] != 1009 {
+                    return v;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+            }
+            panic!("the database stays busy");
         }));
     }
     let mut ok = 0;

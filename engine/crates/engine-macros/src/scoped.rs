@@ -7,7 +7,7 @@
 
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
-use syn::{FnArg, ItemTrait, Pat, ReturnType, TraitItem, WherePredicate};
+use syn::{FnArg, ItemTrait, Pat, ReceiverKind, ReturnType, TraitItem, WherePredicate};
 
 /// Whether `pred` is `Self: Sized` (a method a trait object does not have).
 fn self_sized(pred: &WherePredicate) -> bool {
@@ -61,7 +61,7 @@ pub fn expand(item: ItemTrait) -> syn::Result<TokenStream> {
         }
         let mut inputs = sig.inputs.iter();
         match inputs.next() {
-            Some(FnArg::Receiver(r)) if r.reference.is_some() && r.mutability.is_none() => {}
+            Some(FnArg::Receiver(r)) if matches!(r.kind, ReceiverKind::Reference(_, _, None)) => {}
             _ => {
                 return Err(syn::Error::new_spanned(
                     sig,
@@ -93,7 +93,7 @@ pub fn expand(item: ItemTrait) -> syn::Result<TokenStream> {
             ReturnType::Default => quote!(),
             ReturnType::Type(arrow, ty) => quote!(#arrow #ty),
         };
-        let unsafety = &sig.unsafety;
+        let safety = &sig.safety;
         // The conditions of the method (`#[cfg(…)]` of a test method) and its lint attributes go
         // with it; its documentation stays on the trait.
         let attrs = m.attrs.iter().filter(|a| {
@@ -104,7 +104,7 @@ pub fn expand(item: ItemTrait) -> syn::Result<TokenStream> {
         methods.push(quote! {
             #(#attrs)*
             #[inline]
-            #unsafety fn #ident #generics (&self, #(#params),*) #output #where_clause {
+            #safety fn #ident #generics (&self, #(#params),*) #output #where_clause {
                 self.run(|__inner| <__T as #name>::#ident(__inner, #(#args),*))
             }
         });

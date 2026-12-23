@@ -151,7 +151,9 @@ rust-style: ## Rust: cargo fmt --check and clippy with warnings as errors
 
 # engine/xtask: the boundaries of the modules and the layers, the ratchet lists of engine/xtask/allow
 # (only shorter), the edition (the program knows no other edition); about ten minutes on one core
+# `cargo xtask` asks `cargo tree --offline`: a machine with an empty cargo cache gets every dependency first
 arch: ## The architecture lint: cargo xtask check-deps (engine/xtask/README.md)
+	$(CARGO) fetch --locked
 	$(CARGO) xtask check-deps
 
 check: lint test ## lint + test: the checks of the code (CI also runs build, smoke, audit, licenses)

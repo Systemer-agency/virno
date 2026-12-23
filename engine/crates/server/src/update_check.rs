@@ -224,7 +224,7 @@ pub struct Failure(pub String);
 
 /// Asks `url` for the latest release, waiting at most `timeout`.
 pub fn fetch(url: &str, timeout: Duration) -> Result<Release, Failure> {
-    let agent: ureq::Agent = ureq::Agent::config_builder()
+    let agent: ureq::Agent = crate::https::agent_config()
         .timeout_global(Some(timeout))
         .http_status_as_error(false)
         .user_agent(concat!("chekchek/", env!("CARGO_PKG_VERSION")))

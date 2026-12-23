@@ -485,7 +485,7 @@ final metaModelProvider = FutureProvider<MetaModel>((ref) async {
   final store = ref.watch(artifactStoreProvider);
   final api = ref.watch(apiProvider);
   final state = ref.watch(metadataStateProvider);
-  if (state.metaHash == null && ref.exists(changePollerProvider)) {
+  if (state.metaHash == null && ref.read(changePollerProvider.exists)) {
     state.metaHash = await ref.read(changePollerProvider).metaHashKnown();
   }
   final hash = state.metaHash;

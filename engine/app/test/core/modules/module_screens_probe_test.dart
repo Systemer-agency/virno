@@ -32,12 +32,19 @@ final _record = <String, Object?>{};
 List<String> _snapshot(TestApp app, FakeRpc rpc) {
   final lines = [
     for (final id in app.screen.semanticsIds) 'id $id',
-    for (final t in app.screen.texts) 'text $t',
+    for (final t in app.screen.texts) 'text ${_zoneless(t)}',
     for (final c in rpc.calls) 'call ${c.method} ${jsonEncode(c.params)}',
   ];
   rpc.clearCalls();
   return lines;
 }
+
+/// A time the client shows in local time («Виконано» of a closing step) is
+/// replaced, so the record is the same in every time zone.
+String _zoneless(String text) => text.replaceAll(
+  RegExp(r'\b\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}\b'),
+  'ДД.ММ.РРРР ГГ:ХХ',
+);
 
 void _step(String scenario, String step, List<String> lines) {
   final s = (_record[scenario] ??= <String, Object?>{}) as Map;

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 import 'package:oblik/core/ui/async_view/async_view.dart';
 
 import '../../../harness_core/harness.dart';

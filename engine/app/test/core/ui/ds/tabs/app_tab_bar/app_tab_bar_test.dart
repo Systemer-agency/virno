@@ -197,6 +197,30 @@ void main() {
     });
   });
 
+  testWidgets('the underline is as wide as a short label, not wider', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const AppTabController(
+        length: 2,
+        child: AppTabBar(tabs: [AppTab('Усі'), AppTab('Друга')]),
+      ),
+    );
+    final bar = ScreenHarness(tester).firstOfType<TabBar>().widgetAs<TabBar>();
+    // Material's own default (`indicator: null`) is at least 24 px wide.
+    expect(
+      bar.indicator,
+      isA<UnderlineTabIndicator>()
+          .having((i) => i.borderSide.width, 'thickness', 3)
+          .having(
+            (i) => i.borderSide.color,
+            'colour',
+            AppTheme.of().colorScheme.primary,
+          ),
+    );
+  });
+
   testWidgets('AppTabView: no swipe; Ctrl+PgDn from the page switches', (
     tester,
   ) async {

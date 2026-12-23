@@ -40,7 +40,7 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
     // When reopened with the figures kept for the session, asks once more
     // (conditionally), so the user's own postings from a form show immediately.
     final provider = keyBalancesProvider(widget.dashKey);
-    if (ref.exists(provider) && ref.read(provider).hasValue) {
+    if (ref.read(provider.exists) && ref.read(provider).hasValue) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(ref.read(provider.notifier).refresh());
       });

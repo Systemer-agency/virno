@@ -16,9 +16,9 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | Dart / Flutter (pub) | MIT | 7 |
 | Dart / Flutter (pub) | Apache-2.0 | 5 |
 | Dart / Flutter (pub) | збірка ліцензій sky_engine / notice compilation | 1 |
-| Rust (crates) | MIT | 490 |
+| Rust (crates) | MIT | 487 |
+| Rust (crates) | Apache-2.0 | 29 |
 | Rust (crates) | Unicode-3.0 | 29 |
-| Rust (crates) | Apache-2.0 | 28 |
 | Rust (crates) | BSD-3-Clause | 14 |
 | Rust (crates) | BSD-2-Clause | 4 |
 | Rust (crates) | ISC | 4 |
@@ -29,7 +29,7 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | Rust (crates) | MIT-0 | 1 |
 | Rust (crates) | MPL-2.0 | 1 |
 
-- Rust (crates): 570 (збірка / runtime 460, компіляція / build 71, тести / dev 39)
+- Rust (crates): 568 (збірка / runtime 455, компіляція / build 72, тести / dev 41)
 - Dart / Flutter (pub): 83 (збірка / runtime 75, компіляція / build 0, тести / dev 8)
 
 ## Винятки / Exceptions
@@ -79,7 +79,6 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | bit-vec | 0.10.1 | MIT | Apache-2.0 OR MIT | тести / dev | https://crates.io/crates/bit-vec/0.10.1 |
 | bitflags | 2.13.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/bitflags/2.13.2 |
 | blake2 | 0.11.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/blake2/0.11.0 |
-| block-buffer | 0.10.4 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/block-buffer/0.10.4 |
 | block-buffer | 0.12.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/block-buffer/0.12.1 |
 | block-padding | 0.4.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/block-padding/0.4.2 |
 | borrow-or-share | 0.2.4 | MIT-0 | MIT-0 | тести / dev | https://crates.io/crates/borrow-or-share/0.2.4 |
@@ -100,19 +99,19 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | cexpr | 0.6.0 | MIT | Apache-2.0/MIT | компіляція / build | https://crates.io/crates/cexpr/0.6.0 |
 | cfg_aliases | 0.2.2 | MIT | MIT | компіляція / build | https://crates.io/crates/cfg_aliases/0.2.2 |
 | cfg-if | 1.0.5 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/cfg-if/1.0.5 |
-| chacha20 | 0.10.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/chacha20/0.10.2 |
+| chacha20 | 0.10.2 | MIT | MIT OR Apache-2.0 | тести / dev | https://crates.io/crates/chacha20/0.10.2 |
 | chinese-number | 0.7.8 | MIT | MIT | збірка / runtime | https://crates.io/crates/chinese-number/0.7.8 |
 | chinese-variant | 1.1.6 | MIT | MIT | збірка / runtime | https://crates.io/crates/chinese-variant/1.1.6 |
-| chrono | 0.4.45 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/chrono/0.4.45 |
+| chrono | 0.4.46 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/chrono/0.4.46 |
 | ciborium | 0.2.2 | Apache-2.0 | Apache-2.0 | збірка / runtime | https://crates.io/crates/ciborium/0.2.2 |
 | ciborium-io | 0.2.2 | Apache-2.0 | Apache-2.0 | збірка / runtime | https://crates.io/crates/ciborium-io/0.2.2 |
 | ciborium-ll | 0.2.2 | Apache-2.0 | Apache-2.0 | збірка / runtime | https://crates.io/crates/ciborium-ll/0.2.2 |
 | cipher | 0.5.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/cipher/0.5.2 |
 | citationberg | 0.7.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/citationberg/0.7.0 |
 | clang-sys | 1.9.1 | Apache-2.0 | Apache-2.0 | компіляція / build | https://crates.io/crates/clang-sys/1.9.1 |
-| clap | 4.6.7 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/clap/4.6.7 |
-| clap_builder | 4.6.7 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/clap_builder/4.6.7 |
-| clap_derive | 4.6.7 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/clap_derive/4.6.7 |
+| clap | 4.6.10 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/clap/4.6.10 |
+| clap_builder | 4.6.10 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/clap_builder/4.6.10 |
+| clap_derive | 4.6.9 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/clap_derive/4.6.9 |
 | clap_lex | 1.1.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/clap_lex/1.1.1 |
 | cmov | 0.5.4 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/cmov/0.5.4 |
 | cobs | 0.3.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/cobs/0.3.0 |
@@ -123,20 +122,19 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | comemo | 0.5.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/comemo/0.5.1 |
 | comemo-macros | 0.5.1 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/comemo-macros/0.5.1 |
 | const-oid | 0.10.2 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/const-oid/0.10.2 |
+| constant_time_eq | 0.6.2 | Apache-2.0 | CC0-1.0 OR MIT-0 OR Apache-2.0 | збірка / runtime | https://crates.io/crates/constant_time_eq/0.6.2 |
 | cookie | 0.18.4 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/cookie/0.18.4 |
 | cookie_store | 0.22.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/cookie_store/0.22.1 |
 | core_detect | 1.0.0 | MIT | MIT/Apache-2.0 | збірка / runtime | https://crates.io/crates/core_detect/1.0.0 |
 | core_maths | 0.1.1 | MIT | MIT | збірка / runtime | https://crates.io/crates/core_maths/0.1.1 |
 | core-foundation-sys | 0.8.7 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/core-foundation-sys/0.8.7 |
 | cpubits | 0.1.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/cpubits/0.1.1 |
-| cpufeatures | 0.2.17 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/cpufeatures/0.2.17 |
 | cpufeatures | 0.3.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/cpufeatures/0.3.1 |
 | crc32fast | 1.5.3 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/crc32fast/1.5.3 |
 | crossbeam-deque | 0.8.8 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/crossbeam-deque/0.8.8 |
 | crossbeam-epoch | 0.9.21 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/crossbeam-epoch/0.9.21 |
 | crossbeam-utils | 0.8.23 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/crossbeam-utils/0.8.23 |
 | crunchy | 0.2.4 | MIT | MIT | збірка / runtime | https://crates.io/crates/crunchy/0.2.4 |
-| crypto-common | 0.1.7 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/crypto-common/0.1.7 |
 | crypto-common | 0.2.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/crypto-common/0.2.2 |
 | csv | 1.4.0 | MIT | Unlicense/MIT | збірка / runtime | https://crates.io/crates/csv/1.4.0 |
 | csv-core | 0.1.13 | MIT | Unlicense/MIT | збірка / runtime | https://crates.io/crates/csv-core/0.1.13 |
@@ -147,7 +145,6 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | data-url | 0.3.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/data-url/0.3.2 |
 | deranged | 0.5.9 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/deranged/0.5.9 |
 | diff | 0.1.13 | MIT | MIT OR Apache-2.0 | тести / dev | https://crates.io/crates/diff/0.1.13 |
-| digest | 0.10.7 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/digest/0.10.7 |
 | digest | 0.11.3 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/digest/0.11.3 |
 | directories | 6.0.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/directories/6.0.0 |
 | dirs | 6.0.0 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/dirs/6.0.0 |
@@ -161,7 +158,7 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | ed25519-dalek | 3.0.0 | BSD-3-Clause | BSD-3-Clause | збірка / runtime | https://crates.io/crates/ed25519-dalek/3.0.0 |
 | either | 1.19.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/either/1.19.0 |
 | email_address | 0.2.9 | MIT | MIT | тести / dev | https://crates.io/crates/email_address/0.2.9 |
-| encoding_rs | 0.8.42 | MIT AND BSD-3-Clause | (Apache-2.0 OR MIT) AND BSD-3-Clause | збірка / runtime | https://crates.io/crates/encoding_rs/0.8.42 |
+| encoding_rs | 0.8.44 | MIT AND BSD-3-Clause | (Apache-2.0 OR MIT) AND BSD-3-Clause | збірка / runtime | https://crates.io/crates/encoding_rs/0.8.44 |
 | enum-ordinalize | 4.4.2 | MIT | MIT | збірка / runtime | https://crates.io/crates/enum-ordinalize/4.4.2 |
 | enum-ordinalize-derive | 4.4.2 | MIT | MIT | компіляція / build | https://crates.io/crates/enum-ordinalize-derive/4.4.2 |
 | equivalent | 1.0.3 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/equivalent/1.0.3 |
@@ -177,7 +174,7 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | fearless_simd | 1.2.0 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/fearless_simd/1.2.0 |
 | fiat-crypto | 0.3.0 | MIT | MIT OR Apache-2.0 OR BSD-1-Clause | збірка / runtime | https://crates.io/crates/fiat-crypto/0.3.0 |
 | find-msvc-tools | 0.1.15 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/find-msvc-tools/0.1.15 |
-| flate2 | 1.1.10 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/flate2/1.1.10 |
+| flate2 | 1.1.11 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/flate2/1.1.11 |
 | float-cmp | 0.9.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/float-cmp/0.9.0 |
 | fluent-uri | 0.4.1 | MIT | MIT | тести / dev | https://crates.io/crates/fluent-uri/0.4.1 |
 | fnv | 1.0.7 | MIT | Apache-2.0 / MIT | збірка / runtime | https://crates.io/crates/fnv/1.0.7 |
@@ -187,12 +184,11 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | fontdb | 0.23.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/fontdb/0.23.0 |
 | form_urlencoded | 1.2.3 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/form_urlencoded/1.2.3 |
 | fraction | 0.17.0 | MIT | MIT OR Apache-2.0 | тести / dev | https://crates.io/crates/fraction/0.17.0 |
-| fs4 | 1.1.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/fs4/1.1.0 |
+| fs4 | 1.1.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/fs4/1.1.1 |
 | futures-core | 0.3.34 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/futures-core/0.3.34 |
 | futures-macro | 0.3.34 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/futures-macro/0.3.34 |
 | futures-task | 0.3.34 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/futures-task/0.3.34 |
 | futures-util | 0.3.34 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/futures-util/0.3.34 |
-| generic-array | 0.14.7 | MIT | MIT | збірка / runtime | https://crates.io/crates/generic-array/0.14.7 |
 | getrandom | 0.2.17 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/getrandom/0.2.17 |
 | getrandom | 0.3.4 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/getrandom/0.3.4 |
 | getrandom | 0.4.3 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/getrandom/0.4.3 |
@@ -219,7 +215,7 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | hayro-write | 0.7.0 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/hayro-write/0.7.0 |
 | heck | 0.5.0 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/heck/0.5.0 |
 | hex | 0.4.3 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/hex/0.4.3 |
-| http | 1.5.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/http/1.5.0 |
+| http | 1.6.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/http/1.6.0 |
 | http-body | 1.1.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/http-body/1.1.0 |
 | http-body-util | 0.1.5 | MIT | MIT | збірка / runtime | https://crates.io/crates/http-body-util/0.1.5 |
 | httparse | 1.10.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/httparse/1.10.1 |
@@ -251,7 +247,7 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | image | 0.25.10 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/image/0.25.10 |
 | image-webp | 0.2.4 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/image-webp/0.2.4 |
 | imagesize | 0.14.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/imagesize/0.14.0 |
-| indexmap | 2.14.2 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/indexmap/2.14.2 |
+| indexmap | 2.15.0 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/indexmap/2.15.0 |
 | infer | 0.19.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/infer/0.19.0 |
 | inout | 0.2.5 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/inout/0.2.5 |
 | is_terminal_polyfill | 1.70.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/is_terminal_polyfill/1.70.2 |
@@ -283,12 +279,12 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | lipsum | 0.9.1 | MIT | MIT | збірка / runtime | https://crates.io/crates/lipsum/0.9.1 |
 | litemap | 0.8.3 | Unicode-3.0 | Unicode-3.0 | збірка / runtime | https://crates.io/crates/litemap/0.8.3 |
 | litrs | 1.0.1 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/litrs/1.0.1 |
-| livr | 0.2.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/livr/0.2.0 |
-| livr-core | 0.2.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/livr-core/0.2.0 |
-| livr-macros | 0.2.0 | MIT | MIT | компіляція / build | https://crates.io/crates/livr-macros/0.2.0 |
+| livr | 0.2.2 | MIT | MIT | збірка / runtime | https://crates.io/crates/livr/0.2.2 |
+| livr-core | 0.2.2 | MIT | MIT | збірка / runtime | https://crates.io/crates/livr-core/0.2.2 |
+| livr-macros | 0.2.2 | MIT | MIT | компіляція / build | https://crates.io/crates/livr-macros/0.2.2 |
 | lock_api | 0.4.14 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/lock_api/0.4.14 |
 | log | 0.4.34 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/log/0.4.34 |
-| lopdf | 0.46.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/lopdf/0.46.0 |
+| lopdf | 0.48.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/lopdf/0.48.0 |
 | matchers | 0.2.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/matchers/0.2.0 |
 | matchit | 0.8.4 | MIT AND BSD-3-Clause | MIT AND BSD-3-Clause | збірка / runtime | https://crates.io/crates/matchit/0.8.4 |
 | md-5 | 0.11.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/md-5/0.11.0 |
@@ -367,7 +363,7 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | r-efi | 6.0.0 | MIT | MIT OR Apache-2.0 OR LGPL-2.1-or-later | збірка / runtime | https://crates.io/crates/r-efi/6.0.0 |
 | rand | 0.8.8 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/rand/0.8.8 |
 | rand | 0.9.5 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/rand/0.9.5 |
-| rand | 0.10.3 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/rand/0.10.3 |
+| rand | 0.10.3 | MIT | MIT OR Apache-2.0 | тести / dev | https://crates.io/crates/rand/0.10.3 |
 | rand_chacha | 0.3.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/rand_chacha/0.3.1 |
 | rand_chacha | 0.9.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/rand_chacha/0.9.0 |
 | rand_core | 0.6.4 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/rand_core/0.6.4 |
@@ -383,9 +379,9 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | ref-cast | 1.0.27 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/ref-cast/1.0.27 |
 | ref-cast-impl | 1.0.27 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/ref-cast-impl/1.0.27 |
 | referencing | 0.60.2 | MIT | MIT | тести / dev | https://crates.io/crates/referencing/0.60.2 |
-| regex | 1.13.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/regex/1.13.1 |
-| regex-automata | 0.4.18 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/regex-automata/0.4.18 |
-| regex-syntax | 0.8.11 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/regex-syntax/0.8.11 |
+| regex | 1.13.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/regex/1.13.2 |
+| regex-automata | 0.4.19 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/regex-automata/0.4.19 |
+| regex-syntax | 0.8.12 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/regex-syntax/0.8.12 |
 | resvg | 0.47.0 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/resvg/0.47.0 |
 | rgb | 0.8.53 | MIT | MIT | збірка / runtime | https://crates.io/crates/rgb/0.8.53 |
 | ring | 0.17.14 | Apache-2.0 AND ISC | Apache-2.0 AND ISC | збірка / runtime | https://crates.io/crates/ring/0.17.14 |
@@ -397,13 +393,13 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | rust_decimal | 1.43.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/rust_decimal/1.43.0 |
 | rust_decimal_macros | 1.40.0 | MIT | MIT | компіляція / build | https://crates.io/crates/rust_decimal_macros/1.40.0 |
 | rust_xlsxwriter | 0.102.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/rust_xlsxwriter/0.102.0 |
-| rust-embed | 8.13.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/rust-embed/8.13.0 |
-| rust-embed-impl | 8.13.0 | MIT | MIT | компіляція / build | https://crates.io/crates/rust-embed-impl/8.13.0 |
-| rust-embed-utils | 8.13.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/rust-embed-utils/8.13.0 |
+| rust-embed | 8.14.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/rust-embed/8.14.0 |
+| rust-embed-impl | 8.14.0 | MIT | MIT | компіляція / build | https://crates.io/crates/rust-embed-impl/8.14.0 |
+| rust-embed-utils | 8.14.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/rust-embed-utils/8.14.0 |
 | rustc_version | 0.4.1 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/rustc_version/0.4.1 |
 | rustc-hash | 2.1.3 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/rustc-hash/2.1.3 |
 | rustix | 1.1.6 | MIT | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/rustix/1.1.6 |
-| rustls | 0.23.46 | MIT | Apache-2.0 OR ISC OR MIT | збірка / runtime | https://crates.io/crates/rustls/0.23.46 |
+| rustls | 0.23.49 | MIT | Apache-2.0 OR ISC OR MIT | збірка / runtime | https://crates.io/crates/rustls/0.23.49 |
 | rustls-pki-types | 1.15.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/rustls-pki-types/1.15.1 |
 | rustls-webpki | 0.103.16 | ISC | ISC | збірка / runtime | https://crates.io/crates/rustls-webpki/0.103.16 |
 | rustversion | 1.0.23 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/rustversion/1.0.23 |
@@ -425,7 +421,6 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | serde_spanned | 1.1.3 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/serde_spanned/1.1.3 |
 | serde_urlencoded | 0.7.1 | MIT | MIT/Apache-2.0 | збірка / runtime | https://crates.io/crates/serde_urlencoded/0.7.1 |
 | serde_yaml | 0.9.34+deprecated | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/serde_yaml/0.9.34+deprecated |
-| sha2 | 0.10.9 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/sha2/0.10.9 |
 | sha2 | 0.11.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/sha2/0.11.1 |
 | sharded-slab | 0.1.7 | MIT | MIT | збірка / runtime | https://crates.io/crates/sharded-slab/0.1.7 |
 | shellexpand | 3.1.2 | MIT | MIT/Apache-2.0 | компіляція / build | https://crates.io/crates/shellexpand/3.1.2 |
@@ -455,8 +450,8 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | subsetter | 0.2.6 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/subsetter/0.2.6 |
 | subtle | 2.6.1 | BSD-3-Clause | BSD-3-Clause | збірка / runtime | https://crates.io/crates/subtle/2.6.1 |
 | svgtypes | 0.16.1 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/svgtypes/0.16.1 |
-| syn | 2.0.119 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/syn/2.0.119 |
-| syn | 3.0.9 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/syn/3.0.9 |
+| syn | 2.0.119 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/syn/2.0.119 |
+| syn | 3.0.10 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/syn/3.0.10 |
 | sync_wrapper | 1.0.2 | Apache-2.0 | Apache-2.0 | збірка / runtime | https://crates.io/crates/sync_wrapper/1.0.2 |
 | synstructure | 0.14.0 | MIT | MIT | компіляція / build | https://crates.io/crates/synstructure/0.14.0 |
 | syntect | 5.3.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/syntect/5.3.0 |
@@ -474,27 +469,27 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | tiny-skia-path | 0.12.0 | BSD-3-Clause | BSD-3-Clause | збірка / runtime | https://crates.io/crates/tiny-skia-path/0.12.0 |
 | tinystr | 0.8.5 | Unicode-3.0 | Unicode-3.0 | збірка / runtime | https://crates.io/crates/tinystr/0.8.5 |
 | tinyvec | 1.13.3 | MIT | Zlib OR Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/tinyvec/1.13.3 |
-| tokio | 1.54.1 | MIT | MIT | збірка / runtime | https://crates.io/crates/tokio/1.54.1 |
+| tokio | 1.54.2 | MIT | MIT | збірка / runtime | https://crates.io/crates/tokio/1.54.2 |
 | tokio-macros | 2.7.2 | MIT | MIT | компіляція / build | https://crates.io/crates/tokio-macros/2.7.2 |
 | toml | 0.8.23 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/toml/0.8.23 |
-| toml | 1.2.1+spec-1.1.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/toml/1.2.1+spec-1.1.0 |
+| toml | 1.2.3+spec-1.1.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/toml/1.2.3+spec-1.1.0 |
 | toml_datetime | 0.6.11 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/toml_datetime/0.6.11 |
 | toml_datetime | 1.1.3+spec-1.1.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/toml_datetime/1.1.3+spec-1.1.0 |
 | toml_edit | 0.22.27 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/toml_edit/0.22.27 |
 | toml_edit | 0.25.17+spec-1.1.0 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/toml_edit/0.25.17+spec-1.1.0 |
-| toml_parser | 1.1.5+spec-1.1.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/toml_parser/1.1.5+spec-1.1.0 |
+| toml_parser | 1.1.7+spec-1.1.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/toml_parser/1.1.7+spec-1.1.0 |
 | toml_write | 0.1.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/toml_write/0.1.2 |
 | toml_writer | 1.2.0+spec-1.1.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/toml_writer/1.2.0+spec-1.1.0 |
 | tower | 0.5.3 | MIT | MIT | збірка / runtime | https://crates.io/crates/tower/0.5.3 |
 | tower-http | 0.6.11 | MIT | MIT | збірка / runtime | https://crates.io/crates/tower-http/0.6.11 |
 | tower-layer | 0.3.3 | MIT | MIT | збірка / runtime | https://crates.io/crates/tower-layer/0.3.3 |
 | tower-service | 0.3.3 | MIT | MIT | збірка / runtime | https://crates.io/crates/tower-service/0.3.3 |
-| tracing | 0.1.44 | MIT | MIT | збірка / runtime | https://crates.io/crates/tracing/0.1.44 |
-| tracing-attributes | 0.1.31 | MIT | MIT | компіляція / build | https://crates.io/crates/tracing-attributes/0.1.31 |
+| tracing | 0.1.45 | MIT | MIT | збірка / runtime | https://crates.io/crates/tracing/0.1.45 |
+| tracing-attributes | 0.1.32 | MIT | MIT | компіляція / build | https://crates.io/crates/tracing-attributes/0.1.32 |
 | tracing-core | 0.1.36 | MIT | MIT | збірка / runtime | https://crates.io/crates/tracing-core/0.1.36 |
 | tracing-log | 0.2.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/tracing-log/0.2.0 |
-| tracing-subscriber | 0.3.23 | MIT | MIT | збірка / runtime | https://crates.io/crates/tracing-subscriber/0.3.23 |
-| trybuild | 1.0.125 | MIT | MIT OR Apache-2.0 | тести / dev | https://crates.io/crates/trybuild/1.0.125 |
+| tracing-subscriber | 0.3.24 | MIT | MIT | збірка / runtime | https://crates.io/crates/tracing-subscriber/0.3.24 |
+| trybuild | 1.0.128 | MIT | MIT OR Apache-2.0 | тести / dev | https://crates.io/crates/trybuild/1.0.128 |
 | ttf-parser | 0.25.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/ttf-parser/0.25.1 |
 | two-face | 0.4.5 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/two-face/0.4.5 |
 | typed-arena | 2.0.2 | MIT | MIT | збірка / runtime | https://crates.io/crates/typed-arena/2.0.2 |
@@ -533,8 +528,8 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | unsafe-libyaml | 0.2.11 | MIT | MIT | збірка / runtime | https://crates.io/crates/unsafe-libyaml/0.2.11 |
 | unscanny | 0.1.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/unscanny/0.1.0 |
 | untrusted | 0.9.0 | ISC | ISC | збірка / runtime | https://crates.io/crates/untrusted/0.9.0 |
-| ureq | 3.5.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/ureq/3.5.1 |
-| ureq-proto | 0.7.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/ureq-proto/0.7.1 |
+| ureq | 3.6.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/ureq/3.6.0 |
+| ureq-proto | 0.7.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/ureq-proto/0.7.2 |
 | url | 2.5.9 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/url/2.5.9 |
 | usvg | 0.47.0 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/usvg/0.47.0 |
 | utf_types | 1.0.0 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/utf_types/1.0.0 |
@@ -542,7 +537,7 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | utf8_iter | 1.1.0 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/utf8_iter/1.1.0 |
 | utf8-zero | 0.8.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/utf8-zero/0.8.1 |
 | utf8parse | 0.2.2 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/utf8parse/0.2.2 |
-| uuid | 1.29.0 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/uuid/1.29.0 |
+| uuid | 1.29.3 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/uuid/1.29.3 |
 | uuid-simd | 0.8.0 | MIT | MIT | тести / dev | https://crates.io/crates/uuid-simd/0.8.0 |
 | valuable | 0.1.1 | MIT | MIT | збірка / runtime | https://crates.io/crates/valuable/0.1.1 |
 | vcpkg | 0.2.15 | MIT | MIT/Apache-2.0 | компіляція / build | https://crates.io/crates/vcpkg/0.2.15 |
@@ -580,10 +575,12 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | windows-implement | 0.60.2 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/windows-implement/0.60.2 |
 | windows-interface | 0.59.3 | MIT | MIT OR Apache-2.0 | компіляція / build | https://crates.io/crates/windows-interface/0.59.3 |
 | windows-link | 0.2.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/windows-link/0.2.1 |
+| windows-link | 0.101.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/windows-link/0.101.0 |
 | windows-result | 0.4.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/windows-result/0.4.1 |
 | windows-strings | 0.5.1 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/windows-strings/0.5.1 |
 | windows-sys | 0.52.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/windows-sys/0.52.0 |
 | windows-sys | 0.61.2 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/windows-sys/0.61.2 |
+| windows-sys | 0.101.0 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/windows-sys/0.101.0 |
 | windows-targets | 0.52.6 | MIT | MIT OR Apache-2.0 | збірка / runtime | https://crates.io/crates/windows-targets/0.52.6 |
 | winnow | 0.7.15 | MIT | MIT | збірка / runtime | https://crates.io/crates/winnow/0.7.15 |
 | winnow | 1.0.4 | MIT | MIT | збірка / runtime | https://crates.io/crates/winnow/1.0.4 |
@@ -602,16 +599,17 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | zerofrom | 0.1.8 | Unicode-3.0 | Unicode-3.0 | збірка / runtime | https://crates.io/crates/zerofrom/0.1.8 |
 | zerofrom-derive | 0.1.8 | Unicode-3.0 | Unicode-3.0 | компіляція / build | https://crates.io/crates/zerofrom-derive/0.1.8 |
 | zeroize | 1.9.1 | MIT | Apache-2.0 OR MIT | збірка / runtime | https://crates.io/crates/zeroize/1.9.1 |
+| zeroize_derive | 1.5.0 | MIT | Apache-2.0 OR MIT | компіляція / build | https://crates.io/crates/zeroize_derive/1.5.0 |
 | zerotrie | 0.2.5 | Unicode-3.0 | Unicode-3.0 | збірка / runtime | https://crates.io/crates/zerotrie/0.2.5 |
 | zerovec | 0.11.9 | Unicode-3.0 | Unicode-3.0 | збірка / runtime | https://crates.io/crates/zerovec/0.11.9 |
 | zerovec-derive | 0.11.7 | Unicode-3.0 | Unicode-3.0 | компіляція / build | https://crates.io/crates/zerovec-derive/0.11.7 |
-| zip | 9.3.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/zip/9.3.0 |
+| zip | 9.9.0 | MIT | MIT | збірка / runtime | https://crates.io/crates/zip/9.9.0 |
 | zlib-rs | 0.6.8 | Zlib | Zlib | збірка / runtime | https://crates.io/crates/zlib-rs/0.6.8 |
 | zmij | 1.0.23 | MIT | MIT | збірка / runtime | https://crates.io/crates/zmij/1.0.23 |
 | zopfli | 0.8.4 | Apache-2.0 | Apache-2.0 | збірка / runtime | https://crates.io/crates/zopfli/0.8.4 |
-| zstd | 0.13.5 | BSD-3-Clause | BSD-3-Clause | збірка / runtime | https://crates.io/crates/zstd/0.13.5 |
-| zstd-safe | 7.4.1 | BSD-3-Clause | BSD-3-Clause | збірка / runtime | https://crates.io/crates/zstd-safe/7.4.1 |
-| zstd-sys | 2.1.3+zstd.1.5.7 | BSD-3-Clause AND BSD-2-Clause | BSD-3-Clause AND BSD-2-Clause | збірка / runtime | https://crates.io/crates/zstd-sys/2.1.3+zstd.1.5.7 |
+| zstd | 0.14.5 | BSD-3-Clause | BSD-3-Clause | збірка / runtime | https://crates.io/crates/zstd/0.14.5 |
+| zstd-safe | 8.4.0 | BSD-3-Clause | BSD-3-Clause | збірка / runtime | https://crates.io/crates/zstd-safe/8.4.0 |
+| zstd-sys | 2.2.0+zstd.1.6.0 | BSD-3-Clause AND BSD-2-Clause | BSD-3-Clause AND BSD-2-Clause | збірка / runtime | https://crates.io/crates/zstd-sys/2.2.0+zstd.1.6.0 |
 | zune-core | 0.5.3 | MIT | MIT OR Apache-2.0 OR Zlib | збірка / runtime | https://crates.io/crates/zune-core/0.5.3 |
 | zune-jpeg | 0.5.15 | MIT | MIT OR Apache-2.0 OR Zlib | збірка / runtime | https://crates.io/crates/zune-jpeg/0.5.15 |
 
@@ -627,8 +625,8 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | collection | 1.19.1 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/collection/versions/1.19.1 |
 | cross_file | 0.3.5+5 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/cross_file/versions/0.3.5+5 |
 | crypto | 3.0.8 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/crypto/versions/3.0.8 |
-| cupertino_icons | 1.0.9 | MIT | текст LICENSE | збірка / runtime | https://pub.dev/packages/cupertino_icons/versions/1.0.9 |
-| cupertino_ui | 1.1.5 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/cupertino_ui/versions/1.1.5 |
+| cupertino_icons | 2.0.0 | MIT | текст LICENSE | збірка / runtime | https://pub.dev/packages/cupertino_icons/versions/2.0.0 |
+| cupertino_ui | 1.1.8 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/cupertino_ui/versions/1.1.8 |
 | fake_async | 1.3.3 | Apache-2.0 | текст LICENSE | збірка / runtime | https://pub.dev/packages/fake_async/versions/1.3.3 |
 | ffi | 2.2.0 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/ffi/versions/2.2.0 |
 | file | 7.0.1 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/file/versions/7.0.1 |
@@ -645,13 +643,13 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | flutter_driver | sdk | BSD-3-Clause | текст LICENSE | тести / dev | https://github.com/flutter/flutter |
 | flutter_lints | 6.0.0 | BSD-3-Clause | текст LICENSE | тести / dev | https://pub.dev/packages/flutter_lints/versions/6.0.0 |
 | flutter_localizations | sdk | BSD-3-Clause | текст LICENSE | збірка / runtime | https://github.com/flutter/flutter |
-| flutter_markdown_plus | 1.0.12 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/flutter_markdown_plus/versions/1.0.12 |
-| flutter_riverpod | 3.4.3 | MIT | текст LICENSE | збірка / runtime | https://pub.dev/packages/flutter_riverpod/versions/3.4.3 |
+| flutter_markdown_plus | 1.1.0 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/flutter_markdown_plus/versions/1.1.0 |
+| flutter_riverpod | 3.5.0 | MIT | текст LICENSE | збірка / runtime | https://pub.dev/packages/flutter_riverpod/versions/3.5.0 |
 | flutter_test | sdk | BSD-3-Clause | текст LICENSE | збірка / runtime | https://github.com/flutter/flutter |
 | flutter_web_plugins | sdk | BSD-3-Clause | текст LICENSE | збірка / runtime | https://github.com/flutter/flutter |
 | fuchsia_remote_debug_protocol | sdk | BSD-3-Clause | текст LICENSE | тести / dev | https://github.com/flutter/flutter |
-| go_router | 18.1.2 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/go_router/versions/18.1.2 |
-| http | 1.6.0 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/http/versions/1.6.0 |
+| go_router | 18.2.1 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/go_router/versions/18.2.1 |
+| http | 1.7.0 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/http/versions/1.7.0 |
 | http_parser | 4.1.2 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/http_parser/versions/4.1.2 |
 | integration_test | sdk | BSD-3-Clause | текст LICENSE | тести / dev | https://github.com/flutter/flutter |
 | intl | 0.20.3 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/intl/versions/0.20.3 |
@@ -662,12 +660,12 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | leak_tracker_testing | 3.0.2 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/leak_tracker_testing/versions/3.0.2 |
 | lints | 6.1.0 | BSD-3-Clause | текст LICENSE | тести / dev | https://pub.dev/packages/lints/versions/6.1.0 |
 | listen | 1.0.1 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/listen/versions/1.0.1 |
-| livr | 0.2.1 | MIT | текст LICENSE | збірка / runtime | https://pub.dev/packages/livr/versions/0.2.1 |
+| livr | 0.2.2 | MIT | текст LICENSE | збірка / runtime | https://pub.dev/packages/livr/versions/0.2.2 |
 | logging | 1.3.0 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/logging/versions/1.3.0 |
-| markdown | 7.3.1 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/markdown/versions/7.3.1 |
+| markdown | 7.4.0 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/markdown/versions/7.4.0 |
 | matcher | 0.12.20 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/matcher/versions/0.12.20 |
 | material_color_utilities | 0.13.0 | Apache-2.0 | текст LICENSE | збірка / runtime | https://pub.dev/packages/material_color_utilities/versions/0.13.0 |
-| material_ui | 1.9.0 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/material_ui/versions/1.9.0 |
+| material_ui | 1.14.0 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/material_ui/versions/1.14.0 |
 | meta | 1.18.3 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/meta/versions/1.18.3 |
 | package_config | 3.0.0 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/package_config/versions/3.0.0 |
 | path | 1.9.1 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/path/versions/1.9.1 |
@@ -677,7 +675,7 @@ chekchek CE includes or uses libraries and material by other authors. Each compo
 | platform | 3.2.0 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/platform/versions/3.2.0 |
 | plugin_platform_interface | 2.1.8 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/plugin_platform_interface/versions/2.1.8 |
 | process | 5.0.6 | BSD-3-Clause | текст LICENSE | тести / dev | https://pub.dev/packages/process/versions/5.0.6 |
-| riverpod | 3.4.3 | MIT | текст LICENSE | збірка / runtime | https://pub.dev/packages/riverpod/versions/3.4.3 |
+| riverpod | 3.5.0 | MIT | текст LICENSE | збірка / runtime | https://pub.dev/packages/riverpod/versions/3.5.0 |
 | shared_preferences | 2.5.6 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/shared_preferences/versions/2.5.6 |
 | shared_preferences_android | 2.5.4 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/shared_preferences_android/versions/2.5.4 |
 | shared_preferences_foundation | 2.5.7 | BSD-3-Clause | текст LICENSE | збірка / runtime | https://pub.dev/packages/shared_preferences_foundation/versions/2.5.7 |

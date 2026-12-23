@@ -58,6 +58,7 @@ pub mod directory;
 pub mod dry_runs;
 pub mod extension;
 pub mod help;
+pub mod https;
 pub mod instance;
 pub mod jobs;
 pub mod local_token;

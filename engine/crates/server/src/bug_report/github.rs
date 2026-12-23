@@ -167,7 +167,7 @@ pub struct Github<'a> {
 
 impl<'a> Github<'a> {
     pub fn new(cfg: &'a GithubConfig) -> Github<'a> {
-        let agent: ureq::Agent = ureq::Agent::config_builder()
+        let agent: ureq::Agent = crate::https::agent_config()
             .timeout_global(Some(cfg.timeout))
             .http_status_as_error(false)
             .user_agent(concat!("oblik-ledgerd/", env!("CARGO_PKG_VERSION")))

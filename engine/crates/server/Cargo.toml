@@ -50,6 +50,7 @@ rust-embed = { workspace = true }
 directories = { workspace = true }
 livr = { workspace = true }
 ureq = { workspace = true }
+rustls = { workspace = true }
 zstd = { workspace = true }
 fs4 = { workspace = true }
 

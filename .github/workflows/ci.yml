@@ -5,7 +5,7 @@
 #   policy    every workflow here follows the rules below
 #   rust      make rust-style (rustfmt, clippy -D warnings), make rust-test
 #   arch      make arch (cargo xtask check-deps: modules, layers, ratchet lists, the edition)
-#   flutter   make app-test in three shards (dart format, flutter analyze, the tests of the client and
+#   flutter   make app-test in six shards (dart format, flutter analyze, the tests of the client and
 #             of the module clients)
 #   build     make build (the web client embedded in a release ledgerd), then make smoke
 #   audit     make audit (cargo deny: no known vulnerability, yanked or unmaintained crate)
@@ -119,7 +119,8 @@ jobs:
   rust:
     name: rust (fmt, clippy, tests)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # without a cache the builds alone take more than half an hour
+    timeout-minutes: 90
     permissions:
       contents: read
     steps:
@@ -172,7 +173,7 @@ jobs:
           rustup default "$RUST_TOOLCHAIN"
       - run: make arch
 
-  # The client has thousands of widget tests: three shards side by side (flutter test
+  # The client has thousands of widget tests: six shards side by side (flutter test
   # --total-shards); the first one also runs dart format, flutter analyze and the module clients.
   flutter:
     name: flutter ${{ matrix.shard }} (format, analyze, tests)
@@ -183,7 +184,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -202,8 +203,8 @@ jobs:
       - name: dart format, flutter analyze, the module clients
         if: matrix.shard == 0
         run: make app-lint modules-client-test
-      - name: the tests of the client, shard ${{ matrix.shard }} of 3
-        run: make app-unit-test FLUTTER_TEST_ARGS="--total-shards=3 --shard-index=${{ matrix.shard }}"
+      - name: the tests of the client, shard ${{ matrix.shard }} of 6
+        run: make app-unit-test FLUTTER_TEST_ARGS="--total-shards=6 --shard-index=${{ matrix.shard }}"
       - name: Save the Flutter cache
         if: github.event_name == 'push' && matrix.shard == 0 && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -216,7 +217,7 @@ jobs:
   build:
     name: build (make build, smoke)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
