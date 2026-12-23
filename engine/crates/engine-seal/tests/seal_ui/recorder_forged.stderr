@@ -1,0 +1,11 @@
+error[E0451]: fields `id`, `org` and `moment` of struct `engine::Recorder` are private
+  --> tests/seal_ui/recorder_forged.rs:10:9
+   |
+ 9 |     Recorder {
+   |     -------- in this type
+10 |         id: doc.id,
+   |         ^^ private field
+11 |         org: other,
+   |         ^^^ private field
+12 |         moment: doc.moment(),
+   |         ^^^^^^ private field

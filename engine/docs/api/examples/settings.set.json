@@ -1,0 +1,85 @@
+{
+  "method": "settings.set",
+  "examples": [
+    {
+      "name": "Найбільший розмір файлу — 2 КБ",
+      "description": "Сценарій «Файли — ліміт розміру з налаштування, лише дозволені типи, вміст відповідає розширенню», крок 2 «Найбільший розмір файлу — 2 КБ»",
+      "params": [
+        {
+          "name": "code",
+          "value": "attachment.max_kb"
+        },
+        {
+          "name": "value",
+          "value": 2
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "code": "attachment.max_kb",
+          "label": "Найбільший розмір файлу, КБ",
+          "description": "Найбільший розмір одного файлу, що прикріплюється до документа чи елемента довідника, у кілобайтах: 20480 — 20 МБ; більший файл не приймається",
+          "group": "GENERAL",
+          "unit": "KILOBYTES",
+          "default": 20480,
+          "min": 1,
+          "max": 23552,
+          "level": "BASE",
+          "groupLabel": "Загальні",
+          "unitLabel": "КБ",
+          "module": "engine",
+          "value": 2,
+          "changed": true,
+          "origin": "BASE",
+          "updatedAt": "2026-11-12T10:00:00Z",
+          "updatedBy": "Система"
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/limits-and-types",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Записати неоголошене налаштування не можна",
+      "description": "Сценарій «Налаштування програми — перелік налаштувань модуля, відмова на неоголошений код», крок 2 «Записати неоголошене налаштування не можна»",
+      "params": [
+        {
+          "name": "code",
+          "value": "trade.unknown_setting"
+        },
+        {
+          "name": "value",
+          "value": 30
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Налаштування «trade.unknown_setting» не оголошено: перелік — settings.list",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "code",
+              "message": "Налаштування «trade.unknown_setting» не оголошено: перелік — settings.list",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/code"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/settings",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

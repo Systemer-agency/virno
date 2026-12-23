@@ -1,0 +1,179 @@
+{
+  "method": "payroll.salaryPayment.fill",
+  "examples": [
+    {
+      "name": "Друге «Заповнити» — лише Петренко",
+      "description": "Сценарій ««Заповнити» виплату за жовтень (до початку обліку) — борг 661 зі вступних залишків: 54 000,00 і 49 500,00; після виплати першому — лише другий», крок 4 «Друге «Заповнити» — лише Петренко»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "payroll.salary_payment",
+            "org": "$org",
+            "date": "2026-11-12",
+            "header": {
+              "period": "2026-10",
+              "method": "BANK",
+              "bankAccount": "$bank"
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id6",
+          "type": "payroll.salary_payment",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-12",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "period": "2026-10",
+            "method": "BANK",
+            "bankAccount": "$bank",
+            "method$": "Через банк",
+            "bankAccount$": "Поточний рахунок"
+          },
+          "tables": {
+            "payments": [
+              {
+                "employee": "$b",
+                "account": "661",
+                "amount": "49500.00",
+                "rowOrigin": {
+                  "key": "$b|661|",
+                  "rule": "payroll.payment_due",
+                  "stamp": "f9ddb07d097c8c80"
+                },
+                "employee$": "Петренко Олег Васильович",
+                "account$": "Заробітна плата (661)",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ]
+          },
+          "totals": {
+            "total": "49500.00"
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "payments",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$b",
+              "name": "Петренко Олег Васильович"
+            }
+          ],
+          "typeLabel": "Виплата зарплати",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "cashDesk": {
+              "visible": false
+            },
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "payroll/settlements/payment-fill-opening-salary-before-start",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "«Заповнити» за лютий — усе виплачено",
+      "description": "Сценарій «hr-payroll-c-01: «Заповнити» виплату за місяць — лише невиплачений залишок місяця; повторна виплата понад нараховане за місяць — попередження», крок 9 ««Заповнити» за лютий — усе виплачено»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "payroll.salary_payment",
+            "org": "$org",
+            "date": "2026-03-06",
+            "header": {
+              "period": "2026-02",
+              "method": "BANK",
+              "bankAccount": "$bank"
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "За лютий 2026 нічого виплачувати: немає проведеного нарахування зарплати з невиплаченими сумами (нараховане за місяць уже виплачено проведеними виплатами) і невиплачених актів за договорами ЦПХ",
+        "data": {
+          "kind": "NOTHING_TO_PAY"
+        }
+      },
+      "x-source": {
+        "case": "payroll/settlements/payment-fill-month-already-paid",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Заповнити» виплату від 08.10 за жовтень — нарахування жовтня датоване 31.10, пізніше",
+      "description": "Сценарій «hr-payroll-02/03: «Заповнити» виплату до нарахування місяця — помилка з поясненням; після нарахування — новоприйнята і лікарняні 663», крок 4 ««Заповнити» виплату від 08.10 за жовтень — нарахування жовтня датоване 31.10, пізніше»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "payroll.salary_payment",
+            "org": "$org",
+            "date": "2026-10-08",
+            "header": {
+              "period": "2026-10",
+              "method": "BANK",
+              "bankAccount": "$bank"
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Зарплату за жовтень 2026 нараховано документом НЗ-000001 від 31.10.2026, а дата виплати 08.10.2026 — раніша: на цю дату зарплата за місяць ще не нарахована, і до виплати лише борги попередніх місяців. Поставте дату виплати не ранішою за 31.10.2026 і натисніть «Заповнити» ще раз",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "payroll/settlements/payment-fill-before-accrual-and-sick-663",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

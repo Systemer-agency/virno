@@ -1,0 +1,37 @@
+{
+  "method": "report.keyBalance.list",
+  "examples": [
+    {
+      "name": "Нічого не записано — той самий відбиток, «не змінилось»",
+      "description": "Сценарій «Ключові залишки головної — сервер рахує сальдо 30, 31, 36, 63, 681, 371 розгорнуто за контрагентами», крок 6 «Нічого не записано — той самий відбиток, «не змінилось»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-09-30"
+        },
+        {
+          "name": "ifNoneMatch",
+          "value": "e1:6186a4a3de159cf5de101edf5ae0bba9"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "notModified": true,
+          "etag": "e1:6186a4a3de159cf5de101edf5ae0bba9"
+        }
+      },
+      "x-source": {
+        "case": "dashboard/key-balances",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

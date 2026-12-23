@@ -1,0 +1,36 @@
+{
+  "method": "infobase.delete",
+  "examples": [
+    {
+      "name": "Видалити базу «Філія» в кошик",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 47 «Видалити базу «Філія» в кошик»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$branch"
+        },
+        {
+          "name": "confirm",
+          "value": "Філія"
+        },
+        {
+          "name": "force",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "trashPath": "trash/$branch-2026-11-02_10-00-00",
+          "backup": "2026-11-02_10-00-00_before-delete.db"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 47,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

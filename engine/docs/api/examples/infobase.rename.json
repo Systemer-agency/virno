@@ -1,0 +1,32 @@
+{
+  "method": "infobase.rename",
+  "examples": [
+    {
+      "name": "Перейменувати базу",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 23 «Перейменувати базу»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$base"
+        },
+        {
+          "name": "name",
+          "value": "Приклад 2026"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$base",
+          "name": "Приклад 2026"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 23,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

@@ -1,0 +1,44 @@
+{
+  "method": "fuel.tankBalance.get",
+  "examples": [
+    {
+      "name": "Залишок у баку легкового на 30.04 — після ПЛ 4",
+      "description": "Сценарій «Квітень парку — 2 ТЗ, 2 водії, залишки в баках, журнал, норма і факт, рух ПММ, акт списання», крок 11 «Залишок у баку легкового на 30.04 — після ПЛ 4»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "vehicle",
+          "value": "$car"
+        },
+        {
+          "name": "date",
+          "value": "2026-04-30"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "tank": "$tank1",
+          "item": "$a95",
+          "qty": "25.000",
+          "amount": "1250.00",
+          "afterWaybill": {
+            "id": "$w4",
+            "number": "ПЛ-000004",
+            "date": "2026-04-22"
+          }
+        }
+      },
+      "x-source": {
+        "case": "fuel/month-two-vehicles-drivers-reports-act",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

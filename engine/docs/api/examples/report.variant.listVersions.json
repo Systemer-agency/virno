@@ -1,0 +1,66 @@
+{
+  "method": "report.variant.listVersions",
+  "examples": [
+    {
+      "name": "Історія — три версії, новіша перша",
+      "description": "Сценарій «Варіанти параметрів ОСВ — збереження, конфлікт версій, типовий варіант, вилучення, історія, перенесення», крок 9 «Історія — три версії, новіша перша»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$v1"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "version": 3,
+            "action": "MARK_DELETED",
+            "name": "Покупці (361) з субконто",
+            "changedAt": "2026-03-15T10:00:00Z",
+            "changedByName": "Система",
+            "spec": {
+              "params": {
+                "account": "361",
+                "bySubconto": 1
+              }
+            }
+          },
+          {
+            "version": 2,
+            "action": "SAVE",
+            "name": "Покупці (361) з субконто",
+            "changedAt": "2026-03-15T10:00:00Z",
+            "changedByName": "Система",
+            "spec": {
+              "params": {
+                "account": "361",
+                "bySubconto": 1
+              }
+            }
+          },
+          {
+            "version": 1,
+            "action": "SAVE",
+            "name": "Рахунок 361 з субконто",
+            "changedAt": "2026-03-15T10:00:00Z",
+            "changedByName": "Система",
+            "spec": {
+              "params": {
+                "account": "361",
+                "bySubconto": 1
+              }
+            }
+          }
+        ]
+      },
+      "x-source": {
+        "case": "_examples/report-param-variants",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

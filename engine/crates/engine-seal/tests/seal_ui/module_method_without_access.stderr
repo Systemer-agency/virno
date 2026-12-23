@@ -1,0 +1,30 @@
+error[E0046]: not all trait items implemented, missing: `ACCESS`
+  --> tests/seal_ui/module_method_without_access.rs:10:1
+   |
+10 | impl Query for Ping {
+   | ^^^^^^^^^^^^^^^^^^^ missing `ACCESS` in implementation
+   |
+   = help: implement the missing item: `const ACCESS: engine::usecase::Access = /* value */;`
+
+error[E0061]: this function takes 6 arguments but 5 arguments were supplied
+  --> tests/seal_ui/module_method_without_access.rs:24:13
+   |
+24 |     let _ = method_at_run_time::<NoInput, _>(
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+28 |         &[],
+   |         --- argument #4 of type `engine::usecase::Access` is missing
+   |
+note: function defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/usecase.rs
+   |
+   | pub fn method_at_run_time<I, F>(
+   |        ^^^^^^^^^^^^^^^^^^
+help: provide the argument
+   |
+24 |     let _ = method_at_run_time::<NoInput, _>(
+...
+27 |         true,
+28 ~         /* Access */,
+29 ~         &[],
+   |

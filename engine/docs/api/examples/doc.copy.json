@@ -1,0 +1,235 @@
+{
+  "method": "doc.copy",
+  "examples": [
+    {
+      "name": "doc.copy — копія ще не записана",
+      "description": "Сценарій «Стан екземпляра (fieldStates, availableActions) у кожній відповіді з документом чи елементом довідника», крок 7 «doc.copy — копія ще не записана»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$op"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-12"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id5",
+          "type": "manual_operation",
+          "org": "$org",
+          "number": "",
+          "date": "2026-03-12",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "Оренда за березень",
+          "header": {},
+          "tables": {
+            "entries": [
+              {
+                "dr": "92",
+                "cr": "685",
+                "crSub1": "$landlord",
+                "amount": "1000.00",
+                "dr$": "Адміністративні витрати",
+                "cr$": "Розрахунки з іншими кредиторами",
+                "crSub1$": "ТОВ «Орендодавець»"
+              }
+            ]
+          },
+          "totals": {
+            "amount": "1000.00",
+            "total": "1000.00"
+          },
+          "parties": [],
+          "typeLabel": "Ручна операція",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "model/instance-state-every-response",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Копія Z-звіту не переносить фіскальний номер",
+      "description": "Сценарій «Z-звіт — перевірки підсумків, дат повернень і фіскальних номерів», крок 9 «Копія Z-звіту не переносить фіскальний номер»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$z1"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id8",
+          "type": "retail.sales_report",
+          "org": "$org",
+          "number": "",
+          "date": "2026-12-01",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "store": "$store",
+            "prroFiscalNumber": "4000123456",
+            "salesCash": "500.00",
+            "store$": "Магазин"
+          },
+          "tables": {
+            "taxes": [],
+            "goods": [
+              {
+                "item": "$b",
+                "qty": "10.000",
+                "amount": "500.00",
+                "derivedValues": {
+                  "vatRate": "20"
+                },
+                "vatRate": "20",
+                "sale": "500.00",
+                "vat": "83.33",
+                "item$": "Товар Б",
+                "vatRate$": "20%"
+              }
+            ],
+            "returns": [],
+            "checkDays": []
+          },
+          "totals": {
+            "sales": "500.00",
+            "returns": "0.00",
+            "vat": "83.33",
+            "sale": "500.00",
+            "total": "500.00"
+          },
+          "parties": [],
+          "typeLabel": "Звіт про роздрібні продажі (Z-звіт)",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "retail/z-report-validation",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Та сама причина — у помилці doc.copy",
+      "description": "Сценарій «Доступні дії — службовий документ, команда форми, довідник, інший користувач», крок 3 «Та сама причина — у помилці doc.copy»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$month_closing:ЗМ-000001:2026-01-31"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Документ «Закриття місяця» є службовим і змінюється лише своїм модулем",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "model/available-actions-system-catalog-users",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Некоректна дата — помилка поля",
+      "description": "Сценарій «Копія документа датується робочою датою, а без неї — як новий документ», крок 6 «Некоректна дата — помилка поля»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$r1"
+        },
+        {
+          "name": "date",
+          "value": "2026-02-30"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Дата»: некоректна дата (очікується РРРР-ММ-ДД)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "date",
+              "message": "Поле «Дата»: некоректна дата (очікується РРРР-ММ-ДД)",
+              "code": "WRONG_DATE",
+              "rule": "date",
+              "params": null,
+              "pointer": "/date"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/doc-copy-date",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

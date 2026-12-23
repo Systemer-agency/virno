@@ -1,0 +1,37 @@
+error[E0061]: this method takes 1 argument but 2 arguments were supplied
+ --> tests/typed_ui/condition_of_the_retired_shape.rs:6:47
+  |
+6 |     let _ = FieldMeta::string("rate", "Курс").visible_when("foreign", &["true"]);
+  |                                               ^^^^^^^^^^^^ ---------  --------- unexpected argument #2 of type `&[&str; 1]`
+  |                                                            |
+  |                                                            expected `Condition`, found `&str`
+  |
+note: method defined here
+ --> src/platform/meta/mod.rs
+  |
+  |     pub fn visible_when(mut self, condition: Condition) -> Self {
+  |            ^^^^^^^^^^^^
+help: remove the extra argument
+  |
+6 -     let _ = FieldMeta::string("rate", "Курс").visible_when("foreign", &["true"]);
+6 +     let _ = FieldMeta::string("rate", "Курс").visible_when(/* Condition */);
+  |
+
+error[E0061]: this method takes 1 argument but 2 arguments were supplied
+ --> tests/typed_ui/condition_of_the_retired_shape.rs:7:52
+  |
+7 |     let _ = ChoiceParam::values("kind", &["SALE"]).when("operation", &["SALE"]);
+  |                                                    ^^^^ -----------  --------- unexpected argument #2 of type `&[&str; 1]`
+  |                                                         |
+  |                                                         expected `Condition`, found `&str`
+  |
+note: method defined here
+ --> src/platform/meta/mod.rs
+  |
+  |     pub fn when(mut self, condition: Condition) -> Self {
+  |            ^^^^
+help: remove the extra argument
+  |
+7 -     let _ = ChoiceParam::values("kind", &["SALE"]).when("operation", &["SALE"]);
+7 +     let _ = ChoiceParam::values("kind", &["SALE"]).when(/* Condition */);
+  |

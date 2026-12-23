@@ -1,0 +1,43 @@
+{
+  "method": "analytics.price.list",
+  "examples": [
+    {
+      "name": "Економіст, що лише переглядає об'єкти аналітики, бачить ціни «Етап 2»",
+      "description": "Сценарій «Ціна об'єкта витрат з дати — запис, історія, додаткова угода, «без ціни», відмови», крок 14 «Економіст, що лише переглядає об'єкти аналітики, бачить ціни «Етап 2»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "costObject",
+          "value": "$stage2"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "costObject": "$stage2",
+          "records": [
+            {
+              "validFrom": "2026-03-01",
+              "price": "600000.00"
+            },
+            {
+              "validFrom": "2026-05-01",
+              "price": "650000.00"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "analytics/cost-object-price",
+        "step": 14,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

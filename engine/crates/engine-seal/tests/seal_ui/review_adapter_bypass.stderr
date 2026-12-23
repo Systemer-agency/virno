@@ -1,0 +1,56 @@
+error[E0624]: associated function `from_diagnostic` is private
+  --> tests/seal_ui/review_adapter_bypass.rs:20:13
+   |
+20 |     Remark::from_diagnostic(d, Some(Gate::Commit))
+   |             ^^^^^^^^^^^^^^^ private associated function
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/review/remark.rs
+   |
+   |     pub(crate) fn from_diagnostic(d: &Diagnostic, blocks_on_error: Option<Gate>) -> Self {
+   |     ------------------------------------------------------------------------------------ private associated function defined here
+
+error[E0599]: no method named `adapts` found for struct `ReviewMeta` in the current scope
+  --> tests/seal_ui/review_adapter_bypass.rs:35:12
+   |
+35 |     meta().adapts("будь-що")
+   |            ^^^^^^ method not found in `ReviewMeta`
+
+error[E0599]: no method named `subjects_any_regform` found for struct `ReviewMeta` in the current scope
+  --> tests/seal_ui/review_adapter_bypass.rs:39:12
+   |
+39 |     meta().subjects_any_regform()
+   |            ^^^^^^^^^^^^^^^^^^^^ method not found in `ReviewMeta`
+
+error[E0624]: associated function `audit` is private
+  --> tests/seal_ui/review_adapter_bypass.rs:43:13
+   |
+43 |     Source::audit()
+   |             ^^^^^ private associated function
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/review/mod.rs
+   |
+   |     pub(crate) const fn audit() -> Self {
+   |     ----------------------------------- private associated function defined here
+
+error[E0624]: associated function `new` is private
+  --> tests/seal_ui/review_adapter_bypass.rs:47:14
+   |
+47 |     Refusal::new(r)
+   |              ^^^ private associated function
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/review/adapter.rs
+   |
+   |     pub(crate) fn new(remark: Remark) -> Self {
+   |     ----------------------------------------- private associated function defined here
+
+error[E0599]: no associated function or constant named `stub` found for struct `Adapter` in the current scope
+  --> tests/seal_ui/review_adapter_bypass.rs:51:14
+   |
+51 |     Adapter::stub()
+   |              ^^^^ associated function or constant not found in `Adapter`
+
+error[E0599]: no method named `review_adapter` found for mutable reference `&mut ModuleBuilder<'_>` in the current scope
+  --> tests/seal_ui/review_adapter_bypass.rs:67:7
+   |
+67 |     m.review_adapter(Forged);
+   |       ^^^^^^^^^^^^^^ method not found in `&mut ModuleBuilder<'_>`

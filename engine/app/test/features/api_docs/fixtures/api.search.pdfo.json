@@ -1,0 +1,93 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "words": [
+  "пдфо"
+ ],
+ "items": [
+  {
+   "kind": "REPORT",
+   "ref": "report:payroll.diia_city_limit",
+   "label": "Дія Сіті: річний ліміт доходу спеціалістів для ПДФО 5 %",
+   "module": "payroll",
+   "params": [
+    "org",
+    "date"
+   ],
+   "matched": 1,
+   "score": 30
+  },
+  {
+   "kind": "REPORT",
+   "ref": "report:payroll.tax_report",
+   "label": "Зведення ПДФО, військового збору і ЄСВ (J0500111)",
+   "module": "payroll",
+   "params": [
+    "org",
+    "from",
+    "to"
+   ],
+   "matched": 1,
+   "score": 30
+  },
+  {
+   "kind": "CALC_RULE",
+   "ref": "calcRule:payroll.gph_withholding",
+   "label": "ПДФО і військовий збір з винагороди за договором ЦПХ і гіг-контрактом",
+   "module": "payroll",
+   "matched": 1,
+   "score": 30
+  },
+  {
+   "kind": "CALC_RULE",
+   "ref": "calcRule:payroll.income_bases",
+   "label": "Бази ПДФО і військового збору за видами нарахувань",
+   "module": "payroll",
+   "matched": 1,
+   "score": 30
+  },
+  {
+   "kind": "CALC_RULE",
+   "ref": "calcRule:payroll.interim_withholding",
+   "label": "ПДФО і військовий збір з відпускних, компенсації й зарплати за першу половину місяця",
+   "module": "payroll",
+   "matched": 1,
+   "score": 30
+  },
+  {
+   "kind": "CALC_RULE",
+   "ref": "calcRule:payroll.pdfo_diia_city",
+   "label": "ПДФО 5 % спеціаліста резидента Дія Сіті, розподіл пільги",
+   "module": "payroll",
+   "matched": 1,
+   "score": 30
+  },
+  {
+   "kind": "GUIDE",
+   "ref": "explain_amount",
+   "label": "Чому стільки — пояснення числа документа",
+   "summary": "Знайти документ потрібного місяця (нарахування зарплати), рядок потрібного працівника серед чисел з поясненнями, прочитати пояснення одного числа (формула, джерела, причини, норми, опції політики) і правило розрахунку",
+   "module": "engine",
+   "matched": 1,
+   "score": 26
+  },
+  {
+   "kind": "GUIDE",
+   "ref": "payroll_summary",
+   "label": "Зарплата за місяць — нараховано, утримано, до виплати",
+   "summary": "Показати працівників, розрахункову відомість попереднього місяця (нараховано, ПДФО, військовий збір, до виплати, ЄСВ), розрахунковий листок одного працівника і зведення податків із зарплати",
+   "module": "payroll",
+   "matched": 1,
+   "score": 26
+  },
+  {
+   "kind": "METHOD",
+   "ref": "payroll.diiaCityCompliance.get",
+   "label": "Відповідність вимогам Дія Сіті за місяць (ст. 5 Закону № 1667-IX)",
+   "module": "payroll",
+   "matched": 1,
+   "score": 10
+  }
+ ],
+ "total": 9,
+ "hint": "Пошук іде за описом API (методи, типи документів і довідників, звіти, форми ДПС, правила розрахунку, рецепти), а не за даними бази: товар, контрагента чи працівника шукайте catalog.list {type, search} (типи довідників — meta.catalogTypes), документ — doc.list {org, types, search}. params звіту: «?» — необов'язковий; повна схема — api.schema {ref}"
+}

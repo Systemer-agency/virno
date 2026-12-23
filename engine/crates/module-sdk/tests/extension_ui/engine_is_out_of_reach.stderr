@@ -1,0 +1,15 @@
+error[E0432]: unresolved import `engine`
+ --> tests/extension_ui/engine_is_out_of_reach.rs:3:5
+  |
+3 | use engine::ModuleBuilder;
+  |     ^^^^^^ use of unresolved module or unlinked crate `engine`
+  |
+  = help: if you wanted to use a crate named `engine`, use `cargo add engine` to add it to your `Cargo.toml`
+
+error[E0433]: cannot find module or crate `engine` in this scope
+  --> tests/extension_ui/engine_is_out_of_reach.rs:11:19
+   |
+11 |     let _: Option<engine::WriteCtx<'static>> = None;
+   |                   ^^^^^^ use of unresolved module or unlinked crate `engine`
+   |
+   = help: if you wanted to use a crate named `engine`, use `cargo add engine` to add it to your `Cargo.toml`

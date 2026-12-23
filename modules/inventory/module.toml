@@ -1,0 +1,9 @@
+code = "inventory"
+name = "Склад і собівартість"
+tier = "ledger"
+type = "InventoryModule"
+order = 110
+
+[[client]]
+file = "../../engine/app/lib/features/inventory/inventory_module.dart"
+name = "inventoryModule"

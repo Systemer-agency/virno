@@ -1,0 +1,100 @@
+{
+  "method": "vat.erpnStatus.list",
+  "examples": [
+    {
+      "name": "ЄРПН за листопад — ПН ФОП зареєстровано на 3 дні пізніше граничного строку 18.12",
+      "description": "Сценарій «Демо-шаблон 2026 — робоча дата, працівники, стани ЄРПН і налаштування декларації ПДВ», крок 8 «ЄРПН за листопад — ПН ФОП зареєстровано на 3 дні пізніше граничного строку 18.12»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-11"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "docId": "$vat.tax_invoice:ПН-000030:2026-11-12",
+            "type": "vat.tax_invoice",
+            "typeLabel": "Податкова накладна",
+            "number": "ПН-000030",
+            "date": "2026-11-12",
+            "posted": true,
+            "counterparty": "$counterparty:00001",
+            "counterparty$": "ТОВ «Альфа-Маркет»",
+            "total": "411600.00",
+            "vat": "68600.00",
+            "signedTotal": "411600.00",
+            "signedVat": "68600.00",
+            "status": "REGISTERED",
+            "statusLabel": "Зареєстровано",
+            "reason": "Зареєстровано в ЄРПН",
+            "deadline": "2026-12-05",
+            "daysLeft": null,
+            "daysLate": 0,
+            "penalty": "0.00",
+            "regNumber": "9000000031",
+            "registeredAt": "2026-11-28"
+          },
+          {
+            "docId": "$vat.tax_invoice:ПН-000032:2026-11-18",
+            "type": "vat.tax_invoice",
+            "typeLabel": "Податкова накладна",
+            "number": "ПН-000032",
+            "date": "2026-11-18",
+            "posted": true,
+            "counterparty": "$counterparty:00003",
+            "counterparty$": "ТОВ «Бета-Опт»",
+            "total": "48000.00",
+            "vat": "8000.00",
+            "signedTotal": "48000.00",
+            "signedVat": "8000.00",
+            "status": "REGISTERED",
+            "statusLabel": "Зареєстровано",
+            "reason": "Зареєстровано в ЄРПН",
+            "deadline": "2026-12-18",
+            "daysLeft": null,
+            "daysLate": 0,
+            "penalty": "0.00",
+            "regNumber": "9000000032",
+            "registeredAt": "2026-11-28"
+          },
+          {
+            "docId": "$vat.tax_invoice:ПН-000031:2026-11-20",
+            "type": "vat.tax_invoice",
+            "typeLabel": "Податкова накладна",
+            "number": "ПН-000031",
+            "date": "2026-11-20",
+            "posted": true,
+            "counterparty": "$counterparty:00002",
+            "counterparty$": "ФОП Коваленко Ірина Василівна",
+            "total": "6000.00",
+            "vat": "1000.00",
+            "signedTotal": "6000.00",
+            "signedVat": "1000.00",
+            "status": "REGISTERED",
+            "statusLabel": "Зареєстровано",
+            "reason": "Зареєстровано в ЄРПН",
+            "deadline": "2026-12-18",
+            "daysLeft": null,
+            "daysLate": 3,
+            "penalty": "20.00",
+            "regNumber": "9000000033",
+            "registeredAt": "2026-12-21"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "_examples/agent-first-look",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,68 @@
+{
+  "method": "job.get",
+  "examples": [
+    {
+      "name": "Стан задачі",
+      "description": "Сценарій «Довга операція — задача перепроведення, її стан, крок і скасування», крок 4 «Стан задачі»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "method": "doc.repost",
+          "title": "Перепроведення документів за 01.03.2026 – 31.03.2026",
+          "state": "DONE",
+          "stateLabel": "Завершено",
+          "done": 1,
+          "total": 1,
+          "reason": null,
+          "progress": null,
+          "startedBy": "$user:Система",
+          "createdAt": "2026-03-31T10:00:00Z",
+          "updatedAt": "2026-03-31T10:00:00Z",
+          "result": {
+            "reposted": 1,
+            "errors": []
+          }
+        }
+      },
+      "x-source": {
+        "case": "engine-core/long-operation-task",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Стан чужої задачі — задачу не знайдено",
+      "description": "Сценарій «Довга операція — задача перепроведення, її стан, крок і скасування», крок 9 «Стан чужої задачі — задачу не знайдено»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Задачу $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "job",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "engine-core/long-operation-task",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

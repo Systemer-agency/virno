@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <!--
+    The colour of the window before the client starts: the top bar of
+    the default «chek chek» (white). The client then sets it to the top bar of the chosen theme
+    (lib/core/ui/window_frame). No viewport tag here: the engine of Flutter
+    replaces it with its own, and the client adds viewport-fit=cover to that
+    one (the safe area of an iPhone, the same folder).
+  -->
+  <meta name="theme-color" content="#ffffff">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="chekchek — українська облікова система">
+
+  <!--
+    iOS meta tags & icons. The status bar of an installed app: `default` —
+    it «appears normal» over the white top bar of the app and the page
+    starts below it (Safari HTML Reference, «Supported Meta Tags»); `black`
+    painted a black strip over the white bar. Since iOS 15 the bar takes the
+    colour of the page more and more, which the client sets
+    (lib/core/ui/window_frame).
+  -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="chekchek">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!--
+    Favicon: the «k» of the logo on the burgundy rounded square,
+    sharp at any size; the PNG for a browser
+    without SVG icons. Both are made by tool/brand_icons.js from
+    assets/brand/favicon.svg.
+  -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png"/>
+
+  <title>chekchek</title>
+  <!--
+    `use-credentials`: a browser fetches the manifest without cookies
+    otherwise, and behind an access gate (Cloudflare Access of the stand)
+    it gets the sign-in page instead and offers no installation.
+  -->
+  <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+  <!--
+    The semantics tree of the engine (a screen reader, `?semantics=1` of the
+    driver): a node without child nodes — a button, a link — carries its
+    label as the text of its element, in a box the size of the widget with
+    `overflow: visible`. The text of a small button wraps far beyond the box
+    (an icon button 32 px wide named «Повідомити про проблему
+    (Ctrl+Shift+B)»), it is invisible yet takes clicks, and a click there is
+    the button's: the copy of the report button over the dialogs of a phone
+    opened the report for clicks 20–30 px beside it, on «⋮» of the print
+    preview. The text of a leaf stays in
+    its box; the label still reaches a screen reader.
+  -->
+  <style>
+    flt-semantics:not(:has(*)) { overflow: hidden !important; }
+  </style>
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

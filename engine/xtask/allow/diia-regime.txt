@@ -1,0 +1,14 @@
+# Allowlist of `cargo xtask check-deps`, check `diia-regime` (engine/xtask/README.md).
+# Copies of «is the organization a Дія Сіті resident on a date / how is its profit taxed»
+# outside the one source ctx.tax_regime (engine/src/accounting/tax_profile/): a function of mod-*,
+# engine or the platform, outside #[cfg(test)], that reads the raw status record
+# (diia_city_status(…), diia_city_history(…), "diia_city_status") and decides by its fields
+# (.resident in a condition, .profit_regime compared, .status_date compared or filtered), or calls
+# the removed is_diia_city_resident(…). Key: file, count of functions. The rewrite only lowers;
+# a growth needs DIIA_REGIME_ALLOW_GROWTH='why'.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

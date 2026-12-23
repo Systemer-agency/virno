@@ -1,0 +1,14 @@
+error[E0624]: method `with_period_key` is private
+ --> tests/seal_ui/with_period_key.rs:5:8
+  |
+5 |       tx.with_period_key(engine::PeriodKey::closing_run(org, day), |_tx| Ok(()))
+  |          ^^^^^^^^^^^^^^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/integrity/period_lock.rs
+  |
+  | /     pub(crate) fn with_period_key<R>(
+  | |         &mut self,
+  | |         key: PeriodKey,
+  | |         f: impl FnOnce(&mut WriteCtx<'a>) -> Result<R>,
+  | |     ) -> Result<R> {
+  | |__________________- private method defined here

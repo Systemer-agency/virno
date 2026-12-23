@@ -1,0 +1,54 @@
+error[E0624]: associated function `new` is private
+ --> tests/seal_ui/access_core_targets.rs:8:24
+  |
+8 |     let _ = CoreBrick::new("base");
+  |                        ^^^ private associated function
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/access/points.rs
+  |
+  |     pub(crate) const fn new(code: &'static str) -> CoreBrick {
+  |     -------------------------------------------------------- private associated function defined here
+
+error[E0624]: associated function `new` is private
+ --> tests/seal_ui/access_core_targets.rs:9:23
+  |
+9 |     let _ = CoreRole::new("administrator");
+  |                       ^^^ private associated function
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/access/points.rs
+  |
+  |     pub(crate) const fn new(code: &'static str) -> CoreRole {
+  |     ------------------------------------------------------- private associated function defined here
+
+error[E0624]: associated function `of` is private
+  --> tests/seal_ui/access_core_targets.rs:10:25
+   |
+10 |     let _ = ObjectCode::of::<engine::kinds::Counterparty>();
+   |                         ^^ private associated function
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/access/perm.rs
+   |
+   |     pub(crate) const fn of<K: Kind>() -> ObjectCode {
+   |     ----------------------------------------------- private associated function defined here
+
+error[E0624]: method `everything` is private
+  --> tests/seal_ui/access_core_targets.rs:11:51
+   |
+11 |     let _ = RoleSeed::new("shop.all", "Усе", &[]).everything();
+   |                                                   ^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/access/points.rs
+   |
+   |     pub(crate) const fn everything(self) -> RoleSeed {
+   |     ------------------------------------------------ private method defined here
+
+error[E0624]: method `every_section` is private
+  --> tests/seal_ui/access_core_targets.rs:12:57
+   |
+12 |     let _ = RoleSeed::new("shop.view", "Перегляд", &[]).every_section(Level::View);
+   |                                                         ^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/access/points.rs
+   |
+   |     pub(crate) const fn every_section(self, l: Level) -> RoleSeed {
+   |     ------------------------------------------------------------- private method defined here

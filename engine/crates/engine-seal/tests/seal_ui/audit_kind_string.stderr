@@ -1,0 +1,7 @@
+error[E0308]: mismatched types
+ --> tests/seal_ui/audit_kind_string.rs:8:41
+  |
+8 | const USERS: engine::audit::AuditKind = "users";
+  |              ------------------------   ^^^^^^^ expected `AuditKind`, found `&str`
+  |              |
+  |              expected because of the type of the constant

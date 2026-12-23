@@ -1,0 +1,14 @@
+# Allowlist of `cargo xtask check-deps`, check `sql-format` (engine/xtask/README.md).
+# SQL text composed of data: in the code outside #[cfg(test)] of engine, mod-*, print, regforms,
+# report-builder, server, store, a template of format!/write! with the shape of SQL (keywords, a
+# JSON function, ?{n}, d{n}/r{n}), one into a buffer of SQL, and push_str/+= into it, whose
+# substitution is not a SCREAMING_CASE constant, a literal, a number, a call of a helper sql::…
+# or a method of SqlParams (engine/src/platform/sql.rs, which is not scanned), a parameter
+# &'static str, or a variable of the function bound only with such values. Key: file, count of
+# templates. The rewrite only lowers; a growth needs SQL_FORMAT_ALLOW_GROWTH='why'.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

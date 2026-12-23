@@ -1,0 +1,10 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc fbeb0f3cd147b1293a0d69ab2177e58e1ff6e1ab5772c395e7dc390fa7b612db # shrinks to picks = [(0, 1, 0, 1, 0, 0, 0)], from = 0, len = 0
+cc 83ad8421aad2183eeaf9def6a421c0b0bf7c23d730e665d0d98239a02a2c9ce9 # shrinks to picks = [(6, 6, 0, 1, 0, 0, 0)], more = [], month = 0, delete = false
+cc 2d905f26998a81872b7a5cfff002659f5f6faa86f7204310081190a7e37a693c # shrinks to picks = [(5, 7, 0, 1, 0, 0, 0)], more = [], month = 0, delete = false
+cc 43d7b7f5e5b66c37cae9f0e99eb9fd3e115a2d0aa263d45a900a3d836b838360 # shrinks to picks = [(7, 5, 0, 1, 0, 0, 0)], others = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], from = None, len = None, sub = None

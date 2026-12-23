@@ -1,0 +1,5 @@
+error: the field «counterparty» has another type in the variant `SupplierPayment`: `Ref<Counterparty>`
+  --> tests/typed_ui/one_field_two_types.rs:14:26
+   |
+14 |     Loan { counterparty: String },
+   |                          ^^^^^^

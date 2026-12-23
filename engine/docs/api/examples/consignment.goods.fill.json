@@ -1,0 +1,106 @@
+{
+  "method": "consignment.goods.fill",
+  "examples": [
+    {
+      "name": "«Заповнити залишком у контрагента» — повернення 90 кг",
+      "description": "Сценарій «Нестача 10 кг зерна в переробника — Дт 947 Кт 206 80,00 і претензія 120,00; помилки списання й звіту; заповнення залишком», крок 7 ««Заповнити залишком у контрагента» — повернення 90 кг»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "consignment.processing_return",
+            "org": "$org",
+            "date": "2026-03-20",
+            "header": {
+              "warehouse": "$wh",
+              "counterparty": "$mill",
+              "contract": "$processing"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id6",
+          "type": "consignment.processing_return",
+          "org": "$org",
+          "number": "",
+          "date": "2026-03-20",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "warehouse": "$wh",
+            "counterparty": "$mill",
+            "contract": "$processing",
+            "counterparty$": "ТОВ «Млин-Сервіс»",
+            "contract$": "Договір переробки №П-3",
+            "warehouse$": "Склад сировини",
+            "counterparty$role": "PROCESSOR",
+            "counterparty$role$": "Переробник"
+          },
+          "tables": {
+            "goods": [
+              {
+                "item": "$grain",
+                "qty": "90.000",
+                "item$": "Зерно пшениці"
+              }
+            ]
+          },
+          "totals": {},
+          "parties": [
+            {
+              "field": "counterparty",
+              "table": null,
+              "row": null,
+              "role": "PROCESSOR",
+              "role$": "Переробник",
+              "side": "SUPPLIER",
+              "settles": true,
+              "id": "$mill",
+              "name": "ТОВ «Млин-Сервіс»"
+            }
+          ],
+          "typeLabel": "Повернення матеріалів з переробки",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "consignment/agent-writeoff-fee-and-fill",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

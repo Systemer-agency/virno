@@ -1,0 +1,9 @@
+error[E0451]: fields `step` and `by_data` of struct `Applicable` are private
+  --> tests/seal_ui/closing_step_not_applicable.rs:10:9
+   |
+ 9 |     Applicable {
+   |     ---------- in this type
+10 |         step,
+   |         ^^^^ private field
+11 |         by_data: None,
+   |         ^^^^^^^ private field

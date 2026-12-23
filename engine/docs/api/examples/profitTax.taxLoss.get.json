@@ -1,0 +1,40 @@
+{
+  "method": "profitTax.taxLoss.get",
+  "examples": [
+    {
+      "name": "На 01.01.2027 від'ємного значення немає (Q-B)",
+      "description": "Сценарій «Відмова від особливих умов з 01.01.2027 — декларації 2026 і 2027 років», крок 13 «На 01.01.2027 від'ємного значення немає (Q-B)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2027
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "year": 2027,
+          "opening": "0.00",
+          "source": "NONE",
+          "editable": false,
+          "entered": null,
+          "largeTaxpayer": false,
+          "deducted": "0.00",
+          "carriedForward": null
+        }
+      },
+      "x-source": {
+        "case": "closing/diia-city-refusal-from-2027",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

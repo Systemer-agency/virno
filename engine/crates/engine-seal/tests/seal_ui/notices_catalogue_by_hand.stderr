@@ -1,0 +1,25 @@
+error[E0277]: the trait bound `Mine: engine::notice::Sealed` is not satisfied
+  --> tests/seal_ui/notices_catalogue_by_hand.rs:12:24
+   |
+12 | impl NoticeCatalog for Mine {
+   |                        ^^^^ unsatisfied trait bound
+   |
+help: the trait `engine::notice::Sealed` is not implemented for `Mine`
+  --> tests/seal_ui/notices_catalogue_by_hand.rs:8:1
+   |
+ 8 | enum Mine {
+   | ^^^^^^^^^
+   = note: `Mine` implements similarly named trait `dyn_clone::sealed::Sealed`, but not `engine::notice::Sealed`
+   = help: the following other types implement trait `engine::notice::Sealed`:
+             EngineNotice
+             EnginePolicyNotice
+             EngineRecordNotice
+             EngineSettlementNotice
+             EngineVatNotice
+             PlatformNotice
+             engine::accounting::invariants::notices::closing::EngineClosingNotice
+note: required by a bound in `NoticeCatalog`
+  --> $WORKSPACE/engine/crates/engine/src/platform/notice.rs
+   |
+   | pub trait NoticeCatalog: Copy + Eq + std::fmt::Debug + Send + Sync + 'static + Sealed {
+   |                                                                                ^^^^^^ required by this bound in `NoticeCatalog`

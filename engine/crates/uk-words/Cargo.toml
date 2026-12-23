@@ -1,0 +1,17 @@
+[package]
+name = "uk-words"
+description = "Makes a Ukrainian noun agree with the number before it («1 документ», «22 документи», «25 документів»): the one rule for every text a user reads. Shared by kernel and rpc-kit; depends only on the standard library."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# No dependencies at all: `kernel` re-exports this crate as `kernel::words`, and `rpc-kit` uses it
+# without pulling accounting value types into a service (the `deps` rule of
+# `cargo xtask check-deps`).
+[dependencies]
+
+[lints]
+workspace = true

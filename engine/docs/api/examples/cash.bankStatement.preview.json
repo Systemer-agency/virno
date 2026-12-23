@@ -1,0 +1,173 @@
+{
+  "method": "cash.bankStatement.preview",
+  "examples": [
+    {
+      "name": "Розбір виписки — нічого не записує",
+      "description": "Сценарій «Імпорт банківської виписки — розпізнавання, проведення, без дублікатів», крок 2 «Розбір виписки — нічого не записує»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "bankAccount",
+          "value": "$bank"
+        },
+        {
+          "name": "content",
+          "value": "MUNDbGllbnRCYW5r…",
+          "x-truncated": {
+            "": "base64"
+          }
+        },
+        {
+          "name": "format",
+          "value": "1c"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "summary": {
+            "bankAccount": "$bank",
+            "bankAccount$": "Поточний рахунок",
+            "iban": "UA933000010000026001000000001",
+            "currency": "UAH",
+            "encoding": "UTF-8",
+            "formatVersion": "1.02",
+            "periodFrom": "2026-03-01",
+            "periodTo": "2026-03-31",
+            "openingBalance": "20000.00",
+            "closingBalance": "20450.00",
+            "totalIn": "1200.00",
+            "totalOut": "750.00",
+            "documents": 3,
+            "new": 3,
+            "duplicates": 0,
+            "recognized": 3
+          },
+          "checks": [
+            {
+              "severity": "INFO",
+              "code": "cash.statement_balance_ok",
+              "message": "Залишки у виписці сходяться: 20 000,00 + 1 200,00 − 750,00 = 20 450,00"
+            },
+            {
+              "severity": "INFO",
+              "code": "cash.statement_opening_matches_ledger",
+              "message": "Залишок на початок 01.03.2026 за обліком (20 000,00) збігається з випискою"
+            }
+          ],
+          "lines": [
+            {
+              "index": 1,
+              "number": "101",
+              "date": "2026-03-05",
+              "amount": "1200.00",
+              "direction": "IN",
+              "counterpartyName": "ТОВ «Покупець»",
+              "counterpartyCode": "41000007",
+              "counterpartyIban": "UA123000020000026006000000011",
+              "purpose": "Оплата за товар згідно рах. № РП-000003 від 02.03.2026, у т.ч. ПДВ 20% - 200.00",
+              "status": "new",
+              "counterparty": "$customer",
+              "counterparty$": "ТОВ «Покупець»",
+              "contract": "$sale",
+              "contract$": "Договір продажу №1",
+              "invoice": "$invoice",
+              "invoice$": "Рахунок покупцю РП-000003 від 02.03.2026",
+              "match": "…"
+            },
+            {
+              "index": 2,
+              "number": "501",
+              "date": "2026-03-10",
+              "amount": "600.00",
+              "direction": "OUT",
+              "counterpartyName": "ТОВ «Постачальник»",
+              "counterpartyCode": "42000008",
+              "counterpartyIban": "UA143000030000026007000000021",
+              "purpose": "Оплата за товар згідно рахунку 77, у т.ч. ПДВ 20% 100.00",
+              "status": "new",
+              "counterparty": "$supplier",
+              "counterparty$": "ТОВ «Постачальник»",
+              "contract": "$purchase",
+              "contract$": "Договір постачання №7",
+              "match": "…"
+            },
+            {
+              "index": 3,
+              "number": "503",
+              "date": "2026-03-31",
+              "amount": "150.00",
+              "direction": "OUT",
+              "counterpartyName": "АТ «Демо Банк»",
+              "counterpartyCode": "45000000",
+              "counterpartyIban": "UA483000010000029009000000001",
+              "purpose": "Комісія за розрахунково-касове обслуговування за березень 2026",
+              "status": "new",
+              "match": "…"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/lines/0/match": 8,
+          "/lines/1/match": 8,
+          "/lines/2/match": 8
+        }
+      },
+      "x-source": {
+        "case": "_examples/bank-statement-import",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Вміст не в base64",
+      "description": "Сценарій «Імпорт виписки — розбіжність залишку з обліком, неузгоджений файл, чужі рядки й дублікати, некоректні файли», крок 8 «Вміст не в base64»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "bankAccount",
+          "value": "$bank"
+        },
+        {
+          "name": "content",
+          "value": "@@@"
+        },
+        {
+          "name": "format",
+          "value": "1c"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вміст файлу має бути закодований у base64",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "content",
+              "message": "Вміст файлу має бути закодований у base64",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/content"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "cash/statement-import-checks-and-refusals",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

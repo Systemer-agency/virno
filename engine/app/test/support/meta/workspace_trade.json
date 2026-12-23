@@ -1,0 +1,350 @@
+{
+ "_comment": "`workspace` of `meta.sections` of ledgerd (demo_trade, 02.12.2026): the summaries, the actions of the core («Ручна операція», «Введення залишків», «Оборотно-сальдова відомість», «Усі звіти», «Закриття місяця і року») and the signal of the core «Непроведені документи» are recorded as the server gives them. The actions of the modules and their signals in «Продаж» and «Банк і каса» (`_synthetic` below, laid over the recording by fixtures_workspace.dart) are synthetic, by the contract of `workspace`, until the modules declare them.",
+ "main": {
+  "summary": "Початок роботи: робочий стіл, журнал операцій, ручні операції, введення залишків, облікова політика й план рахунків",
+  "actions": [
+   {
+    "code": "manual_operation",
+    "label": "Ручна операція",
+    "hint": "проводки Дт/Кт вручну",
+    "order": 10,
+    "target": {
+     "kind": "NEW_DOCUMENT",
+     "type": "manual_operation"
+    }
+   },
+   {
+    "code": "opening_balance",
+    "label": "Введення залишків",
+    "hint": "залишки на початок обліку в програмі",
+    "order": 20,
+    "target": {
+     "kind": "NEW_DOCUMENT",
+     "type": "opening_balance"
+    }
+   }
+  ],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "sales": {
+  "summary": "Реалізація товарів і послуг, рахунки покупцям, повернення від покупців, розрахунки з покупцями",
+  "actions": [],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "purchases": {
+  "summary": "Надходження товарів і послуг, повернення постачальникам, розрахунки з постачальниками",
+  "actions": [],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "inventory": {
+  "summary": "Запаси на складах: переміщення, списання, інвентаризація, собівартість",
+  "actions": [],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "cash": {
+  "summary": "Рух коштів на банківських рахунках і в касі, розрахунки з підзвітними особами, курси валют",
+  "actions": [],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "assets": {
+  "summary": "Основні засоби й нематеріальні активи: надходження, введення в експлуатацію, амортизація, вибуття",
+  "actions": [],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "hr": {
+  "summary": "Працівники: прийняття на роботу, переведення, звільнення, відпустки, штатний розпис",
+  "actions": [],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "payroll": {
+  "summary": "Нарахування й виплата заробітної плати, утримання, ПДФО, військовий збір і ЄСВ",
+  "actions": [],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "vat": {
+  "summary": "Податкові накладні й розрахунки коригування, реєстрація в ЄРПН, податковий кредит, декларація з ПДВ",
+  "actions": [],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "localtax": {
+  "summary": "Плата за землю, податок на нерухоме майно, транспортний і екологічний податки, рентна плата: податковий календар і декларації",
+  "actions": [],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "reporting": {
+  "summary": "Оборотно-сальдова відомість і звіти, регламентована й фінансова звітність",
+  "actions": [
+   {
+    "code": "trial_balance",
+    "label": "Оборотно-сальдова відомість",
+    "hint": "обороти й сальдо рахунків за період",
+    "order": 30,
+    "target": {
+     "kind": "REPORT",
+     "code": "trial_balance"
+    }
+   },
+   {
+    "code": "reporting.allReports",
+    "label": "Усі звіти",
+    "hint": "обрані першими, пошук за назвою",
+    "order": 40,
+    "target": {
+     "kind": "PROCESSOR",
+     "code": "reporting.allReports"
+    }
+   }
+  ],
+  "signals": []
+ },
+ "closing": {
+  "summary": "Закриття місяця і року, перевірка обліку перед закриттям, дата заборони змін",
+  "actions": [
+   {
+    "code": "closing.month",
+    "label": "Закриття місяця і року",
+    "hint": "кроки закриття, перевірка, перезакриття",
+    "order": 10,
+    "target": {
+     "kind": "PROCESSOR",
+     "code": "closing.month"
+    }
+   }
+  ],
+  "signals": [
+   {
+    "code": "engine.unposted_documents",
+    "label": "Непроведені документи",
+    "order": 10,
+    "cost": "LIGHT",
+    "scope": "PERIOD",
+    "explain": "Документи розділу, які ще не проведено, з датою в робочому періоді. Документи без проводок (рахунки на оплату) і документи з позначкою на вилучення не враховано"
+   }
+  ]
+ },
+ "catalogs": {
+  "summary": "Контрагенти, номенклатура, договори, організації, норми законодавства й інші довідники",
+  "actions": [],
+  "signals": []
+ },
+ "admin": {
+  "summary": "Бази, користувачі й ролі, журнал змін, налаштування програми й інтерфейсу",
+  "actions": [],
+  "signals": []
+ },
+ "_synthetic": {
+  "sales": {
+   "actions": [
+    {
+     "code": "trade.sales_invoice",
+     "label": "Реалізація товарів і послуг",
+     "hint": "видаткова накладна, акт",
+     "order": 10,
+     "target": {
+      "kind": "NEW_DOCUMENT",
+      "type": "trade.sales_invoice"
+     }
+    },
+    {
+     "code": "trade.customer_invoice",
+     "label": "Рахунок покупцю",
+     "hint": "на оплату",
+     "order": 20,
+     "target": {
+      "kind": "NEW_DOCUMENT",
+      "type": "trade.customer_invoice"
+     }
+    },
+    {
+     "code": "trade.customer_return",
+     "label": "Повернення товарів від покупця",
+     "hint": "товари назад на склад",
+     "order": 30,
+     "target": {
+      "kind": "NEW_DOCUMENT",
+      "type": "trade.customer_return"
+     }
+    },
+    {
+     "code": "cash.bank_receipt",
+     "label": "Надходження оплати від покупця",
+     "hint": "на банківський рахунок",
+     "order": 40,
+     "target": {
+      "kind": "NEW_DOCUMENT",
+      "type": "cash.bank_receipt"
+     },
+     "preset": {
+      "operation": "FROM_CUSTOMER"
+     }
+    },
+    {
+     "code": "trade.sales_adjustment",
+     "label": "Коригування реалізації",
+     "hint": "зміна ціни чи кількості",
+     "order": 50,
+     "target": {
+      "kind": "NEW_DOCUMENT",
+      "type": "trade.sales_adjustment"
+     }
+    }
+   ],
+   "signals": [
+    {
+     "code": "trade.unpaid_invoices",
+     "label": "Рахунки без оплати",
+     "order": 20,
+     "cost": "LIGHT",
+     "scope": "TODAY",
+     "explain": "Рахунки покупцям, не покриті оплатою."
+    },
+    {
+     "code": "vat.registration_deadlines",
+     "label": "ПН не зареєстровано",
+     "order": 30,
+     "cost": "LIGHT",
+     "scope": "TODAY",
+     "explain": "Податкові накладні й розрахунки коригування, що чекають реєстрації в ЄРПН. Строк — п. 201.10 ПКУ."
+    },
+    {
+     "code": "trade.customer_debts",
+     "label": "Борги покупців понад 30 днів",
+     "order": 40,
+     "cost": "HEAVY",
+     "scope": "TODAY",
+     "explain": "Покупці з дебіторською заборгованістю, строк оплати якої минув понад 30 днів тому."
+    },
+    {
+     "code": "trade.fx_terms",
+     "label": "Строки розрахунків за експортом",
+     "order": 50,
+     "cost": "HEAVY",
+     "scope": "TODAY",
+     "explain": "Договори, де граничний строк надходження виручки спливає чи минув."
+    }
+   ]
+  },
+  "cash": {
+   "actions": [
+    {
+     "code": "cash.import",
+     "label": "Імпорт банківської виписки",
+     "order": 10,
+     "target": {
+      "kind": "PROCESSOR",
+      "code": "cash.import"
+     }
+    },
+    {
+     "code": "cash.bank_receipt",
+     "label": "Надходження на банківський рахунок",
+     "order": 20,
+     "target": {
+      "kind": "NEW_DOCUMENT",
+      "type": "cash.bank_receipt"
+     }
+    },
+    {
+     "code": "cash.bank_payment",
+     "label": "Списання з банківського рахунку",
+     "order": 30,
+     "target": {
+      "kind": "NEW_DOCUMENT",
+      "type": "cash.bank_payment"
+     }
+    }
+   ],
+   "signals": []
+  }
+ }
+}

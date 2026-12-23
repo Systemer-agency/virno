@@ -1,0 +1,43 @@
+error[E0624]: associated function `new` is private
+  --> tests/seal_ui/write_ctx_forged.rs:11:28
+   |
+11 |     let mut tx = WriteCtx::new(ctx.app(), ctx.conn());
+   |                            ^^^ private associated function
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ctx.rs
+   |
+   |     pub(crate) fn new(app: &'a App, conn: &'a Connection) -> Self {
+   |     ------------------------------------------------------------- private associated function defined here
+
+error[E0624]: method `conn` is private
+  --> tests/seal_ui/write_ctx_forged.rs:11:47
+   |
+11 |     let mut tx = WriteCtx::new(ctx.app(), ctx.conn());
+   |                                               ^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ctx.rs
+   |
+   |     pub(crate) fn conn(&self) -> &'a Connection {
+   |     ------------------------------------------- private method defined here
+
+error[E0624]: associated function `with_actor` is private
+  --> tests/seal_ui/write_ctx_forged.rs:17:28
+   |
+17 |     let mut tx = WriteCtx::with_actor(cx.app(), cx.conn(), cx.actor());
+   |                            ^^^^^^^^^^ private associated function
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ctx.rs
+   |
+   |     pub(crate) fn with_actor(app: &'a App, conn: &'a Connection, actor: &'a Actor) -> Self {
+   |     -------------------------------------------------------------------------------------- private associated function defined here
+
+error[E0624]: method `conn` is private
+  --> tests/seal_ui/write_ctx_forged.rs:17:52
+   |
+17 |     let mut tx = WriteCtx::with_actor(cx.app(), cx.conn(), cx.actor());
+   |                                                    ^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ctx.rs
+   |
+   |     pub(crate) fn conn(&self) -> &'a Connection {
+   |     ------------------------------------------- private method defined here

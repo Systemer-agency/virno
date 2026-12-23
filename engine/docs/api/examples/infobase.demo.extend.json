@@ -1,0 +1,60 @@
+{
+  "method": "infobase.demo.extend",
+  "examples": [
+    {
+      "name": "Дозаповнити демо-базу наступними місяцями",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 43 «Дозаповнити демо-базу наступними місяцями»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$volume"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "seeding": {
+            "volume": "SMOKE",
+            "from": "2025-01",
+            "through": "2025-02",
+            "cursor": "2025-02-28",
+            "complete": true,
+            "months": 2,
+            "monthsDone": 2,
+            "image": false,
+            "requested": "2025-02"
+          }
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 43,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Дозаповнити базу, якої немає в реєстрі, — відмова",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 44 «Дозаповнити базу, якої немає в реєстрі, — відмова»",
+      "params": [
+        {
+          "name": "id",
+          "value": "nemaie-bazy-0000"
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Дію над цією базою виконує лише той, хто в ній працює: увійдіть у неї",
+        "data": {
+          "kind": "WRONG_BASE"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 44,
+        "implicit": false
+      }
+    }
+  ]
+}

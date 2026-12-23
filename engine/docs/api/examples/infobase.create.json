@@ -1,0 +1,182 @@
+{
+  "method": "infobase.create",
+  "examples": [
+    {
+      "name": "Ще одна база без користувачів",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 45 «Ще одна база без користувачів»",
+      "params": [
+        {
+          "name": "name",
+          "value": "Філія"
+        },
+        {
+          "name": "template",
+          "value": "empty"
+        },
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$branch"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 45,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Нова порожня база з першим користувачем",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 5 «Нова порожня база з першим користувачем»",
+      "params": [
+        {
+          "name": "name",
+          "value": "Приклад"
+        },
+        {
+          "name": "template",
+          "value": "empty"
+        },
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        },
+        {
+          "name": "firstUser",
+          "value": {
+            "name": "Ірина Бухгалтер",
+            "position": "Головний бухгалтер",
+            "password": "пароль-ірини"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$base",
+          "session": {
+            "id": "$id1",
+            "base": {
+              "id": "$base",
+              "name": "Приклад"
+            },
+            "user": {
+              "id": "$user:accountant",
+              "name": "Ірина Бухгалтер",
+              "hasPassword": true
+            },
+            "since": "2026-11-02T10:00:00Z"
+          }
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Демо-база з обсягом: створення — лише довідники й залишки",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 42 «Демо-база з обсягом: створення — лише довідники й залишки»",
+      "params": [
+        {
+          "name": "name",
+          "value": "Обсяг"
+        },
+        {
+          "name": "template",
+          "value": "demo_fop3"
+        },
+        {
+          "name": "volume",
+          "value": "SMOKE"
+        },
+        {
+          "name": "through",
+          "value": "2025-02"
+        },
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        },
+        {
+          "name": "firstUser",
+          "value": {
+            "name": "Ірина Бухгалтер",
+            "password": "пароль-ірини"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$volume",
+          "session": {
+            "id": "$id3",
+            "base": {
+              "id": "$volume",
+              "name": "Обсяг"
+            },
+            "user": {
+              "id": "$id4",
+              "name": "Ірина Бухгалтер",
+              "hasPassword": true
+            },
+            "since": "2026-11-02T10:00:00Z"
+          },
+          "seeding": {
+            "volume": "SMOKE",
+            "from": "2025-01",
+            "through": "2025-02",
+            "cursor": "2024-12-31",
+            "complete": false,
+            "months": 2,
+            "monthsDone": 0,
+            "image": false,
+            "requested": "2025-02"
+          }
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 42,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Створити базу до пароля адміністратора програми — відмова",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 3 «Створити базу до пароля адміністратора програми — відмова»",
+      "params": [
+        {
+          "name": "name",
+          "value": "Приклад"
+        },
+        {
+          "name": "template",
+          "value": "empty"
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Пароль адміністратора програми ще не задано. Задайте його на екрані першого запуску програми",
+        "data": {
+          "method": "infobase.create",
+          "reason": "SERVER_PASSWORD_NOT_SET",
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ]
+}

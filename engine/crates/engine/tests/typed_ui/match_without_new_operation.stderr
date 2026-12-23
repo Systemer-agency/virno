@@ -1,0 +1,20 @@
+error[E0004]: non-exhaustive patterns: `&PayOp::BankFee` not covered
+  --> tests/typed_ui/match_without_new_operation.rs:20:11
+   |
+20 |     match op {
+   |           ^^ pattern `&PayOp::BankFee` not covered
+   |
+note: `PayOp` defined here
+  --> tests/typed_ui/match_without_new_operation.rs:7:6
+   |
+ 7 | enum PayOp {
+   |      ^^^^^
+...
+16 |     BankFee,
+   |     ------- not covered
+   = note: the matched value is of type `&PayOp`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+   |
+22 ~         PayOp::TaxPayment { .. } => "Податок",
+23 ~         &PayOp::BankFee => todo!(),
+   |

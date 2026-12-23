@@ -1,0 +1,23 @@
+error[E0599]: no method named `handler` found for struct `rpc_kit::method::Granted<'m, H>` in the current scope
+ --> tests/seal_ui/handler_without_the_params_of_the_proof.rs:8:27
+  |
+8 |     let handler = granted.handler();
+  |                           ^^^^^^^ method not found in `rpc_kit::method::Granted<'_, engine::usecase::Engine>`
+
+error[E0599]: no method named `into_call` found for struct `rpc_kit::method::Granted<'m, H>` in the current scope
+  --> tests/seal_ui/handler_without_the_params_of_the_proof.rs:13:39
+   |
+13 |     let (handler, _checked) = granted.into_call();
+   |                                       ^^^^^^^^^ method not found in `rpc_kit::method::Granted<'_, engine::usecase::Engine>`
+
+error[E0599]: no method named `invoke_with` found for struct `rpc_kit::method::Call<'g, H>` in the current scope
+  --> tests/seal_ui/handler_without_the_params_of_the_proof.rs:18:38
+   |
+18 |     granted.run(|_inside, call| call.invoke_with(ctx, json!({"id": "another"})))
+   |                                      ^^^^^^^^^^^
+   |
+help: there is a method `invoke` with a similar name, but with different arguments
+  --> $WORKSPACE/engine/crates/rpc-kit/src/method.rs
+   |
+   |     pub fn invoke(self, ctx: &mut H::Ctx<'_>) -> H::Out {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -1,0 +1,10 @@
+code = "retail"
+name = "Роздрібна торгівля"
+tier = "ledger"
+type = "RetailModule"
+order = 130
+requires = ["inventory"]
+
+[[client]]
+file = "../../engine/app/lib/features/retail/retail_module.dart"
+name = "retailModule"

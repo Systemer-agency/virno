@@ -1,0 +1,51 @@
+{
+  "method": "auth.firstUser.create",
+  "examples": [
+    {
+      "name": "Перший користувач нової бази",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 46 «Перший користувач нової бази»",
+      "params": [
+        {
+          "name": "baseId",
+          "value": "$branch"
+        },
+        {
+          "name": "name",
+          "value": "Олег Касир"
+        },
+        {
+          "name": "password",
+          "value": "пароль-касира"
+        },
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "session": {
+            "id": "$session:branch",
+            "base": {
+              "id": "$branch",
+              "name": "Філія"
+            },
+            "user": {
+              "id": "$id5",
+              "name": "Олег Касир",
+              "hasPassword": true
+            },
+            "since": "2026-11-02T10:00:00Z"
+          }
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 46,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

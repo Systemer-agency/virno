@@ -1,0 +1,7 @@
+code = "template"
+name = "Відповідальне зберігання (шаблон модуля)"
+tier = "ledger"
+type = "TemplateModule"
+order = 225
+# the template of a ledger module: `cargo xtask modules new <code> --tier ledger` copies it
+example = true

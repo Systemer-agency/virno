@@ -1,0 +1,54 @@
+{
+  "method": "bug.token.set",
+  "examples": [
+    {
+      "name": "Зберегти свій токен для тікетів",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 33 «Зберегти свій токен для тікетів»",
+      "params": [
+        {
+          "name": "issuesToken",
+          "value": "ghp_example_token_1234"
+        },
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "state": {
+            "issues": {
+              "source": "USER",
+              "configured": true,
+              "last4": "1234",
+              "checkedAt": "2026-11-02T10:00:00Z",
+              "checkError": "Не вдалося перевірити: немає зв'язку з GitHub: io: Connection refused (os error 111). Перевірте з'єднання з інтернетом і спробуйте ще раз",
+              "builtIn": false
+            },
+            "files": {
+              "source": "NONE",
+              "configured": false,
+              "builtIn": false
+            },
+            "repo": "example-org/oblik",
+            "filesRepo": "example-org/oblik-bug-files",
+            "webUrl": "http://127.0.0.1:9",
+            "canChange": true
+          },
+          "issues": {
+            "ok": false,
+            "code": "NETWORK",
+            "message": "Не вдалося перевірити: немає зв'язку з GitHub: io: Connection refused (os error 111). Перевірте з'єднання з інтернетом і спробуйте ще раз"
+          }
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 33,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

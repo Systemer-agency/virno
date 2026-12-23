@@ -1,0 +1,64 @@
+{
+  "method": "vat.erpnStatusTotals.get",
+  "examples": [
+    {
+      "name": "Підсумки реєстру ПН / РК за жовтень — від сервера",
+      "description": "Сценарій «РК на зменшення до ПН типу 11 реєструє постачальник: пізня реєстрація штрафується за п. 120-1.1 ПКУ — 10 днів 2 % × 2 000,00 = 40,00, 16 днів 5 % × 150,00 = 7,50», крок 13 «Підсумки реєстру ПН / РК за жовтень — від сервера»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "count": 5,
+          "total": "3900.00",
+          "vat": "650.00",
+          "penalties": "52.50"
+        }
+      },
+      "x-source": {
+        "case": "vat/daily-invoice-decrease-late-supplier-penalty",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Підсумки реєстру ПН і строків реєстрації неіснуючої організації — 1004",
+      "description": "Сценарій «РК на зменшення до ПН типу 11 реєструє постачальник: пізня реєстрація штрафується за п. 120-1.1 ПКУ — 10 днів 2 % × 2 000,00 = 40,00, 16 днів 5 % × 150,00 = 7,50», крок 15 «Підсумки реєстру ПН і строків реєстрації неіснуючої організації — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "vat/daily-invoice-decrease-late-supplier-penalty",
+        "step": 15,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

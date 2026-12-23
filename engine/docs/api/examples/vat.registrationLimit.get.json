@@ -1,0 +1,71 @@
+{
+  "method": "vat.registrationLimit.get",
+  "examples": [
+    {
+      "name": "ΣНаклОтр на 14.03 — ПН ще не зареєстрована",
+      "description": "Сценарій «ЄРПН: ПН у закритому періоді не проводиться; реєстрація РК покупцем і ПН типу 14 датою закритого періоду — 1002, наступним днем — у періоді реєстрації; ПН 14 ліміту СЕА не займає», крок 5 «ΣНаклОтр на 14.03 — ПН ще не зареєстрована»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-14"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "balance": "0.00",
+          "components": {
+            "opening": "0.00",
+            "incoming": "0.00",
+            "customs": "0.00",
+            "topups": "0.00",
+            "overdraft": "0.00",
+            "outgoing": "0.00",
+            "refund": "0.00",
+            "excess": "0.00"
+          }
+        }
+      },
+      "x-source": {
+        "case": "vat/erpn-period-lock-and-reverse-charge-limit",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Ліміт СЕА невідомої організації",
+      "description": "Сценарій «Декларація без операцій — нульова, без додатків; помилки параметрів: невідома організація, некоректний місяць, звіти ПДВ без організації і з початком після кінця», крок 4 «Ліміт СЕА невідомої організації»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-31"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "vat/declaration-empty-and-report-params",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

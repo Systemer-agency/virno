@@ -1,0 +1,156 @@
+{
+  "method": "statements.roundingAdjustment.set",
+  "examples": [
+    {
+      "name": "Ручне коригування округлення рядка на ±1 одиницю з причиною",
+      "description": "Сценарій «Ручне коригування округлення рядка на ±1 одиницю з причиною», крок 5",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "1-м"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        },
+        {
+          "name": "column",
+          "value": "end"
+        },
+        {
+          "name": "line",
+          "value": "1165"
+        },
+        {
+          "name": "delta",
+          "value": 0
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "statements/rounding-adjustment",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Ручне коригування округлення рядка на ±1 одиницю з причиною",
+      "description": "Сценарій «Ручне коригування округлення рядка на ±1 одиницю з причиною», крок 3",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "1-м"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        },
+        {
+          "name": "column",
+          "value": "end"
+        },
+        {
+          "name": "line",
+          "value": "1165"
+        },
+        {
+          "name": "delta",
+          "value": 1
+        },
+        {
+          "name": "reason",
+          "value": "Узгоджено з аудитором"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "form": "1-м",
+            "year": 2026,
+            "month": 12,
+            "column": "end",
+            "line": "1165",
+            "delta": 1,
+            "reason": "Узгоджено з аудитором"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "statements/rounding-adjustment",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідомий рядок",
+      "description": "Сценарій «Ручне коригування округлення рядка на ±1 одиницю з причиною», крок 2 «Невідомий рядок»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "1-м"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        },
+        {
+          "name": "column",
+          "value": "end"
+        },
+        {
+          "name": "line",
+          "value": "9999"
+        },
+        {
+          "name": "delta",
+          "value": 1
+        },
+        {
+          "name": "reason",
+          "value": "Тест"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Рядка 9999 немає у форма № 1-м (видання 2026.1)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "line",
+              "message": "Рядка 9999 немає у форма № 1-м (видання 2026.1)",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/line"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/rounding-adjustment",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

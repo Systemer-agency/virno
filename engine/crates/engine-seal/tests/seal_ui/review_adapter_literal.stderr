@@ -1,0 +1,5 @@
+error[E0451]: field `remarks` of struct `Adapter` is private
+ --> tests/seal_ui/review_adapter_literal.rs:9:15
+  |
+9 |     Adapter { remarks: Vec::new() }
+  |               ^^^^^^^ private field

@@ -1,0 +1,69 @@
+{
+  "method": "catalog.version.diff",
+  "examples": [
+    {
+      "name": "Порівняння 1 → 2 — ЄДРПОУ",
+      "description": "Сценарій «Історія елемента довідника — версії, порівняння, конфлікт, позначка, відновлення», крок 4 «Порівняння 1 → 2 — ЄДРПОУ»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$alpha"
+        },
+        {
+          "name": "from",
+          "value": 1
+        },
+        {
+          "name": "to",
+          "value": 2
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "entity": "CATALOG",
+          "id": "$alpha",
+          "type": "counterparty",
+          "from": {
+            "version": 1,
+            "user": {
+              "id": "$anna",
+              "name": "Анна Коваль"
+            },
+            "changedAt": "2026-03-31T10:00:00Z",
+            "action": "CREATE"
+          },
+          "to": {
+            "version": 2,
+            "user": {
+              "id": "$oleg",
+              "name": "Олег Петренко"
+            },
+            "changedAt": "2026-03-31T10:00:00Z",
+            "action": "SAVE"
+          },
+          "deletionMark": null,
+          "fields": [
+            {
+              "path": "data.edrpou",
+              "label": "ЄДРПОУ / РНОКПП",
+              "before": "42000015",
+              "after": "42000021",
+              "beforeText": "42000015",
+              "afterText": "42000021"
+            }
+          ],
+          "tables": [],
+          "unchanged": false
+        }
+      },
+      "x-source": {
+        "case": "audit/catalog-history",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

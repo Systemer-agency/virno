@@ -1,0 +1,5 @@
+error: `currency_of` of an amount in a currency names the field by its identifier: `Self::F.<field>` (`Header::F.<field>` for a field of the header), not by a string
+ --> tests/typed_ui/currency_of_a_string.rs:8:43
+  |
+8 |     #[field(label = "Сума", currency_of = "contract")]
+  |                                           ^^^^^^^^^^

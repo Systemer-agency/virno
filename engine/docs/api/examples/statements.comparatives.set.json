@@ -1,0 +1,221 @@
+{
+  "method": "statements.comparatives.set",
+  "examples": [
+    {
+      "name": "Порожній перелік видаляє введені показники",
+      "description": "Сценарій «Порівняльні показники попереднього року — введення вручну, пріоритет, розклад за новим виданням», крок 9 «Порожній перелік видаляє введені показники»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "2-м"
+        },
+        {
+          "name": "year",
+          "value": 2027
+        },
+        {
+          "name": "column",
+          "value": "previous"
+        },
+        {
+          "name": "edition",
+          "value": "2026.1"
+        },
+        {
+          "name": "lines",
+          "value": []
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "statements/comparatives-manual",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Видалити ручні показники",
+      "description": "Сценарій «Порівняльні графи — із затвердженого знімка, пріоритет ручних, зміни після затвердження, нове видання», крок 11 «Видалити ручні показники»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "2-м"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "column",
+          "value": "previous"
+        },
+        {
+          "name": "lines",
+          "value": []
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "statements/comparatives-snapshot-priority-changes",
+        "step": 11,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Порівняльні показники I кварталу 2025 року (графа попереднього року 2-м за I квартал 2026)",
+      "description": "Сценарій «Ручні порівняльні показники проміжної звітності — I квартал окремо від року; півріччя без показників — з обліку», крок 1 «Порівняльні показники I кварталу 2025 року (графа попереднього року 2-м за I квартал 2026)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "2-м"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "month",
+          "value": 3
+        },
+        {
+          "name": "column",
+          "value": "previous"
+        },
+        {
+          "name": "lines",
+          "value": [
+            {
+              "line": "2000",
+              "presented": "40.0"
+            },
+            {
+              "line": "2180",
+              "presented": "10.0"
+            },
+            {
+              "line": "2350",
+              "presented": "30.0"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "form": "2-м",
+            "edition": "2026.1",
+            "year": 2026,
+            "month": 3,
+            "column": "previous",
+            "line": "2000",
+            "presented": "40",
+            "source": "MANUAL",
+            "comment": ""
+          },
+          {
+            "form": "2-м",
+            "edition": "2026.1",
+            "year": 2026,
+            "month": 3,
+            "column": "previous",
+            "line": "2180",
+            "presented": "10",
+            "source": "MANUAL",
+            "comment": ""
+          },
+          {
+            "form": "2-м",
+            "edition": "2026.1",
+            "year": 2026,
+            "month": 3,
+            "column": "previous",
+            "line": "2350",
+            "presented": "30",
+            "source": "MANUAL",
+            "comment": ""
+          }
+        ]
+      },
+      "x-source": {
+        "case": "statements/comparatives-manual-quarterly",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Порівняльні показники балансу — лише графа «на початок звітного року»",
+      "description": "Сценарій «Відмови звітів і дій з фінансовою звітністю — точні тексти — режим перегляду, форма звіту, розділ приміток, рік, порівняльна графа, знімок», крок 6 «Порівняльні показники балансу — лише графа «на початок звітного року»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "1"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "column",
+          "value": "previous"
+        },
+        {
+          "name": "lines",
+          "value": [
+            {
+              "line": "1300",
+              "presented": 10
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Для балансу порівняльна графа — «на початок звітного року» (begin)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "column",
+              "message": "Для балансу порівняльна графа — «на початок звітного року» (begin)",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/column"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/errors-texts-reports-runs",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

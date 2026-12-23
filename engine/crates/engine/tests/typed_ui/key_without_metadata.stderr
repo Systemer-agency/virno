@@ -1,0 +1,5 @@
+error: a key of search needs the metadata of its field: `key` and `no_meta` exclude each other
+ --> tests/typed_ui/key_without_metadata.rs:8:5
+  |
+8 |     counterparty: Option<Ref<Counterparty>>,
+  |     ^^^^^^^^^^^^

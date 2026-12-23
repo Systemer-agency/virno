@@ -1,0 +1,99 @@
+error[E0599]: no method named `warning` found for mutable reference `&mut DocChecks` in the current scope
+  --> tests/seal_ui/notice_without_code.rs:14:7
+   |
+14 |     c.warning(FieldError::new("counterparty", "Текст без коду"));
+   |       ^^^^^^^
+   |
+help: there is a method `shows_warnings` with a similar name, but with different arguments
+  --> $WORKSPACE/engine/crates/engine/src/platform/document/hooks.rs
+   |
+   |     pub fn shows_warnings(&self) -> bool {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `warnings` found for mutable reference `&mut DocChecks` in the current scope
+  --> tests/seal_ui/notice_without_code.rs:15:7
+   |
+15 |     c.warnings(vec![FieldError::new("counterparty", "Текст без коду")]);
+   |       ^^^^^^^^
+   |
+help: there is a method `shows_warnings` with a similar name, but with different arguments
+  --> $WORKSPACE/engine/crates/engine/src/platform/document/hooks.rs
+   |
+   |     pub fn shows_warnings(&self) -> bool {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `warning` found for mutable reference `&mut Checks<E>` in the current scope
+  --> tests/seal_ui/notice_without_code.rs:20:7
+   |
+20 |     c.warning("data.vin", "Текст без коду");
+   |       ^^^^^^^ method not found in `&mut Checks<E>`
+
+error[E0599]: no method named `warn` found for mutable reference `&mut SetupState` in the current scope
+  --> tests/seal_ui/notice_without_code.rs:24:7
+   |
+24 |     s.warn("draft.organization", "Текст без коду");
+   |       ^^^^ method not found in `&mut SetupState`
+
+error[E0599]: no method named `push` found for struct `engine::notice::Notices` in the current scope
+  --> tests/seal_ui/notice_without_code.rs:25:16
+   |
+25 |     s.warnings.push(FieldError::new("draft", "Текст без коду"));
+   |                ^^^^ method not found in `engine::notice::Notices`
+
+error[E0599]: no method named `warning` found for mutable reference `&mut PolicyIssues` in the current scope
+  --> tests/seal_ui/notice_without_code.rs:29:7
+   |
+29 |     p.warning("policy.x", "Текст без коду");
+   |       ^^^^^^^ method not found in `&mut PolicyIssues`
+
+error[E0599]: no method named `push` found for struct `engine::notice::Notices` in the current scope
+  --> tests/seal_ui/notice_without_code.rs:30:16
+   |
+30 |     p.warnings.push(FieldError::new("policy.x", "Текст без коду"));
+   |                ^^^^ method not found in `engine::notice::Notices`
+
+error[E0599]: no method named `push` found for struct `engine::notice::Notices` in the current scope
+  --> tests/seal_ui/notice_without_code.rs:34:15
+   |
+34 |     r.notices.push("Текст без коду".to_string());
+   |               ^^^^ method not found in `engine::notice::Notices`
+
+error[E0599]: no associated function or constant named `warning` found for struct `Diagnostic` in the current scope
+  --> tests/seal_ui/notice_without_code.rs:39:21
+   |
+39 |         Diagnostic::warning("x.warning", "Текст без коду"),
+   |                     ^^^^^^^ associated function or constant not found in `Diagnostic`
+   |
+note: if you're trying to build a new `Diagnostic`, consider using `Diagnostic::of_registered_finding` which returns `std::result::Result<Diagnostic, engine::Error>`
+  --> $WORKSPACE/engine/crates/engine/src/platform/closing.rs
+   |
+   | /     pub fn of_registered_finding(
+   | |         registry: &crate::platform::integrity::Registry,
+   | |         severity: Severity,
+   | |         rule: &str,
+   | |         f: &crate::platform::integrity::Finding,
+   | |     ) -> crate::error::Result<Self> {
+   | |___________________________________^
+
+error[E0624]: associated function `new` is private
+  --> tests/seal_ui/notice_without_code.rs:40:21
+   |
+40 |         Diagnostic::new(Severity::Info, "x.info", "Текст без коду"),
+   |                     ^^^ private associated function
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/closing.rs
+   |
+   |     pub(crate) fn new(severity: Severity, code: &str, message: impl Into<String>) -> Self {
+   |     ------------------------------------------------------------------------------------- private associated function defined here
+
+error[E0639]: cannot create non-exhaustive struct using struct expression
+  --> tests/seal_ui/notice_without_code.rs:41:9
+   |
+41 | /         Diagnostic {
+42 | |             severity: Severity::Warning,
+43 | |             code: "x.literal".into(),
+44 | |             message: "Текст без коду".into(),
+...  |
+49 | |             table: None,
+50 | |         },
+   | |_________^

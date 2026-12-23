@@ -1,0 +1,5 @@
+error: the variants of the operation give `visible_when` of their fields (the operations whose variant has the field); a condition of another field is `meta = |f| …` or `fieldStates`
+  --> tests/typed_ui/condition_of_a_field_of_an_operation.rs:10:41
+   |
+10 |         #[field(label = "Сума комісії", visible_when(engine::meta::Condition::field_in("foreign", &["true"])))]
+   |                                         ^^^^^^^^^^^^

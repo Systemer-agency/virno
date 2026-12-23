@@ -1,0 +1,80 @@
+{
+  "method": "attachment.markDeleted",
+  "examples": [
+    {
+      "name": "Позначити файл на вилучення",
+      "description": "Сценарій «Файл проведеного документа — лише позначка на вилучення, вміст лишається, позначка знімається», крок 3 «Позначити файл на вилучення»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        },
+        {
+          "name": "mark",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "ownerKind": "DOCUMENT",
+          "ownerType": "trade.sales_invoice",
+          "ownerId": "$s1",
+          "org": "$org",
+          "name": "Видаткова.png",
+          "mime": "image/png",
+          "size": 79,
+          "sizeLabel": "79 Б",
+          "createdAt": "2026-11-12T10:00:00Z",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "deletionMark": true,
+          "markedAt": "2026-11-12T10:00:00Z",
+          "markedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          }
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/posted-document-file-kept",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідомий файл — позначка",
+      "description": "Сценарій «Файли — ліміт розміру з налаштування, лише дозволені типи, вміст відповідає розширенню», крок 11 «Невідомий файл — позначка»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id5"
+        },
+        {
+          "name": "mark",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Файл не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "attachment",
+          "id": "$id5"
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/limits-and-types",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

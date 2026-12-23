@@ -1,0 +1,177 @@
+{
+  "method": "doc.get",
+  "examples": [
+    {
+      "name": "Перенести чернетку в закритий період теж не можна",
+      "description": "Сценарій «Помилки — перевірка полів, дата заборони змін, відсутній документ, параметри», крок 4 «Перенести чернетку в закритий період теж не можна»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$draft"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$draft",
+          "type": "trade.sales_invoice",
+          "org": "$org",
+          "number": "РН-000001",
+          "date": "2026-03-10",
+          "seq": 1,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 1,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "derivedValues": {
+              "warehouse": "$wh",
+              "vatMode": "INCLUDED"
+            },
+            "warehouse": "$wh",
+            "vatMode": "INCLUDED",
+            "orgVatPayer": true,
+            "exportSale": false,
+            "warehouse$": "Основний склад",
+            "vatMode$": "Ціни включають ПДВ",
+            "counterparty$role": "BUYER",
+            "counterparty$role$": "Покупець"
+          },
+          "tables": {
+            "goods": [
+              {
+                "item": "$sugar",
+                "qty": "1.000",
+                "price": "120.0000",
+                "derivedValues": {
+                  "vatRate": "20"
+                },
+                "vatRate": "20",
+                "amount": "120.00",
+                "vat": "20.00",
+                "total": "120.00",
+                "item$": "Цукор",
+                "vatRate$": "20%"
+              }
+            ],
+            "services": []
+          },
+          "totals": {
+            "amount": "120.00",
+            "vat": "20.00",
+            "total": "120.00"
+          },
+          "parties": [],
+          "typeLabel": "Реалізація товарів і послуг",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "currency": {
+              "visible": false
+            },
+            "currencyRate": {
+              "visible": false
+            },
+            "customsDeclarationNumber": {
+              "visible": false
+            },
+            "customsDeclarationDate": {
+              "visible": false
+            },
+            "number": {
+              "readOnly": true
+            },
+            "goods/0/unitCodes": {
+              "visible": false
+            },
+            "goods/0/unitCodesConfirmed": {
+              "visible": false
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "_examples/errors-and-period-lock",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри не є об'єктом — некоректні параметри (-32602)",
+      "description": "Сценарій «Помилки — перевірка полів, дата заборони змін, відсутній документ, параметри», крок 10 «Параметри не є об'єктом — некоректні параметри (-32602)»",
+      "params": [],
+      "error": {
+        "code": -32602,
+        "message": "Некоректні параметри: параметри мають бути об'єктом з іменованими полями",
+        "data": {
+          "kind": "INVALID_PARAMS"
+        }
+      },
+      "x-source": {
+        "case": "_examples/errors-and-period-lock",
+        "step": 10,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Документ за неіснуючим ідентифікатором — 1001, а не 1004",
+      "description": "Сценарій «Параметри методів — усі помилки полів одразу (1001) зі шляхами й назвами», крок 20 «Документ за неіснуючим ідентифікатором — 1001, а не 1004»",
+      "params": [
+        {
+          "name": "id",
+          "value": "not-an-id"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Документ»: некоректний ідентифікатор",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "id",
+              "message": "Поле «Документ»: некоректний ідентифікатор",
+              "code": "WRONG_UUID",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/id"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/params-validation",
+        "step": 20,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

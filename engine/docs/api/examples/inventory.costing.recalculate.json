@@ -1,0 +1,91 @@
+{
+  "method": "inventory.costing.recalculate",
+  "examples": [
+    {
+      "name": "Бухгалтер складу перераховує собівартість (RUN)",
+      "description": "Сценарій «Методи модулів торгівлі, складу, виробництва й роздробу — право обробки, документа, ролі модулів», крок 5 «Бухгалтер складу перераховує собівартість (RUN)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "keys": 0,
+          "changedEntries": 0
+        }
+      },
+      "x-source": {
+        "case": "access/module-methods-a4",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Перерахунок з дати в закритому періоді відмовляє",
+      "description": "Сценарій «Виправлення заднім числом перераховують ФІФО; інкрементний розрахунок = повний; закритий період», крок 13 «Перерахунок з дати в закритому періоді відмовляє»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-03-01"
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.03.2026. Документи з датою 01.03.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-03-01",
+          "lockDate": "2026-03-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "inventory/backdated-corrections-recalc",
+        "step": 13,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перерахунок собівартості без організації",
+      "description": "Сценарій «Параметри методів модулів — місяць, рік, перелік, список, булеві», крок 11 «Перерахунок собівартості без організації»",
+      "params": [
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Не заповнено поле «Організація»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "org",
+              "message": "Не заповнено поле «Організація»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/org"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/module-params",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

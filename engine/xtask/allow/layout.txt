@@ -1,0 +1,13 @@
+# Allowlist of `cargo xtask check-deps`, check `layout` (engine/xtask/README.md).
+# The standard module layout: `lib-lines` lib.rs over 150 lines, `file-lines` any file over 1500
+# lines, `<Trait> <file> N` impls of
+# DocumentType/ClosingStep/Report/PrintForm/Calculator/Query/Command/Trial*/CatalogType/SetupStep/Invariant/Extension
+# outside documents/, closing/, reports/, documents|reports|print/, calculators/, usecases/,
+# model/, setup/, rules|invariants|registers/, extensions/. The core (engine): only Extension
+# outside extensions/.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

@@ -1,0 +1,13 @@
+# Allowlist of `cargo xtask check-deps`, check `module-tree` (engine/xtask/README.md).
+# Every mod-* crate except the application crates mod-demo and mod-migration has the folders of
+# the module guide: `folder <path>` a folder of src/ or of an area (mod-payroll hr, payroll;
+# mod-vat invoices, vat_return, sea, control) that is not model, domain, registers, documents,
+# calculators, closing, reports, regforms, print, queries, rules, ports, extensions, import,
+# usecases, setup; `file <path>` a file there other than lib.rs, sections.rs (src/) or mod.rs
+# (area); `missing <path>` no model/.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

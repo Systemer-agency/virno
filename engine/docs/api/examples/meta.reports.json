@@ -1,0 +1,179 @@
+{
+  "method": "meta.reports",
+  "examples": [
+    {
+      "name": "Звіти — оборотно-сальдова відомість",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 13 «Звіти — оборотно-сальдова відомість»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "trial_balance",
+            "label": "Оборотно-сальдова відомість",
+            "module": "engine",
+            "params": [
+              {
+                "name": "org",
+                "label": "Організація",
+                "kind": "REF",
+                "required": true,
+                "readOnly": false,
+                "refType": "organization"
+              },
+              {
+                "name": "from",
+                "label": "Початок періоду",
+                "kind": "DATE",
+                "required": true,
+                "readOnly": false
+              },
+              {
+                "name": "to",
+                "label": "Кінець періоду",
+                "kind": "DATE",
+                "required": true,
+                "readOnly": false
+              }
+            ],
+            "printForms": [
+              {
+                "code": "generic_report",
+                "label": "Звіт (загальна форма)",
+                "default": true
+              }
+            ],
+            "placements": [
+              {
+                "section": "reporting",
+                "group": "reports",
+                "order": 10,
+                "visible": {
+                  "op": "NOT",
+                  "of": {
+                    "op": "FLAG",
+                    "name": "entrepreneur"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "code": "account_card",
+            "label": "Картка рахунку",
+            "module": "engine",
+            "params": [
+              {
+                "name": "org",
+                "label": "Організація",
+                "kind": "REF",
+                "required": true,
+                "readOnly": false,
+                "refType": "organization"
+              },
+              {
+                "name": "from",
+                "label": "Початок періоду",
+                "kind": "DATE",
+                "required": true,
+                "readOnly": false
+              },
+              {
+                "name": "to",
+                "label": "Кінець періоду",
+                "kind": "DATE",
+                "required": true,
+                "readOnly": false
+              }
+            ],
+            "printForms": [
+              {
+                "code": "generic_report",
+                "label": "Звіт (загальна форма)",
+                "default": true
+              }
+            ],
+            "placements": [
+              {
+                "section": "reporting",
+                "group": "reports",
+                "order": 20,
+                "visible": {
+                  "op": "NOT",
+                  "of": {
+                    "op": "FLAG",
+                    "name": "entrepreneur"
+                  }
+                }
+              }
+            ],
+            "sortable": false
+          },
+          {
+            "code": "account_analysis",
+            "label": "Аналіз рахунку",
+            "module": "engine",
+            "params": [
+              {
+                "name": "org",
+                "label": "Організація",
+                "kind": "REF",
+                "required": true,
+                "readOnly": false,
+                "refType": "organization"
+              },
+              {
+                "name": "from",
+                "label": "Початок періоду",
+                "kind": "DATE",
+                "required": true,
+                "readOnly": false
+              },
+              {
+                "name": "to",
+                "label": "Кінець періоду",
+                "kind": "DATE",
+                "required": true,
+                "readOnly": false
+              }
+            ],
+            "printForms": [
+              {
+                "code": "generic_report",
+                "label": "Звіт (загальна форма)",
+                "default": true
+              }
+            ],
+            "placements": [
+              {
+                "section": "reporting",
+                "group": "reports",
+                "order": 30,
+                "visible": {
+                  "op": "NOT",
+                  "of": {
+                    "op": "FLAG",
+                    "name": "entrepreneur"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "x-truncated": {
+          "": 108,
+          "/0/params": 8,
+          "/1/params": 8,
+          "/2/params": 6
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

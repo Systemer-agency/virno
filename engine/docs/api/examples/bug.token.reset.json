@@ -1,0 +1,40 @@
+{
+  "method": "bug.token.reset",
+  "examples": [
+    {
+      "name": "Повернути вбудовані токени",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 34 «Повернути вбудовані токени»",
+      "params": [
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "issues": {
+            "source": "NONE",
+            "configured": false,
+            "builtIn": false
+          },
+          "files": {
+            "source": "NONE",
+            "configured": false,
+            "builtIn": false
+          },
+          "repo": "example-org/oblik",
+          "filesRepo": "example-org/oblik-bug-files",
+          "webUrl": "http://127.0.0.1:9",
+          "canChange": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 34,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

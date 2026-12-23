@@ -1,0 +1,166 @@
+{
+  "method": "api.search",
+  "examples": [
+    {
+      "name": "Пошук типу документа «податкова накладна»",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 5 «Пошук типу документа «податкова накладна»»",
+      "params": [
+        {
+          "name": "query",
+          "value": "податкова накладна"
+        },
+        {
+          "name": "kinds",
+          "value": [
+            "DOCUMENT_TYPE"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "words": [
+            "податкова",
+            "накладна"
+          ],
+          "items": [
+            {
+              "kind": "DOCUMENT_TYPE",
+              "ref": "doc:vat.tax_invoice",
+              "label": "Податкова накладна",
+              "module": "vat",
+              "matched": 2,
+              "whole": true,
+              "score": 60,
+              "target": {
+                "kind": "DOCUMENT_JOURNAL",
+                "type": "vat.tax_invoice"
+              }
+            },
+            {
+              "kind": "DOCUMENT_TYPE",
+              "ref": "doc:vat.incoming_tax_invoice",
+              "label": "Вхідна податкова накладна",
+              "module": "vat",
+              "matched": 2,
+              "whole": true,
+              "score": 60,
+              "target": {
+                "kind": "DOCUMENT_JOURNAL",
+                "type": "vat.incoming_tax_invoice"
+              }
+            },
+            {
+              "kind": "DOCUMENT_TYPE",
+              "ref": "doc:trade.transport_note",
+              "label": "Товарно-транспортна накладна",
+              "module": "trade",
+              "matched": 1,
+              "whole": false,
+              "score": 30,
+              "target": {
+                "kind": "DOCUMENT_JOURNAL",
+                "type": "trade.transport_note"
+              }
+            }
+          ],
+          "total": 10,
+          "hint": "Пошук іде за описом API (методи, типи документів і довідників, звіти, форми ДПС, правила розрахунку, рецепти) і за екранами (розділи, обробки, налаштування, сторінки довідки; target — екран, посилання — ui.target.resolve), а не за даними бази: товар, контрагента чи працівника шукайте catalog.list {type, search} (типи довідників — meta.catalogTypes), документ — doc.list {org, types, search}. params звіту: «?» — необов'язковий; повна схема — api.schema {ref}"
+        },
+        "x-truncated": {
+          "/items": 7
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Позиція довідника — не опис API — нічого не знаходить, підказка веде до catalog.list",
+      "description": "Сценарій «api.search словами бухгалтера — питання набору оцінки знаходять рецепти, звіти й типи документів», крок 39 «Позиція довідника — не опис API — нічого не знаходить, підказка веде до catalog.list»",
+      "params": [
+        {
+          "name": "query",
+          "value": "кава в зернах"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "words": [
+            "кава",
+            "зернах"
+          ],
+          "items": [],
+          "total": 0,
+          "hint": "Пошук іде за описом API (методи, типи документів і довідників, звіти, форми ДПС, правила розрахунку, рецепти) і за екранами (розділи, обробки, налаштування, сторінки довідки; target — екран, посилання — ui.target.resolve), а не за даними бази: товар, контрагента чи працівника шукайте catalog.list {type, search} (типи довідників — meta.catalogTypes), документ — doc.list {org, types, search}. params звіту: «?» — необов'язковий; повна схема — api.schema {ref}"
+        }
+      },
+      "x-source": {
+        "case": "api/search-accountant-words",
+        "step": 39,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Звіт у результатах — з параметрами, обов'язкові без «?»",
+      "description": "Сценарій «api.search словами бухгалтера — питання набору оцінки знаходять рецепти, звіти й типи документів», крок 37 «Звіт у результатах — з параметрами, обов'язкові без «?»»",
+      "params": [
+        {
+          "name": "query",
+          "value": "ліміт доходу ФОП"
+        },
+        {
+          "name": "kinds",
+          "value": [
+            "REPORT"
+          ]
+        },
+        {
+          "name": "limit",
+          "value": 1
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "words": [
+            "ліміт",
+            "доходу",
+            "фоп"
+          ],
+          "items": [
+            {
+              "kind": "REPORT",
+              "ref": "report:fop.limit_monitor",
+              "label": "Ліміт доходу платника єдиного податку",
+              "module": "fop",
+              "params": [
+                "org",
+                "year"
+              ],
+              "matched": 3,
+              "whole": true,
+              "score": 86,
+              "target": {
+                "kind": "REPORT",
+                "code": "fop.limit_monitor"
+              }
+            }
+          ],
+          "total": 7,
+          "hint": "Пошук іде за описом API (методи, типи документів і довідників, звіти, форми ДПС, правила розрахунку, рецепти) і за екранами (розділи, обробки, налаштування, сторінки довідки; target — екран, посилання — ui.target.resolve), а не за даними бази: товар, контрагента чи працівника шукайте catalog.list {type, search} (типи довідників — meta.catalogTypes), документ — doc.list {org, types, search}. params звіту: «?» — необов'язковий; повна схема — api.schema {ref}"
+        }
+      },
+      "x-source": {
+        "case": "api/search-accountant-words",
+        "step": 37,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

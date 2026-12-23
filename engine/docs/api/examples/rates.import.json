@@ -1,0 +1,121 @@
+{
+  "method": "rates.import",
+  "examples": [
+    {
+      "name": "CSV — курс JPY за 100 одиниць перераховано на одну",
+      "description": "Сценарій «Курси НБУ з файлу bank.gov.ua: JSON періоду EUR — додано 2, замінено 1, без змін 1, попередження про закритий період; XML дня — USD, DZD пропущено; CSV — JPY за 100 одиниць = 0,275», крок 9 «CSV — курс JPY за 100 одиниць перераховано на одну»",
+      "params": [
+        {
+          "name": "fileName",
+          "value": "jpy.csv"
+        },
+        {
+          "name": "base64",
+          "value": "ZXhjaGFuZ2VkYXRlO2NjO3JhdGU7dW5pdHMNCjA0LjEyLjIwMjY7SlBZOzI3LDUwMDA7MTAwDQo="
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "currencies": [
+            {
+              "currency": "JPY",
+              "from": "2026-12-04",
+              "to": "2026-12-04",
+              "added": 1,
+              "replaced": 0,
+              "unchanged": 0
+            }
+          ],
+          "added": 1,
+          "replaced": 0,
+          "unchanged": 0,
+          "skipped": [],
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "cash/rates-import-nbu-file",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Повторний імпорт того самого файлу нічого не змінює",
+      "description": "Сценарій «Курси НБУ з файлу bank.gov.ua: JSON періоду EUR — додано 2, замінено 1, без змін 1, попередження про закритий період; XML дня — USD, DZD пропущено; CSV — JPY за 100 одиниць = 0,275», крок 6 «Повторний імпорт того самого файлу нічого не змінює»",
+      "params": [
+        {
+          "name": "base64",
+          "value": "Wwp7IAoiZXhjaGFu…",
+          "x-truncated": {
+            "": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "currencies": [
+            {
+              "currency": "EUR",
+              "from": "2026-12-01",
+              "to": "2026-12-04",
+              "added": 0,
+              "replaced": 0,
+              "unchanged": 4
+            }
+          ],
+          "added": 0,
+          "replaced": 0,
+          "unchanged": 4,
+          "skipped": [],
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "cash/rates-import-nbu-file",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Файл не з курсами — помилка, нічого не записано",
+      "description": "Сценарій «Курси НБУ з файлу bank.gov.ua: JSON періоду EUR — додано 2, замінено 1, без змін 1, попередження про закритий період; XML дня — USD, DZD пропущено; CSV — JPY за 100 одиниць = 0,275», крок 12 «Файл не з курсами — помилка, нічого не записано»",
+      "params": [
+        {
+          "name": "fileName",
+          "value": "statement.csv"
+        },
+        {
+          "name": "base64",
+          "value": "0JTQsNGC0LA70KHRg9C80LA70J/RgNC40LfQvdCw0YfQtdC90L3RjwowMS4wNC4yMDI2OzEwMC4wMDvQntC/0LvQsNGC0LAK"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Файл не схожий на курси НБУ: потрібен JSON, XML або CSV сервісу «Офіційний курс гривні щодо іноземних валют» bank.gov.ua (поля exchangedate, cc, rate)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "base64",
+              "message": "Файл не схожий на курси НБУ: потрібен JSON, XML або CSV сервісу «Офіційний курс гривні щодо іноземних валют» bank.gov.ua (поля exchangedate, cc, rate)",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/base64"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "cash/rates-import-nbu-file",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

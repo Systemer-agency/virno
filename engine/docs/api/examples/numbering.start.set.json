@@ -1,0 +1,90 @@
+{
+  "method": "numbering.start.set",
+  "examples": [
+    {
+      "name": "Початковий номер ПКО за 2026 рік — 10; останній номер ПКО-000002 видала програма",
+      "description": "Сценарій «Початковий номер після власних ордерів — останній номер ПКО-000002, наступний ПКО-000010», крок 3 «Початковий номер ПКО за 2026 рік — 10; останній номер ПКО-000002 видала програма»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "type",
+          "value": "cash.receipt"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "start",
+          "value": 10
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "type": "cash.receipt",
+          "label": "Прибуткові касові ордери",
+          "prefix": "ПКО-",
+          "last": 2,
+          "start": 10,
+          "next": "ПКО-000010"
+        }
+      },
+      "x-source": {
+        "case": "engine-core/numbering-start-after-own-numbers",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Вид документа без нумерації програми — відхилено",
+      "description": "Сценарій «Перенесення з BAS посеред року — нумерація ПКО продовжується з 458, пропусків 1…457 немає», крок 9 «Вид документа без нумерації програми — відхилено»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "type",
+          "value": "no_such_type"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "start",
+          "value": 10
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вид документа «no_such_type» не має нумерації, яку веде програма",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "type",
+              "message": "Вид документа «no_such_type» не має нумерації, яку веде програма",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/type"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/numbering-start-from-bas",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

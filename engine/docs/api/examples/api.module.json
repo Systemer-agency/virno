@@ -1,0 +1,135 @@
+{
+  "method": "api.module",
+  "examples": [
+    {
+      "name": "Модуль «Зарплата і кадри» з областю «Кадри»",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 2 «Модуль «Зарплата і кадри» з областю «Кадри»»",
+      "params": [
+        {
+          "name": "code",
+          "value": "payroll"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "code": "payroll",
+          "kind": "MODULE",
+          "label": "Зарплата і кадри",
+          "summary": "Нарахування, податки, ЄСВ, табель",
+          "methods": [
+            {
+              "name": "hr.disciplinaryAction.list",
+              "summary": "Чинні на дату дисциплінарні стягнення працівника (не зняті, строк дії не минув)",
+              "kind": "QUERY"
+            },
+            {
+              "name": "hr.event.list",
+              "summary": "Кадрові події за період: документ, тип, дата дії, працівник, зміст змін",
+              "kind": "QUERY"
+            },
+            {
+              "name": "hr.militaryReconciliation.fill",
+              "summary": "Рядки звіряння військового обліку з розбіжностей у картках осіб на обліку, без запису",
+              "kind": "QUERY"
+            }
+          ],
+          "model": {
+            "documentTypes": [
+              "…",
+              "…",
+              "…"
+            ],
+            "catalogTypes": [
+              "…",
+              "…",
+              "…"
+            ],
+            "reports": [
+              "…",
+              "…",
+              "…"
+            ],
+            "registers": [
+              "…",
+              "…",
+              "…"
+            ],
+            "regforms": [
+              "…",
+              "…",
+              "…"
+            ],
+            "processors": [
+              "…",
+              "…",
+              "…"
+            ],
+            "sections": [
+              "…",
+              "…",
+              "…"
+            ],
+            "settings": [
+              "…",
+              "…",
+              "…"
+            ]
+          },
+          "guides": [
+            {
+              "topic": "payroll_summary",
+              "label": "Зарплата за місяць — нараховано, утримано, до виплати",
+              "readOnly": true
+            },
+            {
+              "topic": "close_month",
+              "label": "Закрити місяць",
+              "readOnly": false
+            },
+            {
+              "topic": "vacation_pay",
+              "label": "Відпускні працівника — середньоденна зарплата, дні й сума",
+              "readOnly": true
+            }
+          ],
+          "next": "api.method {name} — повна схема з прикладами; api.schema {ref}: \"doc:<type>\" — тіло документа, \"report:<code>\" — параметри звіту, \"register:<code>\" — поля руху регістра",
+          "namespaces": [
+            {
+              "code": "hr",
+              "label": "Кадри",
+              "methods": 15
+            },
+            {
+              "code": "payroll",
+              "label": "Зарплата: розрахунок, виплата, звіти",
+              "methods": 13
+            }
+          ]
+        },
+        "x-truncated": {
+          "/guides": 1,
+          "/methods": 25,
+          "/model/catalogTypes": 4,
+          "/model/documentTypes": 30,
+          "/model/processors": 4,
+          "/model/regforms": 4,
+          "/model/registers": 4,
+          "/model/reports": 26,
+          "/model/settings": 3,
+          "/model/catalogTypes/0": 2,
+          "/model/catalogTypes/1": 2,
+          "/model/catalogTypes/2": 3,
+          "…": 21
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

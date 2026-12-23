@@ -1,0 +1,41 @@
+{
+  "method": "norms.series.import",
+  "examples": [
+    {
+      "name": "Імпорт проєктного індексу за грудень 2027 додає місяць",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 18 «Імпорт проєктного індексу за грудень 2027 додає місяць»",
+      "params": [
+        {
+          "name": "code",
+          "value": "payroll.cpi_monthly"
+        },
+        {
+          "name": "csv",
+          "value": "місяць;значення\n2027-12;100.5\n"
+        },
+        {
+          "name": "status",
+          "value": "PROPOSED"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "code": "payroll.cpi_monthly",
+          "added": [
+            "2027-12"
+          ],
+          "replaced": [],
+          "unchanged": []
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 18,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

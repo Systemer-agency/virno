@@ -1,0 +1,5 @@
+-- The generated migrations of epoch 9: the simple
+-- changes of the schema after the release of e9.txt (a new table, a column at the end, an index),
+-- each under `-- migration <id>`, written once by
+-- `SCHEMA_UPDATE=1 cargo test -p edition-community --test product -- schema::` from the difference
+-- of the declarations from the schema before it (`store::schema::changes`). Not edited by hand.

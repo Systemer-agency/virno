@@ -1,0 +1,10 @@
+error[E0308]: mismatched types
+  --> tests/seal_ui/norm_not_in_force_unhandled.rs:15:5
+   |
+14 | fn hours(ctx: &engine::ReadCtx<'_>, date: engine::kernel::Date) -> engine::Result<engine::kernel::Hours> {
+   |                                                                    ------------------------------------- expected `std::result::Result<engine::kernel::Hours, engine::Error>` because of return type
+15 |     VOD_HOURS.on(ctx, date)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<Hours, Error>`, found `Result<Option<Hours>, Error>`
+   |
+   = note: expected enum `Result<Hours, Error>`
+              found enum `Result<std::option::Option<Hours>, Error>`

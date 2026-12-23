@@ -1,0 +1,27 @@
+error[E0433]: cannot find `testing` in `engine`
+ --> tests/seal_ui/testing_raw.rs:7:23
+  |
+7 |     let rec = engine::testing::recorder(doc.id, doc.org, doc.moment());
+  |                       ^^^^^^^ could not find `testing` in `engine`
+  |
+note: found an item that was configured out
+ --> $WORKSPACE/engine/crates/engine/src/lib.rs
+  |
+  | #[cfg(any(test, feature = "test-stubs"))]
+  |          ------------------------------ the item is gated here
+  | pub use accounting::testing;
+  |                     ^^^^^^^
+
+error[E0433]: cannot find `testing` in `engine`
+ --> tests/seal_ui/testing_raw.rs:8:13
+  |
+8 |     engine::testing::raw(ctx).insert_movement(&rec, "primary", m)?;
+  |             ^^^^^^^ could not find `testing` in `engine`
+  |
+note: found an item that was configured out
+ --> $WORKSPACE/engine/crates/engine/src/lib.rs
+  |
+  | #[cfg(any(test, feature = "test-stubs"))]
+  |          ------------------------------ the item is gated here
+  | pub use accounting::testing;
+  |                     ^^^^^^^

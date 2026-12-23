@@ -1,0 +1,14 @@
+error[E0624]: associated function `of_finding` is private
+ --> tests/seal_ui/diagnostic_of_any_finding.rs:6:34
+  |
+6 |       engine::closing::Diagnostic::of_finding(engine::closing::Severity::Warning, "", f)
+  |                                    ^^^^^^^^^^ private associated function
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/closing.rs
+  |
+  | /     pub(crate) fn of_finding(
+  | |         severity: Severity,
+  | |         rule: &str,
+  | |         f: &crate::platform::integrity::Finding,
+  | |     ) -> Self {
+  | |_____________- private associated function defined here

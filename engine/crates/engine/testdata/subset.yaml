@@ -1,0 +1,39 @@
+# The content of the test pack: rows chosen of the full set;
+# `absent` — codes the scan found that the set does not have (named on purpose by the tests:
+# an unknown country XX, the code КЗЕП 99.99.99), or tokens that are not codes.
+engine.kved:
+  rows: 102
+  of: 615
+  absent: ["07.12", "41.25", "44.20", "62.99"]
+engine.countries:
+  rows: 17
+  of: 251
+  absent: ["XX"]
+engine.kzep:
+  rows: 32
+  of: 271
+  absent: ["99", "99.99", "99.99.99"]
+engine.tax_offices:
+  rows: 18
+  of: 161
+  absent: []
+engine.treasury_kyiv:
+  rows: 14
+  of: 14
+  absent: []
+engine.banks:
+  rows: 15
+  of: 15
+  absent: []
+trade.pkv:
+  rows: 11
+  of: 165
+  absent: []
+statements.kved_nace:
+  rows: 202
+  of: 975
+  absent: []
+cash.kyiv_payees:
+  rows: 7
+  of: 7
+  absent: []

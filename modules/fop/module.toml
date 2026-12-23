@@ -1,0 +1,9 @@
+code = "fop"
+name = "ФОП і єдиний податок"
+tier = "ledger"
+type = "FopModule"
+order = 180
+
+[[client]]
+file = "../../engine/app/lib/features/fop/fop_module.dart"
+name = "fopModule"

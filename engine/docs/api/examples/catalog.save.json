@@ -1,0 +1,540 @@
+{
+  "method": "catalog.save",
+  "examples": [
+    {
+      "name": "Єна JPY без цифрового коду — записано",
+      "description": "Сценарій «Довідник валют — літерний і цифровий коди за ISO 4217», крок 7 «Єна JPY без цифрового коду — записано»",
+      "params": [
+        {
+          "name": "type",
+          "value": "currency"
+        },
+        {
+          "name": "item",
+          "value": {
+            "name": "Єна",
+            "data": {},
+            "code": "JPY"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$currency:JPY",
+          "type": "currency",
+          "code": "JPY",
+          "name": "Єна",
+          "parent": null,
+          "parent$": null,
+          "isGroup": false,
+          "org": null,
+          "deletionMark": false,
+          "data": {},
+          "createdAt": "2026-11-20T10:00:00Z",
+          "updatedAt": "2026-11-20T10:00:00Z",
+          "version": 1,
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {}
+        }
+      },
+      "x-source": {
+        "case": "engine-data/currency-iso4217",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Агент створює контрагента з requestId «req-1»",
+      "description": "Сценарій «Агент записує дані від імені людини — журнал «через ШІ-агента», ідемпотентний requestId, пробний запуск з проводками», крок 2 «Агент створює контрагента з requestId «req-1»»",
+      "params": [
+        {
+          "name": "type",
+          "value": "counterparty"
+        },
+        {
+          "name": "requestId",
+          "value": "req-1"
+        },
+        {
+          "name": "item",
+          "value": {
+            "name": "ТОВ «Бета»",
+            "data": {
+              "kind": "LEGAL",
+              "edrpou": "42000021"
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$beta",
+          "type": "counterparty",
+          "code": "00002",
+          "name": "ТОВ «Бета»",
+          "parent": null,
+          "parent$": null,
+          "isGroup": false,
+          "org": null,
+          "deletionMark": false,
+          "data": {
+            "kind": "LEGAL",
+            "edrpou": "42000021",
+            "taxSystem": "UNKNOWN",
+            "risky": false,
+            "derivedValues": {
+              "vatPayer": false
+            },
+            "vatPayer": false,
+            "kind$": "Юридична особа",
+            "taxSystem$": "Не відомо"
+          },
+          "createdAt": "2026-03-31T10:00:00Z",
+          "updatedAt": "2026-03-31T10:00:00Z",
+          "version": 1,
+          "createdBy": {
+            "id": "$anna",
+            "name": "Анна Коваль"
+          },
+          "updatedBy": {
+            "id": "$anna",
+            "name": "Анна Коваль"
+          },
+          "warnings": [
+            {
+              "field": "data.edrpou",
+              "message": "Код ЄДРПОУ 42000021: контрольний розряд не збігається — перевірте код",
+              "code": "engine.requisite_check_digit",
+              "fix": {
+                "kind": "ACTION",
+                "target": "FIELD",
+                "object": "counterparty",
+                "field": "edrpou",
+                "how": "Перевірте код за документами контрагента"
+              }
+            }
+          ],
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "country": {
+              "visible": false
+            },
+            "nonresidentKind": {
+              "visible": false
+            },
+            "currency": {
+              "visible": false
+            },
+            "vatPayerFrom": {
+              "visible": false
+            },
+            "fopRegistry": {
+              "visible": false
+            },
+            "fopRegistryDate": {
+              "visible": false
+            }
+          }
+        }
+      },
+      "x-source": {
+        "case": "api/agent-write",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Ціну договору в картці змінено на 600 000,00",
+      "description": "Сценарій «Собівартість послуг: ціна договору — з картки на момент закриття (перезакриття бере нову), валютний договір — як договір без ціни», крок 4 «Ціну договору в картці змінено на 600 000,00»",
+      "params": [
+        {
+          "name": "type",
+          "value": "contract"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "item",
+          "value": {
+            "id": "$contract",
+            "name": "Договір на впровадження системи № Д-9",
+            "data": {
+              "org": "$org",
+              "counterparty": "$client",
+              "kind": "SALE",
+              "vatMode": "EXCLUDED",
+              "contractPrice": 600000
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$contract",
+          "type": "contract",
+          "code": "00001",
+          "name": "Договір на впровадження системи № Д-9",
+          "parent": null,
+          "parent$": null,
+          "isGroup": false,
+          "org": "$org",
+          "deletionMark": false,
+          "data": {
+            "org": "$org",
+            "counterparty": "$client",
+            "kind": "SALE",
+            "vatMode": "EXCLUDED",
+            "contractPrice": 600000,
+            "main": false,
+            "paymentDays": 0,
+            "supplyPlaceAbroad": false,
+            "loanUse": "OPERATING",
+            "manualFields": [
+              "vatMode"
+            ],
+            "derivedValues": {
+              "kind": "SALE",
+              "currency": "$currency:UAH",
+              "activity": "OPERATING"
+            },
+            "currency": "$currency:UAH",
+            "activity": "OPERATING",
+            "org$": "ТОВ «Тестова організація»",
+            "counterparty$": "ТОВ «Дельта-Банк Сервіс»",
+            "kind$": "З покупцем",
+            "currency$": "UAH Гривня",
+            "vatMode$": "ПДВ зверху ціни",
+            "activity$": "Операційна",
+            "loanUse$": "Операційна діяльність"
+          },
+          "createdAt": "2026-02-28T10:00:00Z",
+          "updatedAt": "2026-02-28T10:00:00Z",
+          "version": 2,
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "vatExemptBasis": {
+              "visible": false
+            },
+            "vatBenefitCode": {
+              "visible": false
+            },
+            "defenceStateContract": {
+              "visible": false
+            },
+            "vatModeConfirmed": {
+              "visible": false
+            },
+            "account": {
+              "visible": false
+            },
+            "principal": {
+              "visible": false
+            },
+            "rate": {
+              "visible": false
+            },
+            "overdueRate": {
+              "visible": false
+            },
+            "dayCount": {
+              "visible": false
+            },
+            "interestMethod": {
+              "visible": false
+            },
+            "startDate": {
+              "visible": false
+            },
+            "maturityDate": {
+              "visible": false
+            },
+            "scheduleMethod": {
+              "visible": false
+            },
+            "paymentsCount": {
+              "visible": false
+            },
+            "paymentDay": {
+              "visible": false
+            },
+            "firstPaymentDate": {
+              "visible": false
+            },
+            "depositAccount": {
+              "visible": false
+            },
+            "asset": {
+              "visible": false
+            },
+            "fairValue": {
+              "visible": false
+            },
+            "paymentAmount": {
+              "visible": false
+            },
+            "ownershipTransfer": {
+              "visible": false
+            },
+            "objectValue": {
+              "visible": false
+            },
+            "expense": {
+              "visible": false
+            },
+            "incomeAccount": {
+              "visible": false
+            },
+            "interestExpenseItem": {
+              "visible": false
+            },
+            "commissionFeePercent": {
+              "visible": false
+            },
+            "reportTermDays": {
+              "visible": false
+            },
+            "loanUse": {
+              "visible": false
+            },
+            "vatMode": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            }
+          }
+        }
+      },
+      "x-source": {
+        "case": "closing/services-contract-price-as-in-card-and-currency",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідомий тип довідника — 1004 від рушія",
+      "description": "Сценарій «Довідник — правила реквізитів з метаданих разом з помилками рушія», крок 4 «Невідомий тип довідника — 1004 від рушія»",
+      "params": [
+        {
+          "name": "type",
+          "value": "nope"
+        },
+        {
+          "name": "item",
+          "value": {
+            "name": "Х"
+          }
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Невідомий тип довідника «nope»",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalogType",
+          "id": "nope"
+        }
+      },
+      "x-source": {
+        "case": "api/catalog-rules",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Зміна картки з невідомим ключем — 1001, картка та сама",
+      "description": "Сценарій «Невідоме поле — 1001 у шапці, рядку, таблиці й картці, усі помилки разом», крок 7 «Зміна картки з невідомим ключем — 1001, картка та сама»",
+      "params": [
+        {
+          "name": "type",
+          "value": "counterparty"
+        },
+        {
+          "name": "item",
+          "value": {
+            "id": "$buyer",
+            "data": {
+              "kind": "LEGAL",
+              "edrpou": "41000007",
+              "taxSystem": "UNKNOWN",
+              "risky": false,
+              "derivedValues": {
+                "vatPayer": false
+              },
+              "vatPayer": false,
+              "kind$": "Юридична особа",
+              "taxSystem$": "Не відомо",
+              "edrpu": "41000007"
+            },
+            "name": "ТОВ «Альфа»"
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Невідоме поле «edrpu»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "data.edrpu",
+              "message": "Невідоме поле «edrpu»",
+              "code": "UNKNOWN_FIELD",
+              "rule": null,
+              "params": null,
+              "pointer": "/data/edrpu"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/unknown-field-rejected",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Агент Анни з токеном READ не пише навіть там, де Анна може",
+      "description": "Сценарій «Вузька роль — чужий документ і методи ролей недоступні (1007), «Адміністратор» і своє — доступні», крок 20 «Агент Анни з токеном READ не пише навіть там, де Анна може»",
+      "params": [
+        {
+          "name": "type",
+          "value": "counterparty"
+        },
+        {
+          "name": "item",
+          "value": {
+            "name": "ТОВ «Бета»",
+            "data": {
+              "kind": "LEGAL",
+              "edrpou": "42000021"
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Токен агента дає лише читання (READ), а метод «catalog.save» записує (x-effect DATA). Попросіть людину видати токен з доступом WRITE",
+        "data": {
+          "method": "catalog.save",
+          "effect": "DATA",
+          "reason": "READ_ONLY",
+          "need": "WRITE",
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "access/narrow-role",
+        "step": 20,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Анна записує картку версії 1 — 1005 з автором",
+      "description": "Сценарій «Історія елемента довідника — версії, порівняння, конфлікт, позначка, відновлення», крок 5 «Анна записує картку версії 1 — 1005 з автором»",
+      "params": [
+        {
+          "name": "type",
+          "value": "counterparty"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "item",
+          "value": {
+            "id": "$alpha",
+            "name": "ТОВ «Альфа»",
+            "data": {
+              "kind": "LEGAL",
+              "edrpou": "42000015"
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1005,
+        "message": "Поки ви редагували «Контрагент: ТОВ «Альфа»», його змінено: Олег Петренко, 10:00 (версія 2, у вашій формі — 1). Ваші зміни ще не записано. Натисніть «Порівняти», щоб побачити зміни, або «Оновити», щоб завантажити актуальну версію",
+        "data": {
+          "kind": "CONFLICT",
+          "entity": "catalog",
+          "id": "$alpha",
+          "currentVersion": 2,
+          "yourVersion": 1,
+          "changedBy": {
+            "id": "$oleg",
+            "name": "Олег Петренко"
+          },
+          "changedAt": "2026-03-31T10:00:00Z",
+          "action": "SAVE"
+        }
+      },
+      "x-source": {
+        "case": "audit/catalog-history",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

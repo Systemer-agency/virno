@@ -1,0 +1,72 @@
+{
+  "method": "norms.effective.get",
+  "examples": [
+    {
+      "name": "payroll.indexation_threshold: 30.06.2002 — день до версії з 01.07.2002",
+      "description": "Сценарій «Норми зарплати з версіями: день до і день «діє з» кожної нової версії — значення, підстава або «не задано» / «не діє»», крок 35 «payroll.indexation_threshold: 30.06.2002 — день до версії з 01.07.2002»",
+      "params": [
+        {
+          "name": "code",
+          "value": "payroll.indexation_threshold"
+        },
+        {
+          "name": "date",
+          "value": "2002-06-30"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "code": "payroll.indexation_threshold",
+          "date": "2002-06-30",
+          "state": "UNSET",
+          "label": "Норму «Поріг індексації, %» на 30.06.2002 не задано"
+        }
+      },
+      "x-source": {
+        "case": "payroll/norm-versions-np5c",
+        "step": 35,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Код, якого не оголошує жоден модуль, — помилка поля",
+      "description": "Сценарій «Норма законодавства на дату — чинна версія, шар і підстава або «не задано» / «не діє»», крок 7 «Код, якого не оголошує жоден модуль, — помилка поля»",
+      "params": [
+        {
+          "name": "code",
+          "value": "no_such_norm"
+        },
+        {
+          "name": "date",
+          "value": "2026-11-22"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Норму законодавства «no_such_norm» не оголошує жоден модуль програми: версію не записано",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "code",
+              "message": "Норму законодавства «no_such_norm» не оголошує жоден модуль програми: версію не записано",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/code"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-data/norm-effective-on-date",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

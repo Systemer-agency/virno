@@ -1,0 +1,13 @@
+# Allowlist of `cargo xtask check-deps`, check `analytics-decomposition` (engine/xtask/README.md).
+# A value of analytics finds its place on a side of an entry (a slot of the subconto, the cost
+# object, a pair of the set) only in engine::platform::analytics: outside
+# engine/crates/engine/src/platform/analytics/, a slot placed by its kind (subconto_index followed
+# by an indexed assignment in its statement), a function named subs_by_kind or subconto_for, a
+# string literal of SQL naming led_core_dim_set. The list is empty and stays so (a ban). Key:
+# file, count.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

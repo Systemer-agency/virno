@@ -1,0 +1,202 @@
+{
+  "method": "access.userRoles.set",
+  "examples": [
+    {
+      "name": "Ролі нового користувача — «Бухгалтер»",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 34 «Ролі нового користувача — «Бухгалтер»»",
+      "params": [
+        {
+          "name": "user",
+          "value": "$accountant"
+        },
+        {
+          "name": "roles",
+          "value": [
+            "accountant"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "user": {
+            "id": "$accountant",
+            "name": "Ірина Тестова"
+          },
+          "roles": [
+            {
+              "code": "accountant",
+              "name": "Бухгалтер"
+            }
+          ],
+          "all": false,
+          "count": 1506,
+          "permissions": [
+            {
+              "code": "document:assets.commissioning:READ",
+              "label": "Перегляд: Введення в експлуатацію необоротних активів",
+              "granted": true,
+              "reason": "через роль «Бухгалтер» → «ОЗ і НМА: робота»",
+              "via": [
+                {
+                  "kind": "ROLE",
+                  "code": "accountant",
+                  "label": "Бухгалтер"
+                },
+                {
+                  "kind": "BRICK",
+                  "code": "assets_work",
+                  "label": "ОЗ і НМА: робота"
+                }
+              ]
+            },
+            {
+              "code": "document:assets.commissioning:CREATE",
+              "label": "Створення: Введення в експлуатацію необоротних активів",
+              "granted": true,
+              "reason": "через роль «Бухгалтер» → «ОЗ і НМА: робота»",
+              "via": [
+                {
+                  "kind": "ROLE",
+                  "code": "accountant",
+                  "label": "Бухгалтер"
+                },
+                {
+                  "kind": "BRICK",
+                  "code": "assets_work",
+                  "label": "ОЗ і НМА: робота"
+                }
+              ]
+            },
+            {
+              "code": "document:assets.commissioning:EDIT",
+              "label": "Зміна: Введення в експлуатацію необоротних активів",
+              "granted": true,
+              "reason": "через роль «Бухгалтер» → «ОЗ і НМА: робота»",
+              "via": [
+                {
+                  "kind": "ROLE",
+                  "code": "accountant",
+                  "label": "Бухгалтер"
+                },
+                {
+                  "kind": "BRICK",
+                  "code": "assets_work",
+                  "label": "ОЗ і НМА: робота"
+                }
+              ]
+            }
+          ],
+          "givenBy": []
+        },
+        "x-truncated": {
+          "/permissions": 1503
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 34,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Ролі користувача, якого немає, — 1004",
+      "description": "Сценарій «Ролі користувача відкритої збірки — користувача немає, останній адміністратор», крок 2 «Ролі користувача, якого немає, — 1004»",
+      "params": [
+        {
+          "name": "user",
+          "value": "$id4"
+        },
+        {
+          "name": "roles",
+          "value": [
+            "accountant"
+          ]
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Користувача не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "user",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "access/user-roles-open-roles",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Позначену роль не призначити",
+      "description": "Сценарій «Ролі бази — системні й свої, копія, позначка, ролі користувача, захист від блокування», крок 19 «Позначену роль не призначити»",
+      "params": [
+        {
+          "name": "user",
+          "value": "$oleg"
+        },
+        {
+          "name": "roles",
+          "value": [
+            "cash_payroll"
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Роль «Каса й зарплата» позначено на вилучення",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "roles",
+              "message": "Роль «Каса й зарплата» позначено на вилучення",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/roles"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "access/roles",
+        "step": 19,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Анна — остання з правом «Користувачі й ролі» — не знімає його з себе",
+      "description": "Сценарій «Ролі користувача відкритої збірки — користувача немає, останній адміністратор», крок 3 «Анна — остання з правом «Користувачі й ролі» — не знімає його з себе»",
+      "params": [
+        {
+          "name": "user",
+          "value": "$anna"
+        },
+        {
+          "name": "roles",
+          "value": [
+            "accountant"
+          ]
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Після цієї зміни в базі не лишиться жодного увімкненого користувача з правом «Користувачі й ролі». Спершу надайте це право іншому користувачеві (наприклад, роль «Адміністратор»)",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "access/user-roles-open-roles",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

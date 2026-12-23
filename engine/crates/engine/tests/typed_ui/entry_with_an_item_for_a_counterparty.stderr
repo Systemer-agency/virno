@@ -1,0 +1,8 @@
+error[E0308]: mismatched types
+ --> tests/typed_ui/entry_with_an_item_for_a_counterparty.rs:8:43
+  |
+8 |     let _ = acc::DOMESTIC_CUSTOMERS.with((item, None));
+  |                                           ^^^^ expected `Ref<Counterparty>`, found `Ref<Item>`
+  |
+  = note: expected struct `Ref<engine::kinds::Counterparty>`
+             found struct `Ref<engine::core_catalogs::Item>`

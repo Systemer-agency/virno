@@ -1,0 +1,10 @@
+# Allowlist of `cargo xtask check-deps`, check `engine-root` (engine/xtask/README.md).
+# engine/src root holds only lib.rs, platform/, accounting/ and pub-use re-export files. Keys:
+# root files and directories that are not; `lib-lines engine/crates/engine/src/lib.rs N` counts
+# the lines of lib.rs that are not pub use / mod declarations / comments.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

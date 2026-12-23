@@ -1,0 +1,176 @@
+{
+  "method": "fop.declaration.fill",
+  "examples": [
+    {
+      "name": "Команда форми «Заповнити» — рядки І кварталу за даними обліку, нічого не записує",
+      "description": "Сценарій «Документ «Декларація ЄП» — заповнення, подання, заборона змін, уточнююча», крок 4 «Команда форми «Заповнити» — рядки І кварталу за даними обліку, нічого не записує»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "fop.declaration",
+            "org": "$org",
+            "date": "2026-05-05",
+            "header": {
+              "year": 2026,
+              "periodType": "Q1"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id5",
+          "type": "fop.declaration",
+          "org": "$org",
+          "number": "",
+          "date": "2026-05-05",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "year": 2026,
+            "periodType": "Q1",
+            "form": "F0103309",
+            "termination": false,
+            "toGeneral": false,
+            "payable": "5000.00",
+            "militaryLevy": "1000.00",
+            "submitBy": "2026-05-11",
+            "payBy": "2026-05-20",
+            "docType": "REPORT",
+            "periodType$": "I квартал",
+            "form$": "F0103309 — квартальна (група 3, зміна групи)",
+            "docType$": "Звітна"
+          },
+          "tables": {
+            "rows": [
+              {
+                "code": "01",
+                "lineNumber": "01",
+                "label": "Обсяг доходу за звітний (податковий) період відповідно до статті 292 глави 1 розділу XIV Податкового кодексу України (згідно з підпунктом 1 пункту 291.4 статті 291 глави 1 розділу XIV Податкового кодексу України)",
+                "value": "0.00"
+              },
+              {
+                "code": "02",
+                "lineNumber": "02",
+                "label": "Обсяг доходу, що оподаткований за ставкою 15 відсотків (згідно з пунктом 293.4 статті 293 глави 1 розділу XIV Податкового кодексу України), у звітному (податковому) періоді",
+                "value": "0.00"
+              },
+              {
+                "code": "03",
+                "lineNumber": "03",
+                "label": "Обсяг доходу за звітний (податковий) період відповідно до статті 292 глави 1 розділу XIV Податкового кодексу України (згідно з підпунктом 2 пункту 291.4 статті 291 глави 1 розділу XIV Податкового кодексу України)",
+                "value": "0.00"
+              }
+            ],
+            "kveds": [
+              {
+                "code": "62.01",
+                "name": "Комп'ютерне програмування",
+                "main": true,
+                "excluded": false,
+                "manual": false
+              }
+            ],
+            "esvAnnex": []
+          },
+          "totals": {
+            "total": "5000.00"
+          },
+          "parties": [],
+          "typeLabel": "Декларація платника єдиного податку — ФОП",
+          "org$": "ФОП Декларант",
+          "extra": {
+            "filing": {
+              "form": "F0103309",
+              "period": "2026-Q1",
+              "state": "NOT_FILED",
+              "stateLabel": "не подано",
+              "filings": 0,
+              "docState": "ORIGINAL",
+              "filed": false
+            }
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/tables/rows": 28,
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "fop/declaration-document",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "«Заповнити за даними обліку» в декларації без року — помилка поля «рік»",
+      "description": "Сценарій «Рік звітного періоду ФОП поза календарем — помилка поля «рік», а не збій», крок 4 ««Заповнити за даними обліку» в декларації без року — помилка поля «рік»»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "fop.declaration",
+            "org": "$org",
+            "date": "2026-05-05",
+            "header": {
+              "periodType": "Q1"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Заповніть поля: Рік",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "year",
+              "message": "Заповніть поля: Рік",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/header/year"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "fop/year-out-of-range-is-a-field-error",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

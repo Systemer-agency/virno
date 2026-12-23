@@ -1,0 +1,350 @@
+{
+  "method": "profitTax.declaration.get",
+  "examples": [
+    {
+      "name": "Декларація за I квартал",
+      "description": "Сценарій «Податкові різниці — нарахування і зменшення резерву сумнівних боргів (пп. 139.2.1, 139.2.2 ПКУ)», крок 9 «Декларація за I квартал»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "quarter",
+          "value": 1
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "year": 2026,
+          "quarter": 1,
+          "periodLabel": "I квартал 2026",
+          "from": "2026-01-01",
+          "to": "2026-03-31",
+          "lines": [
+            "…",
+            "…",
+            "…"
+          ],
+          "tax": "1080.00",
+          "taxPreviousPeriod": "0.00",
+          "taxChange": "1080.00",
+          "lossCarriedForward": null,
+          "notes": [
+            "…"
+          ],
+          "differencesDecision": null,
+          "computation": {
+            "income": "6000.00",
+            "expenses": "6000.00",
+            "accountingProfit": "0.00",
+            "taxDifferences": true,
+            "taxDifferencesUnavailable": false,
+            "assets": "…",
+            "reserves": "…",
+            "singleTaxPurchases": "…",
+            "resultBeforeLosses": "6000.00",
+            "priorLosses": "0.00",
+            "priorLossesSource": "NONE",
+            "largeTaxpayer": false,
+            "lossWithinTenPercent": false,
+            "lossesDeducted": "0.00",
+            "taxableProfit": "6000.00",
+            "rate": "0.18",
+            "declaredObject": "6000.00",
+            "tax": "1080.00",
+            "accrued": "1080.00",
+            "delta": "0.00",
+            "lossCarriedForward": "0.00",
+            "regime": "…",
+            "part": "…"
+          },
+          "regime": {
+            "org": "$org",
+            "year": 2026,
+            "priorYearIncome": null,
+            "incomeSource": "NONE",
+            "entered": null,
+            "limit": "40000000.00",
+            "overLimit": false,
+            "policyPeriod": "QUARTER",
+            "policyDifferences": true,
+            "period": "QUARTER",
+            "applyDifferences": true,
+            "overrides": []
+          },
+          "values": {
+            "r001": "6000",
+            "r002": "0",
+            "r003": "6000",
+            "r004": "6000",
+            "r006": "1080",
+            "r017": "1080",
+            "r018": "0",
+            "r019": "1080",
+            "ri": true,
+            "ri0111": "0",
+            "ri0112": "0",
+            "ri0121": "0",
+            "ri0122": "0",
+            "ri01111": "0",
+            "ri01211": "0",
+            "ri01212": "0",
+            "ri03115": "0",
+            "ri0211": "0",
+            "ri0212": "6000",
+            "ri0221": "0",
+            "ri0222": "0",
+            "ri0213": "0",
+            "ri0223": "0",
+            "ri0324": "0",
+            "ri001": "6000",
+            "ri002": "0",
+            "ri003": "6000",
+            "special": false,
+            "r0061": "0",
+            "r0063": "0",
+            "dia": null,
+            "combined": false,
+            "r016": "0",
+            "r020": "0",
+            "r021": "0",
+            "r022": "0"
+          },
+          "xml": "",
+          "fileName": null
+        },
+        "x-truncated": {
+          "/lines": 5,
+          "/lines/0": 4,
+          "/lines/1": 4,
+          "/lines/2": 4,
+          "/notes/0": 4,
+          "/computation/assets": 7,
+          "/computation/reserves": 9,
+          "/computation/singleTaxPurchases": 7,
+          "/computation/regime": 12,
+          "/computation/part": 3
+        }
+      },
+      "x-source": {
+        "case": "closing/profit-tax-diff-doubtful-release-quarterly",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Декларація за 2026 рік — 80 000 + 20 000 = 100 000; 100 000 × 18 % = 18 000,00",
+      "description": "Сценарій «Податкові різниці — уцінка інвестиційної нерухомості через 975: попередження, різниця п. 138.1 як за основним засобом», крок 3 «Декларація за 2026 рік — 80 000 + 20 000 = 100 000; 100 000 × 18 % = 18 000,00»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "year": 2026,
+          "quarter": null,
+          "periodLabel": "2026 рік",
+          "from": "2026-01-01",
+          "to": "2026-12-31",
+          "lines": [
+            "…",
+            "…",
+            "…"
+          ],
+          "tax": "18000.00",
+          "taxPreviousPeriod": "0.00",
+          "taxChange": "18000.00",
+          "lossCarriedForward": "0.00",
+          "notes": [
+            "…"
+          ],
+          "differencesDecision": null,
+          "computation": {
+            "income": "100000.00",
+            "expenses": "20000.00",
+            "accountingProfit": "80000.00",
+            "taxDifferences": true,
+            "taxDifferencesUnavailable": false,
+            "assets": "…",
+            "reserves": "…",
+            "singleTaxPurchases": "…",
+            "resultBeforeLosses": "100000.00",
+            "priorLosses": "0.00",
+            "priorLossesSource": "NONE",
+            "largeTaxpayer": false,
+            "lossWithinTenPercent": false,
+            "lossesDeducted": "0.00",
+            "taxableProfit": "100000.00",
+            "rate": "0.18",
+            "declaredObject": "100000.00",
+            "tax": "18000.00",
+            "accrued": "18000.00",
+            "delta": "0.00",
+            "lossCarriedForward": "0.00",
+            "regime": "…",
+            "part": "…"
+          },
+          "regime": {
+            "org": "$org",
+            "year": 2026,
+            "priorYearIncome": null,
+            "incomeSource": "NONE",
+            "entered": null,
+            "limit": "40000000.00",
+            "overLimit": false,
+            "policyPeriod": "YEAR",
+            "policyDifferences": true,
+            "period": "YEAR",
+            "applyDifferences": true,
+            "overrides": []
+          },
+          "values": {
+            "r001": "100000",
+            "r002": "80000",
+            "r003": "20000",
+            "r004": "100000",
+            "r006": "18000",
+            "r017": "18000",
+            "r018": "0",
+            "r019": "18000",
+            "ri": true,
+            "ri0111": "0",
+            "ri0112": "0",
+            "ri0121": "0",
+            "ri0122": "0",
+            "ri01111": "20000",
+            "ri01211": "0",
+            "ri01212": "0",
+            "ri03115": "0",
+            "ri0211": "0",
+            "ri0212": "0",
+            "ri0221": "0",
+            "ri0222": "0",
+            "ri0213": "0",
+            "ri0223": "0",
+            "ri0324": "0",
+            "ri001": "20000",
+            "ri002": "0",
+            "ri003": "20000",
+            "special": false,
+            "r0061": "0",
+            "r0063": "0",
+            "dia": null,
+            "combined": false,
+            "r016": "0",
+            "r020": "0",
+            "r021": "0",
+            "r022": "0"
+          },
+          "xml": "",
+          "fileName": null
+        },
+        "x-truncated": {
+          "/lines": 5,
+          "/lines/0": 4,
+          "/lines/1": 4,
+          "/lines/2": 4,
+          "/notes/0": 4,
+          "/computation/assets": 7,
+          "/computation/reserves": 9,
+          "/computation/singleTaxPurchases": 7,
+          "/computation/regime": 12,
+          "/computation/part": 3
+        }
+      },
+      "x-source": {
+        "case": "closing/profit-tax-diff-investment-property-writedown",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Звіт «Декларація з податку на прибуток» — відмова",
+      "description": "Сценарій «ТОВ на єдиному податку — податок на прибуток не нараховується, декларація не подається», крок 5 «Звіт «Декларація з податку на прибуток» — відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "quarter",
+          "value": 1
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Організація «ТОВ «Спрощенка»» на спрощеній системі оподаткування: декларація з податку на прибуток не подається",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "closing/profit-tax-simplified-legal-entity",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Квартал 5",
+      "description": "Сценарій «Закриття двох організацій незалежне; помилки параметрів методів закриття», крок 12 «Квартал 5»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "quarter",
+          "value": 5
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Квартал»: значення має бути не більше 4",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "quarter",
+              "message": "Поле «Квартал»: значення має бути не більше 4",
+              "code": "TOO_HIGH",
+              "rule": "max_number",
+              "params": 4,
+              "pointer": "/quarter"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/closing-two-orgs-and-params",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

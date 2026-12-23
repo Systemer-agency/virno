@@ -1,0 +1,59 @@
+{
+  "method": "regforms.submission.download",
+  "examples": [
+    {
+      "name": "Файл першого подання — той самий, що вивантажено",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 31 «Файл першого подання — той самий, що вивантажено»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id5"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "fileName": "26500034554325J0200126100000000111220262650.zip",
+          "contentType": "application/zip",
+          "size": 3654,
+          "base64": "UEsDBBQAAAAAAAAA…"
+        },
+        "x-truncated": {
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 31,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідоме подання",
+      "description": "Сценарій «Регламентована звітність — помилки параметрів, невідома форма, невідоме подання», крок 5 «Невідоме подання»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Подання з таким ідентифікатором немає в журналі",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "taxSubmission",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "regforms/api-errors",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

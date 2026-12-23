@@ -1,0 +1,119 @@
+{
+  "method": "vat.deadline.list",
+  "examples": [
+    {
+      "name": "Строки реєстрації ПН на 10.03 — другу ще не подано, лишилося 8 днів",
+      "description": "Сценарій «Податки до сплати — строк реєстрації податкової накладної, що ще не подана, і ПДВ до сплати за лютий», крок 9 «Строки реєстрації ПН на 10.03 — другу ще не подано, лишилося 8 днів»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-02-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-03-10"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "docId": "$vat.tax_invoice:ПН-000001:2026-02-10",
+            "type": "vat.tax_invoice",
+            "typeLabel": "Податкова накладна",
+            "number": "ПН-000001",
+            "date": "2026-02-10",
+            "posted": true,
+            "counterparty": "$customer",
+            "counterparty$": "ТОВ «Покупець»",
+            "total": "6000.00",
+            "vat": "1000.00",
+            "signedTotal": "6000.00",
+            "signedVat": "1000.00",
+            "status": "REGISTERED",
+            "statusLabel": "Зареєстровано",
+            "reason": "Зареєстровано в ЄРПН",
+            "deadline": "2026-03-05",
+            "daysLeft": null,
+            "daysLate": 0,
+            "penalty": "0.00",
+            "regNumber": "9000000001",
+            "registeredAt": "2026-02-13"
+          },
+          {
+            "docId": "$vat.tax_invoice:ПН-000002:2026-02-20",
+            "type": "vat.tax_invoice",
+            "typeLabel": "Податкова накладна",
+            "number": "ПН-000002",
+            "date": "2026-02-20",
+            "posted": true,
+            "counterparty": "$customer",
+            "counterparty$": "ТОВ «Покупець»",
+            "total": "3000.00",
+            "vat": "500.00",
+            "signedTotal": "3000.00",
+            "signedVat": "500.00",
+            "status": "NOT_SUBMITTED",
+            "statusLabel": "Не подано на реєстрацію",
+            "deadline": "2026-03-18",
+            "daysLeft": 8,
+            "daysLate": 0,
+            "penalty": "0.00"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "vat/taxes-due-deadlines-and-vat-payable",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Бізнес-правило методу — BUSINESS_RULE без правила LIVR, вказівник у параметри",
+      "description": "Сценарій «Модель і деталі помилок — 1001 з code/rule/params/pointer, output, meta.model», крок 5 «Бізнес-правило методу — BUSINESS_RULE без правила LIVR, вказівник у параметри»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-03-31"
+        },
+        {
+          "name": "to",
+          "value": "2026-03-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Початок періоду пізніший за кінець",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "from",
+              "message": "Початок періоду пізніший за кінець",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/from"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/model-and-error-details",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

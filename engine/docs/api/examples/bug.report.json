@@ -1,0 +1,40 @@
+{
+  "method": "bug.report",
+  "examples": [
+    {
+      "name": "Повідомити про проблему (без зв'язку — у черзі)",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 30 «Повідомити про проблему (без зв'язку — у черзі)»",
+      "params": [
+        {
+          "name": "title",
+          "value": "Не друкується акт"
+        },
+        {
+          "name": "description",
+          "value": "Після запису акта кнопка «Друк» неактивна"
+        },
+        {
+          "name": "context",
+          "value": {
+            "route": "/documents",
+            "appVersion": "0.23.0"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "queued": true,
+          "id": "$report",
+          "reason": "на цьому сервері не задано токенів GitHub для повідомлень"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 30,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

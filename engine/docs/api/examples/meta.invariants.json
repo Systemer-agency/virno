@@ -1,0 +1,456 @@
+{
+  "method": "meta.invariants",
+  "examples": [
+    {
+      "name": "Правила закритого місяця — ворота закриття (крок «Контрольні перевірки» викликає реєстр, хвиля 4′)",
+      "description": "Сценарій «Каталог правил цілісності — правила з нормою, рівнем, жорсткістю і документами законних операцій», крок 4 «Правила закритого місяця — ворота закриття (крок «Контрольні перевірки» викликає реєстр, хвиля 4′)»",
+      "params": [
+        {
+          "name": "gate",
+          "value": "CLOSE"
+        },
+        {
+          "name": "level",
+          "value": "L3"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "engine.balance_side_by_kind",
+            "label": "Сальдо рахунку з боку, що відповідає його виду",
+            "kind": "STATE",
+            "citation": "Інструкція № 291 (вид рахунку — активний, пасивний, активно-пасивний; субрах. 372 — розгорнуте сальдо) (норму ще звіряємо); НП(С)БО 1 розд. IV п. 3 абз. 2 (згортання статей неприпустиме)",
+            "norm": {
+              "act": "НП(С)БО 1 «Загальні вимоги до фінансової звітності»",
+              "article": "розд. IV п. 3 абз. 2",
+              "redaction": "2025-12-23"
+            },
+            "moreNorms": [
+              {
+                "act": "Інструкція № 291",
+                "article": "вид рахунку, субрах. 372"
+              }
+            ],
+            "area": "balance",
+            "level": "L3",
+            "gate": "CLOSE",
+            "outcome": "WARN",
+            "legalEffective": {
+              "from": null,
+              "to": null
+            },
+            "since": "0.5.0",
+            "owner": "engine",
+            "cost": "PER_ORG_PERIOD",
+            "registers": [],
+            "accounts": [],
+            "legalPaths": []
+          },
+          {
+            "code": "engine.opening_account_zero",
+            "label": "Допоміжний рахунок 00 після введення залишків не має сальдо",
+            "kind": "STATE",
+            "citation": "Закон № 996-XIV ст. 9 ч. 3 абз. 1 (подвійний запис: вступний баланс збалансований); рахунку 00 в Інструкції № 291 немає — технічний рахунок введення залишків",
+            "norm": {
+              "act": "Закон № 996-XIV",
+              "article": "ст. 9 ч. 3 абз. 1",
+              "redaction": "2026-04-01"
+            },
+            "area": "balance",
+            "level": "L3",
+            "gate": "CLOSE",
+            "outcome": "BUSINESS",
+            "legalEffective": {
+              "from": null,
+              "to": null
+            },
+            "since": "0.5.0",
+            "owner": "engine",
+            "cost": "PER_ORG_PERIOD",
+            "registers": [],
+            "accounts": [],
+            "legalPaths": [
+              "opening_balance"
+            ]
+          },
+          {
+            "code": "engine.register_matches_ledger_month_end",
+            "label": "Залишки регістрів-дзеркал дорівнюють сальдо рахунків на кінець кожного місяця",
+            "kind": "STATE",
+            "citation": "Закон № 996-XIV ст. 9 ч. 3 абз. 2 (дані аналітичних рахунків тотожні синтетичним на кінець останнього дня кожного місяця); наказ № 356 п. 7",
+            "norm": {
+              "act": "Закон № 996-XIV",
+              "article": "ст. 9 ч. 3 абз. 2",
+              "redaction": "2026-04-01"
+            },
+            "moreNorms": [
+              {
+                "act": "Наказ Мінфіну № 356",
+                "article": "п. 7",
+                "redaction": "2023-11-06"
+              }
+            ],
+            "area": "mirror",
+            "level": "L3",
+            "gate": "CLOSE",
+            "outcome": "BUG",
+            "legalEffective": {
+              "from": null,
+              "to": null
+            },
+            "since": "0.5.0",
+            "owner": "engine",
+            "cost": "PER_ORG_PERIOD",
+            "registers": [],
+            "accounts": [],
+            "legalPaths": [
+              "opening_balance",
+              "manual_operation",
+              "month_closing"
+            ],
+            "tests": [
+              "engine/crates/engine/tests/it/integrity_mirrors.rs::a_register_that_differs_from_its_accounts_at_the_month_end_is_found"
+            ]
+          }
+        ],
+        "x-truncated": {
+          "": 55
+        }
+      },
+      "x-source": {
+        "case": "engine-core/integrity-rules-catalogue",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Той самий фільтр з правильною назвою — правила роздрібної торгівлі",
+      "description": "Сценарій «Невідомий параметр виклику — 1001 з назвою параметра, а не мовчазний результат без фільтра», крок 2 «Той самий фільтр з правильною назвою — правила роздрібної торгівлі»",
+      "params": [
+        {
+          "name": "module",
+          "value": "retail"
+        },
+        {
+          "name": "requestId",
+          "value": "unknown-params-1"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "retail.stock_matches_ledger",
+            "label": "Товари в магазинах (у цінах продажу) відповідають рахунку 282",
+            "kind": "DOCUMENT",
+            "citation": "Закон № 996-XIV ст. 9 ч. 3–4; Інструкція № 291 (рахунок 282 у цінах продажу); НП(С)БО 9 п. 22 (оцінка за цінами продажу)",
+            "norm": {
+              "act": "Закон № 996-XIV",
+              "article": "ст. 9 ч. 3 абз. 2",
+              "redaction": "2026-04-01"
+            },
+            "moreNorms": [
+              {
+                "act": "Інструкція № 291",
+                "article": "субрах. 282, 285",
+                "redaction": "2025-12-23"
+              },
+              {
+                "act": "НП(С)БО 9 «Запаси»",
+                "article": "п. 22",
+                "redaction": "2023-01-01"
+              }
+            ],
+            "area": "mirror",
+            "level": "L2",
+            "gate": "COMMIT",
+            "outcome": "BUG",
+            "legalEffective": {
+              "from": null,
+              "to": null
+            },
+            "since": "0.5.0",
+            "owner": "retail",
+            "cost": "PER_RECORDER",
+            "registers": [
+              "retail.stock"
+            ],
+            "accounts": [
+              "282"
+            ],
+            "legalPaths": [
+              "retail.opening",
+              "retail.transfer_in",
+              "retail.transfer_out"
+            ]
+          },
+          {
+            "code": "retail.zero_qty_zero_sale",
+            "label": "Товари магазину без кількості не мають продажної вартості",
+            "kind": "STATE",
+            "citation": "НП(С)БО 9 «Запаси» п. 7, 22 (облік товарів у цінах продажу — вартість наявних одиниць); МР № 2 п. 5.3",
+            "norm": {
+              "act": "НП(С)БО 9 «Запаси»",
+              "article": "п. 7, 22",
+              "redaction": "2023-01-01"
+            },
+            "moreNorms": [
+              {
+                "act": "Методичні рекомендації з бухгалтерського обліку запасів, наказ Мінфіну від 10.01.2007 № 2",
+                "article": "п. 5.3",
+                "redaction": "2022-10-18"
+              }
+            ],
+            "area": "retail",
+            "level": "L3",
+            "gate": "INTEGRITY",
+            "outcome": "BUG",
+            "legalEffective": {
+              "from": null,
+              "to": null
+            },
+            "since": "0.5.0",
+            "owner": "retail",
+            "cost": "PER_ORG_PERIOD",
+            "registers": [
+              "retail.stock"
+            ],
+            "accounts": [],
+            "legalPaths": [],
+            "tests": [
+              "modules/retail/backend/tests/it/rules.rs::a_store_balance_without_quantity_is_reported"
+            ]
+          },
+          {
+            "code": "retail.markup_within_sale_value",
+            "label": "Торгова націнка магазину не від'ємна й не більша за вартість товарів у цінах продажу",
+            "kind": "STATE",
+            "citation": "НП(С)БО 9 «Запаси» п. 22; Інструкція № 291, субрах. 282, 285",
+            "norm": {
+              "act": "НП(С)БО 9 «Запаси»",
+              "article": "п. 22",
+              "redaction": "2023-01-01"
+            },
+            "moreNorms": [
+              {
+                "act": "Інструкція № 291",
+                "article": "субрах. 282, 285",
+                "redaction": "2025-12-23"
+              }
+            ],
+            "area": "retail",
+            "level": "L3",
+            "gate": "INTEGRITY",
+            "outcome": "WARN",
+            "legalEffective": {
+              "from": null,
+              "to": null
+            },
+            "since": "0.5.0",
+            "owner": "retail",
+            "cost": "PER_ORG_PERIOD",
+            "registers": [],
+            "accounts": [
+              "282",
+              "285"
+            ],
+            "legalPaths": []
+          }
+        ],
+        "x-truncated": {
+          "": 5,
+          "/0/legalPaths": 6
+        }
+      },
+      "x-source": {
+        "case": "api/unknown-params",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Правила модуля роздрібу — дзеркало 282, правила магазинів і повний перерахунок його калькулятора",
+      "description": "Сценарій «Каталог правил цілісності — правила з нормою, рівнем, жорсткістю і документами законних операцій», крок 2 «Правила модуля роздрібу — дзеркало 282, правила магазинів і повний перерахунок його калькулятора»",
+      "params": [
+        {
+          "name": "module",
+          "value": "retail"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "retail.stock_matches_ledger",
+            "label": "Товари в магазинах (у цінах продажу) відповідають рахунку 282",
+            "kind": "DOCUMENT",
+            "citation": "Закон № 996-XIV ст. 9 ч. 3–4; Інструкція № 291 (рахунок 282 у цінах продажу); НП(С)БО 9 п. 22 (оцінка за цінами продажу)",
+            "norm": {
+              "act": "Закон № 996-XIV",
+              "article": "ст. 9 ч. 3 абз. 2",
+              "redaction": "2026-04-01"
+            },
+            "moreNorms": [
+              {
+                "act": "Інструкція № 291",
+                "article": "субрах. 282, 285",
+                "redaction": "2025-12-23"
+              },
+              {
+                "act": "НП(С)БО 9 «Запаси»",
+                "article": "п. 22",
+                "redaction": "2023-01-01"
+              }
+            ],
+            "area": "mirror",
+            "level": "L2",
+            "gate": "COMMIT",
+            "outcome": "BUG",
+            "legalEffective": {
+              "from": null,
+              "to": null
+            },
+            "since": "0.5.0",
+            "owner": "retail",
+            "cost": "PER_RECORDER",
+            "registers": [
+              "retail.stock"
+            ],
+            "accounts": [
+              "282"
+            ],
+            "legalPaths": [
+              "retail.opening",
+              "retail.transfer_in",
+              "retail.transfer_out"
+            ]
+          },
+          {
+            "code": "retail.zero_qty_zero_sale",
+            "label": "Товари магазину без кількості не мають продажної вартості",
+            "kind": "STATE",
+            "citation": "НП(С)БО 9 «Запаси» п. 7, 22 (облік товарів у цінах продажу — вартість наявних одиниць); МР № 2 п. 5.3",
+            "norm": {
+              "act": "НП(С)БО 9 «Запаси»",
+              "article": "п. 7, 22",
+              "redaction": "2023-01-01"
+            },
+            "moreNorms": [
+              {
+                "act": "Методичні рекомендації з бухгалтерського обліку запасів, наказ Мінфіну від 10.01.2007 № 2",
+                "article": "п. 5.3",
+                "redaction": "2022-10-18"
+              }
+            ],
+            "area": "retail",
+            "level": "L3",
+            "gate": "INTEGRITY",
+            "outcome": "BUG",
+            "legalEffective": {
+              "from": null,
+              "to": null
+            },
+            "since": "0.5.0",
+            "owner": "retail",
+            "cost": "PER_ORG_PERIOD",
+            "registers": [
+              "retail.stock"
+            ],
+            "accounts": [],
+            "legalPaths": [],
+            "tests": [
+              "modules/retail/backend/tests/it/rules.rs::a_store_balance_without_quantity_is_reported"
+            ]
+          },
+          {
+            "code": "retail.markup_within_sale_value",
+            "label": "Торгова націнка магазину не від'ємна й не більша за вартість товарів у цінах продажу",
+            "kind": "STATE",
+            "citation": "НП(С)БО 9 «Запаси» п. 22; Інструкція № 291, субрах. 282, 285",
+            "norm": {
+              "act": "НП(С)БО 9 «Запаси»",
+              "article": "п. 22",
+              "redaction": "2023-01-01"
+            },
+            "moreNorms": [
+              {
+                "act": "Інструкція № 291",
+                "article": "субрах. 282, 285",
+                "redaction": "2025-12-23"
+              }
+            ],
+            "area": "retail",
+            "level": "L3",
+            "gate": "INTEGRITY",
+            "outcome": "WARN",
+            "legalEffective": {
+              "from": null,
+              "to": null
+            },
+            "since": "0.5.0",
+            "owner": "retail",
+            "cost": "PER_ORG_PERIOD",
+            "registers": [],
+            "accounts": [
+              "282",
+              "285"
+            ],
+            "legalPaths": []
+          }
+        ],
+        "x-truncated": {
+          "": 5,
+          "/0/legalPaths": 6
+        }
+      },
+      "x-source": {
+        "case": "engine-core/integrity-rules-catalogue",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідомий рівень — помилка параметрів",
+      "description": "Сценарій «Каталог правил цілісності — правила з нормою, рівнем, жорсткістю і документами законних операцій», крок 5 «Невідомий рівень — помилка параметрів»",
+      "params": [
+        {
+          "name": "level",
+          "value": "L9"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Рівень правила»: недопустиме значення «L9» (допустимі: L0, L1, L2, L3, L4)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "level",
+              "message": "Поле «Рівень правила»: недопустиме значення «L9» (допустимі: L0, L1, L2, L3, L4)",
+              "code": "NOT_ALLOWED_VALUE",
+              "rule": "one_of",
+              "params": [
+                "L0",
+                "L1",
+                "L2",
+                "L3",
+                "L4"
+              ],
+              "pointer": "/level"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/integrity-rules-catalogue",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

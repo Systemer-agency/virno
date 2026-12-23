@@ -1,0 +1,49 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade
+# після рецептів post_sale і close_month: реалізація робочої дати в закритому місяці.
+topic: correct_closed_month
+label: Виправити документ у закритому місяці
+module: engine
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 140
+summary: Побачити дату заборони змін і вплив перезакриття, відкрити місяць (з дозволу людини), виправити й перепровести документ і закрити місяць знову
+demo: demo_trade
+norms:
+  - "Закон № 996-XIV, ст. 9 (первинний документ — підстава записів; виправлення — з дозволу і з поясненням)"
+  - "НП(С)БО 6 «Виправлення помилок і зміни у фінансових звітах», п. 4 (помилку звітного періоду виправляють до затвердження звітності)"
+notes:
+  - "Документ із датою не пізніше дати заборони змін не змінюється (1002): спершу closing.month.reopen — він скасовує закриття цього і всіх пізніших місяців (x-confirmText, спитайте людину)."
+  - "closing.impact.start показує без запису, що зміниться після перезакриття: проводки закриття, ОСВ, декларацію з ПДВ."
+  - "Місяць, за який уже подано декларацію, після виправлення може потребувати уточнюючої декларації (state: CLARIFYING)."
+  - "Рік з поданою річною фінзвітністю умовно закрито: closing.month.reopen і period.lock.set для нього вимагають reason (інакше 1001 з поясненням); типовий шлях — виправлення поточним періодом ручною операцією через рахунок 44 (НП(С)БО 6 п. 4)."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Дата заборони змін
+    call: period.lock.get
+    params: {org: $org}
+  - title: Реалізація в закритому місяці
+    call: doc.list
+    params: {org: $org, types: [trade.sales_invoice], from: $today, to: $today}
+    save: {sale: /items/0/id}
+  - title: Вплив перезакриття з місяця робочої дати
+    call: closing.impact.start
+    params: {org: $org, from: $month}
+  - title: Відкрити місяць
+    call: closing.month.reopen
+    params: {org: $org, period: $month}
+  - title: Поточна версія документа
+    call: doc.get
+    params: {id: $sale}
+    save: {sale_doc: /}
+  - title: Виправити коментар і перепровести
+    call: doc.save
+    params:
+      doc: {$merge: $sale_doc, comment: Виправлено після відкриття місяця}
+      post: true
+    expect: {/status: POSTED}
+  - title: Закрити місяць знову
+    call: closing.month.close
+    params: {org: $org, period: $month}
+    expect: {/closed: true}

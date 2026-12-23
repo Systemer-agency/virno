@@ -1,0 +1,266 @@
+{
+  "method": "review.recalculation.start",
+  "examples": [
+    {
+      "name": "Перевірка обліку — законні операції місяця — зауважень немає ні в легкому огляді, ні з перерахунком",
+      "description": "Сценарій «Перевірка обліку — законні операції місяця — зауважень немає ні в легкому огляді, ні з перерахунком», підсумкові перевірки",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-01-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "checkedAt": "2026-02-10T10:00:00Z",
+          "summary": [
+            {
+              "check": "engine.rules_recalculated",
+              "label": "Правила цілісності з перерахунком",
+              "total": 0,
+              "marked": 0,
+              "bySeverity": {}
+            },
+            {
+              "check": "engine.closing_preview",
+              "label": "Перевірка закриття відкритого місяця",
+              "total": 0,
+              "marked": 0,
+              "bySeverity": {}
+            },
+            {
+              "check": "engine.repost",
+              "label": "Чистота проведення",
+              "total": 0,
+              "marked": 0,
+              "bySeverity": {}
+            }
+          ],
+          "remarks": []
+        }
+      },
+      "x-source": {
+        "case": "checkup/rules-none",
+        "step": null,
+        "implicit": true
+      }
+    },
+    {
+      "name": "Перевірка обліку — попередження кроку закриття закритого місяця і пробне закриття відкритого",
+      "description": "Сценарій «Перевірка обліку — попередження кроку закриття закритого місяця і пробне закриття відкритого», підсумкові перевірки",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-02-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-02-28"
+        },
+        {
+          "name": "checks",
+          "value": [
+            "engine.closing_preview"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "checkedAt": "2026-02-10T10:00:00Z",
+          "summary": [
+            {
+              "check": "engine.closing_preview",
+              "label": "Перевірка закриття відкритого місяця",
+              "total": 2,
+              "marked": 0,
+              "bySeverity": {
+                "WARNING": 2
+              }
+            }
+          ],
+          "remarks": [
+            {
+              "id": "$id5",
+              "check": "engine.closing_preview",
+              "code": "engine.balance_side_by_kind",
+              "label": "Перевірка передумов закриття",
+              "owner": "engine",
+              "key": {
+                "step": "period_checks",
+                "period": "2026-02",
+                "link": {
+                  "kind": "REPORT",
+                  "code": "account_card",
+                  "params": {
+                    "org": "$org",
+                    "from": "2026-02-01",
+                    "to": "2026-02-28",
+                    "account": "671"
+                  }
+                }
+              },
+              "org": "$org",
+              "at": "2026-02-28",
+              "period": "2026-02",
+              "what": "Дебетове сальдо 3 000,00 грн на пасивному рахунку 671 «Розрахунки за нарахованими дивідендами» (Контрагенти: ТОВ «Учасник»)",
+              "why": "Пасивний рахунок не може мати дебетового залишку: імовірно, це переплата чи аванс, які слід показати як дебіторську заборгованість",
+              "fix": "Перевірте операції за карткою рахунку; переплату чи аванс перекласифікуйте (наприклад, дебетове сальдо 661 — у 375 чи 377)",
+              "link": {
+                "kind": "REPORT",
+                "code": "account_card",
+                "params": {
+                  "org": "$org",
+                  "from": "2026-02-01",
+                  "to": "2026-02-28",
+                  "account": "671"
+                }
+              },
+              "target": {
+                "kind": "CLOSING",
+                "period": "2026-02"
+              },
+              "severity": "WARNING",
+              "programDefect": false,
+              "overdue": false,
+              "details": {
+                "step": {
+                  "code": "period_checks",
+                  "label": "Перевірка передумов закриття"
+                }
+              },
+              "markable": false
+            },
+            {
+              "id": "$id6",
+              "check": "engine.closing_preview",
+              "code": "engine.period_not_ended",
+              "label": "Перевірка передумов закриття",
+              "owner": "engine",
+              "key": {
+                "step": "period_checks",
+                "period": "2026-02",
+                "link": null
+              },
+              "org": "$org",
+              "at": "2026-02-28",
+              "period": "2026-02",
+              "what": "Лютий 2026 ще не завершився (сьогодні 10.02.2026)",
+              "why": "Закриття фіксує стан обліку на кінець місяця; документи, введені пізніше, потребуватимуть перезакриття",
+              "fix": "Закривайте місяць після введення всіх його документів",
+              "target": {
+                "kind": "CLOSING",
+                "period": "2026-02"
+              },
+              "severity": "WARNING",
+              "programDefect": false,
+              "overdue": false,
+              "details": {
+                "step": {
+                  "code": "period_checks",
+                  "label": "Перевірка передумов закриття"
+                }
+              },
+              "markable": false
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "checkup/closing-diagnostics",
+        "step": null,
+        "implicit": true
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома організація перевірки з перерахунком — 1004",
+      "description": "Сценарій «Перевірка обліку — законні операції місяця — зауважень немає ні в легкому огляді, ні з перерахунком», крок 7 «Невідома організація перевірки з перерахунком — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-01-31"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "checkup/rules-none",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перевірка з перерахунком понад 12 місяців — помилка поля до старту",
+      "description": "Сценарій «Перевірка обліку — законні операції місяця — зауважень немає ні в легкому огляді, ні з перерахунком», крок 9 «Перевірка з перерахунком понад 12 місяців — помилка поля до старту»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2027-01-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Перевірка обліку — не більше ніж за 12 місяців: оберіть коротший період",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "to",
+              "message": "Перевірка обліку — не більше ніж за 12 місяців: оберіть коротший період",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/to"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "checkup/rules-none",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

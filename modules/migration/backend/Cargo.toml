@@ -1,0 +1,43 @@
+[package]
+name = "mod-migration"
+description = "Migration from BAS / 1С:Бухгалтерія: catalogs and opening balances from XLSX / CSV files."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+kernel = { workspace = true }
+rusqlite = { workspace = true }
+rust_decimal = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# Column and value dictionaries are data files
+serde_yaml = { workspace = true }
+indexmap = { workspace = true }
+schemars = { workspace = true, features = ["chrono04"] }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+base64 = { workspace = true }
+encoding_rs = { workspace = true }
+regex = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+# XLSX is read in memory: the ZIP container and the SpreadsheetML parts (no DTD, no formulas)
+zip = { workspace = true }
+quick-xml = { workspace = true }
+# The template of the canonical sheets (`migration.template.get`)
+rust_xlsxwriter = { workspace = true }
+
+[dev-dependencies]
+# The test harness (`engine::testing::TestApp`): only in the builds of the tests
+engine = { workspace = true, features = ["test-stubs"] }
+proptest = { workspace = true }
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true

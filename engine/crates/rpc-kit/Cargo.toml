@@ -1,0 +1,33 @@
+[package]
+name = "rpc-kit"
+description = "The use-case engine shared by chekchek and the services that run next to it: the JSON-RPC 2.0 envelope and errors, method input checked by LIVR rules with field errors and JSON Schema, method descriptions, the registry, the proof of access and a minimal OpenRPC document. No I/O and nothing about accounting."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# No `kernel`, `store`, `engine`, no `rusqlite` and no `tokio`: the kit knows nothing of the books
+# and does no I/O, so a synchronous program and an asynchronous service use it the same way. What is
+# the application's (the rules `amount`, `date`…) a service adds itself, by a declaration (the rule
+# `deps` of `cargo xtask check-deps`). Every dependency is used: `unused_crate_dependencies` in
+# src/lib.rs. `sha2` — the fingerprint of the params of a repeat (`call::Fingerprint`); `schemars` —
+# the result schema of a type (`result_schema_of`); `serde_path_to_error` — the key a type refuses
+# inside an object whose required keys fail (`shape`).
+[dependencies]
+uk-words = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+livr = { workspace = true }
+indexmap = { workspace = true }
+thiserror = { workspace = true }
+schemars = { workspace = true }
+sha2 = { workspace = true }
+serde_path_to_error = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true

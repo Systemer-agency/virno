@@ -1,0 +1,115 @@
+{
+  "method": "cash.orderNumber.reserve",
+  "examples": [
+    {
+      "name": "Казначей резервує номер прибуткового касового ордера («Створення» ПКО)",
+      "description": "Сценарій «Методи модулів грошей, податків і звітності — право обробки, звіту, документа; закриті введення залишків», крок 5 «Казначей резервує номер прибуткового касового ордера («Створення» ПКО)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-31"
+        },
+        {
+          "name": "kind",
+          "value": "RECEIPT"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "number": "ПКО-000001",
+          "field": "cashOrderNumber"
+        }
+      },
+      "x-source": {
+        "case": "access/money-taxes-a5",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "READ — номер касового ордера не резервується (x-effect DATA)",
+      "description": "Сценарій «Токен ШІ-агента — від імені людини, що його видала; READ лише читає, адміністрування заборонено», крок 14 «READ — номер касового ордера не резервується (x-effect DATA)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-07-31"
+        },
+        {
+          "name": "kind",
+          "value": "RECEIPT"
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Токен агента дає лише читання (READ), а метод «cash.orderNumber.reserve» записує (x-effect DATA). Попросіть людину видати токен з доступом WRITE",
+        "data": {
+          "method": "cash.orderNumber.reserve",
+          "effect": "DATA",
+          "reason": "READ_ONLY",
+          "need": "WRITE",
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "api/agent-access",
+        "step": 14,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Невідомий вид ордера",
+      "description": "Сценарій «Наскрізна нумерація касових ордерів для документів інших модулів», крок 6 «Невідомий вид ордера»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-03"
+        },
+        {
+          "name": "kind",
+          "value": "cheque"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Вид касового ордера»: недопустиме значення «cheque» (допустимі: RECEIPT, EXPENSE)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "kind",
+              "message": "Поле «Вид касового ордера»: недопустиме значення «cheque» (допустимі: RECEIPT, EXPENSE)",
+              "code": "NOT_ALLOWED_VALUE",
+              "rule": "one_of",
+              "params": [
+                "RECEIPT",
+                "EXPENSE"
+              ],
+              "pointer": "/kind"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "cash/cash-order-numbering",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

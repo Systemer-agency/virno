@@ -1,0 +1,17 @@
+# Allowlist of `cargo xtask check-deps`, check `module-api` (engine/xtask/README.md).
+# The old registration API in the modules: in the code of every mod-* crate outside #[cfg(test)],
+# `AppBuilder` — every occurrence of the identifier (a `&mut AppBuilder` of a helper, a use) —
+# and `legacy` — every call `.legacy(` of the ModuleBuilder (also by path,
+# `ModuleBuilder::legacy(m)`); the target is 0 and no legacy(). `old-port` — requires_port /
+# optional_port, and `Meta::new` — DocumentTypeMeta::new / ReportMeta::new /
+# CatalogTypeMeta::new (a module writes `::of`). `.core(` and `ModuleBuilder::core`,
+# `CoreBuilder`, `impl Registry for`, `WriteCtx::new`, `WriteCtx::with_actor`, `ReadCtx::new`,
+# `cap_kind!` in a mod-* crate fail outright, with no allowlist. Key:
+# `<AppBuilder|legacy|old-port|Meta::new> <file>`, count. The rewrite only lowers; a growth needs
+# MODULE_API_ALLOW_GROWTH='why'.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

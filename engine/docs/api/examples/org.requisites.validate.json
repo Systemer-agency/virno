@@ -1,0 +1,70 @@
+{
+  "method": "org.requisites.validate",
+  "examples": [
+    {
+      "name": "14360570 — правильний (Σ = 121, 121 mod 11 = 0)",
+      "description": "Сценарій «Реквізити — контрольні розряди ЄДРПОУ, РНОКПП і IBAN (попередження)», крок 1 «14360570 — правильний (Σ = 121, 121 mod 11 = 0)»",
+      "params": [
+        {
+          "name": "edrpou",
+          "value": "14360570"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "engine-core/requisites-check-digits",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "РНОКПП 3111111116 — правильний",
+      "description": "Сценарій «Реквізити — контрольні розряди ЄДРПОУ, РНОКПП і IBAN (попередження)», крок 8 «РНОКПП 3111111116 — правильний»",
+      "params": [
+        {
+          "name": "rnokpp",
+          "value": "3111111116"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "engine-core/requisites-check-digits",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "IBAN UA17… (МФО 300001) — MOD 97 = 1",
+      "description": "Сценарій «Реквізити — контрольні розряди ЄДРПОУ, РНОКПП і IBAN (попередження)», крок 11 «IBAN UA17… (МФО 300001) — MOD 97 = 1»",
+      "params": [
+        {
+          "name": "iban",
+          "value": "UA173000010000026007000000001"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "engine-core/requisites-check-digits",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

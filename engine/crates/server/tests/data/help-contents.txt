@@ -1,0 +1,38 @@
+# The contents of the help «Можливості програми» as ledgerd serves them (GET /help/index.json):
+# id<TAB>title, in their order. Written by
+# HELP_CONTENTS_UPDATE=1 cargo test -p server --test it -- help_pages::
+about	Про тестову версію
+platform	Платформа і рушій
+mobile	Телефон і планшет
+main	Головне
+accounting-policy	Облікова політика і наказ про неї
+migration	Перенесення даних з BAS/1С
+sales	Продаж
+party-change	Заміна сторони зобов'язання
+purchases	Закупівля і імпорт
+inventory	Склад і собівартість
+fuel	Транспорт і ПММ
+consignment	Комісія і давальницька сировина
+production	Виробництво
+retail	Роздріб
+cash	Банк і каса, валюта
+assets	ОЗ і НМА
+hr	Кадри
+payroll	Зарплата
+diia-city	Дія Сіті: резидент — зарплата, гіг-контракти, ПнВК, ПДВ
+vat	ПДВ
+localtax	Місцеві податки, плата за землю, екоподаток і рентна плата
+profit-tax	Податок на прибуток
+closing	Закриття періоду
+analytics	Аналітика
+statements	Фінансова звітність
+fop	ФОП: єдиний податок, облік доходів, ЄСВ
+print-forms	Друковані форми
+regforms	Регламентована звітність і XML
+statistics	Статистична звітність (Держстат)
+admin	Адміністрування: бази, резервні копії, скидання, налаштування програми
+users	Користувачі і журнал змін
+finance	Кредити, депозити й оренда
+scenarios	Сценарії для тестування
+limitations	Відомі обмеження і спрощення
+norms	Нормативна база

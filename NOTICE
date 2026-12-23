@@ -1,0 +1,57 @@
+chekchek Community Edition
+
+Copyright © 2026 автори chekchek
+Авторське право і суміжні права, зокрема право особливого роду (sui generis).
+
+«Автори chekchek» — правовласники цього коду. Якщо майнові права на код
+буде передано юридичній особі, яка розвиватиме проєкт, цей файл назве
+її. Права, які кожен уже отримав за AGPL-3.0-only, від такої передачі не
+змінюються.
+
+Ліцензія: GNU Affero General Public License v3.0 only (SPDX: AGPL-3.0-only).
+Повний текст — у файлі LICENSE.
+
+Подвійне ліцензування. Той самий код правовласник може також надавати
+окремим ліцензіатам за окремою письмовою комерційною ліцензією
+(договором). Комерційна ліцензія не
+обмежує прав, які кожен отримує за AGPL-3.0-only: код, опублікований
+тут, лишається доступним на умовах AGPL-3.0-only.
+
+Назва. «chekchek» — позначення правовласника. Ліцензія на код (AGPL-3.0
+чи комерційна) не дає права використовувати назву «chekchek» чи знаки
+правовласника: змінена версія чи форк мають називатися інакше.
+
+Сторонні частини (бібліотеки, шрифти, шаблони, офіційні схеми XSD)
+належать своїм правовласникам і поширюються за власними ліцензіями —
+перелік у THIRD-PARTY.md, позначки файлів — у REUSE.toml.
+
+-----------------------------------------------------------------------
+
+chekchek Community Edition
+
+Copyright © 2026 The chekchek Authors
+Copyright and related rights, including sui generis rights.
+
+"The chekchek Authors" are the rights holders of this code. If the
+economic rights in the code are transferred to a legal entity that will
+develop the project, this file will name it. The rights everyone has
+already received under AGPL-3.0-only are not affected by such a transfer.
+
+License: GNU Affero General Public License v3.0 only (SPDX: AGPL-3.0-only).
+The full text is in the LICENSE file.
+
+Dual licensing. The rights holder may also make the same code available
+to individual licensees under a separate written commercial license
+(a contract). A commercial license does
+not limit the rights everyone receives under AGPL-3.0-only: the code
+published here remains available under AGPL-3.0-only.
+
+Name. "chekchek" is a designation of the rights holder. A license to the
+code (AGPL-3.0 or commercial) grants no right to use the name "chekchek"
+or the rights holder's marks: a modified version or fork must use a
+different name.
+
+Third-party parts (libraries, fonts, templates, official XSD schemas)
+belong to their respective rights holders and are distributed under their
+own licenses — see THIRD-PARTY.md for the list and REUSE.toml for
+per-file tags.

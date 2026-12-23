@@ -1,0 +1,60 @@
+# Dependency updates of chekchek Community Edition.
+#
+# Weekly, grouped, with a cooldown: a release must be a week old (a month for
+# a major one) before Dependabot proposes it, so a hijacked fresh release
+# has time to be caught and yanked. Security updates come without the
+# cooldown, as soon as an advisory is published.
+#
+# Pull requests here are not merged on GitHub: the maintainers carry the
+# change into the source repository and it comes back with the next sync.
+
+version: 2
+updates:
+  # The Rust workspace at the root (engine and modules).
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    open-pull-requests-limit: 5
+    groups:
+      cargo-minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps(cargo)"
+
+  # The Flutter client: engine/app (its pubspec.lock; the module clients take the same lock).
+  - package-ecosystem: pub
+    directory: /engine/app
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    open-pull-requests-limit: 5
+    groups:
+      pub-minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps(pub)"
+
+  # Actions in .github/workflows: the pinned SHA and its version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(actions)"

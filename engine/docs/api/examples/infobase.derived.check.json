@@ -1,0 +1,84 @@
+{
+  "method": "infobase.derived.check",
+  "examples": [
+    {
+      "name": "Перевірити похідні дані бази",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 27 «Перевірити похідні дані бази»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$base"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "derived": [
+            {
+              "name": "drv_core_gl_totals",
+              "title": "Обороти рахунків за місяцями",
+              "version": 2,
+              "built": 2,
+              "builtAt": "2026-11-02T10:00:00Z",
+              "ok": true,
+              "problems": []
+            },
+            {
+              "name": "drv_core_gl_sub1_totals",
+              "title": "Обороти рахунків за першою аналітикою за місяцями",
+              "version": 2,
+              "built": 2,
+              "builtAt": "2026-11-02T10:00:00Z",
+              "ok": true,
+              "problems": []
+            },
+            {
+              "name": "drv_core_gl_analytics_totals",
+              "title": "Обороти рахунків за аналітикою R за місяцями",
+              "version": 1,
+              "built": 1,
+              "builtAt": "2026-11-02T10:00:00Z",
+              "ok": true,
+              "problems": []
+            }
+          ]
+        },
+        "x-truncated": {
+          "/derived": 17
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 27,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Перевірити похідні дані бази, якої немає, — відмова",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 55 «Перевірити похідні дані бази, якої немає, — відмова»",
+      "params": [
+        {
+          "name": "id",
+          "value": "no-such-base"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Базу «no-such-base» не знайдено в реєстрі баз",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "infobase",
+          "id": "no-such-base"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 55,
+        "implicit": false
+      }
+    }
+  ]
+}

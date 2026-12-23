@@ -1,0 +1,212 @@
+{
+  "method": "statements.shareEvents.set",
+  "examples": [
+    {
+      "name": "Події акціонерного капіталу; 100 000 потенційних простих акцій у 2026 році",
+      "description": "Сценарій «Збиток на акцію — консолідація 3:1 з перерахунком попереднього року; потенційні акції при збитку антирозбавляючі», крок 1 «Події акціонерного капіталу; 100 000 потенційних простих акцій у 2026 році»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "potential",
+          "value": 100000
+        },
+        {
+          "name": "events",
+          "value": [
+            {
+              "date": "2024-12-31",
+              "kind": "OPENING",
+              "qty": 600000
+            },
+            {
+              "date": "2026-07-01",
+              "kind": "CONSOLIDATION",
+              "qty": 3,
+              "note": "Консолідація 3:1"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "events": [
+            {
+              "date": "2024-12-31",
+              "kind": "OPENING",
+              "qty": 600000,
+              "note": ""
+            },
+            {
+              "date": "2026-07-01",
+              "kind": "CONSOLIDATION",
+              "qty": 3,
+              "note": "Консолідація 3:1"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/eps-loss-consolidation-antidilution",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Події акціонерного капіталу",
+      "description": "Сценарій «FS-5 — прибуток на акцію (Ф2, розділ IV)», крок 1 «Події акціонерного капіталу»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "events",
+          "value": [
+            {
+              "date": "2025-12-31",
+              "kind": "OPENING",
+              "qty": 1000000
+            },
+            {
+              "date": "2026-07-01",
+              "kind": "ISSUE",
+              "qty": 200000,
+              "note": "Додатковий випуск"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "events": [
+            {
+              "date": "2025-12-31",
+              "kind": "OPENING",
+              "qty": 1000000,
+              "note": ""
+            },
+            {
+              "date": "2026-07-01",
+              "kind": "ISSUE",
+              "qty": 200000,
+              "note": "Додатковий випуск"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/fs5-earnings-per-share",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Події акціонерного капіталу — 1 000 000 акцій, дроблення 1:2 від 15.01.2027",
+      "description": "Сценарій «Прибуток на акцію — дроблення 1:2 після дати балансу до затвердження звітності (НП(С)БО 24 п. 15)», крок 1 «Події акціонерного капіталу — 1 000 000 акцій, дроблення 1:2 від 15.01.2027»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "events",
+          "value": [
+            {
+              "date": "2024-12-31",
+              "kind": "OPENING",
+              "qty": 1000000
+            },
+            {
+              "date": "2027-01-15",
+              "kind": "SPLIT",
+              "qty": 2,
+              "note": "Дроблення 1:2 після дати балансу"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "events": [
+            {
+              "date": "2024-12-31",
+              "kind": "OPENING",
+              "qty": 1000000,
+              "note": ""
+            },
+            {
+              "date": "2027-01-15",
+              "kind": "SPLIT",
+              "qty": 2,
+              "note": "Дроблення 1:2 після дати балансу"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/eps-split-after-balance-date",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Некоректна подія — кількість має бути додатною",
+      "description": "Сценарій «FS-5 — прибуток на акцію (Ф2, розділ IV)», крок 5 «Некоректна подія — кількість має бути додатною»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "events",
+          "value": [
+            {
+              "date": "2026-01-01",
+              "kind": "ISSUE",
+              "qty": 0
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Події, рядок 1: поле «Кількість акцій (коефіцієнт)»: очікується ціле додатне число",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "events[0].qty",
+              "message": "Події, рядок 1: поле «Кількість акцій (коефіцієнт)»: очікується ціле додатне число",
+              "code": "NOT_POSITIVE_INTEGER",
+              "rule": "positive_integer",
+              "params": null,
+              "pointer": "/events/0/qty"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/fs5-earnings-per-share",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

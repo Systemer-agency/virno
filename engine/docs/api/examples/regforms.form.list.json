@@ -1,0 +1,86 @@
+{
+  "method": "regforms.form.list",
+  "examples": [
+    {
+      "name": "Загальний список форм казначея — без форм зарплати",
+      "description": "Сценарій «Екран форм звітності чужої вкладки відповідає «Немає доступу» з причиною, а не «немає форм»», крок 2 «Загальний список форм казначея — без форм зарплати»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "access/regforms-area-no-access-qf0170",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Вкладка, якої у збірці немає, — порожній список, не відмова",
+      "description": "Сценарій «Екран форм звітності чужої вкладки відповідає «Немає доступу» з причиною, а не «немає форм»», крок 4 «Вкладка, якої у збірці немає, — порожній список, не відмова»",
+      "params": [
+        {
+          "name": "area",
+          "value": "no_such_area"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "access/regforms-area-no-access-qf0170",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Зарплатник на тій самій вкладці бачить J0500111",
+      "description": "Сценарій «Екран форм звітності чужої вкладки відповідає «Немає доступу» з причиною, а не «немає форм»», крок 3 «Зарплатник на тій самій вкладці бачить J0500111»",
+      "params": [
+        {
+          "name": "area",
+          "value": "payroll"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          "…",
+          "…",
+          "…"
+        ],
+        "x-truncated": {
+          "": 4,
+          "/0": 19,
+          "/1": 18,
+          "/2": 20
+        }
+      },
+      "x-source": {
+        "case": "access/regforms-area-no-access-qf0170",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

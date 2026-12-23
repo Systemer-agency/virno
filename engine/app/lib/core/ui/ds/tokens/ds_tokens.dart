@@ -1,0 +1,635 @@
+/// Design tokens of the client: the only place where sizes are defined.
+///
+/// The theme (`core/theme/app_theme.dart`) and the design-system components
+/// (`core/ui/ds/`) read their numbers from here; features never set their own
+/// font size, padding or control height. The scale is deliberately small, for a
+/// dense accounting workstation in the spirit of BAS/1С.
+///
+/// Colours belong to the themes (`ds/themes/`); the only raw colours here are
+/// those of the paper sheet ([DsPaper]), which no theme changes. Screens take
+/// colours from the `ColorScheme` (with `StatusTone` for meaning,
+/// `ds_tone.dart`) and `DsColors`.
+library;
+
+import 'dart:ui' show Color, FontFeature, FontWeight, Size;
+
+import 'package:flutter/animation.dart' show Curve, Cubic, FlippedCurve;
+import 'package:flutter/widgets.dart' show BuildContext, MediaQuery;
+
+/// Spacing scale: paddings, gaps between controls, insets.
+abstract final class DsSpace {
+  static const double xxs = 2;
+  static const double xs = 4;
+  static const double sm = 6;
+  static const double md = 8;
+  static const double lg = 12;
+  static const double xl = 16;
+  static const double xxl = 24;
+}
+
+/// Corner radii of the default theme «chek chek». A radius is a token of
+/// the theme (`DsShape.of(context).radiusControl` …): screens and components
+/// take it from there, so another theme can change it. These constants are
+/// the values of «chek chek» (`DsShape.chekchek`) and the thin [bar], which no theme
+/// changes; the architecture test `theme_tokens_test.dart` allows only
+/// [bar] outside the design system's tokens and the theme.
+abstract final class DsRadius {
+  /// Thin bars: the grip of a divider, a progress bar.
+  static const double bar = 2;
+
+  /// Buttons, fields.
+  static const double control = 12;
+
+  /// Cards, panels.
+  static const double card = 16;
+
+  /// Corner radius of a side menu entry.
+  static const double navItem = 14;
+
+  /// Dialogs: a soft rounded sheet.
+  static const double dialog = 20;
+}
+
+/// Font sizes. Everything a user types or reads in a form is [body].
+abstract final class DsFontSize {
+  /// Counters and badges in a tight box (menu counters, status badges).
+  static const double small = 11;
+
+  /// Captions, helper and error text under fields, grid headers.
+  static const double caption = 12;
+
+  /// Body text, field text (typed, read-only and reference display alike).
+  static const double body = 13;
+
+  /// Long reading: articles of the built-in help («Можливості програми»).
+  static const double reading = 14;
+
+  /// Section and dialog titles.
+  static const double title = 15;
+
+  /// Page titles.
+  static const double headline = 18;
+}
+
+/// Font weights. Text is [regular]; [strong] marks a heading, a total or
+/// the default entry of a menu.
+abstract final class DsFontWeight {
+  static const regular = FontWeight.w400;
+  static const medium = FontWeight.w500;
+  static const strong = FontWeight.w600;
+}
+
+/// Font families and features beyond the theme's text font.
+abstract final class DsFont {
+  /// The text font of every theme: Liberation Sans, also the font of the print
+  /// forms (pubspec.yaml).
+  static const text = 'Liberation Sans';
+
+  /// The identity font of chekchek: Inter Tight, used for the headings of the
+  /// theme «chek chek» (`DsThemeSpec.headingFont`). A character missing from
+  /// its subset (Latin, Cyrillic, punctuation, currency, arrows and
+  /// mathematical signs) comes from [text].
+  static const brand = 'Inter Tight';
+
+  /// Machine text: XML, JSON, codes of a file, hashes.
+  static const mono = 'monospace';
+
+  /// Figures of equal width: numeric columns, totals, amounts.
+  static const tabularFigures = [FontFeature.tabularFigures()];
+}
+
+/// Line heights in logical pixels. A fixed line box keeps a field's height
+/// independent of the font's own ascent/descent, so a `TextField` and an
+/// `InputDecorator` with a `Text` child come out identical.
+abstract final class DsLineHeight {
+  static const double body = 16;
+}
+
+/// Control and icon sizes.
+abstract final class DsSize {
+  /// Height of every single-line form field (text, number, date, period,
+  /// reference, account, choice, read-only display, search) and of a
+  /// checkbox field.
+  static const double control = 32;
+
+  /// Row of a dense grid (lists, document tables, reports); also the box of
+  /// an inline grid cell editor.
+  static const double gridRow = 28;
+
+  /// Header row of a dense grid.
+  static const double gridHeader = 30;
+
+  /// Square of a button inside a field (calendar, «…», clear).
+  static const double fieldButton = 24;
+
+  /// Icon inside a field: search prefix, the glyph of a field button.
+  static const double fieldIcon = 18;
+
+  /// Arrow of a choice (dropdown) field.
+  static const double dropdownIcon = 20;
+
+  /// The explanation of the variant under the cursor at the bottom of an
+  /// open choice list (`DsDropdownField.optionHint`): three lines of a
+  /// caption with the gaps around them.
+  static const double dropdownHint = 3 * DsLineHeight.body + 2 * DsSpace.sm;
+
+  /// Height of every button (filled, outlined, text, icon, split,
+  /// segmented): the same as a field, so buttons and fields of one toolbar
+  /// line up.
+  static const double button = control;
+
+  /// Narrowest text button: «OK» does not shrink to a sliver.
+  static const double buttonMinWidth = 64;
+
+  /// Square of a dense icon button inside a grid row or a panel header.
+  static const double iconButtonDense = fieldButton;
+
+  /// The minimum square for a finger press (Material: 48 dp,
+  /// `kMinInteractiveDimension`). An icon button that asks for it
+  /// (`ToolbarIconButton.touchTarget`) takes it in touch mode; the mouse keeps
+  /// the dense sizes above.
+  static const double touchTarget = 48;
+
+  /// Height of a tab of a `TabBar`.
+  static const double tab = 36;
+
+  /// Height of the top bar of the program (`TopBar`) and of a strip over
+  /// it as high as it (`NoticeBanner.bar`).
+  static const double topBar = 48;
+
+  /// Widest tooltip: a long reason wraps instead of crossing the window.
+  static const double tooltipMaxWidth = 420;
+
+  /// Height of the small preview of a screenshot (the bug report dialog).
+  static const double screenshotPreview = 140;
+
+  /// Icon sizes. [iconMd] is the icon of every button and menu entry.
+  static const double iconSm = 16;
+  static const double iconMd = 18;
+  static const double iconLg = 24;
+
+  /// Large pictogram of an empty state or a warning dialog.
+  static const double iconXl = 32;
+}
+
+/// Geometry of a form laid out on the field grid (`core/ui/form_grid`, «Сітка
+/// форми»).
+///
+/// A form is columns of groups; a column is a row of equal **tracks**, and a
+/// field spans whole tracks, so every field edge of a column lies on one of a
+/// few vertical lines. The numbers:
+///
+/// * [track]: the narrowest track; a date with its calendar button, an amount
+///   «1 234 567,89», a 10-digit code and a label of 26 characters fit into one;
+/// * a column of groups is at least [columnTracks] tracks ([columnMinWidth] =
+///   504 px, the column of a two-column form of BAS/1С on a laptop): S is a
+///   third of it, M two thirds;
+/// * the form gets as many columns as fit, up to [maxColumns]: two from 1032 px
+///   of form width, three from 1560, four from 2088 (a window of 1280, 1920 and
+///   2560 px with the side menu open); a wider window makes the columns wider,
+///   so they get more tracks, not wider fields;
+/// * below [columnMinWidth] the form is **narrow**: one column of 2 tracks
+///   (from 332 px) or of 1, and a span wider than the column takes the whole
+///   row.
+abstract final class DsForm {
+  /// Narrowest track of the grid.
+  static const double track = 160;
+
+  /// Tracks of a column of groups in a form of several columns (the least
+  /// number of tracks a column of a wide form has).
+  static const int columnTracks = 3;
+
+  /// Field spans in tracks: S for a date, a number, a short code, a time; M for
+  /// a reference, a choice, a checkbox, a string. A multi-line text takes the
+  /// whole row of its column.
+  static const int spanS = 1;
+  static const int spanM = 2;
+
+  /// Gap between the fields of a row and between the rows of a group.
+  static const double gap = DsSpace.lg;
+
+  /// Gap between the columns of groups.
+  static const double columnGap = DsSpace.xxl;
+
+  /// Gap between the groups of a column.
+  static const double groupGap = DsSpace.xl;
+
+  /// Most columns of groups, however wide the window is.
+  static const int maxColumns = 4;
+
+  /// Narrowest column of groups; a form narrower than it is narrow.
+  static const double columnMinWidth =
+      columnTracks * track + (columnTracks - 1) * gap;
+
+  /// Height of the title row of a group (the title and the gap under it).
+  static const double groupTitle = DsLineHeight.body + DsSpace.md;
+
+  /// The width of a field that its label cannot use: for a floating label, the
+  /// paddings and the notch of the border; for a checkbox field, the box and
+  /// its gap. A field is widened until its label fits beside them.
+  static const double labelChrome = 28;
+  static const double checkboxChrome = 44;
+
+  /// The room a vertical scroll view of fields keeps above its first row. The
+  /// floating label of an outlined field sits on the field's border, half a
+  /// line above its box, and a scrolling viewport clips what is above its top
+  /// edge («Діалоги» і «Форми»). A scroll view whose content starts with a
+  /// field pads its top by at least this much.
+  static const double labelRoom = DsSpace.md;
+
+  /// Scale of a floating label relative to the label style of the theme (the
+  /// style Material draws a floating label with).
+  static const double floatingLabelScale = 0.75;
+
+  /// The average width of a character in a floating label and a checkbox label,
+  /// used to estimate a label that is not measured (the layout rules in tests);
+  /// a capital letter counts as [capitalChars] characters.
+  static const double labelChar = 5;
+  static const double checkboxChar = 6.8;
+  static const double capitalChars = 1.3;
+
+  /// Least height the table parts of a form keep when its fields are
+  /// taller than the window: the tabs, the grid header and five rows.
+  static const double tableMinHeight =
+      DsSize.tab + DsSize.gridHeader + 5 * DsSize.gridRow + DsSpace.xl;
+
+  /// The number of rows of a form's main table that a low window (1280×700)
+  /// keeps in view (at least 8 rows): the header of the form scrolls above
+  /// them, and the panel under the form takes what is left.
+  static const int tableBudgetRows = 8;
+
+  /// Height of the footer of a document form (the comment and the totals,
+  /// `FormBody.footer`): one control and its paddings.
+  static const double footerInSight =
+      DsSize.control + DsSpace.md + DsSpace.lg + DsSpace.xs;
+
+  /// Minimum height of the panel under the fields of a catalog card (its
+  /// divider `split.catalogCard.<type>`, `SplitPane.minSecond`): the tabs, two
+  /// rows of controls (the period and the buttons of «Проводки», the title of a
+  /// report or of «Договори»), the grid header, three rows and the totals row,
+  /// with the padding of the table. With a share of 0.3 a low window (1280×700)
+  /// and a phone would leave the panel only its tabs and the header of the
+  /// table. A window too low for both the panel and the fields collapses the
+  /// panel.
+  static const double panelInSight =
+      DsSize.tab +
+      2 * (DsSize.control + DsSpace.lg) +
+      2 * DsSize.gridHeader +
+      3 * DsSize.gridRow +
+      2 * DsSpace.lg +
+      DsSpace.xl;
+
+  /// Minimum height of a side panel of a catalog card without tabs: a title
+  /// with its button, the grid header and three rows (the status of «Дія Сіті»
+  /// of an organization, `CatalogExtension.sideMin`). [panelInSight] would keep
+  /// such a panel half empty and leave the fields of the card about 290 px at
+  /// 1280×700 (the table of the КВЕД under it).
+  static const double statusPanelInSight =
+      DsSize.control +
+      DsSpace.lg +
+      DsSize.gridHeader +
+      3 * DsSize.gridRow +
+      DsSpace.xl;
+
+  /// Height of a document's table parts kept in view when the document header
+  /// is taller than the window allows, for table parts of at most [rows] rows,
+  /// under a grid [header] of that height (one line by default): the tabs (with
+  /// «Додати рядок»), the grid header and the rows plus room for the next one,
+  /// up to [tableBudgetRows]. That is one row for an empty table, two for a
+  /// table with one row (the document header gets more room while the table is
+  /// short) and eight for a long one. The header scrolls above them
+  /// (`FormBody.restInSight`).
+  static double tableInSightFor(
+    int rows, {
+    double header = DsSize.gridHeader,
+  }) =>
+      // The gap under the tabs, and the margins and frame of the table part
+      // card.
+      DsSize.tab +
+      DsSpace.xl +
+      header +
+      (rows + 1).clamp(1, tableBudgetRows) * DsSize.gridRow;
+}
+
+/// Window widths (logical pixels) at which a screen lays itself out for a phone
+/// or a narrow tablet, following the window size classes of Material 3: compact
+/// below [phone], medium from [phone] to [narrowTablet], expanded from there (a
+/// tablet held in landscape, every desktop window). These numbers are defined
+/// only here; the desktop widths where a screen changes (the side menu at 1100,
+/// the title of a page at 1366, the top bar at 1440) stay with their
+/// components.
+abstract final class DsBreakpoint {
+  /// A window narrower than this is a phone (Material 3 «compact»: 390 px
+  /// held upright).
+  static const double phone = 600;
+
+  /// A window narrower than this and not a phone is a narrow tablet
+  /// (Material 3 «medium»: 820 px held upright).
+  static const double narrowTablet = 840;
+
+  /// A phone: the window is narrower than [phone].
+  static bool isPhone(double width) => width < phone;
+
+  /// A phone or a narrow tablet: the window is narrower than
+  /// [narrowTablet].
+  static bool isNarrow(double width) => width < narrowTablet;
+
+  /// A window lower than this is a phone held in landscape: the compact height
+  /// class of Material 3 (< 480 dp; a phone on its side is 390–430 high). The
+  /// desktop minimum (1280×700) is above it.
+  static const double compactHeight = 480;
+
+  /// Whether the window is that of a phone, held either way: narrower than
+  /// [phone] or lower than [compactHeight]. Then the shell hides its side menu
+  /// under «☰», a title bar keeps one line of buttons (`ActionFold`), and
+  /// dialogs and cards fill the window as pages (`DsDialog.fillsScreen`).
+  static bool isCompactWindow(Size window) =>
+      isPhone(window.width) || window.height < compactHeight;
+}
+
+/// Opacities that are not colours of a theme.
+abstract final class DsOpacity {
+  /// The scrim under a layer over the page (the drawer «☰», a side panel of a
+  /// module over the page): `ColorScheme.scrim` at this opacity once the layer
+  /// is fully in (Material 3: 32 %).
+  static const double scrim = 0.32;
+}
+
+/// Durations of the reactions and motion of the interface.
+///
+/// The rule: motion is **smooth, not fast**. A motion lasts long enough for the
+/// eye to follow where a thing came from and where it went, and it never delays
+/// the next action: input continues during it and no typed key is lost. The
+/// numbers follow the duration scale of Material 3 (short 50–200 ms, medium
+/// 250–400 ms, long 450–600 ms; the longer the way, the longer the motion); an
+/// element that leaves takes less time than one that comes in. With system
+/// animations off every motion takes no time: a widget takes a duration through
+/// [DsMotion.of]. The curves are in [DsMotion]; nothing outside the design
+/// system writes its own motion duration or curve
+/// (`test/architecture/motion_style_test.dart`).
+abstract final class DsDuration {
+  /// Hover time before a tooltip appears. It applies through the theme to every
+  /// tooltip of the program; no tooltip sets its own wait
+  /// (`test/architecture/hover_style_test.dart`). Hover feedback is as small as
+  /// possible (DsHover): a tooltip appears only for a resting mouse, not a
+  /// passing one, and only where a thing is unclear without it (an icon without
+  /// a label, a cut text).
+  static const tooltipWait = Duration(milliseconds: 700);
+
+  /// The page of an object (a document, a card of a catalog) slides in over the
+  /// page that opened it (`PageSlideTransitionsBuilder`, [DsMotion]). It
+  /// travels the whole page width, the longest way in the interface, hence
+  /// medium4 of Material 3, as long as a panel of the shell coming in.
+  static const pageOpen = Duration(milliseconds: 400);
+
+  /// The page of an object going back: the mirror of [pageOpen], shorter, as
+  /// for anything that leaves (medium2).
+  static const pageClose = Duration(milliseconds: 300);
+
+  /// A side panel of a module (`ShellDockArea`) comes in from the right edge,
+  /// beside or over the page, and takes the whole window on a phone. Its way is
+  /// as long as that of a page on a phone (360–420 px elsewhere), so it lasts
+  /// as long as a page ([pageOpen]), with [DsMotion.dockCurve]. Smooth rather
+  /// than fast.
+  static const dockOpen = pageOpen;
+
+  /// The side panel going back to the right edge: like a page going back
+  /// ([pageClose]), with [DsMotion.dockReverseCurve].
+  static const dockClose = pageClose;
+
+  /// A card or a section opening: its content unfolds below its title (the card
+  /// of a table row, an expandable card, a group of a form). An on-screen
+  /// change of size: medium2, with [DsMotion.standard].
+  static const expand = Duration(milliseconds: 300);
+
+  /// A card or a section folds back to its title: shorter than [expand]
+  /// (medium1), with [DsMotion.standard].
+  static const collapse = Duration(milliseconds: 250);
+
+  /// A row or a card appearing where it was added (a new row of a table, a new
+  /// card): it grows from nothing and becomes visible ([DsMotion.enter]). Long
+  /// enough to see that something was added.
+  static const itemIn = Duration(milliseconds: 300);
+
+  /// A row or a card being removed: it fades and folds away ([DsMotion.exit])
+  /// before its neighbour moves up or opens, so the removal is seen as a
+  /// separate event.
+  static const itemOut = Duration(milliseconds: 250);
+
+  /// A dialog appears over the screen (a desktop or a tablet window): a
+  /// short way, it scales up a little and becomes visible
+  /// ([DsMotion.enter]).
+  static const dialogOpen = Duration(milliseconds: 250);
+
+  /// A dialog closing: shorter than [dialogOpen] (short4, [DsMotion.exit]).
+  static const dialogClose = Duration(milliseconds: 200);
+
+  /// A dialog that fills the window of a phone (`DsDialog.fillsScreen`) and a
+  /// bottom sheet (`AppSheet`) slide up from the bottom edge over the whole
+  /// height of the window, so they take as long as a page ([pageOpen]), with
+  /// [DsMotion.sheetCurve].
+  static const sheetOpen = pageOpen;
+
+  /// The dialog of a phone and a bottom sheet slide back down: as a page
+  /// going back ([pageClose]).
+  static const sheetClose = pageClose;
+
+  /// A banner appears above the content (the working period, «Оновити
+  /// програму», a note over a form): the content under it moves down, as a
+  /// section opening ([expand]).
+  static const bannerIn = expand;
+
+  /// A banner going away while the content moves back up ([collapse]).
+  static const bannerOut = collapse;
+
+  /// The side menu of a phone (the drawer «☰», `ShellDrawer`) slides in from
+  /// the left edge over the page. The way is short (the 200 px of the menu), so
+  /// it takes medium2, like an opening section ([expand]), with
+  /// [DsMotion.standard]; its scrim comes with it.
+  static const drawerOpen = expand;
+
+  /// The drawer slides back to the left edge: shorter (medium1,
+  /// [collapse]), with [DsMotion.standardReverse].
+  static const drawerClose = collapse;
+
+  /// The side menu changing between its panel of icons and its panel with
+  /// labels (the window crosses 1100 px, a dock opens beside the page): the
+  /// width animates like a section opening and folding ([expand]), with
+  /// [DsMotion.standard].
+  static const navResize = expand;
+
+  /// The «just changed» mark appearing on a row, a field or a block (after a
+  /// save, after a copy): quick, so it is noticed immediately (short3).
+  static const highlightIn = Duration(milliseconds: 150);
+
+  /// How long the «just changed» mark stays before it fades.
+  static const highlightHold = Duration(milliseconds: 1500);
+
+  /// The «just changed» mark fading: slowly, so the eye notices where it was
+  /// (long3).
+  static const highlightFade = Duration(milliseconds: 550);
+
+  /// A smooth scroll to a target (`Scrollable.ensureVisible`,
+  /// `ScrollController.animateTo`): a field with an error, a heading of the
+  /// help, a step of the month closing. With [DsMotion.standard].
+  static const scroll = Duration(milliseconds: 400);
+
+  /// Tabs switch: the line under the tab moves, the content changes
+  /// (medium1, [DsMotion.standard]).
+  static const tab = Duration(milliseconds: 250);
+
+  /// A quiet sign of work over data that stays on screen fades in and out
+  /// (`BusyBar(fade: true)`, a list reloading): medium1, [DsMotion.standard].
+  /// The data itself never fades in: it replaces the previous content
+  /// immediately (`DsDataSwitcher`).
+  static const dataIn = Duration(milliseconds: 250);
+
+  /// Not a motion: how long a load may take before its indicator appears (the
+  /// spinner of a page or a block, «…» in place of a value; `DsLoadingDelay`,
+  /// `LoadingIndicator`, `CompactLoading`). Data that arrives sooner fills the
+  /// empty place immediately, as if it had always been there, so no spinner or
+  /// skeleton flashes on every click. 400 ms is the Doherty threshold: a faster
+  /// response feels immediate and needs no indicator, while past it the user
+  /// needs to see that the work continues. The local server responds in tens of
+  /// milliseconds; a large database or a server on a Raspberry Pi can take
+  /// longer, and then the indicator appears.
+  static const loadingDelay = Duration(milliseconds: 400);
+
+  /// Not a motion: how long a search field waits for the next letter before it
+  /// searches (the search of a list, a picker, the help, the API description).
+  /// One pause for every search of a screen.
+  static const searchDebounce = Duration(milliseconds: 250);
+
+  /// Not a motion: how long the suggestions under a reference field wait for
+  /// the next letter (`RefSuggest`). Shorter than [searchDebounce], because the
+  /// list sits right under the field the accountant types into and follows the
+  /// typing.
+  static const suggestDebounce = Duration(milliseconds: 120);
+}
+
+/// Motion of the interface: the curves of every motion and how the page of an
+/// object comes in and goes back ([DsDuration.pageOpen],
+/// [DsDuration.pageClose]). A page moves only by offset: no page is ever drawn
+/// see-through.
+///
+/// The curves are those of Material 3 (`Easing` of Flutter's material library),
+/// written out here so that the tokens stay below that library. An animation
+/// that runs **back** from 1 to 0 (`reverseCurve` of a `CurvedAnimation`,
+/// `switchOutCurve` of an `AnimatedSwitcher`, a `controller.reverse()`) reads
+/// its curve back to front: use [pageReverseCurve] or [exitReverse] there, not
+/// [exit].
+abstract final class DsMotion {
+  /// The standard curve of Material 3 (`Easing.standard`), for a thing that
+  /// starts and ends on screen: a card opening, a scroll to a target, a tab, a
+  /// page coming in. It starts from rest without a jerk and comes to rest
+  /// softly over the second half.
+  static const Curve standard = Cubic(0.2, 0.0, 0.0, 1.0);
+
+  /// The curve of a small element coming in (`Easing.emphasizedDecelerate`): a
+  /// dialog, a banner, a new row, the «just changed» mark. It appears
+  /// immediately and settles softly. Not for a page: over the whole width it
+  /// would jump some 40 % of the window in the first frame.
+  static const Curve enter = Cubic(0.05, 0.7, 0.1, 1.0);
+
+  /// The curve of a leaving element, for an animation that runs forward
+  /// (`Easing.emphasizedAccelerate`), such as an implicit animation of a size
+  /// or an opacity to zero: it starts gently and gathers speed.
+  static const Curve exit = Cubic(0.3, 0.0, 0.8, 0.15);
+
+  /// [exit] for an animation that runs back from 1 to 0 (`reverseCurve`,
+  /// `switchOutCurve`): the same motion in time.
+  static const Curve exitReverse = FlippedCurve(exit);
+
+  /// [standard] for an animation that runs back from 1 to 0
+  /// (`reverseCurve`, `controller.reverse()`): a pane folding back to its
+  /// header starts gently and comes to rest softly, as it opened.
+  static const Curve standardReverse = FlippedCurve(standard);
+
+  /// How far the content of a tab slides in from its side relative to the tab
+  /// it replaces (`AppTabSwitch`, [DsDuration.tab]): the next tab from the
+  /// right, the previous one from the left. A short way, like the shared axis
+  /// of Material 3 (30 dp): enough to see the direction, not a slide of the
+  /// whole width.
+  static const double tabShift = DsSpace.xxl;
+
+  /// The curve of a page coming in: [standard]. The page starts moving gently
+  /// and settles softly: in a window 1440 px wide its fastest frame moves it
+  /// about 225 px, whereas an `easeOutCubic` of 220 ms would jump 300 px in the
+  /// very first frame.
+  static const Curve pageCurve = standard;
+
+  /// The curve of a page going back, for the reverse run of its animation:
+  /// [pageCurve] mirrored in time, so going back also starts gently and the
+  /// page underneath comes to rest softly.
+  static const Curve pageReverseCurve = FlippedCurve(pageCurve);
+
+  /// How far the page under an incoming one moves to the left, a share
+  /// of its width.
+  static const double pageUnderShift = 0.25;
+
+  /// The maximum darkness of the page under an incoming one: the opacity of the
+  /// scrim (`ColorScheme.scrim`) laid over it.
+  static const double pageUnderShade = 0.12;
+
+  /// The shadow along the left edge of an incoming page: its width and the
+  /// opacity of the scrim at the edge.
+  static const double pageEdgeShadow = 12;
+  static const double pageEdgeShade = 0.10;
+
+  /// The curve of a side panel coming in ([DsDuration.dockOpen]): [standard],
+  /// as for a page. It starts from rest and settles softly, covering half of
+  /// the way at about a fifth of the time, not in the first frames. Not
+  /// [enter]: on a panel of 360–420 px it would cover half of the way in the
+  /// first 24 ms of 380 and leave a long tail that no eye follows.
+  static const Curve dockCurve = standard;
+
+  /// The curve of a side panel going back, for the reverse run of its
+  /// animation: the mirror of [dockCurve] in time, as a page going back.
+  static const Curve dockReverseCurve = FlippedCurve(dockCurve);
+
+  /// The curve of a page on a phone or a bottom sheet sliding up
+  /// ([DsDuration.sheetOpen]): [standard], as for a page, since the way is the
+  /// height of the window.
+  static const Curve sheetCurve = standard;
+
+  /// The curve of a page of a phone or a bottom sheet sliding back down,
+  /// for the reverse run of its animation: the mirror of [sheetCurve] in
+  /// time.
+  static const Curve sheetReverseCurve = FlippedCurve(sheetCurve);
+
+  /// The size a dialog window grows from as it appears
+  /// ([DsDuration.dialogOpen]) and shrinks to as it fades away: a small
+  /// increase (Material 3 dialogs), enough to see it come, not a zoom.
+  static const double dialogScale = 0.95;
+
+  /// Whether the system asks for no animations (`MediaQuery.disableAnimations`:
+  /// the system's «reduce motion», the accessibility settings of a phone). Then
+  /// every motion takes no time: a thing is in its new place immediately.
+  static bool reduced(BuildContext context) =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  /// The [duration] of a motion, or [Duration.zero] when the system asks for no
+  /// animations ([reduced]). Every animation of the interface takes its
+  /// duration through this:
+  /// `AnimatedContainer(duration: DsMotion.of(context, DsDuration.expand))`,
+  /// `Scrollable.ensureVisible(…, duration: DsMotion.of(context,
+  /// DsDuration.scroll))`.
+  static Duration of(BuildContext context, Duration duration) =>
+      reduced(context) ? Duration.zero : duration;
+}
+
+/// Colours of a paper sheet previewed on screen (report print preview): black
+/// ink on white in every theme, like the printed page.
+abstract final class DsPaper {
+  static const sheet = Color(0xFFFFFFFF);
+  static const shadow = Color(0x33000000);
+  static const ink = Color(0xFF000000);
+  static const inkMuted = Color(0xFF333333);
+  static const rule = Color(0xFF555555);
+  static const headBackground = Color(0xFFE8E8E8);
+  static const groupBackground = Color(0xFFF3F3F3);
+
+  /// Text of the sheet and its title.
+  static const double fontSize = 11;
+  static const double titleFontSize = 16;
+}

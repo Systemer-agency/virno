@@ -1,0 +1,25 @@
+error[E0277]: `std::string::String` is not a point of contribution
+ --> tests/seal_ui/point_not_a_point.rs:4:15
+  |
+4 |     c.point::<String>();
+  |       -----   ^^^^^^ not a `Point`
+  |       |
+  |       required by a bound introduced by this call
+  |
+  = help: the trait `Point` is not implemented for `std::string::String`
+  = note: a point is declared by its owner (the core, `print`, `regforms`): `impl Point for dyn MyPort { type Item = dyn MyPort; type Arity = Optional; const NAME: &'static str = "my_port"; }`
+  = help: the following other types implement trait `Point`:
+            (dyn AccountableDeadlines + 'static)
+            (dyn AssetDisposals + 'static)
+            (dyn AssetTaxes + 'static)
+            (dyn AssetUsage + 'static)
+            (dyn AssignedAdvances + 'static)
+            (dyn BalanceSheetTotals + 'static)
+            (dyn BudgetPayee + 'static)
+            (dyn CashFlowMethod + 'static)
+          and $N others
+note: required by a bound in `app::point::<impl CoreBuilder<'_>>::point`
+ --> $WORKSPACE/engine/crates/engine/src/platform/app/point.rs
+  |
+  |     pub fn point<P: ?Sized + Point>(&mut self) -> &mut Self {
+  |                              ^^^^^ required by this bound in `app::point::<impl CoreBuilder<'_>>::point`

@@ -1,0 +1,22 @@
+error[E0603]: struct `RecalcRules` is private
+ --> tests/seal_ui/recalc_rules.rs:5:38
+  |
+5 |     app.slot_mut::<engine::document::RecalcRules>().0.clear();
+  |                                      ^^^^^^^^^^^ private struct
+  |
+note: the struct `RecalcRules` is defined here
+ --> $WORKSPACE/engine/crates/engine/src/platform/document/mod.rs
+  |
+  | pub(crate) struct RecalcRules(pub(crate) Vec<RecalcRuleFn>);
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0624]: method `slot_mut` is private
+ --> tests/seal_ui/recalc_rules.rs:5:9
+  |
+5 |     app.slot_mut::<engine::document::RecalcRules>().0.clear();
+  |         ^^^^^^^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/app/builder.rs
+  |
+  |     pub(crate) fn slot_mut<T: Any + Default + Send + Sync>(&mut self) -> &mut T {
+  |     --------------------------------------------------------------------------- private method defined here

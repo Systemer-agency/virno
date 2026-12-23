@@ -1,0 +1,273 @@
+{
+  "method": "migration.batch.list",
+  "examples": [
+    {
+      "name": "Журнал перенесень — два записи",
+      "description": "Сценарій «Перенесення з BAS — повторний імпорт тих самих файлів без змін», крок 8 «Журнал перенесень — два записи»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "id": "$id4",
+              "at": "2026-01-15T10:00:00Z",
+              "user": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "date": "2025-12-31",
+              "files": [
+                {
+                  "name": "counterparties-short.csv",
+                  "size": 205
+                },
+                {
+                  "name": "items.csv",
+                  "size": 685
+                },
+                {
+                  "name": "bank-accounts.csv",
+                  "size": 227
+                }
+              ],
+              "summary": {
+                "counterparty": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 2,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "contract": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "item": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 8,
+                  "duplicate": 1,
+                  "skip": 0
+                },
+                "unit": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "warehouse": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "person": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 3,
+                  "duplicate": 0,
+                  "skip": 1
+                },
+                "employee": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 3,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "division": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "position": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "fixed_asset": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "bank_account": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 2,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "cash_desk": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "errors": 0,
+                "warnings": 3,
+                "conflicts": 0
+              },
+              "documents": [
+                {
+                  "type": "opening_balance",
+                  "id": "$opening_balance:ВЗ-000001:2025-12-31",
+                  "number": "ВЗ-000001",
+                  "version": 1
+                }
+              ]
+            },
+            {
+              "id": "$first",
+              "at": "2026-01-15T10:00:00Z",
+              "user": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "date": "2025-12-31",
+              "files": [
+                {
+                  "name": "counterparties-short.csv",
+                  "size": 205
+                },
+                {
+                  "name": "items.csv",
+                  "size": 685
+                },
+                {
+                  "name": "bank-accounts.csv",
+                  "size": 227
+                }
+              ],
+              "summary": {
+                "counterparty": {
+                  "create": 2,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "contract": {
+                  "create": 2,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "item": {
+                  "create": 8,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 1,
+                  "skip": 0
+                },
+                "unit": {
+                  "create": 1,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "warehouse": {
+                  "create": 1,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "person": {
+                  "create": 3,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 1
+                },
+                "employee": {
+                  "create": 3,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "division": {
+                  "create": 2,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "position": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "fixed_asset": {
+                  "create": 0,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "bank_account": {
+                  "create": 2,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "cash_desk": {
+                  "create": 1,
+                  "update": 0,
+                  "match": 0,
+                  "duplicate": 0,
+                  "skip": 0
+                },
+                "errors": 0,
+                "warnings": 4,
+                "conflicts": 0
+              },
+              "documents": [
+                {
+                  "type": "opening_balance",
+                  "id": "$opening_balance:ВЗ-000001:2025-12-31",
+                  "number": "ВЗ-000001",
+                  "version": 1
+                }
+              ]
+            }
+          ]
+        },
+        "x-truncated": {
+          "/items/0/files": 2,
+          "/items/1/files": 2
+        }
+      },
+      "x-source": {
+        "case": "migration/reimport-idempotent",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,38 @@
+error[E0624]: associated function `new` is private
+ --> tests/seal_ui/access_core_resolver.rs:7:27
+  |
+7 |     let _ = CoreResolver::new(|_, _| Ok(Vec::new()));
+  |                           ^^^ private associated function
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/api/access/spec.rs
+  |
+  |     pub(crate) const fn new(f: Resolver) -> CoreResolver {
+  |     ---------------------------------------------------- private associated function defined here
+
+error[E0423]: cannot initialize a tuple struct which contains private fields
+ --> tests/seal_ui/access_core_resolver.rs:8:13
+  |
+8 |     let _ = CoreResolver(|_, _| Ok(Vec::new()));
+  |             ^^^^^^^^^^^^
+  |
+  = note: a struct named `CoreResolver` exists in another namespace
+note: constructor is not visible here due to private fields
+ --> $WORKSPACE/engine/crates/engine/src/platform/api/access/spec.rs
+  |
+  | pub struct CoreResolver(pub(crate) Resolver);
+  |                         ^^^^^^^^^^^^^^^^^^^ private field
+help: you might have meant to use the `new` associated function
+  |
+8 |     let _ = CoreResolver::new(|_, _| Ok(Vec::new()));
+  |                         +++++
+
+error[E0624]: associated function `resolve` is private
+ --> tests/seal_ui/access_core_resolver.rs:9:21
+  |
+9 |     let _ = Access::resolve(|_, _| Ok(Vec::new()));
+  |                     ^^^^^^^ private associated function
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/api/access/spec.rs
+  |
+  |     pub(crate) const fn resolve(f: Resolver) -> Access {
+  |     -------------------------------------------------- private associated function defined here

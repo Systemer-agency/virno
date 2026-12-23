@@ -1,0 +1,11 @@
+error[E0599]: no method named `entry` found for mutable reference `&mut Moves<PostsToTheLedger>` in the current scope
+  --> tests/seal_ui/extension_moves_entry.rs:21:13
+   |
+21 |         out.entry(GlEntry::new("92", "631", Amount::from_int(1)));
+   |             ^^^^^ method not found in `&mut Moves<PostsToTheLedger>`
+
+error[E0616]: field `regs` of struct `Moves` is private
+  --> tests/seal_ui/extension_moves_entry.rs:22:13
+   |
+22 |         out.regs.push(RegMovement::receipt("stock"));
+   |             ^^^^ private field

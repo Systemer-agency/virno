@@ -1,0 +1,601 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "system": {
+  "name": "chekchek",
+  "summary": "Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.",
+  "version": "0.10.0",
+  "openrpc": "1.4.1",
+  "transport": {
+   "http": "POST /rpc",
+   "auth": "Authorization: Bearer <token> (як увійти — підказка помилки 1007); без входу — api.*, rpc.discover, meta.*, system.info.get"
+  }
+ },
+ "concepts": [
+  {
+   "code": "organization",
+   "label": "Організація",
+   "text": "Майже кожен метод приймає org — id організації: catalog.list {type: \"organization\"}."
+  },
+  {
+   "code": "catalog",
+   "label": "Довідники",
+   "text": "Контрагенти, договори, номенклатура…: catalog.list {type, search} → catalog.get → catalog.save {type, item}; поля — api.schema {ref: \"catalog:<type>\"}."
+  },
+  {
+   "code": "document",
+   "label": "Документи",
+   "text": "DRAFT → POSTED: doc.new {type, org, date} — заготовка; doc.save {doc, post: true} — записати й провести; doc.unpost {id} — скасувати проведення; поля — api.schema {ref: \"doc:<type>\", purpose: \"POST\"}."
+  },
+  {
+   "code": "posting",
+   "label": "Проведення",
+   "text": "Проводки Дт/Кт і рухи регістрів пишуться однією транзакцією: doc.movements.get {id}. Нестача залишку — 1003."
+  },
+  {
+   "code": "period",
+   "label": "Періоди",
+   "text": "Дата заборони змін (period.lock.get {org}) захищає закриті місяці: зміна — 1002."
+  },
+  {
+   "code": "report",
+   "label": "Звіти",
+   "text": "report.run {code, params}: ОСВ trial_balance, картка рахунку account_card і звіти модулів; параметри — api.schema {ref: \"report:<code>\"}."
+  },
+  {
+   "code": "params",
+   "label": "Норми законодавства",
+   "text": "Ставки, мінімальна зарплата — дані з датою дії: norms.versions.list {date}; курси валют — rates.get."
+  },
+  {
+   "code": "base",
+   "label": "Бази",
+   "text": "infobase.list — бази; нова — infobase.create {name, template, firstUser: {name}} (дає token), шаблони — infobase.template.list."
+  },
+  {
+   "code": "closing",
+   "label": "Закриття місяця",
+   "text": "closing.month.preview {org, period} — закриття без запису з діагностиками; closing.month.close — закрити (x-irreversible)."
+  },
+  {
+   "code": "regforms",
+   "label": "Звітність до ДПС",
+   "text": "regforms.preview {org, form, period} — XML і помилки без запису; regforms.export — подання в журнал."
+  }
+ ],
+ "conventions": [
+  {
+   "code": "params_by_name",
+   "text": "params — об'єкт з іменованими полями; невідоме поле з токеном агента — помилка 1001, без токена відкидається."
+  },
+  {
+   "code": "decimals",
+   "text": "Суми, кількості, ціни — рядки з крапкою: \"1200.50\"; не числа з плаваючою комою."
+  },
+  {
+   "code": "dates",
+   "text": "Дата \"РРРР-ММ-ДД\", місяць \"РРРР-ММ\"; робоча дата — today з system.info.get."
+  },
+  {
+   "code": "references",
+   "text": "Посилання — id (UUID); відповідь додає текст \"<поле>$\", у запиті він не потрібен."
+  },
+  {
+   "code": "versions",
+   "text": "*.save приймає version з останнього get; інша версія в базі — 1005."
+  },
+  {
+   "code": "batch",
+   "text": "Пакет — не транзакція: кожен запит комітиться окремо."
+  },
+  {
+   "code": "effects",
+   "text": "x-effect NONE нічого не записує, LEDGER пише проводки; x-irreversible — спершу спитайте людину (питання — x-confirmText)."
+  },
+  {
+   "code": "language",
+   "text": "Тексти — українською; коди й імена — англійською."
+  },
+  {
+   "code": "x-kind",
+   "text": "Вид методу: що бекенд робить з викликом."
+  },
+  {
+   "code": "x-speed",
+   "text": "Швидкість запиту (лише для QUERY)."
+  },
+  {
+   "code": "x-speedRule",
+   "text": "Для DEPENDS_ON_PARAMS: за яких параметрів запит швидкий."
+  },
+  {
+   "code": "x-effect",
+   "text": "Що змінює метод."
+  },
+  {
+   "code": "x-receipt",
+   "text": "Що дає виклик, крім відповіді: квитанція команди або файл запиту."
+  },
+  {
+   "code": "x-irreversible",
+   "text": "Дію не скасувати іншим викликом: спершу спитайте людину; питання — у x-confirmText."
+  },
+  {
+   "code": "x-dryRun",
+   "text": "Хто може виконати метод з dryRun: true — зміну буде виконано й відкочено."
+  },
+  {
+   "code": "x-blocksOthers",
+   "text": "Поки виклик триває, інші записи в цю базу чекають."
+  }
+ ],
+ "errors": [
+  {
+   "code": -32700,
+   "key": "PARSE_ERROR",
+   "next": "Виправте серіалізацію запиту"
+  },
+  {
+   "code": -32600,
+   "key": "INVALID_REQUEST",
+   "next": "Надішліть {jsonrpc: \"2.0\", id, method, params}"
+  },
+  {
+   "code": -32601,
+   "key": "METHOD_NOT_FOUND",
+   "next": "Знайдіть назву через api.search; не повторюйте"
+  },
+  {
+   "code": -32602,
+   "key": "INVALID_PARAMS",
+   "next": "params — об'єкт з іменованими полями, не масив"
+  },
+  {
+   "code": -32603,
+   "key": "INTERNAL",
+   "next": "Дефект програми, відкочено: не повторюйте, повідомте людину"
+  },
+  {
+   "code": 1001,
+   "key": "VALIDATION",
+   "next": "Виправте поля з data.messages (pointer) і повторіть"
+  },
+  {
+   "code": 1002,
+   "key": "PERIOD_LOCKED",
+   "next": "Період закрито (data.lockDate): не змінюйте, спитайте людину"
+  },
+  {
+   "code": 1003,
+   "key": "INSUFFICIENT_STOCK",
+   "next": "Бракує залишку (data.shortages): перевірте надходження й дати"
+  },
+  {
+   "code": 1004,
+   "key": "NOT_FOUND",
+   "next": "Знайдіть id через *.list; не вигадуйте id"
+  },
+  {
+   "code": 1005,
+   "key": "CONFLICT",
+   "next": "Прочитайте знову (get) і повторіть зміну з новою version"
+  },
+  {
+   "code": 1006,
+   "key": "BUSINESS",
+   "next": "Правило обліку не дозволяє: прочитайте message, без змін не повторюйте"
+  },
+  {
+   "code": 1007,
+   "key": "NOT_LOGGED_IN",
+   "next": "Увійдіть: infobase.list → baseId (баз немає — infobase.create {firstUser} дає token); auth.user.list {baseId} → userId; auth.login → token"
+  },
+  {
+   "code": 1007,
+   "key": "FORBIDDEN",
+   "next": "Доступ дає людина (data.reason)"
+  },
+  {
+   "code": 1008,
+   "key": "INTEGRITY",
+   "next": "Дефект програми, відкочено: зупиніться, повідомте людину (data.violations)"
+  }
+ ],
+ "modules": [
+  {
+   "code": "engine",
+   "label": "Ядро",
+   "summary": "Довідники, документи, проведення, план рахунків, звіти ГК",
+   "methods": 110
+  },
+  {
+   "code": "print",
+   "label": "Друковані форми",
+   "summary": "PDF документів і звітів, XLSX",
+   "methods": 5
+  },
+  {
+   "code": "regforms",
+   "label": "Регламентована звітність",
+   "summary": "XML для ДПС за XSD, перевірка, журнал подань",
+   "methods": 9
+  },
+  {
+   "code": "trade",
+   "label": "Продаж і закупівля",
+   "summary": "Закупівля, продаж, повернення, розрахунки",
+   "methods": 3
+  },
+  {
+   "code": "inventory",
+   "label": "Склад і собівартість",
+   "summary": "Переміщення, списання, інвентаризація, собівартість",
+   "methods": 4
+  },
+  {
+   "code": "production",
+   "label": "Виробництво",
+   "summary": "Специфікації, випуск, собівартість",
+   "methods": 6
+  },
+  {
+   "code": "retail",
+   "label": "Роздрібна торгівля",
+   "summary": "Z-звіти, торгова націнка",
+   "methods": 4
+  },
+  {
+   "code": "cash",
+   "label": "Банк і каса",
+   "summary": "Банк, каса, виписки, підзвітні особи",
+   "methods": 6
+  },
+  {
+   "code": "vat",
+   "label": "ПДВ",
+   "summary": "Податкові накладні, ЄРПН, декларація",
+   "methods": 18
+  },
+  {
+   "code": "assets",
+   "label": "Необоротні активи",
+   "summary": "Введення, амортизація, вибуття",
+   "methods": 5
+  },
+  {
+   "code": "payroll",
+   "label": "Зарплата і кадри",
+   "summary": "Нарахування, податки, ЄСВ, табель",
+   "methods": 25
+  },
+  {
+   "code": "fop",
+   "label": "ФОП і єдиний податок",
+   "summary": "Єдиний податок, книга доходів, декларація",
+   "methods": 6
+  },
+  {
+   "code": "finance",
+   "label": "Кредити, депозити й оренда",
+   "summary": "Графік платежів, відсотки, оренда фінансова й операційна, дивіденди",
+   "methods": 4
+  },
+  {
+   "code": "localtax",
+   "label": "Місцеві податки",
+   "summary": "Земля, нерухомість, транспорт",
+   "methods": 6
+  },
+  {
+   "code": "fuel",
+   "label": "Транспорт і ПММ",
+   "summary": "Подорожні листи, ПММ",
+   "methods": 7
+  },
+  {
+   "code": "consignment",
+   "label": "Комісія і переробка",
+   "summary": "Передача комісіонеру, його звіт і повернення, давальницька сировина, запаси в агентів",
+   "methods": 1
+  },
+  {
+   "code": "statements",
+   "label": "Фінансова звітність",
+   "summary": "Баланс, звіт про фінрезультати, перевірка, затвердження",
+   "methods": 16
+  },
+  {
+   "code": "closing",
+   "label": "Закриття періоду",
+   "summary": "Податок на прибуток і ПнВК (profitTax.*), річні коригування, журнал закриття; закриття місяця й року — closing.* ядра",
+   "methods": 7
+  },
+  {
+   "code": "demo",
+   "label": "Демо-дані",
+   "summary": "Шаблони демо-баз",
+   "methods": 2
+  },
+  {
+   "code": "migration",
+   "label": "Перенесення з BAS / 1С",
+   "summary": "Довідники й залишки з файлів XLSX і CSV",
+   "methods": 5
+  },
+  {
+   "code": "server",
+   "label": "Сервер",
+   "summary": "Бази (режим app), вхід, сеанси",
+   "methods": 28
+  }
+ ],
+ "namespaces": [
+  {
+   "code": "api",
+   "label": "Опис API",
+   "module": "engine",
+   "methods": 7
+  },
+  {
+   "code": "attachment",
+   "label": "Файли документів і довідників",
+   "module": "engine",
+   "methods": 4
+  },
+  {
+   "code": "audit",
+   "label": "Журнал змін",
+   "module": "engine",
+   "methods": 6
+  },
+  {
+   "code": "auth",
+   "label": "Вхід і сеанс",
+   "module": "server",
+   "methods": 5
+  },
+  {
+   "code": "bug",
+   "label": "Повідомлення про проблему",
+   "module": "server",
+   "methods": 5
+  },
+  {
+   "code": "catalog",
+   "label": "Довідники",
+   "module": "engine",
+   "methods": 9
+  },
+  {
+   "code": "closing",
+   "label": "Закриття місяця і року",
+   "module": "engine",
+   "methods": 7
+  },
+  {
+   "code": "doc",
+   "label": "Документи",
+   "module": "engine",
+   "methods": 19
+  },
+  {
+   "code": "hr",
+   "label": "Кадри",
+   "module": "payroll",
+   "methods": 15
+  },
+  {
+   "code": "infobase",
+   "label": "Бази даних",
+   "module": "server",
+   "methods": 12
+  },
+  {
+   "code": "integrity",
+   "label": "Перевірка цілісності обліку",
+   "module": "engine",
+   "methods": 3
+  },
+  {
+   "code": "meta",
+   "label": "Модель: типи, звіти, регістри, план рахунків",
+   "module": "engine",
+   "methods": 13
+  },
+  {
+   "code": "org",
+   "label": "Організація",
+   "module": "engine",
+   "methods": 5
+  },
+  {
+   "code": "params",
+   "label": "Норми законодавства з датою дії",
+   "module": "engine",
+   "methods": 5
+  },
+  {
+   "code": "payroll",
+   "label": "Зарплата: розрахунок, виплата, звіти",
+   "module": "payroll",
+   "methods": 10
+  },
+  {
+   "code": "period",
+   "label": "Дата заборони змін",
+   "module": "engine",
+   "methods": 2
+  },
+  {
+   "code": "policy",
+   "label": "Облікова політика",
+   "module": "engine",
+   "methods": 2
+  },
+  {
+   "code": "profitTax",
+   "label": "Податок на прибуток і податок на виведений капітал",
+   "module": "closing",
+   "methods": 7
+  },
+  {
+   "code": "rates",
+   "label": "Курси валют",
+   "module": "engine",
+   "methods": 3
+  },
+  {
+   "code": "report",
+   "label": "Звіти",
+   "module": "engine",
+   "methods": 8
+  },
+  {
+   "code": "reportBuilder",
+   "label": "Конструктор звітів",
+   "module": "engine",
+   "methods": 4
+  },
+  {
+   "code": "rpc",
+   "label": "Документ OpenRPC",
+   "module": "engine",
+   "methods": 1
+  },
+  {
+   "code": "server",
+   "label": "Керування сервером",
+   "module": "server",
+   "methods": 4
+  },
+  {
+   "code": "session",
+   "label": "Сеанси входу",
+   "module": "server",
+   "methods": 2
+  },
+  {
+   "code": "settlements",
+   "label": "Розрахунки з контрагентами",
+   "module": "engine",
+   "methods": 1
+  },
+  {
+   "code": "system",
+   "label": "Система",
+   "module": "engine",
+   "methods": 2
+  },
+  {
+   "code": "user",
+   "label": "Користувачі",
+   "module": "engine",
+   "methods": 9
+  }
+ ],
+ "start": [
+  "catalog.list {type: \"organization\"} — id організацій (параметр org)",
+  "api.guide — усі рецепти типових завдань (readOnly — лише читає); api.guide {topic} — кроки",
+  "api.search {query} — методи, документи, довідники, звіти",
+  "api.module {code} — модуль; {code: \"ns.<простір>\"} — простір з namespaces; api.method {name} — повна схема",
+  "api.schema {ref: \"doc:<type>\", purpose: \"POST\"} — поля документа"
+ ],
+ "guides": [
+  {
+   "topic": "getting_started",
+   "label": "Почати роботу з базою",
+   "readOnly": true
+  },
+  {
+   "topic": "receivables_payables",
+   "label": "Хто нам винен і кому винні ми",
+   "readOnly": true
+  },
+  {
+   "topic": "cash_position",
+   "label": "Гроші на рахунках і в касі",
+   "readOnly": true
+  },
+  {
+   "topic": "payroll_summary",
+   "label": "Зарплата за місяць — нараховано, утримано, до виплати",
+   "readOnly": true
+  },
+  {
+   "topic": "taxes_due",
+   "label": "Податки — що і коли сплатити й подати",
+   "readOnly": true
+  },
+  {
+   "topic": "month_status",
+   "label": "Стан закриття місяця і що заважає закрити",
+   "readOnly": true
+  },
+  {
+   "topic": "sales_overview",
+   "label": "Продажі й валовий прибуток за період",
+   "readOnly": true
+  },
+  {
+   "topic": "account_balance",
+   "label": "Сальдо й обороти рахунку на дату чи за період",
+   "readOnly": true
+  },
+  {
+   "topic": "counterparty_payments",
+   "label": "Оплати від контрагента за період і його борг",
+   "readOnly": true
+  },
+  {
+   "topic": "explain_amount",
+   "label": "Чому стільки — пояснення числа документа",
+   "readOnly": true
+  },
+  {
+   "topic": "trial_balance",
+   "label": "Переглянути ОСВ і картку рахунку",
+   "readOnly": true
+  },
+  {
+   "topic": "vacation_pay",
+   "label": "Відпускні працівника — середньоденна зарплата, дні й сума",
+   "readOnly": true
+  },
+  {
+   "topic": "fop_income_limit",
+   "label": "Дохід ФОП для ліміту єдиного податку і скільки ще можна отримати",
+   "readOnly": true
+  },
+  {
+   "topic": "post_sale",
+   "label": "Провести реалізацію товарів"
+  },
+  {
+   "topic": "receive_payment",
+   "label": "Отримати оплату від покупця"
+  },
+  {
+   "topic": "register_tax_invoices",
+   "label": "Сформувати й зареєструвати податкові накладні"
+  },
+  {
+   "topic": "close_month",
+   "label": "Закрити місяць"
+  },
+  {
+   "topic": "vat_declaration",
+   "label": "Сформувати декларацію з ПДВ"
+  }
+ ],
+ "methods": {
+  "total": 285,
+  "public": 277,
+  "client": 8,
+  "text": "277 публічних методів з 285: ще 8 — службові методи інтерфейсу (x-audience CLIENT), їх називає api.module у clientMethods"
+ },
+ "references": [
+  {
+   "ref": "livr",
+   "label": "Власні правила LIVR (x-livr у параметрах): назви, коди помилок, опис"
+  }
+ ]
+}

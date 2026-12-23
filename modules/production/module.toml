@@ -1,0 +1,10 @@
+code = "production"
+name = "Виробництво"
+tier = "ledger"
+type = "ProductionModule"
+order = 120
+requires = ["inventory"]
+
+[[client]]
+file = "../../engine/app/lib/features/production/production_module.dart"
+name = "productionModule"

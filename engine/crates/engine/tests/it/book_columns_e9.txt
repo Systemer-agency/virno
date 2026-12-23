@@ -1,0 +1,74 @@
+# The columns of the books of epoch 9 (Д2):
+# the name of a column is a part of its pair in the canonical line, so after the release of
+# epoch 9 a column listed here keeps its name, class, logical type and nullability and never
+# goes; a new column of the books is an `Option<_>` without `DEFAULT` (`NULL` in every old row —
+# no line, no journal, no fingerprint changes). The test `the_columns_after_epoch_9_are_nullable`
+# (book_columns.rs) holds it; `BOOK_COLUMNS_E9_PRINT=1` prints the declarations.
+# Line: <table><TAB><column><TAB><class><TAB><logical type><TAB>null | not_null
+led_core_gl_entries	id	technical	key	not_null
+led_core_gl_entries	recorder_id	closing_input	uuid	not_null
+led_core_gl_entries	line_no	technical	int	not_null
+led_core_gl_entries	source	closing_input	code	not_null
+led_core_gl_entries	org_id	closing_input	uuid	not_null
+led_core_gl_entries	date	closing_input	date	not_null
+led_core_gl_entries	seq	closing_input	int	not_null
+led_core_gl_entries	dr_account	closing_input	code	null
+led_core_gl_entries	cr_account	closing_input	code	null
+led_core_gl_entries	amount	closing_input	money	not_null
+led_core_gl_entries	dr_sub1	closing_input	code	null
+led_core_gl_entries	dr_sub2	closing_input	code	null
+led_core_gl_entries	dr_sub3	closing_input	code	null
+led_core_gl_entries	cr_sub1	closing_input	code	null
+led_core_gl_entries	cr_sub2	closing_input	code	null
+led_core_gl_entries	cr_sub3	closing_input	code	null
+led_core_gl_entries	dr_qty	closing_input	quantity	null
+led_core_gl_entries	cr_qty	closing_input	quantity	null
+led_core_gl_entries	dr_currency	closing_input	code	null
+led_core_gl_entries	dr_cur_amount	closing_input	money	null
+led_core_gl_entries	cr_currency	closing_input	code	null
+led_core_gl_entries	cr_cur_amount	closing_input	money	null
+led_core_gl_entries	content	protected	text	not_null
+led_core_gl_entries	origin_account	closing_input	code	null
+led_core_gl_entries	origin_sub1	closing_input	code	null
+led_core_gl_entries	origin_sub2	closing_input	code	null
+led_core_gl_entries	origin_sub3	closing_input	code	null
+led_core_gl_entries	explain_subject	technical	code	null
+led_core_gl_entries	dr_carrier	closing_input	uuid	null
+led_core_gl_entries	cr_carrier	closing_input	uuid	null
+led_core_gl_entries	origin_carrier	closing_input	uuid	null
+led_core_gl_entries	dr_dims	analytic	hash	null
+led_core_gl_entries	cr_dims	analytic	hash	null
+led_core_gl_entries	origin_dims	analytic	hash	null
+led_core_gl_entries	entry_kind	closing_input	code	null
+led_core_gl_entries	author	technical	int	not_null
+led_core_reg_movements	id	technical	key	not_null
+led_core_reg_movements	register	closing_input	code	not_null
+led_core_reg_movements	recorder_id	closing_input	uuid	not_null
+led_core_reg_movements	line_no	technical	int	not_null
+led_core_reg_movements	source	closing_input	code	not_null
+led_core_reg_movements	org_id	closing_input	uuid	not_null
+led_core_reg_movements	date	closing_input	date	not_null
+led_core_reg_movements	seq	closing_input	int	not_null
+led_core_reg_movements	sign	closing_input	int	not_null
+led_core_reg_movements	d1	closing_input	code	null
+led_core_reg_movements	d2	closing_input	code	null
+led_core_reg_movements	d3	closing_input	code	null
+led_core_reg_movements	d4	closing_input	code	null
+led_core_reg_movements	d5	closing_input	code	null
+led_core_reg_movements	d6	closing_input	code	null
+led_core_reg_movements	r1	closing_input	resource	not_null
+led_core_reg_movements	r2	closing_input	resource	not_null
+led_core_reg_movements	r3	closing_input	resource	not_null
+led_core_reg_movements	r4	closing_input	resource	not_null
+led_core_reg_movements	attrs	closing_input	json	null
+led_core_reg_movements	author	technical	int	not_null
+pri_core_info_records	id	technical	key	not_null
+pri_core_info_records	register	closing_input	code	not_null
+pri_core_info_records	org_id	closing_input	uuid	null
+pri_core_info_records	period	closing_input	date	not_null
+pri_core_info_records	d1	closing_input	code	null
+pri_core_info_records	d2	closing_input	code	null
+pri_core_info_records	d3	closing_input	code	null
+pri_core_info_records	value	closing_input	json	not_null
+pri_core_info_records	recorder_id	closing_input	uuid	null
+pri_core_info_records	author	technical	int	not_null

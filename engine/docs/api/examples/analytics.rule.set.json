@@ -1,0 +1,246 @@
+{
+  "method": "analytics.rule.set",
+  "examples": [
+    {
+      "name": "«Проєкт» на 23 з дати залишків",
+      "description": "Сценарій «Введення залишків — НЗВ на 23 за об'єктами витрат на дату початку обліку», крок 4 ««Проєкт» на 23 з дати залишків»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2025-12-31"
+        },
+        {
+          "name": "rules",
+          "value": [
+            {
+              "analyticType": "user.t1",
+              "enabled": true,
+              "accounts": [
+                {
+                  "mask": "23",
+                  "presence": "ALLOWED"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "date": "2025-12-31",
+          "rules": [
+            {
+              "analyticType": "user.t1",
+              "name": "Проєкт",
+              "validFrom": "2025-12-31",
+              "enabled": true,
+              "accounts": [
+                {
+                  "mask": "23",
+                  "presence": "ALLOWED"
+                }
+              ],
+              "default": {
+                "kind": "NONE"
+              },
+              "derivedFromCostObject": false
+            }
+          ],
+          "ceiling": [
+            {
+              "account": "23",
+              "account$": "Виробництво",
+              "ceiling": "COST_OBJECT",
+              "norm": "Об'єкт витрат і види аналітики: собівартість, незавершене виробництво й дохід за об'єктом витрат (НП(С)БО 16 п. 4, 7; НП(С)БО 9 п. 6; НП(С)БО 15 п. 10)"
+            },
+            {
+              "account": "24",
+              "account$": "Брак у виробництві",
+              "ceiling": "COST_OBJECT",
+              "norm": "Об'єкт витрат і види аналітики: собівартість, незавершене виробництво й дохід за об'єктом витрат (НП(С)БО 16 п. 4, 7; НП(С)БО 9 п. 6; НП(С)БО 15 п. 10)"
+            },
+            {
+              "account": "701",
+              "account$": "Дохід від реалізації готової продукції",
+              "ceiling": "COST_OBJECT",
+              "norm": "Об'єкт витрат і види аналітики: собівартість, незавершене виробництво й дохід за об'єктом витрат (НП(С)БО 16 п. 4, 7; НП(С)БО 9 п. 6; НП(С)БО 15 п. 10)"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/ceiling": 28
+        }
+      },
+      "x-source": {
+        "case": "analytics/opening-wip-by-cost-object",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Правила невідомої організації — 1004",
+      "description": "Сценарій «Увімкнути аналітику організації — вид користувача, значення, правило з дати, поля блоку «Аналітика»», крок 8 «Правила невідомої організації — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-03-01"
+        },
+        {
+          "name": "rules",
+          "value": [
+            {
+              "analyticType": "user.t1",
+              "enabled": true,
+              "accounts": [
+                {
+                  "mask": "93",
+                  "presence": "ALLOWED"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "engine-core/analytics-enable",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Правило з 01.02.2026 у закритому періоді — відмова",
+      "description": "Сценарій «Увімкнути аналітику організації — вид користувача, значення, правило з дати, поля блоку «Аналітика»», крок 10 «Правило з 01.02.2026 у закритому періоді — відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-02-01"
+        },
+        {
+          "name": "rules",
+          "value": [
+            {
+              "analyticType": "user.t1",
+              "enabled": true,
+              "accounts": [
+                {
+                  "mask": "93",
+                  "presence": "ALLOWED"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 28.02.2026. Документи з датою 01.02.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-02-01",
+          "lockDate": "2026-02-28",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "engine-core/analytics-enable",
+        "step": 10,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Значення аналітики на 39 — відмова",
+      "description": "Сценарій «Розкладання сторони — об'єкт витрат на 703 і 23, значення аналітики на 92, нічого на 361 і 631; обов'язковий «Проєкт» на 703», крок 16 «Значення аналітики на 39 — відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-03-20"
+        },
+        {
+          "name": "rules",
+          "value": [
+            {
+              "analyticType": "user.t1",
+              "enabled": true,
+              "accounts": [
+                {
+                  "mask": "23",
+                  "presence": "ALLOWED"
+                },
+                {
+                  "mask": "703",
+                  "presence": "REQUIRED"
+                },
+                {
+                  "mask": "92",
+                  "presence": "ALLOWED"
+                }
+              ]
+            },
+            {
+              "analyticType": "user.t2",
+              "enabled": true,
+              "accounts": [
+                {
+                  "mask": "39",
+                  "presence": "ALLOWED"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вид «Канал продажу» не ведеться на рахунку 39: аналітику ведуть лише на рахунках 23, 24, 701, 702, 703, 704, 901, 902, 903, 71, 72, 73, 74, 91, 92, 93, 94, 95, 96, 97 (стеля програми за Інструкцією № 291 і НП(С)БО 16)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "rules.1.accounts.0.mask",
+              "message": "Вид «Канал продажу» не ведеться на рахунку 39: аналітику ведуть лише на рахунках 23, 24, 701, 702, 703, 704, 901, 902, 903, 71, 72, 73, 74, 91, 92, 93, 94, 95, 96, 97 (стеля програми за Інструкцією № 291 і НП(С)БО 16)",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/rules/1/accounts/0/mask"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "analytics/required-and-ceiling",
+        "step": 16,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

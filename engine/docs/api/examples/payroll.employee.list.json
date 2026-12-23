@@ -1,0 +1,106 @@
+{
+  "method": "payroll.employee.list",
+  "examples": [
+    {
+      "name": "Працівники — п'ятеро, комірниця звільнена 30.11.2026",
+      "description": "Сценарій «Демо-шаблон 2026 — робоча дата, працівники, стани ЄРПН і налаштування декларації ПДВ», крок 7 «Працівники — п'ятеро, комірниця звільнена 30.11.2026»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "id": "$employee:0001",
+            "code": "0001",
+            "name": "Бондаренко Олег Іванович",
+            "rnokpp": "2637121410",
+            "employed": true,
+            "hireDate": "2019-03-01",
+            "dismissalDate": null,
+            "salary": "30000.00",
+            "workRate": "1",
+            "position": "$position:director",
+            "position$": "Директор"
+          },
+          {
+            "id": "$employee:0005",
+            "code": "0005",
+            "name": "Кравчук Денис Олегович",
+            "rnokpp": "3597359350",
+            "employed": true,
+            "hireDate": "2026-02-09",
+            "dismissalDate": null,
+            "salary": "14000.00",
+            "workRate": "1",
+            "position": "$position:driver",
+            "position$": "Водій автотранспортних засобів"
+          },
+          {
+            "id": "$employee:0004",
+            "code": "0004",
+            "name": "Мельник Ольга Сергіївна",
+            "rnokpp": "3438112862",
+            "employed": false,
+            "hireDate": "2023-06-01",
+            "dismissalDate": "2026-11-30",
+            "salary": "16000.00",
+            "workRate": "1",
+            "position": "$position:storekeeper",
+            "position$": "Комірник"
+          }
+        ],
+        "x-truncated": {
+          "": 2
+        }
+      },
+      "x-source": {
+        "case": "_examples/agent-first-look",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Зарплатник бачить працівників зі станом на дату",
+      "description": "Сценарій «Кадри й зарплата за ролями — розрахунок, розрахунковий листок, особова справа, команди форм, закриті типи», крок 9 «Зарплатник бачить працівників зі станом на дату»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-07-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "id": "$hrechko",
+            "code": "0001",
+            "name": "Гречко Остап Петрович",
+            "rnokpp": "3000009414",
+            "employed": true,
+            "hireDate": "2025-01-01",
+            "dismissalDate": null,
+            "salary": "10000.00",
+            "workRate": "1",
+            "position": null,
+            "position$": null
+          }
+        ]
+      },
+      "x-source": {
+        "case": "access/payroll-hr-a6",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

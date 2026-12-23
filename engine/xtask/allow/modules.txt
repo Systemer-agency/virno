@@ -1,0 +1,15 @@
+# Allowlist of `cargo xtask check-deps`, check `modules` (engine/xtask/README.md).
+# The manifests of the modules (ce/modules/<code>/module.toml, cargo xtask modules) match their
+# modules: a file that reads, its code the name of its folder, its crate in backend/ (`mod-<code>`
+# for a ledger module; the tier `extension` and the code in [package.metadata.oblik] for an
+# extension), its type in the crate root, its client files declaring their client modules, its
+# requirements those of the build and its name the name in its code (the table of
+# engine/docs/api/README.md); every `mod-*` crate and every extension has one, no code twice.
+# Every edition crate ([package.metadata.oblik.edition]) lists what `cargo xtask modules sync`
+# writes. Key: `<file>: <problem>`. Fails outright — no allowlist accepts it.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

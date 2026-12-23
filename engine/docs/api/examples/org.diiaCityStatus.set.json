@@ -1,0 +1,220 @@
+{
+  "method": "org.diiaCityStatus.set",
+  "examples": [
+    {
+      "name": "15.08.2026 — запис про втрату статусу резидента",
+      "description": "Сценарій «Хвіст кварталу після втрати статусу Дія Сіті — мінімальний податковий строк ОЗ, введеного в експлуатацію в хвості, перевіряється», крок 7 «15.08.2026 — запис про втрату статусу резидента»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-08-15"
+        },
+        {
+          "name": "resident",
+          "value": false
+        },
+        {
+          "name": "profitRegime",
+          "value": "GENERAL"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "resident": false,
+          "statusDate": null,
+          "profitRegime": "GENERAL",
+          "qualifiedIncomeOk": false,
+          "startup": false,
+          "defenceCity": false,
+          "validFrom": "2026-08-15",
+          "org": "$org",
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "assets/diia-city-min-term-loss-of-status-tail",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Втрата статусу з 01.06.2026 знімає режим і ознаки",
+      "description": "Сценарій «Статус резидента Дія Сіті — поле, якого немає в запиті, лишається, як у чинному записі», крок 6 «Втрата статусу з 01.06.2026 знімає режим і ознаки»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-06-01"
+        },
+        {
+          "name": "resident",
+          "value": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "resident": false,
+          "statusDate": null,
+          "profitRegime": "GENERAL",
+          "qualifiedIncomeOk": false,
+          "startup": false,
+          "defenceCity": false,
+          "validFrom": "2026-06-01",
+          "org": "$org",
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "engine-core/diia-city-status-absent-fields-kept",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Статус набуто 05.10.2025 з обома ознаками",
+      "description": "Сценарій «Статус резидента Дія Сіті — поле, якого немає в запиті, лишається, як у чинному записі», крок 1 «Статус набуто 05.10.2025 з обома ознаками»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2025-10-05"
+        },
+        {
+          "name": "resident",
+          "value": true
+        },
+        {
+          "name": "statusDate",
+          "value": "2025-10-05"
+        },
+        {
+          "name": "qualifiedIncomeOk",
+          "value": true
+        },
+        {
+          "name": "startup",
+          "value": true
+        },
+        {
+          "name": "defenceCity",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "resident": true,
+          "statusDate": "2025-10-05",
+          "profitRegime": "GENERAL",
+          "qualifiedIncomeOk": true,
+          "startup": true,
+          "defenceCity": true,
+          "validFrom": "2025-10-05",
+          "org": "$org",
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "engine-core/diia-city-status-absent-fields-kept",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "У закритому періоді статус не змінюється",
+      "description": "Сценарій «Статус резидента Дія Сіті — запис з датою дії, режим податку на прибуток, перевірки», крок 20 «У закритому періоді статус не змінюється»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "resident",
+          "value": true
+        },
+        {
+          "name": "statusDate",
+          "value": "2025-03-14"
+        },
+        {
+          "name": "profitRegime",
+          "value": "GENERAL"
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 30.06.2026. Документи з датою 01.01.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-01-01",
+          "lockDate": "2026-06-30",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "engine-core/diia-city-status",
+        "step": 20,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Резидент без дати внесення до реєстру — помилка поля",
+      "description": "Сценарій «Статус резидента Дія Сіті — запис з датою дії, режим податку на прибуток, перевірки», крок 2 «Резидент без дати внесення до реєстру — помилка поля»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2025-03-14"
+        },
+        {
+          "name": "resident",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вкажіть дату внесення організації до реєстру резидентів Дія Сіті",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "statusDate",
+              "message": "Вкажіть дату внесення організації до реєстру резидентів Дія Сіті",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/statusDate"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/diia-city-status",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

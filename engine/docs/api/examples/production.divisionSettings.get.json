@@ -1,0 +1,61 @@
+{
+  "method": "production.divisionSettings.get",
+  "examples": [
+    {
+      "name": "Налаштування виробничого підрозділу — періодичні, з дати; типові значення",
+      "description": "Сценарій «Налаштування виробничого підрозділу — періодичні, з дати; типові значення», крок 1",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-11-30"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "division": "$boiler",
+            "name": "Котельня",
+            "kind": "AUXILIARY",
+            "closingLevel": 1,
+            "warehouse": null,
+            "wipMethod": "NONE",
+            "directBase": "DIRECT_MATERIALS",
+            "overheadBase": "DIRECT_WAGES",
+            "capacityMeasure": "OUTPUT_QTY",
+            "normalCapacity": null,
+            "fixedOverheadNorm": null,
+            "outputKind": "PRODUCTS",
+            "source": null
+          },
+          {
+            "division": "$shop",
+            "name": "Цех",
+            "kind": "MAIN",
+            "closingLevel": 2,
+            "warehouse": null,
+            "wipMethod": "NONE",
+            "directBase": "DIRECT_MATERIALS",
+            "overheadBase": "DIRECT_WAGES",
+            "capacityMeasure": "OUTPUT_QTY",
+            "normalCapacity": null,
+            "fixedOverheadNorm": null,
+            "outputKind": "PRODUCTS",
+            "source": null
+          }
+        ]
+      },
+      "x-source": {
+        "case": "production/division-settings",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

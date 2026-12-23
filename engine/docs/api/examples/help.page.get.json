@@ -1,0 +1,83 @@
+{
+  "method": "help.page.get",
+  "examples": [
+    {
+      "name": "Розділ сторінки довідки",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 20 «Розділ сторінки довідки»",
+      "params": [
+        {
+          "name": "id",
+          "value": "about"
+        },
+        {
+          "name": "anchor",
+          "value": "help-api"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "about",
+          "part": "FEATURES",
+          "title": "Про тестову версію",
+          "status": "PARTIAL",
+          "anchor": "help-api",
+          "markdown": "### Довідка для ШІ-агентів і скриптів {#help-api}\n\nТу саму довідку читають і ШІ-агенти та скрипти — через API програми. Її\nвбудовано в програму, тож агент читає той самий текст, що й бухгалтер, і\nсаме тієї версії, що запущена.\n\n- `help.page.list` — перелік сторінок довідки (`part`: `FEATURES` — лише…",
+          "headings": [
+            {
+              "level": 3,
+              "text": "Довідка для ШІ-агентів і скриптів",
+              "anchor": "help-api"
+            },
+            {
+              "level": 4,
+              "text": "Як перевірити результат",
+              "anchor": "help-api-test"
+            },
+            {
+              "level": 4,
+              "text": "Обмеження",
+              "anchor": "help-api-limits"
+            }
+          ],
+          "size": 3297,
+          "from": 0
+        },
+        "x-truncated": {
+          "/markdown": 1666
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 20,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Сторінки довідки немає — відмова",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 21 «Сторінки довідки немає — відмова»",
+      "params": [
+        {
+          "name": "id",
+          "value": "no-such-page"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Сторінку довідки «no-such-page» не знайдено. Перелік — help.page.list, пошук — help.search",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "help_page",
+          "id": "no-such-page"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 21,
+        "implicit": false
+      }
+    }
+  ]
+}

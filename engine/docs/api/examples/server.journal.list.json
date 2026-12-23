@@ -1,0 +1,95 @@
+{
+  "method": "server.journal.list",
+  "examples": [
+    {
+      "name": "Журнал серверних дій — за паролем адміністратора програми",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 62 «Журнал серверних дій — за паролем адміністратора програми»",
+      "params": [
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        },
+        {
+          "name": "limit",
+          "value": 5
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "id": 14,
+              "at": "2026-11-02T10:00:00Z",
+              "action": "BASE_RESTORED",
+              "outcome": "DONE",
+              "via": "RPC",
+              "peer": "local",
+              "baseId": "$base",
+              "baseName": "Приклад 2026",
+              "user": {
+                "baseId": "$base",
+                "id": "$user:accountant",
+                "name": "Ірина Бухгалтер"
+              },
+              "details": {
+                "backup": "$backup",
+                "before": "2026-11-02_10-00-00_before-restore.db"
+              }
+            },
+            {
+              "id": 13,
+              "at": "2026-11-02T10:00:00Z",
+              "action": "BASE_RESET",
+              "outcome": "DONE",
+              "via": "RPC",
+              "peer": "local",
+              "baseId": "$base",
+              "baseName": "Приклад 2026",
+              "user": {
+                "baseId": "$base",
+                "id": "$user:accountant",
+                "name": "Ірина Бухгалтер"
+              },
+              "details": {
+                "backup": "2026-11-02_10-00-00_before-reset.db",
+                "template": "empty",
+                "year": null,
+                "volume": null
+              }
+            },
+            {
+              "id": 12,
+              "at": "2026-11-02T10:00:00Z",
+              "action": "BASE_DELETED",
+              "outcome": "DONE",
+              "via": "RPC",
+              "peer": "local",
+              "baseId": "$branch",
+              "baseName": "Філія",
+              "user": {
+                "baseId": "$branch",
+                "id": "$id5",
+                "name": "Олег Касир"
+              },
+              "details": {
+                "trash": "trash/$branch-2026-11-02_10-00-00",
+                "backup": "2026-11-02_10-00-00_before-delete.db"
+              }
+            }
+          ],
+          "nextBefore": 10
+        },
+        "x-truncated": {
+          "/items": 2
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 62,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

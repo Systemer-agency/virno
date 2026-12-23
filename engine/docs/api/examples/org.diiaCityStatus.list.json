@@ -1,0 +1,26 @@
+{
+  "method": "org.diiaCityStatus.list",
+  "examples": [
+    {
+      "name": "Без статусу — історія порожня",
+      "description": "Сценарій «Майстер — резидент Дія Сіті на особливих умовах, статус і пункти меню», крок 9 «Без статусу — історія порожня»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$organization:00003"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "engine-core/org-setup-diia-city",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

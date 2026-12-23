@@ -1,0 +1,214 @@
+{
+  "method": "vat.incomingInvoice.import",
+  "examples": [
+    {
+      "name": "Імпорт того самого файлу — нічого не створено, файл з помилкою",
+      "description": "Сценарій «Імпорт вхідних ПН і РК з XML M.E.Doc: продавець за ІПН, ПН № 15 на 2 040,00 (ПДВ 340,00) з прив'язкою до надходження, РК № 21 на −288,00 (ПДВ −48,00), повторний імпорт нічого не створює», крок 16 «Імпорт того самого файлу — нічого не створено, файл з помилкою»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "registrationDate",
+          "value": "2026-10-17"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "fileName": "pn-15-zvit.xml",
+              "base64": "PD94bWwgdmVyc2lv…"
+            }
+          ],
+          "x-truncated": {
+            "/0/base64": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "documents": [],
+          "counterparties": [],
+          "created": 0,
+          "existing": 0,
+          "pending": 0,
+          "errors": 1,
+          "message": "Створено: 0, уже є: 0, помилки: 1"
+        }
+      },
+      "x-source": {
+        "case": "vat/incoming-invoice-import-medoc-xml",
+        "step": 16,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Чернетку ПН реєстраторка створює",
+      "description": "Сценарій «Імпорт вхідних ПН: надто стиснутий архів відхиляє весь запит, а проведення, контрагент і РК потребують своїх прав», крок 10 «Чернетку ПН реєстраторка створює»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "registrationDate",
+          "value": "2026-10-17"
+        },
+        {
+          "name": "post",
+          "value": false
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "fileName": "pn-15.xml",
+              "base64": "PD94bWwgdmVyc2lv…"
+            }
+          ],
+          "x-truncated": {
+            "/0/base64": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "documents": [
+            {
+              "id": "$vat.incoming_tax_invoice:ВПН-000001:2026-10-17",
+              "type": "vat.incoming_tax_invoice",
+              "kind": "INVOICE",
+              "number": "ВПН-000001",
+              "date": "2026-10-17",
+              "posted": false,
+              "supplierNumber": "15",
+              "supplierDate": "2026-10-15",
+              "counterparty": "$supplier",
+              "counterparty$": "ТОВ «Приклад Трейд»",
+              "total": "2040.00",
+              "vat": "340.00"
+            }
+          ],
+          "counterparties": [],
+          "created": 1,
+          "existing": 0,
+          "pending": 0,
+          "errors": 0,
+          "message": "Створено: 1, уже є: 0, помилки: 0"
+        }
+      },
+      "x-source": {
+        "case": "vat/incoming-invoice-import-limits-and-rights",
+        "step": 10,
+        "implicit": false
+      }
+    },
+    {
+      "name": "10 днів — імпорт без підстави",
+      "description": "Сценарій «Налаштування — вікно зіставлення імпортованих ПН змінює пошук надходження, а не податковий кредит», крок 9 «10 днів — імпорт без підстави»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "fileName": "pn-77.xml",
+              "base64": "PD94bWwgdmVyc2lv…",
+              "registrationDate": "2026-10-20"
+            }
+          ],
+          "x-truncated": {
+            "/0/base64": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "documents": [
+            {
+              "id": "$vat.incoming_tax_invoice:ВПН-000002:2026-10-20",
+              "type": "vat.incoming_tax_invoice",
+              "kind": "INVOICE",
+              "number": "ВПН-000002",
+              "date": "2026-10-20",
+              "posted": true,
+              "supplierNumber": "77",
+              "supplierDate": "2026-10-12",
+              "counterparty": "$vendor",
+              "counterparty$": "ТОВ «Техноваги Плюс»",
+              "total": "43200.00",
+              "vat": "7200.00",
+              "state": {
+                "code": "CONFIRMED",
+                "label": "Підтверджена обліковими даними",
+                "outcome": "DONE"
+              }
+            }
+          ],
+          "counterparties": [],
+          "created": 1,
+          "existing": 0,
+          "pending": 0,
+          "errors": 0,
+          "message": "Створено: 1, уже є: 0, помилки: 0"
+        }
+      },
+      "x-source": {
+        "case": "vat/settings-import-match-window",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Файл без вмісту Base64 — помилка введення 1001",
+      "description": "Сценарій «Імпорт вхідних ПН і РК з XML M.E.Doc: продавець за ІПН, ПН № 15 на 2 040,00 (ПДВ 340,00) з прив'язкою до надходження, РК № 21 на −288,00 (ПДВ −48,00), повторний імпорт нічого не створює», крок 17 «Файл без вмісту Base64 — помилка введення 1001»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "fileName": "x.xml",
+              "base64": "@@@"
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вміст файлу має бути закодовано в Base64",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "files[0].base64",
+              "message": "Вміст файлу має бути закодовано в Base64",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/files/0/base64"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "vat/incoming-invoice-import-medoc-xml",
+        "step": 17,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

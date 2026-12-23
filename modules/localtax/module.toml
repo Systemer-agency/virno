@@ -1,0 +1,9 @@
+code = "localtax"
+name = "Місцеві податки"
+tier = "ledger"
+type = "LocalTaxModule"
+order = 200
+
+[[client]]
+file = "../../engine/app/lib/features/localtax/localtax_module.dart"
+name = "localTaxModule"

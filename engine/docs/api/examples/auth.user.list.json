@@ -1,0 +1,40 @@
+{
+  "method": "auth.user.list",
+  "examples": [
+    {
+      "name": "Користувачі бази для екрана входу",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 7 «Користувачі бази для екрана входу»",
+      "params": [
+        {
+          "name": "baseId",
+          "value": "$base"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "base": {
+            "id": "$base",
+            "name": "Приклад"
+          },
+          "needsFirstUser": false,
+          "canSetFirstPassword": true,
+          "users": [
+            {
+              "id": "$user:accountant",
+              "name": "Ірина Бухгалтер",
+              "position": "Головний бухгалтер",
+              "hasPassword": true
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

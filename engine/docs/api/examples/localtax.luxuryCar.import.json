@@ -1,0 +1,46 @@
+{
+  "method": "localtax.luxuryCar.import",
+  "examples": [
+    {
+      "name": "Імпорт переліку на 2026 рік",
+      "description": "Сценарій «Перелік автомобілів (транспортний податок) — імпорт CSV, підбір рядка для автомобіля, після позначки — податок 2 083,33 за січень (перезакриття) і лютий», крок 1 «Імпорт переліку на 2026 рік»",
+      "params": [
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "file",
+          "value": "0JzQsNGA0LrQsDvQ…",
+          "x-truncated": {
+            "": "base64"
+          }
+        },
+        {
+          "name": "fileName",
+          "value": "luxury-2026.csv"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "added": 2,
+          "removed": 0,
+          "skipped": [
+            {
+              "line": 4,
+              "reason": "немає марки або моделі"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "local-taxes/transport-luxury-list-import",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

@@ -1,0 +1,88 @@
+{
+  "method": "statements.approval.setStatus",
+  "examples": [
+    {
+      "name": "Річну фінзвітність за 2025 рік подано",
+      "description": "Сценарій «Рік з поданою фінзвітністю — виправлення поточним періодом через 44; відкрити місяць чи перенести дату заборони в той рік — лише з причиною в журналі», крок 14 «Річну фінзвітність за 2025 рік подано»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$annual"
+        },
+        {
+          "name": "status",
+          "value": "FILED"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$annual",
+          "status": "FILED"
+        }
+      },
+      "x-source": {
+        "case": "closing/period-lock-filed-year-correction",
+        "step": 14,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Стан знімка, якого немає",
+      "description": "Сценарій «Відмови звітів і дій з фінансовою звітністю — точні тексти — режим перегляду, форма звіту, розділ приміток, рік, порівняльна графа, знімок», крок 8 «Стан знімка, якого немає»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        },
+        {
+          "name": "status",
+          "value": "FILED"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Затверджену звітність не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "statementRun",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "statements/errors-texts-reports-runs",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Замінений знімок змінити не можна",
+      "description": "Сценарій «Затвердження звітності — знімок, «застарілий» знімок після змін, повторне затвердження», крок 12 «Замінений знімок змінити не можна»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$first"
+        },
+        {
+          "name": "status",
+          "value": "FILED"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Цей знімок замінено пізнішим затвердженням: змініть стан останнього знімка періоду",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "statements/approval-snapshot-stale",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

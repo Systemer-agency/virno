@@ -1,0 +1,59 @@
+{
+  "method": "fuel.norm.calculate",
+  "examples": [
+    {
+      "name": "Норма поїздки 30.04.2026 — 120 км за містом за наказом, 9,60 л",
+      "description": "Сценарій «Розрахунок норми поїздки — без наказу про норми попередження, ділянка без пробігу не враховується, за наказом 120 км × 8,0 л/100 км = 9,60 л», крок 3 «Норма поїздки 30.04.2026 — 120 км за містом за наказом, 9,60 л»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "vehicle",
+          "value": "$car"
+        },
+        {
+          "name": "date",
+          "value": "2026-04-30"
+        },
+        {
+          "name": "routes",
+          "value": [
+            {
+              "kind": "OUTSIDE",
+              "km": 120
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "baseNorm": "8",
+          "rows": [
+            {
+              "part": "ROUTE",
+              "kind": "OUTSIDE",
+              "km": "120",
+              "tkm": "0",
+              "percent": "0",
+              "formula": "0,01 × 8,0 × 120 × (1 + 0) = 9,60",
+              "qty": "9.600"
+            }
+          ],
+          "normQty": "9.600",
+          "orderId": "$fuel.norm_order:НП-000001:2026-04-01",
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "fuel/norm-calculate-order-and-mileage",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

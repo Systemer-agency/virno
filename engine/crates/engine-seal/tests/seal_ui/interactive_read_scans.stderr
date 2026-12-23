@@ -1,0 +1,56 @@
+error[E0599]: the method `all_documents` exists for reference `&dyn InteractiveReads`, but its trait bounds were not satisfied
+  --> tests/seal_ui/interactive_read_scans.rs:22:24
+   |
+22 |         let docs = ctx.all_documents(&engine::DocFilter::default())?;
+   |                        ^^^^^^^^^^^^^
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/api/interactive.rs
+   |
+   | pub trait InteractiveReads: BoundedReads {}
+   | ---------------------------------------- doesn't satisfy `_: AsReadCtx`, `dyn InteractiveReads: Sized` or `dyn InteractiveReads: engine::PostingReads`
+   |
+   = note: the following trait bounds were not satisfied:
+           `dyn InteractiveReads: Sized`
+           which is required by `dyn InteractiveReads: engine::PostingReads`
+           `dyn InteractiveReads: posting::reads::sealed::AsReadCtx`
+           which is required by `dyn InteractiveReads: engine::PostingReads`
+           `&dyn InteractiveReads: posting::reads::sealed::AsReadCtx`
+           which is required by `&dyn InteractiveReads: engine::PostingReads`
+
+error[E0599]: the method `catalog_items` exists for reference `&dyn InteractiveReads`, but its trait bounds were not satisfied
+  --> tests/seal_ui/interactive_read_scans.rs:24:25
+   |
+24 |         let items = ctx.catalog_items("shop.item", None)?;
+   |                         ^^^^^^^^^^^^^
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/api/interactive.rs
+   |
+   | pub trait InteractiveReads: BoundedReads {}
+   | ---------------------------------------- doesn't satisfy `_: AsReadCtx`, `dyn InteractiveReads: Sized` or `dyn InteractiveReads: engine::PostingReads`
+   |
+   = note: the following trait bounds were not satisfied:
+           `dyn InteractiveReads: Sized`
+           which is required by `dyn InteractiveReads: engine::PostingReads`
+           `dyn InteractiveReads: posting::reads::sealed::AsReadCtx`
+           which is required by `dyn InteractiveReads: engine::PostingReads`
+           `&dyn InteractiveReads: posting::reads::sealed::AsReadCtx`
+           which is required by `&dyn InteractiveReads: engine::PostingReads`
+
+error[E0599]: the method `all_documents` exists for reference `&dyn BoundedReads`, but its trait bounds were not satisfied
+  --> tests/seal_ui/interactive_read_scans.rs:31:10
+   |
+31 |     Ok(r.all_documents(&engine::DocFilter::default())?.len())
+   |          ^^^^^^^^^^^^^
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/document/posting/reads.rs
+   |
+   |         pub trait BoundedReads {
+   |         ---------------------- doesn't satisfy `_: AsReadCtx`, `dyn BoundedReads: Sized` or `dyn BoundedReads: engine::PostingReads`
+   |
+   = note: the following trait bounds were not satisfied:
+           `dyn BoundedReads: Sized`
+           which is required by `dyn BoundedReads: engine::PostingReads`
+           `dyn BoundedReads: posting::reads::sealed::AsReadCtx`
+           which is required by `dyn BoundedReads: engine::PostingReads`
+           `&dyn BoundedReads: posting::reads::sealed::AsReadCtx`
+           which is required by `&dyn BoundedReads: engine::PostingReads`

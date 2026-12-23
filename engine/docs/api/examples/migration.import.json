@@ -1,0 +1,663 @@
+{
+  "method": "migration.import",
+  "examples": [
+    {
+      "name": "Імпорт",
+      "description": "Сценарій «Перенесення з BAS — номенклатура й одиниці виміру», крок 3 «Імпорт»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "items.csv",
+              "content": "0J3QsNC50LzQtdC9…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "at": "2026-01-15T10:00:00Z",
+          "user": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "date": null,
+          "files": [
+            {
+              "name": "items.csv",
+              "size": 685
+            }
+          ],
+          "summary": {
+            "counterparty": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "contract": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "item": {
+              "create": 7,
+              "update": 1,
+              "match": 0,
+              "duplicate": 1,
+              "skip": 0
+            },
+            "unit": {
+              "create": 1,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "warehouse": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "person": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "employee": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "division": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "position": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "fixed_asset": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "bank_account": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "cash_desk": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "errors": 0,
+            "warnings": 0,
+            "conflicts": 1
+          },
+          "documents": []
+        }
+      },
+      "x-source": {
+        "case": "migration/catalogs-items-units",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Повторний імпорт з політикою «замінити значеннями з файла»",
+      "description": "Сценарій «Перенесення з BAS — зіставлення контрагентів (ЄДРПОУ, IBAN, назва) і дублікати у файлі», крок 9 «Повторний імпорт з політикою «замінити значеннями з файла»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "counterparties-dedup.csv",
+              "content": "0J3QsNC50LzQtdC9…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        },
+        {
+          "name": "options",
+          "value": {
+            "update": "OVERWRITE"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id5",
+          "at": "2026-01-15T10:00:00Z",
+          "user": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "date": null,
+          "files": [
+            {
+              "name": "counterparties-dedup.csv",
+              "size": 450
+            }
+          ],
+          "summary": {
+            "counterparty": {
+              "create": 0,
+              "update": 1,
+              "match": 3,
+              "duplicate": 1,
+              "skip": 0
+            },
+            "contract": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "item": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "unit": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "warehouse": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "person": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "employee": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "division": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "position": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "fixed_asset": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "bank_account": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "cash_desk": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "errors": 0,
+            "warnings": 0,
+            "conflicts": 1
+          },
+          "documents": []
+        }
+      },
+      "x-source": {
+        "case": "migration/catalogs-counterparties-matching",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "1. Рахунок 361",
+      "description": "Сценарій «Перенесення з BAS — залишки частинами, повтор без змін і заміна рахунку», крок 2 «1. Рахунок 361»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2025-12-31"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "osv-361.xlsx",
+              "content": "UEsDBBQAAAAIAAAA…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$first",
+          "at": "2026-01-15T10:00:00Z",
+          "user": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "date": "2025-12-31",
+          "files": [
+            {
+              "name": "osv-361.xlsx",
+              "size": 3014
+            }
+          ],
+          "summary": {
+            "counterparty": {
+              "create": 2,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "contract": {
+              "create": 2,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "item": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "unit": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "warehouse": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "person": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "employee": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "division": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "position": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "fixed_asset": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "bank_account": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "cash_desk": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "errors": 0,
+            "warnings": 3,
+            "conflicts": 0
+          },
+          "documents": [
+            {
+              "type": "opening_balance",
+              "id": "$opening_balance:ВЗ-000001:2025-12-31",
+              "number": "ВЗ-000001",
+              "version": 1
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "migration/reimport-merge-replace",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Імпорт у закритий період — 1002",
+      "description": "Сценарій «Перенесення з BAS — попередження контролю і заборона змін на дату залишків», крок 2 «Імпорт у закритий період — 1002»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2025-12-31"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "bank-accounts.csv",
+              "content": "0J3QvtC80LXRgCDR…"
+            },
+            {
+              "name": "balances-checks.csv",
+              "content": "0KDQsNGF0YPQvdC+…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64",
+            "/1/content": "base64"
+          }
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.12.2025. Документи з датою 31.12.2025 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2025-12-31",
+          "lockDate": "2025-12-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "migration/balances-checks-lock",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "З помилками імпорт не виконується",
+      "description": "Сценарій «Перенесення з BAS — договори контрагентів (власник, вид, валюта, організація)», крок 2 «З помилками імпорт не виконується»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "contracts.csv",
+              "content": "0J3QsNC50LzQtdC9…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        },
+        {
+          "name": "options",
+          "value": {
+            "createMissing": false
+          }
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Перенесення не виконано: 1 помилка. Виправте їх (див. попередній перегляд)",
+        "data": {
+          "kind": "MIGRATION_ERRORS",
+          "errors": [
+            {
+              "code": "counterparty_not_found",
+              "file": "contracts.csv",
+              "sheet": 0,
+              "row": 7,
+              "message": "contracts.csv, рядок 7: контрагента «ТОВ «Невідомий»» не знайдено ні у файлі, ні в базі"
+            }
+          ],
+          "summary": {
+            "counterparty": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "contract": {
+              "create": 4,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 1
+            },
+            "item": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "unit": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "warehouse": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "person": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "employee": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "division": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "position": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "fixed_asset": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "bank_account": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "cash_desk": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "errors": 1,
+            "warnings": 0,
+            "conflicts": 0
+          }
+        }
+      },
+      "x-source": {
+        "case": "migration/catalogs-contracts",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Дані змінилися після перегляду — імпорт за старим відбитком відмовляє",
+      "description": "Сценарій «Перенесення з BAS — попередній перегляд дорівнює імпорту і нічого не записує», крок 8 «Дані змінилися після перегляду — імпорт за старим відбитком відмовляє»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2025-12-31"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "counterparties-short.csv",
+              "content": "0J3QsNC50LzQtdC9…"
+            },
+            {
+              "name": "items.csv",
+              "content": "0J3QsNC50LzQtdC9…"
+            },
+            {
+              "name": "bank-accounts.csv",
+              "content": "0J3QvtC80LXRgCDR…"
+            }
+          ],
+          "x-truncated": {
+            "": 2,
+            "/0/content": "base64",
+            "/1/content": "base64",
+            "/2/content": "base64"
+          }
+        }
+      ],
+      "error": {
+        "code": 1005,
+        "message": "Дані в базі змінилися після попереднього перегляду — перегляньте ще раз",
+        "data": {
+          "kind": "CONFLICT"
+        }
+      },
+      "x-source": {
+        "case": "migration/dry-run-equals-import",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

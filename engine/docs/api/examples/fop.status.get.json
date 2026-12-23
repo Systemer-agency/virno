@@ -1,0 +1,111 @@
+{
+  "method": "fop.status.get",
+  "examples": [
+    {
+      "name": "Після припинення ЄСВ не нараховується",
+      "description": "Сценарій «Припинення ФОП 20.10.2026: мінімальний ЄСВ за жовтень — повний, 1 902,34, а не 1 227,32 за 20 днів; ряд. 21 = 7 609,36», крок 4 «Після припинення ЄСВ не нараховується»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-10-21"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "date": "2026-10-21",
+          "payer": false,
+          "system": null,
+          "group": null,
+          "rate": null,
+          "vatPayer": false,
+          "fixedRate": null,
+          "label": null,
+          "validFrom": null,
+          "document": null,
+          "limit": null
+        }
+      },
+      "x-source": {
+        "case": "fop/esv-termination-month-full-minimum",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Організація без статусу — 1004 для невідомого id",
+      "description": "Сценарій «Податковий статус — перевірки групи, ставки, ПДВ, КВЕД і дат», крок 12 «Організація без статусу — 1004 для невідомого id»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id12"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id12 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id12"
+        }
+      },
+      "x-source": {
+        "case": "fop/status-validation",
+        "step": 12,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Некоректні параметри — 1001 з полями",
+      "description": "Сценарій «Податковий статус — перевірки групи, ставки, ПДВ, КВЕД і дат», крок 13 «Некоректні параметри — 1001 з полями»",
+      "params": [
+        {
+          "name": "org",
+          "value": "not-an-id"
+        },
+        {
+          "name": "date",
+          "value": "2026-13-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Організація»: некоректний ідентифікатор; Поле «Дата»: некоректна дата (очікується РРРР-ММ-ДД)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "org",
+              "message": "Поле «Організація»: некоректний ідентифікатор",
+              "code": "WRONG_UUID",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/org"
+            },
+            {
+              "field": "date",
+              "message": "Поле «Дата»: некоректна дата (очікується РРРР-ММ-ДД)",
+              "code": "WRONG_DATE",
+              "rule": "date",
+              "params": null,
+              "pointer": "/date"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "fop/status-validation",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

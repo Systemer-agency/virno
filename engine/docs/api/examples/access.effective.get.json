@@ -1,0 +1,117 @@
+{
+  "method": "access.effective.get",
+  "examples": [
+    {
+      "name": "Стажер — вибір організації",
+      "description": "Сценарій «Цеглинка «Базовий доступ» — у кожного, і в користувача без ролей», крок 7 «Стажер — вибір організації»",
+      "params": [
+        {
+          "name": "permission",
+          "value": "catalog:organization:CHOOSE"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "user": {
+            "id": "$intern",
+            "name": "Стажер Тимчасовий"
+          },
+          "roles": [],
+          "all": false,
+          "count": 20,
+          "permissions": [
+            {
+              "code": "catalog:organization:CHOOSE",
+              "label": "Вибір: Організація",
+              "granted": true,
+              "reason": "«Базовий доступ»",
+              "via": [
+                {
+                  "kind": "BRICK",
+                  "code": "base",
+                  "label": "Базовий доступ"
+                }
+              ]
+            }
+          ],
+          "givenBy": []
+        }
+      },
+      "x-source": {
+        "case": "access/s09-base-for-everyone",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Свої права — бачить: ролей немає",
+      "description": "Сценарій «Користувач без ролей — жодного права, відмова «Вам ще не надано прав у цій базі»», крок 5 «Свої права — бачить: ролей немає»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "user": {
+            "id": "$intern",
+            "name": "Стажер Тимчасовий"
+          },
+          "roles": [],
+          "all": false,
+          "count": 20,
+          "permissions": [
+            {
+              "code": "catalog:kved:CHOOSE",
+              "label": "Вибір: Вид економічної діяльності (КВЕД)",
+              "granted": true,
+              "reason": "«Базовий доступ»",
+              "via": [
+                {
+                  "kind": "BRICK",
+                  "code": "base",
+                  "label": "Базовий доступ"
+                }
+              ]
+            },
+            {
+              "code": "catalog:organization:CHOOSE",
+              "label": "Вибір: Організація",
+              "granted": true,
+              "reason": "«Базовий доступ»",
+              "via": [
+                {
+                  "kind": "BRICK",
+                  "code": "base",
+                  "label": "Базовий доступ"
+                }
+              ]
+            },
+            {
+              "code": "catalog:organization:READ",
+              "label": "Перегляд: Організація",
+              "granted": true,
+              "reason": "«Базовий доступ»",
+              "via": [
+                {
+                  "kind": "BRICK",
+                  "code": "base",
+                  "label": "Базовий доступ"
+                }
+              ]
+            }
+          ],
+          "givenBy": []
+        },
+        "x-truncated": {
+          "/permissions": 17
+        }
+      },
+      "x-source": {
+        "case": "access/s09-user-without-roles",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

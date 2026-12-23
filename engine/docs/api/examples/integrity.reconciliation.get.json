@@ -1,0 +1,179 @@
+{
+  "method": "integrity.reconciliation.get",
+  "examples": [
+    {
+      "name": "«Лише розбіжності» — порожньо",
+      "description": "Сценарій «Звірка регістрів з рахунками на 31.03 — 361 / 631 / 311 / 281 за ключами збігаються з регістрами, різниць немає», крок 3 ««Лише розбіжності» — порожньо»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-31"
+        },
+        {
+          "name": "differencesOnly",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "date": "2026-03-31",
+          "registers": [
+            "settlements",
+            "cash",
+            "stock"
+          ],
+          "rows": [],
+          "ok": true
+        },
+        "x-truncated": {
+          "/registers": 7
+        }
+      },
+      "x-source": {
+        "case": "engine-core/register-reconciliation-report",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Звірка на 31.03 — за кожним ключем регістр дорівнює рахункам",
+      "description": "Сценарій «Звірка регістрів з рахунками на 31.03 — 361 / 631 / 311 / 281 за ключами збігаються з регістрами, різниць немає», крок 2 «Звірка на 31.03 — за кожним ключем регістр дорівнює рахункам»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "date": "2026-03-31",
+          "registers": [
+            "settlements",
+            "cash",
+            "stock"
+          ],
+          "rows": [
+            {
+              "register": "settlements",
+              "registerLabel": "Розрахунки з контрагентами",
+              "resource": "amount",
+              "resourceLabel": "Сума, грн",
+              "measure": "AMOUNT",
+              "accounts": [
+                "361",
+                "362",
+                "681"
+              ],
+              "key": "Сторона: Покупець; Контрагент: ТОВ «Покупець»; Договір: Договір продажу №9",
+              "keyValues": {
+                "side": "CUSTOMER",
+                "counterparty": "$customer",
+                "contract": "$sale"
+              },
+              "registerValue": "900.00",
+              "ledgerValue": "900.00",
+              "difference": "0.00"
+            },
+            {
+              "register": "settlements",
+              "registerLabel": "Розрахунки з контрагентами",
+              "resource": "amount",
+              "resourceLabel": "Сума, грн",
+              "measure": "AMOUNT",
+              "accounts": [
+                "631",
+                "632",
+                "371"
+              ],
+              "key": "Сторона: Постачальник; Контрагент: ТОВ «Постачальник»; Договір: Договір постачання №3",
+              "keyValues": {
+                "side": "SUPPLIER",
+                "counterparty": "$supplier",
+                "contract": "$purchase"
+              },
+              "registerValue": "800.00",
+              "ledgerValue": "800.00",
+              "difference": "0.00"
+            },
+            {
+              "register": "settlements",
+              "registerLabel": "Розрахунки з контрагентами",
+              "resource": "curAmount",
+              "resourceLabel": "Сума у валюті",
+              "measure": "CURRENCY",
+              "accounts": [
+                "361",
+                "362",
+                "681"
+              ],
+              "key": "Сторона: Покупець; Контрагент: ТОВ «Покупець»; Договір: Договір продажу №9",
+              "keyValues": {
+                "side": "CUSTOMER",
+                "counterparty": "$customer",
+                "contract": "$sale"
+              },
+              "registerValue": "900.00",
+              "ledgerValue": "900.00",
+              "difference": "0.00"
+            }
+          ],
+          "ok": true
+        },
+        "x-truncated": {
+          "/registers": 7,
+          "/rows": 5
+        }
+      },
+      "x-source": {
+        "case": "engine-core/register-reconciliation-report",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Без дати — помилка поля 1001",
+      "description": "Сценарій «Звірка регістрів з рахунками на 31.03 — 361 / 631 / 311 / 281 за ключами збігаються з регістрами, різниць немає», крок 4 «Без дати — помилка поля 1001»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Не заповнено поле «На дату»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "date",
+              "message": "Не заповнено поле «На дату»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/date"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/register-reconciliation-report",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

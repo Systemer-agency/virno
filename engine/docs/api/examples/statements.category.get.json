@@ -1,0 +1,301 @@
+{
+  "method": "statements.category.get",
+  "examples": [
+    {
+      "name": "Категорія 2027 року — активи 49 382,60, дохід 80 005,00, 3 працівники",
+      "description": "Сценарій «Категорія підприємства — показники в євро рівно на половині цента округлюються від нуля (1 234,565 → 1 234,57 €)», крок 1 «Категорія 2027 року — активи 49 382,60, дохід 80 005,00, 3 працівники»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2027
+        },
+        {
+          "name": "assets",
+          "value": "49382.6"
+        },
+        {
+          "name": "revenue",
+          "value": "80005.0"
+        },
+        {
+          "name": "employees",
+          "value": 3
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "computation": {
+            "year": 2027,
+            "indicators": {
+              "assets": "49382.60",
+              "revenue": "80005.00",
+              "employees": 3,
+              "rate": "40"
+            },
+            "assetsSource": "ENTERED",
+            "revenueSource": "ENTERED",
+            "employeesSource": "ENTERED",
+            "assetsEur": "1234.57",
+            "revenueEur": "2000.13",
+            "result": {
+              "byAssets": "MICRO",
+              "byRevenue": "MICRO",
+              "byEmployees": "MICRO",
+              "category": "MICRO"
+            },
+            "category": "MICRO",
+            "thresholds": {
+              "micro": {
+                "assetsEur": "350000",
+                "revenueEur": "700000",
+                "employees": 10
+              },
+              "small": {
+                "assetsEur": "4000000",
+                "revenueEur": "8000000",
+                "employees": 50
+              },
+              "medium": {
+                "assetsEur": "20000000",
+                "revenueEur": "40000000",
+                "employees": 250
+              }
+            },
+            "notes": []
+          },
+          "category": "MICRO",
+          "framework": "MICRO",
+          "recorded": null,
+          "assetsEur": "1234.57",
+          "revenueEur": "2000.13",
+          "rate": "40"
+        }
+      },
+      "x-source": {
+        "case": "statements/category-eur-half-cent-away-from-zero",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Категорія на 2026 рік — чистий дохід 2025 року з введених порівняльних показників (історії в обліку немає)",
+      "description": "Сценарій «Порівняльні показники попереднього року — введення вручну, пріоритет, розклад за новим виданням», крок 5 «Категорія на 2026 рік — чистий дохід 2025 року з введених порівняльних показників (історії в обліку немає)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "employees",
+          "value": 5
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "computation": {
+            "year": 2026,
+            "indicators": {
+              "assets": "50000.00",
+              "revenue": "120500.00",
+              "employees": 5,
+              "rate": "47.0635"
+            },
+            "assetsSource": "LEDGER",
+            "revenueSource": "COMPARATIVES",
+            "employeesSource": "ENTERED",
+            "assetsEur": "1062.39",
+            "revenueEur": "2560.37",
+            "result": {
+              "byAssets": "MICRO",
+              "byRevenue": "MICRO",
+              "byEmployees": "MICRO",
+              "category": "MICRO"
+            },
+            "category": "MICRO",
+            "thresholds": {
+              "micro": {
+                "assetsEur": "350000",
+                "revenueEur": "700000",
+                "employees": 10
+              },
+              "small": {
+                "assetsEur": "4000000",
+                "revenueEur": "8000000",
+                "employees": 50
+              },
+              "medium": {
+                "assetsEur": "20000000",
+                "revenueEur": "40000000",
+                "employees": 250
+              }
+            },
+            "notes": []
+          },
+          "category": "MICRO",
+          "framework": "MICRO",
+          "recorded": null,
+          "assetsEur": "1062.39",
+          "revenueEur": "2560.37",
+          "rate": "47.0635"
+        }
+      },
+      "x-source": {
+        "case": "statements/comparatives-manual",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Категорія на 2026 рік — 4 працівники з модуля «Зарплата», не 50 з картки",
+      "description": "Сценарій «Категорія — середня кількість працівників за рік з модуля «Зарплата» (сума місяців / 12)», крок 3 «Категорія на 2026 рік — 4 працівники з модуля «Зарплата», не 50 з картки»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "assets",
+          "value": 10000000
+        },
+        {
+          "name": "revenue",
+          "value": 30000000
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "computation": {
+            "year": 2026,
+            "indicators": {
+              "assets": "10000000.00",
+              "revenue": "30000000.00",
+              "employees": 4,
+              "rate": "47.0635"
+            },
+            "assetsSource": "ENTERED",
+            "revenueSource": "ENTERED",
+            "employeesSource": "PAYROLL",
+            "assetsEur": "212478.88",
+            "revenueEur": "637436.65",
+            "result": {
+              "byAssets": "MICRO",
+              "byRevenue": "MICRO",
+              "byEmployees": "MICRO",
+              "category": "MICRO"
+            },
+            "category": "MICRO",
+            "thresholds": {
+              "micro": {
+                "assetsEur": "350000",
+                "revenueEur": "700000",
+                "employees": 10
+              },
+              "small": {
+                "assetsEur": "4000000",
+                "revenueEur": "8000000",
+                "employees": 50
+              },
+              "medium": {
+                "assetsEur": "20000000",
+                "revenueEur": "40000000",
+                "employees": 250
+              }
+            },
+            "notes": []
+          },
+          "category": "MICRO",
+          "framework": "MICRO",
+          "recorded": null,
+          "assetsEur": "212478.88",
+          "revenueEur": "637436.65",
+          "rate": "47.0635"
+        }
+      },
+      "x-source": {
+        "case": "statements/category-headcount-from-payroll",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Курс євро за 2021 рік не задано — категорію на 2022 рік не визначити",
+      "description": "Сценарій «Категорія — показники з обліку й картки, межі «мале/середнє/велике», обов'язкове правило двох років поспіль, МСФЗ», крок 4 «Курс євро за 2021 рік не задано — категорію на 2022 рік не визначити»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2022
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Не задано середньорічний курс НБУ євро за 2021 рік (норма statements.eur_avg_rate_2021): додайте її версію в «Нормах законодавства»",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "statements/category-sources-borders-two-year-rule",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Рік поза діапазоном",
+      "description": "Сценарій «FS-3 — категорія підприємства — 2 з 3 критеріїв, медіана, межі включні, курс 47,0635», крок 11 «Рік поза діапазоном»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 1999
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Рік 1999 поза допустимим діапазоном 2000–2100",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "year",
+              "message": "Рік 1999 поза допустимим діапазоном 2000–2100",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/year"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/fs3-enterprise-category",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

@@ -1,0 +1,47 @@
+{
+  "method": "finance.contractState.get",
+  "examples": [
+    {
+      "name": "Стан договору — прострочення з 01.06",
+      "description": "Сценарій «Прострочений кредит — перенесення на 605, підвищена ставка, погашення з відсотками», крок 12 «Стан договору — прострочення з 01.06»",
+      "params": [
+        {
+          "name": "contract",
+          "value": "$loan"
+        },
+        {
+          "name": "date",
+          "value": "2026-06-30"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "contract": "$loan",
+          "kind": "LOAN_RECEIVED",
+          "currency": "UAH",
+          "date": "2026-06-30",
+          "principal": "50000.00",
+          "principalCurrent": "0.00",
+          "principalLongTerm": "0.00",
+          "overdue": "50000.00",
+          "overdueSince": "2026-06-01",
+          "interestAccrued": "1479.45",
+          "interestToDate": "1479.45",
+          "next": null,
+          "schedule": {
+            "docId": "$finance.schedule:ГФ-000001:2026-03-02",
+            "date": "2026-03-02"
+          }
+        }
+      },
+      "x-source": {
+        "case": "finance/loan-overdue",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

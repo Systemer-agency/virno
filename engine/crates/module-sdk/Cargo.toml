@@ -1,0 +1,26 @@
+[package]
+name = "module-sdk"
+description = "The published contract of an over-ledger module (reads the books, never writes them): serialized declarations, a host with a closed list of calls and a registrar that cannot write the ledger. Does not depend on the engine, so a module that depends on this crate alone cannot reach the internals of the core."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The contract deliberately has no dependency on `engine`, `store` or `rusqlite`: an over-ledger
+# module depends on this crate alone (`cargo xtask check-deps`, tier `extension`), so by
+# construction it cannot reach any type of the core. The host side, the bridge to the engine, is the
+# crate `module-host`. The version of the contract is `version::SDK_VERSION`, not the package
+# version.
+[dependencies]
+kernel = { workspace = true, features = ["schema"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true, features = ["chrono04"] }
+chrono = { workspace = true }
+
+[dev-dependencies]
+trybuild = { workspace = true }
+
+[lints]
+workspace = true

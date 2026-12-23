@@ -1,0 +1,12 @@
+# Allowlist of `cargo xtask check-deps`, check `fold-reads` (engine/xtask/README.md).
+# The tables of the folds of the books (the declarations kind: DerivedKind::Fold) are read only
+# through engine's ledger::folds::Folds, which writes the buffer of the connection into them
+# first: a string literal of the production code that reads such a table, or a name tables::NAME
+# of one inside a function (the name put into a format!), in a function that neither takes a Folds
+# nor calls folds( counts. The list is empty and stays so (a ban). Key: file, count.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

@@ -1,0 +1,74 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// The WebAssembly client renders with single-threaded skwasm: the
+/// multi-threaded one (ledgerd sends the cross-origin isolation headers)
+/// corrupted its memory and froze the tab after a few openings of a
+/// document form (web/flutter_bootstrap.js).
+void main() {
+  test('the web client forces single-threaded skwasm', () {
+    final bootstrap = File('web/flutter_bootstrap.js').readAsStringSync();
+    expect(
+      RegExp(r'forceSingleThreadedSkwasm\s*:\s*true').hasMatch(bootstrap),
+      isTrue,
+      reason:
+          'web/flutter_bootstrap.js must pass '
+          '`config: { forceSingleThreadedSkwasm: true }` to '
+          '_flutter.loader.load',
+    );
+  });
+
+  // Without this, the right mouse button opens the browser's menu together with
+  // the program's menu. The startup of the web client turns the browser menu
+  // off before the first frame, and the entry point of every edition starts
+  // through the same `runOblik`. The test checks the call in the source,
+  // because a widget test runs on the VM, where `kIsWeb` is false and the call
+  // does nothing (the driver checks it live: no `contextmenu` reaches the
+  // browser).
+  test('the web client shows no menu of the browser', () {
+    final bootstrap = File('lib/bootstrap.dart').readAsStringSync();
+    final run = RegExp(r'Future<void> runOblik\([^)]*\)[^{]*\{([\s\S]*?)\n\}')
+        .firstMatch(bootstrap);
+    expect(run, isNotNull, reason: 'lib/bootstrap.dart must define runOblik');
+    final body = run![1]!;
+    final call = RegExp(r'await\s+_ownMenusOnly\(\)').firstMatch(body);
+    final app = body.indexOf('_start(');
+    expect(
+      call != null && app > call.start,
+      isTrue,
+      reason: 'runOblik must await _ownMenusOnly() before it starts the app',
+    );
+    final own = RegExp(r'Future<void> _ownMenusOnly\(\) async \{([\s\S]*?)\n\}')
+        .firstMatch(bootstrap);
+    expect(
+      own != null &&
+          RegExp(r'if \(!kIsWeb\) return;').hasMatch(own[1]!) &&
+          RegExp(r'await\s+BrowserContextMenu\.disableContextMenu\(\)')
+              .hasMatch(own[1]!),
+      isTrue,
+      reason:
+          '_ownMenusOnly() must call '
+          'BrowserContextMenu.disableContextMenu() on the web',
+    );
+  });
+
+  // Unless clipped, the label of a leaf node of the semantics tree, which is
+  // the text of its element, wraps far beyond the node's box: it is invisible,
+  // yet a click on it presses the button (on a phone, the copy of the report
+  // button over a dialog takes clicks 20–30 px beside it). The browser driver
+  // of the sessions checks this live as well.
+  test('the text of a leaf node of the semantics stays in its box', () {
+    final index = File('web/index.html').readAsStringSync();
+    expect(
+      RegExp(
+        r'flt-semantics:not\(:has\(\*\)\)\s*\{\s*overflow:\s*hidden\s*!important',
+      ).hasMatch(index),
+      isTrue,
+      reason:
+          'web/index.html must clip the label text of a leaf semantics '
+          'node to the node: `flt-semantics:not(:has(*)) { overflow: hidden '
+          '!important; }`',
+    );
+  });
+}

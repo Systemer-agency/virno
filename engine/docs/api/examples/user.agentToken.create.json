@@ -1,0 +1,127 @@
+{
+  "method": "user.agentToken.create",
+  "examples": [
+    {
+      "name": "Токен READ",
+      "description": "Сценарій «Файли для агента — READ читає без окремого дозволу, додає лише WRITE, від імені людини», крок 2 «Токен READ»",
+      "params": [
+        {
+          "name": "access",
+          "value": "READ"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$reader",
+          "user": {
+            "id": "$anna",
+            "name": "Анна Коваль",
+            "disabled": false
+          },
+          "label": "",
+          "access": "READ",
+          "createdAt": "2026-11-12T10:00:00Z",
+          "createdBy": "Анна Коваль",
+          "lastUsedAt": null,
+          "revokedAt": null,
+          "revokedBy": null,
+          "active": true
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/agent-access",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Другий токен Анни — для звітів",
+      "description": "Сценарій «Токен ШІ-агента — від імені людини, що його видала; READ лише читає, адміністрування заборонено», крок 5 «Другий токен Анни — для звітів»",
+      "params": [
+        {
+          "name": "label",
+          "value": "Звіти"
+        },
+        {
+          "name": "access",
+          "value": "READ"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$reportsTok",
+          "user": {
+            "id": "$anna",
+            "name": "Анна Коваль",
+            "disabled": false
+          },
+          "label": "Звіти",
+          "access": "READ",
+          "createdAt": "2026-07-31T10:00:00Z",
+          "createdBy": "Анна Коваль",
+          "lastUsedAt": null,
+          "revokedAt": null,
+          "revokedBy": null,
+          "active": true
+        }
+      },
+      "x-source": {
+        "case": "api/agent-access",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "«Система» токена не видає — агент мусить діяти від імені людини",
+      "description": "Сценарій «Токен ШІ-агента — від імені людини, що його видала; READ лише читає, адміністрування заборонено», крок 3 ««Система» токена не видає — агент мусить діяти від імені людини»",
+      "params": [
+        {
+          "name": "access",
+          "value": "READ"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Токен ШІ-агента видає користувач, що увійшов у програму: агент діятиме від його імені",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "api/agent-access",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "WRITE не дає адміністрування — агент не видає токенів",
+      "description": "Сценарій «Агент записує дані від імені людини — журнал «через ШІ-агента», ідемпотентний requestId, пробний запуск з проводками», крок 10 «WRITE не дає адміністрування — агент не видає токенів»",
+      "params": [
+        {
+          "name": "access",
+          "value": "WRITE"
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Агентам недоступний метод «user.agentToken.create» (x-effect ACCESS): адміністрування і дії поза програмою виконує людина",
+        "data": {
+          "method": "user.agentToken.create",
+          "effect": "ACCESS",
+          "reason": "ADMIN",
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "api/agent-write",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

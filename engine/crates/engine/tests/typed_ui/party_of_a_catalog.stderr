@@ -1,0 +1,5 @@
+error: `party` is a field of a document: a header or a table row (`DocFields`)
+ --> tests/typed_ui/party_of_a_catalog.rs:7:37
+  |
+7 |     #[field(label = "Постачальник", party(role = SUPPLIER))]
+  |                                     ^^^^^

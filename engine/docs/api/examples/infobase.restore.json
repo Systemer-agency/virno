@@ -1,0 +1,82 @@
+{
+  "method": "infobase.restore",
+  "examples": [
+    {
+      "name": "Відновити базу з резервної копії, завершивши інші сеанси",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 54 «Відновити базу з резервної копії, завершивши інші сеанси»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$base"
+        },
+        {
+          "name": "backup",
+          "value": "$backup"
+        },
+        {
+          "name": "confirm",
+          "value": "Приклад 2026"
+        },
+        {
+          "name": "force",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "backup": "2026-11-02_10-00-00_before-restore.db",
+          "restored": "$backup"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 54,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Відновити базу, у якій ще хтось працює, — відмова",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 53 «Відновити базу, у якій ще хтось працює, — відмова»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$base"
+        },
+        {
+          "name": "backup",
+          "value": "$backup"
+        },
+        {
+          "name": "confirm",
+          "value": "Приклад 2026"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "У базі зараз працюють: Ірина Бухгалтер (з 10:00, цей комп'ютер). Попросіть їх вийти або повторіть із «Завершити їхні сеанси»",
+        "data": {
+          "kind": "OTHER_SESSIONS",
+          "sessions": [
+            {
+              "id": "$session",
+              "user": {
+                "id": "$user:accountant",
+                "name": "Ірина Бухгалтер"
+              },
+              "since": "2026-11-02T10:00:00Z",
+              "peer": "local"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 53,
+        "implicit": false
+      }
+    }
+  ]
+}

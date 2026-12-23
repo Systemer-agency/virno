@@ -1,0 +1,100 @@
+{
+  "method": "hr.profession.import",
+  "examples": [
+    {
+      "name": "Кадровик імпортує класифікатор професій",
+      "description": "Сценарій «Кадри й зарплата за ролями — розрахунок, розрахунковий листок, особова справа, команди форм, закриті типи», крок 20 «Кадровик імпортує класифікатор професій»",
+      "params": [
+        {
+          "name": "file",
+          "value": "MzQzMzvQkdGD0YXQ…",
+          "x-truncated": {
+            "": "base64"
+          }
+        },
+        {
+          "name": "edition",
+          "value": "Зміна № 17"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "created": 3,
+          "updated": 0,
+          "skipped": 0,
+          "errors": [
+            {
+              "line": 3,
+              "message": "Рядок 3: код «34А3» не відповідає формату ДК 003:2010 (3433, 1210.1)"
+            }
+          ],
+          "linkedPositions": 3
+        }
+      },
+      "x-source": {
+        "case": "access/payroll-hr-a6",
+        "step": 20,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри методів кадрів неправильних типів — 1001 з усіма полями",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 10",
+      "params": [
+        {
+          "name": "file",
+          "value": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "linkPositions",
+          "value": "maybe"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Файл»: очікується текст; Не заповнено поле «Редакція класифікатора»; Поле «Зв'язати посади»: очікується так/ні (true або false)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "file",
+              "message": "Поле «Файл»: очікується текст",
+              "code": "FORMAT_ERROR",
+              "rule": "string",
+              "params": null,
+              "pointer": "/file"
+            },
+            {
+              "field": "edition",
+              "message": "Не заповнено поле «Редакція класифікатора»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/edition"
+            },
+            {
+              "field": "linkPositions",
+              "message": "Поле «Зв'язати посади»: очікується так/ні (true або false)",
+              "code": "NOT_BOOLEAN",
+              "rule": "boolean",
+              "params": null,
+              "pointer": "/linkPositions"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

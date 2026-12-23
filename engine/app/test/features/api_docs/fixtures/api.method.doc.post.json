@@ -1,0 +1,809 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "method": {
+  "name": "doc.post",
+  "summary": "Проведення (перепроведення) документа",
+  "tags": [
+   {
+    "$ref": "#/components/tags/engine"
+   },
+   {
+    "$ref": "#/components/tags/ns.doc"
+   }
+  ],
+  "paramStructure": "by-name",
+  "params": [
+   {
+    "name": "id",
+    "summary": "Документ",
+    "required": true,
+    "schema": {
+     "$ref": "#/components/schemas/Id"
+    },
+    "x-livr": [
+     "required",
+     "uuid"
+    ]
+   }
+  ],
+  "result": {
+   "name": "result",
+   "schema": {
+    "$ref": "#/components/schemas/Document"
+   }
+  },
+  "errors": [
+   {
+    "$ref": "#/components/errors/VALIDATION"
+   },
+   {
+    "$ref": "#/components/errors/PERIOD_LOCKED"
+   },
+   {
+    "$ref": "#/components/errors/INSUFFICIENT_STOCK"
+   },
+   {
+    "$ref": "#/components/errors/NOT_FOUND"
+   },
+   {
+    "$ref": "#/components/errors/BUSINESS"
+   },
+   {
+    "$ref": "#/components/errors/INTEGRITY"
+   }
+  ],
+  "x-module": "engine",
+  "x-namespace": "doc",
+  "x-kind": "COMMAND",
+  "x-effect": "LEDGER",
+  "x-audit": {
+   "policy": "AUTO",
+   "kind": "document"
+  },
+  "x-audience": "PUBLIC",
+  "x-stability": "STABLE",
+  "x-since": "0.6.0",
+  "x-workflow": {
+   "requires": [
+    "doc.save"
+   ],
+   "next": [
+    "doc.movements.get"
+   ],
+   "inverse": "doc.unpost"
+  },
+  "examples": [
+   {
+    "name": "Повторне проведення введення сервера від 20.01 — стан на початок дня документа",
+    "description": "Сценарій «Документи ОЗ — вибір активу за станом на дату документа», крок 9 «Повторне проведення введення сервера від 20.01 — стан на початок дня документа»",
+    "params": [
+     {
+      "name": "id",
+      "value": "$commissioning"
+     }
+    ],
+    "result": {
+     "name": "result",
+     "value": {
+      "id": "$commissioning",
+      "type": "assets.commissioning",
+      "org": "$org",
+      "number": "ВЕ-000001",
+      "date": "2026-01-20",
+      "seq": 2,
+      "status": "POSTED",
+      "deletionMark": false,
+      "version": 2,
+      "basedOn": null,
+      "comment": "",
+      "header": {},
+      "tables": {
+       "assets": [
+        {
+         "asset": "$server",
+         "cost": "48000.00",
+         "asset$": "Сервер"
+        }
+       ]
+      },
+      "totals": {
+       "total": "48000.00"
+      },
+      "typeLabel": "Введення в експлуатацію необоротних активів",
+      "org$": "ТОВ «Тестова організація»",
+      "createdBy": {
+       "id": "$user:Система",
+       "name": "Система"
+      },
+      "updatedBy": {
+       "id": "$user:Система",
+       "name": "Система"
+      },
+      "availableActions": [
+       {
+        "id": "create",
+        "enabled": true
+       },
+       {
+        "id": "copy",
+        "enabled": true
+       },
+       {
+        "id": "edit",
+        "enabled": true
+       }
+      ],
+      "fieldStates": {}
+     },
+     "x-truncated": {
+      "/availableActions": 4
+     }
+    }
+   }
+  ],
+  "x-errorExamples": [
+   {
+    "name": "Невідомий документ",
+    "description": "Сценарій «Помилки — перевірка полів, дата заборони змін, відсутній документ, параметри», крок 7 «Невідомий документ»",
+    "params": [
+     {
+      "name": "id",
+      "value": "$id3"
+     }
+    ],
+    "error": {
+     "code": 1004,
+     "message": "Документ $id3 не знайдено",
+     "data": {
+      "kind": "NOT_FOUND",
+      "entity": "document",
+      "id": "$id3"
+     }
+    }
+   },
+   {
+    "name": "Перепровести — не можна",
+    "description": "Сценарій «Дата заборони змін — проведення, скасування, вилучення, зміна, перенесення, перепроведення», крок 6 «Перепровести — не можна»",
+    "params": [
+     {
+      "name": "id",
+      "value": "$feb"
+     }
+    ],
+    "error": {
+     "code": 1002,
+     "message": "Період закрито: дата заборони змін 28.02.2026. Документи з датою 10.02.2026 змінювати не можна",
+     "data": {
+      "kind": "PERIOD_LOCKED",
+      "date": "2026-02-10",
+      "lockDate": "2026-02-28",
+      "lockedBy": null
+     }
+    }
+   },
+   {
+    "name": "Сплата податку без податку не проводиться",
+    "description": "Сценарій «Платіжна інструкція — видимість і обов'язковість полів за видом операції (fieldStates)», крок 6 «Сплата податку без податку не проводиться»",
+    "params": [
+     {
+      "name": "id",
+      "value": "$p"
+     }
+    ],
+    "error": {
+     "code": 1001,
+     "message": "Вкажіть податок, що сплачується",
+     "data": {
+      "kind": "VALIDATION",
+      "messages": [
+       {
+        "field": "tax",
+        "message": "Вкажіть податок, що сплачується",
+        "code": "BUSINESS_RULE",
+        "rule": null,
+        "params": null,
+        "pointer": "/header/tax"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "components": {
+  "schemas": {
+   "Id": {
+    "examples": [
+     "0190a000-0000-7000-8000-000000000001"
+    ],
+    "title": "Ідентифікатор",
+    "description": "Ідентифікатор об'єкта: UUID (RFC 9562) рядком; сервер видає UUIDv7 малими літерами",
+    "type": "string",
+    "format": "uuid",
+    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+   },
+   "Document": {
+    "type": "object",
+    "title": "Документ",
+    "description": "Документ, як його повертає сервер: реквізити, шапка й табличні частини за метаданими типу (тіло — api.schema {ref: \"doc:<type>\"}), поруч із посиланнями — їхній текст «<поле>$»",
+    "required": [
+     "type",
+     "org",
+     "date",
+     "header",
+     "tables"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "type": {
+      "type": "string",
+      "description": "Код типу документа (meta.documentTypes)",
+      "x-ref": {
+       "kind": "DOCUMENT_TYPE"
+      }
+     },
+     "typeLabel": {
+      "type": "string"
+     },
+     "org": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "number": {
+      "type": "string"
+     },
+     "date": {
+      "$ref": "#/components/schemas/Date"
+     },
+     "seq": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "DRAFT",
+       "POSTED"
+      ],
+      "x-enumLabels": {
+       "DRAFT": "Чернетка",
+       "POSTED": "Проведено"
+      }
+     },
+     "deletionMark": {
+      "type": "boolean"
+     },
+     "version": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "basedOn": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Id"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "comment": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "header": {
+      "type": "object",
+      "x-bodyRef": "doc:{type}",
+      "patternProperties": {
+       "\\$$": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "readOnly": true,
+        "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+       }
+      }
+     },
+     "tables": {
+      "type": "object",
+      "x-bodyRef": "doc:{type}",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "patternProperties": {
+         "\\$$": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "readOnly": true,
+          "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+         }
+        }
+       }
+      }
+     },
+     "totals": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "availableActions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "enabled"
+       ],
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "enabled": {
+         "type": "boolean"
+        },
+        "reason": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "fieldStates": {
+      "type": "object"
+     },
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "choiceNotices": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     }
+    },
+    "patternProperties": {
+     "\\$$": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "readOnly": true,
+      "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+     }
+    }
+   },
+   "IntegrityErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "violations"
+    ],
+    "properties": {
+     "kind": {
+      "const": "INTEGRITY"
+     },
+     "violations": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Violation"
+      }
+     }
+    }
+   },
+   "Violation": {
+    "type": "object",
+    "title": "Порушення правила цілісності",
+    "required": [
+     "code",
+     "label",
+     "norm",
+     "message",
+     "details"
+    ],
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "norm": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     },
+     "org": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "document": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "document$": {
+      "type": "string"
+     },
+     "details": {}
+    }
+   },
+   "BusinessErrorData": {
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string",
+      "description": "BUSINESS; випадки з даними — OTHER_SESSIONS, NOT_HIRED, MIGRATION_ERRORS, NO_BASE; NO_EXPLANATION — пояснення числа немає (reason, cause, hint, userHint), це стан, а не збій"
+     },
+     "reason": {
+      "enum": [
+       "NOT_CALCULATED",
+       "NOT_REPRODUCED"
+      ],
+      "description": "NO_EXPLANATION: NOT_CALCULATED — пояснення числа у версії немає; NOT_REPRODUCED — заповнене значення змінено (expected — число розрахунку, actual — документа)"
+     },
+     "cause": {
+      "enum": [
+       "TYPE_NOT_EXPLAINED",
+       "SUBJECT_NOT_EXPLAINED",
+       "VERSION_WITHOUT_SET",
+       "NOT_IN_SET",
+       "NO_VALUE",
+       "CHANGED_AFTER_FILL"
+      ],
+      "description": "NO_EXPLANATION — чому пояснення немає: TYPE_NOT_EXPLAINED — документи виду не пояснюються; SUBJECT_NOT_EXPLAINED — вид пояснюється, але жодне його правило не пояснює це число (його вводять, переносять з іншого документа чи складають без правила); VERSION_WITHOUT_SET — версію записано без пояснень (запишіть ще раз); NOT_IN_SET — число введено вручну; NO_VALUE — такого рядка чи значення у версії немає; CHANGED_AFTER_FILL — значення змінено після «Заповнити» (reason NOT_REPRODUCED)"
+     },
+     "hint": {
+      "type": "string",
+      "description": "NO_EXPLANATION: що робити, з методами API"
+     },
+     "userHint": {
+      "type": "string",
+      "description": "NO_EXPLANATION: те саме мовою бухгалтера, для картки"
+     }
+    }
+   },
+   "NotFoundErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "entity",
+     "id"
+    ],
+    "properties": {
+     "kind": {
+      "const": "NOT_FOUND"
+     },
+     "entity": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     }
+    }
+   },
+   "InsufficientStockErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "register",
+     "shortages"
+    ],
+    "properties": {
+     "kind": {
+      "const": "INSUFFICIENT_STOCK"
+     },
+     "register": {
+      "type": "string"
+     },
+     "shortages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Shortage"
+      }
+     }
+    }
+   },
+   "Shortage": {
+    "type": "object",
+    "title": "Нестача",
+    "required": [
+     "key",
+     "resource",
+     "balance",
+     "dims"
+    ],
+    "properties": {
+     "key": {
+      "type": "string",
+      "description": "Ключ залишку: «Склад: Основний; Номенклатура: Цукор»"
+     },
+     "resource": {
+      "type": "string",
+      "description": "Ресурс: «Кількість», «Сума»"
+     },
+     "balance": {
+      "type": "string",
+      "description": "Залишок після документа (від'ємний)"
+     },
+     "dims": {
+      "type": "object",
+      "description": "Значення вимірів за іменами"
+     },
+     "document": {
+      "type": "object",
+      "required": [
+       "id",
+       "title"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/components/schemas/Id"
+       },
+       "title": {
+        "type": "string"
+       },
+       "date": {
+        "$ref": "#/components/schemas/Date"
+       }
+      }
+     }
+    }
+   },
+   "Date": {
+    "type": "string",
+    "format": "date",
+    "title": "Дата",
+    "description": "Дата «РРРР-ММ-ДД»; рік від 1900 до 2200",
+    "pattern": "^(19|20|21|22)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+    "examples": [
+     "2026-03-15"
+    ]
+   },
+   "PeriodLockedErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "date",
+     "lockDate"
+    ],
+    "properties": {
+     "kind": {
+      "const": "PERIOD_LOCKED"
+     },
+     "date": {
+      "$ref": "#/components/schemas/Date"
+     },
+     "lockDate": {
+      "$ref": "#/components/schemas/Date"
+     },
+     "lockedBy": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "hint": {
+      "type": "string"
+     }
+    }
+   },
+   "ValidationErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "messages"
+    ],
+    "properties": {
+     "kind": {
+      "const": "VALIDATION"
+     },
+     "messages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/FieldError"
+      }
+     }
+    }
+   },
+   "FieldError": {
+    "type": "object",
+    "title": "Помилка поля",
+    "required": [
+     "field",
+     "message",
+     "code",
+     "pointer"
+    ],
+    "properties": {
+     "field": {
+      "type": "string",
+      "description": "Шлях поля: org, goods[2].qty, data.edrpou"
+     },
+     "message": {
+      "type": "string",
+      "description": "Текст українською з назвою поля"
+     },
+     "code": {
+      "type": "string",
+      "description": "Код LIVR (REQUIRED, WRONG_DATE…), код перевірки рушія або BUSINESS_RULE"
+     },
+     "rule": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Правило LIVR, що не пройшло"
+     },
+     "params": {
+      "description": "Аргументи правила"
+     },
+     "pointer": {
+      "type": "string",
+      "description": "JSON Pointer значення в запиті: /tables/goods/2/qty, /data/edrpou, /codes/1/kind"
+     }
+    }
+   }
+  },
+  "errors": {
+   "VALIDATION": {
+    "code": 1001,
+    "message": "Помилка перевірки полів"
+   },
+   "PERIOD_LOCKED": {
+    "code": 1002,
+    "message": "Період закрито"
+   },
+   "INSUFFICIENT_STOCK": {
+    "code": 1003,
+    "message": "Недостатньо залишку"
+   },
+   "NOT_FOUND": {
+    "code": 1004,
+    "message": "Не знайдено"
+   },
+   "BUSINESS": {
+    "code": 1006,
+    "message": "Порушено правило обліку"
+   },
+   "INTEGRITY": {
+    "code": 1008,
+    "message": "Порушено правило цілісності обліку"
+   }
+  },
+  "tags": {
+   "engine": {
+    "name": "engine",
+    "description": "Ядро",
+    "x-tagKind": "MODULE"
+   },
+   "ns.doc": {
+    "name": "doc.*",
+    "x-tagKind": "NAMESPACE",
+    "description": "Документи: заготовка, запис, проведення, проводки, версії"
+   }
+  }
+ },
+ "errorHints": {
+  "VALIDATION": {
+   "code": 1001,
+   "kind": "VALIDATION",
+   "next": "Виправте поля з data.messages (pointer) і повторіть"
+  },
+  "PERIOD_LOCKED": {
+   "code": 1002,
+   "kind": "PERIOD_LOCKED",
+   "next": "Період закрито (data.lockDate): не змінюйте, спитайте людину"
+  },
+  "INSUFFICIENT_STOCK": {
+   "code": 1003,
+   "kind": "INSUFFICIENT_STOCK",
+   "next": "Бракує залишку (data.shortages): перевірте надходження й дати"
+  },
+  "NOT_FOUND": {
+   "code": 1004,
+   "kind": "NOT_FOUND",
+   "next": "Знайдіть id через *.list; не вигадуйте id"
+  },
+  "BUSINESS": {
+   "code": 1006,
+   "kind": "BUSINESS",
+   "next": "Правило обліку не дозволяє: прочитайте message, без змін не повторюйте"
+  },
+  "INTEGRITY": {
+   "code": 1008,
+   "kind": "INTEGRITY",
+   "next": "Дефект програми, відкочено: зупиніться, повідомте людину (data.violations)"
+  }
+ },
+ "related": [
+  {
+   "name": "doc.copy",
+   "summary": "Копія документа (незбережена чернетка)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.get",
+   "summary": "Документ",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.list",
+   "summary": "Журнал документів",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.markDeleted",
+   "summary": "Позначка на вилучення документа",
+   "kind": "COMMAND",
+   "effect": "LEDGER",
+   "irreversible": true
+  },
+  {
+   "name": "doc.new",
+   "summary": "Нова незбережена чернетка (за замовчуванням або на підставі)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.recalculate",
+   "summary": "Перерахунок сум документа без збереження (зі зв'язками змінених полів)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.repost",
+   "summary": "Перепроведення документів за період",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "doc.save",
+   "summary": "Запис документа",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "doc.unpost",
+   "summary": "Скасування проведення",
+   "kind": "COMMAND",
+   "effect": "LEDGER",
+   "irreversible": true
+  },
+  {
+   "name": "doc.basedOnOption.list",
+   "summary": "Пункти «Ввести на підставі» документа з доступністю і причиною",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.explanation.get",
+   "summary": "Як пораховано число документа",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.explanation.list",
+   "summary": "Числа документа з поясненнями",
+   "kind": "QUERY",
+   "effect": "NONE"
+  }
+ ]
+}

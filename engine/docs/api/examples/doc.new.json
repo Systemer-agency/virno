@@ -1,0 +1,497 @@
+{
+  "method": "doc.new",
+  "examples": [
+    {
+      "name": "Закритий 2026 рік змінити не можна",
+      "description": "Сценарій «Демо-шаблон 2026 — фінзвітність малого підприємства за еталоном», крок 3 «Закритий 2026 рік змінити не можна»",
+      "params": [
+        {
+          "name": "type",
+          "value": "manual_operation"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-12-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "type": "manual_operation",
+          "org": "$org",
+          "number": "",
+          "date": "2026-12-31",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {},
+          "tables": {
+            "entries": []
+          },
+          "totals": {
+            "amount": "0.00",
+            "total": "0.00"
+          },
+          "parties": [],
+          "typeLabel": "Ручна операція",
+          "org$": "ТОВ «Приклад Трейд»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": false,
+              "reason": "Період закрито: дата заборони змін 31.12.2026. Документи з датою 31.12.2026 змінювати не можна"
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "_examples/demo-template-year-2026",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Нова чернетка без дати отримує «сьогодні»",
+      "description": "Сценарій «Реєстрація ПН у ЄРПН із запізненням — строк воєнного стану і штраф 5 %», крок 5 «Нова чернетка без дати отримує «сьогодні»»",
+      "params": [
+        {
+          "name": "type",
+          "value": "trade.sales_invoice"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "type": "trade.sales_invoice",
+          "org": "$org",
+          "number": "",
+          "date": "2026-03-31",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "derivedValues": {
+              "warehouse": "$wh",
+              "vatMode": "INCLUDED"
+            },
+            "warehouse": "$wh",
+            "vatMode": "INCLUDED",
+            "orgVatPayer": true,
+            "exportSale": false,
+            "warehouse$": "Основний склад",
+            "vatMode$": "Ціни включають ПДВ",
+            "counterparty$role": "BUYER",
+            "counterparty$role$": "Покупець"
+          },
+          "tables": {
+            "goods": [],
+            "services": []
+          },
+          "totals": {
+            "amount": "0.00",
+            "vat": "0.00",
+            "total": "0.00"
+          },
+          "parties": [],
+          "typeLabel": "Реалізація товарів і послуг",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "currency": {
+              "visible": false
+            },
+            "currencyRate": {
+              "visible": false
+            },
+            "customsDeclarationNumber": {
+              "visible": false
+            },
+            "customsDeclarationDate": {
+              "visible": false
+            },
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "_examples/erpn-late-registration-time-travel",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Виплата зарплати «на підставі» нарахування",
+      "description": "Сценарій «Зарплата за місяць — нарахування, утримання, ЄСВ, виплата, сплата податків, закриття», крок 2 «Виплата зарплати «на підставі» нарахування»",
+      "params": [
+        {
+          "name": "type",
+          "value": "payroll.salary_payment"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-04-05"
+        },
+        {
+          "name": "basedOn",
+          "value": "$march_payroll"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$salary_paid",
+          "type": "payroll.salary_payment",
+          "org": "$org",
+          "number": "",
+          "date": "2026-04-05",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": "$march_payroll",
+          "comment": "",
+          "header": {
+            "method": "BANK",
+            "cashFlowItem": "$cash_flow_item:salary",
+            "period": "2026-03",
+            "bankAccount": "$bank",
+            "bankAccount$": "Поточний рахунок",
+            "method$": "Через банк",
+            "cashFlowItem$": "Виплата заробітної плати"
+          },
+          "tables": {
+            "payments": [
+              {
+                "employee": "$ivanenko",
+                "account": "661",
+                "amount": "15400.00",
+                "rowOrigin": {
+                  "key": "$ivanenko|661|",
+                  "rule": "payroll.payment_due",
+                  "stamp": "e94406ef017593fc"
+                },
+                "employee$": "Іваненко Іван Іванович",
+                "account$": "Заробітна плата (661)",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ]
+          },
+          "totals": {
+            "total": "15400.00"
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "payments",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$ivanenko",
+              "name": "Іваненко Іван Іванович"
+            }
+          ],
+          "typeLabel": "Виплата зарплати",
+          "org$": "ТОВ «Тестова організація»",
+          "basedOn$": "Нарахування зарплати НЗ-000001 від 31.03.2026",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "cashDesk": {
+              "visible": false
+            },
+            "number": {
+              "readOnly": true
+            },
+            "date": {
+              "hint": "Не раніше 31.03.2026 — дати підстави"
+            }
+          },
+          "basedOnTake": "REST"
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "_examples/payroll-month",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "«На підставі» відвантаження ПН не складається — перша подія вже була",
+      "description": "Сценарій «Реалізація з передоплатою — перша подія, ПН, ЄРПН і декларація з ПДВ», крок 6 ««На підставі» відвантаження ПН не складається — перша подія вже була»",
+      "params": [
+        {
+          "name": "type",
+          "value": "vat.tax_invoice"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "basedOn",
+          "value": "$shipment"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Документ «Реалізація товарів і послуг РН-000001 від 10.02.2026» не збільшує першу подію з ПДВ за договором «Договір продажу №1»: її вже покрито попередніми відвантаженнями або оплатами, податкова накладна не потрібна",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "_examples/sale-with-prepayment-vat",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Нова чернетка з неіснуючою датою",
+      "description": "Сценарій «Параметри методів — усі помилки полів одразу (1001) зі шляхами й назвами», крок 9 «Нова чернетка з неіснуючою датою»",
+      "params": [
+        {
+          "name": "type",
+          "value": "trade.sales_invoice"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-13-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Дата»: некоректна дата (очікується РРРР-ММ-ДД)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "date",
+              "message": "Поле «Дата»: некоректна дата (очікується РРРР-ММ-ДД)",
+              "code": "WRONG_DATE",
+              "rule": "date",
+              "params": null,
+              "pointer": "/date"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/params-validation",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Лише перегляд» не створює ручну операцію — 1007",
+      "description": "Сценарій «Відкриті ролі — «Бухгалтер» проводить ручну операцію, «Лише перегляд» її читає й не змінює», крок 5 ««Лише перегляд» не створює ручну операцію — 1007»",
+      "params": [
+        {
+          "name": "type",
+          "value": "manual_operation"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-07-31"
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Немає права «Створення» для документів «Ручна операція». Ваші ролі: Лише перегляд. Право дають ролі «Бухгалтер», «Адміністратор». Зверніться до адміністратора бази.",
+        "data": {
+          "reason": "NO_PERMISSION",
+          "permission": "document:manual_operation:CREATE",
+          "roles": [
+            {
+              "code": "viewer",
+              "label": "Лише перегляд"
+            }
+          ],
+          "grantedBy": [
+            {
+              "code": "accountant",
+              "label": "Бухгалтер"
+            },
+            {
+              "code": "administrator",
+              "label": "Адміністратор"
+            }
+          ],
+          "method": "doc.new",
+          "object": {
+            "kind": "document",
+            "code": "manual_operation",
+            "label": "Ручна операція"
+          },
+          "action": {
+            "code": "CREATE",
+            "label": "Створення"
+          },
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "access/open-roles",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Податкова накладна на підставі пошкодженої реалізації — відмова 1010 з назвою поля",
+      "description": "Сценарій «Пошкоджений «Договір» у збереженій реалізації — журнал показує рядок з позначкою, форма відкривається, проведення, друк і «на підставі» відмовляють з назвою поля», крок 10 «Податкова накладна на підставі пошкодженої реалізації — відмова 1010 з назвою поля»",
+      "params": [
+        {
+          "name": "type",
+          "value": "vat.tax_invoice"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "basedOn",
+          "value": "$big"
+        },
+        {
+          "name": "date",
+          "value": "2027-01-20"
+        }
+      ],
+      "error": {
+        "code": 1010,
+        "message": "Збережене значення пошкоджено — виправте поле й запишіть. Поле «Договір»: некоректний ідентифікатор «ЗЛАМАНО»; Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+        "data": {
+          "kind": "DAMAGED",
+          "messages": [
+            {
+              "field": "contract",
+              "message": "Поле «Договір»: некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "goods[0].contract",
+              "message": "Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "goods[0].contract",
+              "message": "Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "goods[0].contract",
+              "message": "Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "contract",
+              "message": "Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "contract",
+              "message": "Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "contract",
+              "message": "Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            }
+          ],
+          "document": "$big"
+        }
+      },
+      "x-source": {
+        "case": "trade/damaged-stored-document-journal-and-form",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

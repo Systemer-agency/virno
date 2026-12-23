@@ -1,0 +1,24 @@
+[package]
+name = "engine-seal"
+description = "Compile-fail tests that prove the engine's public surface is closed: what a module cannot call in a build without the test features (`engine/test-stubs`)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# `engine` is deliberately used without `test-stubs` here. Inside `engine`, its dev-dependency on
+# itself turns the feature on, and a workspace build unifies it into every crate, so a doctest there
+# sees what the product does not. trybuild builds its cases as a separate project from this crate's
+# dependencies: the engine exactly as the product links it.
+[dependencies]
+engine = { workspace = true }
+
+[dev-dependencies]
+trybuild = { workspace = true }
+# connections for the cases on a call's transaction (`CallTx::scope` takes one)
+rusqlite = { workspace = true }
+
+[lints]
+workspace = true

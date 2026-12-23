@@ -1,0 +1,209 @@
+{
+  "method": "regforms.documents.export",
+  "examples": [
+    {
+      "name": "Повторний пакет «не вивантажені» — нових файлів немає, ZIP немає",
+      "description": "Сценарій «ПН і РК за жовтень одним ZIP для M.E.Doc: «не вивантажені» — 2 нові файли без уже вивантаженої ПН № 1 і чернетки, повторно — нічого, «усі» — 3 файли з журналу без нових записів», крок 9 «Повторний пакет «не вивантажені» — нових файлів немає, ZIP немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        },
+        {
+          "name": "scope",
+          "value": "NOT_EXPORTED"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2026-10",
+          "periodLabel": "жовтень 2026",
+          "forms": [
+            "J1201016",
+            "J1201216"
+          ],
+          "rows": [
+            {
+              "docId": "$ti1",
+              "type": "vat.tax_invoice",
+              "typeLabel": "Податкова накладна",
+              "number": "ПН-000001",
+              "date": "2026-10-05",
+              "form": "J1201016",
+              "outcome": "ALREADY_EXPORTED",
+              "outcomeLabel": "Уже вивантажено раніше",
+              "fileName": "26500012345678J1201016100000000111020262650.xml",
+              "message": "Файл 26500012345678J1201016100000000111020262650.xml вивантажено 31.10.2026 (вивантажено): повторно в журнал подань не записується"
+            },
+            {
+              "docId": "$ti2",
+              "type": "vat.tax_invoice",
+              "typeLabel": "Податкова накладна",
+              "number": "ПН-000002",
+              "date": "2026-10-12",
+              "form": "J1201016",
+              "outcome": "ALREADY_EXPORTED",
+              "outcomeLabel": "Уже вивантажено раніше",
+              "fileName": "26500012345678J1201016100000000211020262650.xml",
+              "message": "Файл 26500012345678J1201016100000000211020262650.xml вивантажено 31.10.2026 (вивантажено): повторно в журнал подань не записується"
+            },
+            {
+              "docId": "$draft",
+              "type": "vat.tax_invoice",
+              "typeLabel": "Податкова накладна",
+              "number": "ПН-000003",
+              "date": "2026-10-20",
+              "form": "J1201016",
+              "outcome": "DRAFT",
+              "outcomeLabel": "Не проведено",
+              "message": "Документ не проведено: файл для ЄРПН формується лише з проведеного документа"
+            }
+          ],
+          "exported": 0,
+          "included": 0,
+          "skipped": 4,
+          "errors": 0,
+          "files": [],
+          "message": "Нових документів для вивантаження немає: усі проведені документи періоду вже вивантажено (щоб отримати їх файли ще раз, оберіть «Усі проведені»)"
+        },
+        "x-truncated": {
+          "/rows": 1
+        }
+      },
+      "x-source": {
+        "case": "regforms/documents-export-medoc-zip",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Пакет «не вивантажені» — ПН №2 і РК №3 одним ZIP",
+      "description": "Сценарій «ПН і РК за жовтень одним ZIP для M.E.Doc: «не вивантажені» — 2 нові файли без уже вивантаженої ПН № 1 і чернетки, повторно — нічого, «усі» — 3 файли з журналу без нових записів», крок 7 «Пакет «не вивантажені» — ПН №2 і РК №3 одним ZIP»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2026-10",
+          "periodLabel": "жовтень 2026",
+          "forms": [
+            "J1201016",
+            "J1201216"
+          ],
+          "rows": [
+            {
+              "docId": "$ti1",
+              "type": "vat.tax_invoice",
+              "typeLabel": "Податкова накладна",
+              "number": "ПН-000001",
+              "date": "2026-10-05",
+              "form": "J1201016",
+              "outcome": "ALREADY_EXPORTED",
+              "outcomeLabel": "Уже вивантажено раніше",
+              "fileName": "26500012345678J1201016100000000111020262650.xml",
+              "message": "Файл 26500012345678J1201016100000000111020262650.xml вивантажено 31.10.2026 (вивантажено): повторно в журнал подань не записується"
+            },
+            {
+              "docId": "$ti2",
+              "type": "vat.tax_invoice",
+              "typeLabel": "Податкова накладна",
+              "number": "ПН-000002",
+              "date": "2026-10-12",
+              "form": "J1201016",
+              "outcome": "EXPORTED",
+              "outcomeLabel": "Вивантажено",
+              "fileName": "26500012345678J1201016100000000211020262650.xml"
+            },
+            {
+              "docId": "$draft",
+              "type": "vat.tax_invoice",
+              "typeLabel": "Податкова накладна",
+              "number": "ПН-000003",
+              "date": "2026-10-20",
+              "form": "J1201016",
+              "outcome": "DRAFT",
+              "outcomeLabel": "Не проведено",
+              "message": "Документ не проведено: файл для ЄРПН формується лише з проведеного документа"
+            }
+          ],
+          "exported": 2,
+          "included": 0,
+          "skipped": 2,
+          "errors": 0,
+          "files": [
+            "26500012345678J1201016100000000211020262650.xml",
+            "26500012345678J1201216100000000311020262650.xml"
+          ],
+          "download": {
+            "fileName": "J1201016_J1201216_2026-10.zip",
+            "contentType": "application/zip",
+            "size": 3582,
+            "base64": "UEsDBBQAAAAAAAAA…"
+          },
+          "message": "У ZIP 2 файл(ів), вивантажено зараз — 2"
+        },
+        "x-truncated": {
+          "/rows": 1,
+          "/download/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "regforms/documents-export-medoc-zip",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Пакет за квартал — помилка введення",
+      "description": "Сценарій «ПН і РК за жовтень одним ZIP для M.E.Doc: «не вивантажені» — 2 нові файли без уже вивантаженої ПН № 1 і чернетки, повторно — нічого, «усі» — 3 файли з журналу без нових записів», крок 12 «Пакет за квартал — помилка введення»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-Q4"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "ПН і РК вивантажують за місяць: вкажіть період як 2026-10",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "period",
+              "message": "ПН і РК вивантажують за місяць: вкажіть період як 2026-10",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/period"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "regforms/documents-export-medoc-zip",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

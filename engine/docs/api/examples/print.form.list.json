@@ -1,0 +1,152 @@
+{
+  "method": "print.form.list",
+  "examples": [
+    {
+      "name": "Друковані форми реалізації — видаткова накладна",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 24 «Друковані форми реалізації — видаткова накладна»",
+      "params": [
+        {
+          "name": "document",
+          "value": "$trade.sales_invoice:РН-000002:2026-01-20"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "trade.sales_waybill",
+            "label": "Видаткова накладна",
+            "default": true,
+            "languages": [
+              {
+                "value": "UK",
+                "label": "Українська"
+              },
+              {
+                "value": "UK_EN",
+                "label": "Українська + English"
+              },
+              {
+                "value": "EN",
+                "label": "English (додатковий примірник)"
+              }
+            ],
+            "language": "UK"
+          },
+          {
+            "code": "trade.invoice",
+            "label": "Рахунок на оплату",
+            "default": false,
+            "languages": [
+              {
+                "value": "UK",
+                "label": "Українська"
+              },
+              {
+                "value": "UK_EN",
+                "label": "Українська + English"
+              },
+              {
+                "value": "EN",
+                "label": "English"
+              }
+            ],
+            "language": "UK"
+          },
+          {
+            "code": "trade.services_act",
+            "label": "Акт надання послуг (виконаних робіт)",
+            "default": false,
+            "languages": [
+              {
+                "value": "UK",
+                "label": "Українська"
+              },
+              {
+                "value": "UK_EN",
+                "label": "Українська + English"
+              },
+              {
+                "value": "EN",
+                "label": "English (додатковий примірник)"
+              }
+            ],
+            "language": "UK"
+          }
+        ],
+        "x-truncated": {
+          "": 1
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 24,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Картка посади — друкованих форм немає (посадової інструкції немає)",
+      "description": "Сценарій «Друку посадових інструкцій і довідки з місця роботи немає — довідники посад, професій, працівників і фізичних осіб друкованих форм не мають», крок 1 «Картка посади — друкованих форм немає (посадової інструкції немає)»",
+      "params": [
+        {
+          "name": "catalogType",
+          "value": "position"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "hr/no-job-description-print",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Друковані форми звіту — кожному, хто увійшов (схема програми)",
+      "description": "Сценарій «Платформа — форми звітності за розділом, друк за правом об'єкта», крок 13 «Друковані форми звіту — кожному, хто увійшов (схема програми)»",
+      "params": [
+        {
+          "name": "report",
+          "value": "trial_balance"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "generic_report",
+            "label": "Звіт (загальна форма)",
+            "default": true
+          }
+        ]
+      },
+      "x-source": {
+        "case": "access/platform-a3",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Друковані форми без документа і звіту (-32602, як і раніше)",
+      "description": "Сценарій «Параметри методів модулів — місяць, рік, перелік, список, булеві», крок 13 «Друковані форми без документа і звіту (-32602, як і раніше)»",
+      "params": [],
+      "error": {
+        "code": -32602,
+        "message": "Некоректні параметри: потрібен один з параметрів: «document» (документ), «report» (код звіту) або «catalogType» (тип довідника)",
+        "data": {
+          "kind": "INVALID_PARAMS"
+        }
+      },
+      "x-source": {
+        "case": "api/module-params",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

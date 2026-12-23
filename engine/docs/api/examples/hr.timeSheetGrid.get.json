@@ -1,0 +1,453 @@
+{
+  "method": "hr.timeSheetGrid.get",
+  "examples": [
+    {
+      "name": "Сітка записаного табеля — склад документа (2 працівники)",
+      "description": "Сценарій «Табель листопада 2026 «Відділ розроблення»: записаний з 1 працівником, «Заповнити» — 3 × 21 день = 63 клітинки, сітка й запис бачать усіх трьох; Дорош прибрано з причиною», крок 2 «Сітка записаного табеля — склад документа (2 працівники)»",
+      "params": [
+        {
+          "name": "doc",
+          "value": "$ts"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2026-11",
+          "division": "$dev",
+          "days": [
+            {
+              "date": "2026-11-01",
+              "day": 1,
+              "weekday": 7,
+              "working": false,
+              "holiday": false,
+              "normHours": "0"
+            },
+            {
+              "date": "2026-11-02",
+              "day": 2,
+              "weekday": 1,
+              "working": true,
+              "holiday": false,
+              "normHours": "8"
+            },
+            {
+              "date": "2026-11-03",
+              "day": 3,
+              "weekday": 2,
+              "working": true,
+              "holiday": false,
+              "normHours": "8"
+            }
+          ],
+          "employees": [
+            {
+              "employee": "$bondar",
+              "name": "Бондар Анна Іванівна",
+              "tabNumber": "0001",
+              "position": null,
+              "position$": null,
+              "schedule": {
+                "id": null,
+                "code": "5x40",
+                "name": "П'ятиденка 40 год"
+              },
+              "rate": "1",
+              "normDays": 21,
+              "normHours": "168",
+              "cells": {
+                "02": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ]
+              },
+              "totals": {
+                "workedDays": 1,
+                "workedHours": "8",
+                "eveningHours": "0",
+                "nightHours": "0",
+                "overtimeHours": "0",
+                "weekendHours": "0",
+                "absences": {}
+              }
+            },
+            {
+              "employee": "$dorosh",
+              "name": "Дорош Дмитро Сергійович",
+              "tabNumber": "0004",
+              "position": null,
+              "position$": null,
+              "schedule": {
+                "id": null,
+                "code": "5x40",
+                "name": "П'ятиденка 40 год"
+              },
+              "rate": "1",
+              "normDays": 21,
+              "normHours": "168",
+              "cells": {
+                "02": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ]
+              },
+              "totals": {
+                "workedDays": 1,
+                "workedHours": "8",
+                "eveningHours": "0",
+                "nightHours": "0",
+                "overtimeHours": "0",
+                "weekendHours": "0",
+                "absences": {}
+              }
+            }
+          ],
+          "codes": [
+            {
+              "code": "Р",
+              "digitCode": "01",
+              "group": "WORK",
+              "name": "години роботи, передбачені правилами внутрішнього трудового розпорядку (графіком)",
+              "presence": true,
+              "addOn": false
+            },
+            {
+              "code": "РС",
+              "digitCode": "02",
+              "group": "WORK",
+              "name": "години роботи працівників, яким установлено неповний робочий день (тиждень) згідно із законодавством",
+              "presence": true,
+              "addOn": false
+            },
+            {
+              "code": "ВЧ",
+              "digitCode": "03",
+              "group": "WORK",
+              "name": "вечірні години роботи",
+              "presence": true,
+              "addOn": true
+            }
+          ]
+        },
+        "x-truncated": {
+          "/days": 27,
+          "/codes": 27
+        }
+      },
+      "x-source": {
+        "case": "hr/timesheet-fill-saved-sheet-keeps-all",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Травень 2020 — 19 днів, 151 год; п'ятниця 08.05 перед суботою-святом — 7 год",
+      "description": "Сценарій «Передсвятковий день 2020 року — лише напередодні свята: березень 168 год, червень 160, серпень 160 (п'ятниці 06.03, 05.06, 26.06, 21.08 по 8 год), травень 151 (08.05 — 7 год)», крок 2 «Травень 2020 — 19 днів, 151 год; п'ятниця 08.05 перед суботою-святом — 7 год»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2020-05"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2020-05",
+          "division": null,
+          "days": [
+            {
+              "date": "2020-05-01",
+              "day": 1,
+              "weekday": 5,
+              "working": false,
+              "holiday": true,
+              "normHours": "0"
+            },
+            {
+              "date": "2020-05-02",
+              "day": 2,
+              "weekday": 6,
+              "working": false,
+              "holiday": false,
+              "normHours": "0"
+            },
+            {
+              "date": "2020-05-03",
+              "day": 3,
+              "weekday": 7,
+              "working": false,
+              "holiday": false,
+              "normHours": "0"
+            }
+          ],
+          "employees": [
+            {
+              "employee": "$bondar",
+              "name": "Бондар Олена Василівна",
+              "tabNumber": "0001",
+              "position": null,
+              "position$": null,
+              "schedule": {
+                "id": null,
+                "code": "5x40",
+                "name": "П'ятиденка 40 год"
+              },
+              "rate": "1",
+              "normDays": 19,
+              "normHours": "151",
+              "cells": {
+                "04": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "05": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "06": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "07": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "08": [
+                  {
+                    "code": "Р",
+                    "hours": "7",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "12": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "13": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "14": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "15": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "18": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "19": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "20": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "21": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "22": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "25": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "26": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "27": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "28": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ],
+                "29": [
+                  {
+                    "code": "Р",
+                    "hours": "8",
+                    "source": null,
+                    "manual": false
+                  }
+                ]
+              },
+              "totals": {
+                "workedDays": 19,
+                "workedHours": "151",
+                "eveningHours": "0",
+                "nightHours": "0",
+                "overtimeHours": "0",
+                "weekendHours": "0",
+                "absences": {}
+              }
+            }
+          ],
+          "codes": [
+            {
+              "code": "Р",
+              "digitCode": "01",
+              "group": "WORK",
+              "name": "години роботи, передбачені правилами внутрішнього трудового розпорядку (графіком)",
+              "presence": true,
+              "addOn": false
+            },
+            {
+              "code": "РС",
+              "digitCode": "02",
+              "group": "WORK",
+              "name": "години роботи працівників, яким установлено неповний робочий день (тиждень) згідно із законодавством",
+              "presence": true,
+              "addOn": false
+            },
+            {
+              "code": "ВЧ",
+              "digitCode": "03",
+              "group": "WORK",
+              "name": "вечірні години роботи",
+              "presence": true,
+              "addOn": true
+            }
+          ]
+        },
+        "x-truncated": {
+          "/days": 28,
+          "/codes": 27
+        }
+      },
+      "x-source": {
+        "case": "hr/time/pre-holiday-2020-norms",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Ні табеля, ні організації з місяцем",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 9 «Ні табеля, ні організації з місяцем»",
+      "params": [],
+      "error": {
+        "code": 1001,
+        "message": "Вкажіть табель (doc) або організацію і місяць; Вкажіть табель (doc) або організацію і місяць",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "org",
+              "message": "Вкажіть табель (doc) або організацію і місяць",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/org"
+            },
+            {
+              "field": "period",
+              "message": "Вкажіть табель (doc) або організацію і місяць",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/period"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

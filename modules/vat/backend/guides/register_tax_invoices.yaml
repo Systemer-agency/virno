@@ -1,0 +1,30 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade
+# після рецепта post_sale (потрібна перша подія в місяці).
+topic: register_tax_invoices
+label: Сформувати й зареєструвати податкові накладні
+module: vat
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 40
+summary: Сформувати податкові накладні за першими подіями місяця, переглянути їхні стани в ЄРПН і надіслати на реєстрацію (симулятор)
+demo: demo_trade
+norms:
+  - "ПКУ п. 187.1 (перша подія), п. 201.1 (обов'язок скласти ПН)"
+  - "ПКУ п. 201.10 (строки реєстрації в ЄРПН)"
+notes:
+  - "Спершу має бути перша подія місяця — відвантаження чи передоплата (рецепт post_sale)."
+  - "vat.erpn.submit — симулятор ЄРПН, справжня податкова не отримує нічого."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Сформувати й провести податкові накладні за місяць
+    call: vat.taxInvoice.generate
+    params: {org: $org, period: $month, post: true}
+    save: {invoice: /created/0/id}
+  - title: Стани ПН / РК у ЄРПН за місяць
+    call: vat.erpnStatus.list
+    params: {org: $org, period: $month}
+  - title: Надіслати першу ПН на реєстрацію
+    call: vat.erpn.submit
+    params: {id: $invoice}

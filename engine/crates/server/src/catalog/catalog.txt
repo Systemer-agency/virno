@@ -1,0 +1,56 @@
+table pri_server_admins
+  id INTEGER PRIMARY KEY CHECK (id = 1)
+  password_hash TEXT NOT NULL
+  set_at TEXT NOT NULL
+  set_via TEXT NOT NULL
+  set_from TEXT
+table pri_server_bases
+  seq INTEGER PRIMARY KEY
+  id TEXT NOT NULL UNIQUE
+  name TEXT NOT NULL
+  name_key TEXT NOT NULL UNIQUE
+  location TEXT NOT NULL
+  template TEXT NOT NULL
+  template_year INTEGER
+  created_at TEXT NOT NULL
+  last_opened_at TEXT
+  app_version_created TEXT NOT NULL DEFAULT ''
+  schema_version TEXT
+  seeding TEXT
+table pri_server_bug_reports
+  id TEXT NOT NULL PRIMARY KEY
+  status TEXT NOT NULL
+  attempts INTEGER NOT NULL DEFAULT 0
+  last_attempt TEXT
+  last_error TEXT
+  screenshot_url TEXT
+  context_url TEXT
+  issue_number INTEGER
+  issue_url TEXT
+  sent_at TEXT
+table sys_server_auth_failures
+  peer TEXT NOT NULL PRIMARY KEY
+  failures INTEGER NOT NULL
+  first_at TEXT NOT NULL
+  last_at TEXT NOT NULL
+table sys_server_daily_backups
+  base_id TEXT NOT NULL
+  day TEXT NOT NULL
+  status TEXT NOT NULL
+  at TEXT NOT NULL
+  file TEXT
+  error TEXT
+  PRIMARY KEY (base_id, day)
+table sys_server_journal
+  id INTEGER PRIMARY KEY
+  at TEXT NOT NULL
+  action TEXT NOT NULL
+  outcome TEXT NOT NULL
+  via TEXT NOT NULL
+  peer TEXT
+  base_id TEXT
+  base_name TEXT
+  session_base TEXT
+  user_id TEXT
+  user_name TEXT
+  details TEXT

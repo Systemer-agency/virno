@@ -1,0 +1,985 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "method": {
+  "name": "closing.month.close",
+  "summary": "Закриття місяця з установленням дати заборони",
+  "tags": [
+   {
+    "$ref": "#/components/tags/engine"
+   },
+   {
+    "$ref": "#/components/tags/ns.closing"
+   }
+  ],
+  "paramStructure": "by-name",
+  "params": [
+   {
+    "name": "org",
+    "summary": "Організація",
+    "required": true,
+    "schema": {
+     "$ref": "#/components/schemas/Id"
+    },
+    "x-livr": [
+     "required",
+     "uuid"
+    ]
+   },
+   {
+    "name": "period",
+    "summary": "Місяць",
+    "required": true,
+    "schema": {
+     "$ref": "#/components/schemas/Period"
+    },
+    "x-livr": [
+     "required",
+     "period"
+    ]
+   },
+   {
+    "name": "lock",
+    "summary": "Встановити дату заборони змін",
+    "required": false,
+    "schema": {
+     "default": true,
+     "type": "boolean"
+    },
+    "x-livr": [
+     {
+      "default": true
+     },
+     "boolean"
+    ]
+   }
+  ],
+  "result": {
+   "name": "result",
+   "schema": {
+    "title": "ClosingMonthReport",
+    "description": "Result of `closing.month.preview` / `closing.month.close` for a month.",
+    "type": "object",
+    "properties": {
+     "org": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "period": {
+      "$ref": "#/components/schemas/Period"
+     },
+     "label": {
+      "type": "string"
+     },
+     "closed": {
+      "description": "The month was closed by this call.",
+      "type": "boolean"
+     },
+     "preview": {
+      "description": "Dry run: nothing was saved.",
+      "type": "boolean"
+     },
+     "status": {
+      "description": "Status of the month after the call.",
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/ClosingMonthStatus"
+       }
+      ]
+     },
+     "docId": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Id"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "lockDate": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date"
+     },
+     "error": {
+      "description": "Why the closing did not complete.",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ClosingStepResult"
+      }
+     }
+    },
+    "required": [
+     "org",
+     "period",
+     "label",
+     "closed",
+     "preview",
+     "status",
+     "docId",
+     "lockDate",
+     "error",
+     "steps"
+    ]
+   }
+  },
+  "errors": [
+   {
+    "$ref": "#/components/errors/VALIDATION"
+   },
+   {
+    "$ref": "#/components/errors/PERIOD_LOCKED"
+   },
+   {
+    "$ref": "#/components/errors/NOT_FOUND"
+   },
+   {
+    "$ref": "#/components/errors/BUSINESS"
+   },
+   {
+    "$ref": "#/components/errors/INTEGRITY"
+   }
+  ],
+  "x-module": "engine",
+  "x-namespace": "closing",
+  "x-kind": "COMMAND",
+  "x-effect": "LEDGER",
+  "x-confirmText": "Закрити місяць: буде проведено закриття і встановлено дату заборони змін",
+  "x-audit": {
+   "policy": "AUTO",
+   "kind": "closing"
+  },
+  "x-audience": "PUBLIC",
+  "x-stability": "STABLE",
+  "x-since": "0.6.0",
+  "x-workflow": {
+   "next": [
+    "closing.month.get"
+   ],
+   "inverse": "closing.month.reopen",
+   "preview": "closing.month.preview",
+   "guides": [
+    "close_month",
+    "correct_closed_month"
+   ]
+  },
+  "examples": [
+   {
+    "name": "Лютий без операцій теж закрито",
+    "description": "Сценарій «Виправлення ціни надходження в закритому місяці — перерахунок ФІФО і перезакриття», крок 5 «Лютий без операцій теж закрито»",
+    "params": [
+     {
+      "name": "org",
+      "value": "$org"
+     },
+     {
+      "name": "period",
+      "value": "2026-02"
+     }
+    ],
+    "result": {
+     "name": "result",
+     "value": {
+      "org": "$org",
+      "period": "2026-02",
+      "label": "Лютий 2026",
+      "closed": true,
+      "preview": false,
+      "status": "CLOSED",
+      "docId": "$month_closing:ЗМ-000002:2026-02-28",
+      "lockDate": "2026-02-28",
+      "error": null,
+      "steps": [
+       {
+        "code": "cash.control",
+        "label": "Контроль банку і каси",
+        "order": 5,
+        "scope": "EVERY_MONTH",
+        "status": "SKIPPED",
+        "movements": 0,
+        "diagnostics": [],
+        "skipReason": "Перевірку виконано: зауважень немає",
+        "ranAt": "2026-12-31T10:00:00Z"
+       },
+       {
+        "code": "period_checks",
+        "label": "Перевірка передумов закриття",
+        "order": 6,
+        "scope": "EVERY_MONTH",
+        "status": "SKIPPED",
+        "movements": 0,
+        "diagnostics": [],
+        "skipReason": "Перевірку виконано: зауважень немає",
+        "ranAt": "2026-12-31T10:00:00Z"
+       },
+       {
+        "code": "class8_writeoff",
+        "label": "Списання рахунків класу 8",
+        "order": 8,
+        "scope": "EVERY_MONTH",
+        "status": "SKIPPED",
+        "movements": 0,
+        "diagnostics": [],
+        "skipReason": "У місяці немає даних для цього кроку: проводок і рухів не потрібно",
+        "ranAt": "2026-12-31T10:00:00Z"
+       }
+      ]
+     },
+     "x-truncated": {
+      "/steps": 38
+     }
+    }
+   },
+   {
+    "name": "Березень річного платника — податку немає",
+    "description": "Сценарій «Дохід попереднього року виправлено з 40 000 000,00 на 40 000 000,01 — квартальний режим і перезакриття I кварталу», крок 5 «Березень річного платника — податку немає»",
+    "params": [
+     {
+      "name": "org",
+      "value": "$org"
+     },
+     {
+      "name": "period",
+      "value": "2026-03"
+     },
+     {
+      "name": "lock",
+      "value": false
+     }
+    ],
+    "result": {
+     "name": "result",
+     "value": {
+      "org": "$org",
+      "period": "2026-03",
+      "label": "Березень 2026",
+      "closed": true,
+      "preview": false,
+      "status": "CLOSED",
+      "docId": "$month_closing:ЗМ-000003:2026-03-31",
+      "lockDate": null,
+      "error": null,
+      "steps": [
+       {
+        "code": "cash.control",
+        "label": "Контроль банку і каси",
+        "order": 5,
+        "scope": "EVERY_MONTH",
+        "status": "SKIPPED",
+        "movements": 0,
+        "diagnostics": [],
+        "skipReason": "Перевірку виконано: зауважень немає",
+        "ranAt": "2026-04-20T10:00:00Z"
+       },
+       {
+        "code": "period_checks",
+        "label": "Перевірка передумов закриття",
+        "order": 6,
+        "scope": "EVERY_MONTH",
+        "status": "SKIPPED",
+        "movements": 0,
+        "diagnostics": [],
+        "skipReason": "Перевірку виконано: зауважень немає",
+        "ranAt": "2026-04-20T10:00:00Z"
+       },
+       {
+        "code": "class8_writeoff",
+        "label": "Списання рахунків класу 8",
+        "order": 8,
+        "scope": "EVERY_MONTH",
+        "status": "SKIPPED",
+        "movements": 0,
+        "diagnostics": [],
+        "skipReason": "У місяці немає даних для цього кроку: проводок і рухів не потрібно",
+        "ranAt": "2026-04-20T10:00:00Z"
+       }
+      ]
+     },
+     "x-truncated": {
+      "/steps": 41
+     }
+    }
+   }
+  ],
+  "x-errorExamples": [
+   {
+    "name": "Невідома організація",
+    "description": "Сценарій «Закриття двох організацій незалежне; помилки параметрів методів закриття», крок 13 «Невідома організація»",
+    "params": [
+     {
+      "name": "org",
+      "value": "$id1"
+     },
+     {
+      "name": "period",
+      "value": "2026-01"
+     }
+    ],
+    "error": {
+     "code": 1004,
+     "message": "Організацію не знайдено",
+     "data": {
+      "kind": "NOT_FOUND",
+      "entity": "organization",
+      "id": "$id1"
+     }
+    }
+   },
+   {
+    "name": "Закриття березня відмовляє, доки лютий не перезакрито",
+    "description": "Сценарій «Змінений після закриття січень — березень не закривається, звітність за I квартал не затверджується», крок 10 «Закриття березня відмовляє, доки лютий не перезакрито»",
+    "params": [
+     {
+      "name": "org",
+      "value": "$org"
+     },
+     {
+      "name": "period",
+      "value": "2026-03"
+     }
+    ],
+    "error": {
+     "code": 1006,
+     "message": "Дані за лютий 2026 змінено після закриття: спершу перезакрийте лютий 2026",
+     "data": {
+      "kind": "BUSINESS"
+     }
+    }
+   },
+   {
+    "name": "Період не у форматі РРРР-ММ",
+    "description": "Сценарій «Закриття двох організацій незалежне; помилки параметрів методів закриття», крок 9 «Період не у форматі РРРР-ММ»",
+    "params": [
+     {
+      "name": "org",
+      "value": "$org"
+     },
+     {
+      "name": "period",
+      "value": "2026-13"
+     }
+    ],
+    "error": {
+     "code": 1001,
+     "message": "Поле «Місяць»: некоректний місяць (очікується РРРР-ММ)",
+     "data": {
+      "kind": "VALIDATION",
+      "messages": [
+       {
+        "field": "period",
+        "message": "Поле «Місяць»: некоректний місяць (очікується РРРР-ММ)",
+        "code": "WRONG_PERIOD",
+        "rule": "period",
+        "params": null,
+        "pointer": "/period"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "components": {
+  "schemas": {
+   "Id": {
+    "examples": [
+     "0190a000-0000-7000-8000-000000000001"
+    ],
+    "title": "Ідентифікатор",
+    "description": "Ідентифікатор об'єкта: UUID (RFC 9562) рядком; сервер видає UUIDv7 малими літерами",
+    "type": "string",
+    "format": "uuid",
+    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+   },
+   "Period": {
+    "examples": [
+     "2026-03"
+    ],
+    "title": "Місяць",
+    "description": "Місяць «РРРР-ММ»",
+    "type": "string",
+    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+   },
+   "ClosingMonthStatus": {
+    "description": "Status of a month.",
+    "oneOf": [
+     {
+      "type": "string",
+      "enum": [
+       "OPEN",
+       "CLOSED",
+       "NEEDS_RECLOSE"
+      ]
+     },
+     {
+      "description": "The month precedes the start of accounting of the organization: nothing to close.",
+      "type": "string",
+      "const": "BEFORE_START"
+     }
+    ]
+   },
+   "ClosingStepResult": {
+    "description": "Result of a step in a closing.",
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "order": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+     },
+     "scope": {
+      "$ref": "#/components/schemas/ClosingStepScope"
+     },
+     "status": {
+      "$ref": "#/components/schemas/ClosingStepStatus"
+     },
+     "movements": {
+      "description": "Number of GL entries and register movements written by the step.",
+      "type": "integer",
+      "format": "int64"
+     },
+     "entries": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ClosingEntry"
+      }
+     },
+     "diagnostics": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Diagnostic"
+      }
+     },
+     "skipReason": {
+      "description": "Why a skipped step did nothing ([`ClosingStep::skip_reason`]); absent otherwise.",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "ranAt": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "code",
+     "label",
+     "order",
+     "scope",
+     "status",
+     "movements",
+     "diagnostics",
+     "ranAt"
+    ]
+   },
+   "IntegrityErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "violations"
+    ],
+    "properties": {
+     "kind": {
+      "const": "INTEGRITY"
+     },
+     "violations": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Violation"
+      }
+     }
+    }
+   },
+   "Violation": {
+    "type": "object",
+    "title": "Порушення правила цілісності",
+    "required": [
+     "code",
+     "label",
+     "norm",
+     "message",
+     "details"
+    ],
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "norm": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     },
+     "org": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "document": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "document$": {
+      "type": "string"
+     },
+     "details": {}
+    }
+   },
+   "BusinessErrorData": {
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string",
+      "description": "BUSINESS; випадки з даними — OTHER_SESSIONS, NOT_HIRED, MIGRATION_ERRORS, NO_BASE; NO_EXPLANATION — пояснення числа немає (reason, cause, hint, userHint), це стан, а не збій"
+     },
+     "reason": {
+      "enum": [
+       "NOT_CALCULATED",
+       "NOT_REPRODUCED"
+      ],
+      "description": "NO_EXPLANATION: NOT_CALCULATED — пояснення числа у версії немає; NOT_REPRODUCED — заповнене значення змінено (expected — число розрахунку, actual — документа)"
+     },
+     "cause": {
+      "enum": [
+       "TYPE_NOT_EXPLAINED",
+       "SUBJECT_NOT_EXPLAINED",
+       "VERSION_WITHOUT_SET",
+       "NOT_IN_SET",
+       "NO_VALUE",
+       "CHANGED_AFTER_FILL"
+      ],
+      "description": "NO_EXPLANATION — чому пояснення немає: TYPE_NOT_EXPLAINED — документи виду не пояснюються; SUBJECT_NOT_EXPLAINED — вид пояснюється, але жодне його правило не пояснює це число (його вводять, переносять з іншого документа чи складають без правила); VERSION_WITHOUT_SET — версію записано без пояснень (запишіть ще раз); NOT_IN_SET — число введено вручну; NO_VALUE — такого рядка чи значення у версії немає; CHANGED_AFTER_FILL — значення змінено після «Заповнити» (reason NOT_REPRODUCED)"
+     },
+     "hint": {
+      "type": "string",
+      "description": "NO_EXPLANATION: що робити, з методами API"
+     },
+     "userHint": {
+      "type": "string",
+      "description": "NO_EXPLANATION: те саме мовою бухгалтера, для картки"
+     }
+    }
+   },
+   "NotFoundErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "entity",
+     "id"
+    ],
+    "properties": {
+     "kind": {
+      "const": "NOT_FOUND"
+     },
+     "entity": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     }
+    }
+   },
+   "PeriodLockedErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "date",
+     "lockDate"
+    ],
+    "properties": {
+     "kind": {
+      "const": "PERIOD_LOCKED"
+     },
+     "date": {
+      "$ref": "#/components/schemas/Date"
+     },
+     "lockDate": {
+      "$ref": "#/components/schemas/Date"
+     },
+     "lockedBy": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "hint": {
+      "type": "string"
+     }
+    }
+   },
+   "Date": {
+    "type": "string",
+    "format": "date",
+    "title": "Дата",
+    "description": "Дата «РРРР-ММ-ДД»; рік від 1900 до 2200",
+    "pattern": "^(19|20|21|22)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+    "examples": [
+     "2026-03-15"
+    ]
+   },
+   "ValidationErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "messages"
+    ],
+    "properties": {
+     "kind": {
+      "const": "VALIDATION"
+     },
+     "messages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/FieldError"
+      }
+     }
+    }
+   },
+   "FieldError": {
+    "type": "object",
+    "title": "Помилка поля",
+    "required": [
+     "field",
+     "message",
+     "code",
+     "pointer"
+    ],
+    "properties": {
+     "field": {
+      "type": "string",
+      "description": "Шлях поля: org, goods[2].qty, data.edrpou"
+     },
+     "message": {
+      "type": "string",
+      "description": "Текст українською з назвою поля"
+     },
+     "code": {
+      "type": "string",
+      "description": "Код LIVR (REQUIRED, WRONG_DATE…), код перевірки рушія або BUSINESS_RULE"
+     },
+     "rule": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Правило LIVR, що не пройшло"
+     },
+     "params": {
+      "description": "Аргументи правила"
+     },
+     "pointer": {
+      "type": "string",
+      "description": "JSON Pointer значення в запиті: /tables/goods/2/qty, /data/edrpou, /codes/1/kind"
+     }
+    }
+   },
+   "ClosingStepScope": {
+    "description": "When a step runs.",
+    "type": "string",
+    "enum": [
+     "EVERY_MONTH",
+     "QUARTER_END",
+     "YEAR_END"
+    ]
+   },
+   "ClosingStepStatus": {
+    "description": "Status of a step in a closing.",
+    "type": "string",
+    "enum": [
+     "DONE",
+     "SKIPPED",
+     "ERROR",
+     "PENDING"
+    ]
+   },
+   "ClosingEntry": {
+    "description": "A GL entry written by a step (for the preview and the closing result).",
+    "type": "object",
+    "properties": {
+     "lineNo": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "dr": {
+      "type": "string"
+     },
+     "dr$": {
+      "type": "string",
+      "default": ""
+     },
+     "cr": {
+      "type": "string"
+     },
+     "cr$": {
+      "type": "string",
+      "default": ""
+     },
+     "amount": {
+      "$ref": "#/components/schemas/Amount"
+     },
+     "content": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "lineNo",
+     "dr",
+     "dr$",
+     "cr",
+     "cr$",
+     "amount",
+     "content"
+    ]
+   },
+   "Diagnostic": {
+    "description": "Human-readable diagnostic (Ukrainian), with cause and fix suggestions: the shared schema\n`Diagnostic` of the results that carry diagnostics (closing, previews of the steps).",
+    "type": "object",
+    "properties": {
+     "severity": {
+      "$ref": "#/components/schemas/DiagnosticSeverity"
+     },
+     "code": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     },
+     "cause": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "fix": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "link": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DiagnosticLink"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "deadline": {
+      "description": "Last day a warning stays a warning (E-27): from the next day it is an error. A legal\ndeadline the accountant can still meet (the notice to the ТЦК within 7 days, J3001005\nbefore the first working day) is a warning while it runs and blocks the closing once it\nhas passed. Set with [`Diagnostic::until`]; applied by [`Diagnostic::escalate`], which\nthe engine calls on every outcome of a registered closing step.",
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date"
+     }
+    },
+    "required": [
+     "severity",
+     "code",
+     "message"
+    ]
+   },
+   "DiagnosticSeverity": {
+    "description": "Severity of a diagnostic.",
+    "type": "string",
+    "enum": [
+     "INFO",
+     "WARNING",
+     "ERROR"
+    ]
+   },
+   "DiagnosticLink": {
+    "description": "Link from a diagnostic or a report cell to an object.",
+    "oneOf": [
+     {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "const": "DOCUMENT"
+       },
+       "id": {
+        "$ref": "#/components/schemas/Id"
+       }
+      },
+      "required": [
+       "kind",
+       "id"
+      ]
+     },
+     {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "const": "REPORT"
+       },
+       "code": {
+        "type": "string"
+       },
+       "params": true
+      },
+      "required": [
+       "kind",
+       "code",
+       "params"
+      ]
+     },
+     {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "const": "CATALOG"
+       },
+       "type": {
+        "type": "string"
+       },
+       "id": {
+        "$ref": "#/components/schemas/Id"
+       }
+      },
+      "required": [
+       "kind",
+       "type",
+       "id"
+      ]
+     }
+    ]
+   },
+   "Amount": {
+    "examples": [
+     "1200.50"
+    ],
+    "title": "Сума",
+    "description": "Сума: десяткове число рядком із крапкою; сервер приймає й число, кому та пробіли між розрядами, а повертає рівно Amount::SCALE знаків",
+    "type": "string",
+    "pattern": "^-?\\d{1,14}(\\.\\d{1,2})?$",
+    "x-scale": 2,
+    "x-maxUnits": 10000000000000
+   }
+  },
+  "errors": {
+   "VALIDATION": {
+    "code": 1001,
+    "message": "Помилка перевірки полів"
+   },
+   "PERIOD_LOCKED": {
+    "code": 1002,
+    "message": "Період закрито"
+   },
+   "NOT_FOUND": {
+    "code": 1004,
+    "message": "Не знайдено"
+   },
+   "BUSINESS": {
+    "code": 1006,
+    "message": "Порушено правило обліку"
+   },
+   "INTEGRITY": {
+    "code": 1008,
+    "message": "Порушено правило цілісності обліку"
+   }
+  },
+  "tags": {
+   "engine": {
+    "name": "engine",
+    "description": "Ядро",
+    "x-tagKind": "MODULE"
+   },
+   "ns.closing": {
+    "name": "closing.*",
+    "x-tagKind": "NAMESPACE",
+    "description": "Закриття місяця і року: стан, перегляд, закриття, відкриття"
+   }
+  }
+ },
+ "errorHints": {
+  "VALIDATION": {
+   "code": 1001,
+   "kind": "VALIDATION",
+   "next": "Виправте поля з data.messages (pointer) і повторіть"
+  },
+  "PERIOD_LOCKED": {
+   "code": 1002,
+   "kind": "PERIOD_LOCKED",
+   "next": "Період закрито (data.lockDate): не змінюйте, спитайте людину"
+  },
+  "NOT_FOUND": {
+   "code": 1004,
+   "kind": "NOT_FOUND",
+   "next": "Знайдіть id через *.list; не вигадуйте id"
+  },
+  "BUSINESS": {
+   "code": 1006,
+   "kind": "BUSINESS",
+   "next": "Правило обліку не дозволяє: прочитайте message, без змін не повторюйте"
+  },
+  "INTEGRITY": {
+   "code": 1008,
+   "kind": "INTEGRITY",
+   "next": "Дефект програми, відкочено: зупиніться, повідомте людину (data.violations)"
+  }
+ },
+ "related": [
+  {
+   "name": "closing.month.get",
+   "summary": "Стан закриття місяця з кроками: результат, проводки й діагностики кожного кроку",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "closing.month.list",
+   "summary": "Стан закриття місяців року (місяці до початку обліку — before_start)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "closing.month.preview",
+   "summary": "Попередній перегляд закриття місяця без збереження",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "closing.month.reopen",
+   "summary": "Відкриття місяця: розпроводить закриття цього і всіх пізніших місяців",
+   "kind": "COMMAND",
+   "effect": "LEDGER",
+   "irreversible": true
+  },
+  {
+   "name": "closing.impact.start",
+   "summary": "Звіт впливу перезакриття: що зміниться в проводках закриття, ОСВ і декларації ПДВ закритих місяців, без збереження",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "closing.year.close",
+   "summary": "Закриття року: закриває незакриті місяці року і виконує контрольні перевірки",
+   "kind": "COMMAND",
+   "effect": "LEDGER",
+   "irreversible": true
+  }
+ ]
+}

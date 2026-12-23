@@ -1,0 +1,197 @@
+{
+  "method": "api.schema",
+  "examples": [
+    {
+      "name": "Поля реалізації, обов'язкові для проведення",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 4 «Поля реалізації, обов'язкові для проведення»",
+      "params": [
+        {
+          "name": "ref",
+          "value": "doc:trade.sales_invoice"
+        },
+        {
+          "name": "purpose",
+          "value": "POST"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ref": "doc:trade.sales_invoice",
+          "key": "doc:trade.sales_invoice",
+          "title": "Реалізація товарів і послуг",
+          "module": "trade",
+          "schema": {
+            "type": "object",
+            "title": "Реалізація товарів і послуг",
+            "description": "Тіло документа «Реалізація товарів і послуг» для doc.save і doc.recalculate {doc}; обов'язкові для проведення поля — x-required: POST (api.schema з purpose: POST робить їх required)",
+            "required": [
+              "type",
+              "org",
+              "date"
+            ],
+            "properties": {
+              "type": "…",
+              "id": "…",
+              "org": "…",
+              "number": "…",
+              "date": "…",
+              "comment": "…",
+              "basedOn": "…",
+              "version": "…",
+              "header": "…",
+              "tables": "…"
+            },
+            "x-module": "trade",
+            "x-postable": true,
+            "x-basedOn": [
+              "trade.customer_invoice"
+            ],
+            "x-printForms": [
+              "split_appendix",
+              "trade.sales_waybill",
+              "trade.invoice"
+            ]
+          },
+          "components": {
+            "schemas": {
+              "Id": "…",
+              "Date": "…",
+              "Rate": "…",
+              "Analytics": "…",
+              "Qty": "…",
+              "Price": "…",
+              "Amount": "…",
+              "AnalyticTypeCode": "…"
+            },
+            "errors": {}
+          },
+          "related": [
+            {
+              "name": "doc.new",
+              "summary": "Нова незбережена чернетка (типова або на підставі)",
+              "kind": "QUERY"
+            },
+            {
+              "name": "doc.recalculate",
+              "summary": "Перерахунок сум документа без збереження (зі зв'язками змінених полів)",
+              "kind": "QUERY"
+            },
+            {
+              "name": "doc.save",
+              "summary": "Запис документа",
+              "kind": "COMMAND",
+              "effect": "LEDGER"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/related": 2,
+          "/schema/x-printForms": 2,
+          "/components/schemas/Amount": 7,
+          "/components/schemas/AnalyticTypeCode": 5,
+          "/components/schemas/Analytics": 6,
+          "/components/schemas/Date": 6,
+          "/components/schemas/Id": 6,
+          "/components/schemas/Price": 7,
+          "/components/schemas/Qty": 7,
+          "/components/schemas/Rate": 7,
+          "/schema/properties/basedOn": 1,
+          "/schema/properties/comment": 2,
+          "…": 8
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Ті самі параметри звіту одним викликом — api.schema {ref}",
+      "description": "Сценарій «api.search словами бухгалтера — питання набору оцінки знаходять рецепти, звіти й типи документів», крок 40 «Ті самі параметри звіту одним викликом — api.schema {ref}»",
+      "params": [
+        {
+          "name": "ref",
+          "value": "report:fop.limit_monitor"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ref": "report:fop.limit_monitor",
+          "key": "report:fop.limit_monitor",
+          "title": "Ліміт доходу платника єдиного податку",
+          "module": "fop",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "org": {
+                "x-ref": {
+                  "kind": "CATALOG",
+                  "type": "organization"
+                },
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Організація"
+              },
+              "year": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1900,
+                "maximum": 2200,
+                "title": "Рік",
+                "x-semantic": "YEAR"
+              }
+            },
+            "required": [
+              "org",
+              "year"
+            ],
+            "title": "Ліміт доходу платника єдиного податку",
+            "description": "Параметри звіту «Ліміт доходу платника єдиного податку» для report.run {code: \"fop.limit_monitor\", params}",
+            "additionalProperties": true,
+            "x-module": "fop"
+          },
+          "components": {
+            "schemas": {
+              "Id": {
+                "examples": [
+                  "$id4"
+                ],
+                "title": "Ідентифікатор",
+                "description": "Ідентифікатор об'єкта: UUID (RFC 9562) рядком; сервер видає UUIDv7 малими літерами",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+              }
+            },
+            "errors": {}
+          },
+          "related": [
+            {
+              "name": "report.run",
+              "summary": "Формування звіту",
+              "kind": "QUERY"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/search-accountant-words",
+        "step": 40,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

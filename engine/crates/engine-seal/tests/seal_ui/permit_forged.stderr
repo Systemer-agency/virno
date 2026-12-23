@@ -1,0 +1,11 @@
+error[E0603]: module `withdraw` is private
+ --> tests/seal_ui/permit_forged.rs:5:23
+  |
+5 | use engine::platform::withdraw::Permit;
+  |                       ^^^^^^^^ private module
+  |
+note: the module `withdraw` is defined here
+ --> $WORKSPACE/engine/crates/engine/src/platform/mod.rs
+  |
+  | pub(crate) mod withdraw;
+  | ^^^^^^^^^^^^^^^^^^^^^^^

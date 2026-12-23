@@ -1,0 +1,146 @@
+{
+  "method": "regforms.validate",
+  "examples": [
+    {
+      "name": "Текст XML замість файлу — перевіряється так само",
+      "description": "Сценарій «Формат файлу ДПС — кодування windows-1251, один рядок, символи поза кодуванням», крок 6 «Текст XML замість файлу — перевіряється так само»",
+      "params": [
+        {
+          "name": "xml",
+          "value": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"J0999999.xsd\"><DECLARHEAD><TIN>12345678</TIN></DECLARHEAD></DECLAR>"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "valid": false,
+          "form": "J0999999",
+          "violations": [],
+          "format": [
+            {
+              "code": "form",
+              "message": "Схеми форми J0999999 немає серед вбудованих (реєстр ДПС від 01.10.2026)"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "regforms/format-of-file",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перевірка файлу за XSD — кожному, хто увійшов (даних бази не читає)",
+      "description": "Сценарій «Платформа — форми звітності за розділом, друк за правом об'єкта», крок 9 «Перевірка файлу за XSD — кожному, хто увійшов (даних бази не читає)»",
+      "params": [
+        {
+          "name": "xml",
+          "value": "<DECLAR/>"
+        },
+        {
+          "name": "form",
+          "value": "J0200126"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "valid": false,
+          "form": "J0200126",
+          "title": "Податкова декларація з податку на додану вартість",
+          "violations": [
+            {
+              "kind": "MISSING",
+              "path": "DECLAR",
+              "field": "DECLAR",
+              "message": "У DECLAR бракує обов'язкового елемента DECLARHEAD"
+            }
+          ],
+          "format": [
+            {
+              "code": "declaration",
+              "message": "Файл має починатися з <?xml version=\"1.0\" encoding=\"windows-1251\"?>"
+            },
+            {
+              "code": "schemaLocation",
+              "message": "Бракує атрибута xsi:noNamespaceSchemaLocation=\"J0200126.xsd\""
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "access/platform-a3",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "J0900108 — Баланс",
+      "description": "Сценарій «Зразки ДПС: декларація з прибутку і фінансова звітність проходять XSD», крок 2 «J0900108 — Баланс»",
+      "params": [
+        {
+          "name": "base64",
+          "value": "PD94bWwgdmVyc2lv…",
+          "x-truncated": {
+            "": "base64"
+          }
+        },
+        {
+          "name": "fileName",
+          "value": "26500012345678J0900108100000000151220262650.xml"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "valid": true,
+          "form": "J0900108",
+          "title": "Баланс (форма № 1)",
+          "violations": [],
+          "format": []
+        }
+      },
+      "x-source": {
+        "case": "regforms/samples-profit-statements",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Без вмісту файлу — помилка параметрів",
+      "description": "Сценарій «Формат файлу ДПС — кодування windows-1251, один рядок, символи поза кодуванням», крок 9 «Без вмісту файлу — помилка параметрів»",
+      "params": [
+        {
+          "name": "fileName",
+          "value": "26500012345678J0200126100000000111020262650.xml"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Передайте вміст файлу: або base64 (байти файлу), або xml (текст)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "base64",
+              "message": "Передайте вміст файлу: або base64 (байти файлу), або xml (текст)",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/base64"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "regforms/format-of-file",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

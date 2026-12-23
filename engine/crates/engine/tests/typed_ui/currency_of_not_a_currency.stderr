@@ -1,0 +1,28 @@
+error[E0277]: `currency_of` names the field holding the currency: `Self::F.<field>` of a `Ref<Currency>`, of a `Ref<K>` of a card with a currency (a contract, a bank account, a cash desk) or of a `Currency` code
+  --> tests/typed_ui/currency_of_not_a_currency.rs:10:43
+   |
+ 6 | #[derive(DocFields)]
+   |          --------- required by a bound introduced by this call
+...
+10 |     #[field(label = "Сума", currency_of = Self::F.note)]
+   |                                           ^^^^^^^^^^^^ not the identifier of a currency field
+   |
+   = help: the trait `engine::typed::CurrencyOf` is not implemented for `engine::typed::FieldId<std::string::String, Header>`
+help: the following other types implement trait `engine::typed::CurrencyOf`
+  --> src/platform/typed/currency.rs
+   |
+   | impl<K: Kind, O> CurrencyOf for FieldId<Ref<K>, O> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `engine::typed::FieldId<engine::typed::Ref<K>, O>`
+...
+   | impl<O> CurrencyOf for FieldId<Currency, O> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `engine::typed::FieldId<engine::kernel::Currency, O>`
+   |
+  ::: src/accounting/setup/model.rs
+   |
+   | impl<O> CurrencyOf for FieldId<CurrencyGiven, O> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `engine::typed::FieldId<CurrencyGiven, O>`
+note: required by a bound in `engine::typed::__private::currency_source`
+  --> src/platform/typed/private.rs
+   |
+   | pub fn currency_source<S: CurrencyOf>(s: S) -> CurrencySource {
+   |                           ^^^^^^^^^^ required by this bound in `currency_source`

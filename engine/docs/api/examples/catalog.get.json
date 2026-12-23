@@ -1,0 +1,107 @@
+{
+  "method": "catalog.get",
+  "examples": [
+    {
+      "name": "Злотий з іншим кодом при редагуванні — не записується",
+      "description": "Сценарій «Довідник валют — літерний і цифровий коди за ISO 4217», крок 8 «Злотий з іншим кодом при редагуванні — не записується»",
+      "params": [
+        {
+          "name": "type",
+          "value": "currency"
+        },
+        {
+          "name": "id",
+          "value": "$pln"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$pln",
+          "type": "currency",
+          "code": "PLN",
+          "name": "Злотий",
+          "parent": null,
+          "parent$": null,
+          "isGroup": false,
+          "org": null,
+          "deletionMark": false,
+          "data": {
+            "numericCode": "985",
+            "fullName": "Польський злотий"
+          },
+          "createdAt": "2026-11-20T10:00:00Z",
+          "updatedAt": "2026-11-20T10:00:00Z",
+          "version": 1,
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {}
+        }
+      },
+      "x-source": {
+        "case": "engine-data/currency-iso4217",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Елемент за ідентифікатором — помилка параметра",
+      "description": "Сценарій «Довідник — правила реквізитів з метаданих разом з помилками рушія», крок 6 «Елемент за ідентифікатором — помилка параметра»",
+      "params": [
+        {
+          "name": "type",
+          "value": "counterparty"
+        },
+        {
+          "name": "id",
+          "value": "beta"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Ідентифікатор»: некоректний ідентифікатор",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "id",
+              "message": "Поле «Ідентифікатор»: некоректний ідентифікатор",
+              "code": "WRONG_UUID",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/id"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/catalog-rules",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

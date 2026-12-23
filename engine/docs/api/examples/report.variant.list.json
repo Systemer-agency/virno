@@ -1,0 +1,26 @@
+{
+  "method": "report.variant.list",
+  "examples": [
+    {
+      "name": "Вилученого варіанта немає в списку",
+      "description": "Сценарій «Варіанти параметрів ОСВ — збереження, конфлікт версій, типовий варіант, вилучення, історія, перенесення», крок 8 «Вилученого варіанта немає в списку»",
+      "params": [
+        {
+          "name": "kind",
+          "value": "PARAMS"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "_examples/report-param-variants",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

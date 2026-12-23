@@ -1,0 +1,16 @@
+error[E0616]: field `code` of struct `Filing` is private
+ --> tests/seal_ui/filing_rewritten.rs:4:7
+  |
+4 |     f.code = "x.not_a_rule";
+  |       ^^^^ private field
+
+error[E0616]: field `warnings` of struct `Filing` is private
+ --> tests/seal_ui/filing_rewritten.rs:5:7
+  |
+5 |     f.warnings.push("Текст без коду".into());
+  |       ^^^^^^^^ private field
+  |
+help: a method `warnings` also exists, call it with parentheses
+  |
+5 |     f.warnings().push("Текст без коду".into());
+  |               ++

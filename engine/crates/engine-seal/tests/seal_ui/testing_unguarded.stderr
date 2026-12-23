@@ -1,0 +1,24 @@
+error[E0433]: cannot find `testing` in `engine`
+ --> tests/seal_ui/testing_unguarded.rs:3:21
+  |
+3 |     let _ = engine::testing::unguarded(|| ctx.conn().execute("DELETE FROM pri_core_audit_entries", []));
+  |                     ^^^^^^^ could not find `testing` in `engine`
+  |
+note: found an item that was configured out
+ --> $WORKSPACE/engine/crates/engine/src/lib.rs
+  |
+  | #[cfg(any(test, feature = "test-stubs"))]
+  |          ------------------------------ the item is gated here
+  | pub use accounting::testing;
+  |                     ^^^^^^^
+
+error[E0624]: method `conn` is private
+ --> tests/seal_ui/testing_unguarded.rs:3:47
+  |
+3 |     let _ = engine::testing::unguarded(|| ctx.conn().execute("DELETE FROM pri_core_audit_entries", []));
+  |                                               ^^^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/ctx.rs
+  |
+  |     pub(crate) fn conn(&self) -> &'a Connection {
+  |     ------------------------------------------- private method defined here

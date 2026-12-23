@@ -1,0 +1,284 @@
+{
+  "method": "doc.post",
+  "examples": [
+    {
+      "name": "Проведення — позначки немає",
+      "description": "Сценарій «Переміщення — чернетка без складів, друк оцінки і друк після зміни собівартості заднім числом», крок 6 «Проведення — позначки немає»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$t"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$t",
+          "type": "inventory.stock_transfer",
+          "org": "$org",
+          "number": "ПМ-000002",
+          "date": "2026-03-10",
+          "seq": 4,
+          "status": "POSTED",
+          "deletionMark": false,
+          "version": 2,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "warehouseFrom": "$wh",
+            "warehouseTo": "$wh2",
+            "warehouseFrom$": "Основний склад",
+            "warehouseTo$": "Склад №2"
+          },
+          "tables": {
+            "goods": [
+              {
+                "item": "$sugar",
+                "qty": "120.000",
+                "amount": "4900.00",
+                "item$": "Цукор білий"
+              }
+            ]
+          },
+          "totals": {
+            "total": "4900.00"
+          },
+          "parties": [],
+          "typeLabel": "Переміщення товарів",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "inventory/transfer-draft-estimate-and-print",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідомий документ",
+      "description": "Сценарій «Помилки — перевірка полів, дата заборони змін, відсутній документ, параметри», крок 7 «Невідомий документ»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id6"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Документ $id6 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "document",
+          "id": "$id6"
+        }
+      },
+      "x-source": {
+        "case": "_examples/errors-and-period-lock",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Провести надходження без курсу не можна — та сама відмова",
+      "description": "Сценарій «МД без курсу на дату — без тихого нуля; застарілий курс — останній відомий з попередженням», крок 2 «Провести надходження без курсу не можна — та сама відмова»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$early"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Курс валюти USD на 12.01.2026 не встановлено",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "trade/customs-no-rate-no-silent-zero",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перепровести — не можна",
+      "description": "Сценарій «Дата заборони змін — проведення, скасування, вилучення, зміна, перенесення, перепроведення», крок 6 «Перепровести — не можна»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$feb"
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 28.02.2026. Документи з датою 10.02.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-02-10",
+          "lockDate": "2026-02-28",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "engine-core/period-lock-operations",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Сплата податку без податку не проводиться",
+      "description": "Сценарій «Платіжна інструкція — видимість і обов'язковість полів за видом операції (fieldStates)», крок 6 «Сплата податку без податку не проводиться»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$p"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вкажіть податок, що сплачується",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "tax",
+              "message": "Вкажіть податок, що сплачується",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/header/tax"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "model/field-states-money-doc",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Без dryRun проведення тим самим токеном — відмова, як і раніше",
+      "description": "Сценарій «Пробний запуск запису й проведення документа токеном лише для читання — дозволено, нічого не записано; без dryRun — відмова», крок 9 «Без dryRun проведення тим самим токеном — відмова, як і раніше»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$draft"
+        },
+        {
+          "name": "dryRun",
+          "value": false
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Токен агента дає лише читання (READ), а метод «doc.post» записує (x-effect LEDGER). Попросіть людину видати токен з доступом WRITE",
+        "data": {
+          "method": "doc.post",
+          "effect": "LEDGER",
+          "reason": "READ_ONLY",
+          "need": "WRITE",
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "api/agent-read-dry-run",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перепровести пошкоджений документ — відмова 1010 з назвою поля",
+      "description": "Сценарій «Пошкоджений «Договір» у збереженій реалізації — журнал показує рядок з позначкою, форма відкривається, проведення, друк і «на підставі» відмовляють з назвою поля», крок 8 «Перепровести пошкоджений документ — відмова 1010 з назвою поля»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$big"
+        }
+      ],
+      "error": {
+        "code": 1010,
+        "message": "Збережене значення пошкоджено — виправте поле й запишіть. Поле «Договір»: некоректний ідентифікатор «ЗЛАМАНО»; Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+        "data": {
+          "kind": "DAMAGED",
+          "messages": [
+            {
+              "field": "contract",
+              "message": "Поле «Договір»: некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "goods[0].contract",
+              "message": "Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "goods[0].contract",
+              "message": "Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "goods[0].contract",
+              "message": "Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "contract",
+              "message": "Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "contract",
+              "message": "Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "contract",
+              "message": "Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            }
+          ],
+          "document": "$big"
+        }
+      },
+      "x-source": {
+        "case": "trade/damaged-stored-document-journal-and-form",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

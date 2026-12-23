@@ -1,0 +1,47 @@
+error[E0046]: not all trait items implemented, missing: `ACCESS`
+  --> tests/seal_ui/use_case_without_access.rs:10:1
+   |
+10 | impl Command for Save {
+   | ^^^^^^^^^^^^^^^^^^^^^ missing `ACCESS` in implementation
+   |
+   = help: implement the missing item: `const ACCESS: engine::usecase::Access = /* value */;`
+
+error[E0046]: not all trait items implemented, missing: `ACCESS`
+  --> tests/seal_ui/use_case_without_access.rs:24:1
+   |
+24 | impl Query for Get {
+   | ^^^^^^^^^^^^^^^^^^ missing `ACCESS` in implementation
+   |
+   = help: implement the missing item: `const ACCESS: engine::usecase::Access = /* value */;`
+
+error[E0599]: no variant, associated function, or constant named `Unset` found for enum `engine::usecase::Access` in the current scope
+  --> tests/seal_ui/use_case_without_access.rs:41:36
+   |
+41 |     const ACCESS: Access = Access::Unset;
+   |                                    ^^^^^ variant, associated function, or constant not found in `engine::usecase::Access`
+
+error[E0599]: no variant, associated function, or constant named `default` found for enum `engine::usecase::Access` in the current scope
+  --> tests/seal_ui/use_case_without_access.rs:52:21
+   |
+52 |     let _ = Access::default();
+   |                     ^^^^^^^ variant, associated function, or constant not found in `engine::usecase::Access`
+   |
+note: if you're trying to build a new `engine::usecase::Access` consider using one of the following associated functions:
+      engine::usecase::Access::document
+      engine::usecase::Access::doc
+      engine::usecase::Access::catalog
+      engine::usecase::Access::cat
+      and $N others
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/access/spec.rs
+   |
+   |     pub const fn document(a: DocAction, t: Target) -> Access {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+   |     pub const fn doc<K: Kind>(a: DocAction) -> Access {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+   |     pub const fn catalog(a: CatAction, t: Target) -> Access {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+   |     pub const fn cat<K: Kind>(a: CatAction) -> Access {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

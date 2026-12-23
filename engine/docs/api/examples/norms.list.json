@@ -1,0 +1,166 @@
+{
+  "method": "norms.list",
+  "examples": [
+    {
+      "name": "Адміністратор — «Нова версія» доступна",
+      "description": "Сценарій «Дії норм за правами — «Нова версія», «Вилучити свою», «Прийняти вбудовану» вимкнені з причиною без права», крок 2 «Адміністратор — «Нова версія» доступна»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "min_wage",
+            "label": "Мінімальна заробітна плата (місячна)",
+            "kind": "AMOUNT",
+            "scale": 2,
+            "form": "VALUE",
+            "unit": "UAH",
+            "group": "PAYROLL",
+            "withoutVersion": "UNSET",
+            "groupLabel": "Зарплата і кадри",
+            "unitLabel": "грн",
+            "owner": "engine",
+            "readBy": "…",
+            "effective": "…",
+            "hasOwnVersion": true,
+            "availableActions": "…"
+          },
+          {
+            "code": "subsistence_min_able",
+            "label": "Прожитковий мінімум для працездатних осіб",
+            "kind": "AMOUNT",
+            "scale": 2,
+            "form": "VALUE",
+            "unit": "UAH",
+            "group": "PAYROLL",
+            "withoutVersion": "UNSET",
+            "groupLabel": "Зарплата і кадри",
+            "unitLabel": "грн",
+            "owner": "engine",
+            "readBy": "…",
+            "effective": "…",
+            "hasOwnVersion": false,
+            "availableActions": "…"
+          },
+          {
+            "code": "esv_rate",
+            "label": "Ставка ЄСВ",
+            "kind": "DECIMAL",
+            "form": "VALUE",
+            "unit": "RATE",
+            "group": "PAYROLL",
+            "withoutVersion": "NOT_IN_FORCE",
+            "groupLabel": "Зарплата і кадри",
+            "unitLabel": "ставка (частка від 0 до 1)",
+            "owner": "engine",
+            "readBy": "…",
+            "effective": "…",
+            "hasOwnVersion": false,
+            "availableActions": "…"
+          }
+        ],
+        "x-truncated": {
+          "": 383,
+          "/0/readBy": 3,
+          "/0/effective": 12,
+          "/0/availableActions": 1,
+          "/1/readBy": 1,
+          "/1/effective": 16,
+          "/1/availableActions": 1,
+          "/2/readBy": 3,
+          "/2/effective": 16,
+          "/2/availableActions": 1
+        }
+      },
+      "x-source": {
+        "case": "access/norm-actions-by-rights",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Список норм — стан на дату й позначка «ваша версія» (усі свої вилучено)",
+      "description": "Сценарій «Своя версія норми — вилучення, «Прийняти вбудовану» і відмови для вбудованої», крок 20 «Список норм — стан на дату й позначка «ваша версія» (усі свої вилучено)»",
+      "params": [
+        {
+          "name": "date",
+          "value": "2026-08-01"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "min_wage",
+            "label": "Мінімальна заробітна плата (місячна)",
+            "kind": "AMOUNT",
+            "scale": 2,
+            "form": "VALUE",
+            "unit": "UAH",
+            "group": "PAYROLL",
+            "withoutVersion": "UNSET",
+            "groupLabel": "Зарплата і кадри",
+            "unitLabel": "грн",
+            "owner": "engine",
+            "readBy": "…",
+            "effective": "…",
+            "hasOwnVersion": false,
+            "availableActions": "…"
+          },
+          {
+            "code": "subsistence_min_able",
+            "label": "Прожитковий мінімум для працездатних осіб",
+            "kind": "AMOUNT",
+            "scale": 2,
+            "form": "VALUE",
+            "unit": "UAH",
+            "group": "PAYROLL",
+            "withoutVersion": "UNSET",
+            "groupLabel": "Зарплата і кадри",
+            "unitLabel": "грн",
+            "owner": "engine",
+            "readBy": "…",
+            "effective": "…",
+            "hasOwnVersion": false,
+            "availableActions": "…"
+          },
+          {
+            "code": "esv_rate",
+            "label": "Ставка ЄСВ",
+            "kind": "DECIMAL",
+            "form": "VALUE",
+            "unit": "RATE",
+            "group": "PAYROLL",
+            "withoutVersion": "NOT_IN_FORCE",
+            "groupLabel": "Зарплата і кадри",
+            "unitLabel": "ставка (частка від 0 до 1)",
+            "owner": "engine",
+            "readBy": "…",
+            "effective": "…",
+            "hasOwnVersion": false,
+            "availableActions": "…"
+          }
+        ],
+        "x-truncated": {
+          "": 383,
+          "/0/readBy": 3,
+          "/0/effective": 16,
+          "/0/availableActions": 1,
+          "/1/readBy": 1,
+          "/1/effective": 16,
+          "/1/availableActions": 1,
+          "/2/readBy": 3,
+          "/2/effective": 16,
+          "/2/availableActions": 1
+        }
+      },
+      "x-source": {
+        "case": "engine-data/norm-withdraw-and-accept-builtin",
+        "step": 20,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

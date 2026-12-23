@@ -1,0 +1,5037 @@
+{
+ "engine": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "engine",
+  "kind": "MODULE",
+  "label": "Ядро",
+  "summary": "Довідники, документи, проведення, план рахунків, звіти ГК",
+  "methods": [
+   {
+    "name": "api.guide",
+    "summary": "Рецепти типових завдань бухгалтера: перелік або кроки рецепта з викликами й шаблонами параметрів",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "api.method",
+    "summary": "Повний опис методу: параметри, результат, помилки з підказками, пов'язані методи",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "api.module",
+    "summary": "Модуль, область модуля або простір методів: методи одним рядком, простори й модель даних",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "api.overview",
+    "summary": "Огляд API для агента: що це за система, поняття, конвенції, помилки, модулі й рецепти — перший виклик",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "api.prompt",
+    "summary": "Готова інструкція для ШІ-агента: знайомство з API, домовленості, правила безпеки і спосіб виклику",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "api.schema",
+    "summary": "Схема на вимогу: тіло документа, елемент довідника, параметри звіту, форма ДПС, спільна схема або дані помилки",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "api.search",
+    "summary": "Пошук методів, типів документів, довідників, звітів, форм ДПС і рецептів за словами назв",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "attachment.create",
+    "summary": "Прикріплення файлів (скану договору, первинного документа) до документа чи елемента довідника",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "attachment.get",
+    "summary": "Файл, прикріплений до документа чи елемента довідника, з вмістом",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "attachment.list",
+    "summary": "Файли документа чи елемента довідника (для документа — і файли його договору)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "attachment.markDeleted",
+    "summary": "Позначка на вилучення файлу (файл лишається в базі)",
+    "kind": "COMMAND",
+    "effect": "DATA",
+    "confirm": true
+   },
+   {
+    "name": "audit.chain.check",
+    "summary": "Перевірка цілісності журналу змін (ланцюжок SHA-256) порціями",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "audit.entry.list",
+    "summary": "Історія змін одного об'єкта з журналу, від новіших",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "audit.kind.list",
+    "summary": "Групи операцій, види об'єктів і дії журналу змін з назвами",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "audit.operation.get",
+    "summary": "Операція журналу змін з усіма записами об'єктів",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "audit.operation.list",
+    "summary": "Журнал змін: операції з фільтрами, від новіших",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "audit.stats.get",
+    "summary": "Обсяг журналу змін та історії версій, мінімальний строк зберігання",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "catalog.get",
+    "summary": "Елемент довідника",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "catalog.list",
+    "summary": "Список елементів довідника",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "catalog.markDeleted",
+    "summary": "Позначка на вилучення елемента довідника",
+    "kind": "COMMAND",
+    "effect": "DATA",
+    "confirm": true
+   },
+   {
+    "name": "catalog.new",
+    "summary": "Шаблон нового елемента довідника для створення з поля вибору",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "catalog.save",
+    "summary": "Створення або зміна елемента довідника",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "catalog.version.diff",
+    "summary": "Порівняння двох версій елемента довідника або версії з незаписаною карткою",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "catalog.version.get",
+    "summary": "Елемент довідника певної версії з автором",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "catalog.version.list",
+    "summary": "Історія версій елемента довідника: автор, час, дія і що змінилося",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "catalog.version.restore",
+    "summary": "Відновлення попередньої версії елемента довідника як нової версії",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "closing.impact.start",
+    "summary": "Звіт впливу перезакриття: що зміниться в проводках закриття, ОСВ і декларації ПДВ закритих місяців, без збереження",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "closing.month.close",
+    "summary": "Закриття місяця з установленням дати заборони",
+    "kind": "COMMAND",
+    "effect": "LEDGER",
+    "confirm": true
+   },
+   {
+    "name": "closing.month.get",
+    "summary": "Стан закриття місяця з кроками: результат, проводки й діагностики кожного кроку",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "closing.month.list",
+    "summary": "Стан закриття місяців року (місяці до початку обліку — before_start)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "closing.month.preview",
+    "summary": "Попередній перегляд закриття місяця без збереження",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "closing.month.reopen",
+    "summary": "Відкриття місяця: розпроводить закриття цього і всіх пізніших місяців",
+    "kind": "COMMAND",
+    "effect": "LEDGER",
+    "confirm": true
+   },
+   {
+    "name": "closing.year.close",
+    "summary": "Закриття року: закриває незакриті місяці року і виконує контрольні перевірки",
+    "kind": "COMMAND",
+    "effect": "LEDGER",
+    "confirm": true
+   },
+   {
+    "name": "doc.basedOnOption.list",
+    "summary": "Пункти «Ввести на підставі» документа з доступністю і причиною",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.copy",
+    "summary": "Копія документа (незбережена чернетка)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.explanation.get",
+    "summary": "Як пораховано число документа",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.explanation.list",
+    "summary": "Числа документа з поясненнями",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.get",
+    "summary": "Документ",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.list",
+    "summary": "Журнал документів",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.markDeleted",
+    "summary": "Позначка на вилучення документа",
+    "kind": "COMMAND",
+    "effect": "LEDGER",
+    "confirm": true
+   },
+   {
+    "name": "doc.movements.get",
+    "summary": "Проводки й рухи регістрів документа",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.new",
+    "summary": "Нова незбережена чернетка (за замовчуванням або на підставі)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.post",
+    "summary": "Проведення (перепроведення) документа",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "doc.recalculate",
+    "summary": "Перерахунок сум документа без збереження (зі зв'язками змінених полів)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.related.get",
+    "summary": "Структура підпорядкованості",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.repost",
+    "summary": "Перепроведення документів за період",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "doc.save",
+    "summary": "Запис документа",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "doc.unpost",
+    "summary": "Скасування проведення",
+    "kind": "COMMAND",
+    "effect": "LEDGER",
+    "confirm": true
+   },
+   {
+    "name": "doc.version.diff",
+    "summary": "Порівняння двох версій документа або версії з незаписаною формою",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.version.get",
+    "summary": "Знімок документа певної версії з автором",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.version.list",
+    "summary": "Історія версій документа: автор, час, дія і що змінилося",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "doc.version.restore",
+    "summary": "Відновлення вмісту попередньої версії документа як нової версії",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "integrity.start",
+    "summary": "Перевірка цілісності обліку: регістри відповідають проводкам, сальдо після закриття",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "integrity.reconciliation.get",
+    "summary": "Звірка регістрів з рахунками на дату: залишок кожного регістру-дзеркала за ключем проти сальдо його рахунків, з різницею",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "integrity.repost.start",
+    "summary": "Перевірка чистоти проведення: перепроведення документів періоду без запису і порівняння рухів за документами",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.accounts",
+    "summary": "План рахунків",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.calcRules",
+    "summary": "Правила розрахунку пояснень",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.catalogTypes",
+    "summary": "Метадані типів довідників (з правилами перевірки LIVR елемента: livr.item, livr.group)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.closingSteps",
+    "summary": "Кроки закриття місяця в порядку виконання: модуль і рахунки, на які крок проводить",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.documentTypes",
+    "summary": "Метадані типів документів (з правилами перевірки LIVR документа: livr.save, livr.post)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.infoRegisters",
+    "summary": "Регістри відомостей",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.invariants",
+    "summary": "Каталог правил цілісності обліку з нормами, рівнями й випадками-доказами",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.model",
+    "summary": "Уся модель одним викликом: типи документів і довідників, звіти, регістри, обробки, команди",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.policyOptions",
+    "summary": "Опції облікової політики для форми політики",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.registers",
+    "summary": "Регістри накопичення",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.reports",
+    "summary": "Перелік звітів з параметрами",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.sections",
+    "summary": "Розділи інтерфейсу з вмістом для організації",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "meta.subcontoKinds",
+    "summary": "Види субконто",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "org.create",
+    "summary": "Атомарне створення організації з політикою, рахунками, касою, складом і проведеними залишками",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "org.diiaCityStatus.get",
+    "summary": "Статус резидента Дія Сіті на дату",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "org.diiaCityStatus.list",
+    "summary": "Історія статусу резидента Дія Сіті",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "org.diiaCityStatus.set",
+    "summary": "Встановлення статусу резидента Дія Сіті з дати",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "org.requisites.validate",
+    "summary": "Перевірка контрольних розрядів ЄДРПОУ, РНОКПП, ІПН, IBAN",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "norms.list",
+    "summary": "Опис норм законодавства: вид значення і кількість знаків",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "norms.versions.list",
+    "summary": "Норми законодавства",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "norms.series.get",
+    "summary": "Помісячний ряд норми (ІСЦ)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "norms.series.import",
+    "summary": "Імпорт помісячного ряду з CSV «місяць;значення»",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "norms.versions.set",
+    "summary": "Запис версії норми",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "period.lock.get",
+    "summary": "Дата заборони змін",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "period.lock.set",
+    "summary": "Встановлення або зняття дати заборони змін",
+    "kind": "COMMAND",
+    "effect": "DATA",
+    "confirm": true
+   },
+   {
+    "name": "policy.get",
+    "summary": "Облікова політика організації на дату",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "policy.set",
+    "summary": "Встановлення облікової політики з дати",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "rates.get",
+    "summary": "Курс валюти на дату",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "rates.list",
+    "summary": "Історія курсів",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "rates.set",
+    "summary": "Встановлення курсу валюти",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "report.run",
+    "summary": "Формування звіту",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "report.variant.get",
+    "summary": "Варіант звіту з налаштуваннями й параметрами форми",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "report.variant.import",
+    "summary": "Перенесення локальних варіантів параметрів звітів у базу",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "report.variant.list",
+    "summary": "Збережені варіанти звітів",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "report.variant.listVersions",
+    "summary": "Історія змін варіанта звіту",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "report.variant.markDeleted",
+    "summary": "Позначка на вилучення варіанта звіту",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "report.variant.save",
+    "summary": "Збереження варіанта звіту (спільного для бази)",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "report.variant.setDefault",
+    "summary": "Варіант звіту за замовчуванням для користувача",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "reportBuilder.field.list",
+    "summary": "Поля джерела конструктора звітів",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "reportBuilder.source.list",
+    "summary": "Джерела даних конструктора звітів для організації",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "reportBuilder.template.list",
+    "summary": "Шаблони конструктора звітів",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "reportBuilder.validate",
+    "summary": "Перевірка налаштувань конструктора звітів",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "rpc.discover",
+    "summary": "Повний документ OpenRPC 1.4 збірки: методи з параметрами, результатами й помилками, компоненти, приклади",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "settlements.balance.list",
+    "summary": "Залишки розрахунків з контрагентами за договорами",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "system.info.get",
+    "summary": "Версія, шлях до бази, модулі, поточна дата",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "system.reset",
+    "summary": "Перестворює базу (лише для демо)",
+    "kind": "ADMIN",
+    "effect": "ADMIN",
+    "confirm": true,
+    "irreversible": true
+   },
+   {
+    "name": "user.agentToken.create",
+    "summary": "Видати собі токен ШІ-агента (показується один раз): агент діятиме від вашого імені",
+    "kind": "COMMAND",
+    "effect": "ACCESS"
+   },
+   {
+    "name": "user.agentToken.list",
+    "summary": "Токени ШІ-агентів користувачів бази",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "user.agentToken.revoke",
+    "summary": "Відкликати токен агента",
+    "kind": "COMMAND",
+    "effect": "ACCESS",
+    "confirm": true
+   },
+   {
+    "name": "user.create",
+    "summary": "Створення користувача",
+    "kind": "COMMAND",
+    "effect": "ACCESS"
+   },
+   {
+    "name": "user.disable",
+    "summary": "Вимкнути користувача: вхід заборонено, сеанси завершуються, ім'я лишається в журналі",
+    "kind": "COMMAND",
+    "effect": "ACCESS",
+    "confirm": true
+   },
+   {
+    "name": "user.enable",
+    "summary": "Увімкнути вимкненого користувача",
+    "kind": "COMMAND",
+    "effect": "ACCESS"
+   },
+   {
+    "name": "user.list",
+    "summary": "Користувачі бази",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "user.setPassword",
+    "summary": "Задати або прибрати пароль користувача",
+    "kind": "COMMAND",
+    "effect": "ACCESS"
+   },
+   {
+    "name": "user.update",
+    "summary": "Зміна імені або посади користувача",
+    "kind": "COMMAND",
+    "effect": "ACCESS"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "opening_balance",
+     "label": "Введення залишків",
+     "module": "engine",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "manual_operation",
+     "label": "Ручна операція",
+     "module": "engine",
+     "postable": true,
+     "commands": []
+    }
+   ],
+   "catalogTypes": [
+    {
+     "code": "organization",
+     "label": "Організація",
+     "module": "engine"
+    },
+    {
+     "code": "counterparty",
+     "label": "Контрагент",
+     "module": "engine"
+    },
+    {
+     "code": "contract",
+     "label": "Договір",
+     "module": "engine"
+    },
+    {
+     "code": "item",
+     "label": "Номенклатура",
+     "module": "engine"
+    },
+    {
+     "code": "division",
+     "label": "Підрозділ",
+     "module": "engine"
+    },
+    {
+     "code": "person",
+     "label": "Фізична особа",
+     "module": "engine"
+    },
+    {
+     "code": "cash_flow_item",
+     "label": "Стаття руху грошових коштів",
+     "module": "engine"
+    },
+    {
+     "code": "equity_movement",
+     "label": "Стаття руху капіталу",
+     "module": "engine"
+    },
+    {
+     "code": "tax_office",
+     "label": "Податкова інспекція",
+     "module": "engine"
+    },
+    {
+     "code": "kved",
+     "label": "Вид економічної діяльності (КВЕД)",
+     "module": "engine"
+    },
+    {
+     "code": "country",
+     "label": "Країна світу (ПК КС)",
+     "module": "engine"
+    },
+    {
+     "code": "kzep",
+     "label": "Послуга за КЗЕП",
+     "module": "engine"
+    },
+    {
+     "code": "vehicle",
+     "label": "Транспортний засіб",
+     "module": "engine"
+    },
+    {
+     "code": "warehouse",
+     "label": "Склад",
+     "module": "engine"
+    },
+    {
+     "code": "currency",
+     "label": "Валюта",
+     "module": "engine"
+    },
+    {
+     "code": "unit",
+     "label": "Одиниця виміру",
+     "module": "engine"
+    },
+    {
+     "code": "expense_item",
+     "label": "Стаття витрат",
+     "module": "engine"
+    },
+    {
+     "code": "income_item",
+     "label": "Стаття доходів",
+     "module": "engine"
+    },
+    {
+     "code": "term",
+     "label": "Строк забезпечення",
+     "module": "engine"
+    },
+    {
+     "code": "tax",
+     "label": "Податок",
+     "module": "engine"
+    },
+    {
+     "code": "bank_account",
+     "label": "Банківський рахунок",
+     "module": "engine"
+    },
+    {
+     "code": "cash_desk",
+     "label": "Каса",
+     "module": "engine"
+    },
+    {
+     "code": "fixed_asset",
+     "label": "Необоротний актив",
+     "module": "engine"
+    },
+    {
+     "code": "employee",
+     "label": "Працівник",
+     "module": "engine"
+    },
+    {
+     "code": "position",
+     "label": "Посада",
+     "module": "engine"
+    },
+    {
+     "code": "cost_mapping",
+     "label": "Відповідність витрат класу 8",
+     "module": "engine"
+    }
+   ],
+   "reports": [
+    {
+     "code": "trial_balance",
+     "label": "Оборотно-сальдова відомість",
+     "module": "engine",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "account_card",
+     "label": "Картка рахунку",
+     "module": "engine",
+     "required": [
+      "org",
+      "from",
+      "to",
+      "account"
+     ]
+    },
+    {
+     "code": "account_analysis",
+     "label": "Аналіз рахунку",
+     "module": "engine",
+     "required": [
+      "org",
+      "from",
+      "to",
+      "account"
+     ]
+    },
+    {
+     "code": "subconto_analysis",
+     "label": "Аналіз субконто",
+     "module": "engine",
+     "required": [
+      "org",
+      "from",
+      "to",
+      "kind"
+     ]
+    },
+    {
+     "code": "chess_sheet",
+     "label": "Шахова відомість",
+     "module": "engine",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "entries_journal",
+     "label": "Журнал проводок",
+     "module": "engine",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "document_movements",
+     "label": "Результат проведення",
+     "module": "engine",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "code": "journal_order",
+     "label": "Журнал-ордер і відомість за рахунком",
+     "module": "engine",
+     "required": [
+      "org",
+      "from",
+      "to",
+      "account"
+     ]
+    },
+    {
+     "code": "register_356",
+     "label": "Регістри обліку (журнали-ордери, наказ № 356)",
+     "module": "engine",
+     "required": [
+      "org",
+      "from",
+      "to",
+      "form"
+     ]
+    },
+    {
+     "code": "general_ledger",
+     "label": "Головна книга",
+     "module": "engine",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "accounting_policy",
+     "label": "Наказ про облікову політику",
+     "module": "engine",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "register_report",
+     "label": "Регістри накопичення",
+     "module": "engine",
+     "required": [
+      "org",
+      "from",
+      "to",
+      "register"
+     ]
+    },
+    {
+     "code": "audit_journal",
+     "label": "Журнал змін",
+     "module": "engine",
+     "required": []
+    },
+    {
+     "code": "register_reconciliation",
+     "label": "Звірка регістрів з рахунками",
+     "module": "engine",
+     "required": [
+      "org",
+      "to"
+     ]
+    },
+    {
+     "code": "report_builder.custom_report",
+     "label": "Конструктор звітів",
+     "module": "engine",
+     "required": [
+      "org",
+      "to"
+     ]
+    },
+    {
+     "code": "report_builder.custom_report_details",
+     "label": "Розшифровка звіту конструктора",
+     "module": "engine",
+     "required": [
+      "org",
+      "to"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "stock",
+     "label": "Товари на складах",
+     "module": "engine"
+    },
+    {
+     "code": "settlements",
+     "label": "Розрахунки з контрагентами",
+     "module": "engine"
+    },
+    {
+     "code": "cash",
+     "label": "Грошові кошти",
+     "module": "engine"
+    },
+    {
+     "code": "vat_events",
+     "label": "Події ПДВ",
+     "module": "engine"
+    },
+    {
+     "code": "accountable",
+     "label": "Розрахунки з підзвітними особами",
+     "module": "engine"
+    }
+   ],
+   "regforms": []
+  },
+  "guides": [
+   {
+    "topic": "getting_started",
+    "label": "Почати роботу з базою",
+    "readOnly": true
+   },
+   {
+    "topic": "month_status",
+    "label": "Стан закриття місяця і що заважає закрити",
+    "readOnly": true
+   },
+   {
+    "topic": "account_balance",
+    "label": "Сальдо й обороти рахунку на дату чи за період",
+    "readOnly": true
+   },
+   {
+    "topic": "explain_amount",
+    "label": "Чому стільки — пояснення числа документа",
+    "readOnly": true
+   },
+   {
+    "topic": "post_sale",
+    "label": "Провести реалізацію товарів",
+    "readOnly": false
+   },
+   {
+    "topic": "receive_payment",
+    "label": "Отримати оплату від покупця",
+    "readOnly": false
+   },
+   {
+    "topic": "close_month",
+    "label": "Закрити місяць",
+    "readOnly": false
+   },
+   {
+    "topic": "create_counterparty",
+    "label": "Створити контрагента і договір",
+    "readOnly": false
+   },
+   {
+    "topic": "create_document",
+    "label": "Створити документ будь-якого типу",
+    "readOnly": false
+   },
+   {
+    "topic": "purchase_goods",
+    "label": "Оприбуткувати товари від постачальника",
+    "readOnly": false
+   },
+   {
+    "topic": "trial_balance",
+    "label": "Переглянути ОСВ і картку рахунку",
+    "readOnly": true
+   },
+   {
+    "topic": "opening_balances",
+    "label": "Ввести початкові залишки",
+    "readOnly": false
+   },
+   {
+    "topic": "fixed_asset",
+    "label": "Ввести основний засіб і нарахувати амортизацію",
+    "readOnly": false
+   },
+   {
+    "topic": "payroll_month",
+    "label": "Нарахувати й виплатити зарплату",
+    "readOnly": false
+   },
+   {
+    "topic": "correct_closed_month",
+    "label": "Виправити документ у закритому місяці",
+    "readOnly": false
+   },
+   {
+    "topic": "close_year",
+    "label": "Закрити рік і затвердити фінзвітність",
+    "readOnly": false
+   }
+  ],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра",
+  "namespaces": [
+   {
+    "code": "api",
+    "label": "Опис API для людей і агентів",
+    "methods": 7
+   },
+   {
+    "code": "attachment",
+    "label": "Файли документів і довідників: скани договорів, первинних документів",
+    "methods": 4
+   },
+   {
+    "code": "audit",
+    "label": "Журнал змін",
+    "methods": 6
+   },
+   {
+    "code": "catalog",
+    "label": "Довідники: перелік, елемент, запис, версії",
+    "methods": 9
+   },
+   {
+    "code": "closing",
+    "label": "Закриття місяця і року: стан, перегляд, закриття, відкриття",
+    "methods": 7
+   },
+   {
+    "code": "doc",
+    "label": "Документи: заготовка, запис, проведення, проводки, версії",
+    "methods": 19
+   },
+   {
+    "code": "integrity",
+    "label": "Перевірка цілісності обліку",
+    "methods": 3
+   },
+   {
+    "code": "meta",
+    "label": "Модель: типи документів, довідників, звітів, регістрів, план рахунків",
+    "methods": 13
+   },
+   {
+    "code": "org",
+    "label": "Організація: створення, реквізити",
+    "methods": 5
+   },
+   {
+    "code": "params",
+    "label": "Норми законодавства з датою дії",
+    "methods": 5
+   },
+   {
+    "code": "period",
+    "label": "Дата заборони змін",
+    "methods": 2
+   },
+   {
+    "code": "policy",
+    "label": "Облікова політика",
+    "methods": 2
+   },
+   {
+    "code": "rates",
+    "label": "Курси валют",
+    "methods": 3
+   },
+   {
+    "code": "report",
+    "label": "Звіти",
+    "methods": 8
+   },
+   {
+    "code": "reportBuilder",
+    "label": "Конструктор звітів",
+    "methods": 4
+   },
+   {
+    "code": "rpc",
+    "label": "Повний документ OpenRPC",
+    "methods": 1
+   },
+   {
+    "code": "settlements",
+    "label": "Розрахунки з контрагентами",
+    "methods": 1
+   },
+   {
+    "code": "system",
+    "label": "Система: версія, скидання",
+    "methods": 2
+   },
+   {
+    "code": "user",
+    "label": "Користувачі",
+    "methods": 9
+   }
+  ],
+  "clientMethods": [
+   "choice.links.calculate",
+   "setup.draft.get",
+   "setup.draft.set",
+   "ui.prefs.get",
+   "ui.prefs.set"
+  ]
+ },
+ "print": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "print",
+  "kind": "MODULE",
+  "label": "Друковані форми",
+  "summary": "PDF документів і звітів, XLSX",
+  "methods": [
+   {
+    "name": "print.catalogItem",
+    "summary": "Друк елемента довідника в PDF",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "print.document",
+    "summary": "Друк документа в PDF",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "print.form.list",
+    "summary": "Друковані форми документа, звіту або елемента довідника",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "print.report",
+    "summary": "Друк звіту в PDF",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "print.reportXlsx",
+    "summary": "Вивантаження звіту в XLSX",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [],
+   "catalogTypes": [],
+   "reports": [],
+   "registers": [],
+   "regforms": []
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "regforms": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "regforms",
+  "kind": "MODULE",
+  "label": "Регламентована звітність",
+  "summary": "XML для ДПС за XSD, перевірка, журнал подань",
+  "methods": [
+   {
+    "name": "regforms.documents.export",
+    "summary": "ПН і РК за місяць одним ZIP для імпорту в M.E.Doc: файли за наказом № 729, запис у журнал подань без повторів",
+    "kind": "COMMAND",
+    "effect": "REPORTING"
+   },
+   {
+    "name": "regforms.export",
+    "summary": "Вивантажити форму звітності: запис у журнал подань і файл XML або ZIP пакета",
+    "kind": "COMMAND",
+    "effect": "REPORTING"
+   },
+   {
+    "name": "regforms.form.list",
+    "summary": "Зареєстровані форми регламентованої звітності: періоди, стани, додатки",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "regforms.preview",
+    "summary": "Сформувати пакет форми звітності для перегляду (без збереження): імена файлів, XML, помилки",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "regforms.submission.download",
+    "summary": "Завантажити раніше вивантажений файл (пакет) з журналу подань",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "regforms.submission.list",
+    "summary": "Журнал подань форм звітності (новіші спершу)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "regforms.submission.setStatus",
+    "summary": "Позначити подання як прийняте або не прийняте ДПС",
+    "kind": "COMMAND",
+    "effect": "REPORTING"
+   },
+   {
+    "name": "regforms.validate",
+    "summary": "Перевірити файл звітності ДПС або Держстату за офіційною XSD і форматом (наказ № 729, формат Держстату)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "regforms.values.get",
+    "summary": "Заповнені значення полів форми звітності (без XML і без журналу)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [],
+   "catalogTypes": [],
+   "reports": [],
+   "registers": [],
+   "regforms": []
+  },
+  "guides": [
+   {
+    "topic": "vat_declaration",
+    "label": "Сформувати декларацію з ПДВ",
+    "readOnly": false
+   }
+  ],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "trade": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "trade",
+  "kind": "MODULE",
+  "label": "Продаж і закупівля",
+  "summary": "Закупівля, продаж, повернення, розрахунки",
+  "methods": [
+   {
+    "name": "trade.basis.fill",
+    "summary": "Рядки митної декларації, повернення чи коригування реалізації з документа-підстави, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "trade.debtOffset.calculate",
+    "summary": "Взаємні борги з контрагентом і найбільша можлива сума заліку",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "trade.returnableQty.get",
+    "summary": "Кількість товарів, доступна до повернення за реалізацією або надходженням",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "trade.customer_invoice",
+     "label": "Рахунок покупцю",
+     "module": "trade",
+     "postable": false,
+     "commands": []
+    },
+    {
+     "code": "trade.sales_invoice",
+     "label": "Реалізація товарів і послуг",
+     "module": "trade",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "trade.customer_return",
+     "label": "Повернення товарів від покупця",
+     "module": "trade",
+     "postable": true,
+     "commands": [
+      {
+       "method": "trade.basis.fill",
+       "label": "Заповнити за реалізацією"
+      }
+     ]
+    },
+    {
+     "code": "trade.sales_adjustment",
+     "label": "Коригування реалізації",
+     "module": "trade",
+     "postable": true,
+     "commands": [
+      {
+       "method": "trade.basis.fill",
+       "label": "Заповнити за реалізацією"
+      }
+     ]
+    },
+    {
+     "code": "trade.purchase_receipt",
+     "label": "Надходження товарів і послуг",
+     "module": "trade",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "trade.supplier_return",
+     "label": "Повернення товарів постачальнику",
+     "module": "trade",
+     "postable": true,
+     "commands": [
+      {
+       "method": "trade.basis.fill",
+       "label": "Заповнити за надходженням"
+      }
+     ]
+    },
+    {
+     "code": "trade.debt_offset",
+     "label": "Взаємозалік заборгованостей",
+     "module": "trade",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "trade.customs_declaration",
+     "label": "Митна декларація (імпорт)",
+     "module": "trade",
+     "postable": true,
+     "commands": [
+      {
+       "method": "trade.basis.fill",
+       "label": "Заповнити за надходженням"
+      }
+     ]
+    }
+   ],
+   "catalogTypes": [],
+   "reports": [
+    {
+     "code": "trade.settlements",
+     "label": "Стан розрахунків з контрагентами",
+     "module": "trade",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "trade.reconciliation_act",
+     "label": "Акт звірки взаєморозрахунків",
+     "module": "trade",
+     "required": [
+      "org",
+      "from",
+      "to",
+      "counterparty"
+     ]
+    },
+    {
+     "code": "trade.sales_gross_profit",
+     "label": "Валовий прибуток за номенклатурою",
+     "module": "trade",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "trade.customs_declarations",
+     "label": "Реєстр митних декларацій",
+     "module": "trade",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "trade.min_base",
+     "label": "Продажі нижче ціни придбання (п. 188.1 ПКУ)",
+     "module": "trade",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "trade.stat_9zez",
+     "label": "№ 9-ЗЕЗ «Звіт про експорт-імпорт послуг» (квартальна)",
+     "module": "trade",
+     "required": [
+      "org",
+      "year",
+      "quarter"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "trade.customs_vat",
+     "label": "Митні декларації (ПДВ при імпорті)",
+     "module": "trade"
+    },
+    {
+     "code": "trade.services",
+     "label": "Придбання і постачання послуг (мінімальна база ПДВ)",
+     "module": "trade"
+    }
+   ],
+   "regforms": [
+    {
+     "code": "S0500913",
+     "label": "№ 9-ЗЕЗ (квартальна) «Звіт про експорт-імпорт послуг»",
+     "module": "trade"
+    }
+   ]
+  },
+  "guides": [
+   {
+    "topic": "receivables_payables",
+    "label": "Хто нам винен і кому винні ми",
+    "readOnly": true
+   },
+   {
+    "topic": "sales_overview",
+    "label": "Продажі й валовий прибуток за період",
+    "readOnly": true
+   },
+   {
+    "topic": "post_sale",
+    "label": "Провести реалізацію товарів",
+    "readOnly": false
+   },
+   {
+    "topic": "purchase_goods",
+    "label": "Оприбуткувати товари від постачальника",
+    "readOnly": false
+   }
+  ],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "inventory": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "inventory",
+  "kind": "MODULE",
+  "label": "Склад і собівартість",
+  "summary": "Переміщення, списання, інвентаризація, собівартість",
+  "methods": [
+   {
+    "name": "inventory.costing.check",
+    "summary": "Перевірка: інкрементна собівартість проти повного перерахунку",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "inventory.costing.recalculate",
+    "summary": "Повний перерахунок собівартості організації з дати (за замовчуванням — з першого відкритого дня)",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "inventory.count.fill",
+    "summary": "Рядки інвентаризації з облікових залишків складу, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "inventory.writedown.fill",
+    "summary": "Рядки уцінки запасів з товарів із залишком на складі, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "inventory.stock_transfer",
+     "label": "Переміщення товарів",
+     "module": "inventory",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "inventory.stock_writeoff",
+     "label": "Списання товарів",
+     "module": "inventory",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "inventory.stock_surplus",
+     "label": "Оприбуткування лишків",
+     "module": "inventory",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "inventory.count",
+     "label": "Інвентаризація товарів",
+     "module": "inventory",
+     "postable": false,
+     "commands": [
+      {
+       "method": "inventory.count.fill",
+       "label": "Заповнити за обліковими залишками"
+      }
+     ]
+    },
+    {
+     "code": "inventory.writedown",
+     "label": "Уцінка запасів до чистої вартості реалізації",
+     "module": "inventory",
+     "postable": true,
+     "commands": [
+      {
+       "method": "inventory.writedown.fill",
+       "label": "Заповнити за залишками"
+      }
+     ]
+    }
+   ],
+   "catalogTypes": [],
+   "reports": [
+    {
+     "code": "inventory.stock_balance",
+     "label": "Залишки товарів",
+     "module": "inventory",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "inventory.stock_card",
+     "label": "Картка складського обліку",
+     "module": "inventory",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "inventory.writedowns",
+     "label": "Уцінка запасів до чистої вартості реалізації",
+     "module": "inventory",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    }
+   ],
+   "registers": [],
+   "regforms": []
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "production": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "production",
+  "kind": "MODULE",
+  "label": "Виробництво",
+  "summary": "Специфікації, випуск, собівартість",
+  "methods": [
+   {
+    "name": "production.costArticle.list",
+    "summary": "Статті калькуляції: статті витрат з атрибутами виробництва (стаття калькуляції, поведінка ЗВВ, елемент витрат)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "production.costArticle.set",
+    "summary": "Записати атрибути статей калькуляції",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "production.divisionSettings.get",
+    "summary": "Налаштування виробничих підрозділів на дату",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "production.materials.fill",
+    "summary": "Матеріали накладної-вимоги або звіту виробництва за специфікаціями продуктів, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "production.plannedCost.calculate",
+    "summary": "Запропонувати планову собівартість матеріалів продукту за специфікацією і собівартістю матеріалів на дату",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "production.wipCount.fill",
+    "summary": "Рядки інвентаризації НЗВ з продуктів підрозділу з витратами або залишком на рахунку 23, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "production.material_issue",
+     "label": "Накладна-вимога на відпуск матеріалів",
+     "module": "production",
+     "postable": true,
+     "commands": [
+      {
+       "method": "production.materials.fill",
+       "label": "Заповнити за специфікацією"
+      }
+     ]
+    },
+    {
+     "code": "production.output",
+     "label": "Звіт виробництва (випуск продукції)",
+     "module": "production",
+     "postable": true,
+     "commands": [
+      {
+       "method": "production.materials.fill",
+       "label": "Заповнити матеріали за нормами"
+      }
+     ]
+    },
+    {
+     "code": "production.aux_service_report",
+     "label": "Звіт допоміжного виробництва",
+     "module": "production",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "production.defect_act",
+     "label": "Акт про брак",
+     "module": "production",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "production.wip_count",
+     "label": "Інвентаризація незавершеного виробництва",
+     "module": "production",
+     "postable": true,
+     "commands": [
+      {
+       "method": "production.wipCount.fill",
+       "label": "Заповнити"
+      }
+     ]
+    },
+    {
+     "code": "production.allocation_base_input",
+     "label": "Дані для розподілу витрат",
+     "module": "production",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "production.planned_cost_setting",
+     "label": "Встановлення планової собівартості",
+     "module": "production",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "production.order",
+     "label": "Виробниче замовлення",
+     "module": "production",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "production.division_setup",
+     "label": "Налаштування виробничого підрозділу",
+     "module": "production",
+     "postable": true,
+     "commands": []
+    }
+   ],
+   "catalogTypes": [
+    {
+     "code": "production.bom",
+     "label": "Специфікація (норми витрат)",
+     "module": "production"
+    }
+   ],
+   "reports": [
+    {
+     "code": "production.cost_sheet",
+     "label": "Калькуляція фактичної собівартості продукції",
+     "module": "production",
+     "required": [
+      "org",
+      "period"
+     ]
+    },
+    {
+     "code": "production.overhead_allocation_sheet",
+     "label": "Відомість розподілу загальновиробничих витрат",
+     "module": "production",
+     "required": [
+      "org",
+      "period"
+     ]
+    },
+    {
+     "code": "production.wip_statement",
+     "label": "Оборотна відомість незавершеного виробництва (рахунок 23)",
+     "module": "production",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "production.output_report",
+     "label": "Випуск продукції",
+     "module": "production",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "production.material_norms_report",
+     "label": "Витрати матеріалів проти норм",
+     "module": "production",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "production.aux_services_report",
+     "label": "Розподіл послуг допоміжних виробництв",
+     "module": "production",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "production.defects_report",
+     "label": "Втрати від браку",
+     "module": "production",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "production.orders_progress",
+     "label": "Виконання виробничих замовлень",
+     "module": "production",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "production.output",
+     "label": "Випуск продукції",
+     "module": "production"
+    },
+    {
+     "code": "production.issues",
+     "label": "Витрати матеріалів у виробництво",
+     "module": "production"
+    },
+    {
+     "code": "production.aux",
+     "label": "Послуги допоміжних виробництв",
+     "module": "production"
+    },
+    {
+     "code": "production.wip",
+     "label": "Незавершене виробництво за описами",
+     "module": "production"
+    },
+    {
+     "code": "production.bases",
+     "label": "Бази розподілу витрат",
+     "module": "production"
+    },
+    {
+     "code": "production.orders",
+     "label": "Виробничі замовлення",
+     "module": "production"
+    },
+    {
+     "code": "production.calc",
+     "label": "Калькуляція фактичної собівартості",
+     "module": "production"
+    },
+    {
+     "code": "production.overhead",
+     "label": "Розподіл загальновиробничих витрат",
+     "module": "production"
+    },
+    {
+     "code": "production.capacity",
+     "label": "Потужність підрозділів",
+     "module": "production"
+    }
+   ],
+   "regforms": []
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "retail": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "retail",
+  "kind": "MODULE",
+  "label": "Роздрібна торгівля",
+  "summary": "Z-звіти, торгова націнка",
+  "methods": [
+   {
+    "name": "retail.inventory.fill",
+    "summary": "Рядки інвентаризації магазину з облікових залишків у цінах продажу, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "retail.salesReport.reserveCashOrderNumber",
+    "summary": "Присвоїти Z-звіту номер прибуткового (видаткового) касового ордера з наскрізної нумерації каси",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "retail.writeoff.fillNaturalLoss",
+    "summary": "Рядки природного убутку за нормами для списання товарів у роздробі, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "retail.zReport.import",
+    "summary": "Імпорт Z-звітів ПРРО (JSON-масив звітів) у документи «Звіт про роздрібні продажі»",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "retail.opening",
+     "label": "Введення залишків роздрібу",
+     "module": "retail",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "retail.transfer_in",
+     "label": "Передача товарів у магазин",
+     "module": "retail",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "retail.sales_report",
+     "label": "Звіт про роздрібні продажі (Z-звіт)",
+     "module": "retail",
+     "postable": true,
+     "commands": [
+      {
+       "method": "retail.salesReport.reserveCashOrderNumber",
+       "label": "Присвоїти номер касового ордера"
+      }
+     ]
+    },
+    {
+     "code": "retail.price_setting",
+     "label": "Встановлення роздрібних цін",
+     "module": "retail",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "retail.transfer_out",
+     "label": "Повернення товарів з магазину",
+     "module": "retail",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "retail.inventory",
+     "label": "Інвентаризація товарів у магазині",
+     "module": "retail",
+     "postable": false,
+     "commands": [
+      {
+       "method": "retail.inventory.fill",
+       "label": "Заповнити за обліковими залишками"
+      }
+     ]
+    },
+    {
+     "code": "retail.writeoff",
+     "label": "Списання товарів у роздробі",
+     "module": "retail",
+     "postable": true,
+     "commands": [
+      {
+       "method": "retail.writeoff.fillNaturalLoss",
+       "label": "Розрахувати природний убуток"
+      }
+     ]
+    },
+    {
+     "code": "retail.surplus",
+     "label": "Оприбуткування лишків у магазині",
+     "module": "retail",
+     "postable": true,
+     "commands": []
+    }
+   ],
+   "catalogTypes": [
+    {
+     "code": "retail.store",
+     "label": "Магазин (торгова точка)",
+     "module": "retail"
+    },
+    {
+     "code": "inventory.natural_loss_norm",
+     "label": "Норма природного убутку",
+     "module": "retail"
+    }
+   ],
+   "reports": [
+    {
+     "code": "retail.goods_report",
+     "label": "Товарний звіт",
+     "module": "retail",
+     "required": [
+      "org",
+      "from",
+      "to",
+      "store"
+     ]
+    },
+    {
+     "code": "retail.markup_calc",
+     "label": "Розрахунок середнього відсотка торгової націнки",
+     "module": "retail",
+     "required": [
+      "org",
+      "period"
+     ]
+    },
+    {
+     "code": "retail.z_journal",
+     "label": "Журнал Z-звітів",
+     "module": "retail",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "retail.sales_analysis",
+     "label": "Роздрібні продажі за товарами",
+     "module": "retail",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "retail.stock_balance",
+     "label": "Залишки в магазинах",
+     "module": "retail",
+     "required": [
+      "org",
+      "date"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "retail.stock",
+     "label": "Товари в магазинах (у цінах продажу)",
+     "module": "retail"
+    },
+    {
+     "code": "retail.sales",
+     "label": "Роздрібні продажі",
+     "module": "retail"
+    }
+   ],
+   "regforms": []
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "cash": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "cash",
+  "kind": "MODULE",
+  "label": "Банк і каса",
+  "summary": "Банк, каса, виписки, підзвітні особи",
+  "methods": [
+   {
+    "name": "cash.accountableExcess.list",
+    "summary": "Перевищення норм добових за авансовими звітами (надміру витрачені кошти на відрядження для зарплати)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "cash.balance.list",
+    "summary": "Залишки на банківських рахунках і в касах організації",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "cash.bankStatement.import",
+    "summary": "Імпорт банківської виписки: чернетки документів за розпізнаними рядками",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "cash.bankStatement.preview",
+    "summary": "Розбір банківської виписки (1CClientBankExchange, CP1251/UTF-8) зі зіставленням рядків",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "cash.daySettlements.get",
+    "summary": "Розрахунки готівкою за день з контрагентами і гранична сума (п. 6 розд. II Положення НБУ № 148)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "cash.orderNumber.reserve",
+    "summary": "Резервування номера прибуткового (видаткового) касового ордера з наскрізної нумерації каси для документа іншого модуля",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "cash.bank_receipt",
+     "label": "Надходження на банківський рахунок",
+     "module": "cash",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "cash.bank_payment",
+     "label": "Списання з банківського рахунку",
+     "module": "cash",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "cash.receipt",
+     "label": "Прибутковий касовий ордер",
+     "module": "cash",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "cash.expense",
+     "label": "Видатковий касовий ордер",
+     "module": "cash",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "cash.advance_report",
+     "label": "Авансовий звіт",
+     "module": "cash",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "cash.currency_purchase",
+     "label": "Купівля валюти",
+     "module": "cash",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "cash.currency_sale",
+     "label": "Продаж валюти",
+     "module": "cash",
+     "postable": true,
+     "commands": []
+    }
+   ],
+   "catalogTypes": [],
+   "reports": [
+    {
+     "code": "cash.book",
+     "label": "Касова книга",
+     "module": "cash",
+     "required": [
+      "org",
+      "cashDesk",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "cash.bank_statement",
+     "label": "Виписка банку",
+     "module": "cash",
+     "required": [
+      "org",
+      "bankAccount",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "cash.settlements_limit",
+     "label": "Розрахунки готівкою з контрагентами (гранична сума)",
+     "module": "cash",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    }
+   ],
+   "registers": [],
+   "regforms": []
+  },
+  "guides": [
+   {
+    "topic": "cash_position",
+    "label": "Гроші на рахунках і в касі",
+    "readOnly": true
+   },
+   {
+    "topic": "counterparty_payments",
+    "label": "Оплати від контрагента за період і його борг",
+    "readOnly": true
+   },
+   {
+    "topic": "receive_payment",
+    "label": "Отримати оплату від покупця",
+    "readOnly": false
+   },
+   {
+    "topic": "import_bank_statement",
+    "label": "Імпортувати банківську виписку",
+    "readOnly": false
+   }
+  ],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "vat": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "vat",
+  "kind": "MODULE",
+  "label": "ПДВ",
+  "summary": "Податкові накладні, ЄРПН, декларація",
+  "methods": [
+   {
+    "name": "vat.correctionPlan.get",
+    "summary": "План виправлення декларації з ПДВ: уточнюючий розрахунок, звітна нова або нічого",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.dataTable.get",
+    "summary": "Таблиця даних платника ПДВ",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.dataTable.set",
+    "summary": "Записати таблицю даних платника ПДВ",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "vat.deadline.list",
+    "summary": "Граничні строки реєстрації ПН / РК",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.declaration.get",
+    "summary": "Декларація з ПДВ за наказом № 21 у ред. наказу № 400 (рядки, додатки, перегляд файлу J0200126)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.declarationSettings.get",
+    "summary": "Налаштування декларації з ПДВ за місяць (податковий борг, бюджетне відшкодування)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.declarationSettings.set",
+    "summary": "Записати налаштування декларації з ПДВ за місяць (податковий борг, бюджетне відшкодування)",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "vat.erpn.explain",
+    "summary": "Пояснення до зупиненої ПН / РК",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.erpn.record",
+    "summary": "Ввести стан ПН / РК в ЄРПН з M.E.Doc: реєстраційний номер і дату квитанції, зупинення чи відмову",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "vat.erpn.registerByBuyer",
+    "summary": "Реєстрація РК на зменшення покупцем (симулятор)",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "vat.erpn.submit",
+    "summary": "Надіслати ПН / РК на реєстрацію в ЄРПН (симулятор)",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "vat.erpnReceipt.list",
+    "summary": "Квитанції ЄРПН документа",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.erpnStatus.list",
+    "summary": "Стани ПН / РК у ЄРПН за період",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.filedDeclaration.list",
+    "summary": "Подані редакції декларації з ПДВ (декларації й уточнюючі розрахунки)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.incomingInvoice.fill",
+    "summary": "Реєстрація вхідної ПН з документа надходження: постачальник, договір, дата ПН і рядки з ПДВ, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.incomingInvoice.import",
+    "summary": "Імпорт вхідних ПН і РК з XML ДПС (M.E.Doc, Е-кабінет): реєстрації з номером, датою, рядками й сумами, без повторів",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "vat.registrationLimit.get",
+    "summary": "Сума ліміту реєстрації в СЕА ПДВ (ΣНакл)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "vat.taxInvoice.generate",
+    "summary": "Сформувати податкові накладні та РК за першою подією",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "vat.tax_invoice",
+     "label": "Податкова накладна",
+     "module": "vat",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "vat.tax_adjustment",
+     "label": "Розрахунок коригування",
+     "module": "vat",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "vat.incoming_tax_invoice",
+     "label": "Вхідна податкова накладна",
+     "module": "vat",
+     "postable": true,
+     "commands": [
+      {
+       "method": "vat.incomingInvoice.fill",
+       "label": "Заповнити за надходженням"
+      }
+     ]
+    },
+    {
+     "code": "vat.incoming_tax_adjustment",
+     "label": "Вхідний розрахунок коригування",
+     "module": "vat",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "vat.correction",
+     "label": "Уточнюючий розрахунок з ПДВ",
+     "module": "vat",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "vat.share_recalculation",
+     "label": "Річний перерахунок частки ПДВ (п. 199.4)",
+     "module": "vat",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "vat.complaint",
+     "label": "Заява зі скаргою на продавця / покупця (Д6)",
+     "module": "vat",
+     "postable": true,
+     "commands": []
+    }
+   ],
+   "catalogTypes": [],
+   "reports": [
+    {
+     "code": "vat.register_out",
+     "label": "Реєстр виданих податкових накладних і РК",
+     "module": "vat",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "vat.register_in",
+     "label": "Реєстр отриманих податкових накладних",
+     "module": "vat",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "vat.control",
+     "label": "Контроль ПДВ: перша подія і податкові накладні",
+     "module": "vat",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "vat.first_event",
+     "label": "Перша подія з ПДВ за договорами",
+     "module": "vat",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "vat.declaration_lines",
+     "label": "Розшифровка декларації з ПДВ",
+     "module": "vat",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "vat.invoices",
+     "label": "Податкові накладні та розрахунки коригування",
+     "module": "vat"
+    }
+   ],
+   "regforms": [
+    {
+     "code": "J1201016",
+     "label": "Податкова накладна",
+     "module": "vat"
+    },
+    {
+     "code": "F1201016",
+     "label": "Податкова накладна",
+     "module": "vat"
+    },
+    {
+     "code": "J1201216",
+     "label": "Розрахунок коригування до податкової накладної",
+     "module": "vat"
+    },
+    {
+     "code": "F1201216",
+     "label": "Розрахунок коригування до податкової накладної",
+     "module": "vat"
+    },
+    {
+     "code": "J0200126",
+     "label": "Податкова декларація з податку на додану вартість",
+     "module": "vat"
+    },
+    {
+     "code": "F0200126",
+     "label": "Податкова декларація з податку на додану вартість",
+     "module": "vat"
+    },
+    {
+     "code": "J0217026",
+     "label": "Уточнюючий розрахунок податкових зобов'язань з ПДВ",
+     "module": "vat"
+    },
+    {
+     "code": "F0217026",
+     "label": "Уточнюючий розрахунок податкових зобов'язань з ПДВ",
+     "module": "vat"
+    }
+   ]
+  },
+  "guides": [
+   {
+    "topic": "taxes_due",
+    "label": "Податки — що і коли сплатити й подати",
+    "readOnly": true
+   },
+   {
+    "topic": "register_tax_invoices",
+    "label": "Сформувати й зареєструвати податкові накладні",
+    "readOnly": false
+   },
+   {
+    "topic": "vat_declaration",
+    "label": "Сформувати декларацію з ПДВ",
+    "readOnly": false
+   }
+  ],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "assets": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "assets",
+  "kind": "MODULE",
+  "label": "Необоротні активи",
+  "summary": "Введення, амортизація, вибуття",
+  "methods": [
+   {
+    "name": "assets.card.get",
+    "summary": "Стан необоротного активу на дату: вартість, знос, податкові дані",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "assets.depreciation.preview",
+    "summary": "Попередній розрахунок амортизації за місяць без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "assets.depreciationSchedule.get",
+    "summary": "Плановий графік амортизації (бухгалтерський і податковий облік)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "assets.taxBase.list",
+    "summary": "Балансова вартість і податкова база необоротних активів на дату (тимчасові різниці П(С)БО 17)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "assets.taxDifferences.get",
+    "summary": "Податкові різниці з амортизації (пп. 138.1, 138.2 ПКУ)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "assets.receipt",
+     "label": "Надходження необоротних активів",
+     "module": "assets",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "assets.commissioning",
+     "label": "Введення в експлуатацію необоротних активів",
+     "module": "assets",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "assets.held_for_sale",
+     "label": "Переведення до утримуваних для продажу",
+     "module": "assets",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "assets.disposal",
+     "label": "Вибуття необоротних активів",
+     "module": "assets",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "assets.output",
+     "label": "Виробіток необоротних активів",
+     "module": "assets",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "assets.opening",
+     "label": "Введення залишків необоротних активів",
+     "module": "assets",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "assets.improvement",
+     "label": "Поліпшення (модернізація) необоротних активів",
+     "module": "assets",
+     "postable": true,
+     "commands": []
+    }
+   ],
+   "catalogTypes": [],
+   "reports": [
+    {
+     "code": "assets.list",
+     "label": "Відомість необоротних активів",
+     "module": "assets",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "assets.depreciation_sheet",
+     "label": "Відомість нарахування амортизації",
+     "module": "assets",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "assets.card",
+     "label": "Картка необоротного активу",
+     "module": "assets",
+     "required": [
+      "org",
+      "asset",
+      "date"
+     ]
+    },
+    {
+     "code": "assets.movement",
+     "label": "Рух необоротних активів (форма № 5, розділи I–II)",
+     "module": "assets",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "assets.in_use",
+     "label": "Необоротні активи в експлуатації",
+     "module": "assets"
+    },
+    {
+     "code": "assets.held_for_sale",
+     "label": "Необоротні активи, утримувані для продажу",
+     "module": "assets"
+    },
+    {
+     "code": "assets.tax_depreciation",
+     "label": "Податкова амортизація",
+     "module": "assets"
+    },
+    {
+     "code": "assets.output",
+     "label": "Виробіток необоротних активів",
+     "module": "assets"
+    }
+   ],
+   "regforms": []
+  },
+  "guides": [
+   {
+    "topic": "fixed_asset",
+    "label": "Ввести основний засіб і нарахувати амортизацію",
+    "readOnly": false
+   }
+  ],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "payroll": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "payroll",
+  "kind": "MODULE",
+  "label": "Зарплата і кадри",
+  "summary": "Нарахування, податки, ЄСВ, табель",
+  "methods": [
+   {
+    "name": "hr.disciplinaryAction.list",
+    "summary": "Чинні на дату дисциплінарні стягнення працівника (не зняті, строк дії не минув)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.event.list",
+    "summary": "Кадрові події за період: документ, тип, дата дії, працівник, зміст змін",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.militaryReconciliation.fill",
+    "summary": "Рядки звіряння військового обліку з розбіжностей у картках осіб на обліку, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.personalCard.get",
+    "summary": "Особова справа працівника на дату",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.profession.import",
+    "summary": "Імпорт класифікатора професій ДК 003:2010 з файлу CSV (колонки «код;назва», UTF-8 або windows-1251, base64)",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "hr.salaryChange.fill",
+    "summary": "Рядки зміни окладів з працівників за охопленням, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.shiftRoster.fill",
+    "summary": "Зміни графіка змінності за циклом графіка роботи для працівників підрозділу з цим графіком, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.staffSchedule.fill",
+    "summary": "Штатний розпис з поточної розстановки (EMPLOYEES) або копії чинного розпису (PREVIOUS), без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.staffing.get",
+    "summary": "Чинний штатний розпис на дату і зайнятість посад: одиниць, оклад, зайнято, тимчасово відсутні, вакантно",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.tckNotice.fill",
+    "summary": "Повідомлення до ТЦК з проведених прийнять і звільнень осіб на військовому обліку без повідомлення, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.tenure.get",
+    "summary": "Страховий і загальний стаж фізособи на дату (періоди картки і роботи в базі) та відсоток оплати лікарняних за стажем",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.timeSheet.fill",
+    "summary": "Відмітки табеля за графіками роботи і проведеними документами, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.timeSheetGrid.get",
+    "summary": "Сітка табеля «працівники × дні місяця»: дні з нормою, працівники з графіком, клітинки за днями, підсумки, коди П-5",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.vacationRights.get",
+    "summary": "Права на відпустки працівника за робочими роками і видами на дату",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "hr.vacationSchedule.fill",
+    "summary": "Графік відпусток з працівників з невикористаним залишком на 1 січня і правом року, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "payroll.calculate",
+    "summary": "Розрахувати й записати зарплату за місяць",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "payroll.diiaCityCompliance.get",
+    "summary": "Відповідність вимогам Дія Сіті за місяць (ст. 5 Закону № 1667-IX)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "payroll.diiaCityCompliance.set",
+    "summary": "Встановити вручну відповідність вимогам Дія Сіті за місяць (ст. 5 Закону № 1667-IX)",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "payroll.employee.list",
+    "summary": "Працівники організації зі станом на дату (за кадровими наказами)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "payroll.headcount.get",
+    "summary": "Чисельність працівників за місяць",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "payroll.payrollAccrual.fill",
+    "summary": "Нарахування зарплати за місяць: заповнити або перерахувати той самий документ, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "payroll.payslip.get",
+    "summary": "Розрахунковий листок працівника",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "payroll.preview",
+    "summary": "Попередній розрахунок зарплати за місяць без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "payroll.salaryPayment.fill",
+    "summary": "Рядки виплати зарплати всім до виплати за місяць, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "payroll.vacationBalance.get",
+    "summary": "Залишок щорічної основної відпустки працівника на дату: днів стажу для відпустки, належить, використано, не використано",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "payroll.accrual",
+     "label": "Нарахування зарплати",
+     "module": "payroll",
+     "postable": true,
+     "commands": [
+      {
+       "method": "payroll.payrollAccrual.fill",
+       "label": "Заповнити"
+      }
+     ]
+    },
+    {
+     "code": "payroll.salary_payment",
+     "label": "Виплата зарплати",
+     "module": "payroll",
+     "postable": true,
+     "commands": [
+      {
+       "method": "payroll.salaryPayment.fill",
+       "label": "Заповнити"
+      }
+     ]
+    },
+    {
+     "code": "hr.hire",
+     "label": "Прийняття на роботу",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "hr.transfer",
+     "label": "Кадрове переведення",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "hr.dismissal",
+     "label": "Звільнення",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "hr.vacation",
+     "label": "Відпустка",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "payroll.sick_leave",
+     "label": "Тимчасова непрацездатність",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "payroll.history",
+     "label": "Початкові дані для середнього заробітку",
+     "module": "payroll",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "payroll.salary_advance",
+     "label": "Нарахування за першу половину місяця",
+     "module": "payroll",
+     "postable": true,
+     "commands": [
+      {
+       "method": "payroll.payrollAccrual.fill",
+       "label": "Заповнити"
+      }
+     ]
+    },
+    {
+     "code": "hr.time_sheet",
+     "label": "Табель обліку використання робочого часу",
+     "module": "payroll",
+     "postable": true,
+     "commands": [
+      {
+       "method": "hr.timeSheet.fill",
+       "label": "Заповнити"
+      }
+     ],
+     "area": "hr"
+    },
+    {
+     "code": "payroll.maternity_leave",
+     "label": "Відпустка у зв'язку з вагітністю та пологами",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "payroll.average_payment",
+     "label": "Оплата за середнім заробітком",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "payroll.extra_work",
+     "label": "Робота понад норму",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "hr.suspension",
+     "label": "Призупинення дії трудового договору",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "payroll.indexation_base",
+     "label": "Встановлення базового місяця індексації",
+     "module": "payroll",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "payroll.deduction_order",
+     "label": "Утримання з працівника",
+     "module": "payroll",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "payroll.gph_act",
+     "label": "Акт виконаних робіт (ЦПД, гіг-контракт)",
+     "module": "payroll",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "hr.shift_roster",
+     "label": "Графік змінності",
+     "module": "payroll",
+     "postable": true,
+     "commands": [
+      {
+       "method": "hr.shiftRoster.fill",
+       "label": "Заповнити за циклом графіка"
+      }
+     ],
+     "area": "hr"
+    },
+    {
+     "code": "hr.staff_schedule",
+     "label": "Штатний розпис",
+     "module": "payroll",
+     "postable": true,
+     "commands": [
+      {
+       "method": "hr.staffSchedule.fill",
+       "label": "Заповнити"
+      }
+     ],
+     "area": "hr"
+    },
+    {
+     "code": "hr.vacation_opening",
+     "label": "Введення залишків відпусток",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "hr.salary_change",
+     "label": "Зміна окладів",
+     "module": "payroll",
+     "postable": true,
+     "commands": [
+      {
+       "method": "hr.salaryChange.fill",
+       "label": "Заповнити"
+      }
+     ],
+     "area": "hr"
+    },
+    {
+     "code": "hr.vacation_schedule",
+     "label": "Графік відпусток",
+     "module": "payroll",
+     "postable": true,
+     "commands": [
+      {
+       "method": "hr.vacationSchedule.fill",
+       "label": "Заповнити"
+      }
+     ],
+     "area": "hr"
+    },
+    {
+     "code": "hr.tck_notice",
+     "label": "Повідомлення до ТЦК",
+     "module": "payroll",
+     "postable": true,
+     "commands": [
+      {
+       "method": "hr.tckNotice.fill",
+       "label": "Заповнити"
+      }
+     ],
+     "area": "hr"
+    },
+    {
+     "code": "hr.disciplinary_action",
+     "label": "Дисциплінарне стягнення",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "hr.disciplinary_removal",
+     "label": "Зняття дисциплінарного стягнення",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "hr.incentive_order",
+     "label": "Заохочення",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "hr.business_trip",
+     "label": "Відрядження",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    },
+    {
+     "code": "hr.military_reconciliation",
+     "label": "Звіряння військового обліку",
+     "module": "payroll",
+     "postable": true,
+     "commands": [
+      {
+       "method": "hr.militaryReconciliation.fill",
+       "label": "Заповнити"
+      }
+     ],
+     "area": "hr"
+    },
+    {
+     "code": "hr.reservation",
+     "label": "Бронювання працівника",
+     "module": "payroll",
+     "postable": true,
+     "commands": [],
+     "area": "hr"
+    }
+   ],
+   "catalogTypes": [
+    {
+     "code": "payroll.accrual_kind",
+     "label": "Вид нарахування",
+     "module": "payroll"
+    },
+    {
+     "code": "payroll.gph_contract",
+     "label": "Договір ЦПД / гіг-контракт",
+     "module": "payroll"
+    },
+    {
+     "code": "hr.tck",
+     "label": "ТЦК та СП",
+     "module": "payroll",
+     "area": "hr"
+    },
+    {
+     "code": "hr.time_code",
+     "label": "Вид робочого часу",
+     "module": "payroll",
+     "area": "hr"
+    },
+    {
+     "code": "hr.work_schedule",
+     "label": "Графік роботи",
+     "module": "payroll",
+     "area": "hr"
+    },
+    {
+     "code": "hr.profession",
+     "label": "Професія",
+     "module": "payroll",
+     "area": "hr"
+    },
+    {
+     "code": "hr.critical_decision",
+     "label": "Рішення про критичність",
+     "module": "payroll",
+     "area": "hr"
+    }
+   ],
+   "reports": [
+    {
+     "code": "payroll.sheet",
+     "label": "Розрахункова відомість",
+     "module": "payroll",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "payroll.payslip",
+     "label": "Розрахунковий листок",
+     "module": "payroll",
+     "required": [
+      "org",
+      "period",
+      "employee"
+     ]
+    },
+    {
+     "code": "payroll.tax_report",
+     "label": "Зведення ПДФО, військового збору і ЄСВ (J0500111)",
+     "module": "payroll",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "payroll.vacation_balances",
+     "label": "Залишки відпусток",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "payroll.tax_quarterly",
+     "label": "Податковий розрахунок за місяцями кварталу (ФОП-роботодавець, F0500111)",
+     "module": "payroll",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "payroll.diia_city_limit",
+     "label": "Дія Сіті: річний ліміт доходу спеціалістів для ПДФО 5 %",
+     "module": "payroll",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "payroll.stat_1pv",
+     "label": "№ 1-ПВ (місячна) «Звіт із праці»",
+     "module": "payroll",
+     "required": [
+      "org",
+      "period"
+     ]
+    },
+    {
+     "code": "payroll.stat_1pv_quarterly",
+     "label": "№ 1-ПВ (квартальна) «Звіт із праці»",
+     "module": "payroll",
+     "required": [
+      "org",
+      "year",
+      "quarter"
+     ]
+    },
+    {
+     "code": "payroll.stat_3borg",
+     "label": "№ 3-борг (місячна) «Звіт про заборгованість з оплати праці»",
+     "module": "payroll",
+     "required": [
+      "org",
+      "period"
+     ]
+    },
+    {
+     "code": "payroll.diia_city_qualified_income",
+     "label": "Дія Сіті: частка кваліфікованого доходу",
+     "module": "payroll",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "payroll.diia_city_annual",
+     "label": "Дія Сіті: звіт про відповідність вимогам (дані для Мінцифри)",
+     "module": "payroll",
+     "required": [
+      "org",
+      "year",
+      "kind"
+     ]
+    },
+    {
+     "code": "hr.staffing",
+     "label": "Штатна розстановка",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "hr.vacation_schedule_progress",
+     "label": "Виконання графіка відпусток",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "year",
+      "date"
+     ]
+    },
+    {
+     "code": "hr.work_time_usage",
+     "label": "Використання робочого часу",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "hr.personnel_history",
+     "label": "Кадрова історія",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "employee"
+     ]
+    },
+    {
+     "code": "hr.personal_card",
+     "label": "Особова картка працівника (П-2)",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "employee",
+      "date"
+     ]
+    },
+    {
+     "code": "hr.military_list",
+     "label": "Список персонального військового обліку",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "hr.military_control",
+     "label": "Контроль військового обліку",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "hr.discipline_journal",
+     "label": "Журнал стягнень і заохочень",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "hr.turnover",
+     "label": "Рух і плинність кадрів",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "hr.employees_list",
+     "label": "Списки працівників",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "hr.contract_control",
+     "label": "Строки договорів і випробувань",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "hr.sick_register",
+     "label": "Реєстр листків непрацездатності (ЕЛН)",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "hr.pfu_labour_records",
+     "label": "Відомості про трудову діяльність для реєстру застрахованих осіб",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "hr.pfu_claim",
+     "label": "Дані для заяви-розрахунку до ПФУ",
+     "module": "payroll",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "hr.pfu_payment_notice",
+     "label": "Дані для повідомлення про виплату страхових коштів (ПФУ)",
+     "module": "payroll",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "hr.reservation_check",
+     "label": "Контроль критеріїв бронювання",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "period"
+     ]
+    },
+    {
+     "code": "hr.military_check_journal",
+     "label": "Журнал обліку результатів перевірок військового обліку",
+     "module": "payroll",
+     "area": "hr",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "payroll.accruals",
+     "label": "Нарахування зарплати",
+     "module": "payroll"
+    },
+    {
+     "code": "payroll.taxes",
+     "label": "Податки і внески із зарплати",
+     "module": "payroll"
+    },
+    {
+     "code": "payroll.deductions",
+     "label": "Утримання із заробітної плати",
+     "module": "payroll"
+    },
+    {
+     "code": "payroll.settlements",
+     "label": "Розрахунки з працівниками",
+     "module": "payroll"
+    },
+    {
+     "code": "hr.worked_time",
+     "label": "Кадри: відпрацьований час",
+     "module": "payroll"
+    },
+    {
+     "code": "hr.vacation_days",
+     "label": "Кадри: дні відпусток",
+     "module": "payroll"
+    },
+    {
+     "code": "payroll.planned",
+     "label": "Зарплата: планові нарахування за наказами",
+     "module": "payroll"
+    }
+   ],
+   "regforms": [
+    {
+     "code": "J0500110",
+     "label": "Податковий розрахунок сум доходу, нарахованого (сплаченого) на користь фізичних осіб, і сум утриманого з них податку, а також сум нарахованого єдиного внеску (ред. до 06.2026)",
+     "module": "payroll"
+    },
+    {
+     "code": "J0500111",
+     "label": "Податковий розрахунок сум доходу, нарахованого (сплаченого) на користь фізичних осіб, і сум утриманого з них податку, а також сум нарахованого єдиного внеску",
+     "module": "payroll"
+    },
+    {
+     "code": "F0500111",
+     "label": "Податковий розрахунок сум доходу, нарахованого (сплаченого) на користь фізичних осіб, і сум утриманого з них податку, а також сум нарахованого єдиного внеску (ФОП, щокварталу)",
+     "module": "payroll"
+    },
+    {
+     "code": "S0301016",
+     "label": "№ 1-ПВ (місячна) «Звіт із праці»",
+     "module": "payroll"
+    },
+    {
+     "code": "S0301121",
+     "label": "№ 1-ПВ (квартальна) «Звіт із праці»",
+     "module": "payroll"
+    },
+    {
+     "code": "S0220104",
+     "label": "№ 3-борг (місячна) «Звіт про заборгованість з оплати праці»",
+     "module": "payroll"
+    },
+    {
+     "code": "J3001005",
+     "label": "Повідомлення про прийняття працівника на роботу",
+     "module": "payroll"
+    }
+   ]
+  },
+  "guides": [
+   {
+    "topic": "payroll_summary",
+    "label": "Зарплата за місяць — нараховано, утримано, до виплати",
+    "readOnly": true
+   },
+   {
+    "topic": "close_month",
+    "label": "Закрити місяць",
+    "readOnly": false
+   },
+   {
+    "topic": "vacation_pay",
+    "label": "Відпускні працівника — середньоденна зарплата, дні й сума",
+    "readOnly": true
+   },
+   {
+    "topic": "payroll_month",
+    "label": "Нарахувати й виплатити зарплату",
+    "readOnly": false
+   }
+  ],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра",
+  "namespaces": [
+   {
+    "code": "hr",
+    "label": "Кадри",
+    "methods": 15
+   },
+   {
+    "code": "payroll",
+    "label": "Зарплата: розрахунок, виплата, звіти",
+    "methods": 10
+   }
+  ]
+ },
+ "fop": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "fop",
+  "kind": "MODULE",
+  "label": "ФОП і єдиний податок",
+  "summary": "Єдиний податок, книга доходів, декларація",
+  "methods": [
+   {
+    "name": "fop.calendar.get",
+    "summary": "Податковий календар платника єдиного податку: строки, нараховано, сплачено",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "fop.declaration.fill",
+    "summary": "Рядки декларації платника єдиного податку з даних обліку, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "fop.declaration.get",
+    "summary": "Рядки декларації платника єдиного податку за даними обліку",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "fop.incomeLimit.get",
+    "summary": "Ліміт доходу платника єдиного податку: дохід з початку року, залишок, дата перевищення",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "fop.receipt.classify",
+    "summary": "Класифікація надходження для книги обліку доходів",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "fop.status.get",
+    "summary": "Податковий статус платника єдиного податку на дату і використання ліміту доходу",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "tax_status",
+     "label": "Податковий статус",
+     "module": "fop",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "fop.income_entry",
+     "label": "Запис книги обліку доходів",
+     "module": "fop",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "fop.opening",
+     "label": "Вступні дані єдиного податку (дохід і податок з початку року)",
+     "module": "fop",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "fop.tax_holiday",
+     "label": "Податкова відпустка / звільнення від ЄП за хворобою",
+     "module": "fop",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "fop.esv_base",
+     "label": "База ЄСВ за себе",
+     "module": "fop",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "fop.declaration",
+     "label": "Декларація платника єдиного податку — ФОП",
+     "module": "fop",
+     "postable": true,
+     "commands": [
+      {
+       "method": "fop.declaration.fill",
+       "label": "Заповнити за даними обліку"
+      }
+     ]
+    },
+    {
+     "code": "fop.single_tax_legal_declaration",
+     "label": "Декларація платника єдиного податку третьої групи (юридичної особи)",
+     "module": "fop",
+     "postable": true,
+     "commands": [
+      {
+       "method": "fop.declaration.fill",
+       "label": "Заповнити за даними обліку"
+      }
+     ]
+    }
+   ],
+   "catalogTypes": [],
+   "reports": [
+    {
+     "code": "fop.income_book",
+     "label": "Книга обліку доходів",
+     "module": "fop",
+     "required": [
+      "org",
+      "year"
+     ]
+    },
+    {
+     "code": "fop.income_expense_book",
+     "label": "Облік доходів і витрат",
+     "module": "fop",
+     "required": [
+      "org",
+      "year"
+     ]
+    },
+    {
+     "code": "fop.limit_monitor",
+     "label": "Ліміт доходу платника єдиного податку",
+     "module": "fop",
+     "required": [
+      "org",
+      "year"
+     ]
+    },
+    {
+     "code": "fop.tax_calendar",
+     "label": "Податковий календар платника єдиного податку",
+     "module": "fop",
+     "required": [
+      "org",
+      "year"
+     ]
+    },
+    {
+     "code": "fop.budget_settlements",
+     "label": "Стан розрахунків з бюджетом (ЄП, ВЗ, ЄСВ)",
+     "module": "fop",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "fop.declaration_preview",
+     "label": "Декларація платника єдиного податку: розрахунок",
+     "module": "fop",
+     "required": [
+      "org",
+      "year",
+      "period"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "fop.income",
+     "label": "Доходи платника єдиного податку",
+     "module": "fop"
+    },
+    {
+     "code": "fop.income_src",
+     "label": "Записи книги обліку доходів (вручну)",
+     "module": "fop"
+    },
+    {
+     "code": "fop.status_marks",
+     "label": "Зміни податкового статусу",
+     "module": "fop"
+    },
+    {
+     "code": "fop.expense",
+     "label": "Витрати платника податку (облік доходів і витрат)",
+     "module": "fop"
+    }
+   ],
+   "regforms": [
+    {
+     "code": "F0103309",
+     "label": "Податкова декларація платника єдиного податку — фізичної особи — підприємця (квартальна)",
+     "module": "fop"
+    },
+    {
+     "code": "F0103407",
+     "label": "Податкова декларація платника єдиного податку — фізичної особи — підприємця (1, 2 група — річна)",
+     "module": "fop"
+    },
+    {
+     "code": "J0103509",
+     "label": "Податкова декларація платника єдиного податку третьої групи (юридичної особи)",
+     "module": "fop"
+    }
+   ]
+  },
+  "guides": [
+   {
+    "topic": "fop_income_limit",
+    "label": "Дохід ФОП для ліміту єдиного податку і скільки ще можна отримати",
+    "readOnly": true
+   }
+  ],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "finance": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "finance",
+  "kind": "MODULE",
+  "label": "Кредити, депозити й оренда",
+  "summary": "Графік платежів, відсотки, оренда фінансова й операційна, дивіденди",
+  "methods": [
+   {
+    "name": "finance.contractState.get",
+    "summary": "Стан фінансового договору на кінець дня: тіло, прострочення, відсотки, наступний платіж",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "finance.interest.calculate",
+    "summary": "Розрахунок відсотків за договором за днями: відрізки з однаковим залишком і ставкою",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "finance.lease.calculate",
+    "summary": "Оцінка фінансової оренди: мінімальні орендні платежі, теперішня вартість, сума визнання",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "finance.schedule.calculate",
+    "summary": "Розрахунок графіка платежів без запису: за умовами (terms) або за договором на дату",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "finance.schedule",
+     "label": "Графік платежів",
+     "module": "finance",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "finance.lease_recognition",
+     "label": "Отримання в оренду",
+     "module": "finance",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "finance.lease_return",
+     "label": "Повернення орендованого об'єкта",
+     "module": "finance",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "finance.opening",
+     "label": "Введення залишків за фінансовими договорами",
+     "module": "finance",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "finance.dividends_accrual",
+     "label": "Нарахування дивідендів",
+     "module": "finance",
+     "postable": true,
+     "commands": []
+    }
+   ],
+   "catalogTypes": [],
+   "reports": [
+    {
+     "code": "finance.contracts",
+     "label": "Реєстр кредитів, позик, депозитів і оренди",
+     "module": "finance",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "finance.interest_statement",
+     "label": "Довідка-розрахунок відсотків",
+     "module": "finance",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "finance.lease_disclosure",
+     "label": "Розкриття інформації про оренду",
+     "module": "finance",
+     "required": [
+      "org",
+      "date"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "finance.debt",
+     "label": "Розрахунки за фінансовими договорами",
+     "module": "finance"
+    },
+    {
+     "code": "finance.accrual",
+     "label": "Нараховані відсотки за процентними періодами",
+     "module": "finance"
+    }
+   ],
+   "regforms": []
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "localtax": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "localtax",
+  "kind": "MODULE",
+  "label": "Місцеві податки",
+  "summary": "Земля, нерухомість, транспорт",
+  "methods": [
+   {
+    "name": "localtax.calculate",
+    "summary": "Розрахунок плати за землю, податку на майно і транспортного податку за об'єктами без проводок",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "localtax.calendar.get",
+    "summary": "Податковий календар місцевих податків юрособи: строки декларацій і сплати, нараховано, сплачено, борг",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "localtax.luxuryCar.import",
+    "summary": "Імпорт переліку легкових автомобілів на податковий рік (CSV) у довідник «Перелік автомобілів (транспортний податок)»",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "localtax.luxuryCar.list",
+    "summary": "Рядки переліку Мінекономіки на рік, що відповідають легковому автомобілю (марка, модель, рік випуску, об'єм, пальне)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "localtax.minimumTaxLiability.get",
+    "summary": "Мінімальне податкове зобов'язання за земельними ділянками сільськогосподарських угідь (ст. 38-1 ПКУ)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "localtax.taxObject.new",
+    "summary": "Чернетка об'єкта оподаткування (ділянка, нерухомість, легковий автомобіль) з картки основного засобу",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "localtax.eco_tax_calc",
+     "label": "Розрахунок екологічного податку",
+     "module": "localtax",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "localtax.water_rent_calc",
+     "label": "Розрахунок рентної плати за воду",
+     "module": "localtax",
+     "postable": true,
+     "commands": []
+    }
+   ],
+   "catalogTypes": [
+    {
+     "code": "localtax.land_plot",
+     "label": "Земельна ділянка",
+     "module": "localtax"
+    },
+    {
+     "code": "localtax.real_estate",
+     "label": "Об'єкт нерухомості",
+     "module": "localtax"
+    },
+    {
+     "code": "localtax.water_source",
+     "label": "Водний об'єкт (спецводокористування)",
+     "module": "localtax"
+    },
+    {
+     "code": "localtax.emission_source",
+     "label": "Стаціонарне джерело забруднення",
+     "module": "localtax"
+    },
+    {
+     "code": "localtax.territorial_community",
+     "label": "Територіальна громада",
+     "module": "localtax"
+    },
+    {
+     "code": "localtax.luxury_car_entry",
+     "label": "Автомобіль з переліку для транспортного податку",
+     "module": "localtax"
+    },
+    {
+     "code": "localtax.pollutant",
+     "label": "Забруднююча речовина",
+     "module": "localtax"
+    }
+   ],
+   "reports": [
+    {
+     "code": "localtax.land_calc",
+     "label": "Розрахунок плати за землю",
+     "module": "localtax",
+     "required": [
+      "org",
+      "year"
+     ]
+    },
+    {
+     "code": "localtax.property_calc",
+     "label": "Розрахунок податку на нерухоме майно",
+     "module": "localtax",
+     "required": [
+      "org",
+      "year"
+     ]
+    },
+    {
+     "code": "localtax.transport_calc",
+     "label": "Розрахунок транспортного податку",
+     "module": "localtax",
+     "required": [
+      "org",
+      "year"
+     ]
+    },
+    {
+     "code": "localtax.settlements",
+     "label": "Розрахунки з бюджетом за місцевими податками",
+     "module": "localtax",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "localtax.mpz",
+     "label": "Мінімальне податкове зобов'язання (МПЗ)",
+     "module": "localtax",
+     "required": [
+      "org",
+      "year"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "localtax.settlements",
+     "label": "Розрахунки з бюджетом за місцевими податками",
+     "module": "localtax"
+    }
+   ],
+   "regforms": [
+    {
+     "code": "J0602008",
+     "label": "Податкова декларація з плати за землю (земельний податок та/або орендна плата)",
+     "module": "localtax"
+    },
+    {
+     "code": "J0302108",
+     "label": "Податкова декларація з податку на нерухоме майно, відмінне від земельної ділянки",
+     "module": "localtax"
+    },
+    {
+     "code": "J0303604",
+     "label": "Податкова декларація з транспортного податку",
+     "module": "localtax"
+    },
+    {
+     "code": "J0302006",
+     "label": "Податкова декларація екологічного податку",
+     "module": "localtax"
+    },
+    {
+     "code": "J0800108",
+     "label": "Податкова декларація з рентної плати (квартальна)",
+     "module": "localtax"
+    }
+   ]
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "fuel": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "fuel",
+  "kind": "MODULE",
+  "label": "Транспорт і ПММ",
+  "summary": "Подорожні листи, ПММ",
+  "methods": [
+   {
+    "name": "fuel.norm.calculate",
+    "summary": "Розрахунок норми витрати палива за наказом, чинним на дату, за ділянками маршруту",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "fuel.odometer.get",
+    "summary": "Показник одометра при поверненні в останньому проведеному подорожньому листі ТЗ (або на початок обліку)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "fuel.tank.create",
+    "summary": "Створити бак ТЗ — склад виду «Бак ТЗ» — і прив'язати його до картки ТЗ",
+    "kind": "COMMAND",
+    "effect": "DATA"
+   },
+   {
+    "name": "fuel.tankBalance.get",
+    "summary": "Залишок пального в баку ТЗ на кінець дня і останній проведений подорожній лист",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "fuel.waybill.fill",
+    "summary": "Подорожній лист з картки ТЗ і попереднього листа (водій, одометр, рахунок витрат, маршрут), без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "fuel.waybill.repost",
+    "summary": "Перепровести подорожні листи з дати, у яких змінилися залишок при виїзді, заправки або норма",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "fuel.writeoffAct.fill",
+    "summary": "Рядки акта списання ПММ з проведених подорожніх листів періоду, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "fuel.norm_order",
+     "label": "Наказ про норми витрат палива",
+     "module": "fuel",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "fuel.waybill",
+     "label": "Подорожній лист",
+     "module": "fuel",
+     "postable": true,
+     "commands": [
+      {
+       "method": "fuel.waybill.fill",
+       "label": "Заповнити"
+      }
+     ]
+    },
+    {
+     "code": "fuel.writeoff_act",
+     "label": "Акт списання паливно-мастильних матеріалів",
+     "module": "fuel",
+     "postable": true,
+     "commands": [
+      {
+       "method": "fuel.writeoffAct.fill",
+       "label": "Заповнити за подорожніми листами"
+      }
+     ]
+    }
+   ],
+   "catalogTypes": [
+    {
+     "code": "fuel.card",
+     "label": "Паливна картка",
+     "module": "fuel"
+    },
+    {
+     "code": "fuel.coefficient_kind",
+     "label": "Коригувальний коефіцієнт норми палива",
+     "module": "fuel"
+    }
+   ],
+   "reports": [
+    {
+     "code": "fuel.waybill_journal",
+     "label": "Журнал обліку подорожніх листів",
+     "module": "fuel",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "fuel.norm_fact",
+     "label": "Витрата палива: норма і факт",
+     "module": "fuel",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "fuel.movement",
+     "label": "Відомість руху ПММ за місцями зберігання",
+     "module": "fuel",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "fuel.vehicle_work",
+     "label": "Робота транспортних засобів",
+     "module": "fuel"
+    },
+    {
+     "code": "fuel.vehicle_fuel",
+     "label": "Витрата палива транспортними засобами",
+     "module": "fuel"
+    }
+   ],
+   "regforms": []
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "consignment": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "consignment",
+  "kind": "MODULE",
+  "label": "Комісія і переробка",
+  "summary": "Передача комісіонеру, його звіт і повернення, давальницька сировина, запаси в агентів",
+  "methods": [
+   {
+    "name": "consignment.goods.fill",
+    "summary": "Рядки документа із залишку запасів у комісіонера (переробника) за договором на дату документа, без запису",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "consignment.transfer",
+     "label": "Передача на комісію",
+     "module": "consignment",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "consignment.report",
+     "label": "Звіт комісіонера",
+     "module": "consignment",
+     "postable": true,
+     "commands": [
+      {
+       "method": "consignment.goods.fill",
+       "label": "Заповнити залишком у контрагента"
+      }
+     ]
+    },
+    {
+     "code": "consignment.return",
+     "label": "Повернення від комісіонера",
+     "module": "consignment",
+     "postable": true,
+     "commands": [
+      {
+       "method": "consignment.goods.fill",
+       "label": "Заповнити залишком у контрагента"
+      }
+     ]
+    },
+    {
+     "code": "consignment.processing_transfer",
+     "label": "Передача в переробку",
+     "module": "consignment",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "consignment.processing_receipt",
+     "label": "Надходження з переробки",
+     "module": "consignment",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "consignment.processing_return",
+     "label": "Повернення матеріалів з переробки",
+     "module": "consignment",
+     "postable": true,
+     "commands": [
+      {
+       "method": "consignment.goods.fill",
+       "label": "Заповнити залишком у контрагента"
+      }
+     ]
+    },
+    {
+     "code": "consignment.agent_stock_writeoff",
+     "label": "Списання запасів у комісіонера (переробника)",
+     "module": "consignment",
+     "postable": true,
+     "commands": [
+      {
+       "method": "consignment.goods.fill",
+       "label": "Заповнити залишком у контрагента"
+      }
+     ]
+    }
+   ],
+   "catalogTypes": [],
+   "reports": [
+    {
+     "code": "consignment.agent_stock_balance",
+     "label": "Запаси в комісіонерів і переробників",
+     "module": "consignment",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "consignment.stock_at_agents",
+     "label": "Запаси в комісіонерів і переробників",
+     "module": "consignment"
+    }
+   ],
+   "regforms": []
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "statements": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "statements",
+  "kind": "MODULE",
+  "label": "Фінансова звітність",
+  "summary": "Баланс, звіт про фінрезультати, перевірка, затвердження",
+  "methods": [
+   {
+    "name": "statements.approval.list",
+    "summary": "Затверджена фінансова звітність (знімки) зі станом",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "statements.approval.setStatus",
+    "summary": "Позначити затверджену фінзвітність поданою (FILED) або повернути стан APPROVED",
+    "kind": "COMMAND",
+    "effect": "REPORTING"
+   },
+   {
+    "name": "statements.approve",
+    "summary": "Затвердити фінансову звітність періоду і зберегти знімок",
+    "kind": "COMMAND",
+    "effect": "REPORTING",
+    "confirm": true
+   },
+   {
+    "name": "statements.category.get",
+    "summary": "Категорія підприємства на рік за показниками попереднього року (ст. 2 Закону № 996-XIV)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "statements.category.set",
+    "summary": "Записати категорію підприємства на рік (розраховану або вручну з причиною)",
+    "kind": "COMMAND",
+    "effect": "REPORTING"
+   },
+   {
+    "name": "statements.check",
+    "summary": "Контрольні співвідношення фінзвітності за період",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "statements.comparatives.get",
+    "summary": "Порівняльні показники фінзвітності року (введені вручну або імпортовані)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "statements.comparatives.import",
+    "summary": "Імпортувати порівняльні показники з XML поданої фінзвітності попереднього року (J09…)",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "statements.comparatives.set",
+    "summary": "Ввести порівняльні показники форми (на початок року або за попередній рік)",
+    "kind": "COMMAND",
+    "effect": "REPORTING"
+   },
+   {
+    "name": "statements.edition.list",
+    "summary": "Видання форм фінансової звітності: рядки, мапа рахунків, контролі, періоди дії, крок подання",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "statements.form.get",
+    "summary": "Форма фінансової звітності за період з 1 січня: точні й подані значення, діагностика, контролі",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "statements.mapping.get",
+    "summary": "Мапінг рахунків на рядки фінзвітності (форми 1-м і 2-м) з версією",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "statements.package.get",
+    "summary": "Комплект фінансової звітності за період: форми за складом звітності, міжформні контролі, стан затвердження",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "statements.roundingAdjustment.set",
+    "summary": "Скоригувати округлення рядка форми на ±1 одиницю вручну з причиною (0 — скасувати)",
+    "kind": "COMMAND",
+    "effect": "REPORTING"
+   },
+   {
+    "name": "statements.shareEvents.get",
+    "summary": "Події акціонерного капіталу і дані розділу IV форми № 2 (П(С)БО 24)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "statements.shareEvents.set",
+    "summary": "Записати події акціонерного капіталу і дані розділу IV форми № 2",
+    "kind": "COMMAND",
+    "effect": "REPORTING"
+   }
+  ],
+  "model": {
+   "documentTypes": [],
+   "catalogTypes": [],
+   "reports": [
+    {
+     "code": "statements.balance_sheet",
+     "label": "Баланс (Звіт про фінансовий стан), форми № 1, 1-м, 1-мс",
+     "module": "statements",
+     "required": [
+      "org",
+      "date"
+     ]
+    },
+    {
+     "code": "statements.income_statement",
+     "label": "Звіт про фінансові результати, форми № 2, 2-м, 2-мс",
+     "module": "statements",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "statements.cash_flow_statement",
+     "label": "Звіт про рух грошових коштів, форми № 3, 3-н",
+     "module": "statements",
+     "required": [
+      "org",
+      "to"
+     ]
+    },
+    {
+     "code": "statements.equity_statement",
+     "label": "Звіт про власний капітал, форма № 4",
+     "module": "statements",
+     "required": [
+      "org",
+      "to"
+     ]
+    },
+    {
+     "code": "statements.statement_notes",
+     "label": "Примітки до річної фінансової звітності, форма № 5",
+     "module": "statements",
+     "required": [
+      "org",
+      "to"
+     ]
+    },
+    {
+     "code": "statements.enterprise_survey",
+     "label": "№ 1-підприємництво (річна): структурне обстеження підприємства",
+     "module": "statements",
+     "required": [
+      "org",
+      "year"
+     ]
+    }
+   ],
+   "registers": [],
+   "regforms": [
+    {
+     "code": "J0901107",
+     "label": "Фінансова звітність малого підприємства (форми № 1-м, № 2-м)",
+     "module": "statements"
+    },
+    {
+     "code": "J0901205",
+     "label": "Фінансова звітність мікропідприємства (форми № 1-мс, № 2-мс)",
+     "module": "statements"
+    },
+    {
+     "code": "J0900108",
+     "label": "Баланс (Звіт про фінансовий стан), форма № 1",
+     "module": "statements"
+    },
+    {
+     "code": "J0900207",
+     "label": "Звіт про фінансові результати (Звіт про сукупний дохід), форма № 2",
+     "module": "statements"
+    },
+    {
+     "code": "J0900904",
+     "label": "Звіт про рух грошових коштів (за прямим методом), форма № 3",
+     "module": "statements"
+    },
+    {
+     "code": "J0901005",
+     "label": "Звіт про власний капітал, форма № 4",
+     "module": "statements"
+    },
+    {
+     "code": "J0901602",
+     "label": "Звіт про рух грошових коштів (за непрямим методом), форма № 3-н",
+     "module": "statements"
+    },
+    {
+     "code": "J0901301",
+     "label": "Примітки до річної фінансової звітності, форма № 5",
+     "module": "statements"
+    },
+    {
+     "code": "S0400124",
+     "label": "№ 1-підприємництво (річна) «Структурне обстеження підприємства»",
+     "module": "statements"
+    }
+   ]
+  },
+  "guides": [
+   {
+    "topic": "close_year",
+    "label": "Закрити рік і затвердити фінзвітність",
+    "readOnly": false
+   }
+  ],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "closing": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "closing",
+  "kind": "MODULE",
+  "label": "Закриття періоду",
+  "summary": "Податок на прибуток і ПнВК (profitTax.*), річні коригування, журнал закриття; закриття місяця й року — closing.* ядра",
+  "methods": [
+   {
+    "name": "profitTax.capitalWithdrawalKind.list",
+    "summary": "Види операцій, прирівняних до виведення капіталу (податок на виведений капітал)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "profitTax.capitalWithdrawalTax.get",
+    "summary": "Податок на виведений капітал резидента Дія Сіті на особливих умовах за рік",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "profitTax.declaration.get",
+    "summary": "Декларація з податку на прибуток (J0100130): рядки, додаток РІ і XML для ДПС",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "profitTax.priorYearIncome.set",
+    "summary": "Введення доходу попереднього року (рядок 2280) для визначення режиму податку на прибуток",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   },
+   {
+    "name": "profitTax.regime.get",
+    "summary": "Режим податку на прибуток на рік за доходом попереднього року (поріг 40 млн грн)",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "profitTax.taxLoss.get",
+    "summary": "Від'ємне значення об'єкта оподаткування минулих років на 1 січня року",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "profitTax.taxLoss.set",
+    "summary": "Введення від'ємного значення об'єкта оподаткування минулих років на 1 січня року (0 — видалити)",
+    "kind": "COMMAND",
+    "effect": "LEDGER"
+   }
+  ],
+  "model": {
+   "documentTypes": [
+    {
+     "code": "closing.doubtful_debt_assessment",
+     "label": "Оцінка сумнівної дебіторської заборгованості",
+     "module": "closing",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "closing.loan_schedule",
+     "label": "Графік погашення довгострокової заборгованості",
+     "module": "closing",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "closing.capital_withdrawal",
+     "label": "Операція з виведення капіталу (Дія Сіті)",
+     "module": "closing",
+     "postable": true,
+     "commands": []
+    },
+    {
+     "code": "closing.capital_withdrawal_return",
+     "label": "Повернення за операцією з виведення капіталу (Дія Сіті)",
+     "module": "closing",
+     "postable": true,
+     "commands": []
+    }
+   ],
+   "catalogTypes": [],
+   "reports": [
+    {
+     "code": "closing.journal",
+     "label": "Журнал закриття періодів",
+     "module": "closing",
+     "required": [
+      "org",
+      "from",
+      "to"
+     ]
+    },
+    {
+     "code": "closing.profit_tax_declaration",
+     "label": "Декларація з податку на прибуток (J0100130)",
+     "module": "closing",
+     "required": [
+      "org",
+      "year"
+     ]
+    },
+    {
+     "code": "closing.vat_declaration",
+     "label": "Декларація з ПДВ (J0200126)",
+     "module": "closing",
+     "required": [
+      "org",
+      "period"
+     ]
+    }
+   ],
+   "registers": [
+    {
+     "code": "closing.capital_withdrawal_tax",
+     "label": "Податок на виведений капітал",
+     "module": "closing"
+    }
+   ],
+   "regforms": [
+    {
+     "code": "J0100130",
+     "label": "Податкова декларація з податку на прибуток підприємств",
+     "module": "closing"
+    }
+   ]
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра",
+  "alsoNamespace": {
+   "code": "closing",
+   "label": "Закриття місяця і року: стан, перегляд, закриття, відкриття",
+   "module": "engine",
+   "methods": 7
+  }
+ },
+ "demo": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "demo",
+  "kind": "MODULE",
+  "label": "Демо-дані",
+  "summary": "Шаблони демо-баз",
+  "methods": [
+   {
+    "name": "demo.seed",
+    "summary": "Заповнити базу демо-даними: рік операцій вигаданого підприємства із закриттям місяців і року",
+    "kind": "ADMIN",
+    "effect": "ADMIN",
+    "confirm": true
+   },
+   {
+    "name": "demo.template.list",
+    "summary": "Шаблони демо-підприємств для нової бази",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [],
+   "catalogTypes": [],
+   "reports": [],
+   "registers": [],
+   "regforms": []
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "migration": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "migration",
+  "kind": "MODULE",
+  "label": "Перенесення з BAS / 1С",
+  "summary": "Довідники й залишки з файлів XLSX і CSV",
+  "methods": [
+   {
+    "name": "migration.analyze",
+    "summary": "Розпізнавання файлів BAS / 1С: формат, кодування, вид таблиці, колонки",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "migration.batch.list",
+    "summary": "Журнал перенесень організації",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "migration.import",
+    "summary": "Перенесення довідників і залишків з файлів BAS / 1С",
+    "kind": "COMMAND",
+    "effect": "LEDGER",
+    "confirm": true
+   },
+   {
+    "name": "migration.preview",
+    "summary": "Попередній перегляд перенесення без збереження",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "migration.template.get",
+    "summary": "XLSX-шаблон таблиць перенесення",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [],
+   "catalogTypes": [],
+   "reports": [],
+   "registers": [],
+   "regforms": []
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра"
+ },
+ "server": {
+  "apiHash": "sha256:69a721b99557d022",
+  "code": "server",
+  "kind": "MODULE",
+  "label": "Сервер",
+  "summary": "Бази (режим app), вхід, сеанси",
+  "methods": [
+   {
+    "name": "auth.firstUser.create",
+    "summary": "Перший користувач бази без користувачів і вхід від його імені",
+    "kind": "COMMAND",
+    "effect": "ACCESS"
+   },
+   {
+    "name": "auth.login",
+    "summary": "Вхід у базу від імені користувача",
+    "kind": "COMMAND",
+    "effect": "ACCESS"
+   },
+   {
+    "name": "auth.logout",
+    "summary": "Вихід: завершує сеанс",
+    "kind": "COMMAND",
+    "effect": "ACCESS"
+   },
+   {
+    "name": "auth.status.get",
+    "summary": "Стан входу: режим сервера, сеанс за токеном, остання база, мережевий доступ",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "auth.user.list",
+    "summary": "Користувачі бази для екрана входу і чи потрібен перший користувач",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "bug.report",
+    "summary": "Повідомити про проблему: опис, знімок екрана й технічний журнал команді програми",
+    "kind": "COMMAND",
+    "effect": "EXTERNAL"
+   },
+   {
+    "name": "bug.token.check",
+    "summary": "Перевірити токени GitHub для звітів про проблему: дійсні й мають доступ до репозиторіїв",
+    "kind": "COMMAND",
+    "effect": "EXTERNAL"
+   },
+   {
+    "name": "bug.token.get",
+    "summary": "Токени звітів про проблему: ваші чи вбудовані, логін GitHub, остання перевірка",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "bug.token.reset",
+    "summary": "Скинути власні токени звітів про проблему: знову вбудовані токени програми",
+    "kind": "ADMIN",
+    "effect": "ADMIN"
+   },
+   {
+    "name": "bug.token.set",
+    "summary": "Зберегти власні токени GitHub для звітів про проблему й перевірити їх",
+    "kind": "ADMIN",
+    "effect": "ADMIN"
+   },
+   {
+    "name": "infobase.backup.create",
+    "summary": "Створює резервну копію бази",
+    "kind": "ADMIN",
+    "effect": "ADMIN"
+   },
+   {
+    "name": "infobase.backup.list",
+    "summary": "Резервні копії бази, від найновішої",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "infobase.copy",
+    "summary": "Копіює базу в нову базу",
+    "kind": "ADMIN",
+    "effect": "ADMIN"
+   },
+   {
+    "name": "infobase.create",
+    "summary": "Створює базу, порожню або з демо-шаблону, і робить її поточною; з firstUser — першого користувача і вхід",
+    "kind": "ADMIN",
+    "effect": "ADMIN"
+   },
+   {
+    "name": "infobase.delete",
+    "summary": "Переносить базу в кошик після резервної копії",
+    "kind": "ADMIN",
+    "effect": "ADMIN",
+    "confirm": true,
+    "irreversible": true
+   },
+   {
+    "name": "infobase.list",
+    "summary": "Список баз каталогу даних",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "infobase.rename",
+    "summary": "Перейменовує базу",
+    "kind": "ADMIN",
+    "effect": "ADMIN"
+   },
+   {
+    "name": "infobase.reset",
+    "summary": "Скидає базу після резервної копії: порожня або демо-шаблон",
+    "kind": "ADMIN",
+    "effect": "ADMIN",
+    "confirm": true,
+    "irreversible": true
+   },
+   {
+    "name": "infobase.restore",
+    "summary": "Відновлює базу з резервної копії після копії поточного стану",
+    "kind": "ADMIN",
+    "effect": "ADMIN",
+    "confirm": true,
+    "irreversible": true
+   },
+   {
+    "name": "infobase.reveal",
+    "summary": "Відкриває теку бази у файловому менеджері",
+    "kind": "COMMAND",
+    "effect": "EXTERNAL"
+   },
+   {
+    "name": "infobase.template.list",
+    "summary": "Шаблони демо-підприємств для нової бази",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "server.agentSetup.get",
+    "summary": "Підключення ШІ-агента: справжня адреса API цього сервера і шлях до програми ledgerd",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "server.network.get",
+    "summary": "Мережевий доступ: налаштування, чи слухає сервер мережу зараз, адреси для колег",
+    "kind": "QUERY",
+    "effect": "NONE"
+   },
+   {
+    "name": "server.network.set",
+    "summary": "Увімкнути або вимкнути доступ з локальної мережі (після перезапуску)",
+    "kind": "ADMIN",
+    "effect": "ADMIN",
+    "confirm": true
+   },
+   {
+    "name": "server.shutdown",
+    "summary": "Завершує роботу програми (режим app); лише з комп'ютера, де її запущено",
+    "kind": "COMMAND",
+    "effect": "EXTERNAL",
+    "confirm": true
+   },
+   {
+    "name": "session.end",
+    "summary": "Завершити сеанс іншого користувача цієї бази",
+    "kind": "COMMAND",
+    "effect": "ACCESS",
+    "confirm": true,
+    "irreversible": true
+   },
+   {
+    "name": "session.list",
+    "summary": "Сеанси поточної бази: хто працює, з якого комп'ютера, що відкрито",
+    "kind": "QUERY",
+    "effect": "NONE"
+   }
+  ],
+  "model": {
+   "documentTypes": [],
+   "catalogTypes": [],
+   "reports": [],
+   "registers": [],
+   "regforms": []
+  },
+  "guides": [],
+  "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра",
+  "namespaces": [
+   {
+    "code": "auth",
+    "label": "Вхід і сеанс",
+    "methods": 5
+   },
+   {
+    "code": "bug",
+    "label": "Повідомлення про проблему",
+    "methods": 5
+   },
+   {
+    "code": "infobase",
+    "label": "Бази даних (режим app)",
+    "methods": 11
+   },
+   {
+    "code": "server",
+    "label": "Сервер: мережеві налаштування, зупинка",
+    "methods": 4
+   },
+   {
+    "code": "session",
+    "label": "Сеанси користувачів",
+    "methods": 2
+   }
+  ],
+  "clientMethods": [
+   "presence.set"
+  ]
+ }
+}

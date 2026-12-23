@@ -1,0 +1,25 @@
+error[E0080]: index out of bounds: the length is 1 but the index is 1
+  --> tests/typed_ui/module_norm_of_another_kind.rs:7:43
+   |
+ 7 |   const FEE: Norm<engine::kernel::Amount> = Norm::amount(keys::def(
+   |  ___________________________________________^
+ 8 | |     "test_fee",
+ 9 | |     "Тест: збір, грн",
+10 | |     NormKind::Decimal,
+11 | |     Some(2),
+12 | | ));
+   | |__^ evaluation of `FEE` failed inside this call
+   |
+note: inside `engine::norms::Norm::<engine::prelude::Amount>::amount`
+  --> src/accounting/norms/keys.rs
+   |
+   | /         kind_is(
+   | |             matches!(def.kind, NormKind::Amount),
+   | |             "the kind of the parameter is not AMOUNT",
+   | |         );
+   | |_________^
+note: inside `engine::norms::keys::kind_is`
+  --> src/accounting/norms/keys.rs
+   |
+   |     THE_KIND_OF_THE_PARAMETER[if matches { 0 } else { 1 }]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here

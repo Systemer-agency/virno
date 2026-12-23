@@ -1,0 +1,240 @@
+{
+  "method": "norms.versions.withdraw",
+  "examples": [
+    {
+      "name": "Вилучити ту саму версію",
+      "description": "Сценарій «Журнал змін — зміна одного об'єкта показує один об'єкт», крок 5 «Вилучити ту саму версію»",
+      "params": [
+        {
+          "name": "code",
+          "value": "min_wage"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-07-01"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "mayTouchClosed": true
+        }
+      },
+      "x-source": {
+        "case": "audit/one-object-one-record",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Вилучення з підтвердженням — березень знову закритий",
+      "description": "Сценарій «Пробний запис версії норми — перелік закритих місяців, відмова без підтвердження, запис з підтвердженням», крок 14 «Вилучення з підтвердженням — березень знову закритий»",
+      "params": [
+        {
+          "name": "code",
+          "value": "min_wage"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-03-01"
+        },
+        {
+          "name": "confirmClosedMonths",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "closedMonths": [
+            {
+              "org": "$org",
+              "orgName": "ТОВ «Тестова організація»",
+              "restored": [
+                "2026-03"
+              ]
+            }
+          ],
+          "notices": [
+            {
+              "field": "",
+              "message": "Після збереження знову закриті без перезакриття: ТОВ «Тестова організація» — березень 2026",
+              "code": "engine.norm_change_touches_closed_months",
+              "params": {
+                "confirm": {
+                  "via": "PARAM",
+                  "method": "norms.versions.set",
+                  "param": "confirmClosedMonths"
+                }
+              },
+              "fix": {
+                "kind": "ACTION",
+                "target": "METHOD",
+                "method": "closing.month.close",
+                "how": "Підтвердьте запис і перезакрийте названі місяці"
+              }
+            }
+          ],
+          "mayTouchClosed": true
+        }
+      },
+      "x-source": {
+        "case": "closing/norm-trial-write-closed-month",
+        "step": 14,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Пробне вилучення — березень знову стане закритим",
+      "description": "Сценарій «Пробний запис версії норми — перелік закритих місяців, відмова без підтвердження, запис з підтвердженням», крок 12 «Пробне вилучення — березень знову стане закритим»",
+      "params": [
+        {
+          "name": "code",
+          "value": "min_wage"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-03-01"
+        },
+        {
+          "name": "trial",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": false,
+          "trial": true,
+          "closedMonths": [
+            {
+              "org": "$org",
+              "orgName": "ТОВ «Тестова організація»",
+              "restored": [
+                "2026-03"
+              ]
+            }
+          ],
+          "notices": [
+            {
+              "field": "",
+              "message": "Після збереження знову закриті без перезакриття: ТОВ «Тестова організація» — березень 2026",
+              "code": "engine.norm_change_touches_closed_months",
+              "params": {
+                "confirm": {
+                  "via": "PARAM",
+                  "method": "norms.versions.set",
+                  "param": "confirmClosedMonths"
+                }
+              },
+              "fix": {
+                "kind": "ACTION",
+                "target": "METHOD",
+                "method": "closing.month.close",
+                "how": "Підтвердьте запис і перезакрийте названі місяці"
+              }
+            }
+          ],
+          "mayTouchClosed": true
+        }
+      },
+      "x-source": {
+        "case": "closing/norm-trial-write-closed-month",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Версії на дату немає — 1004",
+      "description": "Сценарій «Своя версія норми — вилучення, «Прийняти вбудовану» і відмови для вбудованої», крок 14 «Версії на дату немає — 1004»",
+      "params": [
+        {
+          "name": "code",
+          "value": "min_wage"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-02-01"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Версії норми «Мінімальна заробітна плата (місячна)» з 01.02.2026 (нормативний акт) немає",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "norm",
+          "id": "min_wage"
+        }
+      },
+      "x-source": {
+        "case": "engine-data/norm-withdraw-and-accept-builtin",
+        "step": 14,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Вилучити вже вилучену — відмова",
+      "description": "Сценарій «Своя версія норми — вилучення, «Прийняти вбудовану» і відмови для вбудованої», крок 12 «Вилучити вже вилучену — відмова»",
+      "params": [
+        {
+          "name": "code",
+          "value": "min_wage"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-01"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Вашу версію норми «Мінімальна заробітна плата (місячна)» з 01.01.2026 уже вилучено: вона лишається в історії, розрахунки її не беруть",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "engine-data/norm-withdraw-and-accept-builtin",
+        "step": 12,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Вилучення без підтвердження — відмова",
+      "description": "Сценарій «Пробний запис версії норми — перелік закритих місяців, відмова без підтвердження, запис з підтвердженням», крок 13 «Вилучення без підтвердження — відмова»",
+      "params": [
+        {
+          "name": "code",
+          "value": "min_wage"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-03-01"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Зміна повертає норму до стану, з яким закрито місяці: ТОВ «Тестова організація» — березень 2026 — вони знову стануть закритими без перезакриття. Підтвердьте запис, щоб зберегти зміну",
+        "data": {
+          "kind": "CLOSED_MONTHS",
+          "months": [
+            {
+              "org": "$org",
+              "period": "2026-03",
+              "restored": true
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/norm-trial-write-closed-month",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

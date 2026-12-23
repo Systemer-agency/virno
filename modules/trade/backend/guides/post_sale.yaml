@@ -1,0 +1,56 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade.
+topic: post_sale
+label: Провести реалізацію товарів
+module: trade
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 20
+summary: Знайти покупця, договір продажу, склад і товар; створити реалізацію з заготовки; записати й провести; переглянути проводки
+demo: demo_trade
+norms:
+  - "НП(С)БО 15 «Дохід», п. 8 (дохід без ПДВ)"
+  - "НП(С)БО 9 «Запаси», п. 16 (собівартість вибуття за методом ФІФО)"
+  - "ПКУ п. 187.1 (податкове зобов'язання за першою подією — відвантаження)"
+notes:
+  - "Поля шапки й таблиць — api.schema {ref: \"doc:trade.sales_invoice\", purpose: \"POST\"}."
+  - "Від'ємний залишок товару — помилка 1003 з data.shortages; не обходьте її."
+  - "Ціна в рядку — з ПДВ, якщо так встановлено в шапці (vatMode); суми рахує сервер."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Покупець
+    call: catalog.list
+    params: {type: counterparty, org: $org, search: Альфа, choice: {form: "document:trade.sales_invoice", field: counterparty, org: $org}}
+    save: {customer: /items/0/id}
+  - title: Договір продажу цього покупця
+    call: catalog.list
+    params: {type: contract, org: $org, choice: {form: "document:trade.sales_invoice", field: contract, org: $org, values: {counterparty: $customer}}}
+    save: {contract: /items/0/id}
+  - title: Склад
+    call: catalog.list
+    params: {type: warehouse, org: $org, search: Основний, choice: {form: "document:trade.sales_invoice", field: warehouse, org: $org}}
+    save: {warehouse: /items/0/id}
+  - title: Товар
+    call: catalog.list
+    params: {type: item, search: Цукор, choice: {form: "document:trade.sales_invoice", table: goods, field: item, org: $org}}
+    save: {item: /items/0/id}
+  - title: Заготовка документа на робочу дату
+    call: doc.new
+    params: {type: trade.sales_invoice, org: $org, date: $today}
+    save: {draft: /}
+  - title: Записати й провести
+    call: doc.save
+    params:
+      doc:
+        $merge: $draft
+        header: {counterparty: $customer, contract: $contract, warehouse: $warehouse}
+        tables:
+          goods: [{item: $item, qty: "2", price: "120.00"}]
+      post: true
+    save: {sale: /id}
+    expect: {/status: POSTED}
+  - title: Проводки й рухи регістрів
+    call: doc.movements.get
+    params: {id: $sale}
+    note: Дт 361 Кт 702 — дохід, Дт 702 Кт 641 — податкове зобов'язання, Дт 902 Кт 281 — собівартість

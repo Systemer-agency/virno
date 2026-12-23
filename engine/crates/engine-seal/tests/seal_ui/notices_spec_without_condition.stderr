@@ -1,0 +1,5 @@
+error[E0063]: missing field `condition` in initializer of `NoticeSpec`
+ --> tests/seal_ui/notices_spec_without_condition.rs:7:46
+  |
+7 |         CodeMissing = "demo.code_missing" => NoticeSpec {
+  |                                              ^^^^^^^^^^ missing `condition`

@@ -1,0 +1,68 @@
+error[E0433]: cannot find `testing` in `engine`
+  --> tests/seal_ui/derived_raw_ledger.rs:10:21
+   |
+10 |     let _ = engine::testing::derived_raw(tx);
+   |                     ^^^^^^^ could not find `testing` in `engine`
+   |
+note: found an item that was configured out
+  --> $WORKSPACE/engine/crates/engine/src/lib.rs
+   |
+   | #[cfg(any(test, feature = "test-stubs"))]
+   |          ------------------------------ the item is gated here
+   | pub use accounting::testing;
+   |                     ^^^^^^^
+
+error[E0599]: no method named `insert_costing_request` found for mutable reference `&mut engine::DerivedTx<'_, '_>` in the current scope
+ --> tests/seal_ui/derived_raw_ledger.rs:8:8
+  |
+8 |     tx.insert_costing_request(rec, req)?;
+  |        ^^^^^^^^^^^^^^^^^^^^^^
+  |
+help: there is a method `costing_requests` with a similar name, but with different arguments
+ --> $WORKSPACE/engine/crates/engine/src/platform/document/posting/reads.rs
+  |
+  |                   fn $name(&self $(, $arg: $ty)*) -> $ret;
+  |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+  | / posting_reads! {
+  | |     bounded {
+  | |     /// The application registry: metadata of documents, catalogs, registers, the ports.
+  | |     fn app(&self) -> &App;
+... |
+  | | }
+  | |_- in this macro invocation
+  = note: this error originates in the macro `posting_reads` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no method named `clear_movements` found for mutable reference `&mut engine::DerivedTx<'_, '_>` in the current scope
+ --> tests/seal_ui/derived_raw_ledger.rs:9:8
+  |
+9 |     tx.clear_movements(&rec.id())?;
+  |        ^^^^^^^^^^^^^^^
+  |
+help: there is a method `movements` with a similar name
+  |
+9 -     tx.clear_movements(&rec.id())?;
+9 +     tx.movements(&rec.id())?;
+  |
+
+error[E0308]: mismatched types
+  --> tests/seal_ui/derived_raw_ledger.rs:11:34
+   |
+11 |     let raw: &mut WriteCtx<'_> = tx;
+   |              -----------------   ^^ expected `&mut WriteCtx<'_>`, found `&mut DerivedTx<'_, '_>`
+   |              |
+   |              expected due to this
+   |
+   = note: expected mutable reference `&mut engine::WriteCtx<'_>`
+              found mutable reference `&mut engine::DerivedTx<'_, '_>`
+
+error[E0624]: method `run_calculators` is private
+  --> tests/seal_ui/derived_raw_ledger.rs:12:9
+   |
+12 |     raw.run_calculators()
+   |         ^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/document/posting/pipeline.rs
+   |
+   |     pub(crate) fn run_calculators(&mut self) -> Result<()> {
+   |     ------------------------------------------------------ private method defined here

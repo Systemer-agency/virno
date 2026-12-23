@@ -1,0 +1,178 @@
+{
+  "method": "hr.militaryReconciliation.fill",
+  "examples": [
+    {
+      "name": "Заповнити — розбіжності з картки",
+      "description": "Сценарій «Звіряння військового обліку: без звіряння з ТЦК — warning з 01.11, error з 02.12; «Заповнити» — розбіжності з картки; журнал за додатком 9», крок 4 «Заповнити — розбіжності з картки»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.military_reconciliation",
+            "org": "$org",
+            "date": "2026-11-20",
+            "header": {
+              "kind": "TCK",
+              "tck": "$tck",
+              "checkedBy": "$inspector_p"
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$filled",
+          "type": "hr.military_reconciliation",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-20",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "kind": "TCK",
+            "tck": "$tck",
+            "checkedBy": "$inspector_p",
+            "kind$": "Звіряння з ТЦК та СП",
+            "tck$": "Дарницький РТЦК та СП м. Києва",
+            "checkedBy$": "Коваль Оксана Петрівна",
+            "checkedBy$role": null,
+            "checkedBy$role$": null
+          },
+          "tables": {
+            "discrepancies": [
+              {
+                "employee": "$worker",
+                "field": "Номер облікового запису в Реєстрі",
+                "inList": "немає",
+                "fixed": false,
+                "employee$": "Дорошенко Дмитро Олегович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              },
+              {
+                "employee": "$worker",
+                "field": "ВОС",
+                "inList": "не вказано",
+                "fixed": false,
+                "employee$": "Дорошенко Дмитро Олегович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ]
+          },
+          "totals": {},
+          "parties": [
+            {
+              "field": "checkedBy",
+              "table": null,
+              "row": null,
+              "role": null,
+              "role$": null,
+              "side": null,
+              "settles": false,
+              "id": "$inspector_p",
+              "name": "Коваль Оксана Петрівна"
+            },
+            {
+              "field": "employee",
+              "table": "discrepancies",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$worker",
+              "name": "Дорошенко Дмитро Олегович"
+            },
+            {
+              "field": "employee",
+              "table": "discrepancies",
+              "row": 1,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$worker",
+              "name": "Дорошенко Дмитро Олегович"
+            }
+          ],
+          "typeLabel": "Звіряння військового обліку",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "hr/military-reconciliation",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Заповнити можна лише звіряння військового обліку",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 20 «Заповнити можна лише звіряння військового обліку»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.tck_notice",
+            "org": "$org",
+            "date": "2026-11-05",
+            "header": {}
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Заповнити можна лише звіряння військового обліку",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "doc.type",
+              "message": "Заповнити можна лише звіряння військового обліку",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/header/doc/type"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 20,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

@@ -1,0 +1,74 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "ref": "error:VALIDATION",
+ "error": {
+  "code": 1001,
+  "message": "Помилка перевірки полів"
+ },
+ "hint": {
+  "code": 1001,
+  "kind": "VALIDATION",
+  "next": "Виправте поля з data.messages (pointer) і повторіть"
+ },
+ "schema": {
+  "type": "object",
+  "required": [
+   "kind",
+   "messages"
+  ],
+  "properties": {
+   "kind": {
+    "const": "VALIDATION"
+   },
+   "messages": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/FieldError"
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "FieldError": {
+    "type": "object",
+    "title": "Помилка поля",
+    "required": [
+     "field",
+     "message",
+     "code",
+     "pointer"
+    ],
+    "properties": {
+     "field": {
+      "type": "string",
+      "description": "Шлях поля: org, goods[2].qty, data.edrpou"
+     },
+     "message": {
+      "type": "string",
+      "description": "Текст українською з назвою поля"
+     },
+     "code": {
+      "type": "string",
+      "description": "Код LIVR (REQUIRED, WRONG_DATE…), код перевірки рушія або BUSINESS_RULE"
+     },
+     "rule": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Правило LIVR, що не пройшло"
+     },
+     "params": {
+      "description": "Аргументи правила"
+     },
+     "pointer": {
+      "type": "string",
+      "description": "JSON Pointer значення в запиті: /tables/goods/2/qty, /data/edrpou, /codes/1/kind"
+     }
+    }
+   }
+  },
+  "errors": {}
+ }
+}

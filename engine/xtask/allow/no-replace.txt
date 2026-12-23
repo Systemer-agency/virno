@@ -1,0 +1,12 @@
+# Allowlist of `cargo xtask check-deps`, check `no-replace` (engine/xtask/README.md).
+# No SQL of the product replaces a row: INSERT OR REPLACE and REPLACE INTO delete the row in the
+# way past the meaning of the guard triggers (recursive_triggers=ON); a change is an UPDATE or an
+# upsert ON CONFLICT DO UPDATE. In the production code of every scanned crate, a string literal
+# with OR REPLACE or REPLACE INTO. The list is empty and stays so (a ban). Key: file, count of
+# literals.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

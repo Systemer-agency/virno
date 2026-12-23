@@ -1,0 +1,11 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 62937c62dc702a52e7e9ad55e54982d79229584ec98f5e3aa43a39ae12e3efab # shrinks to ops = [Sale(1, 100, None)]
+cc c27b2c3efaf47de397125008c787a52eb558bff50806ed71aec7b3bb37f1a77a # shrinks to ops = [Pay(24143), Sale(4, 4705, Some((1, 11649)))]
+cc 2c964571408db3ed5130eedebd8904bbb2158c8b2e1c6938c1d1dd83aa816638 # shrinks to ops = [Pay(82561), Sale(1, 8871, None), Sale(4, 35324, None), Pay(192709)]
+cc c462881807d9ce696d90337c44841ed893b22cdde9f5862ec700d3fc1b670ee3 # shrinks to ops = [Sale(1, 100, None), Return(25)]
+cc 43eeb5776633b8b9626befd13e7393ee0a7dd0217f45e919832a99b852e781eb # shrinks to ops = [Pay(100), Refund(5)]

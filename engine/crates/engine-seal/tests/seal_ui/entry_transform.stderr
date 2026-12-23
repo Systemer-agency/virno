@@ -1,0 +1,19 @@
+error[E0603]: module `transform` is private
+ --> tests/seal_ui/entry_transform.rs:3:31
+  |
+3 | use engine::platform::ledger::transform::EntryTransformExt;
+  |                               ^^^^^^^^^  ----------------- trait `EntryTransformExt` is not publicly re-exported
+  |                               |
+  |                               private module
+  |
+note: the module `transform` is defined here
+ --> $WORKSPACE/engine/crates/engine/src/platform/ledger/mod.rs
+  |
+  | pub(crate) mod transform;
+  | ^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `entry_transform` found for mutable reference `&mut AppBuilder` in the current scope
+ --> tests/seal_ui/entry_transform.rs:6:9
+  |
+6 |     app.entry_transform(|_ctx, _write, _entry| Ok(Some(Vec::new())));
+  |         ^^^^^^^^^^^^^^^ method not found in `&mut AppBuilder`

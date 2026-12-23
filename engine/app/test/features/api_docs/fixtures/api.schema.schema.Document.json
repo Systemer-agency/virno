@@ -1,0 +1,197 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "ref": "schema:Document",
+ "key": "Document",
+ "title": "Документ",
+ "module": null,
+ "schema": {
+  "type": "object",
+  "title": "Документ",
+  "description": "Документ, як його повертає сервер: реквізити, шапка й табличні частини за метаданими типу (тіло — api.schema {ref: \"doc:<type>\"}), поруч із посиланнями — їхній текст «<поле>$»",
+  "required": [
+   "type",
+   "org",
+   "date",
+   "header",
+   "tables"
+  ],
+  "properties": {
+   "id": {
+    "$ref": "#/components/schemas/Id"
+   },
+   "type": {
+    "type": "string",
+    "description": "Код типу документа (meta.documentTypes)",
+    "x-ref": {
+     "kind": "DOCUMENT_TYPE"
+    }
+   },
+   "typeLabel": {
+    "type": "string"
+   },
+   "org": {
+    "$ref": "#/components/schemas/Id"
+   },
+   "number": {
+    "type": "string"
+   },
+   "date": {
+    "$ref": "#/components/schemas/Date"
+   },
+   "seq": {
+    "type": [
+     "integer",
+     "null"
+    ]
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "DRAFT",
+     "POSTED"
+    ],
+    "x-enumLabels": {
+     "DRAFT": "Чернетка",
+     "POSTED": "Проведено"
+    }
+   },
+   "deletionMark": {
+    "type": "boolean"
+   },
+   "version": {
+    "type": [
+     "integer",
+     "null"
+    ]
+   },
+   "basedOn": {
+    "anyOf": [
+     {
+      "$ref": "#/components/schemas/Id"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "comment": {
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "header": {
+    "type": "object",
+    "x-bodyRef": "doc:{type}",
+    "patternProperties": {
+     "\\$$": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "readOnly": true,
+      "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+     }
+    }
+   },
+   "tables": {
+    "type": "object",
+    "x-bodyRef": "doc:{type}",
+    "additionalProperties": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "patternProperties": {
+       "\\$$": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "readOnly": true,
+        "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+       }
+      }
+     }
+    }
+   },
+   "totals": {
+    "type": [
+     "object",
+     "null"
+    ]
+   },
+   "availableActions": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "id",
+      "enabled"
+     ],
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "enabled": {
+       "type": "boolean"
+      },
+      "reason": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "fieldStates": {
+    "type": "object"
+   },
+   "warnings": {
+    "type": "array",
+    "items": {
+     "type": "object"
+    }
+   },
+   "choiceNotices": {
+    "type": "array",
+    "items": {
+     "type": "object"
+    }
+   }
+  },
+  "patternProperties": {
+   "\\$$": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "readOnly": true,
+    "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Id": {
+    "examples": [
+     "0190a000-0000-7000-8000-000000000001"
+    ],
+    "title": "Ідентифікатор",
+    "description": "Ідентифікатор об'єкта: UUID (RFC 9562) рядком; сервер видає UUIDv7 малими літерами",
+    "type": "string",
+    "format": "uuid",
+    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+   },
+   "Date": {
+    "type": "string",
+    "format": "date",
+    "title": "Дата",
+    "description": "Дата «РРРР-ММ-ДД»; рік від 1900 до 2200",
+    "pattern": "^(19|20|21|22)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+    "examples": [
+     "2026-03-15"
+    ]
+   }
+  },
+  "errors": {}
+ },
+ "related": []
+}

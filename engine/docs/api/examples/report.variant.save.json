@@ -1,0 +1,242 @@
+{
+  "method": "report.variant.save",
+  "examples": [
+    {
+      "name": "Новий варіант параметрів ОСВ",
+      "description": "Сценарій «Варіанти параметрів ОСВ — збереження, конфлікт версій, типовий варіант, вилучення, історія, перенесення», крок 1 «Новий варіант параметрів ОСВ»",
+      "params": [
+        {
+          "name": "kind",
+          "value": "PARAMS"
+        },
+        {
+          "name": "report",
+          "value": "trial_balance"
+        },
+        {
+          "name": "name",
+          "value": "Рахунок 361 з субконто"
+        },
+        {
+          "name": "spec",
+          "value": {
+            "params": {
+              "account": "361",
+              "bySubconto": 1
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$v1",
+          "kind": "PARAMS",
+          "report": "trial_balance",
+          "name": "Рахунок 361 з субконто",
+          "description": "",
+          "folder": "",
+          "section": null,
+          "template": null,
+          "version": 1,
+          "deletionMark": false,
+          "isDefault": false,
+          "createdAt": "2026-03-15T10:00:00Z",
+          "updatedAt": "2026-03-15T10:00:00Z",
+          "updatedByName": "Система",
+          "spec": {
+            "params": {
+              "account": "361",
+              "bySubconto": 1
+            }
+          },
+          "params": [
+            {
+              "name": "org",
+              "label": "Організація",
+              "kind": "REF",
+              "required": true,
+              "readOnly": false,
+              "refType": "organization"
+            },
+            {
+              "name": "from",
+              "label": "Початок періоду",
+              "kind": "DATE",
+              "required": true,
+              "readOnly": false
+            },
+            {
+              "name": "to",
+              "label": "Кінець періоду",
+              "kind": "DATE",
+              "required": true,
+              "readOnly": false
+            }
+          ],
+          "problems": []
+        },
+        "x-truncated": {
+          "/params": 8
+        }
+      },
+      "x-source": {
+        "case": "_examples/report-param-variants",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перейменувати — версія 2",
+      "description": "Сценарій «Варіанти параметрів ОСВ — збереження, конфлікт версій, типовий варіант, вилучення, історія, перенесення», крок 3 «Перейменувати — версія 2»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$v1"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "kind",
+          "value": "PARAMS"
+        },
+        {
+          "name": "report",
+          "value": "trial_balance"
+        },
+        {
+          "name": "name",
+          "value": "Покупці (361) з субконто"
+        },
+        {
+          "name": "spec",
+          "value": {
+            "params": {
+              "account": "361",
+              "bySubconto": 1
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$v1",
+          "kind": "PARAMS",
+          "report": "trial_balance",
+          "name": "Покупці (361) з субконто",
+          "description": "",
+          "folder": "",
+          "section": null,
+          "template": null,
+          "version": 2,
+          "deletionMark": false,
+          "isDefault": false,
+          "createdAt": "2026-03-15T10:00:00Z",
+          "updatedAt": "2026-03-15T10:00:00Z",
+          "updatedByName": "Система",
+          "spec": {
+            "params": {
+              "account": "361",
+              "bySubconto": 1
+            }
+          },
+          "params": [
+            {
+              "name": "org",
+              "label": "Організація",
+              "kind": "REF",
+              "required": true,
+              "readOnly": false,
+              "refType": "organization"
+            },
+            {
+              "name": "from",
+              "label": "Початок періоду",
+              "kind": "DATE",
+              "required": true,
+              "readOnly": false
+            },
+            {
+              "name": "to",
+              "label": "Кінець періоду",
+              "kind": "DATE",
+              "required": true,
+              "readOnly": false
+            }
+          ],
+          "problems": []
+        },
+        "x-truncated": {
+          "/params": 8
+        }
+      },
+      "x-source": {
+        "case": "_examples/report-param-variants",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Зберегти стару копію (версія 1) — конфлікт версій",
+      "description": "Сценарій «Варіанти параметрів ОСВ — збереження, конфлікт версій, типовий варіант, вилучення, історія, перенесення», крок 4 «Зберегти стару копію (версія 1) — конфлікт версій»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$v1"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "kind",
+          "value": "PARAMS"
+        },
+        {
+          "name": "report",
+          "value": "trial_balance"
+        },
+        {
+          "name": "name",
+          "value": "Стара копія"
+        },
+        {
+          "name": "spec",
+          "value": {
+            "params": {
+              "account": "361"
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1005,
+        "message": "Поки ви редагували варіант «Покупці (361) з субконто», його змінено: Система, 10:00 (версія 2, у вашій формі — 1). Ваші зміни ще не записано: перечитайте варіант і повторіть зміни",
+        "data": {
+          "kind": "CONFLICT",
+          "entity": "report_variant",
+          "id": "$v1",
+          "currentVersion": 2,
+          "yourVersion": 1,
+          "changedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "changedAt": "2026-03-15T10:00:00Z",
+          "action": "SAVE"
+        }
+      },
+      "x-source": {
+        "case": "_examples/report-param-variants",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

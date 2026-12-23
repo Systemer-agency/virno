@@ -1,0 +1,304 @@
+{
+  "method": "notices.list",
+  "examples": [
+    {
+      "name": "Повний каталог",
+      "description": "Сценарій «Каталог попереджень — умова, норма, дія і підтвердження кожного попередження», крок 1 «Повний каталог»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "engine.org_katottg_whole_city",
+            "owner": "engine",
+            "severity": "WARNING",
+            "citation": "Кодифікатор адміністративно-територіальних одиниць, наказ Мінрегіону від 26.11.2020 № 290 рівень району в місті",
+            "label": "Код за КАТОТТГ — місто без району",
+            "kind": "WARNING",
+            "condition": "У картці організації код за КАТОТТГ міста Києва чи Севастополя в цілому (цифри району міста — 00), а не району міста",
+            "norm": {
+              "kind": "LAW",
+              "act": "Кодифікатор адміністративно-територіальних одиниць, наказ Мінрегіону від 26.11.2020 № 290",
+              "article": "рівень району в місті"
+            },
+            "fix": {
+              "kind": "ACTION",
+              "target": "FIELD",
+              "object": "organization",
+              "field": "katottg",
+              "how": "Укажіть у картці організації код за КАТОТТГ району міста, у якому вона розташована"
+            }
+          },
+          {
+            "code": "engine.org_koatuu_missing",
+            "owner": "engine",
+            "severity": "WARNING",
+            "citation": "XSD форм фінансової звітності J0900108, J0901107, J0901205, J0901301 (реєстр електронних форм ДПС) елемент HKOATUU, обов'язковий",
+            "label": "Не заповнено код за КОАТУУ",
+            "kind": "WARNING",
+            "condition": "Юридична особа без коду за КОАТУУ в картці організації; ФОП не попереджається — фінансової звітності за формами № 1-м, № 2-м він не подає",
+            "norm": {
+              "kind": "LAW",
+              "act": "XSD форм фінансової звітності J0900108, J0901107, J0901205, J0901301 (реєстр електронних форм ДПС)",
+              "article": "елемент HKOATUU, обов'язковий"
+            },
+            "fix": {
+              "kind": "ACTION",
+              "target": "FIELD",
+              "object": "organization",
+              "field": "koatuu",
+              "how": "Заповніть код за КОАТУУ в картці організації"
+            }
+          },
+          {
+            "code": "engine.org_signatory_name_as_edr",
+            "owner": "engine",
+            "severity": "WARNING",
+            "citation": "",
+            "label": "ПІБ підписанта — як у ЄДР",
+            "kind": "WARNING",
+            "condition": "У картці організації ПІБ керівника чи головного бухгалтера записано не у форматі підпису «Власне ім'я ПРІЗВИЩЕ» (наприклад, «Прізвище Ім'я По батькові», як у ЄДР)",
+            "norm": {
+              "kind": "READING"
+            },
+            "fix": {
+              "kind": "ACTION",
+              "target": "FIELD",
+              "object": "organization",
+              "field": "directorName",
+              "how": "Нічого не робіть, якщо підпис у друкованих формах правильний; інакше запишіть ПІБ у форматі «Власне ім'я ПРІЗВИЩЕ»"
+            }
+          }
+        ],
+        "x-truncated": {
+          "": 863
+        }
+      },
+      "x-source": {
+        "case": "engine-core/notices-catalogue",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Відбір за модулем — лише попередження ядра",
+      "description": "Сценарій «Каталог попереджень — умова, норма, дія і підтвердження кожного попередження», крок 2 «Відбір за модулем — лише попередження ядра»",
+      "params": [
+        {
+          "name": "module",
+          "value": "engine"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "engine.org_katottg_whole_city",
+            "owner": "engine",
+            "severity": "WARNING",
+            "citation": "Кодифікатор адміністративно-територіальних одиниць, наказ Мінрегіону від 26.11.2020 № 290 рівень району в місті",
+            "label": "Код за КАТОТТГ — місто без району",
+            "kind": "WARNING",
+            "condition": "У картці організації код за КАТОТТГ міста Києва чи Севастополя в цілому (цифри району міста — 00), а не району міста",
+            "norm": {
+              "kind": "LAW",
+              "act": "Кодифікатор адміністративно-територіальних одиниць, наказ Мінрегіону від 26.11.2020 № 290",
+              "article": "рівень району в місті"
+            },
+            "fix": {
+              "kind": "ACTION",
+              "target": "FIELD",
+              "object": "organization",
+              "field": "katottg",
+              "how": "Укажіть у картці організації код за КАТОТТГ району міста, у якому вона розташована"
+            }
+          },
+          {
+            "code": "engine.org_koatuu_missing",
+            "owner": "engine",
+            "severity": "WARNING",
+            "citation": "XSD форм фінансової звітності J0900108, J0901107, J0901205, J0901301 (реєстр електронних форм ДПС) елемент HKOATUU, обов'язковий",
+            "label": "Не заповнено код за КОАТУУ",
+            "kind": "WARNING",
+            "condition": "Юридична особа без коду за КОАТУУ в картці організації; ФОП не попереджається — фінансової звітності за формами № 1-м, № 2-м він не подає",
+            "norm": {
+              "kind": "LAW",
+              "act": "XSD форм фінансової звітності J0900108, J0901107, J0901205, J0901301 (реєстр електронних форм ДПС)",
+              "article": "елемент HKOATUU, обов'язковий"
+            },
+            "fix": {
+              "kind": "ACTION",
+              "target": "FIELD",
+              "object": "organization",
+              "field": "koatuu",
+              "how": "Заповніть код за КОАТУУ в картці організації"
+            }
+          },
+          {
+            "code": "engine.org_signatory_name_as_edr",
+            "owner": "engine",
+            "severity": "WARNING",
+            "citation": "",
+            "label": "ПІБ підписанта — як у ЄДР",
+            "kind": "WARNING",
+            "condition": "У картці організації ПІБ керівника чи головного бухгалтера записано не у форматі підпису «Власне ім'я ПРІЗВИЩЕ» (наприклад, «Прізвище Ім'я По батькові», як у ЄДР)",
+            "norm": {
+              "kind": "READING"
+            },
+            "fix": {
+              "kind": "ACTION",
+              "target": "FIELD",
+              "object": "organization",
+              "field": "directorName",
+              "how": "Нічого не робіть, якщо підпис у друкованих формах правильний; інакше запишіть ПІБ у форматі «Власне ім'я ПРІЗВИЩЕ»"
+            }
+          }
+        ],
+        "x-truncated": {
+          "": 90
+        }
+      },
+      "x-source": {
+        "case": "engine-core/notices-catalogue",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Відбір за видом — лише ті, що потребують підтвердження",
+      "description": "Сценарій «Каталог попереджень — умова, норма, дія і підтвердження кожного попередження», крок 3 «Відбір за видом — лише ті, що потребують підтвердження»",
+      "params": [
+        {
+          "name": "kind",
+          "value": "CONFIRM"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "engine.norm_change_touches_closed_months",
+            "owner": "engine",
+            "severity": "WARNING",
+            "citation": "",
+            "label": "Зміна норми зачіпає закриті місяці",
+            "kind": "CONFIRM",
+            "confirmation": {
+              "via": "PARAM",
+              "method": "norms.versions.set",
+              "param": "confirmClosedMonths"
+            },
+            "condition": "Нова версія норми чи її вилучення змінює значення норми на дати, які прочитав закритий місяць, що її вживав",
+            "norm": {
+              "kind": "PROGRAM",
+              "reason": "Закритий місяць рахували за попереднім значенням норми: після запису він потребує перезакриття (або знову стає закритим без нього)"
+            },
+            "fix": {
+              "kind": "ACTION",
+              "target": "METHOD",
+              "method": "closing.month.close",
+              "how": "Підтвердьте запис і перезакрийте названі місяці"
+            }
+          },
+          {
+            "code": "trade.unit_codes_non_standard",
+            "owner": "trade",
+            "severity": "WARNING",
+            "citation": "",
+            "label": "Нестандартний VIN-код чи IMEI не підтверджено",
+            "kind": "CONFIRM",
+            "confirmation": {
+              "via": "FIELD",
+              "object": "trade.sales_invoice",
+              "field": "goods.unitCodesConfirmed"
+            },
+            "condition": "Код одиниці в рядку реалізації не має формату VIN-коду (17 знаків) чи IMEI (15 цифр з контрольною цифрою), а позначку «Нестандартні коди підтверджено» в рядку не поставлено",
+            "norm": {
+              "kind": "READING"
+            },
+            "fix": {
+              "kind": "ACTION",
+              "target": "FIELD",
+              "object": "trade.sales_invoice",
+              "field": "goods.unitCodes",
+              "how": "Виправте VIN-код чи IMEI в рядку або, якщо код одиниці справді такий, позначте «Нестандартні коди підтверджено»"
+            }
+          },
+          {
+            "code": "vat.declaration_ledger_mismatch",
+            "owner": "vat",
+            "severity": "WARNING",
+            "citation": "ПКУ п. 200.1",
+            "label": "Декларація з ПДВ не збігається з обліком",
+            "kind": "CONFIRM",
+            "confirmation": {
+              "via": "PARAM",
+              "method": "regforms.export",
+              "param": "confirmed"
+            },
+            "condition": "Податкові зобов'язання чи податковий кредит декларації з ПДВ за період (до округлення) не дорівнюють оборотам рахунку 641 (ПДВ) за той самий період; перевіряється, коли декларацію вивантажують для подання",
+            "norm": {
+              "kind": "LAW",
+              "act": "ПКУ",
+              "article": "п. 200.1"
+            },
+            "fix": {
+              "kind": "ACTION",
+              "target": "REPORT",
+              "code": "vat.declaration_lines",
+              "how": "Звірте рядки декларації з проводками в розшифровці декларації: виправте облік або, якщо декларація правильна, вивантажте її з підтвердженням"
+            }
+          }
+        ],
+        "x-truncated": {
+          "": 1
+        }
+      },
+      "x-source": {
+        "case": "engine-core/notices-catalogue",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідомий вид — помилка параметрів",
+      "description": "Сценарій «Каталог попереджень — умова, норма, дія і підтвердження кожного попередження», крок 4 «Невідомий вид — помилка параметрів»",
+      "params": [
+        {
+          "name": "kind",
+          "value": "NOTICE"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Вид попередження»: недопустиме значення «NOTICE» (допустимі: INFO, WARNING, ERROR, CONFIRM)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "kind",
+              "message": "Поле «Вид попередження»: недопустиме значення «NOTICE» (допустимі: INFO, WARNING, ERROR, CONFIRM)",
+              "code": "NOT_ALLOWED_VALUE",
+              "rule": "one_of",
+              "params": [
+                "INFO",
+                "WARNING",
+                "ERROR",
+                "CONFIRM"
+              ],
+              "pointer": "/kind"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/notices-catalogue",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

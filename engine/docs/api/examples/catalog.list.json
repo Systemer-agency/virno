@@ -1,0 +1,285 @@
+{
+  "method": "catalog.list",
+  "examples": [
+    {
+      "name": "Покупець за частиною назви",
+      "description": "Сценарій «Демо-шаблон 2026 — робоча дата, працівники, стани ЄРПН і налаштування декларації ПДВ», крок 3 «Покупець за частиною назви»",
+      "params": [
+        {
+          "name": "type",
+          "value": "counterparty"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "search",
+          "value": "Альфа"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "id": "$counterparty:00001",
+              "type": "counterparty",
+              "code": "00001",
+              "name": "ТОВ «Альфа-Маркет»",
+              "parent": null,
+              "parent$": null,
+              "isGroup": false,
+              "org": null,
+              "deletionMark": false,
+              "data": {
+                "kind": "LEGAL",
+                "edrpou": "41111115",
+                "ipn": "411111126591",
+                "vatPayer": true,
+                "iban": "UA913052990000026006000000011",
+                "address": {
+                  "text": "02094, м. Київ, вул. Торгова, 10",
+                  "presentation": "02094, м. Київ, вул. Торгова, 10"
+                },
+                "taxSystem": "UNKNOWN",
+                "risky": false,
+                "derivedValues": {
+                  "vatPayer": true
+                },
+                "kind$": "Юридична особа",
+                "taxSystem$": "Не відомо"
+              },
+              "createdAt": "2027-01-15T10:00:00Z",
+              "updatedAt": "2027-01-15T10:00:00Z",
+              "version": 1,
+              "createdBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "updatedBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              }
+            }
+          ],
+          "total": 1,
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": true
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "_examples/agent-first-look",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Організація бази",
+      "description": "Сценарій «Демо-шаблон 2026 — робоча дата, працівники, стани ЄРПН і налаштування декларації ПДВ», крок 2 «Організація бази»",
+      "params": [
+        {
+          "name": "type",
+          "value": "organization"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "id": "$org",
+              "type": "organization",
+              "code": "00001",
+              "name": "ТОВ «Приклад Трейд»",
+              "parent": null,
+              "parent$": null,
+              "isGroup": false,
+              "org": null,
+              "deletionMark": false,
+              "data": {
+                "fullName": "Товариство з обмеженою відповідальністю «Приклад Трейд»",
+                "edrpou": "34554325",
+                "ipn": "345543226548",
+                "vatPayer": true,
+                "taxSystem": "GENERAL",
+                "address": {
+                  "text": "03150, м. Київ, Голосіївський р-н, вул. Прикладна, 1, оф. 12",
+                  "presentation": "03150, м. Київ, Голосіївський р-н, вул. Прикладна, 1, оф. 12"
+                },
+                "zip": "03150",
+                "taxOffice": "$tax_office:2650",
+                "koatuu": "8036100000",
+                "phone": "+380445550123",
+                "email": "office@pryklad-treid.example.com",
+                "director": "Бондаренко Олег Іванович",
+                "directorRnokpp": "2637121410",
+                "accountant": "Шевченко Марія Петрівна",
+                "accountantRnokpp": "2945435740",
+                "katottg": "UA80000000000126643",
+                "territory": "м. Київ",
+                "kopfg": "240",
+                "legalForm": "Товариство з обмеженою відповідальністю",
+                "activities": [
+                  {
+                    "kved": "$kved:46.37",
+                    "main": true,
+                    "kved$": "46.37 Оптова торгівля кавою, чаєм, какао та прянощами"
+                  }
+                ],
+                "enterpriseCategory": "MICRO",
+                "reportingFramework": "SMALL",
+                "employees": 5,
+                "esvPayerKind": "EMPLOYER",
+                "hasInventory": true,
+                "hasProduction": false,
+                "hasRetail": false,
+                "hasForeignCurrency": false,
+                "hasTransport": true,
+                "hasConsignment": true,
+                "derivedValues": {
+                  "kind": "LEGAL",
+                  "directorName": "Олег БОНДАРЕНКО",
+                  "accountantName": "Марія ШЕВЧЕНКО",
+                  "hasEmployees": true,
+                  "hasFixedAssets": true
+                },
+                "kind": "LEGAL",
+                "directorName": "Олег БОНДАРЕНКО",
+                "accountantName": "Марія ШЕВЧЕНКО",
+                "hasEmployees": true,
+                "hasFixedAssets": true,
+                "kved": "46.37",
+                "kvedName": "Оптова торгівля кавою, чаєм, какао та прянощами",
+                "kind$": "Юридична особа",
+                "taxSystem$": "Загальна",
+                "taxOffice$": "2650 ГОЛОВНЕ УПРАВЛІННЯ ДПС У М.КИЄВІ, ЦЕНТРАЛЬНА ДЕРЖАВНА ПОДАТКОВА ІНСПЕКЦІЯ",
+                "enterpriseCategory$": "Мікропідприємство",
+                "reportingFramework$": "Мале: форми № 1-м, № 2-м",
+                "esvPayerKind$": "Роботодавець"
+              },
+              "createdAt": "2027-01-15T10:00:00Z",
+              "updatedAt": "2027-01-15T10:00:00Z",
+              "version": 1,
+              "createdBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "updatedBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              }
+            }
+          ],
+          "total": 1,
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": true
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "_examples/agent-first-look",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Організацію не створено — помилка відкотила все",
+      "description": "Сценарій «Майстер: неправильний IBAN другого рахунку — помилка під його рядком, з номером, усі разом», крок 2 «Організацію не створено — помилка відкотила все»",
+      "params": [
+        {
+          "name": "type",
+          "value": "organization"
+        },
+        {
+          "name": "search",
+          "value": "Рахунки"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [],
+          "total": 0,
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": true
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "app/setup-balance-row-invalid-iban-error-path",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Список довідника без типу",
+      "description": "Сценарій «Параметри методів — усі помилки полів одразу (1001) зі шляхами й назвами», крок 11 «Список довідника без типу»",
+      "params": [
+        {
+          "name": "search",
+          "value": "Альфа"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Не заповнено поле «Тип довідника»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "type",
+              "message": "Не заповнено поле «Тип довідника»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/type"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/params-validation",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

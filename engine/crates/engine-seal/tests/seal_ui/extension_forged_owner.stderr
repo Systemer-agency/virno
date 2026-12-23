@@ -1,0 +1,21 @@
+error[E0308]: mismatched types
+  --> tests/seal_ui/extension_forged_owner.rs:27:44
+   |
+27 |         let forged: FieldId<String, Own> = FieldId::new("address", || "Адреса");
+   |                     --------------------   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `FieldId<String, Own>`, found `FieldId<_>`
+   |                     |
+   |                     expected due to this
+   |
+   = note: expected struct `FieldId<std::string::String, Own>`
+              found struct `FieldId<_, AnyOwner>`
+
+error[E0308]: mismatched types
+  --> tests/seal_ui/extension_forged_owner.rs:30:45
+   |
+30 |         let lines: TableId<Row, NoTables> = TableId::new("lines", || "Рядки");
+   |                    ----------------------   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `TableId<Map<String, Value>, NoTables>`, found `TableId<_>`
+   |                    |
+   |                    expected due to this
+   |
+   = note: expected struct `TableId<engine::typed::__private::serde_json::Map<std::string::String, engine::prelude::Value>, NoTables>`
+              found struct `TableId<_, AnyOwner>`

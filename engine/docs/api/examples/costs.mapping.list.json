@@ -1,0 +1,79 @@
+{
+  "method": "costs.mapping.list",
+  "examples": [
+    {
+      "name": "Таблиця порожня",
+      "description": "Сценарій «Відповідність витрат класу 8 — рядки з датою, заміна запису, кінець дії, перевірки запису», крок 1 «Таблиця порожня»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-02-15"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "date": "2026-02-15",
+          "rows": []
+        }
+      },
+      "x-source": {
+        "case": "closing/cost-mapping-dated-rows",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Без дати — усі зміни рядків з їхніми датами (виправлений запис — один)",
+      "description": "Сценарій «Відповідність витрат класу 8 — рядки з датою, заміна запису, кінець дії, перевірки запису», крок 10 «Без дати — усі зміни рядків з їхніми датами (виправлений запис — один)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "rows": [
+            {
+              "division": "$shop",
+              "expense": {
+                "account": "91"
+              },
+              "validFrom": "2026-01-01"
+            },
+            {
+              "division": "$shop",
+              "validFrom": "2026-04-01"
+            },
+            {
+              "expenseItem": "$expense_item:materials",
+              "division": "$office",
+              "expense": {
+                "account": "93"
+              },
+              "validFrom": "2026-01-01"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/rows": 1
+        }
+      },
+      "x-source": {
+        "case": "closing/cost-mapping-dated-rows",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

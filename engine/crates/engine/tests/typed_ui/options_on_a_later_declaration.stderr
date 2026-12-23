@@ -1,0 +1,5 @@
+error: the options of the field «counterparty» are given on its first declaration (the variant `SupplierPayment`): a later declaration has only its type (and `rename` to reach the key)
+  --> tests/typed_ui/options_on_a_later_declaration.rs:15:17
+   |
+15 |         #[field(hint = "Кредитор")]
+   |                 ^^^^

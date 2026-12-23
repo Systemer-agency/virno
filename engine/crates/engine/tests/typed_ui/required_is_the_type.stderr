@@ -1,0 +1,5 @@
+error: the type gives the required flag: `T` is required, `Option<T>` is not, `#[field(default)] T` reads a blank one as the default (a field of an operation is required in the variants where it is not an `Option`)
+ --> tests/typed_ui/required_is_the_type.rs:8:29
+  |
+8 |     #[field(label = "Сума", required)]
+  |                             ^^^^^^^^

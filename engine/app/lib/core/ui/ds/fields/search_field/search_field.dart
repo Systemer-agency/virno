@@ -1,0 +1,151 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../typed_ahead.dart';
+import '../../tokens/ds_tokens.dart';
+import '../field_button/field_button.dart';
+import '../field_style.dart';
+import '../../../actions/app_commands.dart';
+
+/// Search box of journals, catalogs, pickers and the command palette.
+class DsSearchField extends StatelessWidget {
+  const DsSearchField({
+    super.key,
+    this.controller,
+    this.focusNode,
+    this.label,
+    this.hint,
+    this.autofocus = false,
+    this.onChanged,
+    this.onSubmitted,
+    this.onClear,
+    this.selectAllOnFocus,
+    this.list,
+    this.tall = false,
+  });
+
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final String? label;
+  final String? hint;
+  final bool autofocus;
+
+  /// `false` keeps the text and the caret when the field gets the focus, so a
+  /// search that opens with letters already typed continues with the next one
+  /// instead of replacing them (web and desktop select all by default). `null`
+  /// means the platform default.
+  final bool? selectAllOnFocus;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+
+  /// Shows a clear button at the end.
+  final VoidCallback? onClear;
+
+  /// The focus of the list the field searches: ↓ and Enter (after
+  /// [onSubmitted]) take the focus into it («Поле
+  /// пошуку над списком»).
+  final FocusNode? list;
+
+  /// At least [DsSize.touchTarget] high: the search a finger opens at the
+  /// top of a phone page (the workplace of a section).
+  final bool tall;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = this.list;
+    final field = _field(list);
+    if (list == null) return field;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowDown): list.requestFocus,
+      },
+      child: field,
+    );
+  }
+
+  /// The field. Hovering shows in full what it searches, since a hint longer
+  /// than a narrow field («Пошук: Код, назва, Повне найменування, Код ЄДРПОУ…»)
+  /// is cut inside it.
+  Widget _field(FocusNode? list) => switch (hint) {
+    final h? when h.isNotEmpty => Tooltip(
+      message: h,
+      excludeFromSemantics: true,
+      child: _input(list),
+    ),
+    _ => _input(list),
+  };
+
+  Widget _input(FocusNode? list) => TextField(
+    controller: controller,
+    focusNode: focusNode,
+    autofocus: autofocus,
+    selectAllOnFocus: selectAllOnFocus,
+    // A phone keyboard shows «Пошук» on its Enter key.
+    textInputAction: TextInputAction.search,
+    onChanged: onChanged,
+    onSubmitted: list == null
+        ? onSubmitted
+        : (text) {
+            onSubmitted?.call(text);
+            list.requestFocus();
+          },
+    decoration: InputDecoration(
+      // The dense theme makes a field DsSize.control high; a tall field gets
+      // padding that brings its line up to finger height.
+      contentPadding: tall
+          ? DsFieldStyle.contentPadding.copyWith(
+              top: (DsSize.touchTarget - DsLineHeight.body) / 2,
+              bottom: (DsSize.touchTarget - DsLineHeight.body) / 2,
+            )
+          : null,
+      labelText: label,
+      hintText: hint,
+      prefixIcon: const Icon(Icons.search, size: DsSize.fieldIcon),
+      suffixIcon: onClear == null
+          ? null
+          : DsFieldButton(
+              id: 'search-clear',
+              icon: Icons.close,
+              tooltip: 'Очистити',
+              onPressed: onClear,
+            ),
+    ),
+  );
+}
+
+/// Ctrl+F anywhere in [child] moves the keyboard to the screen's search field
+/// ([search] is the focus of its [DsSearchField]) and selects its text, so the
+/// next letters replace the query («Поле пошуку над списком»). Letters typed
+/// right after the shortcut are not lost, however fast they come
+/// ([TypedIntoField]). A screen wraps its list and search field in it; the
+/// browser's own search does not work over the Flutter canvas anyway.
+class DsFindScope extends StatelessWidget {
+  const DsFindScope({
+    super.key,
+    required this.search,
+    required this.controller,
+    required this.child,
+  });
+
+  /// The search shortcut.
+  static const findKey = PrimaryActivator(LogicalKeyboardKey.keyF);
+
+  final FocusNode search;
+
+  /// The search text, selected in full when the shortcut is pressed.
+  final TextEditingController controller;
+  final Widget child;
+
+  void _find() {
+    TypedIntoField.begin(search);
+    search.requestFocus();
+    controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: controller.text.length,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      CallbackShortcuts(bindings: {findKey: _find}, child: child);
+}

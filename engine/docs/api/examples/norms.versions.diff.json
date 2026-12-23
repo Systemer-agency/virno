@@ -1,0 +1,199 @@
+{
+  "method": "norms.versions.diff",
+  "examples": [
+    {
+      "name": "Перша редакція — попередньої немає, усі рядки додано",
+      "description": "Сценарій «Порівняння редакцій норми-переліку — додані, прибрані й змінені рядки», крок 3 «Перша редакція — попередньої немає, усі рядки додано»",
+      "params": [
+        {
+          "name": "code",
+          "value": "vat_nonresident_reduced_services"
+        },
+        {
+          "name": "validFrom",
+          "value": "2021-01-01"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "code": "vat_nonresident_reduced_services",
+          "columns": [
+            {
+              "name": "kind",
+              "label": "Вид послуги",
+              "unit": "CODE"
+            },
+            {
+              "name": "disputed",
+              "label": "Спірне прочитання норми (документ попереджає)",
+              "unit": "FLAG"
+            }
+          ],
+          "after": {
+            "code": "vat_nonresident_reduced_services",
+            "validFrom": "2021-01-01",
+            "validTo": null,
+            "value": "[{\"kind\": \"PERFORMANCE\", \"disputed\": false}, {\"kind\": \"MUSEUM\", \"disputed\": false}, {\"kind\": \"ADAPTED_FILM\", \"disputed\": false}]",
+            "status": "ENACTED",
+            "legalRef": "абз. 4–6 пп. «в» п. 193.1 ПКУ",
+            "act": "Закон № 962-IX",
+            "actDate": "2020-11-04",
+            "redaction": "2021-01-01",
+            "note": "Абз. 4 — вистави, концерти, інші культурно-мистецькі заходи; абз. 5 — музеї, зоопарки, заповідники, екскурсії; абз. 6 — показ адаптованих фільмів",
+            "verifiedOn": "2026-11-23",
+            "origin": "BUILTIN"
+          },
+          "added": [
+            {
+              "kind": "PERFORMANCE",
+              "disputed": false
+            },
+            {
+              "kind": "MUSEUM",
+              "disputed": false
+            },
+            {
+              "kind": "ADAPTED_FILM",
+              "disputed": false
+            }
+          ],
+          "removed": [],
+          "changed": [],
+          "unchanged": 0
+        }
+      },
+      "x-source": {
+        "case": "engine-data/norm-list-redactions-compare",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Порівняння редакцій норми-переліку — додані, прибрані й змінені рядки",
+      "description": "Сценарій «Порівняння редакцій норми-переліку — додані, прибрані й змінені рядки», крок 7",
+      "params": [
+        {
+          "name": "code",
+          "value": "vat_rates"
+        },
+        {
+          "name": "validFrom",
+          "value": "2021-03-01"
+        },
+        {
+          "name": "origin",
+          "value": "USER"
+        },
+        {
+          "name": "withFrom",
+          "value": "2021-03-01"
+        },
+        {
+          "name": "withOrigin",
+          "value": "BUILTIN"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "code": "vat_rates",
+          "columns": [
+            {
+              "name": "code",
+              "label": "Код ставки (графа податкової накладної)",
+              "unit": "CODE"
+            },
+            {
+              "name": "percent",
+              "label": "Ставка, %",
+              "unit": "PERCENT"
+            },
+            {
+              "name": "standard",
+              "label": "Основна ставка",
+              "unit": "FLAG"
+            }
+          ],
+          "before": {
+            "code": "vat_rates",
+            "validFrom": "2021-03-01",
+            "validTo": null,
+            "value": "[{\"code\": \"20\", \"percent\": 20, \"standard\": true}, {\"code\": \"7\", \"percent\": 7, \"standard\": false}, {\"code\": \"14\", \"percent\": 14, \"standard\": false}]",
+            "status": "ENACTED",
+            "legalRef": "пп. «г» п. 193.1 ПКУ",
+            "act": "Закон № 1115-IX",
+            "actDate": "2020-12-17",
+            "redaction": "2021-03-01",
+            "note": "14 % — сільськогосподарська продукція за кодами УКТ ЗЕД пп. «г» п. 193.1 ПКУ; розд. II Закону № 1115-IX: з першого числа місяця, наступного за місяцем опублікування («Голос України» 24.02.2021). Графу «14» у податковій накладній дав наказ Мінфіну № 131 (з 12.03.2021) — це редакція форми, не дата ставки",
+            "verifiedOn": "2026-11-23",
+            "origin": "BUILTIN"
+          },
+          "after": {
+            "code": "vat_rates",
+            "validFrom": "2021-03-01",
+            "validTo": null,
+            "value": "[{\"code\": \"20\", \"percent\": 20, \"standard\": true}, {\"code\": \"14\", \"percent\": 14, \"standard\": false}]",
+            "status": "ENACTED",
+            "legalRef": "Умовна редакція для перевірки порівняння (не норма)",
+            "origin": "USER"
+          },
+          "added": [],
+          "removed": [
+            {
+              "code": "7",
+              "percent": 7,
+              "standard": false
+            }
+          ],
+          "changed": [],
+          "unchanged": 2
+        }
+      },
+      "x-source": {
+        "case": "engine-data/norm-list-redactions-compare",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Норма, що не є переліком, — помилка поля",
+      "description": "Сценарій «Порівняння редакцій норми-переліку — додані, прибрані й змінені рядки», крок 8 «Норма, що не є переліком, — помилка поля»",
+      "params": [
+        {
+          "name": "code",
+          "value": "min_wage"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Норма «Мінімальна заробітна плата (місячна)» — не перелік: редакції порівнюють лише для норм-переліків",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "code",
+              "message": "Норма «Мінімальна заробітна плата (місячна)» — не перелік: редакції порівнюють лише для норм-переліків",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/code"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-data/norm-list-redactions-compare",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

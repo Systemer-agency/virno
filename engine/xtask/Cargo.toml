@@ -1,0 +1,23 @@
+[package]
+name = "xtask"
+description = "Architecture lint of the backend: module boundaries and coupling metrics with a ratchet (cargo xtask check-deps), the static rules. Does not depend on the app crates."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+# the table naming rule is the `store` file itself (`#[path]` in src/lib.rs): its examples belong to
+# `store` and run there
+doctest = false
+
+[dependencies]
+# `cargo metadata` output and `ownership.json` are read as plain JSON values.
+serde_json = { workspace = true }
+# `cargo xtask modules` reads the manifests of the modules (`module.toml`)
+toml = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+error: a column of the books is not REAL or BLOB: `f32`, `f64` and bytes have no canonical form
+ --> tests/seal_ui/book_columns_reject_real_and_blob.rs:9:13
+  |
+9 |     amount: f64,
+  |             ^^^
+
+error: a column of the books is not REAL or BLOB: `f32`, `f64` and bytes have no canonical form
+  --> tests/seal_ui/book_columns_reject_real_and_blob.rs:16:14
+   |
+16 |     content: Vec<u8>,
+   |              ^^^

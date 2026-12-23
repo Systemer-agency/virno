@@ -1,0 +1,399 @@
+{
+  "method": "vat.declaration.get",
+  "examples": [
+    {
+      "name": "Декларація з ПДВ за лютий",
+      "description": "Сценарій «Реалізація з передоплатою — перша подія, ПН, ЄРПН і декларація з ПДВ», крок 13 «Декларація з ПДВ за лютий»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-02"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2026-02",
+          "periodLabel": "лютий 2026 року",
+          "reportPeriod": "2026-02",
+          "filingDeadline": "2026-03-20",
+          "paymentDeadline": "2026-03-30",
+          "lines": [
+            {
+              "code": "1.1",
+              "label": "Операції на митній території України, що оподатковуються за основною ставкою",
+              "base": "1000.00",
+              "vat": "200.00",
+              "tagBase": "R11GA",
+              "tagVat": "R11GB",
+              "exactBase": "1000.00",
+              "exactVat": "200.00"
+            },
+            {
+              "code": "1.2",
+              "label": "Операції на митній території України, що оподатковуються за ставкою 7 %",
+              "base": "0.00",
+              "vat": "0.00",
+              "tagBase": "R12GA",
+              "tagVat": "R12GB",
+              "exactBase": "0.00",
+              "exactVat": "0.00"
+            },
+            {
+              "code": "1.3",
+              "label": "Операції на митній території України, що оподатковуються за ставкою 14 %",
+              "base": "0.00",
+              "vat": "0.00",
+              "tagBase": "R13GA",
+              "tagVat": "R13GB",
+              "exactBase": "0.00",
+              "exactVat": "0.00"
+            }
+          ],
+          "liabilities": "200.00",
+          "credit": "100.00",
+          "carriedIn": "0.00",
+          "payable": "100.00",
+          "refundable": "0.00",
+          "negative": "0.00",
+          "refundAvailable": "0.00",
+          "seaAmount": "0.00",
+          "annexes": [
+            "D1"
+          ],
+          "notes": [],
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Перегляд рядків декларації з ПДВ (наказ № 21 у ред. наказу № 400), не для подання до ДПС. Файл J0200126 за XSD формує «Регламентована звітність» (regforms.export) -->\n<DECLAR view=\"J0200126\">\n  <DECLARBODY>\n    <HZY>2026</HZY>\n    <HZM>2</HZM>\n    <HNAME>ТОВ «Тестова організація»</HNAME>\n    <HTIN>38710018</HTIN>\n    <HNPDV>387100180126</HNPDV>\n    <R011G3>1000.00</R011G3>\n    <R011G4>200.00</R011G4>\n    <R090G4>200.00</R090G4>\n    <R101G3>500.00</R101G3>\n    <R101G4>100.00</R101G4>\n    <R170G4>100.00</R170G4>\n    <R180G4>100.00</R180G4>\n  </DECLARBODY>\n</DECLAR>",
+          "dps": {
+            "ok": false,
+            "files": [],
+            "issues": [
+              {
+                "severity": "ERROR",
+                "message": "У картці організації не вказано податкову інспекцію, до якої подається звітність: без неї не заповнити C_REG, C_RAJ, C_STI_ORIG і HSTI"
+              }
+            ]
+          },
+          "d2": [],
+          "routedCorrections": [],
+          "settings": {
+            "taxDebt": "0.00",
+            "refundToAccount": "0.00",
+            "refundPayments": []
+          }
+        },
+        "x-truncated": {
+          "/lines": 44
+        }
+      },
+      "x-source": {
+        "case": "_examples/sale-with-prepayment-vat",
+        "step": 13,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Березень 2027 — місячна декларація, 20.04 / 30.04.2027",
+      "description": "Сценарій «ФОП з квартальним звітним періодом ПДВ з 01.04.2027: лютий і березень 2027 — місячні строки (22.03 / 30.03, 20.04 / 30.04), II–IV квартали — подання за 40 днів (09.08, 09.11.2027, 09.02.2028), сплата за 10 днів (19.08, 19.11.2027, 21.02.2028 з суботи); за травень декларації й файла немає», крок 9 «Березень 2027 — місячна декларація, 20.04 / 30.04.2027»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2027-03"
+        },
+        {
+          "name": "dps",
+          "value": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2027-03",
+          "periodLabel": "березень 2027 року",
+          "reportPeriod": "2027-03",
+          "filingDeadline": "2027-04-20",
+          "paymentDeadline": "2027-04-30",
+          "lines": [
+            {
+              "code": "1.1",
+              "label": "Операції на митній території України, що оподатковуються за основною ставкою",
+              "base": "0.00",
+              "vat": "0.00",
+              "tagBase": "R11GA",
+              "tagVat": "R11GB",
+              "exactBase": "0.00",
+              "exactVat": "0.00"
+            },
+            {
+              "code": "1.2",
+              "label": "Операції на митній території України, що оподатковуються за ставкою 7 %",
+              "base": "0.00",
+              "vat": "0.00",
+              "tagBase": "R12GA",
+              "tagVat": "R12GB",
+              "exactBase": "0.00",
+              "exactVat": "0.00"
+            },
+            {
+              "code": "1.3",
+              "label": "Операції на митній території України, що оподатковуються за ставкою 14 %",
+              "base": "0.00",
+              "vat": "0.00",
+              "tagBase": "R13GA",
+              "tagVat": "R13GB",
+              "exactBase": "0.00",
+              "exactVat": "0.00"
+            }
+          ],
+          "liabilities": "0.00",
+          "credit": "0.00",
+          "carriedIn": "0.00",
+          "payable": "0.00",
+          "refundable": "0.00",
+          "negative": "0.00",
+          "refundAvailable": "0.00",
+          "seaAmount": "0.00",
+          "annexes": [],
+          "notes": [],
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Перегляд рядків декларації з ПДВ (наказ № 21 у ред. наказу № 400), не для подання до ДПС. Файл J0200126 за XSD формує «Регламентована звітність» (regforms.export) -->\n<DECLAR view=\"J0200126\">\n  <DECLARBODY>\n    <HZY>2027</HZY>\n    <HZM>3</HZM>\n    <HNAME>ФОП Кравченко Олена Миколаївна</HNAME>\n    <HTIN>3456789013</HTIN>\n    <HNPDV>3456789013</HNPDV>\n  </DECLARBODY>\n</DECLAR>",
+          "d2": [],
+          "routedCorrections": [],
+          "settings": {
+            "taxDebt": "0.00",
+            "refundToAccount": "0.00",
+            "refundPayments": []
+          }
+        },
+        "x-truncated": {
+          "/lines": 44
+        }
+      },
+      "x-source": {
+        "case": "vat/fop-quarterly-calendar-deadlines",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Та сама декларація з сумою за п. 200¹.3, введеною вручну (5 000) — перевищення немає",
+      "description": "Сценарій «Договір з авансами, січень–травень: перша подія, 643 = ПДВ відкритих авансів, РК покупця в наступному місяці, від'ємне значення і ліміт СЕА з овердрафтом», крок 47 «Та сама декларація з сумою за п. 200¹.3, введеною вручну (5 000) — перевищення немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-04"
+        },
+        {
+          "name": "seaAmount",
+          "value": 5000
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2026-04",
+          "periodLabel": "квітень 2026 року",
+          "reportPeriod": "2026-04",
+          "filingDeadline": "2026-05-20",
+          "paymentDeadline": "2026-06-01",
+          "lines": [
+            {
+              "code": "1.1",
+              "label": "Операції на митній території України, що оподатковуються за основною ставкою",
+              "base": "0.00",
+              "vat": "0.00",
+              "tagBase": "R11GA",
+              "tagVat": "R11GB",
+              "exactBase": "0.00",
+              "exactVat": "0.00"
+            },
+            {
+              "code": "1.2",
+              "label": "Операції на митній території України, що оподатковуються за ставкою 7 %",
+              "base": "0.00",
+              "vat": "0.00",
+              "tagBase": "R12GA",
+              "tagVat": "R12GB",
+              "exactBase": "0.00",
+              "exactVat": "0.00"
+            },
+            {
+              "code": "1.3",
+              "label": "Операції на митній території України, що оподатковуються за ставкою 14 %",
+              "base": "0.00",
+              "vat": "0.00",
+              "tagBase": "R13GA",
+              "tagVat": "R13GB",
+              "exactBase": "0.00",
+              "exactVat": "0.00"
+            }
+          ],
+          "liabilities": "-1000.00",
+          "credit": "0.00",
+          "carriedIn": "0.00",
+          "payable": "0.00",
+          "refundable": "1000.00",
+          "negative": "1000.00",
+          "refundAvailable": "1000.00",
+          "seaAmount": "5000.00",
+          "annexes": [
+            "D2"
+          ],
+          "notes": [
+            {
+              "field": "",
+              "message": "Від'ємне значення 1 000,00 грн переноситься до складу податкового кредиту наступного періоду (рядок 21)",
+              "code": "vat.negative_value_carried"
+            }
+          ],
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Перегляд рядків декларації з ПДВ (наказ № 21 у ред. наказу № 400), не для подання до ДПС. Файл J0200126 за XSD формує «Регламентована звітність» (regforms.export) -->\n<DECLAR view=\"J0200126\">\n  <DECLARBODY>\n    <HZY>2026</HZY>\n    <HZM>4</HZM>\n    <HNAME>ТОВ «Злагода Трейд»</HNAME>\n    <HTIN>12345678</HTIN>\n    <HNPDV>123456789012</HNPDV>\n    <R071G3>-5000.00</R071G3>\n    <R071G4>-1000.00</R071G4>\n    <R090G4>-1000.00</R090G4>\n    <R190G4>1000.00</R190G4>\n    <R191G3>5000.00</R191G3>\n    <R200G4>1000.00</R200G4>\n    <R203G4>1000.00</R203G4>\n    <R210G4>1000.00</R210G4>\n  </DECLARBODY>\n</DECLAR>",
+          "dps": {
+            "ok": true,
+            "files": [
+              "…",
+              "…"
+            ],
+            "issues": [
+              "…"
+            ]
+          },
+          "d2": [
+            {
+              "origin": "2026-04",
+              "ipn": "",
+              "drawn": "2026-04",
+              "amount": "1000.00",
+              "debtOffset": "0.00",
+              "refund": "0.00",
+              "carry": "1000.00"
+            }
+          ],
+          "routedCorrections": [],
+          "settings": {
+            "taxDebt": "0.00",
+            "refundToAccount": "0.00",
+            "refundPayments": []
+          }
+        },
+        "x-truncated": {
+          "/lines": 44,
+          "/dps/files/0": 3,
+          "/dps/files/1": 3,
+          "/dps/issues/0": 5
+        }
+      },
+      "x-source": {
+        "case": "vat/derived/advance-contract-five-months",
+        "step": 47,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома організація",
+      "description": "Сценарій «Декларація без операцій — нульова, без додатків; помилки параметрів: невідома організація, некоректний місяць, звіти ПДВ без організації і з початком після кінця», крок 2 «Невідома організація»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "period",
+          "value": "2026-03"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "vat/declaration-empty-and-report-params",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "За травень 2027 декларації немає",
+      "description": "Сценарій «ФОП з квартальним звітним періодом ПДВ з 01.04.2027: лютий і березень 2027 — місячні строки (22.03 / 30.03, 20.04 / 30.04), II–IV квартали — подання за 40 днів (09.08, 09.11.2027, 09.02.2028), сплата за 10 днів (19.08, 19.11.2027, 21.02.2028 з суботи); за травень декларації й файла немає», крок 13 «За травень 2027 декларації немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2027-05"
+        },
+        {
+          "name": "dps",
+          "value": false
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Звітний період з ПДВ — квартал (п. 202.3 ПКУ): за травень 2027 окремої декларації немає, події місяця входять до декларації за II квартал 2027 року — оберіть червень 2027",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "vat/fop-quarterly-calendar-deadlines",
+        "step": 13,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Некоректний місяць",
+      "description": "Сценарій «Декларація без операцій — нульова, без додатків; помилки параметрів: невідома організація, некоректний місяць, звіти ПДВ без організації і з початком після кінця», крок 3 «Некоректний місяць»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-13"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Місяць»: некоректний місяць (очікується РРРР-ММ)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "period",
+              "message": "Поле «Місяць»: некоректний місяць (очікується РРРР-ММ)",
+              "code": "WRONG_PERIOD",
+              "rule": "period",
+              "params": null,
+              "pointer": "/period"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "vat/declaration-empty-and-report-params",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

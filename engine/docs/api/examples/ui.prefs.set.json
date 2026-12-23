@@ -1,0 +1,96 @@
+{
+  "method": "ui.prefs.set",
+  "examples": [
+    {
+      "name": "Сповіщати про зміни інших — так/ні",
+      "description": "Сценарій «Журнал документів — автор і час останньої зміни документа», крок 7 «Сповіщати про зміни інших — так/ні»",
+      "params": [
+        {
+          "name": "values",
+          "value": {
+            "notifyOthers": false
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "values": {
+            "notifyOthers": false
+          }
+        }
+      },
+      "x-source": {
+        "case": "audit/doc-list-author",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Організація іншої бази не потрапляє в налаштування",
+      "description": "Сценарій «Налаштування користувача і чернетка майстра зберігаються в базі», крок 4 «Організація іншої бази не потрапляє в налаштування»",
+      "params": [
+        {
+          "name": "values",
+          "value": {
+            "workingPeriod": "2025-12",
+            "selectedOrg": "$id4"
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Організацію не знайдено в цій базі",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "values.selectedOrg",
+              "message": "Організацію не знайдено в цій базі",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/values/selectedOrg"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/ui-prefs-and-drafts",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "READ — налаштування інтерфейсу в базі не змінюються (x-effect PREFERENCES)",
+      "description": "Сценарій «Токен ШІ-агента — від імені людини, що його видала; READ лише читає, адміністрування заборонено», крок 13 «READ — налаштування інтерфейсу в базі не змінюються (x-effect PREFERENCES)»",
+      "params": [
+        {
+          "name": "values",
+          "value": {
+            "workingPeriod": "2026-07"
+          }
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Токен агента дає лише читання (READ), а метод «ui.prefs.set» записує (x-effect PREFERENCES). Попросіть людину видати токен з доступом WRITE",
+        "data": {
+          "method": "ui.prefs.set",
+          "effect": "PREFERENCES",
+          "reason": "READ_ONLY",
+          "need": "WRITE",
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "api/agent-access",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

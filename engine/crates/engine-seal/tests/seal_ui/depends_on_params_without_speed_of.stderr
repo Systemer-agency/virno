@@ -1,0 +1,61 @@
+error[E0277]: the trait bound `Signals: SpeedOf` is not satisfied
+  --> tests/seal_ui/depends_on_params_without_speed_of.rs:12:18
+   |
+12 |     type Speed = DependsOnParams<Self>;
+   |                  ^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `SpeedOf` is not implemented for `Signals`
+  --> tests/seal_ui/depends_on_params_without_speed_of.rs:6:1
+   |
+ 6 | struct Signals;
+   | ^^^^^^^^^^^^^^
+help: the trait `SpeedClass` is conditionally implemented for `engine::usecase::DependsOnParams<Q>`
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/usecase/query.rs
+   |
+   | impl<Q: SpeedOf> SpeedClass for DependsOnParams<Q> {
+   | ^^^^^^^^-------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         unsatisfied requirement introduced here: `Signals: SpeedOf`
+   = note: required for `engine::usecase::DependsOnParams<Signals>` to implement `SpeedClass`
+note: required by a bound in `engine::prelude::Query::Speed`
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/usecase/query.rs
+   |
+   |     type Speed: SpeedClass;
+   |                 ^^^^^^^^^^ required by this bound in `Query::Speed`
+
+error[E0277]: the trait bound `Signals: SpeedOf` is not satisfied
+  --> tests/seal_ui/depends_on_params_without_speed_of.rs:16:5
+   |
+16 |     fn execute<'c>(&self, _input: NoInput, _ctx: &'c Phase<'c>) -> Result<bool> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `SpeedOf` is not implemented for `Signals`
+  --> tests/seal_ui/depends_on_params_without_speed_of.rs:6:1
+   |
+ 6 | struct Signals;
+   | ^^^^^^^^^^^^^^
+help: the trait `SpeedClass` is conditionally implemented for `engine::usecase::DependsOnParams<Q>`
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/usecase/query.rs
+   |
+   | impl<Q: SpeedOf> SpeedClass for DependsOnParams<Q> {
+   | ^^^^^^^^-------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         unsatisfied requirement introduced here: `Signals: SpeedOf`
+   = note: required for `engine::usecase::DependsOnParams<Signals>` to implement `SpeedClass`
+
+error[E0277]: the trait bound `Signals: SpeedOf` is not satisfied
+  --> tests/seal_ui/depends_on_params_without_speed_of.rs:12:18
+   |
+12 |     type Speed = DependsOnParams<Self>;
+   |                  ^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `SpeedOf` is not implemented for `Signals`
+  --> tests/seal_ui/depends_on_params_without_speed_of.rs:6:1
+   |
+ 6 | struct Signals;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `engine::usecase::DependsOnParams`
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/usecase/query.rs
+   |
+   | pub struct DependsOnParams<Q: SpeedOf>(std::marker::PhantomData<fn() -> Q>);
+   |                               ^^^^^^^ required by this bound in `DependsOnParams`

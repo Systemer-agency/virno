@@ -1,0 +1,222 @@
+{
+  "method": "hr.salaryChange.fill",
+  "examples": [
+    {
+      "name": "Заповнити +10 % до гривні для всіх",
+      "description": "Сценарій «Масова зміна окладів +10 % до гривні з 01.11.2026: 22 000,00 / 17 050,00 / 9 512,00; листопад — за новими окладами», крок 1 «Заповнити +10 % до гривні для всіх»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.salary_change",
+            "org": "$org",
+            "date": "2026-10-26",
+            "header": {
+              "effectiveDate": "2026-11-01",
+              "basis": "Наказ № 77-к від 26.10.2026"
+            }
+          }
+        },
+        {
+          "name": "scope",
+          "value": "ALL"
+        },
+        {
+          "name": "method",
+          "value": "PERCENT"
+        },
+        {
+          "name": "value",
+          "value": 10
+        },
+        {
+          "name": "rounding",
+          "value": "UAH"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$filled",
+          "type": "hr.salary_change",
+          "org": "$org",
+          "number": "",
+          "date": "2026-10-26",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "effectiveDate": "2026-11-01",
+            "basis": "Наказ № 77-к від 26.10.2026",
+            "indexationRaise": false,
+            "manualFields": [
+              "effectiveDate"
+            ]
+          },
+          "tables": {
+            "rows": [
+              {
+                "employee": "$ivanenko",
+                "newSalary": "22000.00",
+                "oldSalary": "20000.00",
+                "oldRate": "1",
+                "delta": "2000.00",
+                "employee$": "Іваненко Ірина Петрівна",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              },
+              {
+                "employee": "$kravets",
+                "newSalary": "17050.00",
+                "oldSalary": "15500.00",
+                "oldRate": "1",
+                "delta": "1550.00",
+                "employee$": "Кравець Кирило Олегович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              },
+              {
+                "employee": "$lytvyn",
+                "newSalary": "9512.00",
+                "oldSalary": "8647.00",
+                "oldRate": "1",
+                "delta": "865.00",
+                "employee$": "Литвин Лариса Андріївна",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ]
+          },
+          "totals": {
+            "total": "4415.00"
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "rows",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$ivanenko",
+              "name": "Іваненко Ірина Петрівна"
+            },
+            {
+              "field": "employee",
+              "table": "rows",
+              "row": 1,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$kravets",
+              "name": "Кравець Кирило Олегович"
+            },
+            {
+              "field": "employee",
+              "table": "rows",
+              "row": 2,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$lytvyn",
+              "name": "Литвин Лариса Андріївна"
+            }
+          ],
+          "typeLabel": "Зміна окладів",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            },
+            "effectiveDate": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "hr/salary-change-mass",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Охоплення «посада» без посади",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 13 «Охоплення «посада» без посади»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.salary_change",
+            "org": "$org",
+            "date": "2026-11-05",
+            "header": {
+              "effectiveDate": "2026-11-01"
+            }
+          }
+        },
+        {
+          "name": "scope",
+          "value": "POSITION"
+        },
+        {
+          "name": "method",
+          "value": "SET"
+        },
+        {
+          "name": "value",
+          "value": 20000
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Посада потрібна для охоплення «посада»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "position",
+              "message": "Посада потрібна для охоплення «посада»",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/header/position"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

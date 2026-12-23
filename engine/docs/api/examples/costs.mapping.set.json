@@ -1,0 +1,239 @@
+{
+  "method": "costs.mapping.set",
+  "examples": [
+    {
+      "name": "З 01.04.2026 рядок цеху перестає діяти — запис без рахунку",
+      "description": "Сценарій «Відповідність витрат класу 8 — рядки з датою, заміна запису, кінець дії, перевірки запису», крок 6 «З 01.04.2026 рядок цеху перестає діяти — запис без рахунку»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-04-01"
+        },
+        {
+          "name": "division",
+          "value": "$shop"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "division": "$shop",
+          "validFrom": "2026-04-01"
+        }
+      },
+      "x-source": {
+        "case": "closing/cost-mapping-dated-rows",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Цех → 91» з 01.01.2026 — будь-яка стаття витрат цеху",
+      "description": "Сценарій «Відповідність витрат класу 8 — рядки з датою, заміна запису, кінець дії, перевірки запису», крок 3 ««Цех → 91» з 01.01.2026 — будь-яка стаття витрат цеху»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "division",
+          "value": "$shop"
+        },
+        {
+          "name": "expense",
+          "value": {
+            "account": "91"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "division": "$shop",
+          "expense": {
+            "account": "91"
+          },
+          "validFrom": "2026-01-01"
+        }
+      },
+      "x-source": {
+        "case": "closing/cost-mapping-dated-rows",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Рядок групи статей з 01.04.2026 — на 92",
+      "description": "Сценарій «Відповідність витрат класу 8 — рядки з датою, заміна запису, кінець дії, перевірки запису», крок 22 «Рядок групи статей з 01.04.2026 — на 92»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-04-01"
+        },
+        {
+          "name": "expenseItem",
+          "value": "$office_group"
+        },
+        {
+          "name": "expense",
+          "value": {
+            "account": "92"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "expenseItem": "$office_group",
+          "expense": {
+            "account": "92"
+          },
+          "validFrom": "2026-04-01"
+        }
+      },
+      "x-source": {
+        "case": "closing/cost-mapping-dated-rows",
+        "step": 22,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Рядок невідомої організації — 1004",
+      "description": "Сценарій «Відповідність витрат класу 8 — рядки з датою, заміна запису, кінець дії, перевірки запису», крок 13 «Рядок невідомої організації — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-04-01"
+        },
+        {
+          "name": "division",
+          "value": "$office"
+        },
+        {
+          "name": "expense",
+          "value": {
+            "account": "92"
+          }
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "closing/cost-mapping-dated-rows",
+        "step": 13,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Рядок з 15.01.2026 у закритому періоді — відмова",
+      "description": "Сценарій «Відповідність витрат класу 8 — рядки з датою, заміна запису, кінець дії, перевірки запису», крок 15 «Рядок з 15.01.2026 у закритому періоді — відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-15"
+        },
+        {
+          "name": "division",
+          "value": "$office"
+        },
+        {
+          "name": "expense",
+          "value": {
+            "account": "92"
+          }
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.01.2026. Документи з датою 15.01.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-01-15",
+          "lockDate": "2026-01-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "closing/cost-mapping-dated-rows",
+        "step": 15,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Рахунок 94 має субрахунки",
+      "description": "Сценарій «Відповідність витрат класу 8 — рядки з датою, заміна запису, кінець дії, перевірки запису», крок 12 «Рахунок 94 має субрахунки»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-04-01"
+        },
+        {
+          "name": "division",
+          "value": "$office"
+        },
+        {
+          "name": "expense",
+          "value": {
+            "account": "94"
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Рахунок 94 має субрахунки: укажіть субрахунок",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "expense.account",
+              "message": "Рахунок 94 має субрахунки: укажіть субрахунок",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/expense/account"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/cost-mapping-dated-rows",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

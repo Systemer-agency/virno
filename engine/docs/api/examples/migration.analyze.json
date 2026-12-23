@@ -1,0 +1,151 @@
+{
+  "method": "migration.analyze",
+  "examples": [
+    {
+      "name": "Невідома колонка «Коментар» — без поля, решта розпізнана",
+      "description": "Сценарій «Перенесення з BAS — невідомий рівень групування ОСВ і ОСВ без рівнів групування — помилки, невідома колонка списку не переноситься», крок 2 «Невідома колонка «Коментар» — без поля, решта розпізнана»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "counterparties-extra-column.csv",
+              "content": "0J3QsNC50LzQtdC9…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "files": [
+            {
+              "name": "counterparties-extra-column.csv",
+              "format": "csv",
+              "encoding": "utf-8",
+              "errors": [],
+              "sheets": [
+                {
+                  "sheet": 0,
+                  "title": "",
+                  "kind": "counterparties",
+                  "kindLabel": "Контрагенти",
+                  "confidence": 18,
+                  "headerRow": 1,
+                  "rowCount": 1,
+                  "columns": [
+                    {
+                      "index": 1,
+                      "header": "Найменування",
+                      "field": "name",
+                      "fieldLabel": "Найменування"
+                    },
+                    {
+                      "index": 2,
+                      "header": "Код за ЄДРПОУ",
+                      "field": "code",
+                      "fieldLabel": "Код за ЄДРПОУ / РНОКПП"
+                    },
+                    {
+                      "index": 3,
+                      "header": "Коментар",
+                      "field": null,
+                      "fieldLabel": null
+                    }
+                  ],
+                  "fields": [
+                    {
+                      "field": "name",
+                      "label": "Найменування"
+                    },
+                    {
+                      "field": "fullName",
+                      "label": "Повне найменування"
+                    },
+                    {
+                      "field": "code",
+                      "label": "Код за ЄДРПОУ / РНОКПП"
+                    }
+                  ],
+                  "sample": [
+                    [
+                      "Найменування",
+                      "Код за ЄДРПОУ",
+                      "Коментар"
+                    ],
+                    [
+                      "ТОВ «Альфа-Сервіс»",
+                      "45200114",
+                      "постійний клієнт"
+                    ]
+                  ],
+                  "errors": [],
+                  "warnings": []
+                }
+              ]
+            }
+          ]
+        },
+        "x-truncated": {
+          "/files/0/sheets/0/fields": 8
+        }
+      },
+      "x-source": {
+        "case": "migration/errors-osv-levels-unknown-column",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Вміст файла — не base64",
+      "description": "Сценарій «Перенесення з BAS — помилки параметрів (1001, 1004)», крок 3 «Вміст файла — не base64»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "a.csv",
+              "content": "%%%"
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Файли, рядок 1: поле «Вміст файлу»: некоректний base64",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "files[0].content",
+              "message": "Файли, рядок 1: поле «Вміст файлу»: некоректний base64",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/files/0/content"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "migration/errors-params",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

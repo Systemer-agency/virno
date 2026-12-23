@@ -1,0 +1,48 @@
+{
+  "method": "retail.salesReport.reserveCashOrderNumber",
+  "examples": [
+    {
+      "name": "Повторна команда номер не змінює",
+      "description": "Сценарій «Z-звіт — номер ПКО з наскрізної нумерації касових ордерів», крок 3 «Повторна команда номер не змінює»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "retail.sales_report",
+            "org": "$org",
+            "date": "2026-11-10",
+            "header": {
+              "store": "$store",
+              "prroFiscalNumber": "4000123456",
+              "zFiscalNumber": "1",
+              "salesCash": 100,
+              "cashOrderNumber": "ПКО-000001"
+            },
+            "tables": {
+              "goods": [
+                {
+                  "item": "$b",
+                  "qty": 2,
+                  "amount": 100
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "cashOrderNumber": null
+        }
+      },
+      "x-source": {
+        "case": "retail/z-report-cash-order-number",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

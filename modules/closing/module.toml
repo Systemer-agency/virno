@@ -1,0 +1,10 @@
+code = "closing"
+name = "Закриття періоду"
+tier = "ledger"
+type = "ClosingModule"
+order = 240
+requires = ["statements"]
+
+[[client]]
+file = "../../engine/app/lib/features/profit_tax/profit_tax_module.dart"
+name = "profitTaxModule"

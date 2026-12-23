@@ -1,0 +1,72 @@
+error[E0308]: mismatched types
+  --> tests/seal_ui/extension_own_fields.rs:46:19
+   |
+46 |         ext.write(CounterpartyData::F.address, "вул. Хрещатик, 1".to_string());
+   |             ----- ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `FieldId<String, Own>`, found `FieldId<Address, CounterpartyData>`
+   |             |
+   |             arguments to this method are incorrect
+   |
+   = note: expected struct `FieldId<std::string::String, Own>`
+              found struct `FieldId<engine::kernel::Address, CounterpartyData>`
+note: method defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/extension/row.rs
+   |
+   |     pub fn write<T: FieldValue>(&mut self, field: FieldId<T, E::Fields>, value: T) {
+   |            ^^^^^
+
+error[E0308]: mismatched types
+  --> tests/seal_ui/extension_own_fields.rs:48:19
+   |
+48 |         ext.unset(Other::F.other);
+   |             ----- ^^^^^^^^^^^^^^ expected `FieldId<_, Own>`, found `FieldId<String, Other>`
+   |             |
+   |             arguments to this method are incorrect
+   |
+   = note: expected struct `FieldId<_, Own>`
+              found struct `FieldId<std::string::String, Other>`
+note: method defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/extension/row.rs
+   |
+   |     pub fn unset<T: ?Sized>(&mut self, field: FieldId<T, E::Fields>) {
+   |            ^^^^^
+
+error[E0277]: the trait bound `FieldKey<Own>: std::convert::From<engine::typed::FieldId<std::string::String, Other>>` is not satisfied
+  --> tests/seal_ui/extension_own_fields.rs:60:19
+   |
+60 |         out.error(Other::F.other, "помилка");
+   |             ----- ^^^^^^^^^^^^^^ the trait `std::convert::From<engine::typed::FieldId<std::string::String, Other>>` is not implemented for `FieldKey<Own>`
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `From<FieldId<String, Other>>` is not implemented for `FieldKey<Own>`
+      but trait `From<FieldId<String, Own>>` is implemented for it
+  --> $WORKSPACE/engine/crates/engine/src/platform/typed/set.rs
+   |
+   | impl<T: ?Sized, O> From<FieldId<T, O>> for FieldKey<O> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `Own`, found `Other`
+   = note: required for `engine::typed::FieldId<std::string::String, Other>` to implement `Into<FieldKey<Own>>`
+note: required by a bound in `Checks::<E>::error`
+  --> $WORKSPACE/engine/crates/engine/src/platform/extension/checks.rs
+   |
+   |     pub fn error(
+   |            ----- required by a bound in this associated function
+   |         &mut self,
+   |         field: impl Into<FieldKey<E::Fields>>,
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Checks::<E>::error`
+
+error[E0308]: mismatched types
+  --> tests/seal_ui/extension_own_fields.rs:62:22
+   |
+62 |         out.error_in(OtherTables::F.lines, 0, Line::F.text, "помилка");
+   |             -------- ^^^^^^^^^^^^^^^^^^^^ expected `TableId<Line, NoTables>`, found `TableId<Line, OtherTables>`
+   |             |
+   |             arguments to this method are incorrect
+   |
+   = note: expected struct `TableId<Line, NoTables>`
+              found struct `TableId<Line, OtherTables>`
+note: method defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/extension/checks.rs
+   |
+   |     pub fn error_in<R: FieldSet>(
+   |            ^^^^^^^^

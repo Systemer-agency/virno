@@ -1,0 +1,28 @@
+[package]
+name = "mod-demo"
+description = "Demo module: the demo templates (trading LLC, trading LLC with a shop, bakery, sole proprietor of the 3rd group, IT company resident of Diia City), with deterministic periods of operations and golden scenarios."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+kernel = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# JSON Schema of the `demo.template.list` result (OpenRPC)
+schemars = { workspace = true }
+
+[dev-dependencies]
+# The test harness (`engine::testing::TestApp`): only in the builds of the tests
+engine = { workspace = true, features = ["test-stubs"] }
+proptest = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,58 @@
+error[E0624]: method `recalculation` is private
+  --> tests/seal_ui/review_declaration.rs:19:6
+   |
+19 |     .recalculation()
+   |      ^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/review/mod.rs
+   |
+   |     pub(crate) fn recalculation(mut self) -> Self {
+   |     --------------------------------------------- private method defined here
+
+error[E0061]: this function takes 6 arguments but 5 arguments were supplied
+  --> tests/seal_ui/review_declaration.rs:23:5
+   |
+23 |     ReviewMeta::new("x.review", "Огляд", "Що шукає", Identity::PerPeriod, MarkRule::Same)
+   |     ^^^^^^^^^^^^^^^---------------------------------------------------------------------- argument #6 of type `engine::review::Source` is missing
+   |
+note: associated function defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/review/mod.rs
+   |
+   |     pub fn new(
+   |            ^^^
+help: provide the argument
+   |
+23 |     ReviewMeta::new("x.review", "Огляд", "Що шукає", Identity::PerPeriod, MarkRule::Same, /* Source */)
+   |                                                                                         ++++++++++++++
+
+error[E0061]: this function takes 6 arguments but 4 arguments were supplied
+  --> tests/seal_ui/review_declaration.rs:27:5
+   |
+27 |     ReviewMeta::new("x.review", "Огляд", "Що шукає", Identity::PerPeriod)
+   |     ^^^^^^^^^^^^^^^------------------------------------------------------ two arguments of type `engine::review::MarkRule` and `engine::review::Source` are missing
+   |
+note: associated function defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/review/mod.rs
+   |
+   |     pub fn new(
+   |            ^^^
+help: provide the arguments
+   |
+27 |     ReviewMeta::new("x.review", "Огляд", "Що шукає", Identity::PerPeriod, /* MarkRule */, /* Source */)
+   |                                                                         ++++++++++++++++++++++++++++++
+
+error[E0061]: this function takes 6 arguments but 3 arguments were supplied
+  --> tests/seal_ui/review_declaration.rs:31:5
+   |
+31 |     ReviewMeta::new("x.review", "Огляд", "Що шукає")
+   |     ^^^^^^^^^^^^^^^--------------------------------- three arguments of type `engine::review::Identity`, `engine::review::MarkRule`, and `engine::review::Source` are missing
+   |
+note: associated function defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/review/mod.rs
+   |
+   |     pub fn new(
+   |            ^^^
+help: provide the arguments
+   |
+31 |     ReviewMeta::new("x.review", "Огляд", "Що шукає", /* Identity */, /* MarkRule */, /* Source */)
+   |                                                    ++++++++++++++++++++++++++++++++++++++++++++++

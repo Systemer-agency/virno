@@ -1,0 +1,5 @@
+error: a party is the deal party (`settles`) or an additional one (`extra`), not both
+ --> tests/typed_ui/party_settles_and_extra.rs:7:13
+  |
+7 |     #[field(party(role = LESSOR, settles, extra))]
+  |             ^^^^^

@@ -1,0 +1,179 @@
+{
+  "method": "statements.category.set",
+  "examples": [
+    {
+      "name": "Записати категорію на 2026 рік (мікро) — основа для правила двох років",
+      "description": "Сценарій «Категорія — показники з обліку й картки, межі «мале/середнє/велике», обов'язкове правило двох років поспіль, МСФЗ», крок 11 «Записати категорію на 2026 рік (мікро) — основа для правила двох років»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "year": 2026,
+          "category": "MICRO",
+          "computed": "MICRO",
+          "assets": "1000000.00",
+          "revenue": "0.00",
+          "employees": 12,
+          "rate": "47.0635",
+          "source": "AUTO",
+          "reason": ""
+        }
+      },
+      "x-source": {
+        "case": "statements/category-sources-borders-two-year-rule",
+        "step": 11,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Велике підприємство за 2027 рік (ручний ввід показників)",
+      "description": "Сценарій «Категорія — показники з обліку й картки, межі «мале/середнє/велике», обов'язкове правило двох років поспіль, МСФЗ», крок 9 «Велике підприємство за 2027 рік (ручний ввід показників)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2027
+        },
+        {
+          "name": "assets",
+          "value": "1000000000.01"
+        },
+        {
+          "name": "revenue",
+          "value": "2000000000.01"
+        },
+        {
+          "name": "employees",
+          "value": 251
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "year": 2027,
+          "category": "LARGE",
+          "computed": "LARGE",
+          "assets": "1000000000.01",
+          "revenue": "2000000000.01",
+          "employees": 251,
+          "rate": "50",
+          "source": "AUTO",
+          "reason": ""
+        }
+      },
+      "x-source": {
+        "case": "statements/category-sources-borders-two-year-rule",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Категорія 2026 року — «мікро»",
+      "description": "Сценарій «Резерв сумнівних боргів — «На річну дату балансу» після зміни категорії на «мале»: квартал без резерву попереджає», крок 1 «Категорія 2026 року — «мікро»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "category",
+          "value": "MICRO"
+        },
+        {
+          "name": "reason",
+          "value": "Показники 2025 року"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "year": 2026,
+          "category": "MICRO",
+          "computed": "MICRO",
+          "assets": "0.00",
+          "revenue": "0.00",
+          "employees": 0,
+          "rate": "47.0635",
+          "source": "AUTO",
+          "reason": "Показники 2025 року"
+        }
+      },
+      "x-source": {
+        "case": "closing/doubtful-debts-annual-date-category-changed",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Ручна категорія без причини — помилка",
+      "description": "Сценарій «FS-3 — категорія підприємства — 2 з 3 критеріїв, медіана, межі включні, курс 47,0635», крок 7 «Ручна категорія без причини — помилка»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "category",
+          "value": "MEDIUM"
+        },
+        {
+          "name": "assets",
+          "value": 15800000
+        },
+        {
+          "name": "revenue",
+          "value": 36000000
+        },
+        {
+          "name": "employees",
+          "value": 12
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вкажіть причину: категорія відрізняється від розрахованої за показниками",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "reason",
+              "message": "Вкажіть причину: категорія відрізняється від розрахованої за показниками",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/reason"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/fs3-enterprise-category",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

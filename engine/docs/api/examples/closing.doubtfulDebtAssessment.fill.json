@@ -1,0 +1,153 @@
+{
+  "method": "closing.doubtfulDebtAssessment.fill",
+  "examples": [
+    {
+      "name": "Заповнити дебіторами — «Бета» вже є, додається лише «Альфа»",
+      "description": "Сценарій «Акт оцінки сумнівної заборгованості — «Заповнити дебіторами» за сальдо на дату оцінки», крок 5 «Заповнити дебіторами — «Бета» вже є, додається лише «Альфа»»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "closing.doubtful_debt_assessment",
+            "org": "$org",
+            "date": "2026-12-31",
+            "header": {
+              "basis": "Наказ № 14 від 01.12.2026"
+            },
+            "tables": {
+              "debts": [
+                {
+                  "account": "361",
+                  "counterparty": "$beta",
+                  "contract": "$beta_sale",
+                  "amount": 6000
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "type": "closing.doubtful_debt_assessment",
+          "org": "$org",
+          "number": "",
+          "date": "2026-12-31",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "basis": "Наказ № 14 від 01.12.2026"
+          },
+          "tables": {
+            "debts": [
+              {
+                "account": "361",
+                "counterparty": "$beta",
+                "contract": "$beta_sale",
+                "amount": "6000.00",
+                "balance": "12000.00",
+                "account$": "Розрахунки з вітчизняними покупцями",
+                "counterparty$": "ТОВ «Бета»",
+                "contract$": "Договір продажу Б-1",
+                "counterparty$role": "DEBTOR",
+                "counterparty$role$": "Дебітор"
+              },
+              {
+                "account": "361",
+                "counterparty": "$alpha",
+                "contract": "$alpha_sale",
+                "amount": "0.00",
+                "balance": "48000.00",
+                "account$": "Розрахунки з вітчизняними покупцями",
+                "counterparty$": "ТОВ «Альфа»",
+                "contract$": "Договір продажу А-1",
+                "counterparty$role": "DEBTOR",
+                "counterparty$role$": "Дебітор"
+              }
+            ],
+            "commission": []
+          },
+          "totals": {
+            "balance": "60000.00",
+            "total": "6000.00"
+          },
+          "parties": [
+            {
+              "field": "counterparty",
+              "table": "debts",
+              "row": 0,
+              "role": "DEBTOR",
+              "role$": "Дебітор",
+              "side": null,
+              "settles": true,
+              "id": "$beta",
+              "name": "ТОВ «Бета»"
+            },
+            {
+              "field": "counterparty",
+              "table": "debts",
+              "row": 1,
+              "role": "DEBTOR",
+              "role$": "Дебітор",
+              "side": null,
+              "settles": true,
+              "id": "$alpha",
+              "name": "ТОВ «Альфа»"
+            }
+          ],
+          "typeLabel": "Оцінка сумнівної дебіторської заборгованості",
+          "org$": "ТОВ «Тестова організація»",
+          "warnings": [
+            {
+              "field": "date",
+              "message": "В обліковій політиці метод резерву сумнівних боргів не обрано: закриття не нарахує резерву за цим актом. Оберіть метод резерву в обліковій політиці, розділ «Закриття періоду» (НП(С)БО 10 п. 8; не створювати резерв мають право лише мікропідприємства й непідприємницькі товариства — НП(С)БО 25 розд. I п. 7)",
+              "code": "closing.doubtful_debts_act_without_method",
+              "fix": {
+                "kind": "ACTION",
+                "target": "METHOD",
+                "method": "policy.set",
+                "how": "Оберіть метод резерву сумнівних боргів в обліковій політиці (розділ «Закриття періоду», «За абсолютною сумою сумнівної заборгованості (акт оцінки)») і перезакрийте місяць"
+              }
+            }
+          ],
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "closing/doubtful-assessment-fill-debtors",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

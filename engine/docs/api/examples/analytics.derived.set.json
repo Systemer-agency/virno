@@ -1,0 +1,183 @@
+{
+  "method": "analytics.derived.set",
+  "examples": [
+    {
+      "name": "«Альфа» → «Напрям» = «Мобільні» з 01.01.2026",
+      "description": "Сценарій «Похідний від об'єкта витрат «Напрям» — з відомості на дату документа, зберігається в документі», крок 8 ««Альфа» → «Напрям» = «Мобільні» з 01.01.2026»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "sourceItem",
+          "value": "$alpha"
+        },
+        {
+          "name": "analyticType",
+          "value": "user.t2"
+        },
+        {
+          "name": "value",
+          "value": "$mobile"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "sourceItem": "$alpha",
+          "records": [
+            {
+              "validFrom": "2026-01-01",
+              "analyticType": "user.t2",
+              "name": "Напрям",
+              "value": "$mobile"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "analytics/derived-from-cost-object",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Похідна аналітика невідомої організації — 1004",
+      "description": "Сценарій «Похідний від об'єкта витрат «Напрям» — з відомості на дату документа, зберігається в документі», крок 18 «Похідна аналітика невідомої організації — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id6"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-10"
+        },
+        {
+          "name": "sourceItem",
+          "value": "$alpha"
+        },
+        {
+          "name": "analyticType",
+          "value": "user.t2"
+        },
+        {
+          "name": "value",
+          "value": "$web"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id6 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id6"
+        }
+      },
+      "x-source": {
+        "case": "analytics/derived-from-cost-object",
+        "step": 18,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Похідне значення з 15.01.2026 у закритому періоді — відмова",
+      "description": "Сценарій «Похідний від об'єкта витрат «Напрям» — з відомості на дату документа, зберігається в документі», крок 35 «Похідне значення з 15.01.2026 у закритому періоді — відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-15"
+        },
+        {
+          "name": "sourceItem",
+          "value": "$alpha"
+        },
+        {
+          "name": "analyticType",
+          "value": "user.t2"
+        },
+        {
+          "name": "value",
+          "value": "$web"
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.01.2026. Документи з датою 15.01.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-01-15",
+          "lockDate": "2026-01-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "analytics/derived-from-cost-object",
+        "step": 35,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Значення не того виду — помилка поля",
+      "description": "Сценарій «Похідний від об'єкта витрат «Напрям» — з відомості на дату документа, зберігається в документі», крок 9 «Значення не того виду — помилка поля»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "sourceItem",
+          "value": "$alpha"
+        },
+        {
+          "name": "analyticType",
+          "value": "user.t2"
+        },
+        {
+          "name": "value",
+          "value": "$alpha"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "«Напрям»: значення не з переліку цього виду аналітики",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "value",
+              "message": "«Напрям»: значення не з переліку цього виду аналітики",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/value"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "analytics/derived-from-cost-object",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

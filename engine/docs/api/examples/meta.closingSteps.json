@@ -1,0 +1,54 @@
+{
+  "method": "meta.closingSteps",
+  "examples": [
+    {
+      "name": "Кроки закриття місяця — амортизація модуля ОЗ",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 11 «Кроки закриття місяця — амортизація модуля ОЗ»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "cash.control",
+            "label": "Контроль банку і каси",
+            "order": 5,
+            "scope": "EVERY_MONTH",
+            "module": "cash",
+            "postsTo": []
+          },
+          {
+            "code": "period_checks",
+            "label": "Перевірка передумов закриття",
+            "order": 6,
+            "scope": "EVERY_MONTH",
+            "module": "engine",
+            "postsTo": []
+          },
+          {
+            "code": "class8_writeoff",
+            "label": "Списання рахунків класу 8",
+            "order": 8,
+            "scope": "EVERY_MONTH",
+            "module": "engine",
+            "postsTo": [
+              "80",
+              "81",
+              "82"
+            ]
+          }
+        ],
+        "x-truncated": {
+          "": 45,
+          "/2/postsTo": 8
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,73 @@
+{
+  "method": "cash.bankPayments.setExported",
+  "examples": [
+    {
+      "name": "Файл збережено — перший документ позначено вивантаженим",
+      "description": "Сценарій «Вивантаження платежів у CSV за шаблоном картки рахунку: колонки «Дата;Сума;РахунокОтримувача;Призначення», невідома колонка в шаблоні — помилка картки, вибрані документи, UTF-8, символ поза windows-1251 — помилка», крок 5 «Файл збережено — перший документ позначено вивантаженим»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "format",
+          "value": "CSV"
+        },
+        {
+          "name": "documents",
+          "value": [
+            "$p1"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          "$p1"
+        ]
+      },
+      "x-source": {
+        "case": "cash/bank-payments-export-csv-template",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Позначка невідомої організації — 1004",
+      "description": "Сценарій «Вивантаження платежів у клієнт-банк: два «Списання з банківського рахунку» (постачальнику 12 000,00 з ПДВ 2 000,00; ЄСВ 4 400,00) — файл «1С — Клієнт банку» (windows-1251) з двома платіжними інструкціями і CSV; повторне вивантаження — попередження», крок 8 «Позначка невідомої організації — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "format",
+          "value": "ONE_C"
+        },
+        {
+          "name": "documents",
+          "value": [
+            "$p1"
+          ]
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "cash/bank-payments-export-1c-format",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

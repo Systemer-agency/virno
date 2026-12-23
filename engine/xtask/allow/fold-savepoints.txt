@@ -1,0 +1,13 @@
+# Allowlist of `cargo xtask check-deps`, check `fold-savepoints` (engine/xtask/README.md).
+# Every savepoint of engine and server goes through the code of the buffer of the folds: a string
+# literal SAVEPOINT / ROLLBACK TO (after leading comments, any whitespace), a call .savepoint( /
+# .transaction( and the associated rusqlite::Savepoint::new / with_name, Transaction::new /
+# new_unchecked of the production code of engine and server in a function that names nothing of
+# the buffer (folds::, Savepoint::, open_scope) counts. The list is empty and stays so (a ban).
+# Key: file, count.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

@@ -1,0 +1,12 @@
+# Allowlist of `cargo xtask check-deps`, check `name-order` (engine/xtask/README.md).
+# A list the accountant reads by names is sorted by the key of the Ukrainian alphabet,
+# engine::catalog::uk_sort_key (Names::sort_key): the codes of «і», «ї», «є», «ґ» come
+# after «я». A call sort_by… / sort_unstable_by… of engine and mod-* that reads a name
+# (name, …_name, title, label) without the key, and names.get(…).to_lowercase(). A list nobody
+# reads by the alphabet says so at its place, // byte order: <why>. Key: file, count.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

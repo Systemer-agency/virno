@@ -1,0 +1,12 @@
+# Allowlist of `cargo xtask check-deps`, check `settings-scope` (engine/xtask/README.md).
+# A setting of the program is not read where the books are made: a mention of a key (a const of
+# Setting<…> in engine or mod-*) outside its declaration and NAME.def(), or a call
+# .setting_value(, in the production code of a file under a folder or a file named posting, calc,
+# calculators, closing, regforms, or of the crate regforms, fails outright — no allowlist
+# accepts it (a setting that shapes an entry is a norm or the policy).
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

@@ -1,0 +1,14 @@
+# Allowlist of `cargo xtask check-deps`, check `area-refs` (engine/xtask/README.md).
+# References between the areas of mod-payroll, «Кадри» src/hr and «Зарплата»
+# src/payroll: a path crate::hr::… in src/payroll/** or crate::payroll::… in src/hr/**,
+# outside #[cfg(test)], each leaf of a use group once, `deep` — into a folder or file of the
+# other area (crate::hr::queries::…), or of a namespace its facade re-exports whole (also
+# through the name a use of the file binds to it). A path through the facade (an item of the
+# area's mod.rs, crate::hr::Employee) is the declared face of the area, not a finding. Key: `deep
+# <from>-><to> <file>`, count. The list is empty and stays so (a ban).
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

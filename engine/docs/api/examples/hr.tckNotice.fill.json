@@ -1,0 +1,103 @@
+{
+  "method": "hr.tckNotice.fill",
+  "examples": [
+    {
+      "name": "«Заповнити» повідомлення першому ТЦК — лише звільнення Бондаря",
+      "description": "Сценарій «Повідомлення до ТЦК: звільнення військовозобов'язаного — строк 7 днів від наказу; призовник іншого ТЦК не йде в повідомлення першому ТЦК; знятий з обліку — без повідомлення», крок 5 ««Заповнити» повідомлення першому ТЦК — лише звільнення Бондаря»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.tck_notice",
+            "org": "$org",
+            "date": "2026-11-17",
+            "header": {
+              "tck": "$tck1"
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "type": "hr.tck_notice",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-17",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "tck": "$tck1",
+            "tck$": "Перший тестовий ТЦК та СП"
+          },
+          "tables": {
+            "rows": [
+              {
+                "employee": "$bondar",
+                "event": "DISMISSAL",
+                "order": "$dism",
+                "snapshot": "Військовозобов'язаний; звання: сержант; ВОС: 113110; Реєстр: ; наказ ЗВЛ-000001 від 16.11.2026",
+                "employee$": "Бондар Богдан Іванович",
+                "event$": "Звільнення",
+                "order$": "Звільнення ЗВЛ-000001 від 16.11.2026",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ]
+          },
+          "totals": {},
+          "parties": [
+            {
+              "field": "employee",
+              "table": "rows",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$bondar",
+              "name": "Бондар Богдан Іванович"
+            }
+          ],
+          "typeLabel": "Повідомлення до ТЦК",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "hr/military/tck-notice-dismissal-other-tck",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

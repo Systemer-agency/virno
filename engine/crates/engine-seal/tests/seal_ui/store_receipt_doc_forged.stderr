@@ -1,0 +1,12 @@
+error[E0423]: cannot initialize a tuple struct which contains private fields
+ --> tests/seal_ui/store_receipt_doc_forged.rs:9:5
+  |
+9 |     StoreReceiptDoc(doc)
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: a struct named `StoreReceiptDoc` exists in another namespace
+note: constructor is not visible here due to private fields
+ --> $WORKSPACE/engine/crates/engine/src/accounting/stock/retail.rs
+  |
+  |     pub struct StoreReceiptDoc<'a>(&'a Document);
+  |                                    ^^^^^^^^^^^^ private field

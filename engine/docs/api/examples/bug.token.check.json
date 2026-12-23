@@ -1,0 +1,47 @@
+{
+  "method": "bug.token.check",
+  "examples": [
+    {
+      "name": "Перевірити свій токен, не зберігаючи (без зв'язку з GitHub)",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 32 «Перевірити свій токен, не зберігаючи (без зв'язку з GitHub)»",
+      "params": [
+        {
+          "name": "issuesToken",
+          "value": "ghp_example_token_1234"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "state": {
+            "issues": {
+              "source": "NONE",
+              "configured": false,
+              "builtIn": false
+            },
+            "files": {
+              "source": "NONE",
+              "configured": false,
+              "builtIn": false
+            },
+            "repo": "example-org/oblik",
+            "filesRepo": "example-org/oblik-bug-files",
+            "webUrl": "http://127.0.0.1:9",
+            "canChange": true
+          },
+          "issues": {
+            "ok": false,
+            "code": "NETWORK",
+            "message": "Не вдалося перевірити: немає зв'язку з GitHub: io: Connection refused (os error 111). Перевірте з'єднання з інтернетом і спробуйте ще раз"
+          }
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 32,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

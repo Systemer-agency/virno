@@ -1,0 +1,15 @@
+error[E0603]: function `nested` is private
+  --> tests/seal_ui/key_asked_outside_access.rs:10:41
+   |
+10 |     engine::platform::api::access::key::nested(ctx, method, Value::Null)
+   |                                         ^^^^^^ private function
+   |
+note: the function `nested` is defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/access/key.rs
+   |
+   | / pub(in crate::platform::api) fn nested<'m>(
+   | |     ctx: &ReadCtx<'m>,
+   | |     method: &'m RpcMethod,
+   | |     params: Value,
+   | | ) -> Result<Key<'m>> {
+   | |____________________^

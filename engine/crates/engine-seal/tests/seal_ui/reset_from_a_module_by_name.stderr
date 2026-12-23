@@ -1,0 +1,17 @@
+error[E0603]: enum `Runs` is private
+ --> tests/seal_ui/reset_from_a_module_by_name.rs:3:46
+  |
+3 | use engine::usecase::{IntoMethod, RpcMethod, Runs};
+  |                                              ^^^^ private enum
+  |
+note: the enum `Runs` is defined here
+ --> $WORKSPACE/engine/crates/engine/src/platform/api/usecase.rs
+  |
+  | pub(crate) use method::Runs;
+  |                ^^^^^^^^^^^^
+
+error[E0616]: field `runs` of struct `EngineExt` is private
+  --> tests/seal_ui/reset_from_a_module_by_name.rs:12:19
+   |
+12 |             i.ext.runs = Runs::ResetBase;
+   |                   ^^^^ private field

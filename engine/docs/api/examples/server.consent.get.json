@@ -1,0 +1,22 @@
+{
+  "method": "server.consent.get",
+  "examples": [
+    {
+      "name": "Згода першого запуску: чи питає її збірка",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 58 «Згода першого запуску: чи питає її збірка»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "required": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 58,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

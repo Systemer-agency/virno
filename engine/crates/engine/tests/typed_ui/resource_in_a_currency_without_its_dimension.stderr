@@ -1,0 +1,5 @@
+error: a value in a currency needs the field of its currency: `#[resource(currency_of = Self::F.<field>)]` (a `Ref<Currency>`, a `Ref<K>` of a card with a currency — a contract, a bank account, a cash desk — or a `Currency` code) or the currency itself (`currency_of = Currency::EUR`)
+  --> tests/typed_ui/resource_in_a_currency_without_its_dimension.rs:13:17
+   |
+13 |     cur_amount: CurAmount,
+   |                 ^^^^^^^^^

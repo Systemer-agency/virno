@@ -1,0 +1,29 @@
+[package]
+name = "mod-consignment"
+description = "Commission trade and tolling raw materials: our inventories at commission agents (283) and processors (206), valued by the core costing protocol."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+kernel = { workspace = true }
+print = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# JSON Schema of the typed use case outputs
+schemars = { workspace = true }
+
+[dev-dependencies]
+# The test harness (`engine::testing::TestApp`): only in the builds of the tests
+engine = { workspace = true, features = ["test-stubs"] }
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true

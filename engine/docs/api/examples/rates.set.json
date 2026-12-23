@@ -1,0 +1,79 @@
+{
+  "method": "rates.set",
+  "examples": [
+    {
+      "name": "Курс, записаний з комою, приймається",
+      "description": "Сценарій «Параметри методів — усі помилки полів одразу (1001) зі шляхами й назвами», крок 14 «Курс, записаний з комою, приймається»",
+      "params": [
+        {
+          "name": "currency",
+          "value": "USD"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-01"
+        },
+        {
+          "name": "rate",
+          "value": "41,25"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "currency": "USD",
+          "date": "2026-03-01",
+          "rate": "41.2500"
+        }
+      },
+      "x-source": {
+        "case": "api/params-validation",
+        "step": 14,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Нечисловий курс — помилка поля «Курс» (1001)",
+      "description": "Сценарій «Помилки — перевірка полів, дата заборони змін, відсутній документ, параметри», крок 9 «Нечисловий курс — помилка поля «Курс» (1001)»",
+      "params": [
+        {
+          "name": "currency",
+          "value": "USD"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-01"
+        },
+        {
+          "name": "rate",
+          "value": "abc"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Курс»: некоректний курс",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "rate",
+              "message": "Поле «Курс»: некоректний курс",
+              "code": "WRONG_RATE",
+              "rule": "rate",
+              "params": null,
+              "pointer": "/rate"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "_examples/errors-and-period-lock",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

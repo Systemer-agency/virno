@@ -1,0 +1,171 @@
+{
+  "method": "settlements.balance.list",
+  "examples": [
+    {
+      "name": "Розрахунки з «Агроцукором» на 31.10 — ні боргу, ні ПДВ у ньому",
+      "description": "Сценарій «Вступний борг постачальнику, статус платника ПДВ поставлено в картці пізніше: після повної оплати ПДВ у розрахунках 0, «ПК під ризиком» немає», крок 7 «Розрахунки з «Агроцукором» на 31.10 — ні боргу, ні ПДВ у ньому»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$organization:00002"
+        },
+        {
+          "name": "date",
+          "value": "2026-10-31"
+        },
+        {
+          "name": "side",
+          "value": "SUPPLIER"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "date": "2026-10-31",
+          "items": [],
+          "receivable": "0.00",
+          "advancesReceived": "0.00",
+          "payable": "0.00",
+          "advancesIssued": "0.00"
+        }
+      },
+      "x-source": {
+        "case": "vat/opening-supplier-debt-status-set-later",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Розрахунки на 10.11 — борг і його ПДВ за «Бетою»",
+      "description": "Сценарій «Переведення боргу на підставі реалізації за рахунком переводить увесь борг за договором — 3 000,00 з ПДВ 500,00», крок 5 «Розрахунки на 10.11 — борг і його ПДВ за «Бетою»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-11-10"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "date": "2026-11-10",
+          "items": [
+            {
+              "counterparty": "$beta",
+              "counterparty$": "ТОВ «Бета»",
+              "contract": "$betaC",
+              "contract$": "Договір Д-Б1",
+              "side": "CUSTOMER",
+              "amount": "3000.00",
+              "curAmount": "3000.00",
+              "vatAmount": "500.00",
+              "debt": "3000.00",
+              "advance": "0.00"
+            }
+          ],
+          "receivable": "3000.00",
+          "advancesReceived": "0.00",
+          "payable": "0.00",
+          "advancesIssued": "0.00"
+        }
+      },
+      "x-source": {
+        "case": "trade/debt-transfer-on-invoice-sale-moves-contract-balance",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Борг «Альфи» на 30.04",
+      "description": "Сценарій «Оплати покупця за період: 500,00 банком + 300,00 у касу = 800,00; повернення 240,00 — не оплата; борг 1 200,00 − 240,00 − 800,00 = 160,00», крок 12 «Борг «Альфи» на 30.04»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-04-30"
+        },
+        {
+          "name": "counterparty",
+          "value": "$alpha"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "date": "2026-04-30",
+          "items": [
+            {
+              "counterparty": "$alpha",
+              "counterparty$": "ТОВ «Альфа»",
+              "contract": "$alpha_sale",
+              "contract$": "Договір А-1",
+              "side": "CUSTOMER",
+              "amount": "160.00",
+              "curAmount": "160.00",
+              "vatAmount": "26.67",
+              "debt": "160.00",
+              "advance": "0.00"
+            }
+          ],
+          "receivable": "160.00",
+          "advancesReceived": "0.00",
+          "payable": "0.00",
+          "advancesIssued": "0.00"
+        }
+      },
+      "x-source": {
+        "case": "api/recipe-counterparty-payments",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Залишки розрахунків з невідомою стороною",
+      "description": "Сценарій «Параметри методів модулів — місяць, рік, перелік, список, булеві», крок 7 «Залишки розрахунків з невідомою стороною»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "side",
+          "value": "buyer"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Сторона розрахунків»: недопустиме значення «buyer» (допустимі: CUSTOMER, SUPPLIER)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "side",
+              "message": "Поле «Сторона розрахунків»: недопустиме значення «buyer» (допустимі: CUSTOMER, SUPPLIER)",
+              "code": "NOT_ALLOWED_VALUE",
+              "rule": "one_of",
+              "params": [
+                "CUSTOMER",
+                "SUPPLIER"
+              ],
+              "pointer": "/side"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/module-params",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

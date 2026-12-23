@@ -1,0 +1,12 @@
+# Allowlist of `cargo xtask check-deps`, check `connection-state` (engine/xtask/README.md).
+# What changes the state of an SQLite connection lives in store::profile only: in the production
+# code of every scanned crate outside engine/crates/store/src/{profile,perf}.rs, a call of
+# pragma_update, create_scalar_function, create_collation, authorizer, a hook or handler,
+# busy_timeout, set_db_config, … and a string literal that sets a pragma (PRAGMA name=…). The
+# list is empty and stays so (a ban). Key: file, count.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

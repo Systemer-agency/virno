@@ -1,0 +1,18 @@
+error: lifetime may not live long enough
+ --> tests/seal_ui/inside_out_of_the_call.rs:7:46
+  |
+7 |     let inside = granted.run(|inside, _call| inside);
+  |                               ------       - ^^^^^^ returning this value requires that `'1` must outlive `'2`
+  |                               |            |
+  |                               |            return type of closure is rpc_kit::method::Inside<'2, engine::usecase::Engine>
+  |                               has type `rpc_kit::method::Inside<'1, engine::usecase::Engine>`
+
+error[E0521]: borrowed data escapes outside of closure
+  --> tests/seal_ui/inside_out_of_the_call.rs:13:33
+   |
+12 |     let mut kept = None;
+   |         -------- `kept` declared here, outside of the closure body
+13 |     granted.run(|inside, _call| kept = Some(inside));
+   |                  ------         ^^^^^^^^^^^^^^^^^^^ `inside` escapes the closure body here
+   |                  |
+   |                  `inside` is a reference that is only valid in the closure body

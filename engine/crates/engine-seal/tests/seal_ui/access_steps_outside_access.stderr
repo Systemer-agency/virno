@@ -1,0 +1,25 @@
+error[E0451]: fields `method`, `actor` and `params` of struct `Static` are private
+  --> tests/seal_ui/access_steps_outside_access.rs:11:9
+   |
+10 |     Static {
+   |     ------ in this type
+11 |         method,
+   |         ^^^^^^ private field
+12 |         actor,
+   |         ^^^^^ private field
+13 |         params: Value::Null,
+   |         ^^^^^^ private field
+
+error[E0451]: field `_inside` of struct `Outer` is private
+  --> tests/seal_ui/access_steps_outside_access.rs:18:17
+   |
+18 |     let Outer { _inside, .. } = outer;
+   |                 ^^^^^^^ private field
+
+error[E0451]: fields `_inside` and `actor` of struct `Outer` are private
+  --> tests/seal_ui/access_steps_outside_access.rs:19:26
+   |
+19 |     Within::Call(Outer { _inside, actor })
+   |                          ^^^^^^^  ^^^^^ private field
+   |                          |
+   |                          private field

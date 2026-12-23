@@ -1,0 +1,20 @@
+[package]
+name = "engine-macros"
+description = "Derive macros for the domain model: one Rust struct defines the fields of a document, a catalog, a register record or a report. Generates metadata, typed reading and writing, and field identifiers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+syn = { workspace = true }
+
+[lints]
+workspace = true

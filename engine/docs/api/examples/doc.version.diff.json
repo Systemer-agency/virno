@@ -1,0 +1,62 @@
+{
+  "method": "doc.version.diff",
+  "examples": [
+    {
+      "name": "Порівняння останніх двох версій — вміст не змінено",
+      "description": "Сценарій «Перепроведення без змін — версія з позначкою «вміст не змінено»», крок 4 «Порівняння останніх двох версій — вміст не змінено»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$op"
+        },
+        {
+          "name": "from",
+          "value": 1
+        },
+        {
+          "name": "to",
+          "value": 2
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "entity": "DOCUMENT",
+          "id": "$op",
+          "type": "manual_operation",
+          "from": {
+            "version": 1,
+            "user": {
+              "id": "$user:Система",
+              "name": "Система"
+            },
+            "changedAt": "2026-03-31T10:00:00Z",
+            "action": "POST"
+          },
+          "to": {
+            "version": 2,
+            "user": {
+              "id": "$user:Система",
+              "name": "Система"
+            },
+            "changedAt": "2026-03-31T10:00:00Z",
+            "action": "POST"
+          },
+          "status": null,
+          "deletionMark": null,
+          "fields": [],
+          "tables": [],
+          "totals": [],
+          "unchanged": true
+        }
+      },
+      "x-source": {
+        "case": "audit/repost-unchanged",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Маніфест пакета довідкових даних (.oblikdata)",
+  "description": "The manifest of a pack (`manifest.json`).",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "The format marker: `oblikdata`.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of the container and of the manifest; this build reads `1`.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "pack": {
+      "description": "The code of the pack: `ua-classifiers` (`^[a-z0-9]+(-[a-z0-9]+)*$`).",
+      "type": "string"
+    },
+    "version": {
+      "description": "The version of the pack, `YYYY.MM.N` ([`CalVer`]).",
+      "type": "string"
+    },
+    "title": {
+      "description": "The title of the pack on the screen «Довідкові дані».",
+      "type": "string"
+    },
+    "created": {
+      "description": "When the pack was made, UTC (`2026-12-20T10:00:00Z`).",
+      "type": "string"
+    },
+    "checkedThrough": {
+      "description": "The data were checked against their sources as of this date.",
+      "type": "string",
+      "format": "date"
+    },
+    "requires": {
+      "description": "What the pack needs of the program.",
+      "$ref": "#/$defs/Requires"
+    },
+    "keyId": {
+      "description": "The key that signed the manifest (`manifest.sig`, [`super::keys`]).",
+      "type": "string"
+    },
+    "license": {
+      "description": "The licence of the pack, an SPDX expression.",
+      "type": "string"
+    },
+    "sets": {
+      "description": "The sets of the pack, at least one.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SetEntry"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "formatVersion",
+    "pack",
+    "version",
+    "title",
+    "created",
+    "checkedThrough",
+    "requires",
+    "keyId",
+    "license",
+    "sets"
+  ],
+  "$defs": {
+    "Requires": {
+      "description": "What a pack needs of the program.",
+      "type": "object",
+      "properties": {
+        "ledgerd": {
+          "description": "The least version of `ledgerd` that reads the pack (semver `X.Y.Z`).",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ledgerd"
+      ]
+    },
+    "SetEntry": {
+      "description": "A set of a pack.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "The code of the set, `<module>.<snake_case>`: the one a module declares\n(`ModuleBuilder::reference_sets`).",
+          "type": "string"
+        },
+        "schema": {
+          "description": "The version of the set's row schema.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "version": {
+          "description": "The version of the set's content, `YYYY.MM.N`, raised only when the content changes.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The title of the set.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The part of the set: `sets/<code>.jsonl`.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the bytes of the part, hex.",
+          "type": "string"
+        },
+        "rows": {
+          "description": "The number of rows in the part.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "sources": {
+          "description": "Where the data come from, at least one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Source"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "schema",
+        "version",
+        "title",
+        "file",
+        "sha256",
+        "rows",
+        "sources"
+      ]
+    },
+    "Source": {
+      "description": "A source of a set.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "The title of the source.",
+          "type": "string"
+        },
+        "act": {
+          "description": "The act that approved the classifier.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "description": "Where it was taken.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retrieved": {
+          "description": "When it was taken.",
+          "type": "string",
+          "format": "date"
+        },
+        "sha256": {
+          "description": "SHA-256 of the primary file, hex.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "description": "How it was normalized.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "retrieved"
+      ]
+    }
+  }
+}

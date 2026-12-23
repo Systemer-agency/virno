@@ -1,0 +1,123 @@
+{
+  "method": "org.create",
+  "examples": [
+    {
+      "name": "ФОП групи 3 5 % — основний вид діяльності організації 46.37 стає КВЕДом статусу",
+      "description": "Сценарій «Майстер «Нова організація» створює податковий статус ФОП і платника ЄП», крок 17 «ФОП групи 3 5 % — основний вид діяльності організації 46.37 стає КВЕДом статусу»",
+      "params": [
+        {
+          "name": "draft",
+          "value": {
+            "kind": "FOP",
+            "organization": {
+              "name": "ФОП Оптова",
+              "edrpou": "3224412340",
+              "vatPayer": false,
+              "taxSystem": "SINGLE_3",
+              "activities": [
+                {
+                  "kved": "46.37",
+                  "main": true
+                }
+              ]
+            },
+            "accountingStartDate": "2026-01-01",
+            "modules": {
+              "fop": {
+                "taxSystem": "SINGLE_3",
+                "singleTaxRate": "5"
+              }
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$organization:00006",
+          "documents": [
+            "$tax_status:ПС-000001:2026-01-01#3"
+          ],
+          "created": [
+            {
+              "kind": "catalog",
+              "type": "organization",
+              "id": "$organization:00006",
+              "name": "ФОП Оптова"
+            },
+            {
+              "kind": "catalog",
+              "type": "cash_desk",
+              "id": "$cash_desk:00005",
+              "name": "Основна каса"
+            },
+            {
+              "kind": "document",
+              "type": "tax_status",
+              "id": "$tax_status:ПС-000001:2026-01-01#3",
+              "name": "ПС-000001"
+            }
+          ],
+          "warnings": [],
+          "balance": null,
+          "balanceClosedTo": "401",
+          "postings": [],
+          "derived": []
+        }
+      },
+      "x-source": {
+        "case": "fop/setup-wizard-tax-status",
+        "step": 17,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома валюта банківського рахунку",
+      "description": "Сценарій «Майстер: помилки чернетки — реквізити, гроші, розрахунки, запаси, рахунки, курс валюти», крок 3 «Невідома валюта банківського рахунку»",
+      "params": [
+        {
+          "name": "draft",
+          "value": {
+            "organization": {
+              "name": "ТОВ «Без курсу»",
+              "edrpou": "30000005",
+              "taxSystem": "GENERAL"
+            },
+            "accountingStartDate": "2026-01-01",
+            "bankAccounts": [
+              {
+                "iban": "UA253220010000026000052612345",
+                "currency": "XYZ"
+              }
+            ]
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Невідома валюта «XYZ»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "draft.bankAccounts[0].currency",
+              "message": "Невідома валюта «XYZ»",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/draft/bankAccounts/0/currency"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/org-setup-draft-errors",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

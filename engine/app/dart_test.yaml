@@ -1,0 +1,6 @@
+tags:
+  integration:
+    timeout: 2x
+  # Golden images of the key screens in every theme, made on Linux only
+  # (test/core/theme/goldens/).
+  theme-golden:

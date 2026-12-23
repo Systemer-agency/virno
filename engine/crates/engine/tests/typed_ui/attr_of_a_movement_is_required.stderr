@@ -1,0 +1,5 @@
+error: an attribute of a movement is not in the rows of a balance: an `Option<T>` or `#[attr(default)]`
+  --> tests/typed_ui/attr_of_a_movement_is_required.rs:15:15
+   |
+15 |     vat_rate: String,
+   |               ^^^^^^

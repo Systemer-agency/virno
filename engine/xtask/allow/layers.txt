@@ -1,0 +1,9 @@
+# Allowlist of `cargo xtask check-deps`, check `layers` (engine/xtask/README.md).
+# engine/src/platform/** does not reference engine::accounting, directly or through a root alias
+# (layers.txt and the `pub use accounting::…` of lib.rs). Key: file, count of references.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

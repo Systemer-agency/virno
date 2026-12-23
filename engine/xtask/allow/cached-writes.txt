@@ -1,0 +1,14 @@
+# Allowlist of `cargo xtask check-deps`, check `cached-writes` (engine/xtask/README.md).
+# The platform never caches a write statement (write_guard.rs): in the production code of engine
+# and server, a call prepare_cached( whose first string literal is INSERT, UPDATE, DELETE or
+# REPLACE, or that names a constant of such a text — a statement allowed for the platform would
+# be handed from the cache of the connection to any caller with the same text. A write is
+# Connection::execute or a prepare dropped inside platform_write; the one exception is the insert
+# of a row of the books (ledger::columns::insert_row). The list is empty and stays so (a ban).
+# Key: file, count of statements.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

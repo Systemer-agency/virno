@@ -1,0 +1,30 @@
+{
+  "method": "vat.dataTable.get",
+  "examples": [
+    {
+      "name": "Керівник бачить таблицю даних платника ПДВ (VIEW)",
+      "description": "Сценарій «Методи модулів грошей, податків і звітності — право обробки, звіту, документа; закриті введення залишків», крок 10 «Керівник бачить таблицю даних платника ПДВ (VIEW)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "codes": [],
+          "updatedAt": null
+        }
+      },
+      "x-source": {
+        "case": "access/money-taxes-a5",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

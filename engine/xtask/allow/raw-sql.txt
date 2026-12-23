@@ -1,0 +1,9 @@
+# Allowlist of `cargo xtask check-deps`, check `raw-sql` (engine/xtask/README.md).
+# mod-*/src string literals with raw SQL on the core engine tables (FROM/JOIN/INTO/UPDATE
+# <table>), outside #[cfg(test)]. Key: file, count of literals.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

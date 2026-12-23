@@ -1,0 +1,18 @@
+# Allowlist of `cargo xtask check-deps`, check `ports` (engine/xtask/README.md).
+# A mod-* crate reads only the points its manifest declares, by the verb of the point's arity: a
+# reading outside #[cfg(test)] — service::<P> / port::<P> / port_arc::<P> / contributions::<P> /
+# provides::<P>, or a helper of the core that reads a point for its caller (stock_card,
+# input_rows, supply_rows, daily_invoice_group, valued_registers, ClosingHooks::{inputs,
+# snapshots, year_checks}, estimate_issues, sale_store, the cash order numbers,
+# regforms::registry::{find, require, version_for, all, area_of}; HELPERS) — needs requires::<P>
+# (One) / uses::<P> (Optional) / gathers::<P> (Many) of the same crate; its own contribute::<P>
+# excuses a reading of a One or Optional point only. The arity comes from the declarations of the
+# points in the core and the platform; two points with one last segment, or a stale helper, fail
+# outright. Key: `<crate> -> <Point>`; `<crate> -> ?` — a lookup without a turbofish, which
+# names no point.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

@@ -1,0 +1,60 @@
+error[E0277]: `engine::kinds::Counterparty` is not a target of a link to a document
+  --> tests/seal_ui/link_to_catalog.rs:10:30
+   |
+10 |     pub counterparty: Option<Link<Mentions, Counterparty>>,
+   |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a document marker of the module, `ByCap<C>` of a capability or `AnyDoc`
+   |
+   = help: the trait `LinkTarget` is not implemented for `engine::kinds::Counterparty`
+   = help: the following other types implement trait `LinkTarget`:
+             AnyDoc
+             ManualOperation
+             MonthClosing
+             OpeningBalance
+             PreStartTurnovers
+             TaxStatus
+             engine::typed::ByCap<C>
+   = note: required for `engine::typed::Link<engine::links::Mentions, engine::kinds::Counterparty>` to implement `FieldValue`
+
+error[E0277]: `engine::kinds::Counterparty` is not a target of a link to a document
+  --> tests/seal_ui/link_to_catalog.rs:10:30
+   |
+10 |     pub counterparty: Option<Link<Mentions, Counterparty>>,
+   |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a document marker of the module, `ByCap<C>` of a capability or `AnyDoc`
+   |
+   = help: the trait `LinkTarget` is not implemented for `engine::kinds::Counterparty`
+   = help: the following other types implement trait `LinkTarget`:
+             AnyDoc
+             ManualOperation
+             MonthClosing
+             OpeningBalance
+             PreStartTurnovers
+             TaxStatus
+             engine::typed::ByCap<C>
+   = note: required for `engine::typed::Link<engine::links::Mentions, engine::kinds::Counterparty>` to implement `FieldValue`
+note: required by a bound in `engine::typed::__private::read_opt`
+  --> $WORKSPACE/engine/crates/engine/src/platform/typed/private.rs
+   |
+   | pub fn read_opt<T: FieldValue>(
+   |                    ^^^^^^^^^^ required by this bound in `read_opt`
+
+error[E0277]: `engine::kinds::Counterparty` is not a target of a link to a document
+  --> tests/seal_ui/link_to_catalog.rs:10:30
+   |
+10 |     pub counterparty: Option<Link<Mentions, Counterparty>>,
+   |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a document marker of the module, `ByCap<C>` of a capability or `AnyDoc`
+   |
+   = help: the trait `LinkTarget` is not implemented for `engine::kinds::Counterparty`
+   = help: the following other types implement trait `LinkTarget`:
+             AnyDoc
+             ManualOperation
+             MonthClosing
+             OpeningBalance
+             PreStartTurnovers
+             TaxStatus
+             engine::typed::ByCap<C>
+   = note: required for `engine::typed::Link<engine::links::Mentions, engine::kinds::Counterparty>` to implement `FieldValue`
+note: required by a bound in `engine::typed::__private::write_opt`
+  --> $WORKSPACE/engine/crates/engine/src/platform/typed/private.rs
+   |
+   | pub fn write_opt<T: FieldValue>(row: &mut Row, key: &str, v: &Option<T>) {
+   |                     ^^^^^^^^^^ required by this bound in `write_opt`

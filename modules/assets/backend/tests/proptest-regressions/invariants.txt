@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc bcdf29bafee97e8d7b70d19ba2b16553ce67f9c264dbac892cd671f7f12fba53 # shrinks to cost_cents = 1200000, residual_pct = 1, (method, life) = ("straight_line", 1), held_after = 0, wait = 0, accrue = false, price_cents = 2357

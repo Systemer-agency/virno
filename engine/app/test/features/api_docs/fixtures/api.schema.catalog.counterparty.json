@@ -1,0 +1,385 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "ref": "catalog:counterparty",
+ "key": "catalog:counterparty",
+ "title": "Контрагент",
+ "module": "engine",
+ "schema": {
+  "type": "object",
+  "title": "Контрагент",
+  "description": "Елемент довідника «Контрагент» для catalog.save {type: \"counterparty\", item}: код, найменування, група і поля в data; обов'язкові для елемента (не групи) поля data — x-required: ITEM (api.schema з purpose: ITEM робить їх required)",
+  "properties": {
+   "id": {
+    "anyOf": [
+     {
+      "$ref": "#/components/schemas/Id"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "code": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "title": "Код"
+   },
+   "name": {
+    "type": "string",
+    "title": "Найменування"
+   },
+   "parent": {
+    "anyOf": [
+     {
+      "$ref": "#/components/schemas/Id"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "isGroup": {
+    "type": "boolean",
+    "title": "Група"
+   },
+   "version": {
+    "type": [
+     "integer",
+     "null"
+    ],
+    "minimum": 1
+   },
+   "data": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "x-enumLabels": {
+       "LEGAL": "Юридична особа",
+       "FOP": "ФОП",
+       "PERSON": "Фізична особа",
+       "NONRESIDENT": "Нерезидент"
+      },
+      "type": [
+       "string",
+       "null"
+      ],
+      "enum": [
+       "LEGAL",
+       "FOP",
+       "PERSON",
+       "NONRESIDENT",
+       null
+      ],
+      "title": "Вид",
+      "default": "LEGAL"
+     },
+     "fullName": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "title": "Повне найменування"
+     },
+     "edrpou": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "title": "ЄДРПОУ / РНОКПП",
+      "x-semantic": "EDRPOU_OR_RNOKPP"
+     },
+     "country": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 3,
+      "title": "Країна реєстрації",
+      "description": "Код країни за Переліком кодів країн світу (ПК КС): F4 — вибір і пошук за назвою; US — США, PL — Польща, DE — Німеччина",
+      "x-semantic": "CODE",
+      "x-visibleWhen": {
+       "field": "kind",
+       "in": [
+        "NONRESIDENT"
+       ]
+      }
+     },
+     "ipn": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 12,
+      "title": "ІПН платника ПДВ",
+      "x-semantic": "IPN"
+     },
+     "vatPayer": {
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "title": "Платник ПДВ",
+      "description": "Зареєстрований платником ПДВ зараз. Дати реєстрації й анулювання задають статус на дату операції",
+      "default": false
+     },
+     "vatPayerFrom": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Платник ПДВ з",
+      "description": "Дата реєстрації платником ПДВ (запис у реєстрі платників ПДВ, п. 183.9 ПКУ). Порожньо — платник на будь-яку дату",
+      "x-visibleWhen": {
+       "field": "vatPayer",
+       "in": [
+        "true"
+       ]
+      }
+     },
+     "vatPayerUntil": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Реєстрацію платника ПДВ анульовано з",
+      "description": "Для колишнього платника ПДВ: до цієї дати операції з ним — з ПДВ, з цієї дати — без ПДВ (ст. 184 ПКУ)",
+      "x-visibleWhen": {
+       "field": "vatPayer",
+       "in": [
+        "",
+        "false"
+       ]
+      }
+     },
+     "taxSystem": {
+      "x-enumLabels": {
+       "UNKNOWN": "Не відомо",
+       "GENERAL": "Загальна",
+       "SINGLE_1": "Єдиний податок, 1 група",
+       "SINGLE_2": "Єдиний податок, 2 група",
+       "SINGLE_3": "Єдиний податок, 3 група",
+       "SINGLE_4": "Єдиний податок, 4 група"
+      },
+      "type": [
+       "string",
+       "null"
+      ],
+      "enum": [
+       "UNKNOWN",
+       "GENERAL",
+       "SINGLE_1",
+       "SINGLE_2",
+       "SINGLE_3",
+       "SINGLE_4",
+       null
+      ],
+      "title": "Система оподаткування",
+      "description": "Потрібна для контролю продажу ФОП 2 групи (пп. 2 п. 291.4 ПКУ)",
+      "default": "UNKNOWN"
+     },
+     "fopRegistry": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "title": "Підтвердження державної реєстрації ФОП",
+      "description": "Номер витягу з Єдиного державного реєстру (копія документа про державну реєстрацію ФОП). Без неї з доходу ФОП утримують ПДФО і військовий збір (п. 177.8 ПКУ)",
+      "x-visibleWhen": {
+       "field": "kind",
+       "in": [
+        "FOP"
+       ]
+      }
+     },
+     "fopRegistryDate": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Дата витягу з ЄДР",
+      "description": "Дата документа, що підтверджує державну реєстрацію ФОП: з неї доходи в 4ДФ (ознака 157) — без утримання податків",
+      "x-visibleWhen": {
+       "field": "kind",
+       "in": [
+        "FOP"
+       ]
+      }
+     },
+     "person": {
+      "x-ref": {
+       "kind": "CATALOG",
+       "type": "person"
+      },
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Id"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Фізична особа",
+      "description": "Картка фізичної особи (для виконавців за ЦПХ, стягувачів аліментів)"
+     },
+     "branchCode": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "title": "Номер філії платника ПДВ",
+      "description": "Якщо податкові накладні отримує філія покупця"
+     },
+     "iban": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "title": "IBAN",
+      "x-semantic": "IBAN"
+     },
+     "address": {
+      "x-multiline": true,
+      "type": [
+       "string",
+       "null"
+      ],
+      "title": "Адреса"
+     },
+     "phone": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "title": "Телефон",
+      "x-semantic": "PHONE"
+     },
+     "email": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "title": "Email",
+      "format": "email"
+     },
+     "risky": {
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "title": "Ризиковий платник",
+      "default": false
+     },
+     "documentLanguage": {
+      "x-enumLabels": {
+       "UK": "Українська",
+       "UK_EN": "Українська + English",
+       "EN": "English"
+      },
+      "type": [
+       "string",
+       "null"
+      ],
+      "enum": [
+       "UK",
+       "UK_EN",
+       "EN",
+       null
+      ],
+      "title": "Мова документів",
+      "description": "Мова рахунків, актів і актів звірки. Порожньо — для нерезидента «Українська + English», для інших «Українська». Первинний документ (акт, накладна) лише англійською друкується як додатковий примірник: обліку потрібен український текст (Положення № 88, п. 1.4)"
+     },
+     "nameEn": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "title": "Найменування англійською",
+      "description": "Для документів англійською. Порожньо — для нерезидента його найменування, для інших — латиницею (транслітерація)"
+     },
+     "addressEn": {
+      "x-multiline": true,
+      "type": [
+       "string",
+       "null"
+      ],
+      "title": "Адреса англійською",
+      "description": "Порожньо — для нерезидента його адреса"
+     }
+    },
+    "additionalProperties": true,
+    "title": "Поля довідника",
+    "required": [
+     "kind"
+    ]
+   }
+  },
+  "x-module": "engine",
+  "x-hierarchical": true,
+  "x-orgScoped": false
+ },
+ "components": {
+  "schemas": {
+   "Id": {
+    "examples": [
+     "0190a000-0000-7000-8000-000000000001"
+    ],
+    "title": "Ідентифікатор",
+    "description": "Ідентифікатор об'єкта: UUID (RFC 9562) рядком; сервер видає UUIDv7 малими літерами",
+    "type": "string",
+    "format": "uuid",
+    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+   },
+   "Date": {
+    "type": "string",
+    "format": "date",
+    "title": "Дата",
+    "description": "Дата «РРРР-ММ-ДД»; рік від 1900 до 2200",
+    "pattern": "^(19|20|21|22)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+    "examples": [
+     "2026-03-15"
+    ]
+   }
+  },
+  "errors": {}
+ },
+ "related": [
+  {
+   "name": "catalog.list",
+   "summary": "Список елементів довідника",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "catalog.get",
+   "summary": "Елемент довідника",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "catalog.new",
+   "summary": "Шаблон нового елемента довідника для створення з поля вибору",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "catalog.save",
+   "summary": "Створення або зміна елемента довідника",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  }
+ ]
+}

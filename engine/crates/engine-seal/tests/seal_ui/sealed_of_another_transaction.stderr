@@ -1,0 +1,28 @@
+error[E0521]: borrowed data escapes outside of closure
+  --> tests/seal_ui/sealed_of_another_transaction.rs:19:66
+   |
+18 |         let sealed = seal(one);
+   |             ------ `sealed` declared here, outside of the closure body
+19 |         let answer = CallTx::scope(second, Lock::Write, |two| Ok(two.commit(sealed)))?;
+   |                                                          ---     ^^^^^^^^^^^^^^^^^^ `two` escapes the closure body here
+   |                                                          |
+   |                                                          `two` is a reference that is only valid in the closure body
+   |
+   = note: requirement occurs because of the type `engine::rpc::seal::Sealed<'_>`, which makes the generic argument `'_` invariant
+   = note: the struct `engine::rpc::seal::Sealed<'id>` is invariant over the parameter `'id`
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance
+
+error[E0521]: borrowed data escapes outside of closure
+  --> tests/seal_ui/sealed_of_another_transaction.rs:19:66
+   |
+17 |     CallTx::scope(first, Lock::Write, |one| {
+   |                                        ---
+   |                                        |
+   |                                        `one` is a reference that is only valid in the closure body
+   |                                        has type `&engine::rpc::tx::CallTx<'1>`
+18 |         let sealed = seal(one);
+19 |         let answer = CallTx::scope(second, Lock::Write, |two| Ok(two.commit(sealed)))?;
+   |                                                                  ^^^^^^^^^^^^^^^^^^
+   |                                                                  |
+   |                                                                  `one` escapes the closure body here
+   |                                                                  argument requires that `'1` must outlive `'static`

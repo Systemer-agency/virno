@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 82c1d5ae5eae8d31c428a2f8eb556618989682f84a7d3b1c6c5f65d6d95aa867 # shrinks to debt = 1000, book = 380000, payments = [(1, 380000)]

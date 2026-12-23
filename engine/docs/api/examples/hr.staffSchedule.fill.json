@@ -1,0 +1,157 @@
+{
+  "method": "hr.staffSchedule.fill",
+  "examples": [
+    {
+      "name": "Заповнити за розстановкою — посада без підрозділу теж у розписі",
+      "description": "Сценарій «Штатний розпис «Заповнити» за розстановкою: працівники без підрозділу — рядок посади з порожнім підрозділом (Бухгалтер 1,5 × 16 000,00)», крок 1 «Заповнити за розстановкою — посада без підрозділу теж у розписі»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.staff_schedule",
+            "org": "$org",
+            "date": "2026-11-13",
+            "header": {
+              "kind": "FULL",
+              "effectiveDate": "2026-11-16",
+              "manualFields": [
+                "effectiveDate"
+              ]
+            },
+            "tables": {}
+          }
+        },
+        {
+          "name": "source",
+          "value": "EMPLOYEES"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$filled",
+          "type": "hr.staff_schedule",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-13",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "kind": "FULL",
+            "effectiveDate": "2026-11-16",
+            "manualFields": [
+              "effectiveDate"
+            ],
+            "kind$": "Затвердження штатного розпису"
+          },
+          "tables": {
+            "units": [
+              {
+                "position": "$position:accountant",
+                "units": "1.5",
+                "salary": "16000.00",
+                "classifierCode": "3433",
+                "monthlyFund": "24000.00",
+                "position$": "Бухгалтер"
+              },
+              {
+                "division": "$adm",
+                "position": "$position:director",
+                "units": "1",
+                "salary": "40000.00",
+                "classifierCode": "1210.1",
+                "monthlyFund": "40000.00",
+                "division$": "Адміністрація",
+                "position$": "Директор"
+              }
+            ]
+          },
+          "totals": {
+            "units": "2.5",
+            "total": "64000.00"
+          },
+          "parties": [],
+          "typeLabel": "Штатний розпис",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            },
+            "effectiveDate": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "hr/staff/staff-schedule-fill-no-division",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Джерело не вказано",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 15 «Джерело не вказано»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.staff_schedule",
+            "org": "$org",
+            "date": "2026-11-05",
+            "header": {
+              "effectiveDate": "2026-11-01"
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Не заповнено поле «Джерело»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "source",
+              "message": "Не заповнено поле «Джерело»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/source"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 15,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

@@ -1,0 +1,34 @@
+error[E0423]: cannot initialize a tuple struct which contains private fields
+ --> tests/seal_ui/module_builder_forged.rs:6:22
+  |
+6 |     let id = engine::ModuleId("vat");
+  |                      ^^^^^^^^
+  |
+  = note: a struct named `engine::ModuleId` exists in another namespace
+note: constructor is not visible here due to private fields
+ --> $WORKSPACE/engine/crates/engine/src/platform/manifest.rs
+  |
+  | pub struct ModuleId(&'static str);
+  |                     ^^^^^^^^^^^^ private field
+
+error[E0624]: associated function `new` is private
+ --> tests/seal_ui/module_builder_forged.rs:7:37
+  |
+7 |     let _m = engine::ModuleBuilder::new(app, id);
+  |                                     ^^^ private associated function
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/app/module.rs
+  |
+  |     pub(crate) fn new(app: &'a mut AppBuilder, id: ModuleId) -> Self {
+  |     ---------------------------------------------------------------- private associated function defined here
+
+error[E0624]: method `id` is private
+ --> tests/seal_ui/module_builder_forged.rs:8:52
+  |
+8 |     let _vat = engine::Manifest::new("vat", "ПДВ").id();
+  |                                                    ^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/manifest.rs
+  |
+  |     pub(crate) fn id(&self) -> ModuleId {
+  |     ----------------------------------- private method defined here

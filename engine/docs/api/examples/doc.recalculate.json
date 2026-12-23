@@ -1,0 +1,337 @@
+{
+  "method": "doc.recalculate",
+  "examples": [
+    {
+      "name": "Зміна окладів — «Діє з» іде за датою наказу",
+      "description": "Сценарій «Переведення: «Діє з» іде за датою наказу (17.11.2026), вибір працівника підставляє чинні умови (Менеджер, 18 000,00, 1 ставка); набране не замінюється», крок 11 «Зміна окладів — «Діє з» іде за датою наказу»",
+      "params": [
+        {
+          "name": "changed",
+          "value": [
+            "date"
+          ]
+        },
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.salary_change",
+            "org": "$org",
+            "date": "2026-11-25",
+            "header": {
+              "effectiveDate": "2026-11-14",
+              "derivedValues": {
+                "effectiveDate": "2026-11-14"
+              }
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id10",
+          "type": "hr.salary_change",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-25",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "effectiveDate": "2026-11-25",
+            "derivedValues": {
+              "effectiveDate": "2026-11-25"
+            },
+            "indexationRaise": false
+          },
+          "tables": {
+            "rows": []
+          },
+          "totals": {
+            "total": "0.00"
+          },
+          "parties": [],
+          "typeLabel": "Зміна окладів",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "hr/orders/transfer-follows-date-fills-terms",
+        "step": 11,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Без дати введення — дата наказу, команда доступна",
+      "description": "Сценарій «Штатний розпис «Заповнити»: перший — з розстановки (Директор 1 × 40 000,00, Менеджер 1,5 × 22 000,00, фонд 73 000,00), наступний — копія чинного; типове джерело пропонує програма», крок 8 «Без дати введення — дата наказу, команда доступна»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.staff_schedule",
+            "org": "$org",
+            "date": "2026-11-14",
+            "header": {
+              "kind": "FULL"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id9",
+          "type": "hr.staff_schedule",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-14",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "kind": "FULL",
+            "derivedValues": {
+              "effectiveDate": "2026-11-14"
+            },
+            "effectiveDate": "2026-11-14",
+            "kind$": "Затвердження штатного розпису"
+          },
+          "tables": {
+            "units": []
+          },
+          "totals": {
+            "units": "0",
+            "total": "0.00"
+          },
+          "parties": [],
+          "typeLabel": "Штатний розпис",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "hr/staff/staff-schedule-fill-sources",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Вибрано ПН у порожньому РК — покупця й договір узято з ПН",
+      "description": "Сценарій «Параметри вибору ПДВ: договір ПН за покупцем, РК — лише проведені ПН покупця, вхідна ПН — договори закупівлі», крок 15 «Вибрано ПН у порожньому РК — покупця й договір узято з ПН»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "vat.tax_adjustment",
+            "org": "$org",
+            "date": "2026-03-20",
+            "header": {
+              "taxInvoice": "$ti_buyer",
+              "kind": "DECREASE",
+              "reason": "RETURN"
+            },
+            "tables": {
+              "goods": []
+            }
+          }
+        },
+        {
+          "name": "changed",
+          "value": [
+            "taxInvoice"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id9",
+          "type": "vat.tax_adjustment",
+          "org": "$org",
+          "number": "",
+          "date": "2026-03-20",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "taxInvoice": "$ti_buyer",
+            "kind": "DECREASE",
+            "reason": "RETURN",
+            "redundant": false,
+            "counterparty": "$buyer",
+            "counterparty$": "ТОВ «Покупець»",
+            "contract": "$buyer_sell",
+            "contract$": "Договір продажу №5",
+            "taxInvoice$": "Податкова накладна ПН-000001 від 10.03.2026",
+            "kind$": "Зменшення податкових зобов'язань",
+            "reason$": "Повернення товарів",
+            "counterparty$role": "BUYER",
+            "counterparty$role$": "Покупець"
+          },
+          "tables": {
+            "goods": []
+          },
+          "totals": {
+            "amount": "0.00",
+            "vat": "0.00",
+            "total": "0.00"
+          },
+          "parties": [
+            {
+              "field": "counterparty",
+              "table": null,
+              "row": null,
+              "role": "BUYER",
+              "role$": "Покупець",
+              "side": "CUSTOMER",
+              "settles": true,
+              "id": "$buyer",
+              "name": "ТОВ «Покупець»"
+            }
+          ],
+          "typeLabel": "Розрахунок коригування",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "vat/choice-vat-documents",
+        "step": 15,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Перерахунок без збереження показує ті самі помилки формату",
+      "description": "Сценарій «Документ — правила полів з метаданих разом з помилками рушія», крок 3 «Перерахунок без збереження показує ті самі помилки формату»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "trade.sales_invoice",
+            "org": "$org",
+            "date": "2026-03-10",
+            "header": {
+              "counterparty": "$customer",
+              "warehouse": "$wh"
+            },
+            "tables": {
+              "goods": [
+                {
+                  "item": "$sugar",
+                  "qty": "1",
+                  "price": "1,5",
+                  "vatRate": "20"
+                },
+                {
+                  "item": "x"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Товари, рядок 2: поле «Номенклатура»: некоректне посилання",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "goods[1].item",
+              "message": "Товари, рядок 2: поле «Номенклатура»: некоректне посилання",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/tables/goods/1/item"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/document-rules",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

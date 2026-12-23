@@ -1,0 +1,12 @@
+# Known differences of the code from the table of the JSON-RPC envelope (tests/data/envelope.yaml,
+# test envelope:: of tests/it): `<row> <level> <owner> <pin> — <why>`.
+#   owner — the change that removes the difference.
+#   pin   — the answer the pair gives today: `R` a result, `none` no answer, an error as
+#           `<code>/<data.kind or ->/<first 8 hex of the SHA-256 of its message>`, arrays as
+#           `[…]`, the id of every answer after `@`, `+write` when the bases of the level
+#           changed (any committed row). A pair that answers otherwise — better or worse — fails the
+#           test until its line is rewritten.
+# The list only goes down: its length is ALLOWED of tests/it/envelope.rs, and a pair that matches
+# the table fails the test until its line goes. A new difference is a finding, not a line here.
+# Empty: the last three pairs (system.reset in the app mode, −32601 without data.kind)
+# went with the branch of the server by the name of the method.

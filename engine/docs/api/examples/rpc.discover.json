@@ -1,0 +1,111 @@
+{
+  "method": "rpc.discover",
+  "examples": [
+    {
+      "name": "Опис збірки однаковий для всіх — rpc.discover без змін",
+      "description": "Сценарій «Агент зарплатника бачить, що йому доступно — без банку й каси, недоступне позначено причиною», крок 4 «Опис збірки однаковий для всіх — rpc.discover без змін»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "openrpc": "1.4.1",
+          "info": {
+            "title": "chekchek — JSON-RPC API",
+            "version": "0.23.0",
+            "description": "Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.\n\nЗ чого почати: api.overview — поняття, конвенції, модулі й рецепти (кілька КБ); далі api.module {code}, api.method {name}, api.schema {ref}, api.search {query}, api.guide {topic}. Параметри — завжди об'єкт з іменованими полями; суми — рядки «1200.50»; дати — «РРРР-ММ-ДД»; тексти — українською."
+          },
+          "servers": [
+            "…"
+          ],
+          "methods": [
+            "…",
+            "…",
+            "…"
+          ],
+          "components": {
+            "schemas": "…",
+            "errors": "…",
+            "tags": "…"
+          },
+          "x-livr": {
+            "version": "2.5",
+            "rules": "…",
+            "customRules": "…"
+          },
+          "x-errors": {
+            "PARSE_ERROR": "…",
+            "INVALID_REQUEST": "…",
+            "METHOD_NOT_FOUND": "…",
+            "INVALID_PARAMS": "…",
+            "INTERNAL": "…",
+            "VALIDATION": "…",
+            "PERIOD_LOCKED": "…",
+            "INSUFFICIENT_STOCK": "…",
+            "NOT_FOUND": "…",
+            "CONFLICT": "…",
+            "BUSINESS": "…",
+            "NOT_LOGGED_IN": "…",
+            "FORBIDDEN": "…",
+            "INTEGRITY": "…",
+            "BUSY": "…",
+            "DAMAGED": "…"
+          },
+          "x-concepts": [
+            "…",
+            "…",
+            "…"
+          ],
+          "x-conventions": [
+            "…",
+            "…",
+            "…"
+          ],
+          "x-modules": [
+            "…",
+            "…",
+            "…"
+          ],
+          "x-namespaces": [
+            "…",
+            "…",
+            "…"
+          ],
+          "x-model": {
+            "documentTypes": "…",
+            "catalogTypes": "…",
+            "reports": "…",
+            "registers": "…",
+            "regforms": "…",
+            "processors": "…",
+            "sections": "…",
+            "settings": "…"
+          },
+          "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
+          "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
+        },
+        "x-truncated": {
+          "/methods": 366,
+          "/x-concepts": 7,
+          "/x-conventions": 18,
+          "/x-modules": 19,
+          "/x-namespaces": 57,
+          "/components/errors": 16,
+          "/components/schemas": 1593,
+          "/components/tags": 63,
+          "/methods/0": 17,
+          "/methods/1": 17,
+          "/methods/2": 18,
+          "/servers/0": 3,
+          "…": 38
+        }
+      },
+      "x-source": {
+        "case": "access/s07-agent-tokens-g1",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

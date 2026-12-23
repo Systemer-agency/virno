@@ -1,0 +1,234 @@
+{
+  "method": "statements.approve",
+  "examples": [
+    {
+      "name": "Звітність за I квартал затверджено",
+      "description": "Сценарій «Змінено лише напрям витрат закритого січня — «потребує перезакриття» через аналітику, звітність не застаріла, перезакриття переносить нову сторону», крок 13 «Звітність за I квартал затверджено»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "to",
+          "value": "2026-03-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "periodType": 2,
+          "periodMonth": 3,
+          "periodYear": 2026,
+          "framework": "SMALL",
+          "status": "APPROVED",
+          "data": {
+            "forms": [
+              {
+                "form": "1-м",
+                "edition": "2026.1",
+                "exact": {
+                  "begin": "…",
+                  "end": "…"
+                },
+                "presented": {
+                  "begin": "…",
+                  "end": "…"
+                },
+                "tables": [],
+                "sources": {
+                  "begin": "LEDGER",
+                  "end": "LEDGER"
+                }
+              },
+              {
+                "form": "2-м",
+                "edition": "2026.1",
+                "exact": {
+                  "current": "…",
+                  "previous": "…"
+                },
+                "presented": {
+                  "current": "…",
+                  "previous": "…"
+                },
+                "tables": [],
+                "sources": {
+                  "current": "LEDGER",
+                  "previous": "LEDGER"
+                }
+              }
+            ],
+            "controls": [
+              {
+                "id": "X2",
+                "label": "рядок 2350 дорівнює зміні рядка 1420 з урахуванням розподілу прибутку",
+                "ok": true,
+                "severity": "WARNING",
+                "message": "Контроль X2: рядок 2350 дорівнює зміні рядка 1420 з урахуванням розподілу прибутку — виконано"
+              },
+              {
+                "id": "X11",
+                "label": "рядки 01 і 02 декларації з податку на прибуток відповідають доходам і фінансовому результату до оподаткування",
+                "ok": true,
+                "severity": "ERROR",
+                "message": "Контроль X11: рядки 01 і 02 декларації з податку на прибуток відповідають доходам і фінансовому результату до оподаткування — виконано"
+              }
+            ],
+            "monthsClosed": true,
+            "approvedOn": "2026-04-10"
+          },
+          "reason": "",
+          "createdAt": "2026-04-10T10:00:00Z"
+        },
+        "x-truncated": {
+          "/data/forms/0/exact/begin": 44,
+          "/data/forms/0/exact/end": 44,
+          "/data/forms/0/presented/begin": 44,
+          "/data/forms/0/presented/end": 44,
+          "/data/forms/1/exact/current": 11,
+          "/data/forms/1/exact/previous": 11,
+          "/data/forms/1/presented/current": 11,
+          "/data/forms/1/presented/previous": 11
+        }
+      },
+      "x-source": {
+        "case": "closing/reclose-analytics-only",
+        "step": 13,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Повторно затвердити 2025 рік і затвердити 2026 рік",
+      "description": "Сценарій «Порівняльні графи — із затвердженого знімка, пріоритет ручних, зміни після затвердження, нове видання», крок 12 «Повторно затвердити 2025 рік і затвердити 2026 рік»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "to",
+          "value": "2025-12-31"
+        },
+        {
+          "name": "reason",
+          "value": "Пропущена послуга листопада"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id5",
+          "periodType": 5,
+          "periodMonth": 12,
+          "periodYear": 2025,
+          "framework": "SMALL",
+          "status": "APPROVED",
+          "data": {
+            "forms": [
+              {
+                "form": "1-м",
+                "edition": "2026.1",
+                "exact": {
+                  "begin": "…",
+                  "end": "…"
+                },
+                "presented": {
+                  "begin": "…",
+                  "end": "…"
+                },
+                "tables": [],
+                "sources": {
+                  "begin": "LEDGER",
+                  "end": "LEDGER"
+                }
+              },
+              {
+                "form": "2-м",
+                "edition": "2026.1",
+                "exact": {
+                  "current": "…",
+                  "previous": "…"
+                },
+                "presented": {
+                  "current": "…",
+                  "previous": "…"
+                },
+                "tables": [],
+                "sources": {
+                  "current": "LEDGER",
+                  "previous": "LEDGER"
+                }
+              }
+            ],
+            "controls": [
+              {
+                "id": "X2",
+                "label": "рядок 2350 дорівнює зміні рядка 1420 з урахуванням розподілу прибутку",
+                "ok": true,
+                "severity": "WARNING",
+                "message": "Контроль X2: рядок 2350 дорівнює зміні рядка 1420 з урахуванням розподілу прибутку — виконано"
+              },
+              {
+                "id": "X11",
+                "label": "рядки 01 і 02 декларації з податку на прибуток відповідають доходам і фінансовому результату до оподаткування",
+                "ok": true,
+                "severity": "ERROR",
+                "message": "Контроль X11: рядки 01 і 02 декларації з податку на прибуток відповідають доходам і фінансовому результату до оподаткування — виконано"
+              }
+            ],
+            "monthsClosed": false,
+            "approvedOn": "2027-04-20"
+          },
+          "reason": "Пропущена послуга листопада",
+          "createdAt": "2027-04-20T10:00:00Z"
+        },
+        "x-truncated": {
+          "/data/forms/0/exact/begin": 44,
+          "/data/forms/0/exact/end": 44,
+          "/data/forms/0/presented/begin": 44,
+          "/data/forms/0/presented/end": 44,
+          "/data/forms/1/exact/current": 11,
+          "/data/forms/1/exact/previous": 11,
+          "/data/forms/1/presented/current": 11,
+          "/data/forms/1/presented/previous": 11
+        }
+      },
+      "x-source": {
+        "case": "statements/comparatives-snapshot-priority-changes",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Затвердити звітність 2027 року не можна, доки показники не розкладено",
+      "description": "Сценарій «Порівняльні показники попереднього року — введення вручну, пріоритет, розклад за новим виданням», крок 8 «Затвердити звітність 2027 року не можна, доки показники не розкладено»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "to",
+          "value": "2027-12-31"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Звітність не можна затвердити, доки є помилки (1): Порівняльні показники форми № 2-м введено за виданням 2026.1, а звітність складається за виданням 2027.1: розкладіть рядки за новим виданням (1410 → 1405 + 1410, 1595 → 1500 + 1520 + 1525, 2180 → 2130 + 2180)",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "statements/comparatives-manual",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

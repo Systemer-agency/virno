@@ -1,0 +1,5 @@
+error: a key of search is a field of a document or of a catalog card
+ --> tests/typed_ui/key_of_report_params.rs:9:5
+  |
+9 |     counterparty: Option<Ref<Counterparty>>,
+  |     ^^^^^^^^^^^^

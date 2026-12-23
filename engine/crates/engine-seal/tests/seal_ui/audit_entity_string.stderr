@@ -1,0 +1,29 @@
+error[E0277]: the trait bound `&str: Into<EntityKind>` is not satisfied
+ --> tests/seal_ui/audit_entity_string.rs:9:16
+  |
+9 |     ctx.notify("statements", "1", "CHANGED");
+  |         ------ ^^^^^^^^^^^^ the trait `AuditEntities` is not implemented for `&str`
+  |         |
+  |         required by a bound introduced by this call
+  |
+help: the trait `AuditEntities` is implemented for `AuditEntity`
+ --> $WORKSPACE/engine/crates/engine/src/platform/audit/kinds.rs
+  |
+  | impl AuditEntities for AuditEntity {
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = note: required for `EntityKind` to implement `std::convert::From<&str>`
+  = note: required for `&str` to implement `Into<EntityKind>`
+note: required by a bound in `engine::WriteCtx::<'a>::notify`
+ --> $WORKSPACE/engine/crates/engine/src/platform/ctx.rs
+  |
+  |     pub fn notify(
+  |            ------ required by a bound in this associated function
+  |         &mut self,
+  |         entity: impl Into<crate::audit::EntityKind>,
+  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `WriteCtx::<'a>::notify`
+
+error[E0308]: mismatched types
+  --> tests/seal_ui/audit_entity_string.rs:15:17
+   |
+15 |         entity: "statements",
+   |                 ^^^^^^^^^^^^ expected `EntityKind`, found `&str`

@@ -1,0 +1,17 @@
+error[E0599]: no method named `core` found for mutable reference `&mut ModuleBuilder<'_>` in the current scope
+ --> tests/seal_ui/module_builder_core.rs:8:7
+  |
+8 |     m.core();
+  |       ^^^^ method not found in `&mut ModuleBuilder<'_>`
+
+error[E0599]: no associated function or constant named `core` found for struct `ModuleBuilder<'a>` in the current scope
+ --> tests/seal_ui/module_builder_core.rs:9:28
+  |
+9 |     engine::ModuleBuilder::core(m);
+  |                            ^^^^ associated function or constant not found in `ModuleBuilder<'_>`
+
+error[E0599]: no method named `legacy` found for mutable reference `&mut ModuleBuilder<'_>` in the current scope
+  --> tests/seal_ui/module_builder_core.rs:10:7
+   |
+10 |     m.legacy();
+   |       ^^^^^^ method not found in `&mut ModuleBuilder<'_>`

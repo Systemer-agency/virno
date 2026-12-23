@@ -1,0 +1,62 @@
+{
+  "method": "numbering.list",
+  "examples": [
+    {
+      "name": "«Нумерація документів» — останній 2, початковий 10, наступний ПКО-000010",
+      "description": "Сценарій «Початковий номер після власних ордерів — останній номер ПКО-000002, наступний ПКО-000010», крок 4 ««Нумерація документів» — останній 2, початковий 10, наступний ПКО-000010»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "year": 2026,
+          "rows": [
+            {
+              "type": "cash.advance_report",
+              "label": "Авансові звіти",
+              "prefix": "АЗ-",
+              "last": null,
+              "start": null,
+              "next": "АЗ-000001"
+            },
+            {
+              "type": "payroll.gph_act",
+              "label": "Акти виконаних робіт (ЦПД, гіг-контракт)",
+              "prefix": "АЦ-",
+              "last": null,
+              "start": null,
+              "next": "АЦ-000001"
+            },
+            {
+              "type": "fuel.writeoff_act",
+              "label": "Акти списання ПММ",
+              "prefix": "АСП-",
+              "last": null,
+              "start": null,
+              "next": "АСП-000001"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/rows": 103
+        }
+      },
+      "x-source": {
+        "case": "engine-core/numbering-start-after-own-numbers",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

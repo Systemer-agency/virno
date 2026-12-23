@@ -1,0 +1,94 @@
+{
+  "method": "meta.model",
+  "examples": [
+    {
+      "name": "Уся модель одним викликом — типи, форма табеля",
+      "description": "Сценарій «Модель і деталі помилок — 1001 з code/rule/params/pointer, output, meta.model», крок 8 «Уся модель одним викликом — типи, форма табеля»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "documentTypes": [
+            "…",
+            "…",
+            "…"
+          ],
+          "catalogTypes": [
+            "…",
+            "…",
+            "…"
+          ],
+          "reports": [
+            "…",
+            "…",
+            "…"
+          ],
+          "registers": [
+            "…",
+            "…",
+            "…"
+          ],
+          "infoRegisters": [
+            "…",
+            "…",
+            "…"
+          ],
+          "subcontoKinds": [
+            "…",
+            "…",
+            "…"
+          ],
+          "closingSteps": [
+            "…",
+            "…",
+            "…"
+          ],
+          "policyOptions": [
+            "…",
+            "…",
+            "…"
+          ],
+          "processors": [
+            "…",
+            "…",
+            "…"
+          ],
+          "choicePredicates": [
+            "…",
+            "…",
+            "…"
+          ],
+          "livrVersion": "2.5",
+          "livrRules": [
+            "required",
+            "not_empty",
+            "not_empty_list"
+          ],
+          "nationalCurrency": "UAH"
+        },
+        "x-truncated": {
+          "/catalogTypes": 47,
+          "/choicePredicates": 14,
+          "/closingSteps": 45,
+          "/documentTypes": 134,
+          "/infoRegisters": 23,
+          "/livrRules": 54,
+          "/policyOptions": 106,
+          "/processors": 63,
+          "/registers": 41,
+          "/reports": 108,
+          "/subcontoKinds": 16,
+          "/catalogTypes/0": 16,
+          "…": 29
+        }
+      },
+      "x-source": {
+        "case": "api/model-and-error-details",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,285 @@
+[workspace]
+resolver = "3"
+members = [
+    "engine/crates/kernel",
+    "engine/crates/store",
+    "engine/crates/engine",
+    # the derive macros of the domain model
+    "engine/crates/engine-macros",
+    # the closed surface of the engine as code that does not compile, without its test features
+    "engine/crates/engine-seal",
+    "modules/trade/backend",
+    "modules/inventory/backend",
+    "modules/production/backend",
+    "modules/retail/backend",
+    "modules/cash/backend",
+    "modules/vat/backend",
+    "modules/assets/backend",
+    "modules/payroll/backend",
+    "modules/fop/backend",
+    "modules/finance/backend",
+    "modules/localtax/backend",
+    "modules/fuel/backend",
+    "modules/consignment/backend",
+    "modules/closing/backend",
+    "modules/statements/backend",
+    "modules/demo/backend",
+    "modules/migration/backend",
+    # the module template: a workspace member, not part of `server`
+    "modules/template/backend",
+    # the published contract of a module over the books, without the engine
+    "engine/crates/module-sdk",
+    # the host side of module-sdk: the bridge to the engine
+    "engine/crates/module-host",
+    # the sample over-ledger module, in its own folder
+    "modules/sample/backend",
+    "engine/crates/print",
+    "engine/crates/regforms",
+    # the contract of a transport mounted into ledgerd; the channels themselves are of an edition
+    "engine/crates/channel",
+    # the use case engine shared by ledgerd and the services
+    "engine/crates/rpc-kit",
+    # the agreement of a noun with a number, shared by kernel and rpc-kit
+    "engine/crates/uk-words",
+    "engine/crates/server",
+    # the Community edition: the list of its modules and the `ledgerd` binary (the engine knows no
+    # module)
+    "edition",
+    "engine/xtask",
+]
+
+[workspace.package]
+version = "0.23.0"
+edition = "2024"
+rust-version = "1.99"
+# Community crates: AGPL-3.0-only (the dual license). Enterprise edition crates declare
+# LicenseRef-Chekchek-Commercial themselves. `authors` stays empty: NOTICE names the rights holder,
+# not this file.
+license = "AGPL-3.0-only"
+repository = "https://github.com/chekchekua/chekchek-ce"
+publish = false
+
+[workspace.dependencies]
+# Internal crates
+kernel = { path = "engine/crates/kernel" }
+store = { path = "engine/crates/store" }
+engine = { path = "engine/crates/engine" }
+module-sdk = { path = "engine/crates/module-sdk" }
+module-host = { path = "engine/crates/module-host" }
+engine-macros = { path = "engine/crates/engine-macros" }
+mod-trade = { path = "modules/trade/backend" }
+mod-inventory = { path = "modules/inventory/backend" }
+mod-production = { path = "modules/production/backend" }
+mod-retail = { path = "modules/retail/backend" }
+mod-cash = { path = "modules/cash/backend" }
+mod-vat = { path = "modules/vat/backend" }
+mod-assets = { path = "modules/assets/backend" }
+mod-payroll = { path = "modules/payroll/backend" }
+mod-fop = { path = "modules/fop/backend" }
+mod-finance = { path = "modules/finance/backend" }
+mod-localtax = { path = "modules/localtax/backend" }
+mod-fuel = { path = "modules/fuel/backend" }
+mod-consignment = { path = "modules/consignment/backend" }
+mod-closing = { path = "modules/closing/backend" }
+mod-statements = { path = "modules/statements/backend" }
+mod-demo = { path = "modules/demo/backend" }
+mod-migration = { path = "modules/migration/backend" }
+mod-template = { path = "modules/template/backend" }
+print = { path = "engine/crates/print" }
+regforms = { path = "engine/crates/regforms" }
+channel = { path = "engine/crates/channel" }
+rpc-kit = { path = "engine/crates/rpc-kit" }
+uk-words = { path = "engine/crates/uk-words" }
+server = { path = "engine/crates/server" }
+edition-community = { path = "edition" }
+
+# Storage and values
+rusqlite = { version = "0.41", features = ["bundled", "backup", "hooks", "session"] }
+rust_decimal = "1.43"
+rust_decimal_macros = "1.40"
+chrono = { version = "0.4.45", features = ["serde"] }
+# The business date and time in Europe/Kyiv regardless of the machine's time zone
+# (kernel::business_time). `static`: the macro `jiff::tz::get!` compiles in only that zone of the
+# IANA database (jiff-tzdb) and reads nothing at run time. chrono-tz is no longer updated, so a
+# change of the law on summer time would never reach it.
+jiff = { version = "1.1", default-features = false, features = ["static"] }
+uuid = { version = "1.29", features = ["v7", "serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_path_to_error = "0.1"
+thiserror = "2"
+indexmap = { version = "2", features = ["serde"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+# Server
+axum = "0.8"
+# The HTTP types of the channel contract (engine/crates/channel): the ones axum re-exports
+http = "1"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+futures-util = "0.3"
+# Response compression (engine/crates/server/src/compress.rs): gzip for every browser and `dart:io`,
+# brotli where the client asks for it. We use our own layer, not `tower-http` `compression-*`: that
+# one compresses while the body is polled, on a runtime thread; here a large response is compressed
+# on a blocking thread, as a large body is parsed
+flate2 = "1.1"
+brotli = "8.0"
+clap = { version = "4.6", features = ["derive"] }
+# Bug reports: a small blocking HTTPS client for the GitHub API (rustls with ring, the webpki-roots
+# root certificates; it brings no async runtime)
+ureq = { version = "3.4", default-features = false, features = ["rustls", "json"] }
+# The allocator of the static Linux ledgerd (target x86_64-unknown-linux-musl only): mimalloc v3,
+# the crate's default. `override` makes it the malloc/free of the whole binary, so the bundled
+# SQLite stops using musl's malloc, which maps and unmaps memory for every large block (with that
+# malloc, a seeding took 2.5× the system time it takes with glibc).
+mimalloc = { version = "0.1.52", default-features = false, features = ["override"] }
+# Platform (app mode): the Flutter web build and the help pages embedded into ledgerd, the
+# per-user data directory
+rust-embed = { version = "8.11", features = ["include-exclude", "interpolate-folder-path"] }
+directories = "6"
+serde_yaml = "0.9"
+
+# The derive macros of the domain model (engine/crates/engine-macros): a structure is the single
+# source of its fields, their metadata and their typed reading
+proc-macro2 = "1.0.107"
+quote = "1.0.47"
+syn = { version = "2.0.119", features = ["full"] }
+
+# Input validation of the JSON-RPC use cases (all field errors at once, mapped to 1001)
+livr = "0.2.0"
+
+# Formats and utilities for modules
+encoding_rs = "0.8"
+base64 = "0.22"
+regex = "1"
+quick-xml = "0.42"
+sha2 = "0.10"
+# Database users: argon2id password hashes, random login tokens
+argon2 = "0.6"
+getrandom = "0.3"
+# Constant-time comparison of agent token hashes
+subtle = "2.6"
+hex = "0.4"
+# Signatures of reference data packs (`engine::platform::reference`): Ed25519 in pure Rust,
+# `verify_strict`; no precomputed tables (`fast`), since only a few checks run at server start
+ed25519-dalek = { version = "3.0.0", default-features = false }
+itertools = "0.14"
+
+# Print forms (PDF): Typst as a library; lopdf reads PDFs back in tests
+typst = "0.15.1"
+typst-pdf = "0.15.1"
+typst-layout = "0.15.1"
+lopdf = { version = "0.46", default-features = false }
+# XLSX export of any report; zip reads the files back in tests
+rust_xlsxwriter = { version = "0.102", default-features = false }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+# Prebuilt demo database images (`ledgerd demo-image build`): zstd-compressed SQLite
+zstd = { version = "0.13", default-features = false }
+# Free space on the data directory's disk before a copy or an upgrade (server::jobs): statvfs /
+# GetDiskFreeSpaceExW without unsafe code. 1.1.0 builds on the rustix 1 and windows-sys 0.61 that
+# the lock file already has.
+fs4 = { version = "=1.1.0", default-features = false }
+
+# Testing
+proptest = "1"
+# YAML
+serde-saphyr = { version = "2.0.0", default-features = false, features = ["deserialize"] }
+# The manifests of the modules (`module.toml`), read by `cargo xtask modules`: the parser the lock
+# already has through trybuild, without its writer
+toml = { version = "1.2", default-features = false, features = ["std", "parse", "serde"] }
+schemars = { version = "1.2.3", features = ["indexmap2", "preserve_order"] }
+# The OpenRPC document of `ledgerd api-docs` against the official meta-schema (draft-07), and
+# the results of the methods against their schemas; no network (default features off)
+jsonschema = { version = "0.60.2", default-features = false }
+pretty_assertions = "1"
+# The guarantees of the domain model as code that must not compile (engine/tests/typed_ui.rs)
+trybuild = "1.0.125"
+tempfile = "3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+# The compiler lints. Not enabled: `unused_results` (≈ 4 300 places, ≈ 80 % of them builders and
+# `insert`/`remove`); the real cases (a dropped sum, a dropped `Result`) are caught by `#[must_use]`
+# on the `kernel` value types and by `let_underscore_must_use` below.
+unused_results = "allow"
+
+[workspace.lints.clippy]
+float_arithmetic = "deny"
+# The restriction lints are `deny` for every crate. The exceptions:
+# - a place in production code: `#[expect(clippy::<lint>, reason = "…")]` on the item or statement
+#   (`allow_attributes` rejects an outer `#[allow]`; an `#[expect]` whose warning is gone fails the
+#   build, so the list only shrinks);
+# - test code: clippy.toml exempts `#[cfg(test)]` and `#[test]` from unwrap/expect/panic/indexing,
+#   and the test crate roots (`tests/*.rs`) and `#[cfg(test)]` modules allow the rest with an inner
+#   `#![allow(…, reason = "…")]`;
+# - whole crates that are tools rather than the product (`xtask`, `engine-macros`,
+#   `regforms/build.rs`): an inner `#![allow(…, reason = "…")]` at the root.
+# The fix is a type, `?` with an error, or an `#[expect]`, never `unwrap_or(0)` or
+# `unwrap_or_default()` (a loud failure must not become a quietly wrong number). To list the
+# remaining places, run `cargo xtask lint-census` (engine/xtask/README.md).
+#
+# a new variant does not compile until every `match` handles it
+wildcard_enum_match_arm = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+# days, line numbers, counts: a sign or digits lost quietly; `From` / `try_from` with an error
+as_conversions = "deny"
+# a byte slice inside a Cyrillic letter panics; `split_once`, `strip_prefix`, `get(..)`
+string_slice = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+# a `Result` swallowed quietly
+let_underscore_must_use = "deny"
+# every exception states its reason; a single-spot exception is `#[expect]`, and an inner
+# `#![allow]` covers a module
+allow_attributes_without_reason = "deny"
+allow_attributes = "deny"
+# Not enabled:
+# - `indexing_slicing`: ≈ 2 100 places, and the fix only changes how it fails (a panic rolls the
+#   transaction back, so no wrong number results); under `deny` it breeds
+#   `.get(i).unwrap_or_default()`, a quiet wrong value. JSON reads by key go away with the typed
+#   documents, and loop indexes with iterators, where the code is rewritten anyway;
+# - `match_same_arms`: style; merging the arms loses the comment with the norm next to each variant,
+#   and exhaustiveness is unaffected;
+# - `needless_pass_by_value`: a matter of speed and API, not correctness.
+indexing_slicing = "allow"
+match_same_arms = "allow"
+needless_pass_by_value = "allow"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+# The hot code of every test and every case is the core: postings, registers, integrity rules
+# (engine), values and dates (kernel), SQLite access (store). At opt-level 1 the golden `it` tests
+# take 2.3× and the accounting scenarios 1.7× less CPU than at 0. The rest of the workspace stays at
+# 0: building all of it at 1 gained under 5 % more, while rebuilding the workspace crates took 2.8×
+# the CPU. SQLite at opt-level 3 gained 1 %, so it stays at 1.
+[profile.dev.package.kernel]
+opt-level = 1
+
+[profile.dev.package.store]
+opt-level = 1
+
+[profile.dev.package.engine]
+opt-level = 1
+
+# rpc-kit (use case input: the LIVR checks, error translation, the JSON Schema of the rules) and
+# uk-words (word agreement) are parts of engine and kernel in separate crates: the same code, built
+# at the same level.
+[profile.dev.package.rpc-kit]
+opt-level = 1
+
+[profile.dev.package.uk-words]
+opt-level = 1
+
+[profile.test]
+debug = "line-tables-only"

@@ -1,0 +1,23 @@
+# Root aliases of engine/src/lib.rs into the layers, for
+# the check `layers` of `cargo xtask check-deps`: files under engine/src/platform/** must not
+# reach engine::accounting, neither as `crate::accounting::…` nor through an alias listed here.
+#
+#   <alias> = <target>        e.g.  core_catalogs = accounting::catalogs
+#
+# The `pub use accounting::… [as …];` re-exports of lib.rs are found without being listed
+# (core_catalogs, core_docs, opening, register_side, diia_city, finance_hooks, requisites,
+# testing, calendar, AccountingPolicy, InventoryMethod, MnmaMethod, ProfitTaxPeriod, Party).
+# Listed here: the root modules split between the layers (root files of `pub use` lines that
+# re-export both layers) and the prelude, which re-exports accounting items. Platform code names
+# the platform part of a split module by its own path (`crate::platform::ledger::registers`).
+accounts = accounting::chart
+closing = accounting::closing
+info = accounting::policy
+invariants = accounting::invariants
+params = accounting::params
+print = accounting::print_party
+registers = accounting::registers
+report = accounting::reports
+sections = accounting::sections
+setup = accounting::setup
+prelude = accounting::policy

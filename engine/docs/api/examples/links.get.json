@@ -1,0 +1,85 @@
+{
+  "method": "links.get",
+  "examples": [
+    {
+      "name": "Структура підпорядкованості реалізації",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 23 «Структура підпорядкованості реалізації»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$trade.sales_invoice:РН-000002:2026-01-20"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "roots": [
+            {
+              "id": "$trade.sales_invoice:РН-000002:2026-01-20",
+              "type": "trade.sales_invoice",
+              "typeLabel": "Реалізація товарів і послуг",
+              "number": "РН-000002",
+              "date": "2026-01-20",
+              "status": "POSTED",
+              "deletionMark": false,
+              "total": "6000.00",
+              "counterparty": "$counterparty:00002",
+              "counterparty$": "ФОП Коваленко Ірина Василівна",
+              "current": true,
+              "link": null,
+              "children": [
+                {
+                  "id": "$vat.tax_invoice:ПН-000002:2026-01-20",
+                  "type": "vat.tax_invoice",
+                  "typeLabel": "Податкова накладна",
+                  "number": "ПН-000002",
+                  "date": "2026-01-20",
+                  "status": "POSTED",
+                  "deletionMark": false,
+                  "total": "6000.00",
+                  "counterparty": "$counterparty:00002",
+                  "counterparty$": "ФОП Коваленко Ірина Василівна",
+                  "current": false,
+                  "link": {
+                    "kind": "TAX_DOCUMENT",
+                    "field": "sourceDocument",
+                    "fieldLabel": "Документ першої події",
+                    "also": [
+                      "BASED_ON"
+                    ]
+                  },
+                  "children": []
+                },
+                {
+                  "id": "$cash.bank_receipt:НР-000003:2026-01-25",
+                  "type": "cash.bank_receipt",
+                  "typeLabel": "Надходження на банківський рахунок",
+                  "number": "НР-000003",
+                  "date": "2026-01-25",
+                  "status": "POSTED",
+                  "deletionMark": false,
+                  "total": "6000.00",
+                  "counterparty": "$counterparty:00002",
+                  "counterparty$": "ФОП Коваленко Ірина Василівна",
+                  "current": false,
+                  "link": null,
+                  "settlement": {
+                    "amount": "6000.00"
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 23,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

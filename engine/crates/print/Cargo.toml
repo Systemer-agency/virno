@@ -1,0 +1,45 @@
+[package]
+name = "print"
+description = "Print forms: a Typst world with embedded fonts and the shared lib.typ, PDF rendering, amounts in words, formatting helpers, generic forms and PDF test helpers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+kernel = { workspace = true }
+typst = { workspace = true }
+typst-pdf = { workspace = true }
+typst-layout = { workspace = true }
+lopdf = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+base64 = { workspace = true }
+tracing = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# XLSX export of reports
+rust_xlsxwriter = { workspace = true }
+
+[features]
+# Render helpers on top of the test harness (`testing::render_document`, `testing::render_report` on
+# an `engine::testing::TestApp`). Only tests enable this (through their `[dev-dependencies]`), so a
+# release `ledgerd` builds neither the helpers nor the engine's harness
+# (`cargo xtask check-deps deps`).
+test-stubs = ["engine/test-stubs"]
+
+[dev-dependencies]
+# Test stubs of documents (`engine::testing::FnDocument`)
+engine = { workspace = true, features = ["test-stubs"] }
+# the `testing` render helpers, for this crate's own tests
+print = { path = ".", features = ["test-stubs"] }
+pretty_assertions = { workspace = true }
+zip = { workspace = true }
+
+[lints]
+workspace = true

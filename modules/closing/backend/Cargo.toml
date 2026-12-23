@@ -1,0 +1,36 @@
+[package]
+name = "mod-closing"
+description = "Closing module: profit tax (return J0100130, tax losses, regime), tax on withdrawn capital of a Diia City resident, doubtful debts, deferred tax and the year-end steps."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+print = { workspace = true }
+kernel = { workspace = true }
+rusqlite = { workspace = true }
+rust_decimal = { workspace = true }
+rust_decimal_macros = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+itertools = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# Typed results of the use cases (`result_schema`)
+schemars = { workspace = true, features = ["chrono04", "rust_decimal1"] }
+# DPS XML of the profit tax return J0100130
+regforms = { workspace = true }
+
+[dev-dependencies]
+# The test harness (`engine::testing::TestApp`): only in the builds of the tests
+engine = { workspace = true, features = ["test-stubs"] }
+
+[lints]
+workspace = true

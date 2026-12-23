@@ -1,0 +1,78 @@
+{
+  "method": "regforms.calendar.setFormFiled",
+  "examples": [
+    {
+      "name": "3-борг знову подаємо",
+      "description": "Сценарій «Календар звітності юрособи — строки звітів і податків, «Потребує уваги» за 7 днів, неподаний звіт прострочений 3 місяці, позначка «подано»», крок 18 «3-борг знову подаємо»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "S0220104"
+        },
+        {
+          "name": "files",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "form": "S0220104",
+          "files": true
+        }
+      },
+      "x-source": {
+        "case": "regforms/reporting-calendar",
+        "step": 18,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Форму ДПС не вимкнути — її подають за профілем",
+      "description": "Сценарій «Календар звітності юрособи — строки звітів і податків, «Потребує уваги» за 7 днів, неподаний звіт прострочений 3 місяці, позначка «подано»», крок 17 «Форму ДПС не вимкнути — її подають за профілем»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J0200126"
+        },
+        {
+          "name": "files",
+          "value": false
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Форму J0200126 ДПС організація подає за своїм профілем — вимкнути можна лише форму Держстату",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "form",
+              "message": "Форму J0200126 ДПС організація подає за своїм профілем — вимкнути можна лише форму Держстату",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/form"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "regforms/reporting-calendar",
+        "step": 17,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

@@ -1,0 +1,64 @@
+{
+  "method": "user.agentToken.revoke",
+  "examples": [
+    {
+      "name": "Анна відкликає свій токен «Аналітика продажів»",
+      "description": "Сценарій «Токен ШІ-агента — від імені людини, що його видала; READ лише читає, адміністрування заборонено», крок 23 «Анна відкликає свій токен «Аналітика продажів»»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$readTok"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$readTok",
+          "user": {
+            "id": "$anna",
+            "name": "Анна Коваль",
+            "disabled": false
+          },
+          "label": "Аналітика продажів",
+          "access": "READ",
+          "createdAt": "2026-07-31T10:00:00Z",
+          "createdBy": "Анна Коваль",
+          "lastUsedAt": null,
+          "revokedAt": "2026-07-31T10:00:00Z",
+          "revokedBy": "Анна Коваль",
+          "active": false
+        }
+      },
+      "x-source": {
+        "case": "api/agent-access",
+        "step": 23,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Повторне відкликання — 1006",
+      "description": "Сценарій «Токен ШІ-агента — від імені людини, що його видала; READ лише читає, адміністрування заборонено», крок 25 «Повторне відкликання — 1006»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$readTok"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Токен «Аналітика продажів» користувача «Анна Коваль» уже відкликано",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "api/agent-access",
+        "step": 25,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

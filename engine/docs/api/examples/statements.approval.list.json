@@ -1,0 +1,69 @@
+{
+  "method": "statements.approval.list",
+  "examples": [
+    {
+      "name": "Податковий бухгалтер бачить затвердження фінзвітності (VIEW)",
+      "description": "Сценарій «Методи модулів грошей, податків і звітності — право обробки, звіту, документа; закриті введення залишків», крок 25 «Податковий бухгалтер бачить затвердження фінзвітності (VIEW)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "runs": []
+        }
+      },
+      "x-source": {
+        "case": "access/money-taxes-a5",
+        "step": 25,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Затвердження звітності — знімок, «застарілий» знімок після змін, повторне затвердження",
+      "description": "Сценарій «Затвердження звітності — знімок, «застарілий» знімок після змін, повторне затвердження», крок 4",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "runs": [
+            {
+              "id": "$first",
+              "periodType": 5,
+              "periodMonth": 12,
+              "periodYear": 2026,
+              "framework": "SMALL",
+              "status": "APPROVED",
+              "stored": "APPROVED",
+              "createdAt": "2027-02-20T10:00:00Z",
+              "reason": "",
+              "forms": [
+                "1-м",
+                "2-м"
+              ]
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/approval-snapshot-stale",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

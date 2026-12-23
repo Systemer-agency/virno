@@ -1,0 +1,175 @@
+{
+  "method": "meta.catalogTypes",
+  "examples": [
+    {
+      "name": "Картка працівника і договір ЦПХ — «Підрозділ» адреси прихований, «Стаття витрат» видима",
+      "description": "Сценарій «Адреса витрат зарплати — «Підрозділ» з кадрових даних, окремого поля в адресі немає», крок 1 «Картка працівника і договір ЦПХ — «Підрозділ» адреси прихований, «Стаття витрат» видима»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "organization",
+            "label": "Організація",
+            "labelPlural": "Організації",
+            "hierarchical": false,
+            "orgScoped": false,
+            "fields": [
+              "…",
+              "…",
+              "…"
+            ],
+            "module": "engine",
+            "placements": [
+              "…"
+            ],
+            "tables": [
+              "…"
+            ],
+            "creatable": false,
+            "searchBy": [
+              "code",
+              "name",
+              "fullName"
+            ],
+            "quick": [
+              "code",
+              "name",
+              "kind"
+            ],
+            "presentation": "{name}",
+            "related": [
+              "…",
+              "…",
+              "…"
+            ],
+            "actions": [
+              "…",
+              "…",
+              "…"
+            ],
+            "livr": {
+              "item": "…",
+              "group": "…"
+            }
+          },
+          {
+            "code": "counterparty",
+            "label": "Контрагент",
+            "labelPlural": "Контрагенти",
+            "hierarchical": true,
+            "orgScoped": false,
+            "fields": [
+              "…",
+              "…",
+              "…"
+            ],
+            "module": "engine",
+            "placements": [
+              "…",
+              "…"
+            ],
+            "creatable": true,
+            "searchBy": [
+              "code",
+              "name",
+              "fullName"
+            ],
+            "quick": [
+              "code",
+              "name",
+              "kind"
+            ],
+            "presentation": "{name}",
+            "related": [
+              "…",
+              "…",
+              "…"
+            ],
+            "actions": [
+              "…",
+              "…",
+              "…"
+            ],
+            "livr": {
+              "item": "…",
+              "group": "…"
+            }
+          },
+          {
+            "code": "contract",
+            "label": "Договір",
+            "labelPlural": "Договори",
+            "hierarchical": false,
+            "orgScoped": true,
+            "fields": [
+              "…",
+              "…",
+              "…"
+            ],
+            "module": "engine",
+            "placements": [
+              "…",
+              "…"
+            ],
+            "creatable": true,
+            "searchBy": [
+              "code",
+              "name",
+              "number"
+            ],
+            "quick": [
+              "code",
+              "name",
+              "org"
+            ],
+            "presentation": "{name}",
+            "owner": {
+              "field": "counterparty",
+              "types": "…"
+            },
+            "related": [
+              "…",
+              "…",
+              "…"
+            ],
+            "actions": [
+              "…",
+              "…",
+              "…"
+            ],
+            "attachments": {
+              "inDocuments": "з договору"
+            },
+            "livr": {
+              "item": "…",
+              "group": "…"
+            }
+          }
+        ],
+        "x-truncated": {
+          "": 47,
+          "/0/fields": 40,
+          "/0/quick": 4,
+          "/0/related": 1,
+          "/0/searchBy": 2,
+          "/1/fields": 22,
+          "/1/quick": 6,
+          "/1/related": 11,
+          "/1/searchBy": 3,
+          "/2/fields": 48,
+          "/2/quick": 6,
+          "/2/related": 4,
+          "…": 40
+        }
+      },
+      "x-source": {
+        "case": "analytics/wage-address-division-personnel",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

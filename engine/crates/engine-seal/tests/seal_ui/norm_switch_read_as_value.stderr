@@ -1,0 +1,5 @@
+error[E0599]: no method named `on` found for struct `NormSwitch` in the current scope
+  --> tests/seal_ui/norm_switch_read_as_value.rs:13:15
+   |
+13 |     EXEMPTION.on(ctx, date)
+   |               ^^ method not found in `NormSwitch`

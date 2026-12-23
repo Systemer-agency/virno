@@ -1,0 +1,141 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "words": [
+  "накладна"
+ ],
+ "items": [
+  {
+   "kind": "DOCUMENT_TYPE",
+   "ref": "doc:production.material_issue",
+   "label": "Накладна-вимога на відпуск матеріалів",
+   "module": "production",
+   "matched": 1,
+   "score": 30
+  },
+  {
+   "kind": "DOCUMENT_TYPE",
+   "ref": "doc:vat.tax_invoice",
+   "label": "Податкова накладна",
+   "module": "vat",
+   "matched": 1,
+   "score": 30
+  },
+  {
+   "kind": "REGFORM",
+   "ref": "regform:F1201016",
+   "label": "Податкова накладна",
+   "module": "vat",
+   "matched": 1,
+   "score": 30
+  },
+  {
+   "kind": "REGFORM",
+   "ref": "regform:J1201016",
+   "label": "Податкова накладна",
+   "module": "vat",
+   "matched": 1,
+   "score": 30
+  },
+  {
+   "kind": "GUIDE",
+   "ref": "register_tax_invoices",
+   "label": "Сформувати й зареєструвати податкові накладні",
+   "summary": "Сформувати податкові накладні за першими подіями місяця, переглянути їхні стани в ЄРПН і надіслати на реєстрацію (симулятор)",
+   "module": "vat",
+   "matched": 1,
+   "score": 24
+  },
+  {
+   "kind": "DOCUMENT_TYPE",
+   "ref": "doc:vat.incoming_tax_invoice",
+   "label": "Вхідна податкова накладна",
+   "module": "vat",
+   "matched": 1,
+   "score": 24
+  },
+  {
+   "kind": "REPORT",
+   "ref": "report:vat.control",
+   "label": "Контроль ПДВ: перша подія і податкові накладні",
+   "module": "vat",
+   "params": [
+    "org",
+    "from",
+    "to"
+   ],
+   "matched": 1,
+   "score": 24
+  },
+  {
+   "kind": "REPORT",
+   "ref": "report:vat.register_in",
+   "label": "Реєстр отриманих податкових накладних",
+   "module": "vat",
+   "params": [
+    "org",
+    "from",
+    "to",
+    "counterparty?"
+   ],
+   "matched": 1,
+   "score": 24
+  },
+  {
+   "kind": "REPORT",
+   "ref": "report:vat.register_out",
+   "label": "Реєстр виданих податкових накладних і РК",
+   "module": "vat",
+   "params": [
+    "org",
+    "from",
+    "to",
+    "counterparty?"
+   ],
+   "matched": 1,
+   "score": 24
+  },
+  {
+   "kind": "REGFORM",
+   "ref": "regform:F1201216",
+   "label": "Розрахунок коригування до податкової накладної",
+   "module": "vat",
+   "matched": 1,
+   "score": 24
+  },
+  {
+   "kind": "REGFORM",
+   "ref": "regform:J1201216",
+   "label": "Розрахунок коригування до податкової накладної",
+   "module": "vat",
+   "matched": 1,
+   "score": 24
+  },
+  {
+   "kind": "METHOD",
+   "ref": "production.materials.fill",
+   "label": "Матеріали накладної-вимоги або звіту виробництва за специфікаціями продуктів, без запису",
+   "module": "production",
+   "matched": 1,
+   "score": 24
+  },
+  {
+   "kind": "METHOD",
+   "ref": "vat.taxInvoice.generate",
+   "label": "Сформувати податкові накладні та РК за першою подією",
+   "module": "vat",
+   "matched": 1,
+   "score": 24
+  },
+  {
+   "kind": "GUIDE",
+   "ref": "taxes_due",
+   "label": "Податки — що і коли сплатити й подати",
+   "summary": "Показати граничні строки реєстрації податкових накладних, суму ПДВ до сплати за декларацією попереднього місяця, календар місцевих податків юрособи і податковий календар платника єдиного податку",
+   "module": "vat",
+   "matched": 1,
+   "score": 8
+  }
+ ],
+ "total": 14,
+ "hint": "Пошук іде за описом API (методи, типи документів і довідників, звіти, форми ДПС, правила розрахунку, рецепти), а не за даними бази: товар, контрагента чи працівника шукайте catalog.list {type, search} (типи довідників — meta.catalogTypes), документ — doc.list {org, types, search}. params звіту: «?» — необов'язковий; повна схема — api.schema {ref}"
+}

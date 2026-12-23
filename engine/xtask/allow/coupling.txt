@@ -1,0 +1,19 @@
+# Allowlist of `cargo xtask check-deps`, check `coupling` (engine/xtask/README.md).
+# Places naming another module. Kinds: `code` — a string literal equal to a code another module
+# owns (ownership.json, the namespace of its RPC methods, a `code: "…"` it declares, also
+# `@…`); `module` — a literal equal to the code of a module, where it names one (an identifier
+# with `module`, a match over a module, a policy section) and, in the core, the platform, server
+# and the channels, anywhere but as a word of an allowed owner (the engine namespace `closing`, a
+# core section) or a path segment; `crate` — `mod_x::…` or "mod-x"; `prefix` — a dotted
+# literal that is no code but starts with a namespace of another module and a dot ("vat.erpn",
+# "statements."), but for the namespace of a core concept (`demo`) and a processor code of a core
+# section. A mod-* crate may name its own module and engine, print, regforms; engine, print,
+# regforms, report-builder only their own and engine; server, channel, channel-* the core modules;
+# the table of an edition (a crate edition-*) is not scanned. Key: file, count of places. The
+# rewrite only lowers; a growth needs COUPLING_ALLOW_GROWTH='why'.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

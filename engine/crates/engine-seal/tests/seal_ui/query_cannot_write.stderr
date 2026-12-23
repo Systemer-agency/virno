@@ -1,0 +1,5 @@
+error[E0599]: no method named `notify` found for reference `&'c (dyn InteractiveReads + 'c)` in the current scope
+  --> tests/seal_ui/query_cannot_write.rs:18:13
+   |
+18 |         ctx.notify(engine::audit::AuditEntity::Catalog, "x", "SAVED");
+   |             ^^^^^^ method not found in `&'c (dyn InteractiveReads + 'c)`

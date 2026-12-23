@@ -1,0 +1,45 @@
+{
+  "method": "rates.list",
+  "examples": [
+    {
+      "name": "Курси долара в базі",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 15 «Курси долара в базі»",
+      "params": [
+        {
+          "name": "currency",
+          "value": "USD"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "currency": "USD",
+            "date": "2026-01-01",
+            "rate": "41.0000"
+          },
+          {
+            "currency": "USD",
+            "date": "2026-01-02",
+            "rate": "41.0000"
+          },
+          {
+            "currency": "USD",
+            "date": "2026-01-05",
+            "rate": "41.0000"
+          }
+        ],
+        "x-truncated": {
+          "": 262
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 15,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

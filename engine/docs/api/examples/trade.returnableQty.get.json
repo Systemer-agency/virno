@@ -1,0 +1,28 @@
+{
+  "method": "trade.returnableQty.get",
+  "examples": [
+    {
+      "name": "Керівник бачить залишок до повернення за реалізацією",
+      "description": "Сценарій «Методи модулів торгівлі, складу, виробництва й роздробу — право обробки, документа, ролі модулів», крок 17 «Керівник бачить залишок до повернення за реалізацією»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$d_sale"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": []
+        }
+      },
+      "x-source": {
+        "case": "access/module-methods-a4",
+        "step": 17,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

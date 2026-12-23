@@ -1,0 +1,5 @@
+error: the key «counterparty» is listed twice
+ --> tests/typed_ui/key_of_an_operation_twice.rs:6:32
+  |
+6 | #[op_fields(keys(counterparty, counterparty))]
+  |                                ^^^^^^^^^^^^

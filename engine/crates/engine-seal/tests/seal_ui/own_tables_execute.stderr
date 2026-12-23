@@ -1,0 +1,8 @@
+error[E0599]: no method named `execute` found for struct `OwnTables<'c>` in the current scope
+ --> tests/seal_ui/own_tables_execute.rs:6:10
+  |
+5 | /     r.own_tables()
+6 | |         .execute("DELETE FROM pri_vat_erpn_statuses", [])
+  | |         -^^^^^^^ method not found in `OwnTables<'_>`
+  | |_________|
+  |

@@ -1,0 +1,35 @@
+{
+  "method": "rates.get",
+  "examples": [
+    {
+      "name": "Курс читається таким самим",
+      "description": "Сценарій «Курс НБУ понад 4 знаки зберігається точно, і гривнева оцінка надходження рахується за ним», крок 2 «Курс читається таким самим»",
+      "params": [
+        {
+          "name": "currency",
+          "value": "VND"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-02"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "currency": "VND",
+          "date": "2026-03-02",
+          "rate": "0.0017576",
+          "validFrom": "2026-03-02"
+        }
+      },
+      "x-source": {
+        "case": "trade/import-nbu-rate-full-precision",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

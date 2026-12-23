@@ -1,0 +1,13 @@
+# Allowlist of `cargo xtask check-deps`, check `blank-fills` (engine/xtask/README.md).
+# A field filled by code «when it is blank»: in the production code (outside #[cfg(test)]) of
+# mod-* and engine, an `if` whose condition asks <x>.blank_at(<field>) (not negated) and whose
+# block writes the same field (write / set / put / insert naming it by its identifier or its JSON
+# key). A dependent, derived or default value is declared in the metadata: a derived field
+# (FieldMeta::derived and the rule of its layer, engine::meta::derived) or a default_value. Key:
+# file, count. The list is empty and stays so (a ban).
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

@@ -1,0 +1,47 @@
+{
+  "method": "analytics.derived.list",
+  "examples": [
+    {
+      "name": "Похідна аналітика «Альфи» — два записи з датами",
+      "description": "Сценарій «Похідний від об'єкта витрат «Напрям» — з відомості на дату документа, зберігається в документі», крок 15 «Похідна аналітика «Альфи» — два записи з датами»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "sourceItem",
+          "value": "$alpha"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "sourceItem": "$alpha",
+          "records": [
+            {
+              "validFrom": "2026-01-01",
+              "analyticType": "user.t2",
+              "name": "Напрям",
+              "value": "$mobile"
+            },
+            {
+              "validFrom": "2026-01-10",
+              "analyticType": "user.t2",
+              "name": "Напрям",
+              "value": "$web"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "analytics/derived-from-cost-object",
+        "step": 15,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

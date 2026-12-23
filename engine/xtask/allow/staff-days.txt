@@ -1,0 +1,12 @@
+# Allowlist of `cargo xtask check-deps`, check `staff-days` (engine/xtask/README.md).
+# The days a person is on a list of a month have one owner,
+# mod-payroll/src/hr/queries/staff_days.rs (Інструкція № 286, п. 2.6.1, 3.2, 3.3):
+# the identifier previous_working_day and a definition fn staff_days / fn listed_card / fn
+# non_staff_days in the production code of mod-payroll outside it. The list is empty and stays so
+# (a ban). Key: file, count.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

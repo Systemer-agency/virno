@@ -1,0 +1,67 @@
+error[E0061]: this method takes 2 arguments but 3 arguments were supplied
+  --> tests/seal_ui/derived_foreign_source.rs:13:8
+   |
+13 |     tx.insert_movement(rec, "primary", m)?;
+   |        ^^^^^^^^^^^^^^^      --------- unexpected argument #2 of type `&'static str`
+   |
+note: method defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/ledger/derived.rs
+   |
+   |     pub fn insert_movement(&mut self, recorder: &Recorder, m: &RegMovement) -> Result<i64> {
+   |            ^^^^^^^^^^^^^^^
+help: remove the extra argument
+   |
+13 -     tx.insert_movement(rec, "primary", m)?;
+13 +     tx.insert_movement(rec, m)?;
+   |
+
+error[E0061]: this method takes 3 arguments but 4 arguments were supplied
+  --> tests/seal_ui/derived_foreign_source.rs:14:8
+   |
+14 |     tx.insert_gl_entry(rec, "primary", e, chart)?;
+   |        ^^^^^^^^^^^^^^^      --------- unexpected argument #2 of type `&'static str`
+   |
+note: method defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/ledger/derived.rs
+   |
+   |     pub fn insert_gl_entry(
+   |            ^^^^^^^^^^^^^^^
+help: remove the extra argument
+   |
+14 -     tx.insert_gl_entry(rec, "primary", e, chart)?;
+14 +     tx.insert_gl_entry(rec, e, chart)?;
+   |
+
+error[E0061]: this method takes 2 arguments but 3 arguments were supplied
+  --> tests/seal_ui/derived_foreign_source.rs:16:8
+   |
+16 |     tx.delete_movements(&rec.id(), primary, None)?;
+   |        ^^^^^^^^^^^^^^^^            ------- unexpected argument #2 of type `std::option::Option<&str>`
+   |
+note: method defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/ledger/derived.rs
+   |
+   |     pub fn delete_movements(&mut self, recorder_id: &Id, line_no: Option<i64>) -> Result<usize> {
+   |            ^^^^^^^^^^^^^^^^
+help: remove the extra argument
+   |
+16 -     tx.delete_movements(&rec.id(), primary, None)?;
+16 +     tx.delete_movements(&rec.id(), None)?;
+   |
+
+error[E0061]: this method takes 2 arguments but 3 arguments were supplied
+  --> tests/seal_ui/derived_foreign_source.rs:17:8
+   |
+17 |     tx.write_movements(rec, "primary", MovementSet::new())?;
+   |        ^^^^^^^^^^^^^^^      --------- unexpected argument #2 of type `&'static str`
+   |
+note: method defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/ledger/derived.rs
+   |
+   |     pub fn write_movements(&mut self, recorder: &Recorder, set: MovementSet) -> Result<()> {
+   |            ^^^^^^^^^^^^^^^
+help: remove the extra argument
+   |
+17 -     tx.write_movements(rec, "primary", MovementSet::new())?;
+17 +     tx.write_movements(rec, MovementSet::new())?;
+   |

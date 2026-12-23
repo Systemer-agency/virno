@@ -1,0 +1,15 @@
+# Allowlist of `cargo xtask check-deps`, check `foreign-sql` (engine/xtask/README.md).
+# Raw SQL on the tables of another module: string literals outside #[cfg(test)] of mod-*, print,
+# regforms, report-builder, channel*, engine, server that write (INSERT/REPLACE INTO, UPDATE,
+# DELETE FROM) or read (FROM, JOIN, a name in a query of sqlite_master) a table owned by another
+# module — the tables of the core by the CREATE TABLE of engine, the others by the longest
+# prefix (module code, manifest .area/.table_prefix). Kinds write, read; core-write, core-read —
+# in a module or the platform, a core table that raw-sql does not count. Key: `<kind> <file> ->
+# <owner>`, count of table references. The rewrite only lowers; a growth needs
+# FOREIGN_SQL_ALLOW_GROWTH='why'.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

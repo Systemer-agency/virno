@@ -1,0 +1,789 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:annotation>
+		<xs:documentation>Загальні типи даних</xs:documentation>
+	</xs:annotation>
+	<!--Прості типи-->
+
+	<!-- Нові типи необхідні для проекту -->
+	<!--Загальний тип "Тип зв’язку пов’язаних документів"-->
+	<xs:simpleType name="DGTypeLinkDoc">
+		<xs:restriction base="xs:nonNegativeInteger">
+			<xs:pattern value="[1-3]"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код документа"-->
+	<xs:simpleType name="DGC_DOC">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="([JF]((0[1-9])|([1-9][0-9])))"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<!--Загальний тип "Підтип документа"-->
+	<xs:simpleType name="DGC_DOC_SUB">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="(([0-9]{2}[1-9])|([0-9][1-9][0-9])|([1-9][0-9]{2}))"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Номер версії документа"-->
+	<xs:simpleType name="DGC_DOC_VER">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="([1-9][0-9])|([1-9])"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Ім’я файлу, що містить пов’язаний документ"-->
+	<xs:simpleType name="DGFilename">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="(([1-9][0-9])|(0[1-9])){2}(([0-9]{10})|(00[АБВГДЕЄЖЗИІКЛМНОПРСТУФХЦЧШЩЮЯ]{2}[0-9]{6}))([JF]((0[1-9])|([1-9][0-9])))(([0-9]{2}[1-9])|([0-9][1-9][0-9])|([1-9][0-9]{2}))(([1-9][0-9])|(0[1-9]))[1-3]([0-9]{2})([0-9]{7})([1-5])((0[1-9])|(1[1-2]))(20[0-9]{2})(([1-9][0-9])|(0[1-9])){2}\.xml"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Число від 1 до ..." використовується для вказання кількості	номеру (HEXPL, HPAGES, №п/п)-->
+	<xs:simpleType name="DGInom">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:minInclusive value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Число від 1 до ... 9999999" використовується для вказання кількості, номера рядка-->
+	<xs:simpleType name="DGI7nom">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="9999999"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Число від 1 до ... 9999" використовується для вказання кількості, номера рядка-->
+	<xs:simpleType name="DGI4nom">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="9999"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Число від 1 до ... 999" використовується для вказання кількості, номера рядка-->
+	<xs:simpleType name="DGI3nom">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="999"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Число від 1 до 99" використовується для вказання номера-->
+	<xs:simpleType name="DGI2inom">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="99"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числові дані 2 знаки крапка знак"-->
+	<xs:simpleType name="DGKODR">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="4"/>
+			<xs:minLength value="1"/>
+			<xs:pattern value="(([1-9])|([1-9][0-9])){1}(\.[0-9]){0,1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Місяць з нолем на початку"-->
+	<xs:simpleType name="DG0Month">
+		<xs:restriction base="xs:string">
+			<xs:length value="2"/>
+			<xs:pattern value="((0[1-9])|(1[0-2]))"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Місяць і рік"-->
+	<xs:simpleType name="DGMonthYear">
+		<xs:restriction base="xs:string">
+			<xs:length value="6"/>
+			<xs:pattern value="(((0[1-9])|(1[0-2]))(20)\d{2})"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Дата кінець квартала у форматі ддммрррр"-->
+	<xs:simpleType name="DGDateEndKv">
+		<xs:restriction base="DGDate">
+			<xs:length value="8"/>
+			<xs:pattern value="((31(03|12)|(30(06|09)))(20)\d{2})"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код Стан документа (1, 2, 3) (1-звітний документ 2-новий звітний документ 3-уточнюючий документ)"-->
+	<xs:simpleType name="DGSTAN">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!-- Загальний тип "Код організаційно-правової форми господарювання (ОПФГ)" HKOPFG -->
+	<xs:simpleType name="DGHKOPFG">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:minInclusive value="100"/>
+			<xs:maxInclusive value="995"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код КОАТУУ (9-10 знаків)" (HKOATUU)-->
+	<xs:simpleType name="DGKOATUU">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:pattern value="[0-9]{9,10}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Місяць від 0 до 12"-->
+	<xs:simpleType name="DGMonth0">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="0"/>
+			<xs:maxInclusive value="12"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "День місяця"-->
+	<xs:simpleType name="DGDM">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="31"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код МФО (6 знаків)"-->
+	<xs:simpleType name="DGmfo">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:totalDigits value="6"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код номера області"-->
+	<xs:simpleType name="DGreg">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="29"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код зовнішньоекономічної діяльності"-->
+	<xs:simpleType name="DGUKTZED">
+		<xs:restriction base="xs:integer">
+			<xs:pattern value="([0-9])([0-9])([0-9])([0-9])([0-9])([0-9])([0-9])([0-9])([0-9])([0-9])"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Число від 10000000 до 99999999"-->
+	<xs:simpleType name="DGI8">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="10000000"/>
+			<xs:maxInclusive value="99999999"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Число від 1000 до 99999"-->
+	<xs:simpleType name="DGI5i">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1000"/>
+			<xs:maxInclusive value="99999"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Число від 0 до 999"-->
+	<xs:simpleType name="DGI3i">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="0"/>
+			<xs:maxInclusive value="999"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Число від 0 до 99"-->
+	<xs:simpleType name="DGI2i">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="0"/>
+			<xs:maxInclusive value="99"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "5 значне ціле додатне число"-->
+	<xs:simpleType name="DGint5">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:totalDigits value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "2 значне ціле додатне число"-->
+	<xs:simpleType name="DGint2">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:totalDigits value="2"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "3 значне ціле додатне число"-->
+	<xs:simpleType name="DGint3">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:totalDigits value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "КВЕД"-->
+	<xs:simpleType name="DGkved">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="7"/>
+			<xs:minLength value="4"/>
+			<xs:pattern value="([0-9]{2})(\.)((([0-9])|([0-9]{2}))|((([0-9]{2}))(\.[0-9])))"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Ознака" відмітка-->
+	<xs:simpleType name="DGchk">
+		<xs:restriction base="xs:int">
+			<xs:enumeration value="1"/>
+			<!--<xs:maxLength value="1"/>-->
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Місяць"-->
+	<xs:simpleType name="DGMonth">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="12"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Квартал"-->
+	<xs:simpleType name="DGKv">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="4"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Тип звітнoго періоду"-->
+	<xs:simpleType name="DGPType">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Рік народження"-->
+	<xs:simpleType name="DGNYear">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1900"/>
+			<xs:maxInclusive value="2099"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Рік"-->
+	<xs:simpleType name="DGYear">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1981"/>
+			<xs:maxInclusive value="2099"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Назва підприємства"-->
+	<xs:simpleType name="DGHNAME">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Адреса підприємства"-->
+	<xs:simpleType name="DGHLOC">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код міста"-->
+	<xs:simpleType name="DGHZIP">
+		<xs:restriction base="xs:unsignedLong">
+			<xs:pattern value="([0-9]{5,5})"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Електронна пошта"-->
+	<xs:simpleType name="DGHEMAIL">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[^@]+@[^@]+"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Номер телефона"-->
+	<xs:simpleType name="DGHTEL">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[0-9 ()\-+\.,;]{4,}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Номер факса"-->
+	<xs:simpleType name="DGHFAX">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[0-9 ()\-+\.,;]{4,}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числовий 0" 0, 0.0, або 0.00-->
+	<xs:simpleType name="DGdecimalZero">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="0(\.0{1,2}){0,1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "проценти розподілу, питома вага, числові дані, можливо з 2 знаками після коми, від 0 до 100 включно"-->
+	<xs:simpleType name="DGpercentAlloc">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="(([0-9]{1,2})|(100))(\.[0-9]{0,2}){0,1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числові дані 0 знаки після коми"-->
+	<xs:simpleType name="DGdecimal0">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="\-{0,1}[0-9]+(\.0{1,2}){0,1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числові дані 1 знаки після коми"-->
+	<xs:simpleType name="DGdecimal1">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="\-{0,1}[0-9]+\.[0-9]{1,2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числові дані 2 знаки після коми"-->
+	<xs:simpleType name="DGdecimal2">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="\-{0,1}[0-9]+\.[0-9]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числові дані 3 знаки після коми"-->
+	<xs:simpleType name="DGdecimal3">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="\-{0,1}[0-9]+\.[0-9]{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числові дані 4 знаки після коми"-->
+	<xs:simpleType name="DGdecimal4">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="\-{0,1}[0-9]+\.[0-9]{4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числові дані 5 знаки після коми"-->
+	<xs:simpleType name="DGdecimal5">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="\-{0,1}[0-9]+\.[0-9]{5}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числові дані 6 знаки після коми"-->
+	<xs:simpleType name="DGdecimal6">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="\-{0,1}[0-9]+\.[0-9]{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числові дані 6 знаки після коми спец"-->
+	<xs:simpleType name="DGdecimal6_R">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="\-{0,1}[0-9]+(\.[0-9]{1,6}){0,1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Числові дані 12 знаки після коми спец"-->
+	<xs:simpleType name="DGdecimal12_R">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="\-{0,1}[0-9]+(\.[0-9]{1,12}){0,1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код ДРФО фізичної особи допускається числовий код, або № паспорта"-->
+	<xs:simpleType name="DGDrfo">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="10"/>
+			<xs:pattern value="([0-9]{5,10}|[АБВГДЕЄЖЗИІКЛМНОПРСТУФХЦЧШЩЮЯ]{2}[0-9]{6})"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "№ паспорта" (HPASS)-->
+	<xs:simpleType name="DGPass">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="8"/>
+			<xs:pattern value="[АБВГДЕЄЖЗИІКЛМНОПРСТУФХЦЧШЩЮЯ]{2}[0-9]{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код ЄДРПОУ (тiльки числа)"-->
+	<xs:simpleType name="DGNLong">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="10"/>
+			<xs:pattern value="([0-9]{5,10})"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код ЄДРПОУ (ДРФО підприємця: числа, або № паспорта)"-->
+	<xs:simpleType name="DGLong">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="10"/>
+			<xs:pattern value="([0-9]{5,10}|[АБВГДЕЄЖЗИІКЛМНОПРСТУФХЦЧШЩЮЯ]{2}[0-9]{6})"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<!--Загальний тип " Код HTINJ (Ідентифікаційний код платника згідно з ЄДРПОУ)"-->
+	<xs:simpleType name="DGHTINJ">
+		<xs:restriction base="DGNLong"/>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код HTINNR (Ідентифікаційний код представництвa нерезидента, що не має статусу юридичної особи)"-->
+	<xs:simpleType name="DGHTINNR">
+		<xs:restriction base="DGNLong"/>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код ДРФО директора"-->
+	<xs:simpleType name="DGHKBOS">
+		<xs:restriction base="DGDrfo"/>
+	</xs:simpleType>
+
+	<!--Загальний тип "ПІБ директора"-->
+	<xs:simpleType name="DGHBOS">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Код ДРФО бухгалтера"-->
+	<xs:simpleType name="DGHKBUH">
+		<xs:restriction base="DGDrfo"/>
+	</xs:simpleType>
+
+	<!--Загальний тип "ПІБ бухгалтера"-->
+	<xs:simpleType name="DGHBUH">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "ПІБ фізичної особи"-->
+	<xs:simpleType name="DGHFO">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Дата у форматі ддммрррр" РЕДАГУВАННЯ 13.02.2008-->
+	<xs:simpleType name="DGDate">
+		<xs:restriction base="xs:string">
+			<xs:length value="8"/>
+			<xs:pattern value="((((0[1-9]|[1-2][0-9])(0(1|[3-9])|1[0-2]))|(30(0(1|[3-9])|1[0-2]))|(31(01|03|05|07|08|10|12)))(19|20)\d{2})|((0[1-9]|[1-2][0-9])02(19|20)(([0|2|4|6|8][0|4|8])|([1|3|5|7|9][2|6]))|(0[1-9]|[1-2][0-8]|19)02(19|20)(([0|2|4|6|8][1-3|5-7|9])|([1|3|5|7|9][0-1|3-5|7-9])))"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип "Час у форматі ггхх (24 години)" РЕДАГУВАННЯ 24.06.2011-->
+	<xs:simpleType name="DGTime">
+		<xs:restriction base="xs:string">
+			<xs:length value="4"/>
+			<xs:pattern value="((([0-1][0-9])|(2[0-3]))[0-5][0-9])"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Загальний тип атрибуту ROWNUM для вказання номеру строки в табличних даних-->
+	<xs:simpleType name="rowInt">
+		<xs:restriction base="xs:int">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="999999"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!--Опис комплексних типів які використовуються для контролю табличних даних-->
+	<!--Загальний тип "Код ЕДРПОУ(ДРФО) в колонці"-->
+	<xs:complexType name="TinColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGLong">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Числові дані"-->
+	<xs:complexType name="DecimalColumn">
+		<xs:simpleContent>
+			<xs:extension base="xs:decimal">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Числові дані 0 знаки після коми"-->
+	<xs:complexType name="Decimal0Column">
+		<xs:simpleContent>
+			<xs:extension base="DGdecimal0">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Числові дані 1 знаки після коми"-->
+	<xs:complexType name="Decimal1Column">
+		<xs:simpleContent>
+			<xs:extension base="DGdecimal1">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Числові дані 2 знаки після коми"-->
+	<xs:complexType name="Decimal2Column">
+		<xs:simpleContent>
+			<xs:extension base="DGdecimal2">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Числові дані 3 знаки після коми"-->
+	<xs:complexType name="Decimal3Column">
+		<xs:simpleContent>
+			<xs:extension base="DGdecimal3">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Числові дані 4 знаки після коми"-->
+	<xs:complexType name="Decimal4Column">
+		<xs:simpleContent>
+			<xs:extension base="DGdecimal4">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Числові дані 5 знаки після коми"-->
+	<xs:complexType name="Decimal5Column">
+		<xs:simpleContent>
+			<xs:extension base="DGdecimal5">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Числові дані 6 знаки після коми"-->
+	<xs:complexType name="Decimal6Column">
+		<xs:simpleContent>
+			<xs:extension base="DGdecimal6">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Числові дані 6 знаки після коми спец"-->
+	<xs:complexType name="Decimal6Column_R">
+		<xs:simpleContent>
+			<xs:extension base="DGdecimal6_R">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Числові дані 12 знаки після коми спец"-->
+	<xs:complexType name="Decimal12Column_R">
+		<xs:simpleContent>
+			<xs:extension base="DGdecimal12_R">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Місяць і рік в колонці"-->
+	<xs:complexType name="DGMonthYearColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGMonthYear">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Строкові дані"-->
+	<xs:complexType name="StrColumn">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Дані типу Дата ддммрррр"-->
+	<xs:complexType name="DateColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGDate">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Цілі дані"-->
+	<xs:complexType name="IntColumn">
+		<xs:simpleContent>
+			<xs:extension base="xs:integer">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Місяць в колонці"-->
+	<xs:complexType name="MonthColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGMonth">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	 <!--Загальний тип "Квартал в колонці"-->
+	<xs:complexType name="KvColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGKv">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Рік в колонці"-->
+	<xs:complexType name="YearColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGYear">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Рік народження в колонці"-->
+	<xs:complexType name="YearNColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGNYear">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Код зовнішньоекономічної діяльності в колонці"-->
+	<xs:complexType name="UKTZEDColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGUKTZED">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Число від 10000000 до 99999999 в колонці"-->
+	<xs:complexType name="I8Column">
+		<xs:simpleContent>
+			<xs:extension base="DGI8">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Код області в колонці"-->
+	<xs:complexType name="RegColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGreg">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "КВЕД в колонці"-->
+	<xs:complexType name="DGkvedColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGkved">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип "Відмітка в колонці"-->
+	<xs:complexType name="ChkColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGchk">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип колонки таблиці "Число від 1 до ... 999" [номер філії, кількість, №рядка]-->
+	<xs:complexType name="DGI3nomColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGI3nom">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип колонки таблиці "Число від 1 до ... 9999" [номер філії, кількість, №рядка]-->
+	<xs:complexType name="DGI4nomColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGI4nom">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!--Загальний тип колонки таблиці "Число від 1 до ..." [кількість,  номер , №рядка]-->
+	<xs:complexType name="DGInomColumn">
+		<xs:simpleContent>
+			<xs:extension base="DGInom">
+				<xs:attribute name="ROWNUM" type="rowInt" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	
+	<!-- тип "Код області статистика". Число, 2 знаки -->
+	<xs:simpleType name="STATOBL">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="01"/>
+			<xs:enumeration value="05"/>
+			<xs:enumeration value="07"/>
+			<xs:enumeration value="12"/>
+			<xs:enumeration value="14"/>
+			<xs:enumeration value="18"/>
+			<xs:enumeration value="21"/>
+			<xs:enumeration value="23"/>
+			<xs:enumeration value="26"/>
+			<xs:enumeration value="32"/>
+			<xs:enumeration value="35"/>
+			<xs:enumeration value="44"/>
+			<xs:enumeration value="46"/>
+			<xs:enumeration value="48"/>
+			<xs:enumeration value="51"/>
+			<xs:enumeration value="53"/>
+			<xs:enumeration value="56"/>
+			<xs:enumeration value="59"/>
+			<xs:enumeration value="61"/>
+			<xs:enumeration value="63"/>
+			<xs:enumeration value="65"/>
+			<xs:enumeration value="68"/>
+			<xs:enumeration value="71"/>
+			<xs:enumeration value="73"/>
+			<xs:enumeration value="74"/>
+			<xs:enumeration value="80"/>
+			<xs:enumeration value="85"/>
+			<xs:enumeration value="90"/>
+	</xs:restriction>
+	</xs:simpleType>
+	
+	<!-- тип "Код району". Число, 3 знаки, крім комбінації '000' -->
+	<xs:simpleType name="STATRAY">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="3"/>
+			<xs:pattern value="([1-9]{3}|[1-9][0-9][0-9]|[0-9][1-9][0-9]|[0-9][0-9][1-9])"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+</xs:schema>

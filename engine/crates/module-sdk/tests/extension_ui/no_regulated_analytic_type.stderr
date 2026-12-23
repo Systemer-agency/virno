@@ -1,0 +1,7 @@
+error[E0560]: struct `AnalyticTypeDecl` has no field named `regulated`
+  --> tests/extension_ui/no_regulated_analytic_type.rs:13:9
+   |
+13 |         regulated: true,
+   |         ^^^^^^^^^ `AnalyticTypeDecl` does not have this field
+   |
+   = note: all struct fields are already assigned

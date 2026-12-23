@@ -1,0 +1,61 @@
+{
+  "method": "server.referenceData.upload",
+  "examples": [
+    {
+      "name": "Завантажити пакет довідкових даних з файлу",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 14 «Завантажити пакет довідкових даних з файлу»",
+      "params": [
+        {
+          "name": "file",
+          "value": "UEsDBBQAAAAIAAAA…",
+          "x-truncated": {
+            "": "base64"
+          }
+        },
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "pack": "ua-classifiers-test",
+          "title": "Довідкові дані для тестів (підмножина, тестовий ключ)",
+          "version": "2026.12.2",
+          "checkedThrough": "2026-12-15",
+          "signedBy": "test-2026",
+          "sets": [
+            {
+              "code": "cash.kyiv_payees",
+              "title": "Отримувачі податків районів м. Києва (демо)",
+              "version": "2026.12.2",
+              "rows": 7
+            },
+            {
+              "code": "engine.banks",
+              "title": "Банки за МФО",
+              "version": "2026.12.2",
+              "rows": 15
+            },
+            {
+              "code": "engine.countries",
+              "title": "Країни світу (ПК КС)",
+              "version": "2026.12.2",
+              "rows": 17
+            }
+          ]
+        },
+        "x-truncated": {
+          "/sets": 6
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 14,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

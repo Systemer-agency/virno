@@ -1,0 +1,118 @@
+{
+  "method": "vat.correction.fill",
+  "examples": [
+    {
+      "name": "Період не раніший за місяць подання",
+      "description": "Сценарій «Уточнюючий розрахунок: період обов'язковий і раніший за місяць подання, лише до поданої декларації, після граничного строку, у межах 1095 днів, з різницею, без змін після вивантаження», крок 11 «Період не раніший за місяць подання»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "id": "$id8",
+            "type": "vat.correction",
+            "org": "$org",
+            "number": "",
+            "date": "2026-11-10",
+            "seq": 0,
+            "status": "DRAFT",
+            "deletionMark": false,
+            "version": 0,
+            "basedOn": null,
+            "comment": "",
+            "header": {
+              "period": "2026-11"
+            },
+            "tables": {
+              "lines": [],
+              "negativeValue": []
+            },
+            "totals": {},
+            "parties": [],
+            "typeLabel": "Уточнюючий розрахунок з ПДВ",
+            "org$": "ТОВ «Тестова організація»",
+            "availableActions": [
+              {
+                "id": "create",
+                "enabled": true
+              },
+              {
+                "id": "copy",
+                "enabled": false,
+                "reason": "Документ ще не записано"
+              },
+              {
+                "id": "edit",
+                "enabled": true
+              }
+            ],
+            "fieldStates": {
+              "number": {
+                "readOnly": true
+              }
+            }
+          },
+          "x-truncated": {
+            "/availableActions": 5
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id8",
+          "type": "vat.correction",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-10",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "period": "2026-11"
+          },
+          "tables": {
+            "lines": [],
+            "negativeValue": []
+          },
+          "totals": {},
+          "parties": [],
+          "typeLabel": "Уточнюючий розрахунок з ПДВ",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "vat-corrections/ur-validation-errors",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

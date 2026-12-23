@@ -1,0 +1,316 @@
+{
+  "method": "doc.number.set",
+  "examples": [
+    {
+      "name": "Ордер 04.03 — ПКО-000003, як на папері",
+      "description": "Сценарій «Змінити номер — касові ордери за номерами журналу КО-3, перевірка унікальності, запис у журнал змін», крок 9 «Ордер 04.03 — ПКО-000003, як на папері»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$late"
+        },
+        {
+          "name": "number",
+          "value": "ПКО-000003"
+        },
+        {
+          "name": "expectedVersion",
+          "value": 1
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$late",
+          "type": "cash.receipt",
+          "org": "$org",
+          "number": "ПКО-000003",
+          "date": "2026-03-04",
+          "seq": 3,
+          "status": "POSTED",
+          "deletionMark": false,
+          "version": 2,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "operation": "OTHER",
+            "cashDesk": "$desk",
+            "vatRate": "20",
+            "derivedValues": {
+              "vatRate": "20"
+            },
+            "foreignHolder": false,
+            "amountUah": "500.00",
+            "amount": "500.00",
+            "corrAccount": "719",
+            "cashDesk$": "Основна каса",
+            "operation$": "Інше надходження",
+            "vatRate$": "20%",
+            "corrAccount$": "Інші доходи від операційної діяльності",
+            "counterparty$role": null,
+            "counterparty$role$": null,
+            "employee$role": null,
+            "employee$role$": null
+          },
+          "tables": {},
+          "totals": {
+            "total": "500.00",
+            "amountUah": "500.00"
+          },
+          "parties": [],
+          "typeLabel": "Прибутковий касовий ордер",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "counterparty": {
+              "visible": false
+            },
+            "contract": {
+              "visible": false
+            },
+            "invoice": {
+              "visible": false
+            },
+            "vatRate": {
+              "visible": false
+            },
+            "vatAmount": {
+              "visible": false
+            },
+            "employee": {
+              "visible": false
+            },
+            "cashPurpose": {
+              "visible": false
+            },
+            "rate": {
+              "visible": false
+            },
+            "amountUah": {
+              "visible": false
+            },
+            "number": {
+              "readOnly": true
+            },
+            "advanceVatRate": {
+              "visible": false
+            },
+            "cashFlowItem": {
+              "hint": "Не обрано — проведення візьме статтю за видом операції: «Інші надходження і витрачання»"
+            },
+            "kved": {
+              "visible": false
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "engine-core/document-number-change",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Документа немає — 1004",
+      "description": "Сценарій «Змінити номер — касові ордери за номерами журналу КО-3, перевірка унікальності, запис у журнал змін», крок 7 «Документа немає — 1004»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        },
+        {
+          "name": "number",
+          "value": "ПКО-000009"
+        },
+        {
+          "name": "expectedVersion",
+          "value": 1
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Документ $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "document",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "engine-core/document-number-change",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Номер ордера закритого березня не змінюється — 1002",
+      "description": "Сценарій «Змінити номер — касові ордери за номерами журналу КО-3, перевірка унікальності, запис у журнал змін», крок 16 «Номер ордера закритого березня не змінюється — 1002»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$late"
+        },
+        {
+          "name": "number",
+          "value": "ПКО-000099"
+        },
+        {
+          "name": "expectedVersion",
+          "value": 2
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.03.2026. Документи з датою 04.03.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-03-04",
+          "lockDate": "2026-03-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "engine-core/document-number-change",
+        "step": 16,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Той самий номер — відмова",
+      "description": "Сценарій «Змінити номер — касові ордери за номерами журналу КО-3, перевірка унікальності, запис у журнал змін», крок 5 «Той самий номер — відмова»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$late"
+        },
+        {
+          "name": "number",
+          "value": " ПКО-000002 "
+        },
+        {
+          "name": "expectedVersion",
+          "value": 1
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Документ уже має номер «ПКО-000002»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "number",
+              "message": "Документ уже має номер «ПКО-000002»",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/number"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/document-number-change",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Змінити внутрішній № зареєстрованої ПН — не можна",
+      "description": "Сценарій «Зареєстровану ПН не вилучають, не скасовують їх проведення і не змінюють — помилку в ціні виправляє РК на зменшення 50,00 / 10,00», крок 8 «Змінити внутрішній № зареєстрованої ПН — не можна»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$ti"
+        },
+        {
+          "name": "number",
+          "value": "ПН-000099"
+        },
+        {
+          "name": "expectedVersion",
+          "value": 1
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Податкову накладну ПН-000099 зареєстровано в ЄРПН 06.03.2026: змінювати документ не можна. Для виправлення складіть розрахунок коригування.",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "vat/registered-invoice-frozen-correct-by-adjustment",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Застаріла форма — 1005",
+      "description": "Сценарій «Змінити номер — касові ордери за номерами журналу КО-3, перевірка унікальності, запис у журнал змін», крок 6 «Застаріла форма — 1005»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$late"
+        },
+        {
+          "name": "number",
+          "value": "ПКО-000009"
+        },
+        {
+          "name": "expectedVersion",
+          "value": 7
+        }
+      ],
+      "error": {
+        "code": 1005,
+        "message": "Поки ви редагували документ «Прибутковий касовий ордер ПКО-000002 від 04.03.2026», його змінено під час службової операції (перепроведення або закриття місяця), 10:00 (версія 1, у вашій формі — 7). Ваші зміни ще не записано. Натисніть «Порівняти», щоб побачити зміни, або «Оновити», щоб завантажити актуальну версію",
+        "data": {
+          "kind": "CONFLICT",
+          "entity": "document",
+          "id": "$late",
+          "currentVersion": 1,
+          "yourVersion": 7,
+          "changedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "changedAt": "2026-03-10T10:00:00Z",
+          "action": "POST"
+        }
+      },
+      "x-source": {
+        "case": "engine-core/document-number-change",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

@@ -1,0 +1,182 @@
+{
+  "method": "cash.bankStatement.import",
+  "examples": [
+    {
+      "name": "Імпорт із проведенням",
+      "description": "Сценарій «Імпорт банківської виписки — розпізнавання, проведення, без дублікатів», крок 3 «Імпорт із проведенням»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "bankAccount",
+          "value": "$bank"
+        },
+        {
+          "name": "content",
+          "value": "MUNDbGllbnRCYW5r…",
+          "x-truncated": {
+            "": "base64"
+          }
+        },
+        {
+          "name": "format",
+          "value": "1c"
+        },
+        {
+          "name": "createDrafts",
+          "value": true
+        },
+        {
+          "name": "post",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "created": [
+            "$cash.bank_receipt:НР-000001:2026-03-05",
+            "$cash.bank_payment:СР-000001:2026-03-10",
+            "$cash.bank_payment:СР-000002:2026-03-31"
+          ],
+          "posted": [
+            "$cash.bank_receipt:НР-000001:2026-03-05",
+            "$cash.bank_payment:СР-000001:2026-03-10",
+            "$cash.bank_payment:СР-000002:2026-03-31"
+          ],
+          "counterparties": [],
+          "skipped": [],
+          "errors": []
+        }
+      },
+      "x-source": {
+        "case": "_examples/bank-statement-import",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Повторний імпорт нічого не створює",
+      "description": "Сценарій «Імпорт банківської виписки — розпізнавання, проведення, без дублікатів», крок 5 «Повторний імпорт нічого не створює»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "bankAccount",
+          "value": "$bank"
+        },
+        {
+          "name": "content",
+          "value": "MUNDbGllbnRCYW5r…",
+          "x-truncated": {
+            "": "base64"
+          }
+        },
+        {
+          "name": "format",
+          "value": "1c"
+        },
+        {
+          "name": "createDrafts",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "created": [],
+          "posted": [],
+          "counterparties": [],
+          "skipped": [
+            {
+              "index": 1,
+              "reason": "Уже відображено документом «Надходження на банківський рахунок НР-000001 від 05.03.2026»",
+              "docId": "$cash.bank_receipt:НР-000001:2026-03-05"
+            },
+            {
+              "index": 2,
+              "reason": "Уже відображено документом «Списання з банківського рахунку СР-000001 від 10.03.2026»",
+              "docId": "$cash.bank_payment:СР-000001:2026-03-10"
+            },
+            {
+              "index": 3,
+              "reason": "Уже відображено документом «Списання з банківського рахунку СР-000002 від 31.03.2026»",
+              "docId": "$cash.bank_payment:СР-000002:2026-03-31"
+            }
+          ],
+          "errors": []
+        }
+      },
+      "x-source": {
+        "case": "_examples/bank-statement-import",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Імпорт зі створенням контрагентів — хибний IBAN нового контрагента не впізнає наступний рядок",
+      "description": "Сценарій «Виписка — IBAN, що не проходить контрольну суму, не доказ ні для контрагента, ні для Казначейства», крок 2 «Імпорт зі створенням контрагентів — хибний IBAN нового контрагента не впізнає наступний рядок»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "bankAccount",
+          "value": "$bank"
+        },
+        {
+          "name": "content",
+          "value": "MUNDbGllbnRCYW5r…",
+          "x-truncated": {
+            "": "base64"
+          }
+        },
+        {
+          "name": "format",
+          "value": "1c"
+        },
+        {
+          "name": "createDrafts",
+          "value": false
+        },
+        {
+          "name": "createCounterparties",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "created": [],
+          "posted": [],
+          "counterparties": [
+            "$counterparty:00001"
+          ],
+          "skipped": [],
+          "errors": [
+            {
+              "index": 2,
+              "message": "Контрагента не створено: у рядку немає коду ЄДРПОУ (8 цифр) чи РНОКПП (10 цифр) — оберіть контрагента вручну"
+            },
+            {
+              "index": 3,
+              "message": "Контрагента не створено: у рядку немає коду ЄДРПОУ (8 цифр) чи РНОКПП (10 цифр) — оберіть контрагента вручну"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "cash/statement-invalid-iban-is-not-evidence",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

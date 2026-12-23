@@ -1,0 +1,139 @@
+{
+  "method": "profitTax.priorYearIncome.set",
+  "examples": [
+    {
+      "name": "Без amount — введене значення видалено, діє облік",
+      "description": "Сценарій «Режим податку на прибуток — дохід попереднього року з обліку і нове підприємство», крок 6 «Без amount — введене значення видалено, діє облік»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "year": 2026,
+          "entered": null
+        }
+      },
+      "x-source": {
+        "case": "closing/profit-tax-regime-from-ledger",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Дохід 2026 року для режиму 2027 року — відкритий період",
+      "description": "Сценарій «Збиток минулих років і дохід попереднього року не змінюються в закритому періоді: заборону застосовує ядро», крок 5 «Дохід 2026 року для режиму 2027 року — відкритий період»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2027
+        },
+        {
+          "name": "amount",
+          "value": 1000000
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "year": 2027,
+          "entered": "1000000.00"
+        }
+      },
+      "x-source": {
+        "case": "closing/dated-inputs-refused-in-closed-period",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Дохід 2025 року для режиму 2026 року — закритий період",
+      "description": "Сценарій «Збиток минулих років і дохід попереднього року не змінюються в закритому періоді: заборону застосовує ядро», крок 3 «Дохід 2025 року для режиму 2026 року — закритий період»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "amount",
+          "value": 1000000
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.01.2026. Документи з датою 01.01.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-01-01",
+          "lockDate": "2026-01-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "closing/dated-inputs-refused-in-closed-period",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Від'ємний дохід",
+      "description": "Сценарій «Режим податку на прибуток — помилки параметрів», крок 2 «Від'ємний дохід»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "amount",
+          "value": -1
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Дохід за рік не може бути від'ємним",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "amount",
+              "message": "Дохід за рік не може бути від'ємним",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/amount"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/profit-tax-regime-errors",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

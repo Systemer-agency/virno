@@ -1,0 +1,301 @@
+{
+  "method": "report.run",
+  "examples": [
+    {
+      "name": "Податковий розрахунок за березень",
+      "description": "Сценарій «Зарплата за місяць — нарахування, утримання, ЄСВ, виплата, сплата податків, закриття», крок 6 «Податковий розрахунок за березень»",
+      "params": [
+        {
+          "name": "code",
+          "value": "payroll.tax_report"
+        },
+        {
+          "name": "params",
+          "value": {
+            "from": "2026-03-01",
+            "to": "2026-03-31",
+            "org": "$org"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "title": "Зведення ПДФО, військового збору і ЄСВ (J0500111)",
+          "subtitle": "01.03.2026–31.03.2026",
+          "columns": [
+            {
+              "key": "name",
+              "label": "ПІБ",
+              "type": "STRING"
+            },
+            {
+              "key": "rnokpp",
+              "label": "РНОКПП",
+              "type": "STRING"
+            },
+            {
+              "key": "incomeCode",
+              "label": "Ознака доходу",
+              "type": "STRING"
+            }
+          ],
+          "rows": [
+            {
+              "level": 0,
+              "cells": {
+                "name": "Додаток 4ДФ: доходи, ПДФО і військовий збір",
+                "income": "20000.00",
+                "pdfo": "3600.00",
+                "militaryLevy": "1000.00",
+                "paid": "20000.00",
+                "pdfoPaid": "3600.00",
+                "militaryLevyPaid": "1000.00"
+              },
+              "style": "GROUP",
+              "children": [
+                {
+                  "level": 1,
+                  "cells": {
+                    "rnokpp": "3000000102",
+                    "name": "Іваненко Іван Іванович",
+                    "incomeCode": "101",
+                    "income": "20000.00",
+                    "pdfo": "3600.00",
+                    "militaryLevy": "1000.00",
+                    "paid": "20000.00",
+                    "pdfoPaid": "3600.00",
+                    "militaryLevyPaid": "1000.00"
+                  },
+                  "style": "NORMAL",
+                  "drill": {
+                    "name": {
+                      "kind": "REPORT",
+                      "code": "payroll.payslip",
+                      "params": {
+                        "org": "$org",
+                        "period": "2026-03",
+                        "employee": "$ivanenko"
+                      }
+                    },
+                    "income": {
+                      "kind": "REPORT",
+                      "code": "payroll.sheet",
+                      "params": {
+                        "org": "$org",
+                        "from": "2026-03-01",
+                        "to": "2026-03-31",
+                        "employee": "$ivanenko"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": 0,
+              "cells": {
+                "name": "Додаток Д1, таблиця 6: єдиний внесок",
+                "esvBase": "20000.00",
+                "esv": "4400.00"
+              },
+              "style": "GROUP",
+              "children": [
+                {
+                  "level": 1,
+                  "cells": {
+                    "rnokpp": "3000000102",
+                    "name": "Іваненко Іван Іванович",
+                    "category": "1",
+                    "actionPeriod": "2026-03",
+                    "esvBase": "20000.00",
+                    "esv": "4400.00"
+                  },
+                  "style": "NORMAL",
+                  "drill": {
+                    "name": {
+                      "kind": "REPORT",
+                      "code": "payroll.payslip",
+                      "params": {
+                        "org": "$org",
+                        "period": "2026-03",
+                        "employee": "$ivanenko"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "totals": {
+            "income": "20000.00",
+            "psp": "0.00",
+            "pdfo": "3600.00",
+            "militaryLevy": "1000.00",
+            "paid": "20000.00",
+            "pdfoPaid": "3600.00",
+            "militaryLevyPaid": "1000.00",
+            "esvBase": "20000.00",
+            "esv": "4400.00"
+          }
+        },
+        "x-truncated": {
+          "/columns": 13
+        }
+      },
+      "x-source": {
+        "case": "_examples/payroll-month",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Обороти 361 за квітень — сальдо на початок і на кінець місяця",
+      "description": "Сценарій «Сальдо рахунку 361 на дату: 6 000,00 − 2 500,00 = 3 500,00 на 31.03, + 1 200,00 = 4 700,00 на 30.04», крок 7 «Обороти 361 за квітень — сальдо на початок і на кінець місяця»",
+      "params": [
+        {
+          "name": "code",
+          "value": "trial_balance"
+        },
+        {
+          "name": "drill",
+          "value": false
+        },
+        {
+          "name": "params",
+          "value": {
+            "org": "$org",
+            "from": "2026-04-01",
+            "to": "2026-04-30",
+            "account": "361"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "title": "Оборотно-сальдова відомість за рахунком 361",
+          "subtitle": "ТОВ «Тестова організація», 01.04.2026–30.04.2026",
+          "columns": [
+            {
+              "key": "account",
+              "label": "Рахунок",
+              "type": "STRING"
+            },
+            {
+              "key": "name",
+              "label": "Найменування",
+              "type": "STRING"
+            },
+            {
+              "key": "openDr",
+              "label": "Сальдо на початок, Дт",
+              "type": "AMOUNT",
+              "measure": "STATE"
+            }
+          ],
+          "rows": [
+            {
+              "level": 0,
+              "cells": {
+                "account": "361",
+                "name": "Розрахунки з вітчизняними покупцями",
+                "openDr": "3500.00",
+                "turnDr": "1200.00",
+                "closeDr": "4700.00"
+              },
+              "style": "NORMAL"
+            }
+          ],
+          "totals": {
+            "openDr": "3500.00",
+            "turnDr": "1200.00",
+            "turnCr": "0.00",
+            "closeDr": "4700.00"
+          }
+        },
+        "x-truncated": {
+          "/columns": 5
+        }
+      },
+      "x-source": {
+        "case": "api/recipe-account-balance",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Некоректна дата в параметрах звіту — помилка поля (1001)",
+      "description": "Сценарій «Помилки — перевірка полів, дата заборони змін, відсутній документ, параметри», крок 8 «Некоректна дата в параметрах звіту — помилка поля (1001)»",
+      "params": [
+        {
+          "name": "code",
+          "value": "trial_balance"
+        },
+        {
+          "name": "params",
+          "value": {
+            "from": "2026-13-01",
+            "to": "2026-03-31",
+            "org": "$org"
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Початок періоду»: некоректна дата «2026-13-01», очікується формат РРРР-ММ-ДД",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "from",
+              "message": "Поле «Початок періоду»: некоректна дата «2026-13-01», очікується формат РРРР-ММ-ДД",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/from"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "_examples/errors-and-period-lock",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "2015 рік — без об'єму двигуна об'єкт не визначити — помилка",
+      "description": "Сценарій «Транспортний податок за 2015 рік — за об'ємом двигуна: Toyota LC200 4 608 см³ — 25 000,00; Mercedes E 200 1 991 см³ з позначкою «у переліку» — 0,00», крок 8 «2015 рік — без об'єму двигуна об'єкт не визначити — помилка»",
+      "params": [
+        {
+          "name": "code",
+          "value": "localtax.transport_calc"
+        },
+        {
+          "name": "params",
+          "value": {
+            "year": 2015,
+            "community": "$kyiv",
+            "org": "$org"
+          }
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Автомобіль без об'єму двигуна: для транспортного податку за 2015 рік потрібен об'єм двигуна (пп. 267.2.1 ПКУ в ред. до 01.01.2016 — об'єкт за об'ємом понад 3000 куб. см)",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "local-taxes/transport-2015-engine-volume",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

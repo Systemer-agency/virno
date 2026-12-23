@@ -1,0 +1,71 @@
+{
+  "method": "assets.card.get",
+  "examples": [
+    {
+      "name": "Картка ОЗ на 31.03",
+      "description": "Сценарій «Основний засіб — введення в експлуатацію і щомісячна амортизація при закритті», крок 12 «Картка ОЗ на 31.03»",
+      "params": [
+        {
+          "name": "asset",
+          "value": "$laptop"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "asset": "$laptop",
+          "asset$": "Ноутбук бухгалтера",
+          "inventoryNumber": "0001",
+          "status": "IN_USE",
+          "status$": "В експлуатації",
+          "commissionedOn": "2026-01-20",
+          "commissionedBy": "$commissioning",
+          "heldForSaleOn": null,
+          "heldForSaleBy": null,
+          "disposedOn": null,
+          "disposedBy": null,
+          "account": "104",
+          "depreciationAccount": "131",
+          "expenseAccount": "92",
+          "oneOff": false,
+          "taxOneOff": false,
+          "division": null,
+          "estimates": true,
+          "method": "STRAIGHT_LINE",
+          "method$": "Прямолінійний",
+          "usefulLife": 36,
+          "monthsUsed": 2,
+          "residualValue": "0.00",
+          "cost": "36000.00",
+          "accumulated": "2000.00",
+          "bookValue": "34000.00",
+          "heldForSale": "0.00",
+          "capitalInvestments": "0.00",
+          "tax": {
+            "group": "4.1",
+            "group$": "Група 4 — ЕОМ, машини для автоматичного оброблення інформації, телефони, рації",
+            "method": "STRAIGHT_LINE",
+            "method$": "Прямолінійний",
+            "usefulLife": 36,
+            "residualValue": "0.00",
+            "cost": "36000.00",
+            "accumulated": "2000.00",
+            "bookValue": "34000.00",
+            "heldBookValue": null
+          }
+        }
+      },
+      "x-source": {
+        "case": "_examples/fixed-asset-depreciation",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

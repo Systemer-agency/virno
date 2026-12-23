@@ -1,0 +1,12 @@
+error[E0423]: cannot initialize a tuple struct which contains private fields
+ --> tests/seal_ui/class8_account_forged.rs:8:5
+  |
+8 |     Class8Account(engine::acc::OTHER_OPERATING_COSTS.account())
+  |     ^^^^^^^^^^^^^
+  |
+  = note: a struct named `Class8Account` exists in another namespace
+note: constructor is not visible here due to private fields
+ --> $WORKSPACE/engine/crates/engine/src/accounting/costs/element.rs
+  |
+  |     pub struct Class8Account(Account);
+  |                              ^^^^^^^ private field

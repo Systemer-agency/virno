@@ -1,0 +1,27 @@
+{
+  "method": "infobase.reveal",
+  "examples": [
+    {
+      "name": "Показати теку бази у файловому менеджері",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 26 «Показати теку бази у файловому менеджері»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$base"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 26,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

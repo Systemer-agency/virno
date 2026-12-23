@@ -1,0 +1,77 @@
+{
+  "method": "audit.chain.check",
+  "examples": [
+    {
+      "name": "Порціями по 2",
+      "description": "Сценарій «Цілісність журналу змін — перевірка ланцюжка порціями, строк зберігання», крок 4 «Порціями по 2»",
+      "params": [
+        {
+          "name": "limit",
+          "value": 2
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "checked": 2,
+          "nextFromId": 3,
+          "headId": 6,
+          "broken": null
+        }
+      },
+      "x-source": {
+        "case": "audit/integrity",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Операція агента — сеанс «agent-token:…», ланцюжок журналу цілий",
+      "description": "Сценарій «Агент записує дані від імені людини — журнал «через ШІ-агента», ідемпотентний requestId, пробний запуск з проводками», крок 12 «Операція агента — сеанс «agent-token:…», ланцюжок журналу цілий»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "checked": 6,
+          "nextFromId": null,
+          "headId": 6,
+          "broken": null
+        }
+      },
+      "x-source": {
+        "case": "api/agent-write",
+        "step": 12,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Цілісність журналу змін — перевірка ланцюжка порціями, строк зберігання",
+      "description": "Сценарій «Цілісність журналу змін — перевірка ланцюжка порціями, строк зберігання», крок 5",
+      "params": [
+        {
+          "name": "fromId",
+          "value": 3
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "checked": 4,
+          "nextFromId": null,
+          "headId": 6,
+          "broken": null
+        }
+      },
+      "x-source": {
+        "case": "audit/integrity",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,78 @@
+{
+  "method": "auth.login",
+  "examples": [
+    {
+      "name": "Увійти знову після скидання",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 49 «Увійти знову після скидання»",
+      "params": [
+        {
+          "name": "baseId",
+          "value": "$base"
+        },
+        {
+          "name": "userId",
+          "value": "$user:accountant"
+        },
+        {
+          "name": "password",
+          "value": "пароль-ірини"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "session": {
+            "id": "$id6",
+            "base": {
+              "id": "$base",
+              "name": "Приклад 2026"
+            },
+            "user": {
+              "id": "$user:accountant",
+              "name": "Ірина Бухгалтер",
+              "hasPassword": true
+            },
+            "since": "2026-11-02T10:00:00Z"
+          }
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 49,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Увійти з паролем від адміністратора — спершу задайте свій",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 38 «Увійти з паролем від адміністратора — спершу задайте свій»",
+      "params": [
+        {
+          "name": "baseId",
+          "value": "$base"
+        },
+        {
+          "name": "userId",
+          "value": "$user:newcomer"
+        },
+        {
+          "name": "password",
+          "value": "пароль-від-адміна"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Адміністратор бази просить задати свій пароль: введіть новий пароль двічі",
+        "data": {
+          "kind": "PASSWORD_CHANGE_REQUIRED"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 38,
+        "implicit": false
+      }
+    }
+  ]
+}

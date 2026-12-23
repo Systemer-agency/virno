@@ -1,0 +1,120 @@
+{
+  "method": "hr.staffing.get",
+  "examples": [
+    {
+      "name": "На 05.10 місце за працівницею — зайнято 1, тимчасово відсутні 1",
+      "description": "Сценарій «Заміщення на час декрету: зайнято 1, тимчасово відсутні 0, вакантно 0; прийняття строкового працівника без попередження», крок 4 «На 05.10 місце за працівницею — зайнято 1, тимчасово відсутні 1»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-10-05"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "schedule": {
+            "doc": "$hr.staff_schedule:ШР-000001:2026-09-25",
+            "number": "ШР-000001",
+            "effectiveDate": "2026-10-01"
+          },
+          "rows": [
+            {
+              "division": "$acc",
+              "division$": "Бухгалтерія",
+              "position": "$position:accountant",
+              "position$": "Бухгалтер",
+              "classifierCode": "3433",
+              "units": "1",
+              "salary": "18000.00",
+              "monthlyFund": "18000.00",
+              "occupied": "1",
+              "temporarilyAbsent": "1",
+              "vacant": "0",
+              "outside": false,
+              "employees": [
+                {
+                  "employee": "$fedorova",
+                  "name": "Федорова Христина Іванівна",
+                  "tabNumber": "0001",
+                  "rate": "1",
+                  "salary": "18000.00",
+                  "employment": "MAIN",
+                  "since": "2025-10-01",
+                  "absent": true,
+                  "replaced": false
+                }
+              ]
+            }
+          ],
+          "totals": {
+            "units": "1",
+            "occupied": "1",
+            "temporarilyAbsent": "1",
+            "vacant": "0",
+            "monthlyFund": "18000.00"
+          }
+        }
+      },
+      "x-source": {
+        "case": "hr/staff-schedule-replacement",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри методів кадрів неправильних типів — 1001 з усіма полями",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 2",
+      "params": [
+        {
+          "name": "date",
+          "value": "2026-11-01"
+        },
+        {
+          "name": "division",
+          "value": [
+            1,
+            2
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Не заповнено поле «Організація»; Поле «Підрозділ»: некоректний формат значення",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "org",
+              "message": "Не заповнено поле «Організація»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/org"
+            },
+            {
+              "field": "division",
+              "message": "Поле «Підрозділ»: некоректний формат значення",
+              "code": "FORMAT_ERROR",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/division"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

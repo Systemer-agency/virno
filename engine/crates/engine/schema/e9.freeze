@@ -1,0 +1,17 @@
+# The release that froze the format of epoch 9: one line
+#
+#   <tag> <SHA-256 of e9.txt> <SHA-256 of ../../server/src/catalog/catalog.txt>
+#
+# written once, by the release that opens the format, and never changed after it (from the root of the program):
+#
+#   printf '%s %s %s\n' v0.23.0 \
+#     "$(sha256sum engine/crates/engine/schema/e9.txt | cut -d' ' -f1)" \
+#     "$(sha256sum engine/crates/server/src/catalog/catalog.txt | cut -d' ' -f1)" \
+#     >> engine/crates/engine/schema/e9.freeze
+#
+# No line: the format is not frozen yet. The snapshots follow the declarations (SCHEMA_UPDATE=1), a
+# base made by an earlier build of the epoch is not upgraded but refused, and the release checks no
+# upgrade from an earlier tag of the epoch. With the line: the tests refuse any change of the two
+# snapshots, every change of the schema is a migration after the base one (engine_e9_002, …), and
+# every release is checked to upgrade the bases of the previous release from this tag on.
+v0.23.0 0681b9cbba0244e06d9e7c8c769fad9fd9441970f1feb2e419e97258065005b6 262e61d5acc6b9bcf12a570a0020d4f304535eccdaafe1d898ea5e11ae5830dd

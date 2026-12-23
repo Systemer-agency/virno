@@ -1,0 +1,131 @@
+{
+  "method": "inventory.count.fill",
+  "examples": [
+    {
+      "name": "Команда форми «Заповнити» — документ зі станом",
+      "description": "Сценарій «Стан екземпляра (fieldStates, availableActions) у кожній відповіді з документом чи елементом довідника», крок 10 «Команда форми «Заповнити» — документ зі станом»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "inventory.count",
+            "org": "$org",
+            "date": "2026-03-15",
+            "header": {
+              "warehouse": "$wh"
+            },
+            "tables": {
+              "goods": []
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id6",
+          "type": "inventory.count",
+          "org": "$org",
+          "number": "",
+          "date": "2026-03-15",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "warehouse": "$wh",
+            "warehouse$": "Основний склад",
+            "responsible$role": "MATERIALLY_RESPONSIBLE",
+            "responsible$role$": "Матеріально відповідальна особа"
+          },
+          "tables": {
+            "goods": [],
+            "commission": []
+          },
+          "totals": {
+            "bookAmount": "0.00",
+            "shortageAmount": "0.00",
+            "surplusAmount": "0.00",
+            "total": "0.00"
+          },
+          "parties": [],
+          "typeLabel": "Інвентаризація товарів",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 3
+        }
+      },
+      "x-source": {
+        "case": "model/instance-state-every-response",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Заповнити без складу не можна",
+      "description": "Сценарій «Інвентаризація — нестача на винну особу (947, 375 / 716) і лишок (719) на підставі», крок 1 «Заповнити без складу не можна»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "inventory.count",
+            "org": "$org",
+            "date": "2026-03-31",
+            "header": {},
+            "tables": {
+              "goods": []
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Оберіть склад, щоб заповнити інвентаризацію",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "warehouse",
+              "message": "Оберіть склад, щоб заповнити інвентаризацію",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/header/warehouse"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "inventory/count-shortage-culpable-surplus",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

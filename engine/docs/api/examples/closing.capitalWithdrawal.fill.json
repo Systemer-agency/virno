@@ -1,0 +1,163 @@
+{
+  "method": "closing.capitalWithdrawal.fill",
+  "examples": [
+    {
+      "name": "«Заповнити» (closing.capitalWithdrawal.fill) — база 750 000,00 з даних обліку, як форма отримує на новій операції (onNew), без запису",
+      "description": "Сценарій «Дія Сіті, особливі умови — база ПнВК пп. 141.9¹.2.12 з обліку (оплати платникам ЄП понад 20 % витрат 2025 року)», крок 7 ««Заповнити» (closing.capitalWithdrawal.fill) — база 750 000,00 з даних обліку, як форма отримує на новій операції (onNew), без запису»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "closing.capital_withdrawal",
+            "org": "$org",
+            "date": "2026-12-31",
+            "header": {
+              "kind": "SINGLE_TAX_PAYMENTS_EXCESS"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "type": "closing.capital_withdrawal",
+          "org": "$org",
+          "number": "",
+          "date": "2026-12-31",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "kind": "SINGLE_TAX_PAYMENTS_EXCESS",
+            "base": "750000.00",
+            "ratePercent": "9",
+            "tax": "67500.00",
+            "kind$": "Оплата платникам єдиного податку понад 20 % витрат попереднього року (пп. 141.9¹.2.12 ПКУ)",
+            "counterparty$role": "CAPITAL_RECIPIENT",
+            "counterparty$role$": "Отримувач виведеного капіталу"
+          },
+          "tables": {},
+          "totals": {
+            "total": "67500.00"
+          },
+          "parties": [],
+          "typeLabel": "Операція з виведення капіталу (Дія Сіті)",
+          "org$": "ТОВ «Приклад Софт»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "payment": {
+              "visible": false
+            },
+            "deductionResident": {
+              "visible": false
+            },
+            "deductionPerson": {
+              "visible": false
+            },
+            "deductionDividendShares": {
+              "visible": false
+            },
+            "deductionDeemedDividends": {
+              "visible": false
+            },
+            "deductionBanks": {
+              "visible": false
+            },
+            "deductionNonprofit": {
+              "visible": false
+            },
+            "deductionAdvertising": {
+              "visible": false
+            },
+            "deductionPersonalIncome": {
+              "visible": false
+            },
+            "deductionFringeBenefits": {
+              "visible": false
+            },
+            "deductionPension": {
+              "visible": false
+            },
+            "deductionSpecialistLoan": {
+              "visible": false
+            },
+            "deductionForgivenDebt": {
+              "visible": false
+            },
+            "deductionIrrevocableAid": {
+              "visible": false
+            },
+            "deductionMembership": {
+              "visible": false
+            },
+            "deductionPaidWithin365": {
+              "visible": false
+            },
+            "deductionProfitTaxPayers": {
+              "visible": false
+            },
+            "deductionPermanentEstablishment": {
+              "visible": false
+            },
+            "deductionContribution": {
+              "visible": false
+            },
+            "deductionAcquisition": {
+              "visible": false
+            },
+            "deductionAcquisitionAbroad": {
+              "visible": false
+            },
+            "deductionNonresidentFunds": {
+              "visible": false
+            },
+            "deductionPurchases": {
+              "visible": false
+            },
+            "deductionSales": {
+              "visible": false
+            },
+            "deductionSecurities": {
+              "visible": false
+            },
+            "preTransitionReduction": {
+              "visible": false
+            },
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "closing/diia-city-capital-single-tax-payments-over-limit",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

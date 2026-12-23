@@ -1,0 +1,35 @@
+[package]
+name = "mod-localtax"
+description = "Local taxes of a legal entity: land payment, property tax, transport tax, environmental tax, water rent and the minimum tax liability."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+kernel = { workspace = true }
+print = { workspace = true }
+# Tax forms of the module: `regforms::register_form`
+regforms = { workspace = true }
+rusqlite = { workspace = true }
+rust_decimal = { workspace = true }
+rust_decimal_macros = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+base64 = { workspace = true }
+# JSON Schema of the typed use case outputs (OpenRPC)
+schemars = { workspace = true, features = ["chrono04", "rust_decimal1"] }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+trybuild = { workspace = true }
+
+[lints]
+workspace = true

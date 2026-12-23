@@ -1,0 +1,7 @@
+error[E0609]: no field `bank_account` on type `DealViewDraft`
+ --> tests/seal_ui/cap_view_field_outside.rs:9:16
+  |
+9 |     basis.view.bank_account.is_some()
+  |                ^^^^^^^^^^^^ unknown field
+  |
+  = note: available fields are: `counterparty`, `contract`

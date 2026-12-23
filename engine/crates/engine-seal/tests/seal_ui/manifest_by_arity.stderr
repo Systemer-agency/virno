@@ -1,0 +1,35 @@
+error[E0271]: type mismatch resolving `<dyn DebtSettlement as Point>::Arity == One`
+ --> tests/seal_ui/manifest_by_arity.rs:6:21
+  |
+6 |         .requires::<dyn engine::ports::DebtSettlement>()
+  |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `One`, found `Optional`
+  |
+note: required by a bound in `Manifest::<S>::requires`
+ --> $WORKSPACE/engine/crates/engine/src/platform/manifest.rs
+  |
+  |     pub fn requires<P: ?Sized + Point<Arity = One>>(mut self) -> Self {
+  |                                       ^^^^^^^^^^^ required by this bound in `Manifest::<S>::requires`
+
+error[E0271]: type mismatch resolving `<PolicyChecks as Point>::Arity == Optional`
+ --> tests/seal_ui/manifest_by_arity.rs:7:17
+  |
+7 |         .uses::<engine::policy_checks::PolicyChecks>()
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Optional`, found `Many`
+  |
+note: required by a bound in `Manifest::<S>::uses`
+ --> $WORKSPACE/engine/crates/engine/src/platform/manifest.rs
+  |
+  |     pub fn uses<P: ?Sized + Point<Arity = Optional>>(mut self) -> Self {
+  |                                   ^^^^^^^^^^^^^^^^ required by this bound in `Manifest::<S>::uses`
+
+error[E0271]: type mismatch resolving `<dyn CostingProvider as Point>::Arity == Many`
+ --> tests/seal_ui/manifest_by_arity.rs:8:20
+  |
+8 |         .gathers::<dyn engine::stock::CostingProvider>()
+  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Many`, found `One`
+  |
+note: required by a bound in `Manifest::<S>::gathers`
+ --> $WORKSPACE/engine/crates/engine/src/platform/manifest.rs
+  |
+  |     pub fn gathers<P: ?Sized + Point<Arity = Many>>(mut self) -> Self {
+  |                                      ^^^^^^^^^^^^ required by this bound in `Manifest::<S>::gathers`

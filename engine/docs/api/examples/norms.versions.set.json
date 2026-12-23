@@ -1,0 +1,202 @@
+{
+  "method": "norms.versions.set",
+  "examples": [
+    {
+      "name": "Своя мінімальна зарплата з 01.01.2026 поверх вбудованої",
+      "description": "Сценарій «Дії норм за правами — «Нова версія», «Вилучити свою», «Прийняти вбудовану» вимкнені з причиною без права», крок 1 «Своя мінімальна зарплата з 01.01.2026 поверх вбудованої»",
+      "params": [
+        {
+          "name": "code",
+          "value": "min_wage"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "value",
+          "value": "9000.00"
+        },
+        {
+          "name": "legalRef",
+          "value": "Перевірка випадку"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "mayTouchClosed": true
+        }
+      },
+      "x-source": {
+        "case": "access/norm-actions-by-rights",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "(1) Умовний мінімум підгрупи ЕОМ — 3 роки з 01.01.2026 (до введення ноутбука)",
+      "description": "Сценарій «Податковий строк і вартісна межа ОЗ на дату введення: умовні параметри заднім числом — ноутбук 24 < 36 міс., крісла 15 000 > 14 000, принтер 21 000 ≤ 22 000, мінімум групи 4 на 10.02.2026 не задано», крок 4 «(1) Умовний мінімум підгрупи ЕОМ — 3 роки з 01.01.2026 (до введення ноутбука)»",
+      "params": [
+        {
+          "name": "code",
+          "value": "assets.tax_min_term_4.1"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "value",
+          "value": "3"
+        },
+        {
+          "name": "status",
+          "value": "ENACTED"
+        },
+        {
+          "name": "legalRef",
+          "value": "Умовна зміна ПКУ пп. 138.3.3 (тестове значення, не норма)"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "mayTouchClosed": true
+        }
+      },
+      "x-source": {
+        "case": "assets/invariants/tax-terms-back-dated-parameters",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "(4) Мінімум групи 4 у ред. 2011 року — умовно по 31.12.2014",
+      "description": "Сценарій «Податковий строк і вартісна межа ОЗ на дату введення: умовні параметри заднім числом — ноутбук 24 < 36 міс., крісла 15 000 > 14 000, принтер 21 000 ≤ 22 000, мінімум групи 4 на 10.02.2026 не задано», крок 10 «(4) Мінімум групи 4 у ред. 2011 року — умовно по 31.12.2014»",
+      "params": [
+        {
+          "name": "code",
+          "value": "assets.tax_min_term_4"
+        },
+        {
+          "name": "validFrom",
+          "value": "2011-01-01"
+        },
+        {
+          "name": "validTo",
+          "value": "2014-12-31"
+        },
+        {
+          "name": "value",
+          "value": "5"
+        },
+        {
+          "name": "status",
+          "value": "ENACTED"
+        },
+        {
+          "name": "legalRef",
+          "value": "ПКУ п. 145.1 (умовне закінчення дії — тестове значення)"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "mayTouchClosed": true
+        }
+      },
+      "x-source": {
+        "case": "assets/invariants/tax-terms-back-dated-parameters",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Запис без підтвердження — відмова 1006 з переліком закритих місяців, нічого не записано",
+      "description": "Сценарій «Пробний запис версії норми — перелік закритих місяців, відмова без підтвердження, запис з підтвердженням», крок 8 «Запис без підтвердження — відмова 1006 з переліком закритих місяців, нічого не записано»",
+      "params": [
+        {
+          "name": "code",
+          "value": "min_wage"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-03-01"
+        },
+        {
+          "name": "value",
+          "value": "9000.00"
+        },
+        {
+          "name": "legalRef",
+          "value": "Перевірка випадку"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Версія зачіпає закриті місяці, які потребуватимуть перезакриття: ТОВ «Тестова організація» — березень 2026. Підтвердьте запис, щоб зберегти зміну",
+        "data": {
+          "kind": "CLOSED_MONTHS",
+          "months": [
+            {
+              "org": "$org",
+              "period": "2026-03"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/norm-trial-write-closed-month",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Сума МЗП не може бути текстом",
+      "description": "Сценарій «Норми законодавства — історія, значення 2027 року за законом про бюджет, вид значення, помісячний ряд ІСЦ», крок 8 «Сума МЗП не може бути текстом»",
+      "params": [
+        {
+          "name": "code",
+          "value": "min_wage"
+        },
+        {
+          "name": "validFrom",
+          "value": "2028-01-01"
+        },
+        {
+          "name": "value",
+          "value": "багато"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Норма «Мінімальна заробітна плата (місячна)»: значення має бути числом",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "value",
+              "message": "Норма «Мінімальна заробітна плата (місячна)»: значення має бути числом",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/value"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-data/params",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

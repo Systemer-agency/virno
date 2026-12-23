@@ -1,0 +1,27 @@
+{
+  "method": "session.end",
+  "examples": [
+    {
+      "name": "Завершити другий сеанс",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 51 «Завершити другий сеанс»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$session:second"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 51,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

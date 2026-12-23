@@ -1,0 +1,17 @@
+code = "payroll"
+name = "Зарплата і кадри"
+tier = "ledger"
+type = "PayrollModule"
+order = 170
+
+[[client]]
+file = "../../engine/app/lib/features/payroll/payroll_module.dart"
+name = "payrollModule"
+
+[[client]]
+file = "../../engine/app/lib/features/hr/hr_module.dart"
+name = "hrModule"
+
+[[client]]
+file = "../../engine/app/lib/features/diia_city/diia_city_module.dart"
+name = "diiaCityModule"

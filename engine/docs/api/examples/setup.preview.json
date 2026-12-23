@@ -1,0 +1,198 @@
+{
+  "method": "setup.preview",
+  "examples": [
+    {
+      "name": "У т. ч. ЄСВ 0 — один рядок «Заробітна плата» на всю суму",
+      "description": "Сценарій «Майстер: залишок 471 з «у т. ч. ЄСВ» — сервер ділить на оплату відпусток і ЄСВ (20 000,00 + 4 400,00); ЄСВ 0 — один рядок; порожнє чи більше суми — помилка поля», крок 3 «У т. ч. ЄСВ 0 — один рядок «Заробітна плата» на всю суму»",
+      "params": [
+        {
+          "name": "draft",
+          "value": {
+            "organization": {
+              "name": "ТОВ «Відпустка Нуль»",
+              "edrpou": "40000006",
+              "koatuu": "8036100000",
+              "vatPayer": false,
+              "taxSystem": "GENERAL"
+            },
+            "balances": {
+              "cash": [
+                {
+                  "kind": "CASH",
+                  "amount": "24400"
+                }
+              ],
+              "accounts": [
+                {
+                  "account": "471",
+                  "cr": "24400",
+                  "esv": "0"
+                }
+              ]
+            },
+            "kind": "LEGAL",
+            "profile": {
+              "hasInventory": false,
+              "hasEmployees": true
+            },
+            "accountingStartDate": "2026-12-01"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$id8",
+          "documents": [
+            "$id9",
+            "$id10"
+          ],
+          "created": [
+            {
+              "kind": "catalog",
+              "type": "organization",
+              "id": "$id8",
+              "name": "ТОВ «Відпустка Нуль»"
+            },
+            {
+              "kind": "catalog",
+              "type": "cash_desk",
+              "id": "$id11",
+              "name": "Основна каса"
+            },
+            {
+              "kind": "document",
+              "type": "opening_balance",
+              "id": "$id9",
+              "name": "ВЗ-000001"
+            }
+          ],
+          "warnings": [
+            {
+              "field": "draft.balances.preStart",
+              "message": "Облік у програмі ведеться з 01.12.2026: без оборотів доходів і витрат з 01.01.2026 фінансова звітність і декларація з податку на прибуток за 2026 рік охоплять лише місяці обліку в програмі. Якщо підприємство працювало до 01.12.2026, внесіть їх на вкладці «Обороти з 1 січня» або пізніше документом «Обороти до початку обліку» (розділ «Головне»)",
+              "code": "engine.pre_start_turnovers_missing",
+              "fix": {
+                "kind": "ACTION",
+                "target": "DOCUMENT",
+                "object": "pre_start_turnovers",
+                "how": "Внесіть обороти доходів і витрат з 1 січня документом «Обороти до початку обліку»"
+              }
+            }
+          ],
+          "balance": {
+            "dr": "24400.00",
+            "cr": "24400.00",
+            "difference": "0.00"
+          },
+          "balanceClosedTo": null,
+          "postings": [
+            {
+              "id": "$id9",
+              "type": "opening_balance",
+              "title": "Введення залишків",
+              "number": "ВЗ-000001",
+              "date": "2026-11-30",
+              "entries": [
+                {
+                  "dr": "00",
+                  "cr": "471",
+                  "amount": "24400.00",
+                  "drSub": [],
+                  "crSub": [
+                    "Поточні (до 12 місяців після дати балансу)",
+                    "Заробітна плата"
+                  ],
+                  "content": "Введення залишків"
+                },
+                {
+                  "dr": "301",
+                  "cr": "00",
+                  "amount": "24400.00",
+                  "drSub": [
+                    "Основна каса"
+                  ],
+                  "crSub": [],
+                  "content": "Введення залишків грошових коштів"
+                }
+              ]
+            }
+          ],
+          "derived": []
+        },
+        "x-truncated": {
+          "/created": 1
+        }
+      },
+      "x-source": {
+        "case": "engine-core/org-setup-vacation-reserve-esv-split",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "ЄСВ більше за суму 471 — помилка поля",
+      "description": "Сценарій «Майстер: залишок 471 з «у т. ч. ЄСВ» — сервер ділить на оплату відпусток і ЄСВ (20 000,00 + 4 400,00); ЄСВ 0 — один рядок; порожнє чи більше суми — помилка поля», крок 5 «ЄСВ більше за суму 471 — помилка поля»",
+      "params": [
+        {
+          "name": "draft",
+          "value": {
+            "balances": {
+              "cash": [
+                {
+                  "kind": "CASH",
+                  "amount": "24400"
+                }
+              ],
+              "accounts": [
+                {
+                  "account": "471",
+                  "cr": "24400",
+                  "esv": "30000"
+                }
+              ]
+            },
+            "kind": "LEGAL",
+            "organization": {
+              "name": "ТОВ «Відпустка Тест»",
+              "edrpou": "40000006",
+              "koatuu": "8036100000",
+              "vatPayer": false,
+              "taxSystem": "GENERAL"
+            },
+            "profile": {
+              "hasInventory": false,
+              "hasEmployees": true
+            },
+            "accountingStartDate": "2026-12-01"
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "ЄСВ 30 000,00 більший за залишок 24 400,00",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "draft.balances.accounts[0].esv",
+              "message": "ЄСВ 30 000,00 більший за залишок 24 400,00",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/draft/balances/accounts/0/esv"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/org-setup-vacation-reserve-esv-split",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

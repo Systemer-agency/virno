@@ -1,0 +1,22 @@
+error[E0624]: method `norm_str` is private
+ --> tests/seal_ui/norm_read_by_code.rs:6:9
+  |
+6 |     ctx.norm_str("min_wage", date)
+  |         ^^^^^^^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/norms.rs
+  |
+  |     pub(crate) fn norm_str(&self, code: &str, date: NaiveDate) -> Result<String> {
+  |     ---------------------------------------------------------------------------- private method defined here
+
+error[E0599]: no method named `norm_version` found for reference `&dyn PostingReads` in the current scope
+  --> tests/seal_ui/norm_read_by_code.rs:13:14
+   |
+13 |     Ok(reads.norm_version("fop.limit_mult_g3", date)?.is_some())
+   |              ^^^^^^^^^^^^
+   |
+help: there is a method `norm_on` with a similar name
+   |
+13 -     Ok(reads.norm_version("fop.limit_mult_g3", date)?.is_some())
+13 +     Ok(reads.norm_on("fop.limit_mult_g3", date)?.is_some())
+   |

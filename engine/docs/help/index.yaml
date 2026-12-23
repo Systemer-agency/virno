@@ -1,0 +1,49 @@
+# «Можливості програми»: зміст довідки.
+#
+# Сервер віддає цей перелік як GET /help/index.json: для кожної сторінки — дані з YAML-шапки
+# файлу (id, title, section, order, status, modules, orgKinds, keywords) і її заголовки. Сторінку,
+# якої ще немає, показано зі статусом «planned» («Заплановано») і назвою звідси.
+#
+# id    — ідентифікатор сторінки: /help/<id>.md, посилання «Можливості розділу» (SectionMeta.help)
+# file  — файл у engine/docs/help/ (NN-<id>.md); id у шапці файлу має збігатися з id тут
+# order — порядок у змісті (у шапці файлу той самий)
+# section — розділ програми з meta.sections, якщо сторінка описує розділ
+#
+# Нова сторінка модуля: скопіюйте _template.md, заповніть шапку і всі розділи, додайте запис сюди.
+schema: 1
+pages:
+  - {id: about,        file: 00-about.md,        title: Про тестову версію,                 order: 0}
+  - {id: platform,     file: 01-platform.md,     title: Платформа і рушій,                  order: 10}
+  - {id: mobile,       file: 31-mobile.md,       title: Телефон і планшет,                  order: 15}
+  - {id: main,         file: 02-main.md,         title: Головне,                            order: 20, section: main}
+  - {id: accounting-policy, file: 29-accounting-policy.md, title: Облікова політика і наказ про неї, order: 22, section: main}
+  - {id: migration,    file: 25-migration.md,    title: Перенесення даних з BAS/1С,         order: 25}
+  - {id: sales,        file: 03-sales.md,        title: Продаж,                             order: 30, section: sales}
+  - {id: party-change, file: 30-party-change.md, title: Заміна сторони зобов'язання,         order: 35}
+  - {id: purchases,    file: 04-purchases.md,    title: Закупівля і імпорт,                 order: 40, section: purchases}
+  - {id: inventory,    file: 05-inventory.md,    title: Склад і собівартість,               order: 50, section: inventory}
+  - {id: fuel,         file: 23-fuel.md,         title: Транспорт і ПММ,                    order: 55, section: inventory}
+  - {id: consignment,  file: 27-consignment.md,  title: Комісія і давальницька сировина,    order: 56, section: inventory}
+  - {id: production,   file: 06-production.md,   title: Виробництво,                        order: 60, section: production}
+  - {id: retail,       file: 07-retail.md,       title: Роздріб,                            order: 70, section: retail}
+  - {id: cash,         file: 08-cash.md,         title: Банк і каса, валюта,                order: 80, section: cash}
+  - {id: assets,       file: 09-assets.md,       title: ОЗ і НМА,                           order: 90, section: assets}
+  - {id: hr,           file: 10-hr.md,           title: Кадри,                              order: 100, section: hr}
+  - {id: payroll,      file: 11-payroll.md,      title: Зарплата,                           order: 110, section: payroll}
+  - {id: diia-city,    file: 26-diia-city.md,    title: "Дія Сіті: резидент — зарплата, гіг-контракти, ПнВК, ПДВ", order: 115}
+  - {id: vat,          file: 12-vat.md,          title: ПДВ,                                order: 120, section: vat}
+  - {id: localtax,     file: 24-localtax.md,     title: "Місцеві податки, плата за землю, екоподаток і рента", order: 125, section: localtax}
+  - {id: profit-tax,   file: 13-profit-tax.md,   title: Податок на прибуток,                order: 130, section: reporting}
+  - {id: closing,      file: 14-closing.md,      title: Закриття періоду,                   order: 140, section: closing}
+  - {id: analytics,    file: 32-analytics.md,    title: Аналітика,                          order: 145}
+  - {id: statements,   file: 15-statements.md,   title: Фінансова звітність,                order: 150, section: reporting}
+  - {id: fop,          file: 16-fop.md,          title: "ФОП: єдиний податок, облік доходів, ЄСВ", order: 160}
+  - {id: print-forms,  file: 17-print-forms.md,  title: Друковані форми,                    order: 170}
+  - {id: regforms,     file: 18-regforms.md,     title: Регламентована звітність і XML,     order: 180, section: reporting}
+  - {id: statistics,   file: 28-statistics.md,   title: Статистична звітність (Держстат),   order: 185, section: reporting}
+  - {id: admin,        file: 19-admin.md,        title: "Адміністрування: бази, резервні копії, скидання, налаштування програми", order: 190, section: admin}
+  - {id: users,        file: 20-users.md,        title: Користувачі і журнал змін,          order: 195,  section: admin}
+  - {id: finance,      file: 22-finance.md,      title: Кредити, депозити й оренда,         order: 197}
+  - {id: scenarios,    file: 90-scenarios.md,    title: Сценарії для тестування,            order: 900}
+  - {id: limitations,  file: 91-limitations.md,  title: Відомі обмеження і спрощення,       order: 910}
+  - {id: norms,        file: 99-norms.md,        title: Нормативна база,                    order: 990}

@@ -1,0 +1,113 @@
+{
+  "method": "statements.comparatives.import",
+  "examples": [
+    {
+      "name": "Імпорт балансу — рядки графи 4 стають графою «на початок року» 2027",
+      "description": "Сценарій «Імпорт порівняльних показників повної звітності з XML J0900108, J0900207, J0900904; квартальний баланс не є початком року», крок 7 «Імпорт балансу — рядки графи 4 стають графою «на початок року» 2027»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$newbook"
+        },
+        {
+          "name": "base64",
+          "value": "PD94bWwgdmVyc2lv…",
+          "x-truncated": {
+            "": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "form": "J0900108",
+          "periodYear": 2026,
+          "periodMonth": 12,
+          "lines": 19,
+          "comparatives": [
+            {
+              "form": "1",
+              "edition": "2013.1",
+              "year": 2027,
+              "month": 0,
+              "column": "begin",
+              "line": "1010",
+              "presented": "45",
+              "source": "IMPORT",
+              "comment": "Імпорт J0900108 за 2026 рік"
+            },
+            {
+              "form": "1",
+              "edition": "2013.1",
+              "year": 2027,
+              "month": 0,
+              "column": "begin",
+              "line": "1011",
+              "presented": "60",
+              "source": "IMPORT",
+              "comment": "Імпорт J0900108 за 2026 рік"
+            },
+            {
+              "form": "1",
+              "edition": "2013.1",
+              "year": 2027,
+              "month": 0,
+              "column": "begin",
+              "line": "1012",
+              "presented": "15",
+              "source": "IMPORT",
+              "comment": "Імпорт J0900108 за 2026 рік"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/comparatives": 16
+        }
+      },
+      "x-source": {
+        "case": "statements/import-comparatives-full-set",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Вміст не є Base64",
+      "description": "Сценарій «Імпорт порівняльних показників — відмови — не Base64, не XML, без DECLARHEAD, не фінзвітність, без DECLARBODY, некоректний період», крок 1 «Вміст не є Base64»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "base64",
+          "value": "@@@ не base64 @@@"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вміст файлу не є коректним Base64",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "base64",
+              "message": "Вміст файлу не є коректним Base64",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/base64"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/import-comparatives-errors",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

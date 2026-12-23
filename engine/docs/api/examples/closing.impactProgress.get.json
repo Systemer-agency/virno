@@ -1,0 +1,28 @@
+{
+  "method": "closing.impactProgress.get",
+  "examples": [
+    {
+      "name": "Поступ закінченого розрахунку вже забуто",
+      "description": "Сценарій «Документ заднім числом у закритому кварталі — статус «потребує перезакриття» і звіт впливу», крок 12 «Поступ закінченого розрахунку вже забуто»",
+      "params": [
+        {
+          "name": "progress",
+          "value": "$id4"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "progress": null
+        }
+      },
+      "x-source": {
+        "case": "closing/reclose-impact-report",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,123 @@
+{
+  "method": "payroll.diiaCityCompliance.set",
+  "examples": [
+    {
+      "name": "Зняти ручний запис",
+      "description": "Сценарій «Дія Сіті: курс євро на 1-ше число місяця; без курсу — помилка закриття, ручний запис діє; після зняття — ПДФО 13 000,00 і ЄСВ 20 097,66», крок 9 «Зняти ручний запис»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-11"
+        },
+        {
+          "name": "clear",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": null
+      },
+      "x-source": {
+        "case": "payroll/diia-city-eur-rate-first-day-and-manual",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Ручний запис Мінцифри діє без курсу",
+      "description": "Сценарій «Дія Сіті: курс євро на 1-ше число місяця; без курсу — помилка закриття, ручний запис діє; після зняття — ПДФО 13 000,00 і ЄСВ 20 097,66», крок 5 «Ручний запис Мінцифри діє без курсу»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-11"
+        },
+        {
+          "name": "avgPayOk",
+          "value": true
+        },
+        {
+          "name": "headcountOk",
+          "value": true
+        },
+        {
+          "name": "comment",
+          "value": "Лист Мінцифри від 03.12.2026"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "avgPayOk": true,
+          "headcountOk": true,
+          "manual": true,
+          "comment": "Лист Мінцифри від 03.12.2026"
+        }
+      },
+      "x-source": {
+        "case": "payroll/diia-city-eur-rate-first-day-and-manual",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Ручний запис потребує коментаря",
+      "description": "Сценарій «DC-P4: 4 спеціалісти по 30 000,00 при курсі 48,00 — 625 € < 1 200 €, донарахування ПДФО 15 600,00 Дт 949 Кт 641 і ЄСВ 18 790,64 Дт 92 Кт 651», крок 10 «Ручний запис потребує коментаря»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        },
+        {
+          "name": "avgPayOk",
+          "value": true
+        },
+        {
+          "name": "headcountOk",
+          "value": true
+        },
+        {
+          "name": "comment",
+          "value": "  "
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вкажіть підставу: дані Мінцифри або інший документ",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "comment",
+              "message": "Вкажіть підставу: дані Мінцифри або інший документ",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/comment"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "payroll/diia-city-noncompliant-month-surcharge",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

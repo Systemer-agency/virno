@@ -1,0 +1,236 @@
+{
+  "method": "regforms.filing.set",
+  "examples": [
+    {
+      "name": "Позначку знято — «не подано» всюди, строк знову на панелі",
+      "description": "Сценарій «Декларацію ЄП позначено поданою в документі — «подано» в «Регламентованій звітності», у податковому календарі ФОП і на панелі», крок 10 «Позначку знято — «не подано» всюди, строк знову на панелі»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "F0103309"
+        },
+        {
+          "name": "period",
+          "value": "2026-Y"
+        },
+        {
+          "name": "document",
+          "value": "$y"
+        },
+        {
+          "name": "filed",
+          "value": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "form": "F0103309",
+          "period": "2026-Y",
+          "state": "NOT_FILED",
+          "stateLabel": "не подано",
+          "filings": 0
+        }
+      },
+      "x-source": {
+        "case": "regforms/filing-fact-from-fop-declaration",
+        "step": 10,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Позначку знято — знову «прострочено» в календарі й «не подано» в сітці",
+      "description": "Сценарій «Позначка «подано» з календаря звітності — «подано» в «Регламентованій звітності», рядок лишається в календарі, позначку можна зняти», крок 11 «Позначку знято — знову «прострочено» в календарі й «не подано» в сітці»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J0200126"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        },
+        {
+          "name": "filed",
+          "value": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "form": "J0200126",
+          "period": "2026-10",
+          "state": "NOT_FILED",
+          "stateLabel": "не подано",
+          "filings": 0
+        }
+      },
+      "x-source": {
+        "case": "regforms/filing-mark-unset",
+        "step": 11,
+        "implicit": false
+      }
+    },
+    {
+      "name": "У документі — «подано» з квитанцією 9271503348",
+      "description": "Сценарій «Декларацію ЄП позначено поданою в документі — «подано» в «Регламентованій звітності», у податковому календарі ФОП і на панелі», крок 5 «У документі — «подано» з квитанцією 9271503348»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "F0103309"
+        },
+        {
+          "name": "period",
+          "value": "2026-Y"
+        },
+        {
+          "name": "document",
+          "value": "$y"
+        },
+        {
+          "name": "filed",
+          "value": true
+        },
+        {
+          "name": "filedOn",
+          "value": "2027-02-02"
+        },
+        {
+          "name": "receipt",
+          "value": "9271503348"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "form": "F0103309",
+          "period": "2026-Y",
+          "state": "FILED",
+          "stateLabel": "подано",
+          "filedOn": "2027-02-02",
+          "receipt": "9271503348",
+          "filedBy": "MARK",
+          "docState": "ORIGINAL",
+          "documents": [
+            "$y"
+          ],
+          "filings": 1
+        }
+      },
+      "x-source": {
+        "case": "regforms/filing-fact-from-fop-declaration",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Непроведену декларацію поданою не позначити",
+      "description": "Сценарій «Декларація ЄП — поданою позначають лише проведену, подана декларація лише для читання (fieldStates), позначку можна зняти», крок 5 «Непроведену декларацію поданою не позначити»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "F0103309"
+        },
+        {
+          "name": "period",
+          "value": "2026-Q1"
+        },
+        {
+          "name": "document",
+          "value": "$q1"
+        },
+        {
+          "name": "filed",
+          "value": true
+        },
+        {
+          "name": "filedOn",
+          "value": "2026-05-05"
+        },
+        {
+          "name": "receipt",
+          "value": "9100000001"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Документ ДЄ-000001 не проведено: поданим позначають проведений документ — саме він зберігає подані рядки",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "model/field-states-fop-declaration",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Дата подання в майбутньому чи до кінця періоду — помилка поля (1001)",
+      "description": "Сценарій «Позначка «подано» з календаря звітності — «подано» в «Регламентованій звітності», рядок лишається в календарі, позначку можна зняти», крок 4 «Дата подання в майбутньому чи до кінця періоду — помилка поля (1001)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J0200126"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        },
+        {
+          "name": "filed",
+          "value": true
+        },
+        {
+          "name": "filedOn",
+          "value": "2026-12-10"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Дата подання 10.12.2026 пізніша за сьогодні (04.12.2026): позначте звіт поданим, коли його подано",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "filedOn",
+              "message": "Дата подання 10.12.2026 пізніша за сьогодні (04.12.2026): позначте звіт поданим, коли його подано",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/filedOn"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "regforms/filing-mark-unset",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

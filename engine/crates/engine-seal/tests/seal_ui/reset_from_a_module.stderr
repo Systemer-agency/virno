@@ -1,0 +1,29 @@
+error[E0616]: field `runs` of struct `EngineExt` is private
+  --> tests/seal_ui/reset_from_a_module.rs:15:15
+   |
+15 |         i.ext.runs = reset.ext().runs;
+   |               ^^^^ private field
+
+error[E0616]: field `runs` of struct `EngineExt` is private
+  --> tests/seal_ui/reset_from_a_module.rs:15:34
+   |
+15 |         i.ext.runs = reset.ext().runs;
+   |                                  ^^^^ private field
+
+error[E0616]: field `runs` of struct `EngineExt` is private
+  --> tests/seal_ui/reset_from_a_module.rs:20:14
+   |
+20 |     info.ext.runs = reset.runs;
+   |              ^^^^ private field
+
+error[E0616]: field `runs` of struct `EngineExt` is private
+  --> tests/seal_ui/reset_from_a_module.rs:20:27
+   |
+20 |     info.ext.runs = reset.runs;
+   |                           ^^^^ private field
+
+error[E0616]: field `runs` of struct `EngineExt` is private
+  --> tests/seal_ui/reset_from_a_module.rs:26:21
+   |
+26 |         runs: reset.runs,
+   |                     ^^^^ private field

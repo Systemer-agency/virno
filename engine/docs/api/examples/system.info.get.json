@@ -1,0 +1,45 @@
+{
+  "method": "system.info.get",
+  "examples": [
+    {
+      "name": "Робоча дата програми",
+      "description": "Сценарій «Демо-шаблон 2026 — робоча дата, працівники, стани ЄРПН і налаштування декларації ПДВ», крок 1 «Робоча дата програми»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "version": "0.23.0",
+          "dbPath": ":memory:",
+          "modules": [
+            {
+              "code": "engine",
+              "label": "Ядро",
+              "reportGroup": "Бухгалтерський облік"
+            },
+            {
+              "code": "print",
+              "label": "Друковані форми",
+              "reportGroup": "Друковані форми"
+            },
+            {
+              "code": "regforms",
+              "label": "Регламентована звітність",
+              "reportGroup": "Регламентована звітність"
+            }
+          ],
+          "today": "2027-01-15"
+        },
+        "x-truncated": {
+          "/modules": 17
+        }
+      },
+      "x-source": {
+        "case": "_examples/agent-first-look",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,18 @@
+# The deliberate differences of the new release from the previous one in the upgrade test
+# (`upgrade.rs`). One line per difference:
+#
+#   <prefix of the check>  # <the reason: what changed and why it is right>
+#
+# The check is what the failure names after the template: `report.run trial_balance org1`,
+# `regforms.preview <form> org1 2026-Q1`, `print.document <id> <form>`, `table led_core_gl_entries`,
+# `system role <code>`, `migrations`, `schema`, `idempotence`, `login`, and a closed month that became
+# «потребує перезакриття»: `stale norm <code> <period>` — the value of a norm it used changed on
+# a date it read it on (a deliberate correction of a value in the past: the line names the norm, the
+# day and why, as «Що нового» tells the accountants; the status of the same month in
+# `closing.month.list` and its finding `engine.closed_month_is_current` of `integrity.start` are judged
+# by that reason, not again; a report that shows the month needs its line), `stale inputs <period>` —
+# its other inputs. A reason whose value is the same before and after is never allowed. A line allows
+# every check that starts with its prefix; a line may name the base first (`demo_trade: <check>`).
+# Narrow keys: a changed built-in version of a norm — `table pri_core_norm_versions <code>`; the
+# print — `print.document org<N> <form> <type> <date> <number>`. The list is empty between releases: a
+# release that needs a line names it in its report, and the line goes away with the next release.

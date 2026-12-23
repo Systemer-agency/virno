@@ -1,0 +1,36 @@
+{
+  "method": "fop.incomeLimit.get",
+  "examples": [
+    {
+      "name": "Ліміт доходу 2014 року юрособи — без групи й ліміту",
+      "description": "Сценарій «ТОВ на єдиному податку до 2015 року — відмова з поясненням (групи 4 і 6 п. 291.4 ПКУ, а не група 3); з 01.01.2015 — група 3 (Закон № 71-VIII)», крок 4 «Ліміт доходу 2014 року юрособи — без групи й ліміту»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2014-06-30"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "group": null,
+          "limit": null,
+          "income": "0.00",
+          "remaining": null,
+          "share": null
+        }
+      },
+      "x-source": {
+        "case": "fop/legal-entity-single-tax-before-2015-refused",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

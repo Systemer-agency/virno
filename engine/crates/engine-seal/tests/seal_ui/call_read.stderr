@@ -1,0 +1,11 @@
+error[E0599]: no method named `call_read` found for reference `&ReadCtx<'_>` in the current scope
+ --> tests/seal_ui/call_read.rs:5:17
+  |
+5 |     let _ = ctx.call_read("payroll.averageHeadcount", Default::default())?;
+  |                 ^^^^^^^^^
+  |
+help: there is a method `as_read` with a similar name, but with different arguments
+ --> $WORKSPACE/engine/crates/engine/src/platform/document/posting/reads.rs
+  |
+  |         fn as_read(&self) -> &crate::ctx::ReadCtx<'_>;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

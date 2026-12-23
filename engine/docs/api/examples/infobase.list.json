@@ -1,0 +1,23 @@
+{
+  "method": "infobase.list",
+  "examples": [
+    {
+      "name": "Бази цього комп'ютера — ще жодної",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 2 «Бази цього комп'ютера — ще жодної»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "dataDir": "<path>",
+          "bases": []
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

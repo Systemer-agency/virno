@@ -1,0 +1,11 @@
+error[E0599]: no method named `subconto_kind` found for mutable reference `&mut ModuleBuilder<'_>` in the current scope
+ --> tests/seal_ui/module_builder_old_api.rs:6:7
+  |
+6 |     m.subconto_kind("x_kind", "Вид", None);
+  |       ^^^^^^^^^^^^^ method not found in `&mut ModuleBuilder<'_>`
+
+error[E0599]: no method named `build_step` found for mutable reference `&mut ModuleBuilder<'_>` in the current scope
+ --> tests/seal_ui/module_builder_old_api.rs:7:7
+  |
+7 |     m.build_step(|_, _| {});
+  |       ^^^^^^^^^^ method not found in `&mut ModuleBuilder<'_>`

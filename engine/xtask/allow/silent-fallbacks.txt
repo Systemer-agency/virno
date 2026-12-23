@@ -1,0 +1,29 @@
+# Allowlist of `cargo xtask check-deps`, check `silent-fallbacks` (engine/xtask/README.md).
+# Silent fallbacks in the production code (outside #[cfg(test)]) of mod-*, engine, kernel,
+# regforms, print, report-builder, server, channel, channel-*, rpc-kit, uk-words, mcp-protocol:
+# .unwrap_or(, .unwrap_or_default(, .map_or(, .unwrap_or_else(|| <literal>), .ok() not followed by
+# ? or .ok_or…, a match arm Err(_) => <empty value> without a guard (None, false, a zero, "",
+# String::new(), Vec::new(), Default::default(), vec![], (), {}, also in Ok(…), a block or after
+# return); the error of a reader of a stored value dropped (a reader of Fields or of the typed
+# layer — read, read_or_default, read_code, text_at, flag_at… — under let Ok(…) =,
+# matches!(…, Ok(…)), .is_ok_and(, .unwrap_or_else(|_| …) or a match arm Err(_) => …); a
+# raw JSON mark .as_bool() / Value::as_bool. Not counted: a place with `// saturate: <why>` on its
+# line or in the comment lines right above it. Key: file, count. The rewrite only lowers; a growth
+# needs SILENT_FALLBACKS_ALLOW_GROWTH='why'.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]
+engine/crates/engine/src/platform/ledger/accounts.rs 1
+engine/crates/engine/src/platform/ledger/derived.rs 3
+engine/crates/engine/src/platform/ledger/gl.rs 18
+engine/crates/engine/src/platform/ledger/info.rs 5
+engine/crates/engine/src/platform/ledger/journal.rs 3
+engine/crates/engine/src/platform/ledger/negative.rs 2
+engine/crates/engine/src/platform/ledger/norms.rs 4
+engine/crates/engine/src/platform/ledger/saldo.rs 1
+engine/crates/engine/src/platform/ledger/seal.rs 1
+engine/crates/engine/src/platform/ledger/totals.rs 1
+engine/crates/engine/src/platform/ledger/writer/costing.rs 1  # moved from document/mod.rs with the writer of the costing requests: a request without its own moment is at the moment of its recorder (the definition of the moment, not a fallback)

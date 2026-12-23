@@ -1,0 +1,40 @@
+[package]
+name = "mod-trade"
+description = "Trade module: sales and purchases, settlements with counterparties."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+print = { workspace = true }
+# the XML of № 9-ЗЕЗ (S0500913), registered with regforms::register_form
+regforms = { workspace = true }
+kernel = { workspace = true }
+rusqlite = { workspace = true }
+rust_decimal = { workspace = true }
+rust_decimal_macros = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+itertools = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# JSON Schema of the typed use case outputs (OpenRPC `result`)
+schemars = { workspace = true, features = ["chrono04", "rust_decimal1"] }
+
+[dev-dependencies]
+# The test harness (`engine::testing::TestApp`): only in the builds of the tests
+engine = { workspace = true, features = ["test-stubs"] }
+# unit tests only: a scenario over several modules needs the assembly of an edition (no mod-* → mod-*
+# dependency, dev-dependencies included)
+proptest = { workspace = true }
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true

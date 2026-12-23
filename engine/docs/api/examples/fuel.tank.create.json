@@ -1,0 +1,92 @@
+{
+  "method": "fuel.tank.create",
+  "examples": [
+    {
+      "name": "«Створити бак» — склад «Бак АА 0002 ВВ» виду «Бак ТЗ»",
+      "description": "Сценарій «Картка ТЗ — перевірки полів, бак як місце зберігання, «Створити бак»», крок 9 ««Створити бак» — склад «Бак АА 0002 ВВ» виду «Бак ТЗ»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "id",
+          "value": "$van"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$newtank",
+          "name": "Бак АА 0002 ВВ"
+        }
+      },
+      "x-source": {
+        "case": "fuel/vehicle-card-and-tank",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Повторне «Створити бак» — відмова",
+      "description": "Сценарій «Картка ТЗ — перевірки полів, бак як місце зберігання, «Створити бак»», крок 12 «Повторне «Створити бак» — відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "id",
+          "value": "$van"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "ТЗ «Фургон АА 0002 ВВ» уже має бак «Бак АА 0002 ВВ»",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "fuel/vehicle-card-and-tank",
+        "step": 12,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Створити бак» без ТЗ — помилка поля",
+      "description": "Сценарій «Картка ТЗ — перевірки полів, бак як місце зберігання, «Створити бак»», крок 8 ««Створити бак» без ТЗ — помилка поля»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Не заповнено поле «Транспортний засіб»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "id",
+              "message": "Не заповнено поле «Транспортний засіб»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/id"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "fuel/vehicle-card-and-tank",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

@@ -1,0 +1,5 @@
+error: a key of search is declared on a field of a structure (`#[field(key)]` of the header, the row or the card), not on a field of a variant of an operation
+  --> tests/typed_ui/key_on_a_variant.rs:10:39
+   |
+10 |         #[field(label = "Контрагент", key)]
+   |                                       ^^^

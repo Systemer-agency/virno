@@ -1,0 +1,23 @@
+# Вбудовані версії норм модуля-шаблону: файл даних
+# поруч із модулем-власником, вшитий у збірку (`m.norm_data(engine::norm_data!("norms/template.yaml"))`).
+# Нова версія норми — рядок тут, без коду. Числа шаблону — приклад, а не норми закону.
+# Норма виду «не задано» (template.notice_days, template.return_order, template.value_classes)
+# має хоча б одну вбудовану версію — інакше `build` відмовляє — і покриває історію від нижньої межі
+# обліку 01.01.2011 (`engine::norms::cover`: у налагоджувальній збірці повного застосунку це крок
+# `build`), тож перша версія шаблону — з 01.01.2011 (ЦКУ чинний з 01.01.2004); норми «не діє»
+# (template.fee_cap, template.term_moves_to_working_day) можуть не мати жодної.
+
+template.notice_days:
+  - from: 2011-01-01
+    value: "3"
+    article: "Приклад шаблону (ЦКУ ст. 953 — строк повідомлення поклажодавця)"
+
+template.return_order:
+  - from: 2011-01-01
+    value: "ON_DEMAND"
+    article: "Приклад шаблону (ЦКУ ст. 953 — повернення речі на першу вимогу)"
+
+template.value_classes:
+  - from: 2011-01-01
+    value: '[{"code": "GRAIN", "maxDays": 180}, {"code": "VALUABLES", "maxDays": 30}]'
+    article: "Приклад шаблону"

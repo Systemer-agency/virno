@@ -1,0 +1,597 @@
+{
+ "apiHash": "sha256:5ee2b895d53412c8",
+ "method": {
+  "name": "trade.basis.fill",
+  "summary": "Заповнити рядки митної декларації, повернення товарів чи коригування реалізації з документа-підстави",
+  "description": "Заповнити рядки документа з документа-підстави шапки: митну декларацію — товарами надходження, повернення — товарами, ще не поверненими за реалізацією (надходженням), за її цінами, коригування — рядками реалізації. Рядки замінюються; документ не записується.",
+  "tags": [
+   {
+    "$ref": "#/components/tags/trade"
+   }
+  ],
+  "paramStructure": "by-name",
+  "params": [
+   {
+    "name": "doc",
+    "summary": "Документ",
+    "required": true,
+    "schema": {
+     "$ref": "#/components/schemas/DocumentInput"
+    },
+    "x-livr": [
+     "required",
+     {
+      "nested_object": {
+       "id": "uuid",
+       "type": [
+        "required",
+        "string"
+       ],
+       "org": [
+        "required",
+        "uuid"
+       ],
+       "number": "string",
+       "date": [
+        "required",
+        "date"
+       ],
+       "seq": "integer",
+       "status": {
+        "one_of": [
+         "DRAFT",
+         "POSTED"
+        ]
+       },
+       "deletionMark": "boolean",
+       "version": "integer",
+       "basedOn": "uuid",
+       "comment": "string",
+       "header": "any_object",
+       "tables": "any_object",
+       "totals": "any_object"
+      }
+     }
+    ]
+   }
+  ],
+  "result": {
+   "name": "result",
+   "schema": {
+    "$ref": "#/components/schemas/Document"
+   }
+  },
+  "errors": [
+   {
+    "$ref": "#/components/errors/VALIDATION"
+   }
+  ],
+  "x-module": "trade",
+  "x-namespace": "trade",
+  "x-kind": "QUERY",
+  "x-effect": "NONE",
+  "x-speed": "FAST",
+  "x-audit": {
+   "policy": "SKIP",
+   "kind": "other"
+  },
+  "x-audience": "PUBLIC",
+  "x-stability": "STABLE",
+  "x-since": "0.6.0",
+  "x-documentCommand": [
+   "trade.customer_return",
+   "trade.sales_adjustment",
+   "trade.supplier_return",
+   "trade.customs_declaration"
+  ],
+  "examples": [
+   {
+    "name": "«Заповнити за реалізацією» — лише те, що ще не повернуто",
+    "description": "Сценарій «Повернення від покупця — рядки й ціна з реалізації, залишок до повернення, ціна не з реалізації», крок 5 ««Заповнити за реалізацією» — лише те, що ще не повернуто»",
+    "params": [
+     {
+      "name": "doc",
+      "value": {
+       "header": {
+        "sale": "$s1"
+       },
+       "tables": {
+        "goods": [
+         {
+          "item": "$sugar",
+          "qty": 1,
+          "price": 1
+         }
+        ]
+       },
+       "type": "trade.customer_return",
+       "org": "$org",
+       "date": "2026-03-10"
+      }
+     }
+    ],
+    "result": {
+     "name": "result",
+     "value": {
+      "id": "$id3",
+      "type": "trade.customer_return",
+      "org": "$org",
+      "number": "",
+      "date": "2026-03-10",
+      "seq": 0,
+      "status": "DRAFT",
+      "deletionMark": false,
+      "version": 0,
+      "basedOn": null,
+      "comment": "",
+      "header": {
+       "sale": "$s1",
+       "counterparty": "$customer",
+       "contract": "$c1",
+       "warehouse": "$wh",
+       "vatMode": "INCLUDED",
+       "orgVatPayer": true,
+       "counterparty$": "ТОВ «Покупець»",
+       "contract$": "Договір продажу №1",
+       "warehouse$": "Основний склад",
+       "sale$": "Реалізація товарів і послуг РН-000001 від 05.03.2026",
+       "vatMode$": "Ціни включають ПДВ"
+      },
+      "tables": {
+       "goods": [
+        {
+         "item": "$sugar",
+         "qty": "10.000",
+         "price": "120.0000",
+         "vatRate": "20",
+         "amount": "1200.00",
+         "vat": "200.00",
+         "total": "1200.00",
+         "saleCost": "500.00",
+         "item$": "Цукор",
+         "vatRate$": "20%"
+        }
+       ]
+      },
+      "totals": {
+       "amount": "1200.00",
+       "vat": "200.00",
+       "total": "1200.00"
+      },
+      "typeLabel": "Повернення товарів від покупця",
+      "org$": "ТОВ «Тестова організація»",
+      "availableActions": [
+       {
+        "id": "create",
+        "enabled": true
+       },
+       {
+        "id": "copy",
+        "enabled": false,
+        "reason": "Документ ще не записано"
+       },
+       {
+        "id": "edit",
+        "enabled": true
+       }
+      ],
+      "fieldStates": {
+       "currency": {
+        "visible": false
+       },
+       "currencyRate": {
+        "visible": false
+       }
+      }
+     },
+     "x-truncated": {
+      "/availableActions": 5
+     }
+    }
+   }
+  ],
+  "x-errorExamples": [
+   {
+    "name": "«Заповнити» без надходження — помилка поля з порадою",
+    "description": "Сценарій «Митна декларація — рядки з надходження за вибором у рядку й командою «Заповнити»», крок 7 ««Заповнити» без надходження — помилка поля з порадою»",
+    "params": [
+     {
+      "name": "doc",
+      "value": {
+       "header": {},
+       "tables": {
+        "goods": []
+       },
+       "type": "trade.customs_declaration",
+       "org": "$org",
+       "date": "2026-03-12"
+      }
+     }
+    ],
+    "error": {
+     "code": 1001,
+     "message": "Оберіть надходження товарів: рядки заповнюються з неї",
+     "data": {
+      "kind": "VALIDATION",
+      "messages": [
+       {
+        "field": "doc.header.receipt",
+        "message": "Оберіть надходження товарів: рядки заповнюються з неї",
+        "code": "BUSINESS_RULE",
+        "rule": null,
+        "params": null,
+        "pointer": "/header/doc/header/receipt"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "components": {
+  "schemas": {
+   "DocumentInput": {
+    "type": "object",
+    "title": "Документ для запису",
+    "description": "Документ, який надсилає клієнт: `doc.new` дає заготовку, клієнт заповнює шапку й таблиці (поля типу — api.schema {ref: \"doc:<type>\"}) і передає її в doc.save; `version` — з останнього doc.get (інакше 1005). Поля з $ не потрібні",
+    "required": [
+     "type",
+     "org",
+     "date"
+    ],
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Id"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "type": {
+      "type": "string",
+      "x-ref": {
+       "kind": "DOCUMENT_TYPE"
+      }
+     },
+     "org": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "number": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "date": {
+      "$ref": "#/components/schemas/Date"
+     },
+     "seq": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "DRAFT",
+       "POSTED"
+      ]
+     },
+     "deletionMark": {
+      "type": "boolean"
+     },
+     "version": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "basedOn": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Id"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "comment": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "header": {
+      "type": "object"
+     },
+     "tables": {
+      "type": "object"
+     },
+     "totals": {
+      "type": "object"
+     }
+    },
+    "x-bodyRef": "doc:{type}"
+   },
+   "Document": {
+    "type": "object",
+    "title": "Документ",
+    "description": "Документ, як його повертає сервер: реквізити, шапка й табличні частини за метаданими типу (тіло — api.schema {ref: \"doc:<type>\"}), поруч із посиланнями — їхній текст «<поле>$»",
+    "required": [
+     "type",
+     "org",
+     "date",
+     "header",
+     "tables"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "type": {
+      "type": "string",
+      "description": "Код типу документа (meta.documentTypes)",
+      "x-ref": {
+       "kind": "DOCUMENT_TYPE"
+      }
+     },
+     "typeLabel": {
+      "type": "string"
+     },
+     "org": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "number": {
+      "type": "string"
+     },
+     "date": {
+      "$ref": "#/components/schemas/Date"
+     },
+     "seq": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "DRAFT",
+       "POSTED"
+      ],
+      "x-enumLabels": {
+       "DRAFT": "Чернетка",
+       "POSTED": "Проведено"
+      }
+     },
+     "deletionMark": {
+      "type": "boolean"
+     },
+     "version": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "basedOn": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Id"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "comment": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "header": {
+      "type": "object",
+      "x-bodyRef": "doc:{type}",
+      "patternProperties": {
+       "\\$$": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "readOnly": true,
+        "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+       }
+      }
+     },
+     "tables": {
+      "type": "object",
+      "x-bodyRef": "doc:{type}",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "patternProperties": {
+         "\\$$": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "readOnly": true,
+          "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+         }
+        }
+       }
+      }
+     },
+     "totals": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "availableActions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "enabled"
+       ],
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "enabled": {
+         "type": "boolean"
+        },
+        "reason": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "fieldStates": {
+      "type": "object"
+     },
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "choiceNotices": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     }
+    },
+    "patternProperties": {
+     "\\$$": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "readOnly": true,
+      "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+     }
+    }
+   },
+   "ValidationErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "messages"
+    ],
+    "properties": {
+     "kind": {
+      "const": "VALIDATION"
+     },
+     "messages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/FieldError"
+      }
+     }
+    }
+   },
+   "FieldError": {
+    "type": "object",
+    "title": "Помилка поля",
+    "required": [
+     "field",
+     "message",
+     "code",
+     "pointer"
+    ],
+    "properties": {
+     "field": {
+      "type": "string",
+      "description": "Шлях поля: org, goods[2].qty, data.edrpou"
+     },
+     "message": {
+      "type": "string",
+      "description": "Текст українською з назвою поля"
+     },
+     "code": {
+      "type": "string",
+      "description": "Код LIVR (REQUIRED, WRONG_DATE…), код перевірки рушія або BUSINESS_RULE"
+     },
+     "rule": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Правило LIVR, що не пройшло"
+     },
+     "params": {
+      "description": "Аргументи правила"
+     },
+     "pointer": {
+      "type": "string",
+      "description": "JSON Pointer значення в запиті: /tables/goods/2/qty, /data/edrpou, /codes/1/kind"
+     }
+    }
+   },
+   "Id": {
+    "examples": [
+     "0190a000-0000-7000-8000-000000000001"
+    ],
+    "title": "Ідентифікатор",
+    "description": "Ідентифікатор об'єкта: UUID (RFC 9562) рядком; сервер видає UUIDv7 малими літерами",
+    "type": "string",
+    "format": "uuid",
+    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+   },
+   "Date": {
+    "type": "string",
+    "format": "date",
+    "title": "Дата",
+    "description": "Дата «РРРР-ММ-ДД»; рік від 1900 до 2200",
+    "pattern": "^(19|20|21|22)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+    "examples": [
+     "2026-03-15"
+    ]
+   }
+  },
+  "errors": {
+   "VALIDATION": {
+    "code": 1001,
+    "message": "Помилка перевірки полів"
+   }
+  },
+  "tags": {
+   "trade": {
+    "name": "trade",
+    "description": "Продаж і закупівля",
+    "x-tagKind": "MODULE"
+   }
+  }
+ },
+ "errorHints": {
+  "VALIDATION": {
+   "code": 1001,
+   "kind": "VALIDATION",
+   "next": "Виправте поля з data.messages (pointer) і повторіть"
+  }
+ },
+ "related": [
+  {
+   "name": "trade.debtOffset.calculate",
+   "summary": "Взаємні борги з контрагентом і найбільша можлива сума заліку",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "trade.returnableQty.get",
+   "summary": "Кількість товарів, доступна до повернення за реалізацією або надходженням",
+   "kind": "QUERY",
+   "effect": "NONE"
+  }
+ ]
+}

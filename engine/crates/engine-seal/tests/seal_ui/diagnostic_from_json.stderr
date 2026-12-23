@@ -1,0 +1,18 @@
+error[E0277]: the trait bound `Diagnostic: serde::Deserialize<'de>` is not satisfied
+ --> tests/seal_ui/diagnostic_from_json.rs:5:14
+  |
+5 |     let _ = <engine::closing::Diagnostic as engine::usecase::receipt_serde::Deserialize>::deserialize(d);
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `Diagnostic`
+  |
+  = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `Diagnostic` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Deserialize<'de>`:
+            &'a Path
+            &'a [u8]
+            &'a str
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+            (T0, T1, T2, T3)
+          and $N others

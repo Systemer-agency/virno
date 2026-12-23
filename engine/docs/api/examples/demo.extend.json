@@ -1,0 +1,107 @@
+{
+  "method": "demo.extend",
+  "examples": [
+    {
+      "name": "До межі — лютий закрито, заповнення завершено",
+      "description": "Сценарій «Демо-база з обсягом — заповнення по місяцях і продовження», крок 7 «До межі — лютий закрито, заповнення завершено»",
+      "params": [
+        {
+          "name": "through",
+          "value": "2025-02"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$organization:00002",
+          "template": "demo_fop3",
+          "year": 2025,
+          "lastMonth": "2025-02",
+          "yearClosed": false,
+          "documents": 60,
+          "closedMonths": 2,
+          "volume": "SMOKE",
+          "from": "2025-01",
+          "through": "2025-02",
+          "cursor": "2025-02-28",
+          "complete": true,
+          "monthEnd": false,
+          "counts": {
+            "documents": 60,
+            "counterparties": 15,
+            "items": 16,
+            "employees": 5
+          }
+        }
+      },
+      "x-source": {
+        "case": "demo/volume-seed-and-extend",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Один місяць — січень заповнено і закрито",
+      "description": "Сценарій «Демо-база з обсягом — заповнення по місяцях і продовження», крок 6 «Один місяць — січень заповнено і закрито»",
+      "params": [
+        {
+          "name": "through",
+          "value": "2025-02"
+        },
+        {
+          "name": "months",
+          "value": 1
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$organization:00002",
+          "template": "demo_fop3",
+          "year": 2025,
+          "lastMonth": "2025-01",
+          "yearClosed": false,
+          "documents": 33,
+          "closedMonths": 1,
+          "volume": "SMOKE",
+          "from": "2025-01",
+          "through": "2025-02",
+          "cursor": "2025-01-31",
+          "complete": false,
+          "monthEnd": false,
+          "counts": {
+            "documents": 33,
+            "counterparties": 15,
+            "items": 16,
+            "employees": 5
+          }
+        }
+      },
+      "x-source": {
+        "case": "demo/volume-seed-and-extend",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Продовжувати нічого — бази з обсягом немає",
+      "description": "Сценарій «Демо-база з обсягом — заповнення по місяцях і продовження», крок 1 «Продовжувати нічого — бази з обсягом немає»",
+      "params": [],
+      "error": {
+        "code": 1006,
+        "message": "У базі немає демо-даних з обсягом: продовжити можна лише базу, створену з обсягом «smoke» або «full» (demo.seed {volume})",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "demo/volume-seed-and-extend",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

@@ -1,0 +1,73 @@
+{
+  "method": "attachment.get",
+  "examples": [
+    {
+      "name": "Вміст позначеного файлу читається",
+      "description": "Сценарій «Файл проведеного документа — лише позначка на вилучення, вміст лишається, позначка знімається», крок 5 «Вміст позначеного файлу читається»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "ownerKind": "DOCUMENT",
+          "ownerType": "trade.sales_invoice",
+          "ownerId": "$s1",
+          "org": "$org",
+          "name": "Видаткова.png",
+          "mime": "image/png",
+          "size": 79,
+          "sizeLabel": "79 Б",
+          "createdAt": "2026-11-12T10:00:00Z",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "deletionMark": true,
+          "markedAt": "2026-11-12T10:00:00Z",
+          "markedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "content": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGOQi1pAEmIY1TCqYfhqAABaJBgQW+XgqwAAAABJRU5ErkJggg=="
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/posted-document-file-kept",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідомий файл — ні відкрити, ні позначити",
+      "description": "Сценарій «Файли — ліміт розміру з налаштування, лише дозволені типи, вміст відповідає розширенню», крок 10 «Невідомий файл — ні відкрити, ні позначити»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id5"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Файл не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "attachment",
+          "id": "$id5"
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/limits-and-types",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

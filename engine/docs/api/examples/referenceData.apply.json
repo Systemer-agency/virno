@@ -1,0 +1,65 @@
+{
+  "method": "referenceData.apply",
+  "examples": [
+    {
+      "name": "Застосувати новіші набори до бази",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 17 «Застосувати новіші набори до бази»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "sets": [
+            {
+              "code": "cash.kyiv_payees",
+              "label": "Отримувачі податків районів м. Києва (демо)",
+              "from": "2026.12.1",
+              "to": "2026.12.2",
+              "added": 0,
+              "changed": 0,
+              "closed": 0,
+              "kept": 0,
+              "codes": [],
+              "truncated": false,
+              "warnings": []
+            },
+            {
+              "code": "engine.banks",
+              "label": "Банки за МФО",
+              "from": "2026.12.1",
+              "to": "2026.12.2",
+              "added": 0,
+              "changed": 0,
+              "closed": 0,
+              "kept": 0,
+              "codes": [],
+              "truncated": false,
+              "warnings": []
+            },
+            {
+              "code": "engine.countries",
+              "label": "Країни світу",
+              "from": "2026.12.1",
+              "to": "2026.12.2",
+              "added": 0,
+              "changed": 0,
+              "closed": 0,
+              "kept": 0,
+              "codes": [],
+              "truncated": false,
+              "warnings": []
+            }
+          ]
+        },
+        "x-truncated": {
+          "/sets": 6
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 17,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

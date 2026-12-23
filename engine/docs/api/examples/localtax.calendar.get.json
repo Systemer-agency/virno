@@ -1,0 +1,85 @@
+{
+  "method": "localtax.calendar.get",
+  "examples": [
+    {
+      "name": "Календар на 2026 рік",
+      "description": "Сценарій «Податковий календар 2026 — строки декларацій і сплати землі, майна (аванс до 29-го), транспорту, екоподатку; сплачено і прострочено», крок 6 «Календар на 2026 рік»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "key": "declaration:J0302108:2026",
+            "kind": "DECLARATION",
+            "tax": "property_tax_nonres",
+            "taxLabel": "Податок на нерухоме майно (нежитлова)",
+            "form": "J0302108",
+            "period": "2026",
+            "label": "Декларація з податку на нерухоме майно на рік",
+            "due": "2026-02-20",
+            "dueNominal": "2026-02-20",
+            "weekend": false,
+            "dueNote": "пп. 266.7.5 ПКУ: останній день подання — 20.02.2026; п. 49.20 — перенесення з вихідного",
+            "accrued": "0.00",
+            "paid": "0.00",
+            "balance": "0.00",
+            "status": "OVERDUE"
+          },
+          {
+            "key": "declaration:J0303604:2026",
+            "kind": "DECLARATION",
+            "tax": "transport_tax",
+            "taxLabel": "Транспортний податок",
+            "form": "J0303604",
+            "period": "2026",
+            "label": "Декларація з транспортного податку на рік",
+            "due": "2026-02-20",
+            "dueNominal": "2026-02-20",
+            "weekend": false,
+            "dueNote": "пп. 267.6.4 ПКУ: останній день подання — 20.02.2026; п. 49.20 — перенесення з вихідного",
+            "accrued": "0.00",
+            "paid": "0.00",
+            "balance": "0.00",
+            "status": "OVERDUE"
+          },
+          {
+            "key": "declaration:J0602008:2026",
+            "kind": "DECLARATION",
+            "tax": "land_tax",
+            "taxLabel": "Земельний податок",
+            "form": "J0602008",
+            "period": "2026",
+            "label": "Декларація з плати за землю на рік",
+            "due": "2026-02-20",
+            "dueNominal": "2026-02-20",
+            "weekend": false,
+            "dueNote": "п. 286.2 ПКУ: щороку не пізніше 20.02.2026; п. 49.20 — перенесення з вихідного",
+            "accrued": "0.00",
+            "paid": "0.00",
+            "balance": "0.00",
+            "status": "OVERDUE"
+          }
+        ],
+        "x-truncated": {
+          "": 28
+        }
+      },
+      "x-source": {
+        "case": "local-taxes/calendar-legal-entity-2026",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

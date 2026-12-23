@@ -1,0 +1,226 @@
+{
+  "method": "doc.markDeleted",
+  "examples": [
+    {
+      "name": "Чернетку без складів позначено на вилучення",
+      "description": "Сценарій «Переміщення — чернетка без складів, друк оцінки і друк після зміни собівартості заднім числом», крок 8 «Чернетку без складів позначено на вилучення»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$empty"
+        },
+        {
+          "name": "mark",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$empty",
+          "type": "inventory.stock_transfer",
+          "org": "$org",
+          "number": "ПМ-000001",
+          "date": "2026-03-10",
+          "seq": 3,
+          "status": "DRAFT",
+          "deletionMark": true,
+          "version": 2,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "warehouseFrom": null,
+            "warehouseTo": null
+          },
+          "tables": {
+            "goods": [
+              {
+                "item": "$sugar",
+                "qty": "1.000",
+                "item$": "Цукор білий"
+              }
+            ]
+          },
+          "totals": {
+            "total": "0.00"
+          },
+          "parties": [],
+          "typeLabel": "Переміщення товарів",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "inventory/transfer-draft-estimate-and-print",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Позначити на вилучення — не можна",
+      "description": "Сценарій «Дата заборони змін — проведення, скасування, вилучення, зміна, перенесення, перепроведення», крок 7 «Позначити на вилучення — не можна»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$feb"
+        },
+        {
+          "name": "mark",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 28.02.2026. Документи з датою 10.02.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-02-10",
+          "lockDate": "2026-02-28",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "engine-core/period-lock-operations",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Вивантажений УР на вилучення не позначається",
+      "description": "Сценарій «Вивантажений уточнюючий розрахунок не позначається на вилучення і не скасовується; невивантажений — можна», крок 9 «Вивантажений УР на вилучення не позначається»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$ur"
+        },
+        {
+          "name": "mark",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Уточнюючий розрахунок УР-000001 уже вивантажено у файл 26500012345678J0217026300000000111120262650.xml: для нового виправлення складіть новий уточнюючий розрахунок",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "vat-corrections/ur-exported-cannot-be-deleted",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Позначка на вилучення без позначки",
+      "description": "Сценарій «Параметри методів — усі помилки полів одразу (1001) зі шляхами й назвами», крок 21 «Позначка на вилучення без позначки»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        },
+        {
+          "name": "mark",
+          "value": "так"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Позначка на вилучення»: очікується так/ні (true або false)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "mark",
+              "message": "Поле «Позначка на вилучення»: очікується так/ні (true або false)",
+              "code": "NOT_BOOLEAN",
+              "rule": "boolean",
+              "params": null,
+              "pointer": "/mark"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/params-validation",
+        "step": 21,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Позначити надходження на вилучення не можна",
+      "description": "Сценарій «Виправлення надходження, товар якого вже списано, — контроль залишку 1003», крок 6 «Позначити надходження на вилучення не можна»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$r"
+        },
+        {
+          "name": "mark",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1003,
+        "message": "Недостатньо залишку (Товари на складах): Склад: Основний склад; Номенклатура: Кава в зернах — Кількість після документа «Списання товарів СП-000001 від 10.03.2026»: -8",
+        "data": {
+          "kind": "INSUFFICIENT_STOCK",
+          "register": "stock",
+          "shortages": [
+            {
+              "key": "Склад: Основний склад; Номенклатура: Кава в зернах",
+              "resource": "Кількість",
+              "balance": "-8.000",
+              "dims": {
+                "warehouse": "$wh",
+                "item": "$coffee"
+              },
+              "document": {
+                "id": "$w",
+                "title": "Списання товарів СП-000001 від 10.03.2026",
+                "date": "2026-03-10"
+              }
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "inventory/receipt-change-blocked-by-later-issue",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

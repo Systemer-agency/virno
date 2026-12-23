@@ -1,0 +1,35 @@
+{
+  "method": "infobase.reset",
+  "examples": [
+    {
+      "name": "Скинути базу до порожньої (перед тим — резервна копія)",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 48 «Скинути базу до порожньої (перед тим — резервна копія)»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$base"
+        },
+        {
+          "name": "confirm",
+          "value": "Приклад 2026"
+        },
+        {
+          "name": "mode",
+          "value": "empty"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "backup": "2026-11-02_10-00-00_before-reset.db"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 48,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

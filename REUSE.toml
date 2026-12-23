@@ -1,0 +1,111 @@
+# REUSE.toml — licensing tags for chekchek Community Edition.
+# Format: REUSE Specification 3.3, REUSE.toml schema version 1
+# (https://reuse.software/spec-3.3/). Check with `reuse lint`.
+#
+# If several [[annotations]] match the same file, the LAST matching one wins,
+# so the default comes first and the exceptions follow it.
+#
+# Paths are the target layout of this repository (engine/ and modules/).
+# Paths that match nothing are ignored by REUSE, so a wrong path fails silently:
+# re-check every exception after files move.
+#
+# Every line marked «перевірити з юристом» / «verify with counsel» is a draft.
+
+version = 1
+
+# --- Default: own code -------------------------------------------------------
+# Dual licensing: everyone receives the code under AGPL-3.0-only; the rights
+# holder may also grant it under a separate written commercial license.
+# «The chekchek Authors» names the rights holders collectively (see NOTICE);
+# when the rights pass to a legal entity, its name replaces this line.
+# The commercial option is a separate contract, not part of the SPDX
+# expression: the files are AGPL-3.0-only.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 The chekchek Authors"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# --- Code of Conduct: Contributor Covenant 2.1, official Ukrainian translation
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = "Contributor Covenant contributors <https://www.contributor-covenant.org/>"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# --- Fonts: Liberation Sans / Liberation Mono 2.1.5, unmodified ---------------
+# The LICENSE-OFL.txt next to the fonts carries the same notices.
+[[annotations]]
+path = [
+  "engine/app/assets/fonts/**",
+  "engine/crates/print/fonts/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "2010 Google Corporation",
+  "2012 Red Hat, Inc.",
+]
+SPDX-License-Identifier = "OFL-1.1"
+
+# --- Font: Inter Tight (the headings of the theme «chek chek») ---
+# Static weights cut from google/fonts ofl/intertight/InterTight[wght].ttf, a
+# subset, the line metrics of Liberation Sans (a Modified Version under the
+# OFL; the font has no Reserved Font Name). The licence text is next to it.
+# Comes after the Liberation annotation: the last match wins.
+[[annotations]]
+path = [
+  "engine/app/assets/fonts/InterTight-*.ttf",
+  "engine/app/assets/fonts/LICENSE-OFL-InterTight.txt",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2022 The Inter Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+# --- Flutter desktop runners and platform build files ------------------------
+# Generated from the Flutter application templates (BSD-3-Clause) and then
+# adjusted. перевірити з юристом / verify with counsel: whether the template
+# licence carries over to the generated files and our edits.
+[[annotations]]
+path = [
+  "engine/app/linux/CMakeLists.txt",
+  "engine/app/linux/runner/**",
+  "engine/app/linux/flutter/**",
+  "engine/app/windows/CMakeLists.txt",
+  "engine/app/windows/runner/**",
+  "engine/app/windows/flutter/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "2014 The Flutter Authors",
+  "2026 The chekchek Authors",
+]
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# The application icon is our own, not part of the Flutter template: the
+# marks of the identity of chekchek (engine/app/tool/brand_icons.js).
+[[annotations]]
+path = "engine/app/windows/runner/resources/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 The chekchek Authors"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# --- XSD schemas of the State Tax Service and the State Statistics Service ----
+# of Ukraine, copied unmodified (windows-1251).
+# Official documents, Law No. 2811-IX art. 8 part 1 item 3 — перевірити з юристом.
+# Only *.xsd: samples (*.xml), tables (*.tsv) and README next to them are ours.
+[[annotations]]
+path = [
+  "engine/crates/regforms/xsd/**/*.xsd",
+  "modules/*/xsd/**/*.xsd",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Державна податкова служба України / State Tax Service of Ukraine",
+  "Державна служба статистики України / State Statistics Service of Ukraine",
+]
+SPDX-License-Identifier = "LicenseRef-UA-Official-Document"
+
+# --- Module template and sample -----------------------------------------------
+# modules/template and modules/sample are AGPL-3.0-only like the rest of this repository:
+# the default annotation above covers them. A module sample under a permissive licence will
+# come later as a separate repository.

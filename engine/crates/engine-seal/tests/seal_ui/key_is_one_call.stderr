@@ -1,0 +1,27 @@
+error[E0599]: no method named `clone` found for struct `engine::platform::api::access::key::Key<'m>` in the current scope
+ --> tests/seal_ui/key_is_one_call.rs:8:21
+  |
+8 |     let again = key.clone();
+  |                     ^^^^^ method not found in `engine::platform::api::access::key::Key<'_>`
+
+error[E0599]: no associated function or constant named `default` found for struct `engine::platform::api::access::key::Key<'m>` in the current scope
+  --> tests/seal_ui/key_is_one_call.rs:19:10
+   |
+19 |     Key::default()
+   |          ^^^^^^^ associated function or constant not found in `engine::platform::api::access::key::Key<'_>`
+
+error[E0599]: no method named `clone` found for struct `rpc_kit::method::Granted<'m, H>` in the current scope
+  --> tests/seal_ui/key_is_one_call.rs:23:21
+   |
+23 |     let _ = granted.clone();
+   |                     ^^^^^ method not found in `rpc_kit::method::Granted<'_, engine::usecase::Engine>`
+
+error[E0382]: use of moved value: `key`
+  --> tests/seal_ui/key_is_one_call.rs:14:18
+   |
+12 | fn copied(key: Key<'_>) {
+   |           --- move occurs because `key` has type `engine::platform::api::access::key::Key<'_>`, which does not implement the `Copy` trait
+13 |     let first = key;
+   |                 --- value moved here
+14 |     let second = key;
+   |                  ^^^ value used here after move

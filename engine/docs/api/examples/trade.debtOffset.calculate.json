@@ -1,0 +1,38 @@
+{
+  "method": "trade.debtOffset.calculate",
+  "examples": [
+    {
+      "name": "Заліковувати більше нічого",
+      "description": "Сценарій «Взаємозалік рівних зустрічних боргів на підставі надходження — обидва рахунки закрито; скасування відновлює борги; документ закритого періоду не змінюється», крок 4 «Заліковувати більше нічого»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "counterparty",
+          "value": "$partner"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "customer": [],
+          "supplier": [],
+          "suggestion": null
+        }
+      },
+      "x-source": {
+        "case": "trade/debt-offset-equal-debts-unpost-and-lock",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

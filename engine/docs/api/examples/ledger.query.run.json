@@ -1,0 +1,297 @@
+{
+  "method": "ledger.query.run",
+  "examples": [
+    {
+      "name": "Обороти Дт 361 за «Регіоном» за січень–лютий — правило з 01.03 ще не діє",
+      "description": "Сценарій «Похідна аналітика у звітах — від об'єкта витрат з проводки, від договору — з відомості на кінцеву дату звіту», крок 28 «Обороти Дт 361 за «Регіоном» за січень–лютий — правило з 01.03 ще не діє»",
+      "params": [
+        {
+          "name": "relation",
+          "value": "SIDES"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-02-28"
+        },
+        {
+          "name": "filter",
+          "value": [
+            {
+              "col": "acc",
+              "op": "EQ",
+              "values": [
+                "361"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "groupBy",
+          "value": [
+            {
+              "analytic": "user.t3"
+            }
+          ]
+        },
+        {
+          "name": "measures",
+          "value": [
+            {
+              "sum": "dr"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "columns": [
+            "user.t3",
+            "dr"
+          ],
+          "rows": [
+            [
+              null,
+              "10000.00"
+            ]
+          ]
+        }
+      },
+      "x-source": {
+        "case": "analytics/derived-in-reports",
+        "step": 28,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Обороти Дт 361 за «Проєктом» за січень–лютий — з договору на 28.02, «Бета»",
+      "description": "Сценарій «Похідна аналітика у звітах — від об'єкта витрат з проводки, від договору — з відомості на кінцеву дату звіту», крок 26 «Обороти Дт 361 за «Проєктом» за січень–лютий — з договору на 28.02, «Бета»»",
+      "params": [
+        {
+          "name": "to",
+          "value": "2026-02-28"
+        },
+        {
+          "name": "relation",
+          "value": "SIDES"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "filter",
+          "value": [
+            {
+              "col": "acc",
+              "op": "EQ",
+              "values": [
+                "361"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "groupBy",
+          "value": [
+            {
+              "analytic": "user.t1"
+            }
+          ]
+        },
+        {
+          "name": "measures",
+          "value": [
+            {
+              "sum": "dr"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "columns": [
+            "user.t1",
+            "dr"
+          ],
+          "rows": [
+            [
+              {
+                "id": "$beta",
+                "name": "Бета"
+              },
+              "10000.00"
+            ]
+          ]
+        }
+      },
+      "x-source": {
+        "case": "analytics/derived-in-reports",
+        "step": 26,
+        "implicit": false
+      }
+    },
+    {
+      "name": "903 за об'єктами витрат — «Тестова»",
+      "description": "Сценарій «Гейт A/B: закриття з вимірами управлінського обліку і без них — ті самі суми за рахунком, статтею й об'єктом витрат», крок 19 «903 за об'єктами витрат — «Тестова»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "relation",
+          "value": "SIDES"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-01-31"
+        },
+        {
+          "name": "filter",
+          "value": [
+            {
+              "col": "acc",
+              "op": "EQ",
+              "values": [
+                "903"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "groupBy",
+          "value": [
+            {
+              "analytic": "user.t1"
+            }
+          ]
+        },
+        {
+          "name": "measures",
+          "value": [
+            {
+              "sum": "dr"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "columns": [
+            "user.t1",
+            "dr"
+          ],
+          "rows": [
+            [
+              {
+                "id": "$alpha",
+                "name": "Альфа"
+              },
+              "4400.00"
+            ],
+            [
+              {
+                "id": "$beta",
+                "name": "Бета"
+              },
+              "2200.00"
+            ]
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/ab-dimensions-same-regulated-numbers",
+        "step": 19,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Обороти Дт 23 за «Напрямом» за січень–лютий, limit 1 — понад межу рядків, рядки не обрізано",
+      "description": "Сценарій «Похідна аналітика у звітах — від об'єкта витрат з проводки, від договору — з відомості на кінцеву дату звіту», крок 23 «Обороти Дт 23 за «Напрямом» за січень–лютий, limit 1 — понад межу рядків, рядки не обрізано»",
+      "params": [
+        {
+          "name": "to",
+          "value": "2026-02-28"
+        },
+        {
+          "name": "limit",
+          "value": 1
+        },
+        {
+          "name": "relation",
+          "value": "SIDES"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "filter",
+          "value": [
+            {
+              "col": "acc",
+              "op": "EQ",
+              "values": [
+                "23"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "groupBy",
+          "value": [
+            {
+              "analytic": "user.t2"
+            }
+          ]
+        },
+        {
+          "name": "measures",
+          "value": [
+            {
+              "sum": "dr"
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Понад 1 рядків: звузьте відбір або групування",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "analytics/derived-in-reports",
+        "step": 23,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

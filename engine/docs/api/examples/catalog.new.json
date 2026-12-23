@@ -1,0 +1,227 @@
+{
+  "method": "catalog.new",
+  "examples": [
+    {
+      "name": "Група контрагентів — без умов вибору, без значень за замовчуванням елемента",
+      "description": "Сценарій «Шаблон нового елемента — помилки параметрів і довідники, які не створюються з вибору», крок 4 «Група контрагентів — без умов вибору, без значень за замовчуванням елемента»",
+      "params": [
+        {
+          "name": "type",
+          "value": "counterparty"
+        },
+        {
+          "name": "isGroup",
+          "value": true
+        },
+        {
+          "name": "name",
+          "value": "Покупці"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "item": {
+            "name": "Покупці",
+            "parent": null,
+            "isGroup": true,
+            "data": {}
+          },
+          "repr": {},
+          "fieldStates": {},
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": false,
+              "reason": "Елемент ще не записано"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/choice-create/errors-and-creatable",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Рядок без рахунку витрат — умови немає, рахунок не заповнено",
+      "description": "Сценарій «Новий елемент з вибору — м'яка умова відбору стає типовим значенням», крок 3 «Рядок без рахунку витрат — умови немає, рахунок не заповнено»",
+      "params": [
+        {
+          "name": "type",
+          "value": "expense_item"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "name",
+          "value": "Різне"
+        },
+        {
+          "name": "choice",
+          "value": {
+            "form": "document:trade.purchase_receipt",
+            "field": "expense.analytics.expense_item",
+            "table": "services",
+            "org": "$org",
+            "date": "2026-11-20",
+            "values": {},
+            "row": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "item": {
+            "name": "Різне",
+            "parent": null,
+            "isGroup": false,
+            "data": {
+              "kind": "OTHER"
+            }
+          },
+          "repr": {
+            "kind": "Інші"
+          },
+          "fieldStates": {
+            "costArticle": {
+              "visible": false
+            },
+            "overheadBehavior": {
+              "visible": false
+            },
+            "element": {
+              "visible": false
+            }
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": false,
+              "reason": "Елемент ще не записано"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/choice-create/soft-condition-fills-new-item",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Одне слово — лише прізвище",
+      "description": "Сценарій «Набраний у полі вибору текст — у поля ПІБ фізичної особи, у назву звичайного довідника», крок 3 «Одне слово — лише прізвище»",
+      "params": [
+        {
+          "name": "type",
+          "value": "person"
+        },
+        {
+          "name": "name",
+          "value": "Коваль"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "item": {
+            "name": "",
+            "parent": null,
+            "isGroup": false,
+            "data": {
+              "noRnokpp": false,
+              "citizenship": "UA",
+              "laborBookPaper": false,
+              "idp": false,
+              "lastName": "Коваль"
+            }
+          },
+          "repr": {
+            "citizenship": "Громадянин України"
+          },
+          "fieldStates": {},
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": false,
+              "reason": "Елемент ще не записано"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/choice-create/computed-name-from-typed-text",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Група в довіднику без груп",
+      "description": "Сценарій «Шаблон нового елемента — помилки параметрів і довідники, які не створюються з вибору», крок 3 «Група в довіднику без груп»",
+      "params": [
+        {
+          "name": "type",
+          "value": "contract"
+        },
+        {
+          "name": "isGroup",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Довідник «Договори» не має груп",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "isGroup",
+              "message": "Довідник «Договори» не має груп",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/isGroup"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/choice-create/errors-and-creatable",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

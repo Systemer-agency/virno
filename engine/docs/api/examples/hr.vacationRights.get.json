@@ -1,0 +1,116 @@
+{
+  "method": "hr.vacationRights.get",
+  "examples": [
+    {
+      "name": "На 08.05.2021 — коло «жінка», права немає",
+      "description": "Сценарій «Відпустка на дітей батькові: на 08.05.2021 права немає (коло — жінка), на 09.05.2021 — 10 днів (один з батьків)», крок 1 «На 08.05.2021 — коло «жінка», права немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "employee",
+          "value": "$father"
+        },
+        {
+          "name": "date",
+          "value": "2021-05-08"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "employee": "$father",
+          "date": "2021-05-08",
+          "workYears": [
+            {
+              "from": "2021-01-04",
+              "to": "2022-01-03",
+              "excluded": 0,
+              "counted": 125,
+              "kinds": [
+                {
+                  "kind": "ANNUAL",
+                  "kindLabel": "Щорічна основна",
+                  "entitled": "24",
+                  "accrued": "8",
+                  "opening": "0",
+                  "used": "0",
+                  "compensated": "0",
+                  "balance": "8",
+                  "deferredMartial": "0"
+                }
+              ]
+            }
+          ],
+          "totals": [
+            {
+              "kind": "ANNUAL",
+              "kindLabel": "Щорічна основна",
+              "balance": "8",
+              "deferredMartial": "0",
+              "advance": "0"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/norms/children-leave-scope-2021-05-09",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри методів кадрів неправильних типів — 1001 з усіма полями",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 3",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "employee",
+          "value": 12345
+        },
+        {
+          "name": "date",
+          "value": "31.12.2026"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Працівник»: некоректний ідентифікатор; Поле «Дата»: некоректна дата (очікується РРРР-ММ-ДД)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "employee",
+              "message": "Поле «Працівник»: некоректний ідентифікатор",
+              "code": "WRONG_UUID",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/employee"
+            },
+            {
+              "field": "date",
+              "message": "Поле «Дата»: некоректна дата (очікується РРРР-ММ-ДД)",
+              "code": "WRONG_DATE",
+              "rule": "date",
+              "params": null,
+              "pointer": "/date"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

@@ -1,0 +1,15 @@
+# Allowlist of `cargo xtask check-deps`, check `sqlite-dialect` (engine/xtask/README.md).
+# Constructions of SQLite that PostgreSQL does not have, outside the layer of the dialect: in the
+# production code of engine, mod-*, print, regforms, report-builder, server, channel, channel-*
+# — not the crate store, engine/src/platform/sql.rs or a schema.rs — the kinds ifnull
+# (IFNULL), pragma (PRAGMA, pragma_…(), rusqlite pragma_update/pragma_query*), sqlite_master
+# (sqlite_master, sqlite_schema), insert-or (INSERT OR REPLACE|IGNORE|…), last_insert_rowid (in
+# SQL and the rusqlite call), vacuum-into (VACUUM INTO). Key: `<kind> <file>`, count of places. A
+# new place names the helper of the layer to take. The rewrite only lowers; a growth needs
+# SQLITE_DIALECT_ALLOW_GROWTH='why'.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

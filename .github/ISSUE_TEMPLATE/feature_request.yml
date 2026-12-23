@@ -1,0 +1,35 @@
+name: Пропозиція
+description: Запропонувати нову можливість чи зміну
+title: "Пропозиція: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Дякуємо за ідею! Спершу пошукайте серед наявних Issues — можливо, таку пропозицію вже обговорюють.
+
+        **Не вкладайте справжніх даних підприємства.**
+  - type: textarea
+    id: problem
+    attributes:
+      label: Яке завдання Ви розв'язуєте
+      description: Що зараз незручно чи неможливо зробити в програмі і як часто це трапляється.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Що пропонуєте
+      description: "Як це мало б працювати: де в меню, які поля, які проводки чи звіти."
+    validations:
+      required: true
+  - type: textarea
+    id: norms
+    attributes:
+      label: Підстава в законодавстві
+      description: Якщо пропозиція стосується обліку чи звітності — норма (стаття Податкового кодексу, НП(С)БО, наказ, форма).
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Як Ви робите це зараз
+      description: Обхідні шляхи, інші програми, ручні розрахунки.

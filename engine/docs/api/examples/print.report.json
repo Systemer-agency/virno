@@ -1,0 +1,153 @@
+{
+  "method": "print.report",
+  "examples": [
+    {
+      "name": "ОСВ за жовтень у PDF",
+      "description": "Сценарій «Вивантаження відомості зарплати й документа нарахування — у журналі змін (хто, коли, що, період, формат), без сум; ОСВ — без запису», крок 9 «ОСВ за жовтень у PDF»",
+      "params": [
+        {
+          "name": "code",
+          "value": "trial_balance"
+        },
+        {
+          "name": "params",
+          "value": {
+            "org": "$org",
+            "from": "2026-10-01",
+            "to": "2026-10-31"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "fileName": "Оборотно-сальдова відомість ТОВ «Тестова організація», 01.10.2026–31.10.2026.pdf",
+          "contentType": "application/pdf",
+          "pages": 1,
+          "base64": "JVBERi0xLjcKJYCA…"
+        },
+        "x-truncated": {
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "audit/personal-data-export",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Звіти роздробу з розшифровкою і друковані форми",
+      "description": "Сценарій «Звіти роздробу з розшифровкою і друковані форми», підсумкові перевірки",
+      "params": [
+        {
+          "name": "code",
+          "value": "retail.goods_report"
+        },
+        {
+          "name": "params",
+          "value": {
+            "from": "2026-11-01",
+            "to": "2026-11-30",
+            "store": "$store",
+            "org": "$org"
+          }
+        },
+        {
+          "name": "form",
+          "value": "retail.goods_report_form"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "fileName": "Товарний звіт Магазин 01.11.2026 – 30.11.2026.pdf",
+          "contentType": "application/pdf",
+          "pages": 1,
+          "base64": "JVBERi0xLjcKJYCA…"
+        },
+        "x-truncated": {
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "retail/reports-and-forms",
+        "step": null,
+        "implicit": true
+      }
+    },
+    {
+      "name": "Рахунок, акт, накладна й акт звірки нерезиденту англійською і двома мовами; акт звірки у валюті договору й у гривні",
+      "description": "Сценарій «Рахунок, акт, накладна й акт звірки нерезиденту англійською і двома мовами; акт звірки у валюті договору й у гривні», перевірка кроку 13",
+      "params": [
+        {
+          "name": "code",
+          "value": "trade.reconciliation_act"
+        },
+        {
+          "name": "params",
+          "value": {
+            "from": "2026-10-01",
+            "to": "2026-10-31",
+            "counterparty": "$client",
+            "contract": "$wl1",
+            "org": "$org"
+          }
+        },
+        {
+          "name": "language",
+          "value": "EN"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "fileName": "Statement of Account Reconciliation with Northwind Analytics Ltd as of 31.10.2026.pdf",
+          "contentType": "application/pdf",
+          "pages": 1,
+          "base64": "JVBERi0xLjcKJYCA…"
+        },
+        "x-truncated": {
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "trade/print-english-nonresident",
+        "step": 13,
+        "implicit": true
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Наказ про облікову політику — реквізити, сталі номери пунктів, значення опцій; нова редакція змінює попередній наказ",
+      "description": "Сценарій «Наказ про облікову політику — реквізити, сталі номери пунктів, значення опцій; нова редакція змінює попередній наказ», перевірка кроку 5",
+      "params": [
+        {
+          "name": "code",
+          "value": "accounting_policy"
+        },
+        {
+          "name": "params",
+          "value": {
+            "date": "2025-12-31",
+            "org": "$org"
+          }
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "На 31.12.2025 облікова політика організації ще не діяла: оберіть дату, не ранішу за початок її першої редакції",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "engine-core/policy-order-print",
+        "step": 5,
+        "implicit": true
+      }
+    }
+  ],
+  "wrote": true
+}

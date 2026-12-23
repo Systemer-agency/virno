@@ -1,0 +1,627 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/ui/overflow_text/overflow_text.dart';
+import '../../../../core/models/sections.dart';
+import '../../../../core/ui/actions/app_commands.dart';
+import '../../../../core/ui/ds/ds.dart';
+import '../../../../core/ui/input_mode/input_mode.dart';
+import '../workspace_focus.dart';
+
+/// The «Усе в розділі» index of a section's workplace: every journal, catalog,
+/// report, processor and regulated form in the section menu, by group in menu
+/// order. A journal has «+» (Ins on its row does the same), a report has its «в
+/// обране» star (Ctrl+D on its row). The index is one Tab stop; ↑ ↓ move
+/// through the entries of every group in sequence.
+///
+/// [accordion] (a phone): each group is folded into a «Документи · 5» row; a
+/// tap (Enter, Space, →) unfolds one in place and folds it back (←); ↑ ↓ move
+/// through the group rows and the entries of the open ones. [columns]: the
+/// groups side by side (under the main column of a tablet, in a very wide
+/// window). In touch mode every entry is at least [DsSize.touchTarget] high.
+class SectionIndex extends StatefulWidget {
+  const SectionIndex({
+    super.key,
+    required this.section,
+    required this.favourites,
+    required this.onOpen,
+    required this.onCreate,
+    required this.onStar,
+    this.columns = 1,
+    this.accordion = false,
+  });
+
+  final SectionInfo section;
+
+  /// Codes of the favourite reports.
+  final List<String> favourites;
+  final ValueChanged<SectionItem> onOpen;
+
+  /// «+» of a journal and Ins on its row.
+  final ValueChanged<SectionItem> onCreate;
+
+  /// Adds the report to favourites or removes it.
+  final ValueChanged<String> onStar;
+
+  /// Columns of groups: two in a very wide window, two to four under the
+  /// main column.
+  final int columns;
+
+  /// The groups fold to their rows (a phone).
+  final bool accordion;
+
+  @override
+  State<SectionIndex> createState() => SectionIndexState();
+}
+
+class SectionIndexState extends State<SectionIndex> {
+  final _focus = RovingFocus('workspace-index');
+
+  /// Moves keyboard focus to the entry where Tab stops; `false` if there is
+  /// none.
+  bool focus() => _focus.focus();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// The groups unfolded on a phone, by their codes.
+  final _open = <String>{};
+
+  /// The position of group [code]'s row in the order of the entries.
+  final _headerAt = <String, int>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final section = widget.section;
+    final accordion = widget.accordion;
+    final touch = InputModeScope.of(context) == InputMode.touch;
+    var index = 0;
+    // The entries a finger or an arrow can currently reach: on a phone, the
+    // group rows and the entries of the open groups.
+    final reachable = <int>[];
+    _headerAt.clear();
+    final groups = <Widget>[];
+    final rowsOf = <List<Widget>>[];
+    for (final g in section.groups) {
+      final open = !accordion || _open.contains(g.code);
+      int? header;
+      if (accordion) {
+        header = index++;
+        _headerAt[g.code] = header;
+        reachable.add(header);
+      }
+      final rows = <Widget>[];
+      for (final item in g.items) {
+        final at = index++;
+        if (open) reachable.add(at);
+        rows.add(
+          _ItemRow(
+            item: item,
+            focusNode: _focus.node(at),
+            tall: touch || accordion,
+            onOpen: () => widget.onOpen(item),
+            onCreate: item.kind == MenuItemKind.document && item.create
+                ? () => widget.onCreate(item)
+                : null,
+            favourite: item.kind == MenuItemKind.report
+                ? widget.favourites.contains(item.code)
+                : null,
+            onStar: item.kind == MenuItemKind.report
+                ? () => widget.onStar(item.code)
+                : null,
+          ),
+        );
+      }
+      rowsOf.add(rows);
+      groups.add(
+        accordion
+            ? _FoldedGroup(
+                key: Key('section-group-${g.code}'),
+                group: g,
+                open: open,
+                focusNode: _focus.node(header!),
+                onToggle: () => _toggle(g.code),
+                rows: rows,
+              )
+            : _Group(key: Key('section-group-${g.code}'), group: g, rows: rows),
+      );
+    }
+    final count = index;
+    _focus.keep(count);
+    final body = widget.columns <= 1
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, g) in groups.indexed) ...[
+                if (i > 0 && !accordion)
+                  const SizedBox(height: DsWorkspace.indexGroupGap),
+                g,
+              ],
+            ],
+          )
+        : _columns(section.groups, rowsOf);
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (_, e) => accordion
+          ? _onAccordionKey(e, reachable)
+          : _focus.onKey(e, count: count, columns: 1),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle('Усе в розділі', key: Key('ws-index-title')),
+          if (!section.visible)
+            Padding(
+              padding: const EdgeInsets.only(top: DsSpace.sm),
+              child: Text(
+                'Розділ показано, бо ввімкнено «Показати всі розділи»: '
+                '${section.hiddenReason ?? 'організація його не використовує'}.',
+                style: DsText.captionMuted(context),
+              ),
+            ),
+          SizedBox(height: accordion ? DsSpace.xs : DsWorkspace.titleGap),
+          body,
+        ],
+      ),
+    );
+  }
+
+  /// Lays the groups out in [widget.columns] side-by-side columns, like
+  /// newspaper columns: down the first column and on to the next, with columns
+  /// of about equal length. A long group continues at the top of the next
+  /// column (without repeating its title), and a short one leaves no gap beside
+  /// a long one. The order of the entries, and of ↑ ↓, is the menu order.
+  Widget _columns(List<SectionGroup> groups, List<List<Widget>> rowsOf) {
+    final columns = widget.columns;
+    // A group title weighs about one and a half entries.
+    const title = 1.5;
+    var total = 0.0;
+    for (final rows in rowsOf) {
+      total += title + rows.length;
+    }
+    final target = total / columns;
+    final split = <List<Widget>>[[]];
+    var load = 0.0;
+    for (final (gi, g) in groups.indexed) {
+      final rows = rowsOf[gi];
+      var from = 0;
+      var first = true;
+      while (from < rows.length || (first && rows.isEmpty)) {
+        final room = target - load - (first ? title : 0);
+        final open = split.length < columns;
+        // A new column when this one is full: never a title alone at the bottom
+        // (at least two of its entries under it).
+        if (open && split.last.isNotEmpty && room < (first ? 2 : 1)) {
+          split.add([]);
+          load = 0;
+          continue;
+        }
+        var take = open ? room.floor().clamp(1, rows.length - from) : 0;
+        if (!open || take >= rows.length - from - 1) take = rows.length - from;
+        split.last.add(
+          _Group(
+            key: Key(
+              first
+                  ? 'section-group-${g.code}'
+                  : 'section-group-${g.code}-$from',
+            ),
+            group: g,
+            titled: first,
+            rows: rows.sublist(from, from + take),
+          ),
+        );
+        load += (first ? title : 0) + take;
+        from += take;
+        first = false;
+        if (rows.isEmpty) break;
+      }
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var c = 0; c < columns; c++) ...[
+          if (c > 0) const SizedBox(width: DsWorkspace.indexColumnGap),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (c < split.length)
+                  for (final (i, g) in split[c].indexed) ...[
+                    if (i > 0 && (g as _Group).titled)
+                      const SizedBox(height: DsWorkspace.indexGroupGap),
+                    g,
+                  ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Unfolds group [code] or folds it back; if the keyboard focus is inside a
+  /// folding group, it moves to the group's row.
+  void _toggle(String code) {
+    final header = _headerAt[code];
+    setState(() {
+      if (!_open.remove(code)) _open.add(code);
+    });
+    if (header == null || _open.contains(code)) return;
+    final inside = _focus.focusedIndex;
+    if (inside != null && inside != header) _focus.node(header).requestFocus();
+  }
+
+  /// The keys of the folded index: ↑ ↓ Home End over the [reachable]
+  /// entries; → unfolds the group of the focused row, ← folds the group the
+  /// focus is in.
+  KeyEventResult _onAccordionKey(KeyEvent event, List<int> reachable) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final keys = HardwareKeyboard.instance;
+    if (keys.isControlPressed ||
+        keys.isAltPressed ||
+        keys.isMetaPressed ||
+        keys.isShiftPressed) {
+      return KeyEventResult.ignored;
+    }
+    final at = _focus.focusedIndex;
+    if (at == null) return KeyEventResult.ignored;
+    final pos = reachable.indexOf(at);
+    if (pos < 0) return KeyEventResult.ignored;
+    // The group the entry belongs to: the last row of a group before it.
+    String? groupOf(int entry) {
+      String? found;
+      for (final MapEntry(:key, :value) in _headerAt.entries) {
+        if (value <= entry) found = key;
+      }
+      return found;
+    }
+
+    final int? to = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowUp => pos > 0 ? reachable[pos - 1] : null,
+      LogicalKeyboardKey.arrowDown =>
+        pos + 1 < reachable.length ? reachable[pos + 1] : null,
+      LogicalKeyboardKey.home => reachable.first,
+      LogicalKeyboardKey.end => reachable.last,
+      _ => null,
+    };
+    if (to != null) {
+      _focus.node(to).requestFocus();
+      return KeyEventResult.handled;
+    }
+    final group = groupOf(at);
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowRight
+          when group != null && !_open.contains(group):
+        _toggle(group);
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.arrowLeft
+          when group != null && _open.contains(group):
+        _toggle(group);
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.arrowUp ||
+          LogicalKeyboardKey.arrowDown ||
+          LogicalKeyboardKey.arrowLeft ||
+          LogicalKeyboardKey.arrowRight:
+        return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+}
+
+/// A group of the index: its name and its entries.
+class _Group extends StatelessWidget {
+  const _Group({
+    super.key,
+    required this.group,
+    required this.rows,
+    this.titled = true,
+  });
+
+  final SectionGroup group;
+  final List<Widget> rows;
+
+  /// Whether the group starts here (with its title); `false` if it continues
+  /// from the previous column.
+  final bool titled;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (titled)
+        Padding(
+          padding: const EdgeInsets.only(bottom: DsSpace.xs),
+          child: SectionTitle.minor(group.label),
+        ),
+      ...rows,
+    ],
+  );
+}
+
+/// An index group on a phone: a «Документи · 5 ⌄» row that a finger unfolds,
+/// with its entries below, unfolding and folding smoothly ([DsDuration.expand],
+/// [DsDuration.collapse]). A folded group keeps its entries built, but they
+/// take no taps, focus or room.
+class _FoldedGroup extends StatelessWidget {
+  const _FoldedGroup({
+    super.key,
+    required this.group,
+    required this.open,
+    required this.focusNode,
+    required this.onToggle,
+    required this.rows,
+  });
+
+  final SectionGroup group;
+  final bool open;
+  final FocusNode focusNode;
+  final VoidCallback onToggle;
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final header = InkWell(
+      key: Key('section-group-toggle-${group.code}'),
+      focusNode: focusNode,
+      onTap: onToggle,
+      borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: DsSize.touchTarget),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: group.label,
+                        style: DsText.strong(context),
+                      ),
+                      TextSpan(
+                        text: ' · ${group.items.length}',
+                        style: DsText.muted(context),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              AnimatedRotation(
+                turns: open ? 0.5 : 0,
+                duration: DsMotion.of(
+                  context,
+                  open ? DsDuration.expand : DsDuration.collapse,
+                ),
+                curve: DsMotion.standard,
+                child: Icon(
+                  Icons.expand_more,
+                  size: DsSize.iconLg,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        withSemanticsId(
+          'action:section-group-${group.code}',
+          Semantics(
+            button: true,
+            expanded: open,
+            label: '${group.label}: ${group.items.length}',
+            excludeSemantics: true,
+            onTap: onToggle,
+            child: header,
+          ),
+        ),
+        _Fold(
+          open: open,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rows,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// [child], either unfolded below its row or folded away entirely.
+class _Fold extends StatefulWidget {
+  const _Fold({required this.open, required this.child});
+
+  final bool open;
+  final Widget child;
+
+  @override
+  State<_Fold> createState() => _FoldState();
+}
+
+class _FoldState extends State<_Fold> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: DsDuration.expand,
+    reverseDuration: DsDuration.collapse,
+    value: widget.open ? 1 : 0,
+  );
+
+  late final Animation<double> _size = CurvedAnimation(
+    parent: _controller,
+    curve: DsMotion.standard,
+    reverseCurve: DsMotion.standardReverse,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller
+      ..duration = DsMotion.of(context, DsDuration.expand)
+      ..reverseDuration = DsMotion.of(context, DsDuration.collapse);
+  }
+
+  @override
+  void didUpdateWidget(_Fold old) {
+    super.didUpdateWidget(old);
+    if (widget.open != old.open) {
+      widget.open ? _controller.forward() : _controller.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizeTransition(
+    sizeFactor: _size,
+    alignment: Alignment.topCenter,
+    child: IgnorePointer(
+      ignoring: !widget.open,
+      child: ExcludeFocus(
+        excluding: !widget.open,
+        child: ExcludeSemantics(excluding: !widget.open, child: widget.child),
+      ),
+    ),
+  );
+}
+
+class _ItemRow extends StatelessWidget {
+  const _ItemRow({
+    required this.item,
+    required this.onOpen,
+    required this.focusNode,
+    this.tall = false,
+    this.onCreate,
+    this.favourite,
+    this.onStar,
+  });
+
+  final SectionItem item;
+  final VoidCallback onOpen;
+  final FocusNode focusNode;
+
+  /// A row a finger opens: at least [DsSize.touchTarget] high.
+  final bool tall;
+  final VoidCallback? onCreate;
+
+  /// Whether the report is a favourite; `null` if the entry is not a report.
+  final bool? favourite;
+  final VoidCallback? onStar;
+
+  /// Ctrl+D, the same key as in «Усі звіти».
+  static const starKey = PrimaryActivator(LogicalKeyboardKey.keyD);
+
+  IconData get _icon => switch (item.kind) {
+    MenuItemKind.document => Icons.list_alt_outlined,
+    MenuItemKind.catalog => Icons.menu_book_outlined,
+    MenuItemKind.report => Icons.table_chart_outlined,
+    MenuItemKind.processor => Icons.play_circle_outline,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final hint = item.hint;
+    // The line under the name: under it for a finger, in the tooltip for the
+    // mouse (a row of the index keeps one line).
+    final hintUnder = tall && hint != null;
+    // One line: a name too long for it is shown whole on hover, in the tooltip
+    // of its hint if it has one, otherwise in its own.
+    final Widget name = tall
+        ? Text(item.label)
+        : hint == null
+        ? OverflowText(item.label)
+        : Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final row = InkWell(
+      key: Key('section-item-${item.kind.name}-${item.code}'),
+      focusNode: focusNode,
+      onTap: onOpen,
+      borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: tall ? DsSize.touchTarget : DsWorkspace.indexRow,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
+          child: Row(
+            children: [
+              Icon(
+                _icon,
+                size: DsSize.iconSm,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: DsSpace.md),
+              Expanded(
+                child: hintUnder
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          name,
+                          Text(hint, style: DsText.captionMuted(context)),
+                        ],
+                      )
+                    : hint == null
+                    ? name
+                    : Tooltip(message: '${item.label}\n$hint', child: name),
+              ),
+              if (onCreate != null)
+                ToolbarIconButton(
+                  key: Key('section-create-${item.code}'),
+                  tooltip: AppCommands.withKey(
+                    context,
+                    'Створити',
+                    AppCommands.create,
+                  ),
+                  onPressed: onCreate,
+                  icon: Icons.add,
+                  dense: true,
+                  touchTarget: true,
+                  // Ins on the row is its key: Tab does not stop here
+                  inTabOrder: false,
+                ),
+              if (favourite case final fav?)
+                ToolbarIconButton(
+                  key: Key('section-fav-${item.code}'),
+                  tooltip: AppCommands.withKey(
+                    context,
+                    fav ? 'Вилучити з обраного' : 'Додати до обраного',
+                    starKey,
+                  ),
+                  onPressed: onStar,
+                  icon: fav ? Icons.star : Icons.star_outline,
+                  color: fav ? theme.colorScheme.favourite : null,
+                  // The small form of the button keeps the row's height; a
+                  // finger gets a square of DsSize.touchTarget.
+                  dense: true,
+                  touchTarget: true,
+                  // Ctrl+D on the row is its key: Tab does not stop here
+                  inTabOrder: false,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final keyed = CallbackShortcuts(
+      bindings: {starKey: ?onStar, AppCommands.create: ?onCreate},
+      child: row,
+    );
+    return withSemanticsId(
+      'item:${item.kind.name}:${item.code}',
+      item.visible ? keyed : Opacity(opacity: 0.5, child: keyed),
+    );
+  }
+}

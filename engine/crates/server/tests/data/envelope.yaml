@@ -1,0 +1,713 @@
+# The table «message → response» of the JSON-RPC envelope («one envelope for every level»).
+#
+# The expectation is the TARGET behaviour, not what the code does today. Its sources:
+#   - JSON-RPC 2.0, https://www.jsonrpc.org/specification: §4 request, §4.1 notification, §5
+#     response (the id of the request, null when it cannot be detected), §5.1 error codes, §6
+#     batch (no response to notifications only; an empty batch is one error), §7 examples;
+#   - decisions of the project, stricter than the specification or beside it:
+#       · params absent or null → {}; an array or any scalar → −32602 with the text below and
+#         data.kind INVALID_PARAMS. By §4 of the specification a scalar `params` makes the
+#         request invalid (−32600): the project answers −32602 instead, and a notification with
+#         a scalar gets no answer;
+#       · data.kind of −32601 and −32602; −32700 and −32600 carry no data;
+#       · the answers of a batch come in the order of its requests (the dispatchers do so,
+#         see the module docs of rpc.rs; the specification allows any order; written into the
+#         contract of the API);
+#       · the order of the checks of a call: JSON → envelope (jsonrpc, id,
+#         method) → the method in the registries (−32601) → params not an object (−32602) → the
+#         params of the dispatcher (background, requestId, dryRun: 1001) → the session (1007) →
+#         the access → the input (1001) → the handler;
+#       · a duplicated key of a request object: the last one wins (as serde_json reads it);
+#       · the texts of the protocol errors as `texts` below (published in docs/api/openrpc.json,
+#         components.errors: the texts of the errors do not change).
+# Where today's code differs, the pair (row, level) is in envelope.allow with its owner and the
+# answer it gives today; the test fails when a listed pair already matches or answers otherwise.
+#
+# Levels (all five unless `levels` says otherwise):
+#   engine    — App::handle_message as «Система» (the dispatcher of the engine);
+#   app       — the server of `ledgerd app` (AppState::dispatch_blocking → rpc::handle_message_as)
+#               with the session token of the first user of a base;
+#   app-anon  — the same server without a token;
+#   app-ended — the same server with the token of a session that was logged out;
+#   serve     — `ledgerd serve --db … --auth required`, without a token;
+#   http      — the same `serve` through `POST /rpc` of the router: the
+#               answer and the HTTP status — 204 for no answer, 200 for an answer, unless the row
+#               names its own `status`. Rows of the transport itself (`bytes`, `oversize`,
+#               `content_type`) go only there and to `http-app`;
+#   http-app  — `POST /rpc` of the router of `ledgerd app` with the session token of `app`, only
+#               for the rows that name it (the bounds of a body with a session). `oversize: every` —
+#               a body one byte past MAX_BODY_BYTES (32 MB), `oversize: without-session` — one byte
+#               past MAX_BODY_WITHOUT_SESSION (12 MB).
+# The methods of the rows that must succeed need no login (system.info.get, rpc.discover of the
+# engine, auth.status.get of the server); user.list, catalog.save and auth.logout need one.
+#
+# A row: `send` (a JSON value, sent serialized) or `text` (the raw body); `expect`:
+#   nothing                          — no response at all (§4.1, §6);
+#   {id, result: true}               — a success with this id;
+#   {id, error, message?}            — an error without `data` (−32700, −32600);
+#   {id, error, kind, message?}      — an error with data.kind;
+#   {id: null, id_text, …}           — the id compared as the text of the number;
+#   {batch: [ … ]}                   — an array of such, in the order of the requests;
+#   {each: { … }}                    — an array with one such answer per element of `repeat`.
+# `repeat: {count, item}` — a batch of `count` copies of `item` (`max` — the bound of the server,
+# `MAX_BATCH_ITEMS`; `max+1` — one past it).
+# `writes` — the levels where the call may change the base (a valid call of a writing method);
+# everywhere else the bases of the level must be the same after the row — every row of every
+# table and the schema, so also a write that leaves no operation in the journal of changes: a
+# notification that was refused shows nothing on the wire.
+# `unreachable` — a row of the target that no level here can send (the reason, and the
+# `owner` that makes it reachable); the test counts such rows.
+# A row that expects only errors must also get the same bytes on every level.
+
+texts:
+  not-object: &not-object "Некоректні параметри: параметри мають бути об'єктом з іменованими полями"
+  parse: &parse "Помилка розбору JSON"
+  invalid: &invalid "Некоректний запит JSON-RPC"
+  empty-batch: &empty-batch "Порожній пакет запитів"
+  not-found: &not-found "Метод «nope.thing.get» не знайдено"
+  reset-unavailable: &reset-unavailable "Метод «system.reset» недоступний у режимі app: базу скидають лише з інтерфейсу («Адміністрування → Ця база» або екран входу → «Керування базами…») з підтвердженням назвою і резервною копією"
+  batch-too-large: &batch-too-large "Пакет завеликий: щонайбільше 200 000 запитів в одному повідомленні"
+  not-json-type: &not-json-type "Запит має бути JSON: потрібен заголовок Content-Type: application/json"
+  too-big: &too-big "Запит завеликий: тіло запиту — щонайбільше 32 МБ"
+  body-without-session: &body-without-session "Запит без входу завеликий: тіло запиту — щонайбільше 12 МБ. Увійдіть у базу, щоб надіслати більший запит"
+  batch-without-session: &batch-without-session "Пакет без входу завеликий: щонайбільше 4 запити в одному повідомленні. Увійдіть у базу, щоб надіслати довший пакет"
+
+rows:
+  # --- the body ---------------------------------------------------------------------------------
+  - id: not-json
+    what: 'тіло не є JSON (§5.1, −32700, id null)'
+    text: '{"jsonrpc": "2.0", "method": "system.info.get", "params": ['
+    expect: {id: null, error: -32700, message: *parse}
+
+  - id: empty-body
+    what: 'порожнє тіло — −32700'
+    text: ''
+    expect: {id: null, error: -32700, message: *parse}
+
+  - id: blank-body
+    what: 'тіло з самих пробілів — −32700'
+    text: '   '
+    expect: {id: null, error: -32700, message: *parse}
+
+  - id: batch-not-json
+    what: 'пакет з некоректним JSON — одна помилка −32700, а не масив (§7, приклад)'
+    text: '[{"jsonrpc": "2.0", "method": "system.info.get", "id": 1}, {"jsonrpc"'
+    expect: {id: null, error: -32700, message: *parse}
+
+  - id: empty-batch
+    what: 'порожній пакет — одна помилка, не масив (§6)'
+    send: []
+    expect: {id: null, error: -32600, message: *empty-batch}
+
+  - id: batch-of-invalid-items
+    what: 'пакет з некоректних елементів — по помилці на кожен (§6, приклад «[1,2,3]»)'
+    send: [1, 2, 3]
+    expect:
+      batch:
+        - {id: null, error: -32600, message: *invalid}
+        - {id: null, error: -32600, message: *invalid}
+        - {id: null, error: -32600, message: *invalid}
+
+  - id: batch-of-notifications
+    what: 'пакет лише зі сповіщень — жодної відповіді, навіть порожнього масиву (§6)'
+    send:
+      - {jsonrpc: "2.0", method: system.info.get}
+      - {jsonrpc: "2.0", method: system.info.get, params: {}}
+      - {jsonrpc: "2.0", method: nope.thing.get}
+    expect: nothing
+
+  - id: mixed-batch
+    what: 'змішаний пакет — відповіді в порядку запитів, сповіщення пропущено (шість елементів — лише з сеансом: без нього межа FIX2, рядок mixed-batch-without-session)'
+    levels: [engine, app]
+    send: &mixed-six
+      - {jsonrpc: "2.0", method: system.info.get, id: 1}
+      - {jsonrpc: "2.0", method: system.info.get}
+      - 7
+      - {jsonrpc: "2.0", method: nope.thing.get, id: "b"}
+      - {jsonrpc: "2.0", method: system.info.get, params: [1], id: 3}
+      - {jsonrpc: "1.0", method: system.info.get, id: 4}
+    expect:
+      batch:
+        - {id: 1, result: true}
+        - {id: null, error: -32600, message: *invalid}
+        - {id: "b", error: -32601, kind: METHOD_NOT_FOUND, message: *not-found}
+        - {id: 3, error: -32602, kind: INVALID_PARAMS, message: *not-object}
+        - {id: 4, error: -32600, message: *invalid}
+
+  - id: mixed-batch-four
+    what: 'змішаний пакет у межах пакета без сеансу (4 елементи) — відповіді в порядку запитів на кожному рівні, сповіщення пропущено'
+    send:
+      - {jsonrpc: "2.0", method: system.info.get, id: 1}
+      - {jsonrpc: "2.0", method: system.info.get}
+      - 7
+      - {jsonrpc: "2.0", method: nope.thing.get, id: "b"}
+    expect:
+      batch:
+        - {id: 1, result: true}
+        - {id: null, error: -32600, message: *invalid}
+        - {id: "b", error: -32601, kind: METHOD_NOT_FOUND, message: *not-found}
+
+  - id: mixed-batch-without-session
+    what: 'той самий змішаний пакет з шести елементів без живого сеансу — одна −32600 з межею в data, жоден елемент не виконано (FIX2; кожен елемент рахується, і некоректний теж)'
+    levels: [app-anon, app-ended, serve, http]
+    send: *mixed-six
+    expect: {id: null, error: -32600, kind: BATCH_TOO_LARGE_WITHOUT_SESSION, message: *batch-without-session}
+
+  # --- an item that is not an object ---------------------------------------------------------------
+  - id: item-number
+    what: 'запит — число'
+    send: 1
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: item-string
+    what: 'запит — рядок'
+    send: "system.info.get"
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: item-null
+    what: 'запит — null'
+    send: null
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: response-not-request
+    what: 'відповідь замість запиту — немає method'
+    send: {jsonrpc: "2.0", result: 1, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: batch-item-empty-batch
+    what: 'елемент пакета — порожній масив (вкладених пакетів немає, §6)'
+    send: [[]]
+    expect:
+      batch:
+        - {id: null, error: -32600, message: *invalid}
+
+  - id: batch-item-batch
+    what: 'елемент пакета — масив із запитом (вкладений пакет не виконується)'
+    send:
+      - [{jsonrpc: "2.0", method: system.info.get, id: 1}]
+    expect:
+      batch:
+        - {id: null, error: -32600, message: *invalid}
+
+  - id: batch-item-batch-needs-login
+    what: 'елемент пакета — масив із запитом методу, що потребує входу (не виконується ні від кого)'
+    send:
+      - [{jsonrpc: "2.0", method: user.list, params: {}, id: 1}]
+    expect:
+      batch:
+        - {id: null, error: -32600, message: *invalid}
+
+  - id: batch-item-batch-write
+    what: 'елемент пакета — масив із записом: нічого не записано ні в базу, ні в базу метаданих'
+    send:
+      - [{jsonrpc: "2.0", method: catalog.save, params: {type: counterparty, item: {name: 'Вкладений', data: {}}}, id: 1}]
+    expect:
+      batch:
+        - {id: null, error: -32600, message: *invalid}
+
+  - id: batch-item-batch-reset
+    what: 'елемент пакета — масив із system.reset: базу не скидає ніхто'
+    send:
+      - [{jsonrpc: "2.0", method: system.reset, params: {}, id: 1}]
+    expect:
+      batch:
+        - {id: null, error: -32600, message: *invalid}
+
+  - id: batch-item-batch-prefs
+    what: 'елемент пакета — масив із записом без операції журналу (ui.prefs.set): нічого не записано'
+    send:
+      - [{jsonrpc: "2.0", method: ui.prefs.set, params: {values: {envelopeNested: "y"}}, id: 1}]
+    expect:
+      batch:
+        - {id: null, error: -32600, message: *invalid}
+
+  - id: batch-item-batch-notification-prefs
+    what: 'елемент пакета — масив зі сповіщенням ui.prefs.set: відповідь −32600, нічого не записано'
+    send:
+      - [{jsonrpc: "2.0", method: ui.prefs.set, params: {values: {envelopeNestedQuiet: "y"}}}]
+    expect:
+      batch:
+        - {id: null, error: -32600, message: *invalid}
+
+  - id: batch-item-batch-notification-reset
+    what: 'елемент пакета — масив зі сповіщенням system.reset: відповідь −32600, базу не скинуто'
+    send:
+      - [{jsonrpc: "2.0", method: system.reset, params: {}}]
+    expect:
+      batch:
+        - {id: null, error: -32600, message: *invalid}
+
+  # --- jsonrpc ---------------------------------------------------------------------------------------
+  - id: jsonrpc-missing
+    what: 'без jsonrpc — −32600 з id запиту (§5: id той самий, якщо його можна визначити)'
+    send: {method: system.info.get, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: jsonrpc-1.0
+    what: 'jsonrpc «1.0»'
+    send: {jsonrpc: "1.0", method: system.info.get, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: jsonrpc-number
+    what: 'jsonrpc — число 2.0, а не рядок'
+    send: {jsonrpc: 2.0, method: system.info.get, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: jsonrpc-missing-needs-login
+    what: 'без jsonrpc, метод потребує входу — конверт перевіряється раніше за вхід'
+    send: {method: user.list, params: {}, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: jsonrpc-missing-needs-login-no-id
+    what: 'без jsonrpc і без id — некоректний запит, а не сповіщення: відповідь з id null (§5.1, §7)'
+    send: {method: user.list}
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: jsonrpc-missing-server-method
+    what: 'без jsonrpc, метод сервера без входу'
+    levels: [app, app-anon, app-ended, serve]
+    send: {method: auth.status.get, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: jsonrpc-missing-server-needs-session
+    what: 'без jsonrpc, метод сервера, що потребує сеансу (auth.logout не виконується)'
+    levels: [app, app-anon, app-ended, serve]
+    send: {method: auth.logout, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: jsonrpc-bad-background
+    what: 'jsonrpc «1.0» і некоректний background — конверт раніше за параметри диспетчера'
+    send: {jsonrpc: "1.0", method: system.info.get, params: {background: 5}, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: method-unknown-bad-background
+    what: 'невідомий метод з некоректним background — −32601: метод шукають раніше за параметри диспетчера (ADR §8)'
+    send: {jsonrpc: "2.0", method: nope.thing.get, params: {background: 5}, id: 1}
+    expect: {id: 1, error: -32601, kind: METHOD_NOT_FOUND, message: *not-found}
+
+  # --- id --------------------------------------------------------------------------------------------
+  - id: id-object
+    what: 'id — об''єкт (дозволено лише рядок, число, null)'
+    send: {jsonrpc: "2.0", method: system.info.get, id: {a: 1}}
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: id-array
+    what: 'id — масив'
+    send: {jsonrpc: "2.0", method: system.info.get, id: [1]}
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: id-bool
+    what: 'id — булеве'
+    send: {jsonrpc: "2.0", method: system.info.get, id: true}
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: id-object-needs-login
+    what: 'id — об''єкт, метод потребує входу — конверт раніше за вхід'
+    send: {jsonrpc: "2.0", method: user.list, params: {}, id: {a: 1}}
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: id-null
+    what: 'id null — запит, а не сповіщення (§4.1): відповідь з id null'
+    send: {jsonrpc: "2.0", method: system.info.get, id: null}
+    expect: {id: null, result: true}
+
+  - id: id-fraction
+    what: 'id — дробове число (лише SHOULD NOT для клієнта): відповідь з тим самим id'
+    send: {jsonrpc: "2.0", method: system.info.get, id: 1.5}
+    expect: {id: 1.5, result: true}
+
+  - id: id-string
+    what: 'id — рядок'
+    send: {jsonrpc: "2.0", method: system.info.get, id: "abc"}
+    expect: {id: "abc", result: true}
+
+  - id: id-empty-string
+    what: 'id — порожній рядок'
+    send: {jsonrpc: "2.0", method: system.info.get, id: ""}
+    expect: {id: "", result: true}
+
+  # An integer id the server cannot repeat exactly — below −2^63 or 2^64 and more (by design):
+  # serde_json reads it as an f64, and an approximate id is another value (§5: the id
+  # of the answer MUST be the id of the request) — a client with exact integers would wait for an
+  # answer that never matches. The server cannot repeat it, so it refuses it visibly: −32600 with
+  # id null, as an id it cannot detect. Exact JSON numbers for the whole workspace
+  # (`arbitrary_precision`) are not taken for an id nobody sends.
+  - id: id-big-integer
+    what: 'id — ціле понад 2^64: сервер не може його точно повторити — −32600 з id null'
+    text: '{"jsonrpc": "2.0", "method": "system.info.get", "id": 123456789012345678901234567890}'
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: id-two-to-the-64
+    what: 'id — рівно 2^64: уже не ціле u64 — −32600 з id null'
+    text: '{"jsonrpc": "2.0", "method": "system.info.get", "id": 18446744073709551616}'
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: id-i64-min
+    what: 'id — найменше i64 (−2^63): повертається точно'
+    text: '{"jsonrpc": "2.0", "method": "system.info.get", "id": -9223372036854775808}'
+    expect: {id: null, id_text: "-9223372036854775808", result: true}
+
+  - id: id-below-i64-min
+    what: 'id — −2^63 − 1: уже не ціле i64, сервер не повторить його точно — −32600 з id null'
+    text: '{"jsonrpc": "2.0", "method": "system.info.get", "id": -9223372036854775809}'
+    expect: {id: null, error: -32600, message: *invalid}
+
+  - id: id-u64-max
+    what: 'id — найбільше u64: повертається точно'
+    text: '{"jsonrpc": "2.0", "method": "system.info.get", "id": 18446744073709551615}'
+    expect: {id: null, id_text: "18446744073709551615", result: true}
+
+  - id: id-exponent
+    what: 'id 1e3 — та сама величина іншим текстом: 1000.0'
+    text: '{"jsonrpc": "2.0", "method": "system.info.get", "id": 1e3}'
+    expect: {id: null, id_text: "1000.0", result: true}
+
+  - id: id-minus-zero
+    what: 'id -0 — та сама величина: -0.0'
+    text: '{"jsonrpc": "2.0", "method": "system.info.get", "id": -0}'
+    expect: {id: null, id_text: "-0.0", result: true}
+
+  - id: id-missing
+    what: 'без id — сповіщення: відповіді немає'
+    send: {jsonrpc: "2.0", method: system.info.get}
+    expect: nothing
+
+  - id: id-object-server-method
+    what: 'id — об''єкт, метод сервера'
+    levels: [app, app-anon, app-ended, serve]
+    send: {jsonrpc: "2.0", method: auth.status.get, id: {}}
+    expect: {id: null, error: -32600, message: *invalid}
+
+  # --- method ----------------------------------------------------------------------------------------
+  - id: method-missing
+    what: 'без method'
+    send: {jsonrpc: "2.0", id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: method-number
+    what: 'method — число'
+    send: {jsonrpc: "2.0", method: 5, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: method-null
+    what: 'method — null'
+    send: {jsonrpc: "2.0", method: null, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: method-object
+    what: 'method — об''єкт'
+    send: {jsonrpc: "2.0", method: {}, id: 1}
+    expect: {id: 1, error: -32600, message: *invalid}
+
+  - id: method-duplicated
+    what: 'ключ method двічі — діє останній (рішення проєкту: як читає serde_json)'
+    text: '{"jsonrpc": "2.0", "method": "nope.thing.get", "method": "system.info.get", "id": 1}'
+    expect: {id: 1, result: true}
+
+  - id: extra-member
+    what: 'зайвий ключ верхнього рівня — не помилка'
+    send: {jsonrpc: "2.0", method: system.info.get, id: 1, x: 1}
+    expect: {id: 1, result: true}
+
+  - id: method-unknown
+    what: 'невідомий метод — −32601 з data.kind (api-usecases §5.1), і без входу теж'
+    send: {jsonrpc: "2.0", method: nope.thing.get, params: {}, id: 1}
+    expect: {id: 1, error: -32601, kind: METHOD_NOT_FOUND, message: *not-found}
+
+  - id: method-empty
+    what: 'method — порожній рядок: невідомий метод'
+    send: {jsonrpc: "2.0", method: "", id: 1}
+    expect: {id: 1, error: -32601, kind: METHOD_NOT_FOUND}
+
+  - id: method-rpc-unknown
+    what: 'невідомий метод простору rpc'
+    send: {jsonrpc: "2.0", method: rpc.nope, id: 1}
+    expect: {id: 1, error: -32601, kind: METHOD_NOT_FOUND}
+
+  - id: method-unknown-params-array
+    what: 'невідомий метод з params-масивом — −32601: метод шукають раніше за params'
+    send: {jsonrpc: "2.0", method: nope.thing.get, params: [1], id: 1}
+    expect: {id: 1, error: -32601, kind: METHOD_NOT_FOUND, message: *not-found}
+
+  - id: method-unknown-params-string
+    what: 'невідомий метод з params-рядком — −32601: метод шукають раніше за params'
+    send: {jsonrpc: "2.0", method: nope.thing.get, params: "x", id: 1}
+    expect: {id: 1, error: -32601, kind: METHOD_NOT_FOUND, message: *not-found}
+
+  - id: system-reset-in-app-mode
+    what: 'system.reset у режимі app — методу немає: −32601 з data.kind'
+    levels: [app, app-anon, app-ended]
+    send: {jsonrpc: "2.0", method: system.reset, params: {}, id: 1}
+    expect: {id: 1, error: -32601, kind: METHOD_NOT_FOUND}
+
+  # The order of the checks of a call for a method this mode lacks: the method is looked up before
+  # `params` and `background` are judged, so the answer does not depend on their form — the same as
+  # with `params: {}` and as in the earlier releases. These rows hold the order (code, text and the `data.kind` of
+  # the row above: the server reads the declared mode of the method).
+  - id: system-reset-in-app-mode-params-array
+    what: 'system.reset у режимі app з масивом у params — те саме −32601: метод шукають раніше за params'
+    levels: [app, app-anon, app-ended]
+    send: {jsonrpc: "2.0", method: system.reset, params: [0], id: 1}
+    expect: {id: 1, error: -32601, kind: METHOD_NOT_FOUND, message: *reset-unavailable}
+
+  - id: system-reset-in-app-mode-bad-background
+    what: 'system.reset у режимі app з некоректним background — те саме −32601'
+    levels: [app, app-anon, app-ended]
+    send: {jsonrpc: "2.0", method: system.reset, params: {background: 5}, id: 1}
+    expect: {id: 1, error: -32601, kind: METHOD_NOT_FOUND, message: *reset-unavailable}
+
+  - id: rpc-discover
+    what: 'rpc.discover — без входу теж (опис API публічний: на цьому стоїть −32601 без входу)'
+    send: {jsonrpc: "2.0", method: rpc.discover, id: 1}
+    expect: {id: 1, result: true}
+
+  # --- params of a method of the engine ----------------------------------------------------------------
+  - id: params-absent
+    what: 'params відсутні — як {} (api-usecases §2)'
+    send: {jsonrpc: "2.0", method: system.info.get, id: 1}
+    expect: {id: 1, result: true}
+
+  - id: params-null
+    what: 'params null — як {} (api-usecases §2)'
+    send: {jsonrpc: "2.0", method: system.info.get, params: null, id: 1}
+    expect: {id: 1, result: true}
+
+  - id: params-object
+    what: 'params — об''єкт'
+    send: {jsonrpc: "2.0", method: system.info.get, params: {}, id: 1}
+    expect: {id: 1, result: true}
+
+  - id: params-array
+    what: 'params — масив (by-position не приймаємо)'
+    send: {jsonrpc: "2.0", method: system.info.get, params: [1, 2], id: 1}
+    expect: {id: 1, error: -32602, kind: INVALID_PARAMS, message: *not-object}
+
+  - id: params-empty-array
+    what: 'params — порожній масив'
+    send: {jsonrpc: "2.0", method: system.info.get, params: [], id: 1}
+    expect: {id: 1, error: -32602, kind: INVALID_PARAMS, message: *not-object}
+
+  - id: params-string
+    what: 'params — рядок'
+    send: {jsonrpc: "2.0", method: system.info.get, params: "x", id: 1}
+    expect: {id: 1, error: -32602, kind: INVALID_PARAMS, message: *not-object}
+
+  - id: params-number
+    what: 'params — число'
+    send: {jsonrpc: "2.0", method: system.info.get, params: 7, id: 1}
+    expect: {id: 1, error: -32602, kind: INVALID_PARAMS, message: *not-object}
+
+  - id: params-bool
+    what: 'params — булеве'
+    send: {jsonrpc: "2.0", method: system.info.get, params: true, id: 1}
+    expect: {id: 1, error: -32602, kind: INVALID_PARAMS, message: *not-object}
+
+  - id: params-string-needs-login
+    what: 'params — рядок, метод потребує входу — −32602 раніше за 1007'
+    send: {jsonrpc: "2.0", method: user.list, params: "x", id: 1}
+    expect: {id: 1, error: -32602, kind: INVALID_PARAMS, message: *not-object}
+
+  # --- params of a method of the server ------------------------------------------------------------------
+  - id: server-params-absent
+    what: 'метод сервера, params відсутні'
+    levels: [app, app-anon, app-ended, serve]
+    send: {jsonrpc: "2.0", method: auth.status.get, id: 1}
+    expect: {id: 1, result: true}
+
+  - id: server-params-null
+    what: 'метод сервера, params null'
+    levels: [app, app-anon, app-ended, serve]
+    send: {jsonrpc: "2.0", method: auth.status.get, params: null, id: 1}
+    expect: {id: 1, result: true}
+
+  - id: server-params-object
+    what: 'метод сервера, params — об''єкт'
+    levels: [app, app-anon, app-ended, serve]
+    send: {jsonrpc: "2.0", method: auth.status.get, params: {}, id: 1}
+    expect: {id: 1, result: true}
+
+  - id: server-params-array
+    what: 'метод сервера, params — масив'
+    levels: [app, app-anon, app-ended, serve]
+    send: {jsonrpc: "2.0", method: auth.status.get, params: [1, 2], id: 1}
+    expect: {id: 1, error: -32602, kind: INVALID_PARAMS, message: *not-object}
+
+  - id: server-params-string
+    what: 'метод сервера, params — рядок'
+    levels: [app, app-anon, app-ended, serve]
+    send: {jsonrpc: "2.0", method: auth.status.get, params: "x", id: 1}
+    expect: {id: 1, error: -32602, kind: INVALID_PARAMS, message: *not-object}
+
+  - id: server-params-number
+    what: 'метод сервера, params — число'
+    levels: [app, app-anon, app-ended, serve]
+    send: {jsonrpc: "2.0", method: auth.status.get, params: 7, id: 1}
+    expect: {id: 1, error: -32602, kind: INVALID_PARAMS, message: *not-object}
+
+  # --- a notification with an error ----------------------------------------------------------------------
+  - id: notification-unknown-method
+    what: 'сповіщення невідомого методу — помилки не видно (§4.1)'
+    send: {jsonrpc: "2.0", method: nope.thing.get}
+    expect: nothing
+
+  - id: notification-params-array
+    what: 'сповіщення з params-масивом'
+    send: {jsonrpc: "2.0", method: system.info.get, params: [1]}
+    expect: nothing
+
+  - id: notification-params-string
+    what: 'сповіщення з params-рядком (рішення проєкту: −32602, тож відповіді немає)'
+    send: {jsonrpc: "2.0", method: system.info.get, params: "x"}
+    expect: nothing
+
+  - id: notification-server-params-array
+    what: 'сповіщення методу сервера з params-масивом'
+    levels: [app, app-anon, app-ended, serve]
+    send: {jsonrpc: "2.0", method: auth.status.get, params: [1]}
+    expect: nothing
+
+  - id: notification-needs-login
+    what: 'сповіщення методу, що потребує входу (без входу — відмова, якої не видно)'
+    send: {jsonrpc: "2.0", method: user.list}
+    expect: nothing
+
+  - id: notification-write-needs-login
+    what: 'сповіщення запису: з входом виконується, без входу — відмова без сліду в базі'
+    writes: [engine, app]
+    send: {jsonrpc: "2.0", method: catalog.save, params: {type: counterparty, item: {name: 'Зі сповіщення', data: {}}}}
+    expect: nothing
+
+  - id: notification-prefs-needs-login
+    what: 'сповіщення запису без операції журналу: з входом виконується, без входу — відмова без сліду в базі'
+    writes: [engine, app]
+    send: {jsonrpc: "2.0", method: ui.prefs.set, params: {values: {envelopeQuiet: "y"}}}
+    expect: nothing
+
+  - id: notification-invalid-jsonrpc
+    what: '«сповіщення» з jsonrpc «1.0» — некоректний запит, на нього відповідають (§5.1)'
+    send: {jsonrpc: "1.0", method: system.info.get}
+    expect: {id: null, error: -32600, message: *invalid}
+
+  # --- what no level here can send -------------------------------------------------------------------------
+  - id: internal-error-of-the-thread
+    what: 'потік виклику впав (S/lib.rs, dispatch_logged): −32603 з data.kind INTERNAL, як у опублікованому INTERNAL'
+    unreachable: 'обробника, що падає поза catch_unwind рушія, у програмі немає, а тестового гачка в продуктивному коді не ставимо; відповідь будує rpc::Fallback (той самий kit), її тримає тест рівня сервера rpc::tests::a_failed_thread_answers_each_request_with_its_id; рядок стане досяжним, коли U5 дасть шляху сервера тестовий обробник'
+    owner: U5
+    send: {jsonrpc: "2.0", method: system.info.get, id: 1}
+    expect: {id: 1, error: -32603, kind: INTERNAL}
+
+  # --- the bound of a batch (MAX_BATCH_ITEMS of the server) ---
+  # The engine's own dispatcher (tools, tests) has no bound: the rows past it go on the server
+  # levels only.
+  - id: batch-at-the-bound
+    what: 'пакет рівно на межі — відповідь на кожен елемент (з сеансом; без нього — межа пакета без сеансу, рядок batch-at-the-bound-without-session)'
+    levels: [engine, app]
+    repeat: {count: max, item: 7}
+    expect: {each: {id: null, error: -32600, message: *invalid}}
+
+  - id: batch-at-the-bound-without-session
+    what: 'пакет рівно на загальній межі без живого сеансу — одна −32600 межі пакета без сеансу, жоден елемент не розібрано у відповідь'
+    levels: [app-anon, app-ended, serve, http]
+    repeat: {count: max, item: 7}
+    expect: {id: null, error: -32600, kind: BATCH_TOO_LARGE_WITHOUT_SESSION, message: *batch-without-session}
+
+  - id: batch-past-the-bound
+    what: 'пакет на один елемент більший за межу — одна −32600 з межею в data, жоден елемент не виконано (по HTTP без сеансу тіло ≈ 18 МБ — межа тіла без сеансу, рядок batch-past-the-bound-over-http-without-session)'
+    levels: [app, app-anon, app-ended, serve, http-app]
+    repeat: {count: max+1, item: {jsonrpc: "2.0", method: ui.prefs.set, params: {key: "envelope.bound", value: 1}}}
+    expect: {id: null, error: -32600, kind: BATCH_TOO_LARGE, message: *batch-too-large}
+
+  - id: batch-past-the-bound-over-http-without-session
+    what: 'той самий пакет по HTTP без живого сеансу: тіло ≈ 18 МБ понад межу тіла без сеансу — 413 до розбору, жоден елемент не прочитано (картка FIX3)'
+    levels: [http]
+    status: 413
+    repeat: {count: max+1, item: {jsonrpc: "2.0", method: ui.prefs.set, params: {key: "envelope.bound", value: 1}}}
+    expect: {id: null, error: -32600, kind: BODY_TOO_LARGE_WITHOUT_SESSION, message: *body-without-session}
+
+  # --- the writes of a batch (server::rpc::MAX_BATCH_WRITES = 100): a batch is not a
+  # transaction — each element takes the writer of the base for itself, and a batch of more
+  # writes is refused as a whole before any runs. The engine's own dispatcher has no bound.
+  - id: batch-writes-at-their-bound
+    what: 'сто записів у пакеті — кожен виконано, кожен зі своєю орендою записувача (межу рахує план повідомлення сервера: рівень HTTP із сеансом)'
+    levels: [http-app]
+    writes: [http-app]
+    repeat: {count: 100, item: {jsonrpc: "2.0", method: ui.prefs.set, params: {values: {envelope.writes: 1}}, id: 1}}
+    expect: {each: {id: 1, result: true}}
+
+  - id: batch-writes-past-their-bound
+    what: 'сто один запис у пакеті — 1006 BATCH_TOO_MANY_WRITES з межею в data на кожен елемент, жоден не виконано'
+    levels: [http-app]
+    repeat: {count: 101, item: {jsonrpc: "2.0", method: ui.prefs.set, params: {values: {envelope.writes: 1}}, id: 1}}
+    expect: {each: {id: 1, error: 1006, kind: BATCH_TOO_MANY_WRITES}}
+
+  # --- the bound of a message without a live session (server::MAX_BATCH_WITHOUT_SESSION = 4)
+  - id: batch-without-session-at-its-bound
+    what: 'чотири запити — межа пакета без сеансу: відповідь на кожен на кожному рівні'
+    repeat: {count: 4, item: {jsonrpc: "2.0", method: system.info.get, id: 1}}
+    expect: {each: {id: 1, result: true}}
+
+  - id: batch-without-session-past-its-bound
+    what: 'п''ять запитів без живого сеансу (без токена, завершений сеанс, serve без токена) — одна −32600 з межею в data, жоден елемент не виконано'
+    levels: [app-anon, app-ended, serve, http]
+    repeat: {count: 5, item: {jsonrpc: "2.0", method: system.info.get, id: 1}}
+    expect: {id: null, error: -32600, kind: BATCH_TOO_LARGE_WITHOUT_SESSION, message: *batch-without-session}
+
+  - id: batch-with-session-past-the-bound-without-session
+    what: 'п''ять запитів із сеансом (і на рівні рушія) — межі пакета без сеансу немає, відповідь на кожен'
+    levels: [engine, app]
+    repeat: {count: 5, item: {jsonrpc: "2.0", method: system.info.get, id: 1}}
+    expect: {each: {id: 1, result: true}}
+
+  - id: notifications-without-session-past-its-bound
+    what: 'п''ять сповіщень без живого сеансу — та сама одна −32600: межа рахує елементи, а не відповіді'
+    levels: [app-anon, app-ended, serve, http]
+    repeat: {count: 5, item: {jsonrpc: "2.0", method: ui.prefs.set, params: {key: "envelope.anonymous", value: 1}}}
+    expect: {id: null, error: -32600, kind: BATCH_TOO_LARGE_WITHOUT_SESSION, message: *batch-without-session}
+
+  # --- the transport (levels http and http-app only) ------------------------------------------------
+  - id: http-notification
+    what: 'сповіщення по HTTP — 204 без тіла'
+    levels: [http]
+    send: {jsonrpc: "2.0", method: system.info.get}
+    expect: nothing
+
+  - id: http-not-json-type
+    what: 'тип вмісту не JSON — 415 з −32600, текст транспорту'
+    content_type: text/plain
+    status: 415
+    send: {jsonrpc: "2.0", method: system.info.get, id: 1}
+    expect: {id: null, error: -32600, message: *not-json-type}
+
+  - id: http-too-big
+    what: 'тіло понад MAX_BODY_BYTES із живим сеансом — 413 з −32600, а не текст фреймворку'
+    oversize: every
+    levels: [http-app]
+    status: 413
+    expect: {id: null, error: -32600, message: *too-big}
+
+  # the bound of a body without a live session (server::MAX_BODY_WITHOUT_SESSION = 12 MB),
+  # told from the headers before the body is read
+  - id: http-too-big-without-session
+    what: 'тіло понад MAX_BODY_WITHOUT_SESSION без живого сеансу — 413 з −32600 і межею в data; тіло не прочитано'
+    oversize: without-session
+    levels: [http]
+    status: 413
+    expect: {id: null, error: -32600, kind: BODY_TOO_LARGE_WITHOUT_SESSION, message: *body-without-session}
+
+  - id: http-past-every-bound-without-session
+    what: 'тіло понад MAX_BODY_BYTES без живого сеансу — та сама відмова межі без сеансу'
+    oversize: every
+    levels: [http]
+    status: 413
+    expect: {id: null, error: -32600, kind: BODY_TOO_LARGE_WITHOUT_SESSION, message: *body-without-session}
+
+  - id: http-past-the-bound-without-session-in-a-session
+    what: 'тіло понад MAX_BODY_WITHOUT_SESSION із живим сеансом — прочитано й розібрано: межі без сеансу немає (тут тіло з пробілів — −32700)'
+    oversize: without-session
+    levels: [http-app]
+    expect: {id: null, error: -32700, message: *parse}
+
+  - id: http-not-utf8
+    what: 'тіло не UTF-8 — −32700 з тілом JSON-RPC, а не 400 текстом фреймворку'
+    bytes: [123, 34, 106, 115, 111, 110, 114, 112, 99, 34, 58, 255, 125]
+    expect: {id: null, error: -32700, message: *parse}

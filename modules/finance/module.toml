@@ -1,0 +1,10 @@
+code = "finance"
+name = "Кредити, депозити й оренда"
+tier = "ledger"
+type = "FinanceModule"
+order = 190
+requires = ["assets"]
+
+[[client]]
+file = "../../engine/app/lib/features/finance/finance_module.dart"
+name = "financeModule"

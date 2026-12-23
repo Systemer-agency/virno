@@ -1,0 +1,7 @@
+error[E0433]: cannot find module or crate `mod_cash` in this scope
+ --> tests/typed_ui/reference_to_another_module.rs:6:5
+  |
+6 | use mod_cash::documents::bank_payment::model::BankPayment;
+  |     ^^^^^^^^ use of unresolved module or unlinked crate `mod_cash`
+  |
+  = help: if you wanted to use a crate named `mod_cash`, use `cargo add mod_cash` to add it to your `Cargo.toml`

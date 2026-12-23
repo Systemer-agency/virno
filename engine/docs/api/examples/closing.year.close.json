@@ -1,0 +1,152 @@
+{
+  "method": "closing.year.close",
+  "examples": [
+    {
+      "name": "Закриття року",
+      "description": "Сценарій «Закриття року — реформація балансу, баланс 1-м і звіт 2-м», крок 21 «Закриття року»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "year": 2026,
+          "closed": true,
+          "months": [
+            {
+              "org": "$org",
+              "period": "2026-01",
+              "label": "Січень 2026",
+              "closed": true,
+              "status": "CLOSED",
+              "docId": "$month_closing:ЗМ-000001:2026-01-31",
+              "lockDate": "2026-01-31",
+              "error": null,
+              "notices": []
+            },
+            {
+              "org": "$org",
+              "period": "2026-02",
+              "label": "Лютий 2026",
+              "closed": true,
+              "status": "CLOSED",
+              "docId": "$month_closing:ЗМ-000002:2026-02-28",
+              "lockDate": "2026-02-28",
+              "error": null,
+              "notices": []
+            },
+            {
+              "org": "$org",
+              "period": "2026-03",
+              "label": "Березень 2026",
+              "closed": true,
+              "status": "CLOSED",
+              "docId": "$month_closing:ЗМ-000003:2026-03-31",
+              "lockDate": "2026-03-31",
+              "error": null,
+              "notices": []
+            }
+          ],
+          "checks": [
+            {
+              "severity": "INFO",
+              "code": "statements.balance_ok",
+              "message": "Баланс на 31.12.2026: актив = пасив = 90 000,00 грн"
+            },
+            {
+              "severity": "INFO",
+              "code": "statements.line2350_ok",
+              "message": "Рядок 2350 «Чистий прибуток (збиток)» -158 169,79 грн дорівнює зміні рахунку 44 за період"
+            },
+            {
+              "severity": "INFO",
+              "code": "engine.year_result_closed",
+              "message": "Рахунки доходів і витрат та рахунок 79 на кінець року закрито"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/months": 9
+        }
+      },
+      "x-source": {
+        "case": "_examples/year-closing",
+        "step": 21,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "2028 рік раніше за 2027 — відмова",
+      "description": "Сценарій «Закриття року — з місяця після останнього закритого, облік не з січня, наступний рік лише після попереднього», крок 5 «2028 рік раніше за 2027 — відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2028
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Місяці закриваються послідовно: спершу закрийте січень 2027",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "closing/year-closing-sequence",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Рік поза діапазоном",
+      "description": "Сценарій «Закриття двох організацій незалежне; помилки параметрів методів закриття», крок 11 «Рік поза діапазоном»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 1990
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Рік 1990 поза допустимим діапазоном 2000–2100",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "year",
+              "message": "Рік 1990 поза допустимим діапазоном 2000–2100",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/year"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/closing-two-orgs-and-params",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

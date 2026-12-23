@@ -1,0 +1,240 @@
+{
+  "method": "statements.package.get",
+  "examples": [
+    {
+      "name": "X12 — склад «мале» для великого підприємства не дозволено; звітність — за МСФЗ",
+      "description": "Сценарій «Категорія — показники з обліку й картки, межі «мале/середнє/велике», обов'язкове правило двох років поспіль, МСФЗ», крок 10 «X12 — склад «мале» для великого підприємства не дозволено; звітність — за МСФЗ»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "to",
+          "value": "2027-03-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "period": {
+            "from": "2027-01-01",
+            "to": "2027-03-31"
+          },
+          "framework": "SMALL",
+          "forms": [
+            "…",
+            "…"
+          ],
+          "controls": [
+            "…",
+            "…",
+            "…"
+          ],
+          "diagnostics": [
+            "…"
+          ],
+          "approvable": false,
+          "blocking": [
+            "Контроль X12: склад звітності (фінансова звітність малого підприємства (форми № 1-м, № 2-м)) не простіший, ніж дозволяє категорія (велике підприємство) — не виконується: для категорії «велике підприємство» потрібна повна фінансова звітність (форми № 1–5)"
+          ],
+          "snapshot": null
+        },
+        "x-truncated": {
+          "/forms/0": 17,
+          "/forms/1": 17,
+          "/controls/0": 5,
+          "/controls/1": 5,
+          "/controls/2": 5,
+          "/diagnostics/0": 4
+        }
+      },
+      "x-source": {
+        "case": "statements/category-sources-borders-two-year-rule",
+        "step": 10,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Склад «мале» — 1-м і 2-м",
+      "description": "Сценарій «Склад комплекту звітності — квартал і рік, повна, мала, мікро; X11 з декларацією», крок 5 «Склад «мале» — 1-м і 2-м»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        },
+        {
+          "name": "framework",
+          "value": "SMALL"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "period": {
+            "from": "2026-01-01",
+            "to": "2026-12-31"
+          },
+          "framework": "SMALL",
+          "forms": [
+            {
+              "form": "1-м",
+              "edition": "2026.1",
+              "id": "1-м@2026.1",
+              "title": "Баланс",
+              "kind": "BALANCE",
+              "framework": "SMALL",
+              "dkud": "1801006",
+              "step": 100,
+              "unit": "тис. грн з одним десятковим знаком",
+              "verified": true,
+              "notes": "…",
+              "period": "…",
+              "columns": "…",
+              "lines": "…",
+              "tables": [],
+              "diagnostics": "…",
+              "controls": "…"
+            },
+            {
+              "form": "2-м",
+              "edition": "2026.1",
+              "id": "2-м@2026.1",
+              "title": "Звіт про фінансові результати",
+              "kind": "INCOME",
+              "framework": "SMALL",
+              "dkud": "1801007",
+              "step": 100,
+              "unit": "тис. грн з одним десятковим знаком",
+              "verified": true,
+              "notes": "…",
+              "period": "…",
+              "columns": "…",
+              "lines": "…",
+              "tables": [],
+              "diagnostics": [],
+              "controls": "…"
+            }
+          ],
+          "controls": [
+            {
+              "id": "X2",
+              "label": "рядок 2350 дорівнює зміні рядка 1420 з урахуванням розподілу прибутку",
+              "ok": true,
+              "severity": "WARNING",
+              "message": "Контроль X2: рядок 2350 дорівнює зміні рядка 1420 з урахуванням розподілу прибутку — виконано"
+            },
+            {
+              "id": "X11",
+              "label": "рядки 01 і 02 декларації з податку на прибуток відповідають доходам і фінансовому результату до оподаткування",
+              "ok": true,
+              "severity": "ERROR",
+              "message": "Контроль X11: рядки 01 і 02 декларації з податку на прибуток відповідають доходам і фінансовому результату до оподаткування — виконано"
+            }
+          ],
+          "diagnostics": [],
+          "approvable": true,
+          "blocking": [],
+          "snapshot": null
+        },
+        "x-truncated": {
+          "/forms/0/notes": 3,
+          "/forms/0/lines": 3,
+          "/forms/0/controls": 3,
+          "/forms/1/notes": 3,
+          "/forms/1/lines": 3,
+          "/forms/1/controls": 3,
+          "/forms/0/period": 2,
+          "/forms/0/columns": 2,
+          "/forms/0/diagnostics": 1,
+          "/forms/1/period": 2,
+          "/forms/1/columns": 2
+        }
+      },
+      "x-source": {
+        "case": "statements/package-composition-by-framework",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Фінансова звітність — не для ФОП",
+      "description": "Сценарій «Демо-ФОП: декларація F0103309 за рік з додатком 1 проходить XSD; форми юросіб не подаються», крок 3 «Фінансова звітність — не для ФОП»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Фізична особа — підприємець не складає фінансову звітність за НП(С)БО (Закон № 996-XIV, ст. 2): для ФОП є книга обліку доходів і декларація платника єдиного податку",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "demo/fop3-regforms",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Помилки параметрів методів фінзвітності — усі поля одразу, українською",
+      "description": "Сценарій «Помилки параметрів методів фінзвітності — усі поля одразу, українською», крок 4",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "to",
+          "value": "2026-03-31"
+        },
+        {
+          "name": "framework",
+          "value": "medium"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Склад звітності»: недопустиме значення «medium» (допустимі: MICRO, SMALL, FULL)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "framework",
+              "message": "Поле «Склад звітності»: недопустиме значення «medium» (допустимі: MICRO, SMALL, FULL)",
+              "code": "NOT_ALLOWED_VALUE",
+              "rule": "one_of",
+              "params": [
+                "MICRO",
+                "SMALL",
+                "FULL"
+              ],
+              "pointer": "/framework"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/validation-errors",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

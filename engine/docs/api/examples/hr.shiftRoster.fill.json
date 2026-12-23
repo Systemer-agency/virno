@@ -1,0 +1,227 @@
+{
+  "method": "hr.shiftRoster.fill",
+  "examples": [
+    {
+      "name": "Графік змінності на листопад заповнюється змінами циклу 2/2 — лише працівник цього графіка",
+      "description": "Сценарій «Норма часу за графіком: п'ятиденка 21 / 168, шестиденка 27 / 179, змінний 2/2 по 12 год — 16 / 192», крок 2 «Графік змінності на листопад заповнюється змінами циклу 2/2 — лише працівник цього графіка»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.shift_roster",
+            "org": "$org",
+            "date": "2026-11-05",
+            "header": {
+              "period": "2026-11",
+              "workSchedule": "$shifts"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "type": "hr.shift_roster",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-05",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "period": "2026-11",
+            "workSchedule": "$shifts",
+            "workSchedule$": "Змінний 2/2 по 12 год"
+          },
+          "tables": {
+            "cells": [
+              {
+                "employee": "$lysenko",
+                "date": "2026-11-01",
+                "hours": "12",
+                "employee$": "Лисенко Тарас Миколайович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              },
+              {
+                "employee": "$lysenko",
+                "date": "2026-11-02",
+                "hours": "12",
+                "employee$": "Лисенко Тарас Миколайович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              },
+              {
+                "employee": "$lysenko",
+                "date": "2026-11-05",
+                "hours": "12",
+                "employee$": "Лисенко Тарас Миколайович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ]
+          },
+          "totals": {},
+          "parties": [
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$lysenko",
+              "name": "Лисенко Тарас Миколайович"
+            },
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 1,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$lysenko",
+              "name": "Лисенко Тарас Миколайович"
+            },
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 2,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$lysenko",
+              "name": "Лисенко Тарас Миколайович"
+            }
+          ],
+          "typeLabel": "Графік змінності",
+          "org$": "ТОВ «Тестова організація»",
+          "warnings": [
+            {
+              "field": "date",
+              "message": "Графік змінності доводять до відома працівників, як правило, не пізніше ніж за місяць до введення: до 01.10.2026 (ст. 58 КЗпП; Типові правила внутрішнього трудового розпорядку, перевірити)",
+              "code": "hr.shift_roster_late_notice",
+              "fix": {
+                "kind": "ACTION",
+                "target": "DOCUMENT",
+                "object": "hr.shift_roster",
+                "how": "Затвердьте графік змінності й доведіть його до відома працівників не пізніше ніж за місяць до введення"
+              }
+            }
+          ],
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "matrixInfo": {
+            "cells": {
+              "rowInfo": [
+                {
+                  "employee": "$lysenko",
+                  "employee$": "Лисенко Тарас Миколайович",
+                  "totalHours": "192"
+                }
+              ],
+              "colInfo": [
+                {
+                  "date": "2026-11-01",
+                  "dayHours": "12"
+                },
+                {
+                  "date": "2026-11-02",
+                  "dayHours": "12"
+                },
+                {
+                  "date": "2026-11-03"
+                }
+              ]
+            }
+          },
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/tables/cells": 13,
+          "/parties": 13,
+          "/availableActions": 5,
+          "/matrixInfo/cells/colInfo": 27
+        }
+      },
+      "x-source": {
+        "case": "hr/work-schedule-norms",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри методів кадрів неправильних типів — 1001 з усіма полями",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 17",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.shift_roster",
+            "org": "$org",
+            "date": "2026-10-30",
+            "header": {
+              "period": "2026-12"
+            }
+          }
+        },
+        {
+          "name": "employees",
+          "value": [
+            "not-a-uuid"
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Працівники»: некоректний ідентифікатор",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "employees[0]",
+              "message": "Поле «Працівники»: некоректний ідентифікатор",
+              "code": "WRONG_UUID",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/employees/0"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 17,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

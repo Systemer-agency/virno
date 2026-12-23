@@ -1,0 +1,27 @@
+error[E0432]: unresolved import `kernel`
+ --> tests/seal_ui/prior_year_figure_forged.rs:5:5
+  |
+5 | use kernel::{Amount, Sourced};
+  |     ^^^^^^
+  |
+help: a similar path exists
+  |
+5 | use engine::kernel::{Amount, Sourced};
+  |     ++++++++
+
+error[E0423]: cannot initialize a tuple struct which contains private fields
+ --> tests/seal_ui/prior_year_figure_forged.rs:8:5
+  |
+8 |     PriorYearFigure(Sourced::from_ledger(Amount::ZERO))
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: a struct named `PriorYearFigure` exists in another namespace
+note: constructor is not visible here due to private fields
+ --> $WORKSPACE/engine/crates/engine/src/accounting/year_frame/prior_year.rs
+  |
+  |     pub struct PriorYearFigure(Sourced<Amount>);
+  |                                ^^^^^^^^^^^^^^^ private field
+help: you might have meant to use the `of_port` associated function
+  |
+8 |     PriorYearFigure::of_port(Sourced::from_ledger(Amount::ZERO))
+  |                    +++++++++

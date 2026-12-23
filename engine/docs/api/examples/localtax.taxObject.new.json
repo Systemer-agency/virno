@@ -1,0 +1,80 @@
+{
+  "method": "localtax.taxObject.new",
+  "examples": [
+    {
+      "name": "Чернетка об'єкта нерухомості",
+      "description": "Сценарій «Об'єкт оподаткування з картки ОЗ — будівля на 103 дає чернетку об'єкта нерухомості; як ділянка — помилка», крок 1 «Чернетка об'єкта нерухомості»",
+      "params": [
+        {
+          "name": "asset",
+          "value": "$building"
+        },
+        {
+          "name": "kind",
+          "value": "localtax.real_estate"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "type": "localtax.real_estate",
+          "name": "Склад",
+          "data": {
+            "org": "$org",
+            "asset": "$building",
+            "expense": {
+              "account": "93",
+              "analytics": {
+                "expense_item": "$expense_item:depreciation"
+              }
+            }
+          }
+        }
+      },
+      "x-source": {
+        "case": "local-taxes/object-from-fixed-asset",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Будівля — не земельна ділянка",
+      "description": "Сценарій «Об'єкт оподаткування з картки ОЗ — будівля на 103 дає чернетку об'єкта нерухомості; як ділянка — помилка», крок 2 «Будівля — не земельна ділянка»",
+      "params": [
+        {
+          "name": "asset",
+          "value": "$building"
+        },
+        {
+          "name": "kind",
+          "value": "localtax.land_plot"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Основний засіб «Склад» обліковується на рахунку 103, а об'єкт цього виду — на рахунку 101",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "kind",
+              "message": "Основний засіб «Склад» обліковується на рахунку 103, а об'єкт цього виду — на рахунку 101",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/kind"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "local-taxes/object-from-fixed-asset",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

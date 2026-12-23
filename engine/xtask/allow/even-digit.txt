@@ -1,0 +1,10 @@
+# Allowlist of `cargo xtask check-deps`, check `even-digit` (engine/xtask/README.md).
+# The rounding to the even digit has one owner, kernel::Rounding::even_digit (Інструкція
+# № 286, додаток, п. 3): the identifier MidpointNearestEven in the production code of
+# every crate but kernel. The list is empty and stays so (a ban). Key: file, count.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

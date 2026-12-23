@@ -1,0 +1,57 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade
+# (engine/crates/server/tests/api_docs.rs). Код ЄДРПОУ 46777779 вигаданий, з правильним
+# контрольним розрядом.
+topic: create_counterparty
+label: Створити контрагента і договір
+module: engine
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 70
+summary: Перевірити код ЄДРПОУ, переконатися, що такого контрагента ще немає, створити його із заготовки і договір продажу з ним
+demo: demo_trade
+norms:
+  - "Наказ Мінфіну № 291: аналітика рахунків 36, 37, 63, 68 — за контрагентами і договорами"
+  - "Положення про ЄДРПОУ (постанова КМУ № 499 від 22.06.2005): ідентифікаційний код з контрольним розрядом (норму ще звіряємо)"
+notes:
+  - "Поля довідників — api.schema {ref: \"catalog:counterparty\"} і {ref: \"catalog:contract\"}."
+  - "Знайшли контрагента з тим самим кодом — не створюйте другого: візьміть наявного."
+  - "Платнику ПДВ потрібен ІПН (vatPayer: true, ipn) — від цього залежать податкові накладні."
+  - "Договір належить організації (data.org) і контрагенту; вид договору kind: SALE — з покупцем, PURCHASE — з постачальником."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Перевірити контрольний розряд коду ЄДРПОУ
+    call: org.requisites.validate
+    params: {edrpou: "46777779"}
+    expect: {/warnings: []}
+    note: Непорожній warnings — код набрано з помилкою; уточніть його в людини
+  - title: Чи немає вже такого контрагента
+    call: catalog.list
+    params: {type: counterparty, org: $org, search: "46777779"}
+    expect: {/total: 0}
+  - title: Заготовка контрагента
+    call: catalog.new
+    params: {type: counterparty, org: $org, name: ТОВ «Гамма-Трейд»}
+    save: {counterparty_draft: /item}
+  - title: Записати контрагента
+    call: catalog.save
+    params:
+      type: counterparty
+      item:
+        $merge: $counterparty_draft
+        data: {kind: LEGAL, edrpou: "46777779", fullName: Товариство з обмеженою відповідальністю «Гамма-Трейд»}
+    save: {counterparty: /id}
+  - title: Заготовка договору (організація вже заповнена)
+    call: catalog.new
+    params: {type: contract, org: $org, name: Договір поставки № Г-1}
+    save: {contract_draft: /item}
+  - title: Записати договір продажу з контрагентом
+    call: catalog.save
+    params:
+      type: contract
+      item:
+        $merge: $contract_draft
+        data: {counterparty: $counterparty, kind: SALE}
+    save: {contract: /id}
+    expect: {/data/kind: SALE}

@@ -1,0 +1,17 @@
+error[E0603]: function `book_difference` is private
+ --> tests/seal_ui/debt_difference_outside_calculator.rs:8:23
+  |
+8 | use engine::fx::debt::book_difference;
+  |                       ^^^^^^^^^^^^^^^ private function
+  |
+note: the function `book_difference` is defined here
+ --> $WORKSPACE/engine/crates/engine/src/accounting/fx/debt.rs
+  |
+  | / pub(crate) fn book_difference(
+  | |     ctx: &dyn PostingReads,
+  | |     set: &mut MovementSet,
+  | |     org: &Id,
+... |
+  | |     line: i64,
+  | | ) -> Result<()> {
+  | |_______________^

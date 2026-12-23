@@ -1,0 +1,15 @@
+error[E0382]: borrow of moved value: `sp`
+ --> tests/seal_ui/savepoint_after_release.rs:9:5
+  |
+7 |     let mut sp = ctx.begin_savepoint()?;
+  |         ------ move occurs because `sp` has type `engine::ctx::Savepoint<'_, '_>`, which does not implement the `Copy` trait
+8 |     sp.release()?;
+  |        --------- `sp` moved due to this method call
+9 |     sp.notify(engine::audit::AuditEntity::Engine, 1, "AFTER");
+  |     ^^ value borrowed here after move
+  |
+note: `engine::ctx::Savepoint::<'_, '_>::release` takes ownership of the receiver `self`, which moves `sp`
+ --> $WORKSPACE/engine/crates/engine/src/platform/ctx.rs
+  |
+  |     pub fn release(mut self) -> Result<()> {
+  |                        ^^^^

@@ -1,0 +1,4459 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "code": "vat",
+ "kind": "MODULE",
+ "label": "ПДВ",
+ "summary": "Податкові накладні, ЄРПН, декларація",
+ "methods": [
+  {
+   "name": "vat.correctionPlan.get",
+   "summary": "План виправлення декларації з ПДВ: уточнюючий розрахунок, звітна нова або нічого",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.dataTable.get",
+   "summary": "Таблиця даних платника ПДВ",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.dataTable.set",
+   "summary": "Записати таблицю даних платника ПДВ",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "vat.deadline.list",
+   "summary": "Граничні строки реєстрації ПН / РК",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.declaration.get",
+   "summary": "Декларація з ПДВ за наказом № 21 у ред. наказу № 400 (рядки, додатки, перегляд файлу J0200126)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.declarationSettings.get",
+   "summary": "Налаштування декларації з ПДВ за місяць (податковий борг, бюджетне відшкодування)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.declarationSettings.set",
+   "summary": "Записати налаштування декларації з ПДВ за місяць (податковий борг, бюджетне відшкодування)",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "vat.erpn.explain",
+   "summary": "Пояснення до зупиненої ПН / РК",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.erpn.record",
+   "summary": "Ввести стан ПН / РК в ЄРПН з M.E.Doc: реєстраційний номер і дату квитанції, зупинення чи відмову",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "vat.erpn.registerByBuyer",
+   "summary": "Реєстрація РК на зменшення покупцем (симулятор)",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "vat.erpn.submit",
+   "summary": "Надіслати ПН / РК на реєстрацію в ЄРПН (симулятор)",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "vat.erpnReceipt.list",
+   "summary": "Квитанції ЄРПН документа",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.erpnStatus.list",
+   "summary": "Стани ПН / РК у ЄРПН за період",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.filedDeclaration.list",
+   "summary": "Подані редакції декларації з ПДВ (декларації й уточнюючі розрахунки)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.incomingInvoice.fill",
+   "summary": "Реєстрація вхідної ПН з документа надходження: постачальник, договір, дата ПН і рядки з ПДВ, без запису",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.incomingInvoice.import",
+   "summary": "Імпорт вхідних ПН і РК з XML ДПС (M.E.Doc, Е-кабінет): реєстрації з номером, датою, рядками й сумами, без повторів",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "vat.registrationLimit.get",
+   "summary": "Сума ліміту реєстрації в СЕА ПДВ (ΣНакл)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.taxInvoice.generate",
+   "summary": "Сформувати податкові накладні та РК за першою подією",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  }
+ ],
+ "model": {
+  "documentTypes": [
+   {
+    "code": "vat.tax_invoice",
+    "label": "Податкова накладна",
+    "module": "vat",
+    "postable": true,
+    "commands": []
+   },
+   {
+    "code": "vat.tax_adjustment",
+    "label": "Розрахунок коригування",
+    "module": "vat",
+    "postable": true,
+    "commands": []
+   },
+   {
+    "code": "vat.incoming_tax_invoice",
+    "label": "Вхідна податкова накладна",
+    "module": "vat",
+    "postable": true,
+    "commands": [
+     {
+      "method": "vat.incomingInvoice.fill",
+      "label": "Заповнити за надходженням"
+     }
+    ]
+   },
+   {
+    "code": "vat.incoming_tax_adjustment",
+    "label": "Вхідний розрахунок коригування",
+    "module": "vat",
+    "postable": true,
+    "commands": []
+   },
+   {
+    "code": "vat.correction",
+    "label": "Уточнюючий розрахунок з ПДВ",
+    "module": "vat",
+    "postable": true,
+    "commands": []
+   },
+   {
+    "code": "vat.share_recalculation",
+    "label": "Річний перерахунок частки ПДВ (п. 199.4)",
+    "module": "vat",
+    "postable": true,
+    "commands": []
+   },
+   {
+    "code": "vat.complaint",
+    "label": "Заява зі скаргою на продавця / покупця (Д6)",
+    "module": "vat",
+    "postable": true,
+    "commands": []
+   }
+  ],
+  "catalogTypes": [],
+  "reports": [
+   {
+    "code": "vat.register_out",
+    "label": "Реєстр виданих податкових накладних і РК",
+    "module": "vat",
+    "required": [
+     "org",
+     "from",
+     "to"
+    ]
+   },
+   {
+    "code": "vat.register_in",
+    "label": "Реєстр отриманих податкових накладних",
+    "module": "vat",
+    "required": [
+     "org",
+     "from",
+     "to"
+    ]
+   },
+   {
+    "code": "vat.control",
+    "label": "Контроль ПДВ: перша подія і податкові накладні",
+    "module": "vat",
+    "required": [
+     "org",
+     "from",
+     "to"
+    ]
+   },
+   {
+    "code": "vat.first_event",
+    "label": "Перша подія з ПДВ за договорами",
+    "module": "vat",
+    "required": [
+     "org",
+     "from",
+     "to"
+    ]
+   },
+   {
+    "code": "vat.declaration_lines",
+    "label": "Розшифровка декларації з ПДВ",
+    "module": "vat",
+    "required": [
+     "org",
+     "from",
+     "to"
+    ]
+   }
+  ],
+  "registers": [
+   {
+    "code": "vat.invoices",
+    "label": "Податкові накладні та розрахунки коригування",
+    "module": "vat"
+   }
+  ],
+  "regforms": [
+   {
+    "code": "J1201016",
+    "label": "Податкова накладна",
+    "module": "vat"
+   },
+   {
+    "code": "F1201016",
+    "label": "Податкова накладна",
+    "module": "vat"
+   },
+   {
+    "code": "J1201216",
+    "label": "Розрахунок коригування до податкової накладної",
+    "module": "vat"
+   },
+   {
+    "code": "F1201216",
+    "label": "Розрахунок коригування до податкової накладної",
+    "module": "vat"
+   },
+   {
+    "code": "J0200126",
+    "label": "Податкова декларація з податку на додану вартість",
+    "module": "vat"
+   },
+   {
+    "code": "F0200126",
+    "label": "Податкова декларація з податку на додану вартість",
+    "module": "vat"
+   },
+   {
+    "code": "J0217026",
+    "label": "Уточнюючий розрахунок податкових зобов'язань з ПДВ",
+    "module": "vat"
+   },
+   {
+    "code": "F0217026",
+    "label": "Уточнюючий розрахунок податкових зобов'язань з ПДВ",
+    "module": "vat"
+   }
+  ]
+ },
+ "guides": [
+  {
+   "topic": "taxes_due",
+   "label": "Податки — що і коли сплатити й подати",
+   "readOnly": true
+  },
+  {
+   "topic": "register_tax_invoices",
+   "label": "Сформувати й зареєструвати податкові накладні",
+   "readOnly": false
+  },
+  {
+   "topic": "vat_declaration",
+   "label": "Сформувати декларацію з ПДВ",
+   "readOnly": false
+  }
+ ],
+ "next": "api.method {name} — повна схема методу з прикладами викликів; api.schema {ref: \"doc:<type>\"} — тіло документа; api.schema {ref: \"report:<code>\"} — параметри звіту; api.schema {ref: \"register:<code>\"} — поля руху регістра",
+ "openrpc": {
+  "methods": [
+   {
+    "name": "vat.correctionPlan.get",
+    "summary": "План виправлення декларації з ПДВ: уточнюючий розрахунок, звітна нова або нічого",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "period",
+      "summary": "Період, що уточнюється",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Period"
+      },
+      "x-livr": [
+       "required",
+       "period"
+      ]
+     },
+     {
+      "name": "date",
+      "summary": "Дата уточнюючого розрахунку",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "x-livr": "date"
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatCorrectionPlan",
+      "description": "`vat.correctionPlan.get`: what to file for a period whose books changed after the filing.",
+      "type": "object",
+      "properties": {
+       "period": {
+        "$ref": "#/components/schemas/Period"
+       },
+       "date": {
+        "type": "string",
+        "format": "date"
+       },
+       "deadline": {
+        "type": "string",
+        "format": "date"
+       },
+       "action": {
+        "description": "`CORRECTION` — a clarifying calculation, `NEW` — a «звітна нова» return before the\ndeadline, `NONE` — nothing to file.",
+        "type": "string",
+        "enum": [
+         "CORRECTION",
+         "NEW",
+         "NONE"
+        ]
+       },
+       "filed": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/VatCorrectionPlanFiled"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "lines": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatCorrectionPlanLine"
+        }
+       },
+       "underpayment": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "overpayment": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "carryDiff": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "carryMode": {
+        "type": "string",
+        "enum": [
+         "NONE",
+         "CHAIN",
+         "ROUTED"
+        ]
+       },
+       "routedAmount": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "affectedPeriods": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/Period"
+        }
+       },
+       "penaltyRate": {
+        "type": "string",
+        "pattern": "^-?\\d+(\\.\\d+)?$"
+       },
+       "penalty": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "penaltyNote": {
+        "type": "string"
+       },
+       "interestForecast": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "paymentShortfall": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "unpaidLiabilities": {
+        "description": "Line 18.2, the reference field: the liabilities of the period not paid on the day.",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "liabilityReduction": {
+        "description": "Line 18.2: the reduction of the unpaid liabilities (positive).",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "seaAmount": {
+        "description": "The amount of п. 200¹.3 ПКУ on the day of the calculation (line 19.1, column 3).",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "alreadyCorrected": {
+        "type": "boolean"
+       },
+       "basis": {
+        "type": "string"
+       },
+       "notes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "d2": {
+        "description": "The storno rows of Д2 (column 6 of the calculation).",
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatD2Layer"
+        }
+       }
+      },
+      "required": [
+       "period",
+       "date",
+       "deadline",
+       "action",
+       "lines",
+       "underpayment",
+       "overpayment",
+       "carryDiff",
+       "carryMode",
+       "routedAmount",
+       "affectedPeriods",
+       "penaltyRate",
+       "penalty",
+       "penaltyNote",
+       "paymentShortfall",
+       "unpaidLiabilities",
+       "liabilityReduction",
+       "seaAmount",
+       "alreadyCorrected",
+       "basis",
+       "notes",
+       "d2"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "SLOW_ON_LARGE_DATA",
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0"
+   },
+   {
+    "name": "vat.dataTable.get",
+    "summary": "Таблиця даних платника ПДВ",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatDataTable",
+      "description": "The whole table of an organization.",
+      "type": "object",
+      "properties": {
+       "org": {
+        "$ref": "#/components/schemas/Id"
+       },
+       "codes": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatDataCode"
+        }
+       },
+       "updatedAt": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "org",
+       "codes",
+       "updatedAt"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "SLOW_ON_LARGE_DATA",
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0"
+   },
+   {
+    "name": "vat.dataTable.set",
+    "summary": "Записати таблицю даних платника ПДВ",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "codes",
+      "summary": "Коди таблиці даних",
+      "required": true,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string"
+         },
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "kind",
+         "code"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "x-livr": [
+       "required",
+       {
+        "list_of_objects": {
+         "kind": [
+          "required",
+          "string"
+         ],
+         "code": [
+          "required",
+          "string"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatDataTable",
+      "description": "The whole table of an organization.",
+      "type": "object",
+      "properties": {
+       "org": {
+        "$ref": "#/components/schemas/Id"
+       },
+       "codes": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatDataCode"
+        }
+       },
+       "updatedAt": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "org",
+       "codes",
+       "updatedAt"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "COMMAND",
+    "x-effect": "DATA",
+    "x-audit": {
+     "policy": "AUTO",
+     "kind": "settings"
+    },
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0"
+   },
+   {
+    "name": "vat.deadline.list",
+    "summary": "Граничні строки реєстрації ПН / РК",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "from",
+      "summary": "Початок періоду",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "x-livr": [
+       "required",
+       "date"
+      ]
+     },
+     {
+      "name": "to",
+      "summary": "Кінець періоду",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "x-livr": [
+       "required",
+       "date"
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "Array_of_VatErpnStatusLine",
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/VatErpnStatusLine"
+      }
+     },
+     "x-tables": [
+      {
+       "pointer": "",
+       "label": "Строки реєстрації ПН / РК",
+       "columns": [
+        {
+         "name": "docId",
+         "label": "Документ",
+         "kind": "REF",
+         "required": false,
+         "readOnly": false,
+         "refType": "document",
+         "refKind": "DOCUMENT"
+        },
+        {
+         "name": "type",
+         "label": "Вид документа (код)",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "typeLabel",
+         "label": "Вид документа",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "kind",
+         "label": "Вид коригування",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false,
+         "hint": "decrease — зменшення, increase — збільшення"
+        },
+        {
+         "name": "number",
+         "label": "Номер",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "date",
+         "label": "Дата",
+         "kind": "DATE",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "posted",
+         "label": "Проведено",
+         "kind": "BOOL",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "counterparty",
+         "label": "Контрагент",
+         "kind": "REF",
+         "required": false,
+         "readOnly": false,
+         "refType": "counterparty"
+        },
+        {
+         "name": "total",
+         "label": "Сума з ПДВ",
+         "kind": "AMOUNT",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "vat",
+         "label": "ПДВ",
+         "kind": "AMOUNT",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "status",
+         "label": "Стан у ЄРПН",
+         "kind": "ENUM",
+         "required": false,
+         "readOnly": false,
+         "enumValues": [
+          {
+           "value": "NOT_SUBMITTED",
+           "label": "Не подано на реєстрацію",
+           "outcome": "PENDING"
+          },
+          {
+           "value": "REGISTERED",
+           "label": "Зареєстровано",
+           "outcome": "DONE"
+          },
+          {
+           "value": "SUSPENDED",
+           "label": "Реєстрацію зупинено",
+           "outcome": "ATTENTION"
+          },
+          {
+           "value": "REJECTED",
+           "label": "Не прийнято",
+           "outcome": "FAILED"
+          },
+          {
+           "value": "AWAITING_BUYER",
+           "label": "Очікує реєстрації покупцем",
+           "outcome": "PENDING"
+          }
+         ]
+        },
+        {
+         "name": "statusLabel",
+         "label": "Стан (текст)",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "reason",
+         "label": "Причина",
+         "kind": "TEXT",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "deadline",
+         "label": "Граничний строк реєстрації",
+         "kind": "DATE",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "daysLeft",
+         "label": "Залишилось днів",
+         "kind": "INT",
+         "required": false,
+         "readOnly": false,
+         "hint": "Від'ємне — прострочено; порожньо — зареєстровано"
+        },
+        {
+         "name": "daysLate",
+         "label": "Днів прострочення",
+         "kind": "INT",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "penalty",
+         "label": "Штраф",
+         "kind": "AMOUNT",
+         "required": false,
+         "readOnly": false,
+         "hint": "ст. 120¹ ПКУ: нарахований або прогноз на сьогодні"
+        },
+        {
+         "name": "regNumber",
+         "label": "Реєстраційний номер",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "registeredAt",
+         "label": "Дата реєстрації",
+         "kind": "DATE",
+         "required": false,
+         "readOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "SLOW_ON_LARGE_DATA",
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0",
+    "x-workflow": {
+     "guides": [
+      "taxes_due"
+     ]
+    }
+   },
+   {
+    "name": "vat.declaration.get",
+    "summary": "Декларація з ПДВ за наказом № 21 у ред. наказу № 400 (рядки, додатки, перегляд файлу J0200126)",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "period",
+      "summary": "Місяць",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Period"
+      },
+      "x-livr": [
+       "required",
+       "period"
+      ]
+     },
+     {
+      "name": "seaAmount",
+      "summary": "Сума за п. 200¹.3 ПКУ (ліміт СЕА ПДВ)",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "x-livr": "amount"
+     },
+     {
+      "name": "dps",
+      "summary": "З переглядом файлів ДПС",
+      "description": "false — стисла відповідь без перегляду файлів ДПС (XML): рядки декларації і сума до сплати",
+      "required": false,
+      "schema": {
+       "default": true,
+       "type": "boolean"
+      },
+      "x-livr": [
+       {
+        "default": true
+       },
+       "boolean"
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatDeclaration",
+      "description": "The VAT return of a month.",
+      "type": "object",
+      "properties": {
+       "period": {
+        "$ref": "#/components/schemas/Period"
+       },
+       "lines": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatDeclarationLine"
+        }
+       },
+       "liabilities": {
+        "description": "Total liabilities (line 9).",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "credit": {
+        "description": "Tax credit of the period: line 17 without the negative value carried in (line 16), as\nin the contract of earlier versions.",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "carriedIn": {
+        "description": "Negative value carried from the previous period (line 16.1).",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "payable": {
+        "description": "VAT payable to the budget (line 18).",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "refundable": {
+        "description": "Negative value carried forward to the next period (line 21).",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "negative": {
+        "description": "Negative value of the period (line 19).",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "seaAmount": {
+        "description": "The amount of п. 200¹.3 ПКУ (ΣНакл of СЕА ПДВ) at the filing (line 19.1, column 3); zero\nwhen line 19 is empty.",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "annexes": {
+        "description": "Annexes the return needs: `D1` (lines 10.1–10.3, 14 or unregistered invoices), `D2`\n(line 19), `D3` (line 20.2), `D4` (line 5: exempt supplies and supplies that are not an\nobject of VAT), `D5` (the share of ст. 199 ПКУ and its annual recalculation), `D6` (the applications with a\ncomplaint of п. 201.10 ПКУ of the month).",
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "notes": {
+        "description": "Remarks for the accountant (excluded adjustments etc.).",
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "xml": {
+        "description": "A plain rendering of the lines (UTF-8, indented) for viewing in the client. The file for\nthe DPS is built by `regforms.preview` / `regforms.export` (form J0200126) and returned in\n`dps` by the use case.",
+        "type": "string"
+       },
+       "dps": {
+        "description": "The DPS file preview (`regforms`), filled by the use case."
+       },
+       "filed": {
+        "description": "The filed revision of the period and the differences of the books from it.",
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/VatFiledInfo"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "d2": {
+        "description": "The rows of table 1 of Д2.",
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatD2Layer"
+        }
+       },
+       "routedCorrections": {
+        "description": "The clarifying calculations of the month routed to line 16.2 (table «Дані уточнюючих\nрозрахунків»).",
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatRoutedCorrection"
+        }
+       },
+       "settings": {
+        "description": "The settings of the return (budget refund).",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/VatReturnSettings"
+         }
+        ]
+       }
+      },
+      "required": [
+       "period",
+       "lines",
+       "liabilities",
+       "credit",
+       "carriedIn",
+       "payable",
+       "refundable",
+       "negative",
+       "seaAmount",
+       "annexes",
+       "notes",
+       "xml",
+       "d2",
+       "routedCorrections",
+       "settings"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "SLOW_ON_LARGE_DATA",
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0",
+    "x-workflow": {
+     "next": [
+      "regforms.preview"
+     ],
+     "guides": [
+      "taxes_due",
+      "closing.vat_declaration"
+     ]
+    }
+   },
+   {
+    "name": "vat.declarationSettings.get",
+    "summary": "Налаштування декларації з ПДВ за місяць (податковий борг, бюджетне відшкодування)",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "period",
+      "summary": "Місяць",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Period"
+      },
+      "x-livr": [
+       "required",
+       "period"
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatReturnSettings",
+      "description": "The settings of the return of a period.",
+      "type": "object",
+      "properties": {
+       "seaAmount": {
+        "description": "The amount of п. 200¹.3 ПКУ at the filing (replaces the simulated СЕА ПДВ).",
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "taxDebt": {
+        "description": "The tax debt on VAT at the filing (line 20.1 is the lesser of it and line 20).",
+        "default": "0.00",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "refundToAccount": {
+        "description": "The budget refund to the bank account (line 20.2.1).",
+        "default": "0.00",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "refundBankAccount": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Id"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "refundPayments": {
+        "description": "The budget refund in payment of other taxes (line 20.2.2).",
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatRefundPayment"
+        },
+        "default": []
+       }
+      },
+      "required": [
+       "taxDebt",
+       "refundToAccount",
+       "refundPayments"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "FAST",
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0",
+    "x-workflow": {
+     "guides": [
+      "closing.vat_declaration"
+     ]
+    }
+   },
+   {
+    "name": "vat.declarationSettings.set",
+    "summary": "Записати налаштування декларації з ПДВ за місяць (податковий борг, бюджетне відшкодування)",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "period",
+      "summary": "Місяць",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Period"
+      },
+      "x-livr": [
+       "required",
+       "period"
+      ]
+     },
+     {
+      "name": "seaAmount",
+      "summary": "Сума за п. 200¹.3 ПКУ на момент подання",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "x-livr": "amount"
+     },
+     {
+      "name": "taxDebt",
+      "summary": "Податковий борг з ПДВ",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "x-livr": "amount"
+     },
+     {
+      "name": "refundToAccount",
+      "summary": "Бюджетне відшкодування на рахунок у банку",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "x-livr": "amount"
+     },
+     {
+      "name": "refundBankAccount",
+      "summary": "Рахунок у банку для бюджетного відшкодування",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": "uuid"
+     },
+     {
+      "name": "refundPayments",
+      "summary": "Бюджетне відшкодування в рахунок інших платежів",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "tax": {
+          "$ref": "#/components/schemas/Id"
+         },
+         "treasuryAccount": {
+          "type": "string"
+         },
+         "amount": {
+          "$ref": "#/components/schemas/Amount"
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "x-livr": {
+       "list_of_objects": {
+        "tax": "uuid",
+        "treasuryAccount": "string",
+        "amount": "amount"
+       }
+      }
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatReturnSettings",
+      "description": "The settings of the return of a period.",
+      "type": "object",
+      "properties": {
+       "seaAmount": {
+        "description": "The amount of п. 200¹.3 ПКУ at the filing (replaces the simulated СЕА ПДВ).",
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "taxDebt": {
+        "description": "The tax debt on VAT at the filing (line 20.1 is the lesser of it and line 20).",
+        "default": "0.00",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "refundToAccount": {
+        "description": "The budget refund to the bank account (line 20.2.1).",
+        "default": "0.00",
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         }
+        ]
+       },
+       "refundBankAccount": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Id"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "refundPayments": {
+        "description": "The budget refund in payment of other taxes (line 20.2.2).",
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatRefundPayment"
+        },
+        "default": []
+       }
+      },
+      "required": [
+       "taxDebt",
+       "refundToAccount",
+       "refundPayments"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "COMMAND",
+    "x-effect": "DATA",
+    "x-audit": {
+     "policy": "AUTO",
+     "kind": "other"
+    },
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0"
+   },
+   {
+    "name": "vat.erpn.explain",
+    "summary": "Пояснення до зупиненої ПН / РК",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "id",
+      "summary": "Податкова накладна / розрахунок коригування",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "text",
+      "summary": "Текст пояснення",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "x-livr": [
+       "required",
+       "string"
+      ]
+     },
+     {
+      "name": "date",
+      "summary": "Дата подання",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "x-livr": "date"
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatErpnSubmitResult",
+      "description": "Result of `vat.erpn.submit` (and of the other state changes).",
+      "type": "object",
+      "properties": {
+       "docId": {
+        "$ref": "#/components/schemas/Id"
+       },
+       "status": {
+        "$ref": "#/components/schemas/VatErpnStatus"
+       },
+       "statusLabel": {
+        "type": "string"
+       },
+       "reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "deadline": {
+        "type": "string",
+        "format": "date"
+       },
+       "daysLate": {
+        "type": "integer",
+        "format": "int64"
+       },
+       "penalty": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "regNumber": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "registeredAt": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date"
+       },
+       "seaShortage": {
+        "description": "Missing registration limit of СЕА ПДВ when the document was rejected for it.",
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "warnings": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "docId",
+       "status",
+       "statusLabel",
+       "deadline",
+       "daysLate",
+       "penalty",
+       "warnings"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     },
+     {
+      "$ref": "#/components/errors/BUSINESS"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "FAST",
+    "x-audit": {
+     "policy": "SKIP",
+     "kind": "reporting"
+    },
+    "x-audience": "PUBLIC",
+    "x-stability": "BETA",
+    "x-since": "0.6.0"
+   },
+   {
+    "name": "vat.erpn.record",
+    "summary": "Ввести стан ПН / РК в ЄРПН з M.E.Doc: реєстраційний номер і дату квитанції, зупинення чи відмову",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "id",
+      "summary": "Податкова накладна / розрахунок коригування",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "date",
+      "summary": "Дата реєстрації (квитанції)",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "x-livr": [
+       "required",
+       "date"
+      ]
+     },
+     {
+      "name": "status",
+      "summary": "Стан у ЄРПН",
+      "required": false,
+      "schema": {
+       "enum": [
+        "REGISTERED",
+        "SUSPENDED",
+        "REJECTED"
+       ]
+      },
+      "x-livr": {
+       "one_of": [
+        "REGISTERED",
+        "SUSPENDED",
+        "REJECTED"
+       ]
+      }
+     },
+     {
+      "name": "regNumber",
+      "summary": "Реєстраційний номер у ЄРПН",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 20
+      },
+      "x-livr": [
+       "trim",
+       "string",
+       {
+        "max_length": 20
+       }
+      ]
+     },
+     {
+      "name": "reason",
+      "summary": "Примітка",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 1000
+      },
+      "x-livr": [
+       "trim",
+       "string",
+       {
+        "max_length": 1000
+       }
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatErpnSubmitResult",
+      "description": "Result of `vat.erpn.submit` (and of the other state changes).",
+      "type": "object",
+      "properties": {
+       "docId": {
+        "$ref": "#/components/schemas/Id"
+       },
+       "status": {
+        "$ref": "#/components/schemas/VatErpnStatus"
+       },
+       "statusLabel": {
+        "type": "string"
+       },
+       "reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "deadline": {
+        "type": "string",
+        "format": "date"
+       },
+       "daysLate": {
+        "type": "integer",
+        "format": "int64"
+       },
+       "penalty": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "regNumber": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "registeredAt": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date"
+       },
+       "seaShortage": {
+        "description": "Missing registration limit of СЕА ПДВ when the document was rejected for it.",
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "warnings": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "docId",
+       "status",
+       "statusLabel",
+       "deadline",
+       "daysLate",
+       "penalty",
+       "warnings"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/PERIOD_LOCKED"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     },
+     {
+      "$ref": "#/components/errors/BUSINESS"
+     },
+     {
+      "$ref": "#/components/errors/INTEGRITY"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "COMMAND",
+    "x-effect": "LEDGER",
+    "x-audit": {
+     "policy": "AUTO",
+     "kind": "reporting"
+    },
+    "x-audience": "PUBLIC",
+    "x-stability": "BETA",
+    "x-since": "0.6.0",
+    "x-workflow": {
+     "requires": [
+      "regforms.documents.export"
+     ],
+     "next": [
+      "vat.erpnStatus.list"
+     ]
+    }
+   },
+   {
+    "name": "vat.erpn.registerByBuyer",
+    "summary": "Реєстрація РК на зменшення покупцем (симулятор)",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "id",
+      "summary": "Податкова накладна / розрахунок коригування",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "date",
+      "summary": "Дата подання",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "x-livr": "date"
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatErpnSubmitResult",
+      "description": "Result of `vat.erpn.submit` (and of the other state changes).",
+      "type": "object",
+      "properties": {
+       "docId": {
+        "$ref": "#/components/schemas/Id"
+       },
+       "status": {
+        "$ref": "#/components/schemas/VatErpnStatus"
+       },
+       "statusLabel": {
+        "type": "string"
+       },
+       "reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "deadline": {
+        "type": "string",
+        "format": "date"
+       },
+       "daysLate": {
+        "type": "integer",
+        "format": "int64"
+       },
+       "penalty": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "regNumber": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "registeredAt": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date"
+       },
+       "seaShortage": {
+        "description": "Missing registration limit of СЕА ПДВ when the document was rejected for it.",
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "warnings": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "docId",
+       "status",
+       "statusLabel",
+       "deadline",
+       "daysLate",
+       "penalty",
+       "warnings"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/PERIOD_LOCKED"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     },
+     {
+      "$ref": "#/components/errors/BUSINESS"
+     },
+     {
+      "$ref": "#/components/errors/INTEGRITY"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "COMMAND",
+    "x-effect": "LEDGER",
+    "x-audit": {
+     "policy": "AUTO",
+     "kind": "reporting"
+    },
+    "x-audience": "PUBLIC",
+    "x-stability": "BETA",
+    "x-since": "0.6.0"
+   },
+   {
+    "name": "vat.erpn.submit",
+    "summary": "Надіслати ПН / РК на реєстрацію в ЄРПН (симулятор)",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "id",
+      "summary": "Податкова накладна / розрахунок коригування",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "date",
+      "summary": "Дата подання",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "x-livr": "date"
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatErpnSubmitResult",
+      "description": "Result of `vat.erpn.submit` (and of the other state changes).",
+      "type": "object",
+      "properties": {
+       "docId": {
+        "$ref": "#/components/schemas/Id"
+       },
+       "status": {
+        "$ref": "#/components/schemas/VatErpnStatus"
+       },
+       "statusLabel": {
+        "type": "string"
+       },
+       "reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "deadline": {
+        "type": "string",
+        "format": "date"
+       },
+       "daysLate": {
+        "type": "integer",
+        "format": "int64"
+       },
+       "penalty": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "regNumber": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "registeredAt": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date"
+       },
+       "seaShortage": {
+        "description": "Missing registration limit of СЕА ПДВ when the document was rejected for it.",
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Amount"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "warnings": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "docId",
+       "status",
+       "statusLabel",
+       "deadline",
+       "daysLate",
+       "penalty",
+       "warnings"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/PERIOD_LOCKED"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     },
+     {
+      "$ref": "#/components/errors/BUSINESS"
+     },
+     {
+      "$ref": "#/components/errors/INTEGRITY"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "COMMAND",
+    "x-effect": "LEDGER",
+    "x-audit": {
+     "policy": "AUTO",
+     "kind": "reporting"
+    },
+    "x-audience": "PUBLIC",
+    "x-stability": "BETA",
+    "x-since": "0.6.0",
+    "x-workflow": {
+     "requires": [
+      "vat.taxInvoice.generate"
+     ],
+     "next": [
+      "vat.erpnStatus.list"
+     ],
+     "guides": [
+      "register_tax_invoices"
+     ]
+    }
+   },
+   {
+    "name": "vat.erpnReceipt.list",
+    "summary": "Квитанції ЄРПН документа",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "id",
+      "summary": "Податкова накладна / розрахунок коригування",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "Array_of_VatErpnReceipt",
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/VatErpnReceipt"
+      }
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "FAST",
+    "x-audience": "PUBLIC",
+    "x-stability": "BETA",
+    "x-since": "0.6.0"
+   },
+   {
+    "name": "vat.erpnStatus.list",
+    "summary": "Стани ПН / РК у ЄРПН за період",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "period",
+      "summary": "Місяць",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Period"
+      },
+      "x-livr": [
+       "required",
+       "period"
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "Array_of_VatErpnStatusLine",
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/VatErpnStatusLine"
+      }
+     },
+     "x-tables": [
+      {
+       "pointer": "",
+       "label": "Податкові накладні й розрахунки коригування",
+       "columns": [
+        {
+         "name": "docId",
+         "label": "Документ",
+         "kind": "REF",
+         "required": false,
+         "readOnly": false,
+         "refType": "document",
+         "refKind": "DOCUMENT"
+        },
+        {
+         "name": "type",
+         "label": "Вид документа (код)",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "typeLabel",
+         "label": "Вид документа",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "kind",
+         "label": "Вид коригування",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false,
+         "hint": "decrease — зменшення, increase — збільшення"
+        },
+        {
+         "name": "number",
+         "label": "Номер",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "date",
+         "label": "Дата",
+         "kind": "DATE",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "posted",
+         "label": "Проведено",
+         "kind": "BOOL",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "counterparty",
+         "label": "Контрагент",
+         "kind": "REF",
+         "required": false,
+         "readOnly": false,
+         "refType": "counterparty"
+        },
+        {
+         "name": "total",
+         "label": "Сума з ПДВ",
+         "kind": "AMOUNT",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "vat",
+         "label": "ПДВ",
+         "kind": "AMOUNT",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "status",
+         "label": "Стан у ЄРПН",
+         "kind": "ENUM",
+         "required": false,
+         "readOnly": false,
+         "enumValues": [
+          {
+           "value": "NOT_SUBMITTED",
+           "label": "Не подано на реєстрацію",
+           "outcome": "PENDING"
+          },
+          {
+           "value": "REGISTERED",
+           "label": "Зареєстровано",
+           "outcome": "DONE"
+          },
+          {
+           "value": "SUSPENDED",
+           "label": "Реєстрацію зупинено",
+           "outcome": "ATTENTION"
+          },
+          {
+           "value": "REJECTED",
+           "label": "Не прийнято",
+           "outcome": "FAILED"
+          },
+          {
+           "value": "AWAITING_BUYER",
+           "label": "Очікує реєстрації покупцем",
+           "outcome": "PENDING"
+          }
+         ]
+        },
+        {
+         "name": "statusLabel",
+         "label": "Стан (текст)",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "reason",
+         "label": "Причина",
+         "kind": "TEXT",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "deadline",
+         "label": "Граничний строк реєстрації",
+         "kind": "DATE",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "daysLeft",
+         "label": "Залишилось днів",
+         "kind": "INT",
+         "required": false,
+         "readOnly": false,
+         "hint": "Від'ємне — прострочено; порожньо — зареєстровано"
+        },
+        {
+         "name": "daysLate",
+         "label": "Днів прострочення",
+         "kind": "INT",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "penalty",
+         "label": "Штраф",
+         "kind": "AMOUNT",
+         "required": false,
+         "readOnly": false,
+         "hint": "ст. 120¹ ПКУ: нарахований або прогноз на сьогодні"
+        },
+        {
+         "name": "regNumber",
+         "label": "Реєстраційний номер",
+         "kind": "STRING",
+         "required": false,
+         "readOnly": false
+        },
+        {
+         "name": "registeredAt",
+         "label": "Дата реєстрації",
+         "kind": "DATE",
+         "required": false,
+         "readOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "SLOW_ON_LARGE_DATA",
+    "x-audience": "PUBLIC",
+    "x-stability": "BETA",
+    "x-since": "0.6.0",
+    "x-workflow": {
+     "guides": [
+      "register_tax_invoices"
+     ]
+    }
+   },
+   {
+    "name": "vat.filedDeclaration.list",
+    "summary": "Подані редакції декларації з ПДВ (декларації й уточнюючі розрахунки)",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "from",
+      "summary": "Перший місяць",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Period"
+      },
+      "x-livr": "period"
+     },
+     {
+      "name": "to",
+      "summary": "Останній місяць",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Period"
+      },
+      "x-livr": "period"
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "Array_of_VatFiledReturn",
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/VatFiledReturn"
+      }
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "FAST",
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0"
+   },
+   {
+    "name": "vat.incomingInvoice.fill",
+    "summary": "Реєстрація вхідної ПН з документа надходження: постачальник, договір, дата ПН і рядки з ПДВ, без запису",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "doc",
+      "summary": "Документ",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/DocumentInput"
+      },
+      "x-livr": [
+       "required",
+       {
+        "nested_object": {
+         "id": "uuid",
+         "type": [
+          "required",
+          "string"
+         ],
+         "org": [
+          "required",
+          "uuid"
+         ],
+         "number": "string",
+         "date": [
+          "required",
+          "date"
+         ],
+         "seq": "integer",
+         "status": {
+          "one_of": [
+           "DRAFT",
+           "POSTED"
+          ]
+         },
+         "deletionMark": "boolean",
+         "version": "integer",
+         "basedOn": "uuid",
+         "comment": "string",
+         "header": "any_object",
+         "tables": "any_object",
+         "totals": "any_object"
+        }
+       }
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "$ref": "#/components/schemas/Document"
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "FAST",
+    "description": "Сервер будує рядки документа з даних обліку й повертає документ перерахованим; документ не зберігається — записати й провести: doc.save {doc, post: true}.",
+    "x-audit": {
+     "policy": "SKIP",
+     "kind": "other"
+    },
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0",
+    "x-documentCommand": [
+     "vat.incoming_tax_invoice"
+    ]
+   },
+   {
+    "name": "vat.incomingInvoice.import",
+    "summary": "Імпорт вхідних ПН і РК з XML ДПС (M.E.Doc, Е-кабінет): реєстрації з номером, датою, рядками й сумами, без повторів",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "files",
+      "summary": "Файли",
+      "required": true,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "fileName": {
+          "type": "string",
+          "maxLength": 255
+         },
+         "base64": {
+          "type": "string"
+         },
+         "registrationDate": {
+          "$ref": "#/components/schemas/Date"
+         }
+        },
+        "required": [
+         "fileName",
+         "base64"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "x-livr": [
+       "required",
+       {
+        "list_of_objects": {
+         "fileName": [
+          "required",
+          "trim",
+          "string",
+          {
+           "max_length": 255
+          }
+         ],
+         "base64": [
+          "required",
+          "string"
+         ],
+         "registrationDate": "date"
+        }
+       }
+      ]
+     },
+     {
+      "name": "registrationDate",
+      "summary": "Дата реєстрації в ЄРПН",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "x-livr": "date"
+     },
+     {
+      "name": "post",
+      "summary": "Провести документи",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      },
+      "x-livr": "boolean"
+     },
+     {
+      "name": "createCounterparties",
+      "summary": "Створити контрагентів з даних ПН",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      },
+      "x-livr": "boolean"
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatImportResult",
+      "description": "The result of an import: a row per document and the counters.",
+      "type": "object",
+      "properties": {
+       "rows": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatImportRow"
+        }
+       },
+       "created": {
+        "description": "Documents created (posted or drafts).",
+        "type": "integer",
+        "format": "uint",
+        "minimum": 0
+       },
+       "existing": {
+        "description": "Documents registered before.",
+        "type": "integer",
+        "format": "uint",
+        "minimum": 0
+       },
+       "pending": {
+        "description": "Files waiting for a counterparty or a date.",
+        "type": "integer",
+        "format": "uint",
+        "minimum": 0
+       },
+       "errors": {
+        "type": "integer",
+        "format": "uint",
+        "minimum": 0
+       },
+       "message": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "rows",
+       "created",
+       "existing",
+       "pending",
+       "errors",
+       "message"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     },
+     {
+      "$ref": "#/components/errors/INTEGRITY"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "COMMAND",
+    "x-effect": "LEDGER",
+    "x-audit": {
+     "policy": "AUTO",
+     "kind": "import"
+    },
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0",
+    "x-workflow": {
+     "next": [
+      "doc.list"
+     ]
+    }
+   },
+   {
+    "name": "vat.registrationLimit.get",
+    "summary": "Сума ліміту реєстрації в СЕА ПДВ (ΣНакл)",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "date",
+      "summary": "Дата",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "x-livr": [
+       "required",
+       "date"
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatSeaBalance",
+      "type": "object",
+      "properties": {
+       "balance": {
+        "$ref": "#/components/schemas/Amount"
+       },
+       "components": {
+        "$ref": "#/components/schemas/VatSeaComponents"
+       }
+      },
+      "required": [
+       "balance",
+       "components"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "QUERY",
+    "x-effect": "NONE",
+    "x-speed": "SLOW_ON_LARGE_DATA",
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0"
+   },
+   {
+    "name": "vat.taxInvoice.generate",
+    "summary": "Сформувати податкові накладні та РК за першою подією",
+    "tags": [
+     {
+      "$ref": "#/components/tags/vat"
+     }
+    ],
+    "paramStructure": "by-name",
+    "params": [
+     {
+      "name": "org",
+      "summary": "Організація",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "x-livr": [
+       "required",
+       "uuid"
+      ]
+     },
+     {
+      "name": "period",
+      "summary": "Місяць",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/Period"
+      },
+      "x-livr": [
+       "required",
+       "period"
+      ]
+     },
+     {
+      "name": "post",
+      "summary": "Провести",
+      "required": false,
+      "schema": {
+       "default": false,
+       "type": "boolean"
+      },
+      "x-livr": [
+       {
+        "default": false
+       },
+       "boolean"
+      ]
+     }
+    ],
+    "result": {
+     "name": "result",
+     "schema": {
+      "title": "VatGenerateResult",
+      "type": "object",
+      "properties": {
+       "created": {
+        "type": "array",
+        "items": true
+       },
+       "skipped": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/VatGenerateSkipped"
+        }
+       },
+       "warnings": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "created",
+       "skipped",
+       "warnings"
+      ]
+     }
+    },
+    "errors": [
+     {
+      "$ref": "#/components/errors/VALIDATION"
+     },
+     {
+      "$ref": "#/components/errors/PERIOD_LOCKED"
+     },
+     {
+      "$ref": "#/components/errors/NOT_FOUND"
+     },
+     {
+      "$ref": "#/components/errors/INTEGRITY"
+     }
+    ],
+    "x-module": "vat",
+    "x-namespace": "vat",
+    "x-kind": "COMMAND",
+    "x-effect": "LEDGER",
+    "x-audit": {
+     "policy": "AUTO",
+     "kind": "document"
+    },
+    "x-audience": "PUBLIC",
+    "x-stability": "STABLE",
+    "x-since": "0.6.0",
+    "x-workflow": {
+     "next": [
+      "vat.erpn.submit"
+     ],
+     "guides": [
+      "register_tax_invoices"
+     ]
+    }
+   }
+  ],
+  "components": {
+   "schemas": {
+    "Id": {
+     "examples": [
+      "0190a000-0000-7000-8000-000000000001"
+     ],
+     "title": "Ідентифікатор",
+     "description": "Ідентифікатор об'єкта: UUID (RFC 9562) рядком; сервер видає UUIDv7 малими літерами",
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "Period": {
+     "examples": [
+      "2026-03"
+     ],
+     "title": "Місяць",
+     "description": "Місяць «РРРР-ММ»",
+     "type": "string",
+     "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+    },
+    "Date": {
+     "type": "string",
+     "format": "date",
+     "title": "Дата",
+     "description": "Дата «РРРР-ММ-ДД»; рік від 1900 до 2200",
+     "pattern": "^(19|20|21|22)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+     "examples": [
+      "2026-03-15"
+     ]
+    },
+    "VatCorrectionPlanFiled": {
+     "description": "The filed revision the calculation clarifies.",
+     "type": "object",
+     "properties": {
+      "source": {
+       "$ref": "#/components/schemas/VatFiledSource"
+      },
+      "fileName": {
+       "type": "string"
+      },
+      "document": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "filedAt": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     "required": [
+      "source",
+      "fileName",
+      "filedAt"
+     ]
+    },
+    "VatCorrectionPlanLine": {
+     "description": "A line of the calculation: columns 4, 5, 6 of both columns of the form.",
+     "type": "object",
+     "properties": {
+      "code": {
+       "type": "string"
+      },
+      "label": {
+       "type": "string"
+      },
+      "baseBefore": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "baseAfter": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "baseDiff": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "vatBefore": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "vatAfter": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "vatDiff": {
+       "$ref": "#/components/schemas/Amount"
+      }
+     },
+     "required": [
+      "code",
+      "label",
+      "baseBefore",
+      "baseAfter",
+      "baseDiff",
+      "vatBefore",
+      "vatAfter",
+      "vatDiff"
+     ]
+    },
+    "Amount": {
+     "examples": [
+      "1200.50"
+     ],
+     "title": "Сума",
+     "description": "Сума: десяткове число рядком із крапкою; сервер приймає й число, кому та пробіли між розрядами, а повертає рівно Amount::SCALE знаків",
+     "type": "string",
+     "pattern": "^-?\\d{1,14}(\\.\\d{1,2})?$",
+     "x-scale": 2,
+     "x-maxUnits": 10000000000000
+    },
+    "VatD2Layer": {
+     "description": "One row of table 1 of Д2.",
+     "type": "object",
+     "properties": {
+      "origin": {
+       "description": "The period the negative value arose in (columns 2, 3).",
+       "$ref": "#/components/schemas/Period"
+      },
+      "ipn": {
+       "description": "ІПН of the supplier (column 4).",
+       "type": "string"
+      },
+      "drawn": {
+       "description": "The period of drawing up of the tax invoice / adjustment / customs declaration\n(column 5).",
+       "$ref": "#/components/schemas/Period"
+      },
+      "amount": {
+       "description": "Column 6.",
+       "$ref": "#/components/schemas/Amount"
+      },
+      "debtOffset": {
+       "description": "Column 8 (line 20.1).",
+       "$ref": "#/components/schemas/Amount"
+      },
+      "refund": {
+       "description": "Column 9 (line 20.2).",
+       "$ref": "#/components/schemas/Amount"
+      },
+      "carry": {
+       "description": "Column 10 (line 21).",
+       "$ref": "#/components/schemas/Amount"
+      }
+     },
+     "required": [
+      "origin",
+      "ipn",
+      "drawn",
+      "amount",
+      "debtOffset",
+      "refund",
+      "carry"
+     ]
+    },
+    "VatDataCode": {
+     "description": "One code of the table.",
+     "type": "object",
+     "properties": {
+      "kind": {
+       "description": "`uktzed` (УКТЗЕД / ДКПП of goods and services) or `kved`.",
+       "type": "string",
+       "enum": [
+        "uktzed",
+        "kved"
+       ]
+      },
+      "code": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "code"
+     ]
+    },
+    "VatErpnStatusLine": {
+     "description": "One line of `vat.erpnStatus.list` / `vat.deadline.list`.",
+     "type": "object",
+     "properties": {
+      "docId": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "type": {
+       "type": "string"
+      },
+      "typeLabel": {
+       "type": "string"
+      },
+      "kind": {
+       "description": "Kind of an adjustment: `decrease` / `increase` (absent for a tax invoice).",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "number": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string",
+       "format": "date"
+      },
+      "posted": {
+       "type": "boolean"
+      },
+      "counterparty": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "counterparty$": {
+       "type": "string"
+      },
+      "total": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "vat": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "status": {
+       "$ref": "#/components/schemas/VatErpnStatus"
+      },
+      "statusLabel": {
+       "type": "string"
+      },
+      "reason": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "deadline": {
+       "type": "string",
+       "format": "date"
+      },
+      "buyerRegisters": {
+       "description": "A decreasing adjustment the buyer registers (п. 192.1.2 ПКУ): the deadline runs from its\nreceipt by the buyer and carries no penalty of the supplier.",
+       "type": "boolean"
+      },
+      "daysLeft": {
+       "description": "Days left until the deadline (negative = overdue); `None` once registered.",
+       "type": [
+        "integer",
+        "null"
+       ],
+       "format": "int64"
+      },
+      "daysLate": {
+       "type": "integer",
+       "format": "int64"
+      },
+      "penalty": {
+       "description": "Penalty for a registered document, or a forecast as of today for a pending one.",
+       "$ref": "#/components/schemas/Amount"
+      },
+      "regNumber": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "registeredAt": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "format": "date"
+      },
+      "external": {
+       "description": "The document is registered in ЄРПН through M.E.Doc (`vat.erpnExternal = true`): the\nregistration number and date are entered by `vat.erpn.record`, the simulator actions are\nnot offered.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "docId",
+      "type",
+      "typeLabel",
+      "number",
+      "date",
+      "posted",
+      "counterparty",
+      "counterparty$",
+      "total",
+      "vat",
+      "status",
+      "statusLabel",
+      "deadline",
+      "daysLeft",
+      "daysLate",
+      "penalty"
+     ]
+    },
+    "VatDeclarationLine": {
+     "description": "A line of the return: volume (column A) and VAT (column B), whole hryvnias.",
+     "type": "object",
+     "properties": {
+      "code": {
+       "description": "Line code of the form (`1.1`, `9`, `16.1`, `21`).",
+       "type": "string"
+      },
+      "label": {
+       "type": "string"
+      },
+      "base": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "vat": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "tagBase": {
+       "description": "XML tags of the columns (`R11GA`, `R11GB`).",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "tagVat": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "exactBase": {
+       "description": "The amounts before rounding (leaf lines).",
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Amount"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "exactVat": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Amount"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "code",
+      "label",
+      "base",
+      "vat"
+     ]
+    },
+    "VatFiledInfo": {
+     "description": "The filed revision of the period of a return and how the books differ from it.",
+     "type": "object",
+     "properties": {
+      "source": {
+       "$ref": "#/components/schemas/VatFiledSource"
+      },
+      "fileName": {
+       "type": "string"
+      },
+      "state": {
+       "type": "string",
+       "enum": [
+        "ORIGINAL",
+        "NEW",
+        "CLARIFYING"
+       ]
+      },
+      "document": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "filedAt": {
+       "type": "string",
+       "format": "date"
+      },
+      "differs": {
+       "type": "boolean"
+      },
+      "diff": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/VatDeclarationLineDiff"
+       }
+      }
+     },
+     "required": [
+      "source",
+      "fileName",
+      "state",
+      "filedAt",
+      "differs",
+      "diff"
+     ]
+    },
+    "VatRoutedCorrection": {
+     "description": "A clarifying calculation routed to line 16.2 of the return of its month (Порядок № 21 розд.\nVI п. 5): the row of the table «Дані уточнюючих розрахунків» (Т2).",
+     "type": "object",
+     "properties": {
+      "document": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "number": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string",
+       "format": "date"
+      },
+      "period": {
+       "description": "The period it clarifies.",
+       "$ref": "#/components/schemas/Period"
+      },
+      "dpsRegNumber": {
+       "description": "The registration number of the calculation in the DPS (from the receipt).",
+       "type": [
+        "integer",
+        "null"
+       ],
+       "format": "int64"
+      },
+      "amount": {
+       "description": "Column 6 of line 21 of the calculation.",
+       "$ref": "#/components/schemas/Amount"
+      }
+     },
+     "required": [
+      "document",
+      "number",
+      "date",
+      "period",
+      "amount"
+     ]
+    },
+    "VatReturnSettings": {
+     "description": "The settings of the return of a period.",
+     "type": "object",
+     "properties": {
+      "seaAmount": {
+       "description": "The amount of п. 200¹.3 ПКУ at the filing (replaces the simulated СЕА ПДВ).",
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Amount"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "taxDebt": {
+       "description": "The tax debt on VAT at the filing (line 20.1 is the lesser of it and line 20).",
+       "$ref": "#/components/schemas/Amount",
+       "default": "0.00"
+      },
+      "refundToAccount": {
+       "description": "The budget refund to the bank account (line 20.2.1).",
+       "$ref": "#/components/schemas/Amount",
+       "default": "0.00"
+      },
+      "refundBankAccount": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "refundPayments": {
+       "description": "The budget refund in payment of other taxes (line 20.2.2).",
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/VatRefundPayment"
+       },
+       "default": []
+      }
+     },
+     "required": [
+      "taxDebt",
+      "refundToAccount",
+      "refundPayments"
+     ]
+    },
+    "VatRefundPayment": {
+     "description": "A refund in payment of another tax (line 20.2.2, table 1 of Д3).",
+     "type": "object",
+     "properties": {
+      "tax": {
+       "description": "Item of the catalog «Податки» (its `budgetCode` is the КБК of Д3).",
+       "$ref": "#/components/schemas/Id"
+      },
+      "treasuryAccount": {
+       "description": "Account of the Treasury (IBAN).",
+       "type": "string"
+      },
+      "amount": {
+       "$ref": "#/components/schemas/Amount"
+      }
+     },
+     "required": [
+      "tax",
+      "treasuryAccount",
+      "amount"
+     ]
+    },
+    "VatErpnStatus": {
+     "description": "State of a document in the (simulated) Unified Register of Tax Invoices.",
+     "oneOf": [
+      {
+       "type": "string",
+       "enum": [
+        "REGISTERED"
+       ]
+      },
+      {
+       "description": "Not submitted yet.",
+       "type": "string",
+       "const": "NOT_SUBMITTED"
+      },
+      {
+       "description": "Registration suspended (Порядок 1165); needs an explanation.",
+       "type": "string",
+       "const": "SUSPENDED"
+      },
+      {
+       "description": "Not accepted (receipt 1): fix the document and submit again.",
+       "type": "string",
+       "const": "REJECTED"
+      },
+      {
+       "description": "An adjustment decreasing liabilities waits for the buyer's registration.",
+       "type": "string",
+       "const": "AWAITING_BUYER"
+      }
+     ]
+    },
+    "VatErpnReceipt": {
+     "description": "One receipt of the (simulated) ЄРПН: what was done with the document on a date and the state\nit got.",
+     "type": "object",
+     "properties": {
+      "date": {
+       "type": "string",
+       "format": "date"
+      },
+      "action": {
+       "description": "`submit` — sent for registration, `explain` — an explanation of a suspended document,\n`buyer_register` — registered by the buyer, `record` — the state entered from M.E.Doc\n(`vat.erpn.record`).",
+       "type": "string",
+       "enum": [
+        "submit",
+        "explain",
+        "buyer_register",
+        "record"
+       ]
+      },
+      "status": {
+       "$ref": "#/components/schemas/VatErpnStatus"
+      },
+      "statusLabel": {
+       "type": "string"
+      },
+      "reason": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "date",
+      "action",
+      "status",
+      "statusLabel",
+      "reason"
+     ]
+    },
+    "VatFiledReturn": {
+     "description": "One filed file.",
+     "type": "object",
+     "properties": {
+      "period": {
+       "$ref": "#/components/schemas/Period"
+      },
+      "source": {
+       "$ref": "#/components/schemas/VatFiledSource"
+      },
+      "state": {
+       "type": "string",
+       "enum": [
+        "ORIGINAL",
+        "NEW",
+        "CLARIFYING"
+       ]
+      },
+      "fileName": {
+       "type": "string"
+      },
+      "document": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "filedAt": {
+       "type": "string",
+       "format": "date"
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "EXPORTED",
+        "ACCEPTED",
+        "REJECTED"
+       ]
+      },
+      "lines": {
+       "description": "Lines 9, 17, 18, 19, 20.2, 21 (column 5 of a calculation).",
+       "type": "object",
+       "additionalProperties": true
+      },
+      "current": {
+       "description": "The latest revision of its period.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "period",
+      "source",
+      "state",
+      "fileName",
+      "filedAt",
+      "status",
+      "lines",
+      "current"
+     ]
+    },
+    "DocumentInput": {
+     "type": "object",
+     "title": "Документ для запису",
+     "description": "Документ, який надсилає клієнт: `doc.new` дає заготовку, клієнт заповнює шапку й таблиці (поля типу — api.schema {ref: \"doc:<type>\"}) і передає її в doc.save; `version` — з останнього doc.get (інакше 1005). Поля з $ не потрібні",
+     "required": [
+      "type",
+      "org",
+      "date"
+     ],
+     "properties": {
+      "id": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": {
+       "type": "string",
+       "x-ref": {
+        "kind": "DOCUMENT_TYPE"
+       }
+      },
+      "org": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "number": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "date": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "seq": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "DRAFT",
+        "POSTED"
+       ]
+      },
+      "deletionMark": {
+       "type": "boolean"
+      },
+      "version": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "basedOn": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "comment": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "header": {
+       "type": "object"
+      },
+      "tables": {
+       "type": "object"
+      },
+      "totals": {
+       "type": "object"
+      }
+     },
+     "x-bodyRef": "doc:{type}"
+    },
+    "Document": {
+     "type": "object",
+     "title": "Документ",
+     "description": "Документ, як його повертає сервер: реквізити, шапка й табличні частини за метаданими типу (тіло — api.schema {ref: \"doc:<type>\"}), поруч із посиланнями — їхній текст «<поле>$»",
+     "required": [
+      "type",
+      "org",
+      "date",
+      "header",
+      "tables"
+     ],
+     "properties": {
+      "id": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "type": {
+       "type": "string",
+       "description": "Код типу документа (meta.documentTypes)",
+       "x-ref": {
+        "kind": "DOCUMENT_TYPE"
+       }
+      },
+      "typeLabel": {
+       "type": "string"
+      },
+      "org": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "number": {
+       "type": "string"
+      },
+      "date": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "seq": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "DRAFT",
+        "POSTED"
+       ],
+       "x-enumLabels": {
+        "DRAFT": "Чернетка",
+        "POSTED": "Проведено"
+       }
+      },
+      "deletionMark": {
+       "type": "boolean"
+      },
+      "version": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "basedOn": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "comment": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "header": {
+       "type": "object",
+       "x-bodyRef": "doc:{type}",
+       "patternProperties": {
+        "\\$$": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "readOnly": true,
+         "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+        }
+       }
+      },
+      "tables": {
+       "type": "object",
+       "x-bodyRef": "doc:{type}",
+       "additionalProperties": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "patternProperties": {
+          "\\$$": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "readOnly": true,
+           "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+          }
+         }
+        }
+       }
+      },
+      "totals": {
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "availableActions": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "id",
+         "enabled"
+        ],
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "enabled": {
+          "type": "boolean"
+         },
+         "reason": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      "fieldStates": {
+       "type": "object"
+      },
+      "warnings": {
+       "type": "array",
+       "items": {
+        "type": "object"
+       }
+      },
+      "choiceNotices": {
+       "type": "array",
+       "items": {
+        "type": "object"
+       }
+      }
+     },
+     "patternProperties": {
+      "\\$$": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "readOnly": true,
+       "description": "Текст поля-посилання з тим самим іменем без $ (лише у відповідях)"
+      }
+     }
+    },
+    "VatImportRow": {
+     "description": "One document of the import (a ZIP gives one row per file inside it).",
+     "type": "object",
+     "properties": {
+      "file": {
+       "description": "The file (`archive.zip/inner.xml` for a file of a ZIP).",
+       "type": "string"
+      },
+      "form": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "kind": {
+       "description": "`INVOICE` or `ADJUSTMENT`.",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "number": {
+       "description": "The number of the document of the seller.",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "date": {
+       "description": "The date the seller drew it up.",
+       "type": [
+        "string",
+        "null"
+       ],
+       "format": "date"
+      },
+      "seller": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "sellerIpn": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "total": {
+       "description": "The sum with VAT (of an adjustment — with the sign of the change).",
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Amount"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "vat": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Amount"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "outcome": {
+       "$ref": "#/components/schemas/VatImportOutcome"
+      },
+      "outcomeLabel": {
+       "type": "string"
+      },
+      "docId": {
+       "description": "The document created now or found registered.",
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "docNumber": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "counterparty": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "counterparty$": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "purchase": {
+       "description": "The purchase linked as the basis of the tax invoice.",
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "purchase$": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "purchaseCandidates": {
+       "description": "Purchases of the supplier that may be the basis when none is linked.",
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/VatImportPurchase"
+       }
+      },
+      "proposal": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/VatImportCounterparty"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "state": {
+       "description": "The state of the credit of the created tax invoice («Не підтверджена обліковими\nданими»).",
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/BusinessState"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "message": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "warnings": {
+       "description": "Differences between the file and the document, the warnings of the document.",
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "file",
+      "outcome",
+      "outcomeLabel"
+     ]
+    },
+    "VatSeaComponents": {
+     "type": "object",
+     "properties": {
+      "opening": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "incoming": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "customs": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "topups": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "overdraft": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "outgoing": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "refund": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "excess": {
+       "$ref": "#/components/schemas/Amount"
+      }
+     },
+     "required": [
+      "opening",
+      "incoming",
+      "customs",
+      "topups",
+      "overdraft",
+      "outgoing",
+      "refund",
+      "excess"
+     ]
+    },
+    "VatGenerateSkipped": {
+     "type": "object",
+     "properties": {
+      "reason": {
+       "type": "string"
+      },
+      "sourceDocument": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "docId": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Id"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "reason",
+      "sourceDocument"
+     ]
+    },
+    "VatImportOutcome": {
+     "description": "What happened to a file.",
+     "oneOf": [
+      {
+       "description": "The document is created and posted.",
+       "type": "string",
+       "const": "CREATED"
+      },
+      {
+       "description": "The document is created as a draft: it could not be posted (the reason in `message`).",
+       "type": "string",
+       "const": "CREATED_DRAFT"
+      },
+      {
+       "description": "The document is registered already: nothing is created.",
+       "type": "string",
+       "const": "EXISTS"
+      },
+      {
+       "description": "The seller is not among the counterparties: create it (`proposal`) or import with\n`createCounterparties`.",
+       "type": "string",
+       "const": "NEEDS_COUNTERPARTY"
+      },
+      {
+       "description": "No date of the registration in ЄРПН: enter it and import the file again.",
+       "type": "string",
+       "const": "NEEDS_DATE"
+      },
+      {
+       "description": "The file is not a tax invoice or an adjustment of the organization, or does not pass the\nXSD.",
+       "type": "string",
+       "const": "ERROR"
+      }
+     ]
+    },
+    "VatImportPurchase": {
+     "description": "A purchase that may be the basis of the imported tax invoice.",
+     "type": "object",
+     "properties": {
+      "id": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "id$": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string",
+       "format": "date"
+      },
+      "total": {
+       "$ref": "#/components/schemas/Amount"
+      }
+     },
+     "required": [
+      "id",
+      "id$",
+      "date",
+      "total"
+     ]
+    },
+    "VatImportCounterparty": {
+     "description": "The counterparty proposed from the data of the file.",
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "fullName": {
+       "type": "string"
+      },
+      "ipn": {
+       "type": "string"
+      },
+      "edrpou": {
+       "type": "string"
+      },
+      "kind": {
+       "description": "`LEGAL` for an ЄДРПОУ, `FOP` for a РНОКПП (`HKS` of the file).",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "fullName",
+      "ipn",
+      "edrpou",
+      "kind"
+     ]
+    },
+    "BusinessState": {
+     "description": "The state of a document in the books beside its posting status, computed from the books\non every read and changed by them, not by the user (`businessState` of `doc.get` and of the\nrows of `doc.list`, [`DocumentType::business_state`]): «Не підтверджена обліковими даними»\nof an incoming tax invoice whose credit the first event does not cover yet. The client shows it with the tone of its `outcome` in the form and in the journal.",
+     "type": "object",
+     "properties": {
+      "code": {
+       "description": "`UPPER_SNAKE` code of the state (`UNCONFIRMED`).",
+       "type": "string"
+      },
+      "label": {
+       "type": "string"
+      },
+      "outcome": {
+       "description": "What the state means for the accountant: `PENDING`, `ATTENTION`, `DONE` …",
+       "$ref": "#/components/schemas/ValueOutcome"
+      },
+      "hint": {
+       "description": "One line of detail: the amounts, what changes the state.",
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "code",
+      "label",
+      "outcome"
+     ]
+    },
+    "ValueOutcome": {
+     "description": "Meaning of an enum value that is a status ([`EnumValue::outcome`]).",
+     "oneOf": [
+      {
+       "description": "Finished successfully (a step done, a declaration filed, a reservation granted).",
+       "type": "string",
+       "const": "DONE"
+      },
+      {
+       "description": "Finished, but needs the accountant's attention.",
+       "type": "string",
+       "const": "ATTENTION"
+      },
+      {
+       "description": "Failed (a step with an error).",
+       "type": "string",
+       "const": "FAILED"
+      },
+      {
+       "description": "Not finished yet (open, submitted, not run).",
+       "type": "string",
+       "const": "PENDING"
+      },
+      {
+       "description": "Neither success nor failure (skipped, cancelled).",
+       "type": "string",
+       "const": "NEUTRAL"
+      }
+     ]
+    },
+    "VatFiledSource": {
+     "description": "What a revision comes from.",
+     "type": "string",
+     "enum": [
+      "DECLARATION",
+      "CORRECTION"
+     ]
+    },
+    "IntegrityErrorData": {
+     "type": "object",
+     "required": [
+      "kind",
+      "violations"
+     ],
+     "properties": {
+      "kind": {
+       "const": "INTEGRITY"
+      },
+      "violations": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/Violation"
+       }
+      }
+     }
+    },
+    "Violation": {
+     "type": "object",
+     "title": "Порушення правила цілісності",
+     "required": [
+      "code",
+      "label",
+      "norm",
+      "message",
+      "details"
+     ],
+     "properties": {
+      "code": {
+       "type": "string"
+      },
+      "label": {
+       "type": "string"
+      },
+      "norm": {
+       "type": "string"
+      },
+      "message": {
+       "type": "string"
+      },
+      "org": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "document": {
+       "$ref": "#/components/schemas/Id"
+      },
+      "document$": {
+       "type": "string"
+      },
+      "details": {}
+     }
+    },
+    "PeriodLockedErrorData": {
+     "type": "object",
+     "required": [
+      "kind",
+      "date",
+      "lockDate"
+     ],
+     "properties": {
+      "kind": {
+       "const": "PERIOD_LOCKED"
+      },
+      "date": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "lockDate": {
+       "$ref": "#/components/schemas/Date"
+      },
+      "lockedBy": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "hint": {
+       "type": "string"
+      }
+     }
+    },
+    "BusinessErrorData": {
+     "type": "object",
+     "required": [
+      "kind"
+     ],
+     "properties": {
+      "kind": {
+       "type": "string",
+       "description": "BUSINESS; випадки з даними — OTHER_SESSIONS, NOT_HIRED, MIGRATION_ERRORS, NO_BASE; NO_EXPLANATION — пояснення числа немає (reason, cause, hint, userHint), це стан, а не збій"
+      },
+      "reason": {
+       "enum": [
+        "NOT_CALCULATED",
+        "NOT_REPRODUCED"
+       ],
+       "description": "NO_EXPLANATION: NOT_CALCULATED — пояснення числа у версії немає; NOT_REPRODUCED — заповнене значення змінено (expected — число розрахунку, actual — документа)"
+      },
+      "cause": {
+       "enum": [
+        "TYPE_NOT_EXPLAINED",
+        "SUBJECT_NOT_EXPLAINED",
+        "VERSION_WITHOUT_SET",
+        "NOT_IN_SET",
+        "NO_VALUE",
+        "CHANGED_AFTER_FILL"
+       ],
+       "description": "NO_EXPLANATION — чому пояснення немає: TYPE_NOT_EXPLAINED — документи виду не пояснюються; SUBJECT_NOT_EXPLAINED — вид пояснюється, але жодне його правило не пояснює це число (його вводять, переносять з іншого документа чи складають без правила); VERSION_WITHOUT_SET — версію записано без пояснень (запишіть ще раз); NOT_IN_SET — число введено вручну; NO_VALUE — такого рядка чи значення у версії немає; CHANGED_AFTER_FILL — значення змінено після «Заповнити» (reason NOT_REPRODUCED)"
+      },
+      "hint": {
+       "type": "string",
+       "description": "NO_EXPLANATION: що робити, з методами API"
+      },
+      "userHint": {
+       "type": "string",
+       "description": "NO_EXPLANATION: те саме мовою бухгалтера, для картки"
+      }
+     }
+    },
+    "VatDeclarationLineDiff": {
+     "description": "A difference of a line between the filed revision and the books.",
+     "type": "object",
+     "properties": {
+      "code": {
+       "type": "string"
+      },
+      "baseBefore": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "baseAfter": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "vatBefore": {
+       "$ref": "#/components/schemas/Amount"
+      },
+      "vatAfter": {
+       "$ref": "#/components/schemas/Amount"
+      }
+     },
+     "required": [
+      "code",
+      "baseBefore",
+      "baseAfter",
+      "vatBefore",
+      "vatAfter"
+     ]
+    },
+    "NotFoundErrorData": {
+     "type": "object",
+     "required": [
+      "kind",
+      "entity",
+      "id"
+     ],
+     "properties": {
+      "kind": {
+       "const": "NOT_FOUND"
+      },
+      "entity": {
+       "type": "string"
+      },
+      "id": {
+       "type": "string"
+      }
+     }
+    },
+    "ValidationErrorData": {
+     "type": "object",
+     "required": [
+      "kind",
+      "messages"
+     ],
+     "properties": {
+      "kind": {
+       "const": "VALIDATION"
+      },
+      "messages": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/FieldError"
+       }
+      }
+     }
+    },
+    "FieldError": {
+     "type": "object",
+     "title": "Помилка поля",
+     "required": [
+      "field",
+      "message",
+      "code",
+      "pointer"
+     ],
+     "properties": {
+      "field": {
+       "type": "string",
+       "description": "Шлях поля: org, goods[2].qty, data.edrpou"
+      },
+      "message": {
+       "type": "string",
+       "description": "Текст українською з назвою поля"
+      },
+      "code": {
+       "type": "string",
+       "description": "Код LIVR (REQUIRED, WRONG_DATE…), код перевірки рушія або BUSINESS_RULE"
+      },
+      "rule": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Правило LIVR, що не пройшло"
+      },
+      "params": {
+       "description": "Аргументи правила"
+      },
+      "pointer": {
+       "type": "string",
+       "description": "JSON Pointer значення в запиті: /tables/goods/2/qty, /data/edrpou, /codes/1/kind"
+      }
+     }
+    }
+   },
+   "errors": {
+    "VALIDATION": {
+     "code": 1001,
+     "message": "Помилка перевірки полів"
+    },
+    "NOT_FOUND": {
+     "code": 1004,
+     "message": "Не знайдено"
+    },
+    "BUSINESS": {
+     "code": 1006,
+     "message": "Порушено правило обліку"
+    },
+    "PERIOD_LOCKED": {
+     "code": 1002,
+     "message": "Період закрито"
+    },
+    "INTEGRITY": {
+     "code": 1008,
+     "message": "Порушено правило цілісності обліку"
+    }
+   }
+  }
+ }
+}

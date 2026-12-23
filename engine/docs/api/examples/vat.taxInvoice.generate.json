@@ -1,0 +1,313 @@
+{
+  "method": "vat.taxInvoice.generate",
+  "examples": [
+    {
+      "name": "ПН на відвантаження (зі збереженням і проведенням)",
+      "description": "Сценарій «Реєстрація ПН у ЄРПН із запізненням — строк воєнного стану і штраф 5 %», крок 4 «ПН на відвантаження (зі збереженням і проведенням)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-03"
+        },
+        {
+          "name": "post",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "created": [
+            {
+              "id": "$vat.tax_invoice:ПН-000001:2026-03-10",
+              "type": "vat.tax_invoice",
+              "org": "$org",
+              "number": "ПН-000001",
+              "date": "2026-03-10",
+              "seq": 4,
+              "status": "POSTED",
+              "deletionMark": false,
+              "version": 1,
+              "basedOn": "$shipment",
+              "comment": "Сформовано за першою подією: Реалізація товарів і послуг РН-000001 від 10.03.2026",
+              "header": {
+                "counterparty": "$customer",
+                "contract": "$sale",
+                "firstEvent": "SHIPMENT",
+                "sourceDocument": "$shipment",
+                "counterparty$": "ТОВ «Покупець»",
+                "contract$": "Договір продажу №1",
+                "firstEvent$": "Відвантаження (постачання)",
+                "sourceDocument$": "Реалізація товарів і послуг РН-000001 від 10.03.2026",
+                "counterparty$role": "BUYER",
+                "counterparty$role$": "Покупець"
+              },
+              "tables": {
+                "goods": [
+                  {
+                    "item": "$sugar",
+                    "description": "Цукор",
+                    "manualFields": [
+                      "description",
+                      "uktzed",
+                      "unit"
+                    ],
+                    "uktzed": "1701",
+                    "unit": "$unit:pcs",
+                    "qty": "10.000",
+                    "price": "100.0000",
+                    "amount": "1000.00",
+                    "vatRate": "20",
+                    "vat": "200.00",
+                    "derivedValues": {
+                      "benefitCode": null
+                    },
+                    "benefitCode": null,
+                    "total": "1200.00",
+                    "item$": "Цукор",
+                    "unit$": "шт",
+                    "vatRate$": "20%"
+                  }
+                ]
+              },
+              "totals": {
+                "amount": "1000.00",
+                "vat": "200.00",
+                "total": "1200.00"
+              },
+              "parties": [
+                {
+                  "field": "counterparty",
+                  "table": null,
+                  "row": null,
+                  "role": "BUYER",
+                  "role$": "Покупець",
+                  "side": "CUSTOMER",
+                  "settles": true,
+                  "id": "$customer",
+                  "name": "ТОВ «Покупець»"
+                }
+              ],
+              "typeLabel": "Податкова накладна",
+              "org$": "ТОВ «Тестова організація»",
+              "basedOn$": "Реалізація товарів і послуг РН-000001 від 10.03.2026",
+              "extra": {
+                "erpn": {
+                  "status": "NOT_SUBMITTED",
+                  "statusLabel": "Не подано на реєстрацію",
+                  "reason": null,
+                  "regNumber": null,
+                  "registeredAt": null,
+                  "deadline": "2026-04-05",
+                  "buyerRegisters": false,
+                  "daysLeft": 5,
+                  "daysLate": 0,
+                  "penalty": "0.00",
+                  "external": false
+                }
+              },
+              "createdBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "updatedBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "signedTotal": "1200.00",
+              "signedVat": "200.00"
+            }
+          ],
+          "skipped": [],
+          "warnings": []
+        },
+        "x-truncated": {
+          "/created/0/tables/goods/0/manualFields": 1
+        }
+      },
+      "x-source": {
+        "case": "_examples/erpn-late-registration-time-travel",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Генерація ПН за березень",
+      "description": "Сценарій «Перша подія при частковій передоплаті — ПН на аванс і ПН на решту відвантаження», крок 5 «Генерація ПН за березень»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-03"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "created": [
+            {
+              "id": "$vat.tax_invoice:ПН-000001:2026-03-02",
+              "type": "vat.tax_invoice",
+              "org": "$org",
+              "number": "ПН-000001",
+              "date": "2026-03-02",
+              "seq": 6,
+              "status": "DRAFT",
+              "deletionMark": false,
+              "version": 1,
+              "basedOn": "$advance",
+              "comment": "Сформовано за першою подією: Надходження на банківський рахунок НР-000001 від 02.03.2026",
+              "header": "…",
+              "tables": "…",
+              "totals": "…",
+              "parties": "…",
+              "typeLabel": "Податкова накладна",
+              "org$": "ТОВ «Тестова організація»",
+              "basedOn$": "Надходження на банківський рахунок НР-000001 від 02.03.2026",
+              "extra": "…",
+              "warnings": "…",
+              "createdBy": "…",
+              "updatedBy": "…",
+              "signedTotal": "500.00",
+              "signedVat": "83.33"
+            },
+            {
+              "id": "$vat.tax_invoice:ПН-000002:2026-03-10",
+              "type": "vat.tax_invoice",
+              "org": "$org",
+              "number": "ПН-000002",
+              "date": "2026-03-10",
+              "seq": 7,
+              "status": "DRAFT",
+              "deletionMark": false,
+              "version": 1,
+              "basedOn": "$shipment",
+              "comment": "Сформовано за першою подією: Реалізація товарів і послуг РН-000001 від 10.03.2026",
+              "header": "…",
+              "tables": "…",
+              "totals": "…",
+              "parties": "…",
+              "typeLabel": "Податкова накладна",
+              "org$": "ТОВ «Тестова організація»",
+              "basedOn$": "Реалізація товарів і послуг РН-000001 від 10.03.2026",
+              "extra": "…",
+              "createdBy": "…",
+              "updatedBy": "…",
+              "signedTotal": "700.00",
+              "signedVat": "116.67"
+            }
+          ],
+          "skipped": [],
+          "warnings": [
+            {
+              "field": "",
+              "message": "ПН на передоплату 500,00 грн за документом «Надходження на банківський рахунок НР-000001 від 02.03.2026»: рахунку на оплату немає, номенклатуру підставлено умовно — з найближчої реалізації за договором. Перевірте товари за договором чи замовленням покупця і виправте рядки до реєстрації",
+              "code": "vat.generated_goods_guessed",
+              "fix": "…"
+            },
+            {
+              "field": "",
+              "message": "ПН-000001 від 02.03.2026: Товари / послуги, рядок 1: не зазначено кількість і ціну постачання без ПДВ — обов'язкові реквізити податкової накладної (пп. «е», «є» п. 201.1 ПКУ; графи 6, 7 — п. 16 Порядку № 1307). Без них розрахунок коригування до цієї ПН не матиме кількості й ціни. Для ПН на аванс зазначте частку майбутньої поставки за договором або рахунком: кількість = обсяг без ПДВ / ціна без ПДВ; якщо товар і ціна ще невідомі, рядок лишається без них.",
+              "code": "vat.quantity_price_missing",
+              "fix": "…"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/created/0/createdBy": 2,
+          "/created/0/extra": 1,
+          "/created/0/header": 10,
+          "/created/0/parties": 1,
+          "/created/0/tables": 1,
+          "/created/0/totals": 3,
+          "/created/0/updatedBy": 2,
+          "/created/0/warnings": 1,
+          "/created/1/createdBy": 2,
+          "/created/1/extra": 1,
+          "/created/1/header": 10,
+          "/created/1/parties": 1,
+          "…": 5
+        }
+      },
+      "x-source": {
+        "case": "_examples/vat-first-event-partial-prepayment",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома організація",
+      "description": "Сценарій «Формування ПН чернетками: реалізація 600,00 і повернення 120,00 в одному місяці — ПН і РК до цієї ПН; РК проводиться лише після ПН; помилки параметрів обробки», крок 1 «Невідома організація»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "period",
+          "value": "2026-03"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "vat/first-event-drafts-and-generation-params",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Податкові накладні за неіснуючий місяць",
+      "description": "Сценарій «Параметри методів модулів — місяць, рік, перелік, список, булеві», крок 1 «Податкові накладні за неіснуючий місяць»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-13"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Місяць»: некоректний місяць (очікується РРРР-ММ)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "period",
+              "message": "Поле «Місяць»: некоректний місяць (очікується РРРР-ММ)",
+              "code": "WRONG_PERIOD",
+              "rule": "period",
+              "params": null,
+              "pointer": "/period"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/module-params",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

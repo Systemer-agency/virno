@@ -1,0 +1,153 @@
+{
+  "method": "trade.basis.fill",
+  "examples": [
+    {
+      "name": "«Заповнити за реалізацією» — лише те, що ще не повернуто",
+      "description": "Сценарій «Повернення від покупця — рядки й ціна з реалізації, залишок до повернення, ціна не з реалізації», крок 5 ««Заповнити за реалізацією» — лише те, що ще не повернуто»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "header": {
+              "sale": "$s1"
+            },
+            "tables": {
+              "goods": [
+                {
+                  "item": "$sugar",
+                  "qty": 1,
+                  "price": 1
+                }
+              ]
+            },
+            "type": "trade.customer_return",
+            "org": "$org",
+            "date": "2026-03-10"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id6",
+          "type": "trade.customer_return",
+          "org": "$org",
+          "number": "",
+          "date": "2026-03-10",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "sale": "$s1",
+            "counterparty": "$customer",
+            "contract": "$c1",
+            "vatMode": "INCLUDED",
+            "manualFields": [
+              "vatMode"
+            ],
+            "derivedValues": {
+              "warehouse": "$wh"
+            },
+            "warehouse": "$wh",
+            "orgVatPayer": true,
+            "counterparty$": "ТОВ «Покупець»",
+            "contract$": "Договір продажу №1",
+            "warehouse$": "Основний склад",
+            "sale$": "Реалізація товарів і послуг РН-000001 від 05.03.2026",
+            "vatMode$": "Ціни включають ПДВ",
+            "counterparty$role": "BUYER",
+            "counterparty$role$": "Покупець"
+          },
+          "tables": {
+            "goods": [
+              {
+                "item": "$sugar",
+                "qty": "10.000",
+                "price": "120.0000",
+                "manualFields": [
+                  "price",
+                  "vatRate"
+                ],
+                "vatRate": "20",
+                "amount": "1200.00",
+                "vat": "200.00",
+                "total": "1200.00",
+                "saleCost": "500.00",
+                "item$": "Цукор",
+                "vatRate$": "20%"
+              }
+            ]
+          },
+          "totals": {
+            "amount": "1200.00",
+            "vat": "200.00",
+            "total": "1200.00"
+          },
+          "parties": [
+            {
+              "field": "counterparty",
+              "table": null,
+              "row": null,
+              "role": "BUYER",
+              "role$": "Покупець",
+              "side": "CUSTOMER",
+              "settles": true,
+              "id": "$customer",
+              "name": "ТОВ «Покупець»"
+            }
+          ],
+          "typeLabel": "Повернення товарів від покупця",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "currency": {
+              "visible": false
+            },
+            "currencyRate": {
+              "visible": false
+            },
+            "number": {
+              "readOnly": true
+            },
+            "vatMode": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            },
+            "goods/0/price": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            },
+            "goods/0/vatRate": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "trade/basis-fill-customer-return-from-sale",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

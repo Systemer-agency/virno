@@ -1,0 +1,32 @@
+# The client part of the sample module over the books `sample` («План витрат за об'єктами
+# (приклад)»): a package of its own outside engine/app/.
+# The program does not know this package: the dependency goes one
+# way (engine/app/test/architecture/edition_boundary_test.dart). The server part is modules/sample/backend.
+#
+# The menu of the module comes from the metadata of the server (`meta.sections`): the package only
+# adds the module to the client modules of its entry point (`lib/main.dart`). A web build is engine/app/
+# with that entry point: `flutter build web -t ../../modules/sample/client/lib/main.dart` from engine/app/, so
+# the web folder, the fonts and `pubspec.lock` are those of engine/app/. The tests first take
+# engine/app/pubspec.lock (`cp ../../../engine/app/pubspec.lock .`), so they run on the versions the build compiles.
+name: oblik_sample
+description: "Облік: клієнт програми з прикладом модуля над обліком."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.5
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  oblik:
+    path: ../../../engine/app
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

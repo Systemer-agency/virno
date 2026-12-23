@@ -1,0 +1,80 @@
+[package]
+name = "server"
+description = "The server of the accounting engine: JSON-RPC over HTTP and the ledgerd CLI (cli::run) for a given edition. Does not know any module: the binary lives in an edition (edition-community)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+# the JSON-RPC envelope and the error as the API sends it
+rpc-kit = { workspace = true }
+channel = { workspace = true }
+regex = { workspace = true }
+# the engine platform that the server registers ahead of every edition (`modules::ENGINE`)
+print = { workspace = true }
+regforms = { workspace = true }
+store = { workspace = true }
+# The engine knows no module: modules belong to an edition (`edition-community`), and
+# `cargo xtask check-deps` (`deps`) rejects a `mod-*` or an `edition-*` here. The composition of an
+# edition (`server::Composition`): the type of an edition's list is in `module-host`
+# (`module_host::edition`); an over-ledger module is registered through its bridge, and its contract
+# is `module-sdk`
+module-sdk = { workspace = true }
+module-host = { workspace = true }
+rusqlite = { workspace = true }
+axum = { workspace = true }
+tokio = { workspace = true }
+tower-http = { workspace = true }
+flate2 = { workspace = true }
+brotli = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }
+base64 = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+thiserror = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+serde = { workspace = true }
+schemars = { workspace = true }
+serde_yaml = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+getrandom = { workspace = true }
+subtle = { workspace = true }
+rust-embed = { workspace = true }
+directories = { workspace = true }
+livr = { workspace = true }
+ureq = { workspace = true }
+zstd = { workspace = true }
+fs4 = { workspace = true }
+
+[features]
+# The clock of the delegated agent tokens a test moves (`Services::set_clock_offset`):
+# only the tests turn it on (their `[dev-dependencies]`), so the release `ledgerd` has no such hook.
+test-clock = []
+
+[dev-dependencies]
+server = { path = ".", features = ["test-clock"] }
+# for a test that changes a database behind the server's back (`engine::testing::unguarded`,
+# tests/it/auth.rs)
+engine = { workspace = true, features = ["test-stubs"] }
+jsonschema = { workspace = true }
+tower = { workspace = true }
+http-body-util = { workspace = true }
+futures-util = { workspace = true }
+tempfile = { workspace = true }
+pretty_assertions = { workspace = true }
+# whole-application tests run on the open build, the Community edition (its library is only the list
+# of modules, without the server, so the unit tests get no second copy)
+edition-community = { workspace = true }
+# a regulated module of another edition, outside the open build (`tests/composition.rs`,
+# `tests/module_closure.rs`, the budgets of `tests/api_docs.rs`)
+mod-template = { workspace = true }
+
+[lints]
+workspace = true

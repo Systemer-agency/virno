@@ -1,0 +1,59 @@
+{
+  "method": "infobase.derived.rebuild",
+  "examples": [
+    {
+      "name": "Перебудувати похідні дані бази з книги",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 28 «Перебудувати похідні дані бази з книги»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$base"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "rebuilt": [
+            "drv_core_gl_totals",
+            "drv_core_gl_sub1_totals",
+            "drv_core_gl_analytics_totals"
+          ]
+        },
+        "x-truncated": {
+          "/rebuilt": 15
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 28,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Перебудувати похідні дані бази, якої немає, — відмова",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 56 «Перебудувати похідні дані бази, якої немає, — відмова»",
+      "params": [
+        {
+          "name": "id",
+          "value": "no-such-base"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Базу «no-such-base» не знайдено в реєстрі баз",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "infobase",
+          "id": "no-such-base"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 56,
+        "implicit": false
+      }
+    }
+  ]
+}

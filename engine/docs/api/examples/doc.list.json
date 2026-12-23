@@ -1,0 +1,324 @@
+{
+  "method": "doc.list",
+  "examples": [
+    {
+      "name": "Реалізація 15.01.2026 у журналі документів",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 22 «Реалізація 15.01.2026 у журналі документів»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "types",
+          "value": [
+            "trade.sales_invoice"
+          ]
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-01-31"
+        },
+        {
+          "name": "limit",
+          "value": 1
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "id": "$trade.sales_invoice:РН-000002:2026-01-20",
+              "type": "trade.sales_invoice",
+              "typeLabel": "Реалізація товарів і послуг",
+              "org": "$org",
+              "number": "РН-000002",
+              "date": "2026-01-20",
+              "status": "POSTED",
+              "deletionMark": false,
+              "total": "6000.00",
+              "comment": "",
+              "basedOn": null,
+              "counterparty": "$counterparty:00002",
+              "counterparty$": "ФОП Коваленко Ірина Василівна",
+              "counterparty$role": "BUYER",
+              "counterparty$role$": "Покупець",
+              "createdBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "createdAt": "2027-01-15T10:00:00Z",
+              "updatedBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "updatedAt": "2027-01-15T10:00:00Z",
+              "availableActions": [
+                {
+                  "id": "copy",
+                  "enabled": true
+                },
+                {
+                  "id": "markDeletion",
+                  "enabled": false,
+                  "reason": "Період закрито: дата заборони змін 31.12.2026. Документи з датою 20.01.2026 змінювати не можна"
+                },
+                {
+                  "id": "post",
+                  "enabled": false,
+                  "reason": "Період закрито: дата заборони змін 31.12.2026. Документи з датою 20.01.2026 змінювати не можна"
+                }
+              ]
+            }
+          ],
+          "total": 2,
+          "next": "2026-01-20/20",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "repost",
+              "enabled": true
+            }
+          ]
+        },
+        "x-truncated": {
+          "/items/0/availableActions": 2
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 22,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Податкова накладна ФОП від 20.11.2026 у журналі документів",
+      "description": "Сценарій «Демо-шаблон 2026 — робоча дата, працівники, стани ЄРПН і налаштування декларації ПДВ», крок 6 «Податкова накладна ФОП від 20.11.2026 у журналі документів»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "types",
+          "value": [
+            "vat.tax_invoice"
+          ]
+        },
+        {
+          "name": "from",
+          "value": "2026-11-20"
+        },
+        {
+          "name": "to",
+          "value": "2026-11-20"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "id": "$vat.tax_invoice:ПН-000031:2026-11-20",
+              "type": "vat.tax_invoice",
+              "typeLabel": "Податкова накладна",
+              "org": "$org",
+              "number": "ПН-000031",
+              "date": "2026-11-20",
+              "status": "POSTED",
+              "deletionMark": false,
+              "total": "6000.00",
+              "comment": "Сформовано за першою подією: Реалізація товарів і послуг РН-000029 від 20.11.2026",
+              "basedOn": "$trade.sales_invoice:РН-000029:2026-11-20",
+              "counterparty": "$counterparty:00002",
+              "counterparty$": "ФОП Коваленко Ірина Василівна",
+              "counterparty$role": "BUYER",
+              "counterparty$role$": "Покупець",
+              "createdBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "createdAt": "2027-01-15T10:00:00Z",
+              "updatedBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "updatedAt": "2027-01-15T10:00:00Z",
+              "availableActions": [
+                {
+                  "id": "copy",
+                  "enabled": true
+                },
+                {
+                  "id": "markDeletion",
+                  "enabled": false,
+                  "reason": "Період закрито: дата заборони змін 31.12.2026. Документи з датою 20.11.2026 змінювати не можна"
+                },
+                {
+                  "id": "post",
+                  "enabled": false,
+                  "reason": "Період закрито: дата заборони змін 31.12.2026. Документи з датою 20.11.2026 змінювати не можна"
+                }
+              ]
+            }
+          ],
+          "total": 1,
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "repost",
+              "enabled": true
+            }
+          ]
+        },
+        "x-truncated": {
+          "/items/0/availableActions": 2
+        }
+      },
+      "x-source": {
+        "case": "_examples/agent-first-look",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Постачальник у ролі покупця — документів немає",
+      "description": "Сценарій «Сторона грошового документа: роль за операцією — постачальник, покупець, Казначейство; $role, parties, doc.list {party, partyRole}», крок 15 «Постачальник у ролі покупця — документів немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "party",
+          "value": "$supplier"
+        },
+        {
+          "name": "partyRole",
+          "value": "BUYER"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [],
+          "total": 0,
+          "availableActions": [
+            {
+              "id": "repost",
+              "enabled": true
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/party-role-by-operation",
+        "step": 15,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри — масив, а не об'єкт (-32602)",
+      "description": "Сценарій «Параметри методів — усі помилки полів одразу (1001) зі шляхами й назвами», крок 22 «Параметри — масив, а не об'єкт (-32602)»",
+      "params": [],
+      "error": {
+        "code": -32602,
+        "message": "Некоректні параметри: параметри мають бути об'єктом з іменованими полями",
+        "data": {
+          "kind": "INVALID_PARAMS"
+        }
+      },
+      "x-source": {
+        "case": "api/params-validation",
+        "step": 22,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Запит вимкненого Олега — 1007 userDisabled",
+      "description": "Сценарій «Користувачі бази — унікальне ім'я, пароль, вимкнення, журнал без паролів», крок 6 «Запит вимкненого Олега — 1007 userDisabled»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Користувача «Олег Петренко» вимкнено. Зверніться до колеги, щоб увімкнути його",
+        "data": {
+          "kind": "USER_DISABLED"
+        }
+      },
+      "x-source": {
+        "case": "audit/users",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Поле шапки, що не є ключем пошуку, — помилка поля",
+      "description": "Сценарій «Вибір договору в надходженні — лише договори закупівлі обраного постачальника», крок 11 «Поле шапки, що не є ключем пошуку, — помилка поля»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "where",
+          "value": {
+            "counterparty) OR (1": {
+              "in": [
+                "x"
+              ]
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "За полем «counterparty) OR (1» відбір недоступний: поле не індексоване",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "where",
+              "message": "За полем «counterparty) OR (1» відбір недоступний: поле не індексоване",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/where"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/choice-list-filter",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

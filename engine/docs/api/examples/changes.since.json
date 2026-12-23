@@ -1,0 +1,105 @@
+{
+  "method": "changes.since",
+  "examples": [
+    {
+      "name": "Опитування змін",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 10 «Опитування змін»",
+      "params": [
+        {
+          "name": "watch",
+          "value": [
+            "catalog:$user:accountant"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "generation": "$generation",
+          "cursor": 3,
+          "reset": false,
+          "changes": [],
+          "presence": [
+            {
+              "object": "catalog:$user:accountant",
+              "users": [
+                {
+                  "userId": "$user:accountant",
+                  "name": "Ірина Бухгалтер",
+                  "sessionId": "$id1",
+                  "mode": "view"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 10,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Стрічка зарплатника — нарахування є, «Списання з банківського рахунку» — немає",
+      "description": "Сценарій «Стрічка змін зарплатника — без змін банківських документів, з рядком access», крок 3 «Стрічка зарплатника — нарахування є, «Списання з банківського рахунку» — немає»",
+      "params": [
+        {
+          "name": "cursor",
+          "value": 0
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "generation": "$id4",
+          "cursor": 11,
+          "reset": false,
+          "changes": [
+            {
+              "entity": "CATALOG",
+              "id": "$org",
+              "action": "SAVED",
+              "by": {
+                "userId": "$user:Система",
+                "name": "Система",
+                "sessionId": null
+              }
+            },
+            {
+              "entity": "CATALOG",
+              "id": "$bank",
+              "action": "SAVED",
+              "by": {
+                "userId": "$user:Система",
+                "name": "Система",
+                "sessionId": null
+              }
+            },
+            {
+              "entity": "CATALOG",
+              "id": "$person:00001",
+              "action": "SAVED",
+              "by": {
+                "userId": "$user:Система",
+                "name": "Система",
+                "sessionId": null
+              }
+            }
+          ],
+          "presence": []
+        },
+        "x-truncated": {
+          "/changes": 7
+        }
+      },
+      "x-source": {
+        "case": "access/s08-changes-feed-a2",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

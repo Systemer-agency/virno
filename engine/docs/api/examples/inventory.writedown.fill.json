@@ -1,0 +1,138 @@
+{
+  "method": "inventory.writedown.fill",
+  "examples": [
+    {
+      "name": "Заповнити за залишками",
+      "description": "Сценарій «Крок закриття «Уцінка запасів до ЧВР» на дату балансу і заповнення документа за залишками», крок 5 «Заповнити за залишками»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "id": "$wd",
+            "type": "inventory.writedown",
+            "org": "$org",
+            "date": "2026-06-30",
+            "version": 1,
+            "header": {
+              "derivedValues": {
+                "expenseItem": "$expense_item:inventory_writedown",
+                "incomeItem": "$income_item:nrv_restoration"
+              },
+              "expenseItem": "$expense_item:inventory_writedown",
+              "incomeItem": "$income_item:nrv_restoration",
+              "warehouse": "$wh",
+              "warehouse$": "Основний склад",
+              "expenseItem$": "Уцінка запасів до чистої вартості реалізації",
+              "incomeItem$": "Відновлення вартості запасів у межах попередньої уцінки"
+            },
+            "tables": {
+              "goods": []
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$wd",
+          "type": "inventory.writedown",
+          "org": "$org",
+          "number": "",
+          "date": "2026-06-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 1,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "derivedValues": {
+              "expenseItem": "$expense_item:inventory_writedown",
+              "incomeItem": "$income_item:nrv_restoration"
+            },
+            "expenseItem": "$expense_item:inventory_writedown",
+            "incomeItem": "$income_item:nrv_restoration",
+            "warehouse": "$wh",
+            "warehouse$": "Основний склад",
+            "expenseItem$": "Уцінка запасів до чистої вартості реалізації",
+            "incomeItem$": "Відновлення вартості запасів у межах попередньої уцінки"
+          },
+          "tables": {
+            "goods": [
+              {
+                "item": "$coffee",
+                "qty": "100.000",
+                "nrvPrice": "200.0000",
+                "nrvAmount": "20000.00",
+                "bookQty": "100.000",
+                "bookAmount": "20000.00",
+                "bookPrice": "200.0000",
+                "writedown": "0.00",
+                "restoration": "0.00",
+                "item$": "Кава в зернах"
+              },
+              {
+                "item": "$tea",
+                "qty": "10.000",
+                "nrvPrice": "150.0000",
+                "nrvAmount": "1500.00",
+                "bookQty": "10.000",
+                "bookAmount": "1500.00",
+                "bookPrice": "150.0000",
+                "writedown": "0.00",
+                "restoration": "0.00",
+                "item$": "Чай чорний"
+              }
+            ],
+            "commission": []
+          },
+          "totals": {
+            "writedown": "0.00",
+            "restoration": "0.00",
+            "total": "0.00"
+          },
+          "parties": [],
+          "typeLabel": "Уцінка запасів до чистої вартості реалізації",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "inventory/nrv-fill-and-closing-step",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

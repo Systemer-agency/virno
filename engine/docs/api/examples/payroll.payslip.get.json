@@ -1,0 +1,183 @@
+{
+  "method": "payroll.payslip.get",
+  "examples": [
+    {
+      "name": "Розрахунковий листок березня",
+      "description": "Сценарій «Виплата частинами: березень 15 400,00 — 10 000,00 31.03 і 5 400,00 06.04; розрахунковий листок квітня — борг на початок 5 400,00, на кінець 15 400,00», крок 5 «Розрахунковий листок березня»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-03"
+        },
+        {
+          "name": "employee",
+          "value": "$kovalchuk"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "title": "Розрахунковий листок: Ковальчук Клим Андрійович",
+          "subtitle": "березень 2026 (з 01.03.2026 по 31.03.2026)",
+          "columns": [
+            {
+              "key": "name",
+              "label": "Показник",
+              "type": "STRING"
+            },
+            {
+              "key": "actionPeriod",
+              "label": "Період дії",
+              "type": "PERIOD"
+            },
+            {
+              "key": "days",
+              "label": "Дні",
+              "type": "INT"
+            }
+          ],
+          "rows": [
+            {
+              "level": 0,
+              "cells": {
+                "name": "Заборгованість на початок місяця"
+              },
+              "style": "TOTAL",
+              "drill": {
+                "amount": {
+                  "kind": "REPORT",
+                  "code": "account_card",
+                  "params": {
+                    "org": "$org",
+                    "from": "2026-03-01",
+                    "to": "2026-03-31",
+                    "account": "661",
+                    "sub1": "$kovalchuk"
+                  }
+                }
+              }
+            },
+            {
+              "level": 0,
+              "cells": {
+                "name": "Нараховано",
+                "amount": "20000.00"
+              },
+              "style": "GROUP",
+              "children": [
+                {
+                  "level": 1,
+                  "cells": {
+                    "name": "Оплата за окладом",
+                    "actionPeriod": "2026-03",
+                    "amount": "20000.00",
+                    "days": 22
+                  },
+                  "style": "NORMAL",
+                  "drill": {
+                    "amount": {
+                      "kind": "DOCUMENT",
+                      "id": "$mar"
+                    }
+                  },
+                  "explain": {
+                    "amount": {
+                      "doc": "$mar",
+                      "subject": "field:accruals/0/amount"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "level": 0,
+              "cells": {
+                "name": "Утримано",
+                "amount": "4600.00"
+              },
+              "style": "GROUP",
+              "children": [
+                {
+                  "level": 1,
+                  "cells": {
+                    "name": "ПДФО",
+                    "amount": "3600.00"
+                  },
+                  "style": "NORMAL",
+                  "drill": {
+                    "amount": {
+                      "kind": "REPORT",
+                      "code": "account_card",
+                      "params": {
+                        "org": "$org",
+                        "from": "2026-03-01",
+                        "to": "2026-03-31",
+                        "account": "661",
+                        "sub1": "$kovalchuk"
+                      }
+                    }
+                  },
+                  "explain": {
+                    "amount": {
+                      "doc": "$mar",
+                      "subject": "field:taxes/0/pdfo"
+                    }
+                  }
+                },
+                {
+                  "level": 1,
+                  "cells": {
+                    "name": "Військовий збір",
+                    "amount": "1000.00"
+                  },
+                  "style": "NORMAL",
+                  "drill": {
+                    "amount": {
+                      "kind": "REPORT",
+                      "code": "account_card",
+                      "params": {
+                        "org": "$org",
+                        "from": "2026-03-01",
+                        "to": "2026-03-31",
+                        "account": "661",
+                        "sub1": "$kovalchuk"
+                      }
+                    }
+                  },
+                  "explain": {
+                    "amount": {
+                      "doc": "$mar",
+                      "subject": "field:taxes/0/militaryLevy"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "totals": {
+            "opening": "0.00",
+            "accrued": "20000.00",
+            "withheld": "4600.00",
+            "paid": "10000.00",
+            "closing": "5400.00"
+          }
+        },
+        "x-truncated": {
+          "/columns": 1,
+          "/rows": 4
+        }
+      },
+      "x-source": {
+        "case": "payroll/salary/interim-partial-payments-debt",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

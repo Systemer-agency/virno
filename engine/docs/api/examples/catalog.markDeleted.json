@@ -1,0 +1,77 @@
+{
+  "method": "catalog.markDeleted",
+  "examples": [
+    {
+      "name": "Олег позначає інспекцію на вилучення",
+      "description": "Сценарій «Перша зміна вбудованого елемента довідника — спершу версія «Початковий стан»», крок 4 «Олег позначає інспекцію на вилучення»",
+      "params": [
+        {
+          "name": "type",
+          "value": "tax_office"
+        },
+        {
+          "name": "id",
+          "value": "$office"
+        },
+        {
+          "name": "mark",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$office",
+          "type": "tax_office",
+          "code": "1036",
+          "name": "ГОЛОВНЕ УПРАВЛІННЯ ДПС У КИЇВСЬКІЙ ОБЛАСТІ",
+          "parent": null,
+          "parent$": null,
+          "isGroup": false,
+          "org": null,
+          "deletionMark": true,
+          "data": {
+            "cReg": 10,
+            "cRaj": 36,
+            "tSti": 1,
+            "regionName": "КИЇВСЬКА",
+            "districtName": "КИЇВСЬКА ОБЛАСТЬ"
+          },
+          "createdAt": "2026-03-31T10:00:00Z",
+          "updatedAt": "2026-03-31T10:00:00Z",
+          "version": 2,
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$oleg",
+            "name": "Олег Петренко"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {}
+        }
+      },
+      "x-source": {
+        "case": "audit/catalog-initial-version",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

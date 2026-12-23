@@ -1,0 +1,67 @@
+{
+  "method": "rates.check",
+  "examples": [
+    {
+      "name": "Курс USD на 05.12.2026 не записано",
+      "description": "Сценарій «Курси НБУ з файлу: два різні курси однієї валюти на одну дату — помилка запису, однакові — один курс», крок 2 «Курс USD на 05.12.2026 не записано»",
+      "params": [
+        {
+          "name": "currency",
+          "value": "USD"
+        },
+        {
+          "name": "date",
+          "value": "2026-12-05"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "currency": "USD",
+          "date": "2026-12-05",
+          "before": null,
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "cash/rates-import-two-rates-one-date",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Курс з 10.02.2026 — нова дата у відкритому періоді",
+      "description": "Сценарій «Курс на дату, де він уже є, замінює наявний і каже, яким він був; курс у закритому періоді — попередження про перезакриття», крок 2 «Курс з 10.02.2026 — нова дата у відкритому періоді»",
+      "params": [
+        {
+          "name": "currency",
+          "value": "USD"
+        },
+        {
+          "name": "date",
+          "value": "2026-02-10"
+        },
+        {
+          "name": "rate",
+          "value": "42.10"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "currency": "USD",
+          "date": "2026-02-10",
+          "before": null,
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "closing/rate-replace-and-closed-period-warning",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

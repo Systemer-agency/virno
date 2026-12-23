@@ -1,0 +1,11 @@
+error[E0616]: field `org` of struct `engine::Recorder` is private
+ --> tests/seal_ui/recorder_retargeted.rs:8:9
+  |
+8 |     rec.org = other;
+  |         ^^^ private field
+
+error[E0616]: field `id` of struct `engine::Recorder` is private
+ --> tests/seal_ui/recorder_retargeted.rs:9:9
+  |
+9 |     rec.id = other;
+  |         ^^ private field

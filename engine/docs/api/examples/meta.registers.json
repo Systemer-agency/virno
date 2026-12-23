@@ -1,0 +1,185 @@
+{
+  "method": "meta.registers",
+  "examples": [
+    {
+      "name": "Регістри — розрахунки з контрагентами ядра",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 12 «Регістри — розрахунки з контрагентами ядра»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "stock",
+            "label": "Товари на складах",
+            "kind": "BALANCE",
+            "dims": [
+              {
+                "name": "warehouse",
+                "label": "Склад",
+                "refType": "warehouse"
+              },
+              {
+                "name": "item",
+                "label": "Номенклатура",
+                "refType": "item"
+              },
+              {
+                "name": "batch",
+                "label": "Партія",
+                "refType": "document"
+              }
+            ],
+            "resources": [
+              {
+                "name": "qty",
+                "label": "Кількість",
+                "kind": "QTY"
+              },
+              {
+                "name": "amount",
+                "label": "Сума",
+                "kind": "AMOUNT"
+              }
+            ],
+            "controlNegative": true,
+            "controlDims": [
+              "warehouse",
+              "item"
+            ],
+            "controlResources": [
+              "qty"
+            ],
+            "negativePolicyFlag": "allowNegativeStock",
+            "keyedAttr": "coverOf",
+            "module": "engine"
+          },
+          {
+            "code": "settlements",
+            "label": "Розрахунки з контрагентами",
+            "kind": "BALANCE",
+            "dims": [
+              {
+                "name": "counterparty",
+                "label": "Контрагент",
+                "refType": "counterparty"
+              },
+              {
+                "name": "contract",
+                "label": "Договір",
+                "refType": "contract"
+              },
+              {
+                "name": "side",
+                "label": "Сторона",
+                "refType": null,
+                "values": [
+                  {
+                    "value": "CUSTOMER",
+                    "label": "Покупець"
+                  },
+                  {
+                    "value": "SUPPLIER",
+                    "label": "Постачальник"
+                  }
+                ]
+              }
+            ],
+            "resources": [
+              {
+                "name": "amount",
+                "label": "Сума, грн",
+                "kind": "AMOUNT"
+              },
+              {
+                "name": "curAmount",
+                "label": "Сума у валюті",
+                "kind": "AMOUNT",
+                "currencyOf": "contract"
+              },
+              {
+                "name": "vatAmount",
+                "label": "ПДВ",
+                "kind": "AMOUNT"
+              }
+            ],
+            "controlNegative": false,
+            "controlDims": [],
+            "controlResources": [],
+            "negativePolicyFlag": null,
+            "keyedAttr": null,
+            "module": "engine"
+          },
+          {
+            "code": "cash",
+            "label": "Грошові кошти",
+            "kind": "BALANCE",
+            "dims": [
+              {
+                "name": "kind",
+                "label": "Вид",
+                "refType": null,
+                "values": [
+                  {
+                    "value": "BANK",
+                    "label": "Банківський рахунок"
+                  },
+                  {
+                    "value": "CASH",
+                    "label": "Каса"
+                  }
+                ]
+              },
+              {
+                "name": "account",
+                "label": "Рахунок / каса",
+                "refType": "catalog"
+              },
+              {
+                "name": "currency",
+                "label": "Валюта",
+                "refType": null,
+                "format": "CURRENCY"
+              }
+            ],
+            "resources": [
+              {
+                "name": "amount",
+                "label": "Сума, грн",
+                "kind": "AMOUNT"
+              },
+              {
+                "name": "curAmount",
+                "label": "Сума у валюті рахунку",
+                "kind": "AMOUNT",
+                "currencyOf": "currency"
+              }
+            ],
+            "controlNegative": true,
+            "controlDims": [
+              "kind",
+              "account",
+              "currency"
+            ],
+            "controlResources": [
+              "curAmount"
+            ],
+            "negativePolicyFlag": null,
+            "keyedAttr": null,
+            "module": "engine"
+          }
+        ],
+        "x-truncated": {
+          "": 41,
+          "/1/dims": 1
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

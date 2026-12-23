@@ -1,0 +1,25 @@
+{
+  "method": "server.updateCheck.get",
+  "examples": [
+    {
+      "name": "Нові версії програми: перша перевірка ще триває",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 60 «Нові версії програми: перша перевірка ще триває»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "status": "WAITING",
+          "currentVersion": "0.23.0",
+          "postponed": false,
+          "mayChange": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 60,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

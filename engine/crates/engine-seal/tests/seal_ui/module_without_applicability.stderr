@@ -1,0 +1,10 @@
+error[E0308]: mismatched types
+  --> tests/seal_ui/module_without_applicability.rs:11:9
+   |
+10 |     fn manifest(&self) -> Manifest {
+   |                           -------- expected `Manifest` because of return type
+11 |         Manifest::new("silent", "Мовчазний").version("0.1.0")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Manifest`, found `Manifest<Undeclared>`
+   |
+   = note: expected struct `Manifest<engine::platform::manifest::Declared>`
+              found struct `Manifest<Undeclared>`

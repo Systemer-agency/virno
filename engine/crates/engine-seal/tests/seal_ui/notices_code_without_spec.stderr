@@ -1,0 +1,11 @@
+error: no rules expected `,`
+ --> tests/seal_ui/notices_code_without_spec.rs:5:42
+  |
+5 |         CodeMissing = "demo.code_missing",
+  |                                          ^ no rules expected this token in macro call
+  |
+note: while trying to match `=>`
+ --> $WORKSPACE/engine/crates/engine/src/platform/notice.rs
+  |
+  |                 $variant:ident = $code:literal => $spec:expr
+  |                                                ^^

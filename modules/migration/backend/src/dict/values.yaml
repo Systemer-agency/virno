@@ -1,0 +1,162 @@
+# Values of BAS / 1С columns → codes of our catalogs.
+# Data, not code: values of real BAS files are added here. Keys are compared after
+# normalization (lower case, «ё» → «е», dots and quotes dropped, spaces collapsed).
+
+booleans:
+  "true": [так, да, yes, "1", "true", "✓", "+", "y", "т", "д", істина, истина]
+  "false": [ні, нет, no, "0", "false", "-", "n", хиба, ложь]
+
+# «Юр./фіз. особа» of a counterparty
+legal_kinds:
+  LEGAL: [юридична особа, юридическое лицо, юр особа, юрлицо, юридична, юридическое]
+  PERSON: [фізична особа, физическое лицо, фіз особа, физлицо, фізична, физическое]
+
+# «Вид договору»
+contract_kinds:
+  SALE: [з покупцем, с покупателем, продаж, продажа, з покупцем / замовником]
+  PURCHASE: [з постачальником, с поставщиком, закупівля, покупка, з постачальником / виконавцем]
+  OTHER: [інше, інший, прочее, прочий, інші]
+  # commission contracts have no own kind in the program (перевірити перелік видів BAS)
+  commission: [з комісіонером, з комітентом, с комиссионером, с комитентом, з комісіонером (агентом) на продаж, з комітентом (принципалом) на закупівлю]
+
+# «Вид номенклатури»
+item_kinds:
+  GOODS: [товар, товари, товары]
+  MATERIAL: [матеріал, матеріали, материал, материалы, сировина, сырье, сировина й матеріали]
+  LOW_VALUE: [МШП, малоцінні, малоцінні та швидкозношувані предмети, малоценные, мбп, малоцінні предмети]
+  SEMI: [напівфабрикат, напівфабрикати, полуфабрикат]
+  PRODUCT: [продукція, готова продукція, продукция, готовая продукция]
+  SERVICE: [послуга, послуги, услуга, услуги, робота, роботи]
+
+# «Ставка ПДВ» → vatRate of an item
+vat_rates:
+  "20": ["20%", "20", "20 %", пдв 20%]
+  "14": ["14%", "14", "14 %"]
+  "7": ["7%", "7", "7 %"]
+  "0_export": ["0% (експорт)", "0 % (експорт)", "0% экспорт", "0% (экспорт)", експорт, экспорт]
+  "0_domestic": ["0%", "0", "0 %"]
+  # Two regimes of ПКУ: «не є об'єктом» (ст. 196, п. 186.3) — declaration line 5 only,
+  # no tax invoice; «звільнено» (ст. 197) — lines 5 and 5.1, a tax invoice «Без ПДВ». Which BAS
+  # value means which regime is the 1С/BAS practice — (unverified) on a real file.
+  NOT_OBJECT: [Не ПДВ, не є об'єктом, не является объектом, не ндс]
+  EXEMPT: [звільнено, без пдв, без ндс, освобождено, звільнено від оподаткування]
+
+# «Тип складу»
+warehouse_kinds:
+  WHOLESALE: [оптовий, оптовый, опт, звичайний, обычный]
+  RETAIL: [роздрібний, розничный, нтт, роздріб, розница, неавтоматизована торгова точка, неавтоматизированная торговая точка]
+
+sexes:
+  MALE: [чоловіча, чоловік, ч, м, мужской, муж, male]
+  FEMALE: [жіноча, жінка, ж, женский, жен, female]
+
+# «Вид зайнятості» (перевірити значення BAS)
+employment_types:
+  MAIN: [основне місце роботи, основное место работы, основне, основное]
+  INTERNAL_COMBO: [внутрішнє сумісництво, внутреннее совместительство]
+  EXTERNAL_COMBO: [зовнішнє сумісництво, внешнее совместительство, сумісництво, совместительство]
+  GPH: [ЦПХ, гпх, договір цпх, договор гпх, цивільно-правовий договір]
+
+# «Метод нарахування амортизації»
+asset_methods:
+  STRAIGHT_LINE: [прямолінійний, прямолинейный, лінійний, линейный]
+  REDUCING_BALANCE: [зменшення залишкової вартості, уменьшения остаточной стоимости, уменьшение остаточной стоимости]
+  ACCELERATED_REDUCING: [прискореного зменшення залишкової вартості, прискорене зменшення залишкової вартості, ускоренного уменьшения остаточной стоимости]
+  CUMULATIVE: [кумулятивний, кумулятивный]
+  PRODUCTION: [виробничий, производственный]
+  # methods of МНМА of BAS without a counterpart in the program (перевірити для 112)
+  unsupported: [не нараховувати, не начислять, "50/50", "50 / 50", "100%", "100 %", "100% у першому місяці", "100% в первом месяце"]
+
+# «Вид рахунку» of a bank account of the organization
+bank_account_kinds:
+  CURRENT: [поточний, расчетный, текущий, розрахунковий, поточний рахунок]
+  DEPOSIT: [депозитний, депозитный, депозит]
+  VAT: [рахунок у системі електронного адміністрування ПДВ, СЕА ПДВ, рахунок пдв, счет в системе электронного администрирования ндс]
+
+# The hryvnia in files: an empty currency field
+hryvnia: [грн, гривня, гривна, uah, "980", українська гривня, украинская гривна]
+
+# Units of measure: a file value → the name of our unit
+unit_synonyms:
+  шт: [шт, штука, штук, шт., од, одиниця]
+  кг: [кг, кілограм, килограмм, кг.]
+  л: [л, літр, литр, л.]
+  послуга: [послуга, услуга, посл]
+
+# Kinds of subconto (names of OSV levels and of «Вид субконто N») → our subconto kinds.
+# `drop` — the level is not transferred (its amounts are summed); `currency` — the value
+# becomes the currency of the row; `batch` — batches of stock are merged.
+# «Графа» of a row of the changes of equity: the columns of form № 4 (НП(С)БО 1, додаток 1)
+equity_columns:
+  REGISTERED: ["3", зареєстрований капітал, зареєстрований (пайовий) капітал, статутний капітал, пайовий капітал, зарегистрированный капитал, уставный капитал]
+  REVALUATION: ["4", капітал у дооцінках, капитал в дооценках, дооцінка]
+  ADDITIONAL: ["5", додатковий капітал, дополнительный капитал]
+  RESERVE: ["6", резервний капітал, резервный капитал]
+  RETAINED: ["7", нерозподілений прибуток (непокритий збиток), нерозподілений прибуток, непокритий збиток, нераспределенная прибыль, нераспределенная прибыль (непокрытый убыток)]
+  UNPAID: ["8", неоплачений капітал, неоплаченный капитал]
+  WITHDRAWN: ["9", вилучений капітал, изъятый капитал]
+
+subconto_kinds:
+  counterparty: [контрагенти, контрагенты, контрагент]
+  contract: [договори, договоры, договір, договор, договори контрагентів, договоры контрагентов]
+  item: [номенклатура]
+  warehouse: [склади, склады, склад, місця зберігання, места хранения]
+  fixed_asset: [основні засоби, основные средства, ос, нма, необоротні активи, нематеріальні активи, нематериальные активы]
+  employee: [працівники організацій, працівники, фізичні особи, работники организаций, работники, физические лица, співробітники, сотрудники]
+  tax: [податки, види платежів до бюджету, налоги, виды платежей в бюджет, податок]
+  bank_account: [банківські рахунки, банковские счета]
+  cash_desk: [каси, кассы, каса, касса]
+  expense_item: [статті витрат, статьи затрат]
+  income_item: [статті доходів, статьи доходов]
+  division: [підрозділи, подразделения]
+  currency: [валюти, валюты, валюта]
+  drop_warn: [документи розрахунків, документы расчетов, документи розрахунків з контрагентом, документы расчетов с контрагентом]
+  drop: [статті руху грошових коштів, статьи движения денежных средств, статьи ддс, статті ддс]
+  batch: [партії, партии]
+
+# Indicators of an OSV («Показники»)
+indicators:
+  amount: [бо, бу, сума, сумма]
+  qty: [кіл, кол, кількість, количество]
+  curAmount: [вал, валюта, валютна сума, валютная сумма]
+  # tax accounting indicators of old configurations — not transferred
+  ignore: [ну, пр, вр, рз]
+
+# Accounts that hold only foreign currency: a row without the currency and its amount is an
+# error (П(С)БО 21 п. 5); other currency accounts (372) may hold hryvnia too
+foreign_currency_accounts: ["302", "312", "314", "362", "632"]
+
+# Counterparties first named on these accounts are created as non-residents
+nonresident_accounts: ["362", "632"]
+
+# The subaccounts of 643 of the chart of BAS (by the prefix of the account of a file, without
+# dots) → the kind of a balance of 643 of the program (engine::vat::balance_kind, code of
+# Kind643). PENDING_ADJUSTMENT is taken for a debit balance only; the other balances of 643 take
+# the kind by their content (`default_kind`).
+vat_643_subaccounts:
+  pending_adjustment: ["6432"]
+  undefined: ["6433", "6434", "6435"]
+
+# The tax group of a fixed asset by its account when the file has none (ПКУ пп. 138.3.3,
+# п. 138.3.4); 101 and 117 have no default
+tax_groups_by_account:
+  "102": "2"
+  "103": "3.1"
+  "104": "4"
+  "105": "5"
+  "106": "6"
+  "107": "7"
+  "108": "8"
+  "109": "9"
+  "111": "10"
+  "112": "11"
+  "113": "12"
+  "114": "13"
+  "115": "14"
+  "116": "15"
+  "121": "NMA1"
+  "122": "NMA2"
+  "123": "NMA3"
+  "124": "NMA4"
+  "125": "NMA5"
+  "127": "NMA6"

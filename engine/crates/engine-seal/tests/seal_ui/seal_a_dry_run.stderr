@@ -1,0 +1,13 @@
+error[E0308]: mismatched types
+  --> tests/seal_ui/seal_a_dry_run.rs:10:18
+   |
+10 |     seal::finish(dry, plan)
+   |     ------------ ^^^ expected `Executed<'_, '_>`, found `DryOutcome`
+   |     |
+   |     arguments to this function are incorrect
+   |
+note: function defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/rpc/seal.rs
+   |
+   | pub fn finish<'id>(executed: Executed<'_, 'id>, plan: &CallPlan<Commit>) -> Result<Sealed<'id>> {
+   |        ^^^^^^

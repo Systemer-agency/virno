@@ -1,0 +1,73 @@
+{
+  "method": "referenceData.list",
+  "examples": [
+    {
+      "name": "Довідкові дані: пакети й набори бази",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 15 «Довідкові дані: пакети й набори бази»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "packs": [
+            {
+              "file": "ua-classifiers-test-2026.12.2.oblikdata",
+              "state": "READY",
+              "pack": "ua-classifiers-test",
+              "title": "Довідкові дані для тестів (підмножина, тестовий ключ)",
+              "version": "2026.12.2",
+              "checkedThrough": "2026-12-15",
+              "signedBy": "test-2026"
+            }
+          ],
+          "sets": [
+            {
+              "code": "engine.kved",
+              "label": "КВЕД",
+              "module": "engine",
+              "catalog": "kved",
+              "baseVersion": "2026.12.1",
+              "baseRows": 102,
+              "appliedAt": "2026-11-02T10:00:00Z",
+              "storeVersion": "2026.12.2",
+              "storeRows": 102,
+              "pending": true
+            },
+            {
+              "code": "engine.countries",
+              "label": "Країни світу",
+              "module": "engine",
+              "catalog": "country",
+              "baseVersion": "2026.12.1",
+              "baseRows": 17,
+              "appliedAt": "2026-11-02T10:00:00Z",
+              "storeVersion": "2026.12.2",
+              "storeRows": 17,
+              "pending": true
+            },
+            {
+              "code": "engine.kzep",
+              "label": "КЗЕП",
+              "module": "engine",
+              "catalog": "kzep",
+              "baseVersion": "2026.12.1",
+              "baseRows": 32,
+              "appliedAt": "2026-11-02T10:00:00Z",
+              "storeVersion": "2026.12.2",
+              "storeRows": 32,
+              "pending": true
+            }
+          ]
+        },
+        "x-truncated": {
+          "/sets": 6
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 15,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

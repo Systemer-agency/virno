@@ -1,0 +1,37 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade.
+topic: close_month
+label: Закрити місяць
+module: engine
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 50
+summary: Нарахувати зарплату, переглянути закриття без запису з діагностиками й закрити місяць з установленням дати заборони змін
+demo: demo_trade
+norms:
+  - "НП(С)БО 16 «Витрати» (закриття рахунків витрат), НП(С)БО 7 (амортизація)"
+  - "Інструкція до Плану рахунків (Наказ 291): 79 «Фінансові результати»"
+notes:
+  - "Закриття встановлює дату заборони змін (x-confirmText): спитайте людину перед closing.month.close."
+  - "Діагностики з severity ERROR у перегляді не дадуть закрити місяць (closed: false, error) — спершу виправте їх: нарахуйте зарплату, проведіть документи, задайте курси валют НБУ."
+  - "Попередження кроку vat.control про першу подію без податкової накладної — спершу сформуйте ПН місяця (рецепт register_tax_invoices), інакше декларація з ПДВ буде неповна."
+  - "Поточний місяць до його кінця закривається з попередженням period_checks: закривайте місяць, що минув."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Нарахувати зарплату за місяць
+    call: payroll.calculate
+    params: {org: $org, period: $month, post: true}
+    expect: {/status: POSTED}
+    note: Крок закриття «Перевірка зарплати» не закриє місяць без проведеного нарахування; організація без працівників цей крок пропускає
+  - title: Перегляд закриття без запису
+    call: closing.month.preview
+    params: {org: $org, period: $month}
+    expect: {/preview: true}
+  - title: Закрити місяць
+    call: closing.month.close
+    params: {org: $org, period: $month}
+    expect: {/closed: true}
+  - title: Дата заборони змін після закриття
+    call: period.lock.get
+    params: {org: $org}

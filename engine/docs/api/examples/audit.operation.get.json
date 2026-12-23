@@ -1,0 +1,135 @@
+{
+  "method": "audit.operation.get",
+  "examples": [
+    {
+      "name": "Крок записано як дію задачі — params.job",
+      "description": "Сценарій «Демо-дані в журналі змін — кроки однієї задачі «Заповнено демо-даними» від «Система»», крок 2 «Крок записано як дію задачі — params.job»",
+      "params": [
+        {
+          "name": "id",
+          "value": 84
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": 84,
+          "at": "2026-03-31T10:00:00Z",
+          "user": {
+            "id": "$user:Система",
+            "name": "Система",
+            "kind": "SYSTEM"
+          },
+          "kind": "BASE",
+          "kindLabel": "База",
+          "method": "demo.seed",
+          "title": "Заповнено демо-даними",
+          "org": {
+            "id": "$org",
+            "name": "ТОВ «Приклад Трейд»"
+          },
+          "client": "",
+          "objects": 5,
+          "entries": [
+            {
+              "id": 1117,
+              "action": "POST",
+              "actionLabel": "Проведено",
+              "entity": "DOCUMENT",
+              "entityLabel": "Документ",
+              "entityId": "$month_closing:ЗМ-000012:2025-12-31",
+              "objectType": "month_closing",
+              "objectTypeLabel": "Закриття місяця",
+              "label": "Закриття місяця ЗМ-000012 від 31.12.2025",
+              "version": 1,
+              "details": {
+                "type": "month_closing",
+                "number": "ЗМ-000012",
+                "date": "2025-12-31",
+                "status": "POSTED"
+              }
+            },
+            {
+              "id": 1118,
+              "action": "SET_LOCK",
+              "actionLabel": "Змінено дату заборони змін",
+              "entity": "ORGANIZATION",
+              "entityLabel": "Організація",
+              "entityId": "$org",
+              "objectType": "organization",
+              "objectTypeLabel": "",
+              "label": "ТОВ «Приклад Трейд»",
+              "version": null,
+              "summary": {
+                "lockDate": "2025-12-31",
+                "before": "2025-11-30",
+                "after": "2025-12-31"
+              },
+              "details": {
+                "lockDate": "2025-12-31",
+                "before": "2025-11-30",
+                "after": "2025-12-31"
+              }
+            },
+            {
+              "id": 1119,
+              "action": "SYSTEM_UPDATE",
+              "actionLabel": "Оновлено службовий документ",
+              "entity": "DOCUMENT",
+              "entityLabel": "Документ",
+              "entityId": "$month_closing:ЗМ-000012:2025-12-31",
+              "objectType": "month_closing",
+              "objectTypeLabel": "Закриття місяця",
+              "label": "Закриття місяця ЗМ-000012 від 31.12.2025",
+              "version": 2,
+              "summary": {
+                "fields": 0,
+                "tables": {
+                  "steps": {
+                    "added": 48,
+                    "removed": 0,
+                    "changed": 0
+                  }
+                }
+              },
+              "details": {
+                "type": "month_closing",
+                "number": "ЗМ-000012",
+                "date": "2025-12-31",
+                "status": "POSTED",
+                "summary": {
+                  "fields": 0,
+                  "tables": {
+                    "steps": {
+                      "added": 48,
+                      "removed": 0,
+                      "changed": 0
+                    }
+                  }
+                },
+                "contentChanged": true
+              }
+            }
+          ],
+          "moreEntries": 0,
+          "params": {
+            "year": 2025,
+            "job": "$id4"
+          },
+          "sessionId": null,
+          "requestId": null
+        },
+        "x-truncated": {
+          "/entries": 3
+        }
+      },
+      "x-source": {
+        "case": "audit/demo-seed-attribution",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

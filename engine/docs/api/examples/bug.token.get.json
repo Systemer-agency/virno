@@ -1,0 +1,35 @@
+{
+  "method": "bug.token.get",
+  "examples": [
+    {
+      "name": "Токени повідомлень про проблему: вбудовані",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 31 «Токени повідомлень про проблему: вбудовані»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "issues": {
+            "source": "NONE",
+            "configured": false,
+            "builtIn": false
+          },
+          "files": {
+            "source": "NONE",
+            "configured": false,
+            "builtIn": false
+          },
+          "repo": "example-org/oblik",
+          "filesRepo": "example-org/oblik-bug-files",
+          "webUrl": "http://127.0.0.1:9",
+          "canChange": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 31,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

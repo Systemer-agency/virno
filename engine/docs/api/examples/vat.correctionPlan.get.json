@@ -1,0 +1,149 @@
+{
+  "method": "vat.correctionPlan.get",
+  "examples": [
+    {
+      "name": "План за жовтень — декларацію не подано, уточнювати нічого",
+      "description": "Сценарій «Уточнюючий розрахунок: період обов'язковий і раніший за місяць подання, лише до поданої декларації, після граничного строку, у межах 1095 днів, з різницею, без змін після вивантаження», крок 8 «План за жовтень — декларацію не подано, уточнювати нічого»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        },
+        {
+          "name": "date",
+          "value": "2026-11-10"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2026-10",
+          "date": "2026-11-10",
+          "deadline": "2026-11-20",
+          "action": "NONE",
+          "lines": [],
+          "underpayment": "0.00",
+          "overpayment": "0.00",
+          "carryDiff": "0.00",
+          "carryMode": "NONE",
+          "routedAmount": "0.00",
+          "affectedPeriods": [],
+          "penaltyRate": "0",
+          "penalty": "0.00",
+          "penaltyNote": "",
+          "paymentShortfall": "0.00",
+          "unpaidLiabilities": "0.00",
+          "liabilityReduction": "0.00",
+          "seaAmount": "0.00",
+          "alreadyCorrected": false,
+          "basis": "",
+          "notes": [
+            {
+              "field": "",
+              "message": "Декларацію з ПДВ за жовтень 2026 не подано",
+              "code": "vat.correction_return_not_filed"
+            }
+          ],
+          "d2": []
+        }
+      },
+      "x-source": {
+        "case": "vat-corrections/ur-validation-errors",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "План — переплата 2 000, штрафу немає",
+      "description": "Сценарій «Уточнюючий розрахунок: р. 18.2 введено 1 000,50 — у файлі 1 001 (цілі гривні, половина від нуля)», крок 17 «План — переплата 2 000, штрафу немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-09"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2026-09",
+          "date": "2026-11-10",
+          "deadline": "2026-10-20",
+          "action": "CORRECTION",
+          "filed": {
+            "source": "DECLARATION",
+            "fileName": "26500012345678J0200126100000000110920262650.xml",
+            "filedAt": "2026-10-15"
+          },
+          "lines": [
+            {
+              "code": "1.1",
+              "label": "Операції на митній території України, що оподатковуються за основною ставкою",
+              "baseBefore": "60000.00",
+              "baseAfter": "50000.00",
+              "baseDiff": "-10000.00",
+              "vatBefore": "12000.00",
+              "vatAfter": "10000.00",
+              "vatDiff": "-2000.00"
+            },
+            {
+              "code": "1.2",
+              "label": "Операції на митній території України, що оподатковуються за ставкою 7 %",
+              "baseBefore": "0.00",
+              "baseAfter": "0.00",
+              "baseDiff": "0.00",
+              "vatBefore": "0.00",
+              "vatAfter": "0.00",
+              "vatDiff": "0.00"
+            },
+            {
+              "code": "1.3",
+              "label": "Операції на митній території України, що оподатковуються за ставкою 14 %",
+              "baseBefore": "0.00",
+              "baseAfter": "0.00",
+              "baseDiff": "0.00",
+              "vatBefore": "0.00",
+              "vatAfter": "0.00",
+              "vatDiff": "0.00"
+            }
+          ],
+          "underpayment": "0.00",
+          "overpayment": "2000.00",
+          "carryDiff": "0.00",
+          "carryMode": "NONE",
+          "routedAmount": "0.00",
+          "affectedPeriods": [],
+          "penaltyRate": "0",
+          "penalty": "0.00",
+          "penaltyNote": "Податкові зобов'язання не занижено: штраф не нараховується",
+          "interestForecast": "0.00",
+          "paymentShortfall": "0.00",
+          "unpaidLiabilities": "3000.00",
+          "liabilityReduction": "2000.00",
+          "seaAmount": "0.00",
+          "alreadyCorrected": false,
+          "basis": "декларація за вересень 2026, подана 15.10.2026",
+          "notes": [],
+          "d2": []
+        },
+        "x-truncated": {
+          "/lines": 44
+        }
+      },
+      "x-source": {
+        "case": "vat-corrections/ur-18-2-entered-half-hryvnia",
+        "step": 17,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

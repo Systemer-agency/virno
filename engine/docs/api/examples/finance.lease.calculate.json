@@ -1,0 +1,60 @@
+{
+  "method": "finance.lease.calculate",
+  "examples": [
+    {
+      "name": "Оцінка лізингу — менша з справедливої і теперішньої вартості",
+      "description": "Сценарій «ФОП третьої групи — фінансовий лізинг вантажівки: договір записується, актив 112 550,77, платежі № 1–2, амортизація лютого 1 875,85 (fop3-carrier-15, O-38)», крок 2 «Оцінка лізингу — менша з справедливої і теперішньої вартості»",
+      "params": [
+        {
+          "name": "contract",
+          "value": "$lease"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "minimumPayments": "120000.00",
+          "presentValue": "112550.77",
+          "fairValue": "120000.00",
+          "recognized": "112550.77",
+          "financeCost": "7449.23",
+          "rate": "12",
+          "monthlyRate": "1.00",
+          "payments": [
+            {
+              "n": 1,
+              "date": "2026-01-31",
+              "payment": "10000.00",
+              "factor": "0.990099",
+              "presentValue": "9900.99"
+            },
+            {
+              "n": 2,
+              "date": "2026-02-28",
+              "payment": "10000.00",
+              "factor": "0.980296",
+              "presentValue": "9802.96"
+            },
+            {
+              "n": 3,
+              "date": "2026-03-31",
+              "payment": "10000.00",
+              "factor": "0.970590",
+              "presentValue": "9705.90"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/payments": 9
+        }
+      },
+      "x-source": {
+        "case": "finance/fop-finance-lease-lessee-truck",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

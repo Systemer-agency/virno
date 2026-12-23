@@ -1,0 +1,75 @@
+{
+  "method": "cash.accountableExcess.list",
+  "examples": [
+    {
+      "name": "Перевищень добових для зарплати немає",
+      "description": "Сценарій «Добові за кордон 3 дні × 70 EUR при курсі 45,00 — у межах норми 80 EUR», крок 2 «Перевищень добових для зарплати немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2027-03-01"
+        },
+        {
+          "name": "to",
+          "value": "2027-03-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "cash/per-diem-abroad-within-norm",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Період у запиті перевитрат — початок пізніший за кінець",
+      "description": "Сценарій «Крок закриття «Контроль банку і каси» — чернетки, незакриті підзвітні суми, перевитрата, добові понад норму», крок 7 «Період у запиті перевитрат — початок пізніший за кінець»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-03-31"
+        },
+        {
+          "name": "to",
+          "value": "2026-03-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Початок періоду пізніший за кінець",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "from",
+              "message": "Початок періоду пізніший за кінець",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/from"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "cash/cash-control-closing-diagnostics",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

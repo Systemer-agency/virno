@@ -1,0 +1,85 @@
+{
+  "method": "hr.disciplinaryAction.list",
+  "examples": [
+    {
+      "name": "На 06.10.2027 стягнення немає (ч. 1 ст. 151)",
+      "description": "Сценарій «Стягнення: місяць з дня виявлення подовжується на дні ТН (до 12.10.2026); шість місяців; пояснення; одне стягнення за проступок; діє до 05.10.2027», крок 9 «На 06.10.2027 стягнення немає (ч. 1 ст. 151)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "employee",
+          "value": "$worker"
+        },
+        {
+          "name": "date",
+          "value": "2027-10-06"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "actions": []
+        }
+      },
+      "x-source": {
+        "case": "hr/disciplinary-deadlines",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри методів кадрів неправильних типів — 1001 з усіма полями",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 19",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "employee",
+          "value": "not-a-uuid"
+        },
+        {
+          "name": "date",
+          "value": "2026-02-30"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Працівник»: некоректний ідентифікатор; Поле «На дату»: некоректна дата (очікується РРРР-ММ-ДД)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "employee",
+              "message": "Поле «Працівник»: некоректний ідентифікатор",
+              "code": "WRONG_UUID",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/employee"
+            },
+            {
+              "field": "date",
+              "message": "Поле «На дату»: некоректна дата (очікується РРРР-ММ-ДД)",
+              "code": "WRONG_DATE",
+              "rule": "date",
+              "params": null,
+              "pointer": "/date"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 19,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

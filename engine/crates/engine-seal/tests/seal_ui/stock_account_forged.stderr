@@ -1,0 +1,12 @@
+error[E0423]: cannot initialize a tuple struct which contains private fields
+ --> tests/seal_ui/stock_account_forged.rs:8:5
+  |
+8 |     StockAccount(engine::acc::GOODS_IN_WAREHOUSE.account())
+  |     ^^^^^^^^^^^^
+  |
+  = note: a struct named `StockAccount` exists in another namespace
+note: constructor is not visible here due to private fields
+ --> $WORKSPACE/engine/crates/engine/src/accounting/stock/accounts.rs
+  |
+  |     pub struct StockAccount(Account);
+  |                             ^^^^^^^ private field

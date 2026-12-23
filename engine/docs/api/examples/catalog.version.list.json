@@ -1,0 +1,37 @@
+{
+  "method": "catalog.version.list",
+  "examples": [
+    {
+      "name": "Реквізити договору не змінились — версія одна",
+      "description": "Сценарій «Скан договору — прикріплюється до договору, читається байт у байт, запис у журналі змін», крок 6 «Реквізити договору не змінились — версія одна»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$c15"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "version": 1,
+            "action": "CREATE",
+            "actionLabel": "Створено",
+            "user": {
+              "id": "$user:Система",
+              "name": "Система"
+            },
+            "changedAt": "2026-11-12T10:00:00Z"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "engine-data/attachments/contract-scan",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

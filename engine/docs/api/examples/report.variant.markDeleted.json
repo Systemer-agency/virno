@@ -1,0 +1,83 @@
+{
+  "method": "report.variant.markDeleted",
+  "examples": [
+    {
+      "name": "Позначити на вилучення",
+      "description": "Сценарій «Варіанти параметрів ОСВ — збереження, конфлікт версій, типовий варіант, вилучення, історія, перенесення», крок 7 «Позначити на вилучення»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$v1"
+        },
+        {
+          "name": "mark",
+          "value": true
+        },
+        {
+          "name": "version",
+          "value": 2
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$v1",
+          "kind": "PARAMS",
+          "report": "trial_balance",
+          "name": "Покупці (361) з субконто",
+          "description": "",
+          "folder": "",
+          "section": null,
+          "template": null,
+          "version": 3,
+          "deletionMark": true,
+          "isDefault": false,
+          "createdAt": "2026-03-15T10:00:00Z",
+          "updatedAt": "2026-03-15T10:00:00Z",
+          "updatedByName": "Система",
+          "spec": {
+            "params": {
+              "account": "361",
+              "bySubconto": 1
+            }
+          },
+          "params": [
+            {
+              "name": "org",
+              "label": "Організація",
+              "kind": "REF",
+              "required": true,
+              "readOnly": false,
+              "refType": "organization"
+            },
+            {
+              "name": "from",
+              "label": "Початок періоду",
+              "kind": "DATE",
+              "required": true,
+              "readOnly": false
+            },
+            {
+              "name": "to",
+              "label": "Кінець періоду",
+              "kind": "DATE",
+              "required": true,
+              "readOnly": false
+            }
+          ],
+          "problems": []
+        },
+        "x-truncated": {
+          "/params": 8
+        }
+      },
+      "x-source": {
+        "case": "_examples/report-param-variants",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

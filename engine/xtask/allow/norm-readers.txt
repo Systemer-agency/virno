@@ -1,0 +1,11 @@
+# Allowlist of `cargo xtask check-deps`, check `norm-readers` (engine/xtask/README.md).
+# A declared typed key of a norm of the legislation (a const of Norm<…>, NormSeries<…>,
+# NormSwitch, NormChoice<…>, NormList<…>, NormFamilyKey<…> in engine or mod-*, or a line of
+# the macro norms! of the core) has a reader: a mention of its name outside its declaration,
+# NAME.def() and #[cfg(test)]. Key: `<file> <NAME>` of a key nothing reads.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

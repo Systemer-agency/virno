@@ -1,0 +1,118 @@
+{
+  "method": "setup.taxOption.list",
+  "examples": [
+    {
+      "name": "ТОВ — прапорець резидента Дія Сіті і на загальній системі, і на єдиному податку групи 3",
+      "description": "Сценарій «Типові значення нової організації — з одного оголошення: виробництво → середньозважена, юрособа → класи 8 і 9, ФОП — без працівників», крок 9 «ТОВ — прапорець резидента Дія Сіті і на загальній системі, і на єдиному податку групи 3»",
+      "params": [
+        {
+          "name": "kind",
+          "value": "LEGAL"
+        },
+        {
+          "name": "date",
+          "value": "2026-01-01"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "systems": [
+            {
+              "code": "GENERAL",
+              "label": "Загальна",
+              "rates": [],
+              "ratesRefusal": null,
+              "vatChoice": true,
+              "employeesRefusal": null,
+              "diiaCity": true
+            },
+            {
+              "code": "SINGLE_3",
+              "label": "Єдиний податок, група 3",
+              "rates": [
+                {
+                  "code": "WITHOUT_VAT",
+                  "label": "5 % доходу — неплатник ПДВ (пп. 2 п. 293.3 ПКУ)",
+                  "vatPayer": false
+                },
+                {
+                  "code": "WITH_VAT",
+                  "label": "3 % доходу — платник ПДВ (пп. 1 п. 293.3 ПКУ)",
+                  "vatPayer": true
+                }
+              ],
+              "ratesRefusal": null,
+              "vatChoice": false,
+              "employeesRefusal": null,
+              "diiaCity": true
+            }
+          ],
+          "diiaCityRefusal": null
+        }
+      },
+      "x-source": {
+        "case": "engine-core/setup-defaults-by-profile",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Ставки майстра для юрособи — так само",
+      "description": "Сценарій «Податковий статус — 3 % з дати державної реєстрації не дозволено: лише 5 %, 3 % — з кварталу після реєстрації платником ПДВ», крок 8 «Ставки майстра для юрособи — так само»",
+      "params": [
+        {
+          "name": "kind",
+          "value": "LEGAL"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-01"
+        },
+        {
+          "name": "registrationDate",
+          "value": "2026-03-01"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "systems": [
+            {
+              "code": "GENERAL",
+              "label": "Загальна",
+              "rates": [],
+              "ratesRefusal": null,
+              "vatChoice": true,
+              "employeesRefusal": null,
+              "diiaCity": true
+            },
+            {
+              "code": "SINGLE_3",
+              "label": "Єдиний податок, група 3",
+              "rates": [
+                {
+                  "code": "WITHOUT_VAT",
+                  "label": "5 % доходу — неплатник ПДВ (пп. 2 п. 293.3 ПКУ)",
+                  "vatPayer": false
+                }
+              ],
+              "ratesRefusal": "З дати державної реєстрації новостворений суб'єкт господарювання може обрати лише ставку групи 3 без ПДВ (пп. 298.1.2 ПКУ): ставку 3 % обирають після реєстрації платником ПДВ, з першого числа кварталу (пп. 4 п. 293.8 ПКУ). Оберіть 5 %, а перехід на 3 % оформіть «Податковим статусом» з підставою «Реєстрація платником ПДВ»",
+              "vatChoice": false,
+              "employeesRefusal": null,
+              "diiaCity": true
+            }
+          ],
+          "diiaCityRefusal": null
+        }
+      },
+      "x-source": {
+        "case": "fop/status-registration-rate-3-refused",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

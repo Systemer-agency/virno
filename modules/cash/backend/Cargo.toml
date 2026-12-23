@@ -1,0 +1,42 @@
+[package]
+name = "mod-cash"
+description = "Cash module: bank, cash desk, accountable persons, currency, statement import."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+kernel = { workspace = true }
+print = { workspace = true }
+rusqlite = { workspace = true }
+rust_decimal = { workspace = true }
+rust_decimal_macros = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+itertools = { workspace = true }
+encoding_rs = { workspace = true }
+base64 = { workspace = true }
+regex = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# JSON Schema of the typed use case outputs (OpenRPC)
+schemars = { workspace = true, features = ["chrono04", "rust_decimal1"] }
+
+[dev-dependencies]
+# the render helpers of the print forms over the harness (`print::testing::render_document`)
+print = { workspace = true, features = ["test-stubs"] }
+# Test stubs of documents (`engine::testing::FnDocument`)
+engine = { workspace = true, features = ["test-stubs"] }
+proptest = { workspace = true }
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

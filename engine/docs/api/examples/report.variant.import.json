@@ -1,0 +1,52 @@
+{
+  "method": "report.variant.import",
+  "examples": [
+    {
+      "name": "Перенести локальні варіанти параметрів — дубль назви отримує « (2)»",
+      "description": "Сценарій «Варіанти параметрів ОСВ — збереження, конфлікт версій, типовий варіант, вилучення, історія, перенесення», крок 10 «Перенести локальні варіанти параметрів — дубль назви отримує « (2)»»",
+      "params": [
+        {
+          "name": "items",
+          "value": [
+            {
+              "report": "trial_balance",
+              "name": "Місяць",
+              "params": {
+                "bySubconto": 1
+              }
+            },
+            {
+              "report": "trial_balance",
+              "name": "Місяць",
+              "params": {
+                "bySubconto": 2
+              },
+              "withInterval": true
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "name": "Місяць",
+            "id": "$id4"
+          },
+          {
+            "name": "Місяць",
+            "id": "$id5",
+            "renamedTo": "Місяць (2)"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "_examples/report-param-variants",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

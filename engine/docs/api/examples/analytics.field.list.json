@@ -1,0 +1,85 @@
+{
+  "method": "analytics.field.list",
+  "examples": [
+    {
+      "name": "До 01.03.2026 правил немає — блок порожній",
+      "description": "Сценарій «Увімкнути аналітику організації — вид користувача, значення, правило з дати, поля блоку «Аналітика»», крок 6 «До 01.03.2026 правил немає — блок порожній»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-02-28"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "date": "2026-02-28",
+          "fields": []
+        }
+      },
+      "x-source": {
+        "case": "engine-core/analytics-enable",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Без правил блоків полів немає",
+      "description": "Сценарій «Аналітика вимкнена — ті самі проводки, без об'єкта витрат і значень аналітики», крок 2 «Без правил блоків полів немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-31"
+        },
+        {
+          "name": "docType",
+          "value": "manual_operation"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "date": "2026-03-31",
+          "fields": [],
+          "blocks": [
+            {
+              "table": "entries",
+              "field": "drAnalytics",
+              "kind": "ANALYTICS",
+              "split": false
+            },
+            {
+              "table": "entries",
+              "field": "crAnalytics",
+              "kind": "ANALYTICS",
+              "split": false
+            },
+            {
+              "table": "entries",
+              "field": "originAnalytics",
+              "kind": "ANALYTICS",
+              "split": false
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "analytics/off-same-numbers",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,43 @@
+error[E0624]: method `check_invariants` is private
+  --> tests/seal_ui/root_of_composition.rs:11:9
+   |
+11 |     ctx.check_invariants()?;
+   |         ^^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/integrity/commit.rs
+   |
+   |     pub(crate) fn check_invariants(&mut self) -> Result<()> {
+   |     ------------------------------------------------------- private method defined here
+
+error[E0624]: method `create_user` is private
+  --> tests/seal_ui/root_of_composition.rs:12:9
+   |
+12 |     ctx.create_user(user)?;
+   |         ^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/users.rs
+   |
+   |     pub(crate) fn create_user(&mut self, input: NewUser) -> Result<User> {
+   |     -------------------------------------------------------------------- private method defined here
+
+error[E0624]: method `stamp_rule_set` is private
+  --> tests/seal_ui/root_of_composition.rs:13:9
+   |
+13 |     ctx.stamp_rule_set(org, period)?;
+   |         ^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/integrity/rule_sets.rs
+   |
+   |     pub(crate) fn stamp_rule_set(&mut self, org: &Id, period: Period) -> Result<()> {
+   |     ------------------------------------------------------------------------------- private method defined here
+
+error[E0624]: method `unstamp_rule_set` is private
+  --> tests/seal_ui/root_of_composition.rs:14:9
+   |
+14 |     ctx.unstamp_rule_set(org, period)?;
+   |         ^^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/integrity/rule_sets.rs
+   |
+   |     pub(crate) fn unstamp_rule_set(&mut self, org: &Id, period: Period) -> Result<()> {
+   |     --------------------------------------------------------------------------------- private method defined here

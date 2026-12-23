@@ -1,0 +1,98 @@
+{
+  "method": "production.costArticle.set",
+  "examples": [
+    {
+      "name": "Статті калькуляції — атрибути статей витрат і їх зміна",
+      "description": "Сценарій «Статті калькуляції — атрибути статей витрат і їх зміна», крок 2",
+      "params": [
+        {
+          "name": "items",
+          "value": [
+            {
+              "expenseItem": "$expense_item:rent",
+              "costArticle": "OTHER_DIRECT",
+              "overheadBehavior": "VARIABLE",
+              "element": "OTHER"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          "$expense_item:rent"
+        ]
+      },
+      "x-source": {
+        "case": "production/cost-articles-settings",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Статті калькуляції — атрибути статей витрат і їх зміна",
+      "description": "Сценарій «Статті калькуляції — атрибути статей витрат і їх зміна», крок 4",
+      "params": [
+        {
+          "name": "items",
+          "value": [
+            {
+              "expenseItem": "$expense_item:rent",
+              "costArticle": "magic",
+              "overheadBehavior": "never",
+              "element": "OTHER"
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Статті, рядок 1: поле «Стаття калькуляції»: недопустиме значення «magic» (допустимі: MATERIALS, PURCHASED_SEMIS, SEMIS_OWN, FUEL_ENERGY, WAGES, SOCIAL, OTHER_DIRECT, AUX_SERVICES, OVERHEAD_VARIABLE, OVERHEAD_FIXED, DEFECTS); Статті, рядок 1: поле «Поведінка ЗВВ»: недопустиме значення «never» (допустимі: VARIABLE, FIXED)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "items[0].costArticle",
+              "message": "Статті, рядок 1: поле «Стаття калькуляції»: недопустиме значення «magic» (допустимі: MATERIALS, PURCHASED_SEMIS, SEMIS_OWN, FUEL_ENERGY, WAGES, SOCIAL, OTHER_DIRECT, AUX_SERVICES, OVERHEAD_VARIABLE, OVERHEAD_FIXED, DEFECTS)",
+              "code": "NOT_ALLOWED_VALUE",
+              "rule": "one_of",
+              "params": [
+                "MATERIALS",
+                "PURCHASED_SEMIS",
+                "SEMIS_OWN",
+                "FUEL_ENERGY",
+                "WAGES",
+                "SOCIAL",
+                "OTHER_DIRECT",
+                "AUX_SERVICES",
+                "OVERHEAD_VARIABLE",
+                "OVERHEAD_FIXED",
+                "DEFECTS"
+              ],
+              "pointer": "/items/0/costArticle"
+            },
+            {
+              "field": "items[0].overheadBehavior",
+              "message": "Статті, рядок 1: поле «Поведінка ЗВВ»: недопустиме значення «never» (допустимі: VARIABLE, FIXED)",
+              "code": "NOT_ALLOWED_VALUE",
+              "rule": "one_of",
+              "params": [
+                "VARIABLE",
+                "FIXED"
+              ],
+              "pointer": "/items/0/overheadBehavior"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "production/cost-articles-settings",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

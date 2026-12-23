@@ -1,0 +1,38 @@
+[package]
+name = "mod-fop"
+description = "Sole proprietor (FOP) module: single tax groups 1-3, income book, ЄСВ and the single tax declaration."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+kernel = { workspace = true }
+print = { workspace = true }
+# Tax forms of the module: `regforms::register_form`
+regforms = { workspace = true }
+rusqlite = { workspace = true }
+rust_decimal = { workspace = true }
+rust_decimal_macros = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+itertools = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# JSON Schema of the typed use case outputs (OpenRPC): dates and the share of the limit
+# (`rust_decimal`) as the engine describes them
+schemars = { workspace = true, features = ["chrono04", "rust_decimal1"] }
+
+[dev-dependencies]
+proptest = { workspace = true }
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

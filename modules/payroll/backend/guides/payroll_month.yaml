@@ -1,0 +1,50 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade:
+# робоча дата — січень, тож виплачується зарплата грудня ($prevMonth), а нараховується — січня.
+topic: payroll_month
+label: Нарахувати й виплатити зарплату
+module: payroll
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 130
+summary: Переглянути працівників, нарахувати й провести зарплату місяця з податками, переглянути розрахунковий листок і виплатити через банк зарплату попереднього місяця відомістю, заповненою за нарахуванням
+demo: demo_trade
+norms:
+  - "КЗпП ст. 115 (виплата зарплати двічі на місяць), Закон «Про оплату праці» ст. 24"
+  - "ПКУ пп. 168.1.1, 168.1.2, п. 167.1 (ПДФО 18 % утримується під час виплати); ПКУ п. 16¹ підрозд. 10 розд. XX (військовий збір)"
+  - "Закон № 2464-VI ст. 8 (ЄСВ 22 % на фонд оплати праці)"
+  - "Наказ Мінфіну № 291: 661, 641, 642, 651, 92, 93"
+notes:
+  - "payroll.preview лише показує розрахунок, нічого не записуючи; payroll.calculate записує документ «Нарахування зарплати», з post: true — ще й проводить."
+  - "Перша половина місяця (аванс) — firstHalf: true; повний місяць — без нього."
+  - "payroll.salaryPayment.fill заповнює відомість на виплату всім, кому належить виплата за період (header.period), нічого не записуючи; далі doc.save."
+  - "Персональні дані (РНОКПП, зарплати) показуйте лише людині, яка має до них доступ."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Працівники
+    call: payroll.employee.list
+    params: {org: $org}
+    save: {employee: /0/id}
+    expect: {/0/employed: true}
+  - title: Нарахувати й провести зарплату місяця
+    call: payroll.calculate
+    params: {org: $org, period: $month, post: true}
+    expect: {/status: POSTED}
+  - title: Розрахунковий листок першого працівника
+    call: payroll.payslip.get
+    params: {org: $org, period: $month, employee: $employee}
+  - title: Поточний рахунок для виплати
+    call: catalog.list
+    params: {type: bank_account, org: $org, search: Поточний, choice: {form: "document:payroll.salary_payment", field: bankAccount, org: $org}}
+    save: {bank: /items/0/id}
+  - title: Заповнити відомість на виплату зарплати попереднього місяця
+    call: payroll.salaryPayment.fill
+    params:
+      doc: {type: payroll.salary_payment, org: $org, date: $today, header: {period: $prevMonth, method: BANK, bankAccount: $bank}}
+    save: {payment_draft: /}
+  - title: Записати й провести виплату
+    call: doc.save
+    params: {doc: $payment_draft, post: true}
+    expect: {/status: POSTED}
+    note: Дт 661 Кт 311 — сума до виплати кожного працівника

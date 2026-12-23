@@ -1,0 +1,27 @@
+{
+  "method": "server.referenceData.applyAll",
+  "examples": [
+    {
+      "name": "Застосувати довідкові дані до всіх баз",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 18 «Застосувати довідкові дані до всіх баз»",
+      "params": [
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "started": false
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 18,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

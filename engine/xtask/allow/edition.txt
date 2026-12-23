@@ -1,0 +1,16 @@
+# Allowlist of `cargo xtask check-deps`, check `edition` (engine/xtask/README.md).
+# The program and its release do not know the assistant service, a Cargo workspace of its own in
+# the folder `assistant` of the repository. By text: a line of ce/ that names that folder (with a
+# slash, or as a segment of a path) outside the exceptions of checks/edition.rs (a line each by
+# its fingerprint, with the reason); a symbolic link out of ce/. By substance: a path dependency
+# out of ce/; an include, #[path], #[folder] or a literal of a build script that leaves its crate
+# outside the listed ones; a crate of the service in ce/Cargo.lock. The release of Community: what
+# `make -n` prints for release-ce, release-ce-plan and the make calls of release/build-ce.sh, and
+# that script and the scripts it sources or runs (but the shared release/build.sh), say
+# `assistant` or `ee`. Fails outright — no allowlist accepts it.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

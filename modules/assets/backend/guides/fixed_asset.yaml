@@ -1,0 +1,75 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade.
+topic: fixed_asset
+label: Ввести основний засіб і нарахувати амортизацію
+module: assets
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 120
+summary: Створити картку основного засобу, оприбуткувати його від постачальника, ввести в експлуатацію, переглянути амортизацію місяця без запису і стан картки
+demo: demo_trade
+norms:
+  - "НП(С)БО 7 «Основні засоби», п. 7–8 (первісна вартість без ПДВ), п. 26–27 (амортизація прямолінійним методом)"
+  - "ПКУ пп. 138.3.3 (податкова амортизація: мінімальний строк групи 4 — 2 роки), п. 198.1"
+  - "Наказ Мінфіну № 291: 104, 131, 152, 631, 644; акт за формою № ОЗ-1 — за зразком типової (наказ Мінстату від 29.12.1995 № 352; втратив чинність — наказ Держстату від 22.10.2021 № 266, п. 2)"
+notes:
+  - "Поля картки — api.schema {ref: \"catalog:fixed_asset\"}; поля документів — {ref: \"doc:assets.receipt\"} і {ref: \"doc:assets.commissioning\"}."
+  - "Амортизацію нараховує закриття місяця (рецепт close_month), починаючи з місяця після введення в експлуатацію; assets.depreciation.preview показує її без запису."
+  - "Акт введення ОЗ-1 друкує print.document {id, form: \"assets.oz1\"}."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Постачальник техніки
+    call: catalog.list
+    params: {type: counterparty, org: $org, search: Техноцентр, choice: {form: "document:assets.receipt", field: counterparty, org: $org}}
+    save: {vendor: /items/0/id}
+  - title: Договір з ним
+    call: catalog.list
+    params: {type: contract, org: $org, search: обладнання, choice: {form: "document:assets.receipt", field: contract, org: $org, values: {counterparty: $vendor}}}
+    save: {contract: /items/0/id}
+  - title: Картка основного засобу (36 місяців, податкова група 4 — 60 місяців)
+    call: catalog.save
+    params:
+      type: fixed_asset
+      item:
+        name: Ноутбук бухгалтера
+        data: {org: $org, inventoryNumber: "А-0101", account: "104", expense: {account: "92"}, method: STRAIGHT_LINE, usefulLife: 36, taxGroup: "4", taxUsefulLife: 60}
+    save: {asset: /id}
+  - title: Заготовка надходження необоротних активів
+    call: doc.new
+    params: {type: assets.receipt, org: $org, date: $today}
+    save: {receipt_draft: /}
+  - title: Оприбуткувати 36 000,00 + ПДВ 20 %
+    call: doc.save
+    params:
+      doc:
+        $merge: $receipt_draft
+        header: {counterparty: $vendor, contract: $contract}
+        tables:
+          assets: [{asset: $asset, amount: "36000.00", vatRate: "20"}]
+      post: true
+    save: {receipt: /id}
+    expect: {/status: POSTED}
+    note: Дт 152 Кт 631 — 36 000,00; Дт 644 Кт 631 — 7 200,00
+  - title: Заготовка введення в експлуатацію
+    call: doc.new
+    params: {type: assets.commissioning, org: $org, date: $today}
+    save: {commissioning_draft: /}
+  - title: Ввести в експлуатацію
+    call: doc.save
+    params:
+      doc:
+        $merge: $commissioning_draft
+        tables:
+          assets: [{asset: $asset}]
+      post: true
+    expect: {/status: POSTED}
+    note: Дт 104 Кт 152 — 36 000,00
+  - title: Амортизація місяця без запису
+    call: assets.depreciation.preview
+    params: {org: $org, period: $month}
+    note: Новий засіб амортизується з наступного місяця (36 000 / 36 = 1 000,00 на місяць)
+  - title: Картка основного засобу на робочу дату
+    call: assets.card.get
+    params: {asset: $asset, date: $today}
+    expect: {/bookValue: "36000.00"}

@@ -1,0 +1,46 @@
+{
+  "method": "user.list",
+  "examples": [
+    {
+      "name": "Список — двоє, за іменем, обоє з паролем",
+      "description": "Сценарій «Користувачі бази — унікальне ім'я, пароль, вимкнення, журнал без паролів», крок 4 «Список — двоє, за іменем, обоє з паролем»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "id": "$anna",
+            "name": "Анна Коваль",
+            "kind": "PERSON",
+            "position": "Головний бухгалтер",
+            "hasPassword": true,
+            "mustChangePassword": false,
+            "disabled": false,
+            "version": 1,
+            "createdAt": "2026-03-31T10:00:00Z",
+            "lastLoginAt": null
+          },
+          {
+            "id": "$oleg",
+            "name": "Олег Петренко",
+            "kind": "PERSON",
+            "position": "",
+            "hasPassword": true,
+            "mustChangePassword": false,
+            "disabled": false,
+            "version": 1,
+            "createdAt": "2026-03-31T10:00:00Z",
+            "lastLoginAt": null
+          }
+        ]
+      },
+      "x-source": {
+        "case": "audit/users",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

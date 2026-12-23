@@ -1,0 +1,11 @@
+# The versions of the thresholds of the reviews of «Перевірка обліку» of the module:
+# a number of the professional judgement with its basis, never a number of the law (that is a norm,
+# `norms/*.yaml`). A version is added, never rewritten:
+# only new lines and the end of an open one.
+template.large_custody_amount:
+  - from: 2020-01-01
+    value: "50000"
+    # the template of a module: an example of a threshold, not a professional judgement
+    basis: INTERIM
+    ref: "modules/template/backend/src/review/mod.rs (приклад порога шаблону модуля)"
+    note: "Приклад для модуля, створеного з шаблону: справжній поріг визначає професійне судження"

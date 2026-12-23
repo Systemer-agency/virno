@@ -1,0 +1,33 @@
+{
+  "method": "closing.trial.step",
+  "examples": [
+    {
+      "name": "Пробне перезакриття січня — рядки закриття ті самі, січень знову «Закрито»",
+      "description": "Сценарій «Картка організації — найменування англійською й кількість працівників 5 → 40 не змінюють закритих місяців, «Є наймані працівники» — змінює», крок 8 «Пробне перезакриття січня — рядки закриття ті самі, січень знову «Закрито»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "did": "KEPT",
+          "period": "2026-01",
+          "causes": [],
+          "program": false,
+          "more": true
+        }
+      },
+      "x-source": {
+        "case": "closing/card-requisites-not-closing-inputs",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

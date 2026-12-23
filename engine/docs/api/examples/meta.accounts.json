@@ -1,0 +1,103 @@
+{
+  "method": "meta.accounts",
+  "examples": [
+    {
+      "name": "201 у вибір рахунку залишкової вартості не потрапляє",
+      "description": "Сценарій «Документи ОЗ — договір лише цього постачальника / покупця, рахунки за переліком», крок 11 «201 у вибір рахунку залишкової вартості не потрапляє»",
+      "params": [
+        {
+          "name": "search",
+          "value": "201"
+        },
+        {
+          "name": "choice",
+          "value": {
+            "form": "document:assets.disposal",
+            "field": "expense.account",
+            "org": "$org",
+            "date": "2026-03-10",
+            "values": {
+              "kind": "LIQUIDATION"
+            },
+            "row": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "assets/choice-contract-and-accounts",
+        "step": 11,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Поле банківського рахунку і префікс «36» — обрати нічого",
+      "description": "Сценарій «Вибір рахунку — прямі префікси звужують умову поля, а не розширюють її», крок 2 «Поле банківського рахунку і префікс «36» — обрати нічого»",
+      "params": [
+        {
+          "name": "choice",
+          "value": {
+            "form": "catalog:bank_account",
+            "field": "account",
+            "values": {}
+          }
+        },
+        {
+          "name": "prefixes",
+          "value": [
+            "36"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "engine-core/choice-accounts-prefixes",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "281 — кількісний, номенклатура і склад",
+      "description": "Сценарій «План рахунків — кількісні, валютні, позабалансові рахунки, види аналітики і вибір рахунку», крок 1 «281 — кількісний, номенклатура і склад»",
+      "params": [
+        {
+          "name": "search",
+          "value": "281"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "281",
+            "name": "Товари на складі",
+            "kind": "A",
+            "parentCode": "28",
+            "quantitative": true,
+            "currency": false,
+            "offBalance": false,
+            "subconto": [
+              "item",
+              "warehouse"
+            ],
+            "isLeaf": true,
+            "selectable": true
+          }
+        ]
+      },
+      "x-source": {
+        "case": "engine-core/chart-constraints",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

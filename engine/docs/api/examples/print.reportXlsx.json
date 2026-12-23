@@ -1,0 +1,42 @@
+{
+  "method": "print.reportXlsx",
+  "examples": [
+    {
+      "name": "ОСВ грудня 2026 у XLSX",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 25 «ОСВ грудня 2026 у XLSX»",
+      "params": [
+        {
+          "name": "code",
+          "value": "trial_balance"
+        },
+        {
+          "name": "params",
+          "value": {
+            "org": "$org",
+            "from": "2026-12-01",
+            "to": "2026-12-31"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "fileName": "trial_balance_2026-12-31.xlsx",
+          "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "base64": "UEsDBBQACAAIAAAA…",
+          "rows": 49
+        },
+        "x-truncated": {
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 25,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

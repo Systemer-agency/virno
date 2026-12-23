@@ -1,0 +1,5 @@
+error: the flags of `party` of the field «counterparty» (`settles`, `extra`) are the same in every operation
+  --> tests/typed_ui/party_flags_by_operation.rs:15:17
+   |
+15 |         #[field(party(role = LENDER, extra))]
+   |                 ^^^^^

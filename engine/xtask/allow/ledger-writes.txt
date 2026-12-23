@@ -1,0 +1,14 @@
+# Allowlist of `cargo xtask check-deps`, check `ledger-writes` (engine/xtask/README.md).
+# The rows of the books (led_core_*) are written only by the writer of the books
+# (engine/src/platform/ledger/, opened by a token LedgerCap): in the production code of every
+# crate, a string literal that writes a table of the books (led_core_gl_entries,
+# led_core_reg_movements, led_core_costing_requests: INSERT INTO, UPDATE, DELETE FROM, REPLACE
+# INTO) outside engine/crates/engine/src/platform/ledger/. The compiler keeps every crate but
+# engine out of the writer; this is the second line inside engine. The list is empty and stays so
+# (a ban). Key: file, count of literals.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

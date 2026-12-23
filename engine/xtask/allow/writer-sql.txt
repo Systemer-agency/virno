@@ -1,0 +1,14 @@
+# Allowlist of `cargo xtask check-deps`, check `writer-sql` (engine/xtask/README.md).
+# A table is written only by the module of its writer: the writer comes from the declaration
+# table! (writer: a group of store::table::Writer; a table of a module — its owner's crate),
+# each group maps to the files of its writer (engine/xtask/src/checks/writer_sql.rs, GROUPS; a
+# group without files is a finding). In the production code of every scanned crate, a string
+# literal that writes a declared table (INSERT INTO, REPLACE INTO, UPDATE, DELETE FROM) outside
+# those files; the texts of the migrations seed their rows. The list is empty and stays so (a
+# ban). Key: file, count of literals.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

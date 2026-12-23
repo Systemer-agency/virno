@@ -1,0 +1,31 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
+
+import '../../../../../harness_core/harness.dart';
+
+/// Drives `BrandWordmark`, the word «chek chek» of the logo in one line.
+class BrandWordmarkHarness extends Harness {
+  BrandWordmarkHarness(super.tester, super.root, super.description);
+
+  static const kind = HarnessKind<BrandWordmarkHarness>(
+    'слово логотипа',
+    _isWordmark,
+    BrandWordmarkHarness.new,
+  );
+
+  static bool _isWordmark(Widget w) => w is BrandWordmark;
+
+  BrandWordmarkPainter get _painter =>
+      tester.widget<CustomPaint>(inside(find.byType(CustomPaint))).painter!
+          as BrandWordmarkPainter;
+
+  /// The colour the letters are painted in.
+  Color get color => _painter.color;
+
+  /// The name the wordmark spells (what it gives a screen reader).
+  String get label => widgetAs<BrandWordmark>().label;
+
+  /// What a screen reader hears.
+  String get semanticsLabel => tester.getSemantics(root).label;
+}

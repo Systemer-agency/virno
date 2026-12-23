@@ -1,0 +1,62 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade.
+topic: purchase_goods
+label: Оприбуткувати товари від постачальника
+module: trade
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 80
+summary: Знайти постачальника, договір закупівлі, склад і товар; заповнити надходження й перерахувати суми; провести; переглянути проводки
+demo: demo_trade
+norms:
+  - "НП(С)БО 9 «Запаси», п. 8–9 (первісна вартість запасів без ПДВ)"
+  - "ПКУ п. 198.1, 198.2, 198.6 (податковий кредит за першою подією — за зареєстрованою ПН постачальника)"
+  - "Наказ Мінфіну № 291: 281, 631, 644"
+notes:
+  - "Поля документа — api.schema {ref: \"doc:trade.purchase_receipt\", purpose: \"POST\"}."
+  - "doc.recalculate {doc, changed} заповнює залежні поля й рахує суми, нічого не записуючи: так само поводиться форма документа після зміни поля."
+  - "ПДВ іде на 644 «Податковий кредит» до реєстрації ПН постачальника; податковий кредит — у декларації після реєстрації."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Постачальник
+    call: catalog.list
+    params: {type: counterparty, org: $org, search: Солодкий, choice: {form: "document:trade.purchase_receipt", field: counterparty, org: $org}}
+    save: {supplier: /items/0/id}
+  - title: Договір закупівлі з ним
+    call: catalog.list
+    params: {type: contract, org: $org, choice: {form: "document:trade.purchase_receipt", field: contract, org: $org, values: {counterparty: $supplier}}}
+    save: {contract: /items/0/id}
+  - title: Склад
+    call: catalog.list
+    params: {type: warehouse, org: $org, search: Основний, choice: {form: "document:trade.purchase_receipt", field: warehouse, org: $org}}
+    save: {warehouse: /items/0/id}
+  - title: Товар
+    call: catalog.list
+    params: {type: item, search: Цукор, choice: {form: "document:trade.purchase_receipt", table: goods, field: item, org: $org}}
+    save: {item: /items/0/id}
+  - title: Заготовка надходження на робочу дату
+    call: doc.new
+    params: {type: trade.purchase_receipt, org: $org, date: $today}
+    save: {draft: /}
+  - title: Заповнити й перерахувати суми без запису
+    call: doc.recalculate
+    params:
+      doc:
+        $merge: $draft
+        header: {counterparty: $supplier, contract: $contract, warehouse: $warehouse}
+        tables:
+          goods: [{item: $item, qty: "50", price: "30.00"}]
+      changed: ["goods[0].qty"]
+    save: {filled: /}
+    # 50 × 30,00 з ПДВ = 1 500,00, у тому числі ПДВ 1 500 / 6 = 250,00
+    expect: {/totals/total: "1500.00", /totals/vat: "250.00"}
+  - title: Записати й провести
+    call: doc.save
+    params: {doc: $filled, post: true}
+    save: {receipt: /id}
+    expect: {/status: POSTED}
+  - title: Проводки й рухи регістрів
+    call: doc.movements.get
+    params: {id: $receipt}
+    note: Дт 281 Кт 631 — 1 250,00 (товар без ПДВ), Дт 644 Кт 631 — 250,00 (ПДВ до реєстрації ПН постачальника)

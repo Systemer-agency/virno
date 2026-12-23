@@ -1,0 +1,162 @@
+{
+  "method": "closing.impact.start",
+  "examples": [
+    {
+      "name": "Усе актуальне — і від заданого місяця, і без пробного перезакриття",
+      "description": "Сценарій «Документ заднім числом у закритому кварталі — статус «потребує перезакриття» і звіт впливу», крок 21 «Усе актуальне — і від заданого місяця, і без пробного перезакриття»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01"
+        },
+        {
+          "name": "months",
+          "value": 0
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "from": null,
+          "to": null,
+          "upToDate": true,
+          "months": []
+        }
+      },
+      "x-source": {
+        "case": "closing/reclose-impact-report",
+        "step": 21,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перший місяць, що потребує перезакриття, — без пробного перезакриття",
+      "description": "Сценарій «Документ заднім числом у закритому кварталі — статус «потребує перезакриття» і звіт впливу», крок 10 «Перший місяць, що потребує перезакриття, — без пробного перезакриття»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "months",
+          "value": 0
+        },
+        {
+          "name": "progress",
+          "value": "$id4"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "from": "2026-02",
+          "to": null,
+          "upToDate": false,
+          "months": []
+        }
+      },
+      "x-source": {
+        "case": "closing/reclose-impact-report",
+        "step": 10,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Звіт впливу називає норму й версію",
+      "description": "Сценарій «Змінено вжиту норму — закритий місяць «потребує перезакриття» і названо норму; невжита й майбутня — ні», крок 10 «Звіт впливу називає норму й версію»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "from": "2026-03",
+          "to": "2026-03",
+          "upToDate": false,
+          "months": [
+            {
+              "period": "2026-03",
+              "label": "Березень 2026",
+              "status": "NEEDS_RECLOSE",
+              "reasons": [
+                {
+                  "kind": "NORM",
+                  "norm": "min_wage",
+                  "from": "2026-03-01",
+                  "before": "8647.00",
+                  "after": "9000.00",
+                  "text": "Змінилося значення норми «Мінімальна заробітна плата (місячна)» з 01.03.2026: було 8647,00, стало 9000,00. Джерело — версія бухгалтера: Перевірка випадку. Розрахунки місяця брали цю норму на дати з 01.01.2026 по 01.03.2026.",
+                  "by": null,
+                  "at": null,
+                  "cause": null
+                }
+              ],
+              "baseline": "CLOSING",
+              "failed": false,
+              "error": null,
+              "diagnostics": [],
+              "steps": [],
+              "trialBalance": [],
+              "vat": [],
+              "unchanged": true
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/norm-used-changed-needs-reclose",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Документ заднім числом у закритому кварталі — статус «потребує перезакриття» і звіт впливу",
+      "description": "Сценарій «Документ заднім числом у закритому кварталі — статус «потребує перезакриття» і звіт впливу», крок 14",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-05"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Травень 2026 не закрито: звіт впливу будується для закритих місяців",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "from",
+              "message": "Травень 2026 не закрито: звіт впливу будується для закритих місяців",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/from"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/reclose-impact-report",
+        "step": 14,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

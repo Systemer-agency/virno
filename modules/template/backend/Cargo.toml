@@ -1,0 +1,32 @@
+[package]
+name = "mod-template"
+description = "A module template for the engine SDK: valuables held for safekeeping on sub-account 023, with a catalog, a document with entries, a register mirrored in the ledger, a print form, a report and a use case. Copy, rename, extend; not part of the server."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The SDK: the core (engine), the print forms (print). A module depends on no other `mod-*`
+# (`cargo xtask check-deps deps`, dev-dependencies included).
+engine = { workspace = true }
+kernel = { workspace = true }
+print = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# Typed outputs of the use cases (the JSON Schema of the OpenRPC document)
+schemars = { workspace = true, features = ["chrono04"] }
+
+[dev-dependencies]
+# the render helpers of the print forms over the harness (`print::testing::render_document`)
+print = { workspace = true, features = ["test-stubs"] }
+# Test stubs of documents (`engine::testing::FnDocument`)
+engine = { workspace = true, features = ["test-stubs"] }
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true

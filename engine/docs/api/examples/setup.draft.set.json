@@ -1,0 +1,75 @@
+{
+  "method": "setup.draft.set",
+  "examples": [
+    {
+      "name": "Зберегти чернетку на кроці 4",
+      "description": "Сценарій «Налаштування користувача і чернетка майстра зберігаються в базі», крок 11 «Зберегти чернетку на кроці 4»",
+      "params": [
+        {
+          "name": "draft",
+          "value": {
+            "step": 4,
+            "kind": "LEGAL",
+            "organization": {
+              "name": "ТОВ «Чернетка»"
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "key": "new_org"
+        }
+      },
+      "x-source": {
+        "case": "engine-core/ui-prefs-and-drafts",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Чернетка не тієї будови не зберігається — помилка на своєму полі",
+      "description": "Сценарій «Налаштування користувача і чернетка майстра зберігаються в базі», крок 10 «Чернетка не тієї будови не зберігається — помилка на своєму полі»",
+      "params": [
+        {
+          "name": "draft",
+          "value": {
+            "step": 4,
+            "organization": {
+              "name": "ТОВ «Чернетка»"
+            },
+            "balances": {
+              "cash": 5
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «draft.balances.cash»: очікується список або null",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "draft.balances.cash",
+              "message": "Поле «draft.balances.cash»: очікується список або null",
+              "code": "FORMAT_ERROR",
+              "rule": "object",
+              "params": null,
+              "pointer": "/draft/balances/cash"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/ui-prefs-and-drafts",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

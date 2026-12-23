@@ -1,0 +1,79 @@
+{
+  "method": "analytics.rule.list",
+  "examples": [
+    {
+      "name": "Правила на 31.03.2026",
+      "description": "Сценарій «Увімкнути аналітику організації — вид користувача, значення, правило з дати, поля блоку «Аналітика»», крок 7 «Правила на 31.03.2026»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "date": "2026-03-31",
+          "rules": [
+            {
+              "analyticType": "user.t1",
+              "name": "Канал продажу",
+              "validFrom": "2026-03-01",
+              "enabled": true,
+              "accounts": [
+                {
+                  "mask": "702",
+                  "presence": "ALLOWED"
+                },
+                {
+                  "mask": "93",
+                  "presence": "ALLOWED"
+                }
+              ],
+              "default": {
+                "kind": "VALUE",
+                "value": "$online"
+              },
+              "derivedFromCostObject": false
+            }
+          ],
+          "ceiling": [
+            {
+              "account": "23",
+              "account$": "Виробництво",
+              "ceiling": "COST_OBJECT",
+              "norm": "Об'єкт витрат і види аналітики: собівартість, незавершене виробництво й дохід за об'єктом витрат (НП(С)БО 16 п. 4, 7; НП(С)БО 9 п. 6; НП(С)БО 15 п. 10)"
+            },
+            {
+              "account": "24",
+              "account$": "Брак у виробництві",
+              "ceiling": "COST_OBJECT",
+              "norm": "Об'єкт витрат і види аналітики: собівартість, незавершене виробництво й дохід за об'єктом витрат (НП(С)БО 16 п. 4, 7; НП(С)БО 9 п. 6; НП(С)БО 15 п. 10)"
+            },
+            {
+              "account": "701",
+              "account$": "Дохід від реалізації готової продукції",
+              "ceiling": "COST_OBJECT",
+              "norm": "Об'єкт витрат і види аналітики: собівартість, незавершене виробництво й дохід за об'єктом витрат (НП(С)БО 16 п. 4, 7; НП(С)БО 9 п. 6; НП(С)БО 15 п. 10)"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/ceiling": 28
+        }
+      },
+      "x-source": {
+        "case": "engine-core/analytics-enable",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

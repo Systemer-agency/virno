@@ -1,0 +1,37 @@
+{
+  "method": "localtax.calculate",
+  "examples": [
+    {
+      "name": "Податковий бухгалтер рахує плату за землю («Місцеві податки: робота»)",
+      "description": "Сценарій «Методи модулів грошей, податків і звітності — право обробки, звіту, документа; закриті введення залишків», крок 16 «Податковий бухгалтер рахує плату за землю («Місцеві податки: робота»)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "kind",
+          "value": "LAND_TAX"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "rows": [],
+          "total": "0.00"
+        }
+      },
+      "x-source": {
+        "case": "access/money-taxes-a5",
+        "step": 16,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

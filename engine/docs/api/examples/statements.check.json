@@ -1,0 +1,96 @@
+{
+  "method": "statements.check",
+  "examples": [
+    {
+      "name": "Результат не закрито — X2 не застосовується; баланс сходиться (14 000,00)",
+      "description": "Сценарій «Контролі закриття — баланс сходиться; 2350 = Δ44 лише після закриття результату на 44», крок 2 «Результат не закрито — X2 не застосовується; баланс сходиться (14 000,00)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "checks": [
+            {
+              "severity": "INFO",
+              "code": "statements.balance_ok",
+              "message": "Баланс на 31.12.2026: актив = пасив = 14 000,00 грн",
+              "link": {
+                "kind": "REPORT",
+                "code": "statements.balance_sheet",
+                "params": {
+                  "org": "$org",
+                  "date": "2026-12-31"
+                }
+              }
+            },
+            {
+              "severity": "INFO",
+              "code": "statements.line2350_not_applicable",
+              "message": "Контроль «рядок 2350 = зміна рахунку 44» не застосовується: фінансовий результат періоду ще не закрито на рахунок 44"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/closing-checks-line2350",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Початок періоду пізніший за кінець — помилка поля",
+      "description": "Сценарій «Контролі закриття — баланс сходиться; 2350 = Δ44 лише після закриття результату на 44», крок 10 «Початок періоду пізніший за кінець — помилка поля»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-12-31"
+        },
+        {
+          "name": "to",
+          "value": "2026-01-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Початок періоду пізніший за кінець",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "from",
+              "message": "Початок періоду пізніший за кінець",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/from"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/closing-checks-line2350",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

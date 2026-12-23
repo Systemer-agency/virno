@@ -1,0 +1,40 @@
+{
+  "method": "meta.subcontoKinds",
+  "examples": [
+    {
+      "name": "Види субконто плану рахунків",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 14 «Види субконто плану рахунків»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "counterparty",
+            "label": "Контрагенти",
+            "refType": "counterparty"
+          },
+          {
+            "code": "contract",
+            "label": "Договори",
+            "refType": "contract"
+          },
+          {
+            "code": "settlement_document",
+            "label": "Документи розрахунків",
+            "refType": null
+          }
+        ],
+        "x-truncated": {
+          "": 16
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 14,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,257 @@
+error[E0624]: method `insert_movement` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:24:9
+   |
+24 |       ctx.insert_movement(rec, "inventory.costing", m)?;
+   |           ^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/registers.rs
+   |
+   | /     pub(in crate::platform::ledger) fn insert_movement(
+   | |         &mut self,
+   | |         recorder: &Recorder,
+   | |         source: &MovementSource,
+   | |         m: &RegMovement,
+   | |         author: super::writer::Author,
+   | |     ) -> Result<i64> {
+   | |____________________- private method defined here
+
+error[E0624]: method `insert_gl_entry` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:25:9
+   |
+25 |       ctx.insert_gl_entry(rec, "primary", e, &chart)?;
+   |           ^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/gl.rs
+   |
+   | /     pub(in crate::platform::ledger) fn insert_gl_entry(
+   | |         &mut self,
+   | |         recorder: &Recorder,
+   | |         source: &MovementSource,
+...  |
+   | |         author: super::writer::Author,
+   | |     ) -> Result<Option<i64>> {
+   | |____________________________- private method defined here
+
+error[E0624]: method `write_movements` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:26:9
+   |
+26 |       ctx.write_movements(rec, "primary", MovementSet::new())?;
+   |           ^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/document/posting/pipeline.rs
+   |
+   | /     pub(crate) fn write_movements(
+   | |         &mut self,
+   | |         cap: &impl LedgerCap,
+   | |         recorder: &Recorder,
+   | |         source: &MovementSource,
+   | |         set: MovementSet,
+   | |     ) -> Result<()> {
+   | |___________________- private method defined here
+
+error[E0624]: method `replace_movements` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:27:9
+   |
+27 |       ctx.replace_movements(rec, "primary", MovementSet::new())?;
+   |           ^^^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/document/posting/pipeline.rs
+   |
+   | /     pub(crate) fn replace_movements(
+   | |         &mut self,
+   | |         cap: &impl LedgerCap,
+   | |         recorder: &Recorder,
+   | |         source: &MovementSource,
+   | |         set: MovementSet,
+   | |     ) -> Result<()> {
+   | |___________________- private method defined here
+
+error[E0624]: method `replace_changed` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:28:9
+   |
+28 |       ctx.replace_changed(rec, "primary", MovementSet::new())?;
+   |           ^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/replace.rs
+   |
+   | /     pub(crate) fn replace_changed(
+   | |         &mut self,
+   | |         recorder: &Recorder,
+   | |         source: &MovementSource,
+   | |         mut set: MovementSet,
+   | |     ) -> Result<Replaced> {
+   | |_________________________- private method defined here
+
+error[E0624]: method `clear_movements` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:29:9
+   |
+29 |     ctx.clear_movements(&foreign.id)?;
+   |         ^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/document/posting/pipeline.rs
+   |
+   |     pub(crate) fn clear_movements(&mut self, cap: &impl LedgerCap, recorder_id: &Id) -> Result<()> {
+   |     ---------------------------------------------------------------------------------------------- private method defined here
+
+error[E0624]: method `delete_movements` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:30:9
+   |
+30 |       ctx.delete_movements(&foreign.id, Some("primary"), None)?;
+   |           ^^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/registers.rs
+   |
+   | /     pub(in crate::platform::ledger) fn delete_movements(
+   | |         &mut self,
+   | |         recorder_id: &Id,
+   | |         source: Option<&str>,
+   | |         line_no: Option<i64>,
+   | |     ) -> Result<usize> {
+   | |______________________- private method defined here
+
+error[E0624]: method `delete_gl_entries` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:31:9
+   |
+31 |       ctx.delete_gl_entries(&foreign.id, None, None)?;
+   |           ^^^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/gl.rs
+   |
+   | /     pub(in crate::platform::ledger) fn delete_gl_entries(
+   | |         &mut self,
+   | |         recorder_id: &Id,
+   | |         source: Option<&str>,
+   | |         line_no: Option<i64>,
+   | |     ) -> Result<usize> {
+   | |______________________- private method defined here
+
+error[E0624]: method `insert_costing_request` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:32:9
+   |
+32 |       ctx.insert_costing_request(rec, req)?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/writer/costing.rs
+   |
+   | /     pub(in crate::platform::ledger) fn insert_costing_request(
+   | |         &mut self,
+   | |         recorder: &Recorder,
+   | |         req: &CostingRequest,
+   | |     ) -> Result<i64> {
+   | |____________________- private method defined here
+
+error[E0624]: method `delete_costing_requests` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:33:9
+   |
+33 |       ctx.delete_costing_requests(&foreign.id)?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/writer/costing.rs
+   |
+   | /     pub(in crate::platform::ledger) fn delete_costing_requests(
+   | |         &mut self,
+   | |         recorder_id: &Id,
+   | |     ) -> Result<usize> {
+   | |______________________- private method defined here
+
+error[E0624]: method `delete_info_by_recorder` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:34:9
+   |
+34 |     ctx.delete_info_by_recorder(&foreign.id)?;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/info.rs
+   |
+   |     pub(crate) fn delete_info_by_recorder(&mut self, recorder: &Id) -> Result<usize> {
+   |     -------------------------------------------------------------------------------- private method defined here
+
+error[E0624]: method `update_system_document_body` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:35:9
+   |
+35 |       ctx.update_system_document_body(&foreign.id, Row::new(), Default::default(), Row::new())?;
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/document/posting/lifecycle.rs
+   |
+   | /     pub(crate) fn update_system_document_body(
+   | |         &mut self,
+   | |         id: &Id,
+   | |         header: Row,
+   | |         tables: IndexMap<String, Vec<Row>>,
+   | |         totals: Row,
+   | |     ) -> Result<Document> {
+   | |_________________________- private method defined here
+
+error[E0624]: method `insert_catalog_row` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:36:9
+   |
+36 |     ctx.insert_catalog_row(item)?;
+   |         ^^^^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/catalog.rs
+   |
+   |     pub(crate) fn insert_catalog_row(&mut self, item: &CatalogItem) -> Result<()> {
+   |     ----------------------------------------------------------------------------- private method defined here
+
+error[E0624]: method `upsert_account` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:37:9
+   |
+37 |     ctx.upsert_account(account)?;
+   |         ^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/accounts.rs
+   |
+   |     pub(crate) fn upsert_account(&mut self, account: &Account) -> Result<()> {
+   |     ------------------------------------------------------------------------ private method defined here
+
+error[E0624]: method `provisional` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:38:9
+   |
+38 |       ctx.provisional(|_| Ok(()))?;
+   |           ^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/derived.rs
+   |
+   | /     pub(crate) fn provisional<R>(
+   | |         &mut self,
+   | |         f: impl FnOnce(&mut WriteCtx<'a>) -> Result<R>,
+   | |     ) -> Result<R> {
+   | |__________________- private method defined here
+
+error[E0624]: method `set_period_lock` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:39:9
+   |
+39 |     ctx.set_period_lock(&foreign.org, Some(day))?;
+   |         ^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/integrity/period_lock.rs
+   |
+   |     pub(crate) fn set_period_lock(&mut self, org: &Id, date: Option<NaiveDate>) -> Result<()> {
+   |     ----------------------------------------------------------------------------------------- private method defined here
+
+error[E0624]: method `repost_range` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:40:9
+   |
+40 |       ctx.repost_range(&foreign.org, day, day)?;
+   |           ^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/document/posting/lifecycle.rs
+   |
+   | /     pub(crate) fn repost_range(
+   | |         &mut self,
+   | |         org: &Id,
+   | |         from: NaiveDate,
+   | |         to: NaiveDate,
+   | |     ) -> Result<RepostResult> {
+   | |_____________________________- private method defined here
+
+error[E0624]: method `run_calculators` is private
+  --> tests/seal_ui/use_case_raw_ledger.rs:41:9
+   |
+41 |     ctx.run_calculators()
+   |         ^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/document/posting/pipeline.rs
+   |
+   |     pub(crate) fn run_calculators(&mut self) -> Result<()> {
+   |     ------------------------------------------------------ private method defined here

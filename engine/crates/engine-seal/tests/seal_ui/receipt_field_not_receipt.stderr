@@ -1,0 +1,16 @@
+error[E0277]: the trait bound `std::string::String: CommandReceipt` is not satisfied
+ --> tests/seal_ui/receipt_field_not_receipt.rs:8:19
+  |
+8 |         pub name: String,
+  |                   ^^^^^^ the trait `CommandReceipt` is not implemented for `std::string::String`
+  |
+  = help: the following other types implement trait `CommandReceipt`:
+            ()
+            ApplyReport
+            CatalogReceipt
+            CurrencyImport
+            DefaultVariant
+            DocReceipt
+            LockOutput
+            MonthCloseDone
+          and $N others

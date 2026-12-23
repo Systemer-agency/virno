@@ -1,0 +1,29 @@
+error[E0061]: this method takes 1 argument but 3 arguments were supplied
+ --> tests/seal_ui/review_refusals_scope.rs:8:17
+  |
+8 |     let _ = ctx.refusals(scope, Gate::Close, "balance");
+  |                 ^^^^^^^^        -----------  --------- unexpected argument #3 of type `&'static str`
+  |                                 |
+  |                                 unexpected argument #2 of type `Gate`
+  |
+note: method defined here
+ --> $WORKSPACE/engine/crates/engine/src/platform/review/ctx.rs
+  |
+  |     pub fn refusals(&self, scope: &ReviewScope) -> Result<Vec<super::Refusal>> {
+  |            ^^^^^^^^
+help: remove the extra arguments
+  |
+8 -     let _ = ctx.refusals(scope, Gate::Close, "balance");
+8 +     let _ = ctx.refusals(scope);
+  |
+
+error[E0624]: method `running` is private
+  --> tests/seal_ui/review_refusals_scope.rs:12:9
+   |
+12 |     ctx.running("statements");
+   |         ^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/review/ctx.rs
+   |
+   |     pub(crate) fn running(&self, owner: &str) {
+   |     ----------------------------------------- private method defined here

@@ -1,0 +1,97 @@
+{
+  "method": "vat.shareRecalculation.fill",
+  "examples": [
+    {
+      "name": "Річний перерахунок частки 31.12.2026 — фактична частка 60 %, коригування +1 600,00",
+      "description": "Сценарій «РК до зведеної ПН за річним перерахунком частки (п. 199.4) коригує рядок кожного придбання на його власну різницю: оренда +1 000,00, ліцензія +600,00, а не пропорційно сумам рядків», крок 10 «Річний перерахунок частки 31.12.2026 — фактична частка 60 %, коригування +1 600,00»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "vat.share_recalculation",
+            "org": "$org",
+            "date": "2026-12-31",
+            "header": {},
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "type": "vat.share_recalculation",
+          "org": "$org",
+          "number": "",
+          "date": "2026-12-31",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "year": 2026,
+            "taxableVolume": "600000.00",
+            "totalVolume": "1000000.00",
+            "actualShare": "60",
+            "untaxedShare": "40",
+            "vatDelta": "1600.00"
+          },
+          "tables": {
+            "invoices": [
+              {
+                "taxInvoice": "$vat.tax_invoice:ПН-000001:2026-02-28",
+                "vatRate": "20",
+                "purchaseBase": "65000.00",
+                "purchaseVat": "13000.00",
+                "appliedShare": "72.31",
+                "chargedBase": "18000.00",
+                "chargedVat": "3600.00",
+                "recalcBase": "26000.00",
+                "recalcVat": "5200.00",
+                "baseDelta": "8000.00",
+                "vatDelta": "1600.00",
+                "taxInvoice$": "Податкова накладна ПН-000001 від 28.02.2026"
+              }
+            ]
+          },
+          "totals": {},
+          "parties": [],
+          "typeLabel": "Річний перерахунок частки ПДВ (п. 199.4)",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "vat/share-recalc-adjustment-by-each-purchase",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

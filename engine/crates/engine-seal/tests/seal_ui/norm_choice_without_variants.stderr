@@ -1,0 +1,25 @@
+error[E0277]: the trait bound `Regime: NormVariants` is not satisfied
+  --> tests/seal_ui/norm_choice_without_variants.rs:11:36
+   |
+11 |   const REGIME: NormChoice<Regime> = NormChoice::new(def(
+   |  ____________________________________^
+12 | |     "regime",
+13 | |     "Режим",
+14 | |     engine::norms::NormKind::Code,
+15 | |     None,
+16 | | ));
+   | |__^ unsatisfied trait bound
+   |
+help: the trait `NormVariants` is not implemented for `Regime`
+  --> tests/seal_ui/norm_choice_without_variants.rs:7:1
+   |
+ 7 | enum Regime {
+   | ^^^^^^^^^^^
+note: required by a bound in `NormChoice::<E>::new`
+  --> $WORKSPACE/engine/crates/engine/src/accounting/norms/keys.rs
+   |
+   | impl<E: NormVariants> NormChoice<E> {
+   |         ^^^^^^^^^^^^ required by this bound in `NormChoice::<E>::new`
+   |     /// A choice over a description of the kind `CODE`: its variants are those of `E`.
+   |     pub const fn new(def: NormDef) -> Self {
+   |                  --- required by a bound in this associated function

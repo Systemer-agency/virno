@@ -1,0 +1,16 @@
+error[E0423]: cannot initialize a tuple struct which contains private fields
+ --> tests/seal_ui/receipt_notices_by_hand.rs:6:22
+  |
+6 |     engine::usecase::Notices(Default::default())
+  |                      ^^^^^^^
+  |
+  = note: a struct named `engine::usecase::Notices` exists in another namespace
+note: constructor is not visible here due to private fields
+ --> $WORKSPACE/engine/crates/engine/src/platform/api/usecase/command.rs
+  |
+  | pub struct Notices(crate::notice::Notices);
+  |                    ^^^^^^^^^^^^^^^^^^^^^^ private field
+help: you might have meant to use the `made` associated function
+  |
+6 |     engine::usecase::Notices::made(Default::default())
+  |                             ++++++

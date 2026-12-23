@@ -1,0 +1,202 @@
+{
+  "method": "review.signal.list",
+  "examples": [
+    {
+      "name": "Бухгалтер із зарплати розділу «ПДВ» не бачить — нічого не рахується",
+      "description": "Сценарій «Робоче місце «ПДВ» — ПН і РК не зареєстровано, реєстрацію зупинено», крок 16 «Бухгалтер із зарплати розділу «ПДВ» не бачить — нічого не рахується»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "section",
+          "value": "vat"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "section": "vat",
+          "period": "2026-12",
+          "today": "2026-12-02",
+          "horizonDays": 7,
+          "signals": [],
+          "failed": []
+        }
+      },
+      "x-source": {
+        "case": "vat/workspace-registration-deadlines",
+        "step": 16,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Друга організація — показника немає й у підрахунку",
+      "description": "Сценарій «Робоче місце «Роздріб» — від'ємні залишки в магазинах лише за дозволу облікової політики», крок 8 «Друга організація — показника немає й у підрахунку»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$branch"
+        },
+        {
+          "name": "section",
+          "value": "retail"
+        },
+        {
+          "name": "signals",
+          "value": [
+            "retail.negative_stock"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$branch",
+          "section": "retail",
+          "period": "2026-11",
+          "today": "2026-11-12",
+          "horizonDays": 7,
+          "signals": [],
+          "failed": []
+        }
+      },
+      "x-source": {
+        "case": "retail/workspace-negative-stock",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Лютий — зауважень немає, нагадування про причіп рахує інший показник",
+      "description": "Сценарій «Робоче місце «ОЗ і НМА» — зауваження попереднього перегляду амортизації робочого місяця», крок 6 «Лютий — зауважень немає, нагадування про причіп рахує інший показник»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "section",
+          "value": "assets"
+        },
+        {
+          "name": "period",
+          "value": "2026-02"
+        },
+        {
+          "name": "signals",
+          "value": [
+            "assets.depreciation_remarks"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "section": "assets",
+          "period": "2026-02",
+          "today": "2026-03-31",
+          "horizonDays": 7,
+          "signals": [
+            {
+              "code": "assets.depreciation_remarks",
+              "label": "Зауваження до амортизації",
+              "count": 0,
+              "text": "",
+              "severity": "INFO",
+              "target": {
+                "kind": "PROCESSOR",
+                "code": "assets.depreciation.preview"
+              },
+              "link": "/#/open?t=eyJraW5kIjoiUFJPQ0VTU09SIiwiY29kZSI6ImFzc2V0cy5kZXByZWNpYXRpb24ucHJldmlldyJ9",
+              "cost": "HEAVY",
+              "checkedAt": "2026-03-31T10:00:00Z"
+            }
+          ],
+          "failed": []
+        }
+      },
+      "x-source": {
+        "case": "assets/workspace-depreciation-remarks",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Організації немає — помилка 1004",
+      "description": "Сценарій «Робоче місце розділу — непроведені документи за робочий період», крок 15 «Організації немає — помилка 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id5"
+        },
+        {
+          "name": "section",
+          "value": "main"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id5 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id5"
+        }
+      },
+      "x-source": {
+        "case": "app/workspace-unposted-by-section",
+        "step": 15,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Продаж» цього показника не має — лише «Закупівля»",
+      "description": "Сценарій «Робоче місце «Закупівля» — прострочена заборгованість постачальникам понад перший інтервал», крок 8 ««Продаж» цього показника не має — лише «Закупівля»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "section",
+          "value": "sales"
+        },
+        {
+          "name": "signals",
+          "value": [
+            "trade.overdue_payables"
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Показник «trade.overdue_payables» не належить розділу «sales»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "signals[0]",
+              "message": "Показник «trade.overdue_payables» не належить розділу «sales»",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/signals/0"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "trade/workspace-supplier-debts-over-threshold",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

@@ -1,0 +1,112 @@
+{
+  "method": "vat.complaint.fill",
+  "examples": [
+    {
+      "name": "Друга заява — ті самі документи вже в заяві, пропонувати нічого",
+      "description": "Сценарій «Заява зі скаргою (Д6): ПН зареєстровано із запізненням, ПН не надано, покупець не зареєстрував РК — заповнення, 365 днів права, J0215826 у пакеті декларації», крок 16 «Друга заява — ті самі документи вже в заяві, пропонувати нічого»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "id": "$id5",
+            "type": "vat.complaint",
+            "org": "$org",
+            "number": "",
+            "date": "2026-07-20",
+            "seq": 0,
+            "status": "DRAFT",
+            "deletionMark": false,
+            "version": 0,
+            "basedOn": null,
+            "comment": "",
+            "header": {},
+            "tables": {
+              "rows": []
+            },
+            "totals": {},
+            "parties": [],
+            "typeLabel": "Заява зі скаргою на продавця / покупця (Д6)",
+            "org$": "ТОВ «Тестова організація»",
+            "availableActions": [
+              {
+                "id": "create",
+                "enabled": true
+              },
+              {
+                "id": "copy",
+                "enabled": false,
+                "reason": "Документ ще не записано"
+              },
+              {
+                "id": "edit",
+                "enabled": true
+              }
+            ],
+            "fieldStates": {
+              "number": {
+                "readOnly": true
+              }
+            }
+          },
+          "x-truncated": {
+            "/availableActions": 5
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id5",
+          "type": "vat.complaint",
+          "org": "$org",
+          "number": "",
+          "date": "2026-07-20",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {},
+          "tables": {
+            "rows": []
+          },
+          "totals": {},
+          "parties": [],
+          "typeLabel": "Заява зі скаргою на продавця / покупця (Д6)",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "vat/complaint-d6-application-201-10",
+        "step": 16,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

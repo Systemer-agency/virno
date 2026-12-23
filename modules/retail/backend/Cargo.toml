@@ -1,0 +1,40 @@
+[package]
+name = "mod-retail"
+description = "Retail module: retail outlets at sale prices (account 282/285), Z-reports, POS acquiring, trade markup write-off."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+kernel = { workspace = true }
+print = { workspace = true }
+# Tax forms of the module: `regforms::register_form`
+regforms = { workspace = true }
+rusqlite = { workspace = true }
+rust_decimal = { workspace = true }
+rust_decimal_macros = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+itertools = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# JSON Schema of the typed use case outputs (OpenRPC): the dates of the imported Z-reports as the
+# engine describes them
+schemars = { workspace = true, features = ["chrono04"] }
+
+[dev-dependencies]
+# Test stubs of documents (`engine::testing::FnDocument`)
+engine = { workspace = true, features = ["test-stubs"] }
+proptest = { workspace = true }
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

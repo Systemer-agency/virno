@@ -1,0 +1,44 @@
+# Configuration of clippy for the workspace (lint levels live in [workspace.lints] of Cargo.toml).
+# The restriction lints are `deny` for the production code: inside `#[cfg(test)]` and `#[test]` an `unwrap`, an
+# `expect`, a `panic!` or an index is the assertion itself, not a hidden failure. The rest of the
+# test code (`as`, `_ =>`, string slices, `let _ =`; the helpers of the `tests/` binaries, which
+# are not `#[test]`) is allowed by an inner `#![allow(…, reason)]` / `#![cfg_attr(test, allow(…))]`
+# at the root of each crate and test binary.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-panic-in-tests = true
+
+# Rounding:
+# `Decimal::round` / `round_dp` / `round_sf` round half to even (banker's: 0,125 → 0,12), while
+# the engine rounds money, quantities and rates half away from zero (`kernel::ROUNDING`,
+# `kernel::Rounding`). The rule is named at every place: `kernel::Rounding::Kopeck.apply`,
+# `Exact::round(Rounding::…)`, `Amount::new` / `Qty::new` / `Price::new`, or
+# `round_dp_with_strategy(dp, RoundingStrategy::…)`. A norm that sets half to even (Instruction
+# № 286 for the statistics of the labour) is written as `RoundingStrategy::MidpointNearestEven`
+# with the norm in a comment. `Decimal::rescale` rounds half away from zero and stays allowed.
+disallowed-methods = [
+    { path = "rust_decimal::Decimal::round", reason = "rounds half to even; name the rule: kernel::Rounding / round_dp_with_strategy" },
+    { path = "rust_decimal::Decimal::round_dp", reason = "rounds half to even; name the rule: kernel::Rounding / round_dp_with_strategy" },
+    { path = "rust_decimal::Decimal::round_sf", reason = "rounds half to even; name the rule: round_sf_with_strategy" },
+    # A ZIP container is opened only within limits: a zip bomb
+    # of 24 MB unpacks into gigabytes. The one place allowed — `engine::platform::zip::read_zip`.
+    { path = "zip::read::ZipArchive::new", reason = "a zip bomb: open a container with engine::platform::zip::read_zip(bytes, Limits)" },
+    # the other ways into a container of the zip crate: a reader past `read_zip` has no Limits
+    { path = "zip::read::ZipArchive::with_config", reason = "a zip bomb: open a container with engine::platform::zip::read_zip(bytes, Limits)" },
+    { path = "zip::read::ZipArchive::unsafe_new_with_metadata", reason = "a zip bomb: open a container with engine::platform::zip::read_zip(bytes, Limits)" },
+    { path = "zip::read::read_zipfile_from_stream", reason = "a zip bomb: open a container with engine::platform::zip::read_zip(bytes, Limits)" },
+    { path = "zip::read::read_zipfile_from_stream_with_compressed_size", reason = "a zip bomb: open a container with engine::platform::zip::read_zip(bytes, Limits)" },
+    { path = "zip::read::read_zipfile_from_stream_with_options", reason = "a zip bomb: open a container with engine::platform::zip::read_zip(bytes, Limits)" },
+]
+
+# The static rules of the boolean parameters: two `bool`
+# parameters of one function are swapped without a word from the compiler — a closed enum names
+# each choice. `fn_params_excessive_bools` and `struct_excessive_bools` (pedantic) are switched
+# on (`#![deny(…)]` at the root of a crate) by the change that converts the crate;
+# until then `cargo xtask check-deps clippy-bools` measures the same with this threshold and is
+# the gate where a crate is clean. `disallowed-methods` above gets the old paths of the rule
+# `disallowed-methods` (Rate::new, vat_from_gross, the clock, ZipArchive::new, Account::new,
+# GlEntry::new) as soon as a path has no call left outside its owner.
+max-fn-params-bools = 1
+max-struct-bools = 3

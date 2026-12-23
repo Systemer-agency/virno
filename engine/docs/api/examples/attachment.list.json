@@ -1,0 +1,98 @@
+{
+  "method": "attachment.list",
+  "examples": [
+    {
+      "name": "Ліміт — 2 КБ з налаштування",
+      "description": "Сценарій «Файли — ліміт розміру з налаштування, лише дозволені типи, вміст відповідає розширенню», крок 3 «Ліміт — 2 КБ з налаштування»",
+      "params": [
+        {
+          "name": "owner",
+          "value": "$c15"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "owner": {
+            "kind": "CATALOG_ITEM",
+            "type": "contract",
+            "id": "$c15",
+            "label": "Договір: Договір № 15",
+            "org": "$org",
+            "posted": false,
+            "deletionMark": false
+          },
+          "items": [],
+          "limits": {
+            "maxBytes": 2048,
+            "maxLabel": "2 КБ",
+            "extensions": [
+              "pdf",
+              "png",
+              "jpg"
+            ],
+            "maxFiles": 10
+          },
+          "addable": true
+        },
+        "x-truncated": {
+          "/limits/extensions": 21
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/limits-and-types",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідомий об'єкт",
+      "description": "Сценарій «Файли — ліміт розміру з налаштування, лише дозволені типи, вміст відповідає розширенню», крок 8 «Невідомий об'єкт»",
+      "params": [
+        {
+          "name": "owner",
+          "value": "$id4"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Документ або елемент довідника не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "object",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/limits-and-types",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перелік файлів ручної операції — той самий відказ",
+      "description": "Сценарій «Документ показує файли свого договору з позначкою «з договору» після власних», крок 10 «Перелік файлів ручної операції — той самий відказ»",
+      "params": [
+        {
+          "name": "owner",
+          "value": "$op"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "До документів виду «Ручна операція» файли не прикріплюються",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/document-shows-contract-files",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

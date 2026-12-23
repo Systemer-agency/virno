@@ -1,0 +1,32 @@
+error[E0603]: function `check_static` is private
+  --> tests/seal_ui/access_steps_asked_outside_access.rs:10:41
+   |
+10 |     engine::platform::api::access::key::check_static(app, view, method, actor, Value::Null)
+   |                                         ^^^^^^^^^^^^ private function
+   |
+note: the function `check_static` is defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/access/key.rs
+   |
+   | / pub(in crate::platform::api) fn check_static<'m>(
+   | |     app: &App,
+   | |     view: &AccessView,
+   | |     method: &'m RpcMethod,
+   | |     actor: &'m Actor,
+   | |     params: Value,
+   | | ) -> Result<Static<'m>> {
+   | |_______________________^
+
+error[E0603]: function `within` is private
+  --> tests/seal_ui/access_steps_asked_outside_access.rs:16:59
+   |
+16 |         let _within = engine::platform::api::access::key::within(inside, actor);
+   |                                                           ^^^^^^ private function
+   |
+note: the function `within` is defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/access/key.rs
+   |
+   | / pub(in crate::platform::api) fn within<'g>(
+   | |     inside: rpc_kit::Inside<'g, Engine>,
+   | |     actor: &'g Actor,
+   | | ) -> Within<'g> {
+   | |_______________^

@@ -1,0 +1,9 @@
+code = "cash"
+name = "Банк і каса"
+tier = "ledger"
+type = "CashModule"
+order = 140
+
+[[client]]
+file = "../../engine/app/lib/features/bank/bank_module.dart"
+name = "bankModule"

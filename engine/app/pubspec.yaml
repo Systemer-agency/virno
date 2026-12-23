@@ -1,0 +1,83 @@
+name: oblik
+description: "chekchek — клієнт української облікової системи (Flutter: веб, Linux, Windows, macOS)."
+repository: https://github.com/chekchekua/chekchek-ce
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.5
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.4.3
+  go_router: ^18.1.2
+  http: ^1.6.0
+  cupertino_icons: ^1.0.8
+  # the words of the menus of Cupertino (a Mac): lib/core/l10n/
+  cupertino_ui: ^1.1.5
+  intl: ^0.20.2
+  material_ui: ^1.9.0
+  shared_preferences: ^2.5.6
+  web: ^1.1.1
+  file_selector: ^1.1.0
+  flutter_markdown_plus: ^1.0.12
+  yaml: ^3.1.3
+  markdown: ^7.3.1
+  livr: ^0.2.0
+  # ShellExecuteW without a shell on Windows (core/ui/system_open_io.dart)
+  ffi: ^2.2.0
+
+dev_dependencies:
+  fake_async: ^1.3.3
+  flutter_test:
+    sdk: flutter
+  # The widget harnesses on real builds against a live ledgerd
+  # (integration_test/, `engine/app/tool/e2e.sh linux`, `engine/app/tool/e2e.sh web`).
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # Cyrillic text font shipped with the client: the web build must not
+  # depend on fonts.gstatic.com. Liberation
+  # Sans — SIL Open Font License 1.1 (assets/fonts/LICENSE-OFL.txt), the
+  # same font as the PDF print forms.
+  fonts:
+    - family: Liberation Sans
+      fonts:
+        - asset: assets/fonts/LiberationSans-Regular.ttf
+        - asset: assets/fonts/LiberationSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/LiberationSans-Italic.ttf
+          style: italic
+        - asset: assets/fonts/LiberationSans-BoldItalic.ttf
+          weight: 700
+          style: italic
+    # The font of the identity (`DsFont.brand`, the theme «chekchek»):
+    # Inter Tight, SIL Open Font License 1.1
+    # (assets/fonts/LICENSE-OFL-InterTight.txt), from google/fonts
+    # (ofl/intertight/InterTight[wght].ttf): the static weights 400, 600 and
+    # 700 cut from the variable font, the subset of Latin, Cyrillic,
+    # punctuation, currency, arrows and mathematics, with the line metrics
+    # of Liberation Sans, so a line of text is as high in every theme.
+    # A weight between them takes the nearest.
+    - family: Inter Tight
+      fonts:
+        - asset: assets/fonts/InterTight-Regular.ttf
+        - asset: assets/fonts/InterTight-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/InterTight-Bold.ttf
+          weight: 700
+    # Machine text (`DsFont.mono`: JSON, XML, codes) — Liberation Mono of
+    # the same release, under the family name the code asks for. Without it
+    # a browser has no monospace font at all (CanvasKit draws «monospace»
+    # with the proportional fallback) and a desktop takes the system's,
+    # whose Cyrillic may be another font.
+    - family: monospace
+      fonts:
+        - asset: assets/fonts/LiberationMono-Regular.ttf
+        - asset: assets/fonts/LiberationMono-Bold.ttf
+          weight: 700

@@ -1,0 +1,70 @@
+name: Помилка
+description: Програма працює не так, як має
+title: "Помилка: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Дякуємо, що повідомили! Опишіть, будь ласка, як відтворити помилку.
+
+        **Не вкладайте справжніх даних підприємства** — баз, виписок, звітів, кодів ЄДРПОУ чи РНОКПП, імен працівників. Відтворіть помилку на демо-базі чи на вигаданих даних.
+
+        **Вразливість?** Не пишіть тут — повідомте приватно кнопкою «Report a vulnerability» на вкладці Security (див. SECURITY.md).
+  - type: textarea
+    id: steps
+    attributes:
+      label: Що Ви робили
+      description: Кроки, щоб відтворити помилку. Розділ меню, документ, які поля заповнили, що натиснули.
+      placeholder: |
+        1. Відкрив розділ …
+        2. Створив документ …
+        3. Натиснув …
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Що сталося
+      description: Текст повідомлення про помилку, неправильна сума чи проводка, знімок екрана (без справжніх даних).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Що мало статися
+      description: Як має бути правильно. Для облікових питань — посилання на норму (стаття, пункт), якщо знаєте.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версія програми
+      description: З вікна «Про програму» або назви архіву.
+      placeholder: "наприклад, 1.2.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Операційна система
+      options:
+        - Windows
+        - Linux
+        - Браузер (веб-версія)
+        - Інша
+    validations:
+      required: true
+  - type: input
+    id: os_details
+    attributes:
+      label: Подробиці про систему
+      description: Версія ОС чи назва й версія браузера.
+      placeholder: "наприклад, Windows 11, Ubuntu 24.04, Firefox 140"
+  - type: checkboxes
+    id: no_real_data
+    attributes:
+      label: Дані
+      options:
+        - label: У цьому повідомленні немає справжніх даних підприємства чи людей
+          required: true

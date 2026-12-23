@@ -1,0 +1,21 @@
+error[E0277]: the trait bound `std::string::String: CommandReceipt` is not satisfied
+  --> tests/seal_ui/command_output_not_receipt.rs:15:19
+   |
+15 |     type Output = String;
+   |                   ^^^^^^ the trait `CommandReceipt` is not implemented for `std::string::String`
+   |
+   = help: the following other types implement trait `CommandReceipt`:
+             ()
+             ApplyReport
+             CatalogReceipt
+             CurrencyImport
+             DefaultVariant
+             DocReceipt
+             LockOutput
+             MonthCloseDone
+           and $N others
+note: required by a bound in `engine::prelude::Command::Output`
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/usecase/command.rs
+   |
+   |     type Output: CommandReceipt;
+   |                  ^^^^^^^^^^^^^^ required by this bound in `Command::Output`

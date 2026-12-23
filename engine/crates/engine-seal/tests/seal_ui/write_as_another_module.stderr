@@ -1,0 +1,5 @@
+error[E0596]: cannot borrow data in a `&` reference as mutable
+  --> tests/seal_ui/write_as_another_module.rs:16:5
+   |
+16 |     ctx.app().write_as_module(&mut conn, "payroll", |tx| {
+   |     ^^^^^^^^^ cannot borrow as mutable

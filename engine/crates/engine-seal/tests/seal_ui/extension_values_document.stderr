@@ -1,0 +1,11 @@
+error[E0599]: the method `value` exists for mutable reference `&mut engine::extension::Values<Note>`, but its trait bounds were not satisfied
+  --> tests/seal_ui/extension_values_document.rs:26:13
+   |
+10 | pub struct Note {
+   | --------------- doesn't satisfy `<_ as Extension>::On = Of<_>`
+...
+26 |         out.value(Self::F.note, json!("обчислено"));
+   |             ^^^^^ method cannot be called on `&mut engine::extension::Values<Note>` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `<Note as engine::extension::Extension>::On = engine::extension::Of<_>`

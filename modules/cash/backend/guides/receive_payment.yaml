@@ -1,0 +1,44 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade.
+topic: receive_payment
+label: Отримати оплату від покупця
+module: cash
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 30
+summary: Знайти покупця і його реалізацію; ввести надходження на рахунок на підставі реалізації (покупець, договір, сума й призначення заповнюються) і провести; перевірити розрахунки з покупцем
+demo: demo_trade
+norms:
+  - "Інструкція до Плану рахунків (Наказ 291): 311, 361, 681"
+  - "ПКУ п. 187.1 (передоплата — перша подія для податкового зобов'язання)"
+notes:
+  - "Оплата без відвантаження — передоплата (Кт 681); після відвантаження — погашення боргу (Кт 361)."
+  - "Що можна ввести на підставі документа — doc.basedOnOption.list {id}; без підстави — doc.new {type: \"cash.bank_receipt\"} і поля operation: CUSTOMER_PAYMENT, counterparty, contract, amount."
+  - "Заготовка doc.new уже має основний поточний рахунок організації (bankAccount); інший рахунок — catalog.list {type: bank_account, org}. Валюта рахунку має збігатися з валютою договору."
+  - "Поля документа — api.schema {ref: \"doc:cash.bank_receipt\", purpose: \"POST\"}."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Покупець
+    call: catalog.list
+    params: {type: counterparty, org: $org, search: Альфа, choice: {form: "document:cash.bank_receipt", field: counterparty, org: $org}}
+    save: {customer: /items/0/id}
+  - title: Реалізації покупця за робочу дату
+    call: doc.list
+    params: {org: $org, types: [trade.sales_invoice], counterparty: $customer, from: $today, to: $today}
+    save: {sale: /items/0/id}
+    note: Немає реалізації — оплата без підстави буде передоплатою
+  - title: Надходження на банківський рахунок на підставі реалізації
+    call: doc.new
+    params: {type: cash.bank_receipt, org: $org, date: $today, basedOn: $sale}
+    save: {draft: /}
+    # сума реалізації рецепта post_sale: 2 × 120,00 з ПДВ = 240,00
+    expect: {/header/operation: CUSTOMER_PAYMENT, /header/amount: "240.00"}
+  - title: Записати й провести оплату покупця
+    call: doc.save
+    params: {doc: $draft, post: true}
+    save: {payment: /id}
+    expect: {/status: POSTED}
+  - title: Розрахунки з покупцем після оплати
+    call: settlements.balance.list
+    params: {org: $org, counterparty: $customer, date: $today}

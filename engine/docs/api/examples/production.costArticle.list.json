@@ -1,0 +1,64 @@
+{
+  "method": "production.costArticle.list",
+  "examples": [
+    {
+      "name": "Обробка «Статті калькуляції» читає картку «Оренда цеху»",
+      "description": "Сценарій «Статті калькуляції — атрибути в картці статті витрат», крок 2 «Обробка «Статті калькуляції» читає картку «Оренда цеху»»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "expenseItem": "$shop_rent",
+            "code": "00001",
+            "name": "Оренда цеху",
+            "account": "91",
+            "costArticle": "OTHER_DIRECT",
+            "costArticle$": "Інші прямі витрати",
+            "overheadBehavior": "VARIABLE",
+            "overheadBehavior$": "змінні",
+            "element": "OTHER",
+            "element$": "Інші операційні витрати",
+            "typical": false
+          },
+          {
+            "expenseItem": "$expense_item:acquiring_fee",
+            "code": "acquiring_fee",
+            "name": "Комісія за еквайринг",
+            "account": "92",
+            "costArticle": "OTHER_DIRECT",
+            "costArticle$": "Інші прямі витрати",
+            "overheadBehavior": "FIXED",
+            "overheadBehavior$": "постійні",
+            "element": "OTHER",
+            "element$": "Інші операційні витрати",
+            "typical": true
+          },
+          {
+            "expenseItem": "$expense_item:advertising",
+            "code": "advertising",
+            "name": "Реклама",
+            "account": "93",
+            "costArticle": "OTHER_DIRECT",
+            "costArticle$": "Інші прямі витрати",
+            "overheadBehavior": "FIXED",
+            "overheadBehavior$": "постійні",
+            "element": "OTHER",
+            "element$": "Інші операційні витрати",
+            "typical": true
+          }
+        ],
+        "x-truncated": {
+          "": 62
+        }
+      },
+      "x-source": {
+        "case": "production/cost-articles-on-card",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

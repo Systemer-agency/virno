@@ -1,0 +1,26 @@
+{
+  "method": "doc.basedOnOption.list",
+  "examples": [
+    {
+      "name": "Ролі без виплат виплата «на підставі» не пропонується",
+      "description": "Сценарій «Права в документах і довідниках — меню, журнал, дії з причиною, «на підставі», пов'язані, вибір у полі», крок 20 «Ролі без виплат виплата «на підставі» не пропонується»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$march"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "access/documents-catalogs",
+        "step": 20,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

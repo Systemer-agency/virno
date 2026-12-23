@@ -1,0 +1,5 @@
+error: `employee` is not a field of any variant
+ --> tests/typed_ui/key_of_an_operation_not_a_field.rs:6:18
+  |
+6 | #[op_fields(keys(employee))]
+  |                  ^^^^^^^^

@@ -1,0 +1,234 @@
+{
+  "method": "review.check",
+  "examples": [
+    {
+      "name": "Лише перегляд закриття — ні зауважень перевірки року, ні рядка зведення",
+      "description": "Сценарій «Перевірка обліку — контролі фінзвітності й закриття року — помилки блокують затвердження, попередження позначається», крок 4 «Лише перегляд закриття — ні зауважень перевірки року, ні рядка зведення»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-10-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        },
+        {
+          "name": "checks",
+          "value": [
+            "engine.year_checks"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "from": "2026-10-01",
+          "to": "2026-12-31",
+          "checkedAt": "2027-02-20T10:00:00Z",
+          "seq": 8,
+          "summary": [],
+          "remarks": []
+        }
+      },
+      "x-source": {
+        "case": "statements/checkup-controls",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Типовий набір — без попереджень документів",
+      "description": "Сценарій «Перевірка обліку — попередження документа на запит — ставка ПДВ у документі постачальника-неплатника», крок 2 «Типовий набір — без попереджень документів»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-01-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "from": "2026-01-01",
+          "to": "2026-01-31",
+          "checkedAt": "2026-04-30T10:00:00Z",
+          "seq": 5,
+          "summary": [
+            {
+              "check": "engine.rules",
+              "label": "Правила цілісності обліку",
+              "total": 0,
+              "marked": 0,
+              "bySeverity": {}
+            },
+            {
+              "check": "engine.closing",
+              "label": "Діагностики закриття місяця",
+              "total": 0,
+              "marked": 0,
+              "bySeverity": {}
+            },
+            {
+              "check": "engine.year_checks",
+              "label": "Перевірка закриття року",
+              "total": 0,
+              "marked": 0,
+              "bySeverity": {}
+            }
+          ],
+          "remarks": []
+        },
+        "x-truncated": {
+          "/summary": 3
+        }
+      },
+      "x-source": {
+        "case": "checkup/document-warnings",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перевірка обліку — ліміт доходу ФОП третьої групи — 98,11 % ліміту попередження, перевищення — попередження зі строком заяви 20.01.2027, після строку — помилка, після переходу — нічого",
+      "description": "Сценарій «Перевірка обліку — ліміт доходу ФОП третьої групи — 98,11 % ліміту попередження, перевищення — попередження зі строком заяви 20.01.2027, після строку — помилка, після переходу — нічого», підсумкові перевірки",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-12-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        },
+        {
+          "name": "checks",
+          "value": [
+            "fop.income_limit_use"
+          ]
+        },
+        {
+          "name": "limit",
+          "value": 500
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "from": "2026-12-01",
+          "to": "2026-12-31",
+          "checkedAt": "2026-12-10T10:00:00Z",
+          "seq": 22,
+          "summary": [
+            {
+              "check": "fop.income_limit_use",
+              "label": "Ліміт доходу ФОП",
+              "total": 0,
+              "marked": 0,
+              "bySeverity": {}
+            }
+          ],
+          "remarks": []
+        }
+      },
+      "x-source": {
+        "case": "fop/checkup-income-limit",
+        "step": null,
+        "implicit": true
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома організація перевірки обліку — 1004",
+      "description": "Сценарій «Перевірка обліку — законні операції місяця — зауважень немає ні в легкому огляді, ні з перерахунком», крок 6 «Невідома організація перевірки обліку — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-01-31"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "checkup/rules-none",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Період понад 12 місяців — помилка поля «Кінець періоду»",
+      "description": "Сценарій «Перевірка обліку — законні операції місяця — зауважень немає ні в легкому огляді, ні з перерахунком», крок 5 «Період понад 12 місяців — помилка поля «Кінець періоду»»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2027-01-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Перевірка обліку — не більше ніж за 12 місяців: оберіть коротший період",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "to",
+              "message": "Перевірка обліку — не більше ніж за 12 місяців: оберіть коротший період",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/to"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "checkup/rules-none",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

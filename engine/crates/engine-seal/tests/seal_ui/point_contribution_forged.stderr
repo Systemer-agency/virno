@@ -1,0 +1,9 @@
+error[E0451]: fields `module` and `item` of struct `engine::app::Contribution` are private
+ --> tests/seal_ui/point_contribution_forged.rs:5:9
+  |
+4 |     let _ = engine::app::Contribution::<String> {
+  |             ----------------------------------- in this type
+5 |         module,
+  |         ^^^^^^ private field
+6 |         item: std::sync::Arc::new(String::new()),
+  |         ^^^^ private field

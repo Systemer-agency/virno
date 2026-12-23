@@ -1,0 +1,5 @@
+error: the code «BANK_FEE» is also the code of `BankFee`
+ --> tests/typed_ui/one_code_two_operations.rs:8:17
+  |
+8 |     #[op(code = "BANK_FEE", label = "Комісія банку")]
+  |                 ^^^^^^^^^^

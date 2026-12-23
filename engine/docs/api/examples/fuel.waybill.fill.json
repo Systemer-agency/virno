@@ -1,0 +1,148 @@
+{
+  "method": "fuel.waybill.fill",
+  "examples": [
+    {
+      "name": "Новий подорожній лист легкового — заповнити з картки ТЗ і ПЛ 4",
+      "description": "Сценарій «Квітень парку — 2 ТЗ, 2 водії, залишки в баках, журнал, норма і факт, рух ПММ, акт списання», крок 14 «Новий подорожній лист легкового — заповнити з картки ТЗ і ПЛ 4»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "fuel.waybill",
+            "org": "$org",
+            "date": "2026-04-30",
+            "header": {
+              "vehicle": "$car"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id5",
+          "type": "fuel.waybill",
+          "org": "$org",
+          "number": "",
+          "date": "2026-04-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "vehicle": "$car",
+            "overNormReason": "UNJUSTIFIED",
+            "derivedValues": {
+              "driver": "$drv1",
+              "dateTo": "2026-04-30",
+              "expense": {
+                "account": "92",
+                "analytics": {
+                  "expense_item": "$expense_item:fuel"
+                }
+              },
+              "odometerOut": "45350",
+              "conditionalSupply": true
+            },
+            "driver": "$drv1",
+            "dateTo": "2026-04-30",
+            "expense": {
+              "account": "92",
+              "analytics": {
+                "expense_item": "$expense_item:fuel"
+              }
+            },
+            "odometerOut": "45350",
+            "conditionalSupply": true,
+            "fuelItem": "$a95",
+            "tank": "$tank1",
+            "tkm": "0",
+            "fuelOut": "25.000",
+            "refuelQty": "0.000",
+            "baseNorm": "8",
+            "normQty": "0.000",
+            "overNormQty": "0.000",
+            "economyQty": "0.000",
+            "vehicle$": "Легковий седан АА 0001 ВВ",
+            "driver$": "Водієнко Іван Петрович",
+            "expense.analytics.expense_item$": "Паливно-мастильні матеріали",
+            "expense$": "92, Паливно-мастильні матеріали",
+            "fuelItem$": "Бензин А-95",
+            "tank$": "Бак АА 0001 ВВ",
+            "overNormReason$": "Не обґрунтовано — інші витрати, ПЗ з ПДВ",
+            "driver$role": "DRIVER",
+            "driver$role$": "Водій",
+            "culpablePerson$role": "CULPABLE_PERSON",
+            "culpablePerson$role$": "Винна особа"
+          },
+          "tables": {
+            "routes": [],
+            "refuels": [],
+            "normCalc": []
+          },
+          "totals": {},
+          "parties": [
+            {
+              "field": "driver",
+              "table": null,
+              "row": null,
+              "role": "DRIVER",
+              "role$": "Водій",
+              "side": null,
+              "settles": false,
+              "id": "$drv1",
+              "name": "Водієнко Іван Петрович"
+            }
+          ],
+          "typeLabel": "Подорожній лист",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "overNormBasis": {
+              "visible": false
+            },
+            "culpablePerson": {
+              "visible": false
+            },
+            "recoveryAmount": {
+              "visible": false
+            },
+            "recoveryIncomeItem": {
+              "visible": false
+            },
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "fuel/month-two-vehicles-drivers-reports-act",
+        "step": 14,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

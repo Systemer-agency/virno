@@ -1,0 +1,229 @@
+{
+  "method": "closing.month.get",
+  "examples": [
+    {
+      "name": "Квітень без нарахування зарплати не закривається",
+      "description": "Сценарій «Зарплата за місяць — нарахування, утримання, ЄСВ, виплата, сплата податків, закриття», крок 8 «Квітень без нарахування зарплати не закривається»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-04"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2026-04",
+          "label": "Квітень 2026",
+          "status": "OPEN",
+          "lockDate": "2026-03-31",
+          "docId": null,
+          "closedAt": null,
+          "failed": true,
+          "canClose": true,
+          "canReopen": false,
+          "availableActions": [
+            {
+              "id": "preview",
+              "enabled": true
+            },
+            {
+              "id": "close",
+              "enabled": true
+            },
+            {
+              "id": "reopen",
+              "enabled": false,
+              "reason": "Квітень 2026 не закрито: відкривати нічого"
+            }
+          ],
+          "diagnosed": true,
+          "diagnosedAt": "2026-04-30T10:00:00Z",
+          "summary": {
+            "steps": 42,
+            "done": 2,
+            "skipped": 35,
+            "failed": 1,
+            "pending": 4,
+            "errors": 1,
+            "warnings": 3,
+            "infos": 1
+          },
+          "steps": [
+            {
+              "code": "cash.control",
+              "label": "Контроль банку і каси",
+              "order": 5,
+              "scope": "EVERY_MONTH",
+              "status": "SKIPPED",
+              "movements": 0,
+              "diagnostics": [],
+              "skipReason": "Перевірку виконано: зауважень немає",
+              "ranAt": "2026-04-30T10:00:00Z"
+            },
+            {
+              "code": "period_checks",
+              "label": "Перевірка передумов закриття",
+              "order": 6,
+              "scope": "EVERY_MONTH",
+              "status": "SKIPPED",
+              "movements": 0,
+              "diagnostics": [],
+              "skipReason": "Перевірку виконано: зауважень немає",
+              "ranAt": "2026-04-30T10:00:00Z"
+            },
+            {
+              "code": "class8_writeoff",
+              "label": "Списання рахунків класу 8",
+              "order": 8,
+              "scope": "EVERY_MONTH",
+              "status": "SKIPPED",
+              "movements": 0,
+              "diagnostics": [],
+              "skipReason": "У місяці немає даних для цього кроку: проводок і рухів не потрібно",
+              "ranAt": "2026-04-30T10:00:00Z"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/steps": 39
+        }
+      },
+      "x-source": {
+        "case": "_examples/payroll-month",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Закритий січень стисло — лише кроки з діагностиками",
+      "description": "Сценарій «Стан закриття місяця — січень закрито, лютий не закривається без зарплати; стислі відповіді лише з діагностиками», крок 10 «Закритий січень стисло — лише кроки з діагностиками»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-01"
+        },
+        {
+          "name": "diagnosticsOnly",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2026-01",
+          "label": "Січень 2026",
+          "status": "CLOSED",
+          "lockDate": "2026-01-31",
+          "docId": "$month_closing:ЗМ-000001:2026-01-31",
+          "closedAt": "2026-03-15T10:00:00Z",
+          "failed": false,
+          "canClose": true,
+          "canReopen": true,
+          "availableActions": [
+            {
+              "id": "preview",
+              "enabled": true
+            },
+            {
+              "id": "close",
+              "enabled": false,
+              "reason": "Січень 2026 уже закрито, і дані місяця після закриття не змінювались: закривати його ще раз не потрібно"
+            },
+            {
+              "id": "reopen",
+              "enabled": true
+            }
+          ],
+          "diagnosed": true,
+          "diagnosedAt": "2026-03-15T10:00:00Z",
+          "summary": {
+            "steps": 42,
+            "done": 5,
+            "skipped": 37,
+            "failed": 0,
+            "pending": 0,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 4
+          },
+          "steps": [
+            {
+              "code": "inventory.costing_check",
+              "label": "Собівартість і перевірка залишків",
+              "order": 30,
+              "scope": "EVERY_MONTH",
+              "status": "DONE",
+              "movements": 0,
+              "diagnostics": [
+                {
+                  "severity": "INFO",
+                  "code": "inventory.costing_ok",
+                  "message": "Собівартість актуальна, від'ємних залишків немає"
+                }
+              ],
+              "ranAt": "2026-03-15T10:00:00Z"
+            },
+            {
+              "code": "payroll.vacation_reserve",
+              "label": "Забезпечення виплат відпусток",
+              "order": 31,
+              "scope": "EVERY_MONTH",
+              "status": "DONE",
+              "movements": 0,
+              "diagnostics": [
+                {
+                  "severity": "WARNING",
+                  "code": "payroll.vacation_reserve_off",
+                  "message": "Забезпечення виплат відпусток не створюється, а в картці організації не вказано, що це мікропідприємство: не створювати забезпечення виплат відпусток можуть лише мікропідприємства й непідприємницькі товариства (НП(С)БО 25 розд. I п. 7, пп. 2 п. 2), іншим підприємствам виплати за невідпрацьований час, що підлягають накопиченню, визнаються через забезпечення (НП(С)БО 26 п. 7; НП(С)БО 11 п. 13). Увімкніть «Забезпечення виплат відпусток (471)» в обліковій політиці або вкажіть у картці організації категорію «Мікропідприємство» чи склад звітності «Мікро»",
+                  "fix": "Увімкніть «Забезпечення виплат відпусток (471)» в обліковій політиці або вкажіть у картці організації категорію «Мікропідприємство»"
+                }
+              ],
+              "ranAt": "2026-03-15T10:00:00Z"
+            },
+            {
+              "code": "payroll.check",
+              "label": "Перевірка зарплати",
+              "order": 60,
+              "scope": "EVERY_MONTH",
+              "status": "DONE",
+              "movements": 0,
+              "diagnostics": [
+                {
+                  "severity": "INFO",
+                  "code": "payroll.payroll_summary",
+                  "message": "Нараховано 20 000,00 грн; ПДФО 3 600,00 грн, військовий збір 1 000,00 грн, ЄСВ 4 400,00 грн",
+                  "link": {
+                    "kind": "REPORT",
+                    "code": "payroll.sheet",
+                    "params": "…"
+                  }
+                }
+              ],
+              "ranAt": "2026-03-15T10:00:00Z"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/steps": 2,
+          "/steps/2/diagnostics/0/link/params": 3
+        }
+      },
+      "x-source": {
+        "case": "closing/month-status-diagnostics-only",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

@@ -1,0 +1,32 @@
+# The exceptions of D13 (server/tests/it/declarations.rs): the document types without a print form of their own (`Manifest::unprinted`) and the modules without a recipe of api.guide (`Manifest::without_guide`). They only shrink.
+assets unprinted assets.held_for_sale
+assets unprinted assets.opening
+assets unprinted assets.output
+assets unprinted assets.receipt
+cash unprinted cash.bank_receipt
+closing without_guide
+consignment without_guide
+demo without_guide
+engine unprinted tax_status
+finance unprinted finance.lease_return
+finance unprinted finance.opening
+finance without_guide
+fop unprinted fop.esv_base
+fop unprinted fop.income_entry
+fop unprinted fop.opening
+fop unprinted fop.tax_holiday
+fuel without_guide
+inventory without_guide
+localtax without_guide
+migration without_guide
+payroll unprinted hr.reservation
+payroll unprinted hr.vacation_opening
+payroll unprinted payroll.history
+production unprinted production.allocation_base_input
+production unprinted production.division_setup
+production unprinted production.order
+production unprinted production.planned_cost_setting
+production without_guide
+retail without_guide
+vat unprinted vat.incoming_tax_adjustment
+vat unprinted vat.incoming_tax_invoice

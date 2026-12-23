@@ -1,0 +1,30 @@
+# Рецепт api.guide. Дані, а не код: сервер вбудовує файл під час збірки
+# (engine/crates/server/src/api.rs), тест engine/crates/server/tests/api_docs.rs проганяє кроки
+# на демо-базі через диспетчер JSON-RPC.
+topic: getting_started
+label: Почати роботу з базою
+module: engine
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 10
+summary: Дізнатися версію й робочу дату, знайти організацію, дату заборони змін і стан закриття місяців
+demo: demo_trade
+notes:
+  - "Помилка 1007 — немає входу: infobase.list → baseId; auth.user.list {baseId} → userId; auth.login → token. Баз немає — infobase.create {name, template: \"demo_trade\", firstUser: {name}} створює базу з демо-шаблону й одразу дає token (шаблони — infobase.template.list)."
+  - "Майже кожен метод приймає org — id організації з другого кроку."
+  - "closing.month.list дає стан кожного місяця (months[].status), lockDate і підсумок кроків (summary); actions: false — без команд екрана (стисла відповідь); кроки закриття одного місяця — closing.month.get."
+  - "Документи з датою не пізніше дати заборони змін не змінюються (помилка 1002)."
+steps:
+  - title: Версія програми й робоча дата
+    call: system.info.get
+    params: {}
+  - title: Організації бази
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Дата заборони змін
+    call: period.lock.get
+    params: {org: $org}
+  - title: Стан закриття місяців року
+    call: closing.month.list
+    params: {org: $org, year: $year, actions: false}
+    note: Рік робочої дати; місяці до початку обліку мають стан BEFORE_START

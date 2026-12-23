@@ -1,0 +1,15 @@
+# The places of the words the dictionary of terms spec/terms.yaml forbids, as on the day the check
+# was switched on (golden-tests/src/terms, test tests/it/terms.rs).
+# Line: <id of the entry> <file> <count>  # reason. Ratchet: lines may only be removed or their
+# counts lowered — fix the text by the dictionary and run
+# TERMS_UPDATE=1 cargo test -p golden-tests --test it -- terms::
+# A growth — only by hand, with its explanation: TERMS_ALLOW_GROWTH='why' (after `# growth:`).
+po-rakhunku ce/engine/app/lib/features/migration/migration_models.dart 1  # виняток: назва звіту BAS «Оборотно-сальдова відомість по рахунку», з якого бухгалтер вивантажує файл (вид таблиці перенесення)
+po-rakhunku ce/engine/app/lib/features/migration/migration_page/migration_steps.dart 1  # виняток: назва звіту BAS, який бухгалтер відкриває в BAS («Звіти → Оборотно-сальдова відомість по рахунку»)
+po-rakhunku ce/engine/app/lib/features/migration/migration_setup/migration_setup.dart 1  # виняток: назва звіту BAS, який бухгалтер вивантажує з BAS
+po-rakhunku ce/engine/docs/help/16-fop.md 1  # виняток: назва звіту BAS, з якого бухгалтер вивантажує залишки ФОП (TM1b2)
+po-rakhunku ce/engine/docs/help/25-migration.md 5  # виняток: назва звіту BAS «Оборотно-сальдова відомість по рахунку» в інструкції вивантаження з BAS (TM1b2)
+subkonto ce/engine/app/lib/features/migration/migration_page/migration_steps.dart 2  # виняток: налаштування звіту BAS («Групування: усі субконто») і колонки шаблону «Субконто 1–3» — формат файла BAS, який розпізнає mod-migration
+subkonto ce/engine/app/lib/features/migration/migration_setup/migration_setup.dart 1  # виняток: налаштування звіту BAS («деталізація за субконто»)
+subkonto ce/engine/docs/help/25-migration.md 18  # виняток: налаштування звіту BAS («Групування: усі субконто») і колонки шаблону BAS «Субконто 1–3»; рядки таблиці генеруються з mod-migration/src/dict/columns.yaml (TM1b2)
+yurydychna-adresa ce/engine/docs/help/25-migration.md 2  # виняток: заголовок колонки «Юридична адреса» у вивантаженні BAS, який розпізнає mod-migration; рядки генеруються з mod-migration/src/dict/columns.yaml (TM1b2)

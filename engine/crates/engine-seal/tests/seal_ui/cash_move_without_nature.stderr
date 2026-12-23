@@ -1,0 +1,15 @@
+error[E0061]: this function takes 4 arguments but 3 arguments were supplied
+ --> tests/seal_ui/cash_move_without_nature.rs:8:5
+  |
+8 |     CashMove::of(HolderKind::Cash, None, Currency::UAH)
+  |     ^^^^^^^^^^^^--------------------------------------- argument #4 is missing
+  |
+note: associated function defined here
+ --> $WORKSPACE/engine/crates/engine/src/accounting/cash/mod.rs
+  |
+  |     pub fn of(
+  |            ^^
+help: provide the argument
+  |
+8 |     CashMove::of(HolderKind::Cash, None, Currency::UAH, /* nature */)
+  |                                                       ++++++++++++++

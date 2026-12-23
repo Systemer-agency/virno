@@ -1,0 +1,8 @@
+error[E0308]: mismatched types
+  --> tests/typed_ui/entry_on_631_without_a_counterparty.rs:11:34
+   |
+11 |     let _ = acc::SUPPLIERS.with((None, Some(contract)));
+   |                                  ^^^^ expected `Ref<Counterparty>`, found `Option<_>`
+   |
+   = note: expected struct `engine::typed::Ref<engine::kinds::Counterparty>`
+                found enum `std::option::Option<_>`

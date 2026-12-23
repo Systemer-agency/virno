@@ -1,0 +1,167 @@
+{
+  "method": "production.materials.fill",
+  "examples": [
+    {
+      "name": "ВН-1 02.09 заповнена за специфікацією на 5 000 кг олії",
+      "description": "Сценарій «D1 Олійня — три місяці, супутня продукція, НЗВ з переходом, потужність, ціна заднім числом», крок 4 «ВН-1 02.09 заповнена за специфікацією на 5 000 кг олії»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "production.material_issue",
+            "org": "$org",
+            "date": "2026-09-02",
+            "header": {
+              "outputQty": 5000,
+              "warehouse": "$raw",
+              "division": "$press",
+              "product": "$oil"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$fill1",
+          "type": "production.material_issue",
+          "org": "$org",
+          "number": "",
+          "date": "2026-09-02",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "outputQty": "5000.000",
+            "warehouse": "$raw",
+            "division": "$press",
+            "product": "$oil",
+            "expense": {
+              "account": "23"
+            },
+            "derivedValues": {
+              "division": "$press"
+            },
+            "warehouse$": "Склад сировини",
+            "division$": "Пресовий цех",
+            "expense$": "23",
+            "product$": "Олія соняшникова нерафінована",
+            "requestedBy$role": null,
+            "requestedBy$role$": null,
+            "approvedBy$role": null,
+            "approvedBy$role$": null,
+            "issuedBy$role": null,
+            "issuedBy$role$": null,
+            "receivedBy$role": null,
+            "receivedBy$role$": null
+          },
+          "tables": {
+            "materials": [
+              {
+                "item": "$seeds",
+                "product": "$oil",
+                "qty": "12500.000",
+                "requestedQty": "12500.000",
+                "expenseItem": "$expense_item:production_materials",
+                "amountEstimate": "150000.00",
+                "item$": "Насіння соняшнику",
+                "product$": "Олія соняшникова нерафінована",
+                "expenseItem$": "Матеріали, передані у виробництво"
+              }
+            ]
+          },
+          "totals": {
+            "total": "150000.00"
+          },
+          "parties": [],
+          "typeLabel": "Накладна-вимога на відпуск матеріалів",
+          "org$": "ТОВ «Олійня Степова»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "production/derived/oil-mill-three-months-backdated-price",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Без продукту і кількості заповнити не можна",
+      "description": "Сценарій «Заповнення за специфікацією — вимога і списання матеріалів у звіті виробництва», крок 3 «Без продукту і кількості заповнити не можна»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "production.material_issue",
+            "org": "$org",
+            "date": "2026-11-03",
+            "header": {
+              "warehouse": "$raw",
+              "division": "$shop"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вкажіть продукт, щоб заповнити вимогу за специфікацією; Вкажіть кількість продукції, на яку потрібні матеріали",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "product",
+              "message": "Вкажіть продукт, щоб заповнити вимогу за специфікацією",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/header/product"
+            },
+            {
+              "field": "outputQty",
+              "message": "Вкажіть кількість продукції, на яку потрібні матеріали",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/header/outputQty"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "production/fill-by-spec-and-backflush",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

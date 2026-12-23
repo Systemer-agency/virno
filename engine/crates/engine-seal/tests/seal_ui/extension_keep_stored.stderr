@@ -1,0 +1,14 @@
+error[E0624]: method `keep_stored` is private
+  --> tests/seal_ui/extension_keep_stored.rs:20:13
+   |
+20 |           ext.keep_stored(r, PersonData::F.phone)
+   |               ^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/extension/row.rs
+   |
+   | /     pub(crate) fn keep_stored<T: ?Sized>(
+   | |         &mut self,
+   | |         r: &dyn PostingReads,
+   | |         owner_field: FieldId<T, OwnerFields<E>>,
+   | |     ) -> Result<()> {
+   | |___________________- private method defined here

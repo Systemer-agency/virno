@@ -1,0 +1,110 @@
+{
+  "method": "user.update",
+  "examples": [
+    {
+      "name": "Посада користувача — головний бухгалтер",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 33 «Посада користувача — головний бухгалтер»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$accountant"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "position",
+          "value": "Головний бухгалтер"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$accountant",
+          "name": "Ірина Тестова",
+          "kind": "PERSON",
+          "position": "Головний бухгалтер",
+          "hasPassword": true,
+          "mustChangePassword": false,
+          "disabled": false,
+          "version": 2,
+          "createdAt": "2027-01-15T10:00:00Z",
+          "lastLoginAt": null
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 33,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Службового користувача не можна змінити",
+      "description": "Сценарій «Користувачі бази — унікальне ім'я, пароль, вимкнення, журнал без паролів», крок 16 «Службового користувача не можна змінити»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$user:Система"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "name",
+          "value": "Робот"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Службового користувача не можна змінити",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "audit/users",
+        "step": 16,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перейменування зі застарілою версією — 1005",
+      "description": "Сценарій «Користувачі бази — унікальне ім'я, пароль, вимкнення, журнал без паролів», крок 15 «Перейменування зі застарілою версією — 1005»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$oleg"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "name",
+          "value": "Олег Петренко-Сидоренко"
+        }
+      ],
+      "error": {
+        "code": 1005,
+        "message": "Поки ви редагували користувача «Олег Петренко», його змінено (версія 4, у вашій формі — 1). Оновіть дані й повторіть зміни",
+        "data": {
+          "kind": "CONFLICT",
+          "entity": "user",
+          "id": "$oleg",
+          "currentVersion": 4,
+          "yourVersion": 1
+        }
+      },
+      "x-source": {
+        "case": "audit/users",
+        "step": 15,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

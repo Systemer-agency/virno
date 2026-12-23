@@ -1,0 +1,563 @@
+{
+  "method": "hr.timeSheet.fill",
+  "examples": [
+    {
+      "name": "Табель листопада — ІН по 16.11, з 17.11 робота",
+      "description": "Сценарій «Дострокове відновлення дії трудового договору: призупинення 01.10–29.12.2026, повідомлення 03.11, вихід 17.11 — листопад 7 142,86 (10 з 21 дня), ЄСВ 1 902,34; повідомлення пізніше ніж за 14 днів — помилка; у відомостях для ПФУ «Поновлення» 17.11.2026», крок 8 «Табель листопада — ІН по 16.11, з 17.11 робота»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.time_sheet",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {
+              "period": "2026-11"
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id8",
+          "type": "hr.time_sheet",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "period": "2026-11",
+            "mode": "FULL",
+            "normDays": 21,
+            "normHours": "168",
+            "mode$": "Суцільний облік"
+          },
+          "tables": {
+            "cells": [
+              "…",
+              "…",
+              "…"
+            ],
+            "rows": [
+              "…"
+            ]
+          },
+          "totals": {
+            "total": 10
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$lytvyn",
+              "name": "Литвин Леонід Петрович"
+            },
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 1,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$lytvyn",
+              "name": "Литвин Леонід Петрович"
+            },
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 2,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$lytvyn",
+              "name": "Литвин Леонід Петрович"
+            }
+          ],
+          "typeLabel": "Табель обліку використання робочого часу",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "matrixInfo": {
+            "cells": {
+              "rowInfo": "…",
+              "colInfo": "…"
+            }
+          },
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          },
+          "fill": {
+            "added": [
+              "…"
+            ],
+            "removed": [],
+            "kept": [],
+            "message": "додано за графіком: 1"
+          }
+        },
+        "x-truncated": {
+          "/tables/cells": 23,
+          "/parties": 24,
+          "/availableActions": 5,
+          "/matrixInfo/cells/colInfo": 3,
+          "/tables/cells/0": 9,
+          "/tables/cells/1": 9,
+          "/tables/cells/2": 9,
+          "/tables/rows/0": 14,
+          "/matrixInfo/cells/rowInfo": 1,
+          "/fill/added/0": 2
+        }
+      },
+      "x-source": {
+        "case": "hr/orders/suspension-early-renewal",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Ins — заповнення лише Білоуса; відмітка Бондар лишається як є",
+      "description": "Сценарій «Табель «Відділу розроблення»: доданий вручну працівник іншого підрозділу лишається після «Заповнити» (21 день, 168 год) з попередженням; рядок без відміток переживає запис; Ins — заповнення одного працівника», крок 3 «Ins — заповнення лише Білоуса; відмітка Бондар лишається як є»",
+      "params": [
+        {
+          "name": "employees",
+          "value": [
+            "$bilous"
+          ]
+        },
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.time_sheet",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {
+              "period": "2026-11",
+              "division": "$dev",
+              "mode": "FULL"
+            },
+            "tables": {
+              "cells": [
+                {
+                  "employee": "$bondar",
+                  "date": "2026-11-02",
+                  "code": "Р",
+                  "hours": 8
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id6",
+          "type": "hr.time_sheet",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "period": "2026-11",
+            "division": "$dev",
+            "mode": "FULL",
+            "normDays": 21,
+            "normHours": "168",
+            "division$": "Відділ розроблення",
+            "mode$": "Суцільний облік"
+          },
+          "tables": {
+            "cells": [
+              "…",
+              "…",
+              "…"
+            ],
+            "rows": [
+              "…",
+              "…"
+            ]
+          },
+          "totals": {
+            "total": 22
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$bilous",
+              "name": "Білоус Марко Андрійович"
+            },
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 1,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$bilous",
+              "name": "Білоус Марко Андрійович"
+            },
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 2,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$bilous",
+              "name": "Білоус Марко Андрійович"
+            }
+          ],
+          "typeLabel": "Табель обліку використання робочого часу",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "matrixInfo": {
+            "cells": {
+              "rowInfo": "…",
+              "colInfo": "…"
+            }
+          },
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          },
+          "fill": {
+            "added": [
+              "…"
+            ],
+            "removed": [],
+            "kept": [
+              "…"
+            ],
+            "message": "додано за графіком: 1; лишено доданих вручну: Білоус Марко Андрійович — не працює в підрозділі «Відділ розроблення»"
+          }
+        },
+        "x-truncated": {
+          "/tables/cells": 19,
+          "/parties": 21,
+          "/availableActions": 5,
+          "/matrixInfo/cells/colInfo": 3,
+          "/tables/cells/0": 8,
+          "/tables/cells/1": 8,
+          "/tables/cells/2": 8,
+          "/tables/rows/0": 14,
+          "/tables/rows/1": 14,
+          "/matrixInfo/cells/rowInfo": 2,
+          "/fill/added/0": 2,
+          "/fill/kept/0": 3
+        }
+      },
+      "x-source": {
+        "case": "hr/timesheet-add-employee-outside-division",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Заповнити заново, без ручних» — 05.11 Р 8 за графіком",
+      "description": "Сценарій «Табель: відмітка ІН 05.11, набрана у формі («Змінено вручну»), переживає «Заповнити»; без збереження ручних — Р 8 за графіком», крок 3 ««Заповнити заново, без ручних» — 05.11 Р 8 за графіком»",
+      "params": [
+        {
+          "name": "keepManual",
+          "value": false
+        },
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.time_sheet",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {
+              "period": "2026-11",
+              "mode": "FULL"
+            },
+            "tables": {
+              "cells": [
+                {
+                  "employee": "$bondar",
+                  "date": "2026-11-05",
+                  "code": "ІН",
+                  "hours": 8,
+                  "manual": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id6",
+          "type": "hr.time_sheet",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "period": "2026-11",
+            "mode": "FULL",
+            "normDays": 21,
+            "normHours": "168",
+            "mode$": "Суцільний облік"
+          },
+          "tables": {
+            "cells": [
+              {
+                "employee": "$bondar",
+                "date": "2026-11-02",
+                "code": "Р",
+                "hours": "8",
+                "rowOrigin": "…",
+                "employee$": "Бондар Анна Іванівна",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              },
+              {
+                "employee": "$bondar",
+                "date": "2026-11-03",
+                "code": "Р",
+                "hours": "8",
+                "rowOrigin": "…",
+                "employee$": "Бондар Анна Іванівна",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              },
+              {
+                "employee": "$bondar",
+                "date": "2026-11-04",
+                "code": "Р",
+                "hours": "8",
+                "rowOrigin": "…",
+                "employee$": "Бондар Анна Іванівна",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "rows": [
+              {
+                "employee": "$bondar",
+                "workedDays": 21,
+                "workedHours": "168",
+                "eveningHours": "0",
+                "nightHours": "0",
+                "overtimeHours": "0",
+                "weekendHours": "0",
+                "absenceDays": "",
+                "normDays": 21,
+                "normHours": "168",
+                "rowOrigin": "…",
+                "employee$": "Бондар Анна Іванівна",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ]
+          },
+          "totals": {
+            "total": 21
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$bondar",
+              "name": "Бондар Анна Іванівна"
+            },
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 1,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$bondar",
+              "name": "Бондар Анна Іванівна"
+            },
+            {
+              "field": "employee",
+              "table": "cells",
+              "row": 2,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$bondar",
+              "name": "Бондар Анна Іванівна"
+            }
+          ],
+          "typeLabel": "Табель обліку використання робочого часу",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "matrixInfo": {
+            "cells": {
+              "rowInfo": [
+                "…"
+              ],
+              "colInfo": [
+                "…",
+                "…",
+                "…"
+              ]
+            }
+          },
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          },
+          "fill": {
+            "added": [],
+            "removed": [],
+            "kept": [],
+            "message": "додано за графіком: 0"
+          }
+        },
+        "x-truncated": {
+          "/tables/cells": 18,
+          "/parties": 19,
+          "/availableActions": 5,
+          "/matrixInfo/cells/colInfo": 27,
+          "/tables/cells/0/rowOrigin": 3,
+          "/tables/cells/1/rowOrigin": 3,
+          "/tables/cells/2/rowOrigin": 3,
+          "/tables/rows/0/rowOrigin": 3,
+          "/matrixInfo/cells/rowInfo/0": 10,
+          "/matrixInfo/cells/colInfo/0": 2,
+          "/matrixInfo/cells/colInfo/1": 3,
+          "/matrixInfo/cells/colInfo/2": 3
+        }
+      },
+      "x-source": {
+        "case": "hr/timesheet-form-marks-kept-by-fill",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри методів кадрів неправильних типів — 1001 з усіма полями",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 16",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.time_sheet",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {
+              "period": "2026-11"
+            }
+          }
+        },
+        {
+          "name": "keepManual",
+          "value": "так"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Зберегти змінені вручну»: очікується так/ні (true або false)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "keepManual",
+              "message": "Поле «Зберегти змінені вручну»: очікується так/ні (true або false)",
+              "code": "NOT_BOOLEAN",
+              "rule": "boolean",
+              "params": null,
+              "pointer": "/keepManual"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 16,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

@@ -1,0 +1,27 @@
+{
+  "method": "infobase.backup.create",
+  "examples": [
+    {
+      "name": "Резервна копія бази",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 24 «Резервна копія бази»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$base"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "file": "$backup"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 24,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

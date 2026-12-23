@@ -1,0 +1,13 @@
+error[E0369]: cannot add `engine::prelude::Amount` to `CurAmount`
+  --> tests/typed_ui/cur_amount_plus_hryvnias.rs:18:14
+   |
+18 |     h.amount + h.amount_uah
+   |     -------- ^ ------------ engine::prelude::Amount
+   |     |
+   |     CurAmount
+   |
+note: `CurAmount` does not implement `std::ops::Add<engine::prelude::Amount>`
+  --> $WORKSPACE/engine/crates/kernel/src/values/money.rs
+   |
+   | pub struct CurAmount {
+   | ^^^^^^^^^^^^^^^^^^^^ `CurAmount` is defined in another crate

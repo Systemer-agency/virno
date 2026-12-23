@@ -1,0 +1,32 @@
+Офіційні документи органів державної влади України
+==================================================
+
+Файли з цією позначкою — схеми XML (XSD) електронних форм звітності,
+які оприлюднюють Державна податкова служба України і Державна служба
+статистики України. Ми відтворюємо їх без змін, щоб програма
+формувала й перевіряла XML для подання.
+
+Акти органів державної влади й офіційні документи адміністративного
+характеру не охороняються авторським правом (Закон України «Про
+авторське право і суміжні права» № 2811-IX, стаття 8, частина 1,
+пункт 3). Чи підпадають під цю норму схеми XSD — (перевірити з юристом).
+
+Ні правовласник Chekchek, ні ліцензія AGPL-3.0 цих файлів не
+ліцензують. Джерело — офіційні сайти цих органів.
+
+
+Official documents of Ukrainian state authorities
+=================================================
+
+Files with this tag are XML schemas (XSD) of electronic reporting forms
+published by the State Tax Service of Ukraine and the State Statistics
+Service of Ukraine. They are reproduced unmodified so that the program
+can produce and validate XML for filing.
+
+Acts of state authorities and official documents of an administrative
+nature are not protected by copyright (Law of Ukraine "On Copyright and
+Related Rights" No. 2811-IX, Article 8, part 1, item 3). Whether XSD
+schemas fall under this rule is to be verified with counsel.
+
+Neither the Chekchek rights holder nor the AGPL-3.0 license licenses these
+files. Source: the official websites of these authorities.

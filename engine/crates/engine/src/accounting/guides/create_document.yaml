@@ -1,0 +1,52 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade.
+# Загальний ланцюжок для документа будь-якого типу; приклад — повернення товарів від покупця.
+topic: create_document
+label: Створити документ будь-якого типу
+module: engine
+# місце в api.guide: після щоденних завдань — загальний шлях для типу, якого немає в рецептах
+order: 75
+summary: Знайти код типу документа, взяти поля для проведення, отримати заготовку, заповнити рядки сервером, записати й провести, переглянути проводки
+demo: demo_trade
+norms:
+  - "Закон № 996-XIV, ст. 9 (первинний документ і його реквізити)"
+  - "Наказ Мінфіну № 291: 704, 643, 361, 681, 281, 902 (повернення товарів від покупця)"
+notes:
+  - "Код типу — meta.documentTypes (code) або api.search {query, kinds: [\"DOCUMENT_TYPE\"]} (ref doc:<code>); параметр type методу doc.new має x-valuesFrom {method: meta.documentTypes}, невідомий код — 1001 зі схожими кодами."
+  - "Поля шапки й рядків — api.schema {ref: \"doc:<code>\", purpose: \"POST\"}; x-commands у схемі — методи, що заповнюють рядки (fill)."
+  - "doc.new, doc.recalculate і методи fill повертають незбережений документ (так каже опис методу): нічого не записано, доки не викликано doc.save."
+  - "doc.new {basedOn} уже заповнює документ з підстави; метод fill заповнює рядки знову (наявні замінюються) — так само, як кнопка форми «Заповнити»."
+  - "Без date заготовка має робочу дату, а якщо вона в закритому періоді — перший відкритий день."
+  - "Тип без fill: змініть шапку й рядки і викличте doc.recalculate {doc, changed} — сервер перерахує суми й залежні поля."
+steps:
+  - title: Код типу документа за назвою
+    call: api.search
+    params: {query: повернення від покупця, kinds: [DOCUMENT_TYPE]}
+    expect: {/items/0/ref: "doc:trade.customer_return"}
+  - title: Поля для проведення і команди заповнення
+    call: api.schema
+    params: {ref: "doc:trade.customer_return", purpose: POST}
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Документ-підстава — остання проведена реалізація
+    call: doc.list
+    params: {org: $org, types: [trade.sales_invoice], status: POSTED, limit: 1}
+    save: {sale: /items/0/id}
+  - title: Заготовка повернення на підставі реалізації
+    call: doc.new
+    params: {type: trade.customer_return, org: $org, basedOn: $sale}
+    save: {draft: /}
+  - title: Сервер заповнює рядки з реалізації (без запису)
+    call: trade.basis.fill
+    params: {doc: $draft}
+    save: {filled: /}
+  - title: Записати й провести
+    call: doc.save
+    params: {doc: $filled, post: true}
+    save: {doc: /id}
+    expect: {/status: POSTED}
+  - title: Проводки й рухи регістрів
+    call: doc.movements.get
+    params: {id: $doc}
+    note: Дт 704 Кт 361 — сума повернення з ПДВ, Дт 643 Кт 704 — ПДВ, Дт 281 Кт 902 — товар назад на склад за собівартістю

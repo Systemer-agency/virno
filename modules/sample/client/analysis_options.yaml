@@ -1,0 +1,2 @@
+# The same rules as the client `oblik`.
+include: ../../../engine/app/analysis_options.yaml

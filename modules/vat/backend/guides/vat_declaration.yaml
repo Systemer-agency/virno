@@ -1,0 +1,39 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade:
+# робоча дата — січень, декларація — за грудень ($prevMonth), закритий місяць.
+topic: vat_declaration
+label: Сформувати декларацію з ПДВ
+module: vat
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 60
+summary: Перевірити налаштування декларації за минулий місяць, отримати її рядки й суми, переглянути XML для ДПС без запису, вивантажити подання в журнал і позначити його прийнятим за квитанцією
+demo: demo_trade
+norms:
+  - "ПКУ п. 200.1 (сума ПДВ до сплати — різниця ПЗ і ПК), п. 203.1 (подання щомісяця протягом 20 днів після місяця), п. 49.18"
+  - "Наказ Мінфіну № 21 від 28.01.2016 у ред. наказу № 400 (форма декларації J0200126 і додатки)"
+notes:
+  - "Декларацію подають за місяць, що минув: спершу закрийте місяць (рецепт close_month), щоб ПН і ПК місяця були повні."
+  - "vat.declaration.get — рядки (lines: code, base, vat), liabilities (рядок 9), credit (рядок 17), payable, refundable; regforms.preview — той самий документ як XML і помилки перевірки XSD без запису."
+  - "regforms.export записує подання в журнал (вдруге звітний — 1006: подайте NEW або CLARIFYING); квитанцію ДПС позначає regforms.submission.setStatus — спитайте людину, що відповіла ДПС."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Налаштування декларації за минулий місяць
+    call: vat.declarationSettings.get
+    params: {org: $org, period: $prevMonth}
+  - title: Рядки й суми декларації
+    call: vat.declaration.get
+    params: {org: $org, period: $prevMonth}
+  - title: XML для ДПС і перевірка без запису
+    call: regforms.preview
+    params: {org: $org, form: J0200126, period: $prevMonth}
+    expect: {/ok: true, /state: ORIGINAL}
+  - title: Вивантажити подання в журнал
+    call: regforms.export
+    params: {org: $org, form: J0200126, period: $prevMonth}
+    save: {submission: /submissions/0/id}
+    expect: {/ok: true}
+  - title: ДПС прийняла — позначити за квитанцією
+    call: regforms.submission.setStatus
+    params: {id: $submission, status: ACCEPTED, note: Квитанція № 2 — прийнято}

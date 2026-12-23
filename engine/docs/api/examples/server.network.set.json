@@ -1,0 +1,41 @@
+{
+  "method": "server.network.set",
+  "examples": [
+    {
+      "name": "Увімкнути доступ з мережі",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 12 «Увімкнути доступ з мережі»",
+      "params": [
+        {
+          "name": "enabled",
+          "value": true
+        },
+        {
+          "name": "hostnames",
+          "value": [
+            "buh-pc"
+          ]
+        },
+        {
+          "name": "idleHours",
+          "value": 8
+        },
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "restartRequired": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

@@ -1,0 +1,205 @@
+{
+  "method": "analytics.price.set",
+  "examples": [
+    {
+      "name": "Ціна «Альфи» з 01.01.2026 — 6 000,00",
+      "description": "Сценарій «Змінено лише напрям витрат закритого січня — «потребує перезакриття» через аналітику, звітність не застаріла, перезакриття переносить нову сторону», крок 7 «Ціна «Альфи» з 01.01.2026 — 6 000,00»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "costObject",
+          "value": "$alpha"
+        },
+        {
+          "name": "price",
+          "value": 6000
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "costObject": "$alpha",
+          "records": [
+            {
+              "validFrom": "2026-01-01",
+              "price": "6000.00"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/reclose-analytics-only",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Етап 1» з 01.06.2026 — без ціни",
+      "description": "Сценарій «Ціна об'єкта витрат з дати — запис, історія, додаткова угода, «без ціни», відмови», крок 10 ««Етап 1» з 01.06.2026 — без ціни»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-06-01"
+        },
+        {
+          "name": "costObject",
+          "value": "$stage1"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "costObject": "$stage1",
+          "records": [
+            {
+              "validFrom": "2026-03-01",
+              "price": "300000.00"
+            },
+            {
+              "validFrom": "2026-06-01",
+              "price": null
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "analytics/cost-object-price",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Ціна невідомої організації — 1004",
+      "description": "Сценарій «Ціна об'єкта витрат з дати — запис, історія, додаткова угода, «без ціни», відмови», крок 13 «Ціна невідомої організації — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id5"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-06-01"
+        },
+        {
+          "name": "costObject",
+          "value": "$stage2"
+        },
+        {
+          "name": "price",
+          "value": 1
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id5 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id5"
+        }
+      },
+      "x-source": {
+        "case": "analytics/cost-object-price",
+        "step": 13,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Ціна з 15.03.2026 у закритому періоді — відмова",
+      "description": "Сценарій «Ціна об'єкта витрат з дати — запис, історія, додаткова угода, «без ціни», відмови», крок 17 «Ціна з 15.03.2026 у закритому періоді — відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-03-15"
+        },
+        {
+          "name": "costObject",
+          "value": "$stage2"
+        },
+        {
+          "name": "price",
+          "value": 610000
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.03.2026. Документи з датою 15.03.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-03-15",
+          "lockDate": "2026-03-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "analytics/cost-object-price",
+        "step": 17,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Без дати й без об'єкта — помилки полів разом",
+      "description": "Сценарій «Ціна об'єкта витрат з дати — запис, історія, додаткова угода, «без ціни», відмови», крок 12 «Без дати й без об'єкта — помилки полів разом»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "price",
+          "value": 100
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Не заповнено поле «Діє з»; Не заповнено поле «Об'єкт витрат»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "validFrom",
+              "message": "Не заповнено поле «Діє з»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/validFrom"
+            },
+            {
+              "field": "costObject",
+              "message": "Не заповнено поле «Об'єкт витрат»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/costObject"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "analytics/cost-object-price",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

@@ -1,0 +1,12 @@
+# Allowlist of `cargo xtask check-deps`, check `doc-readctx-hooks` (engine/xtask/README.md).
+# The invariants of a document type still on the old signature with &ReadCtx: in an `impl …
+# DocInvariants for T` of a mod-* crate or of engine, outside #[cfg(test)], the method check (it
+# becomes check_reads with &dyn PostingReads, which cannot write); the target is 0, then the old
+# method and this list go. Key: `<file> <T>`, count of the old methods. The rewrite only lowers; a
+# growth needs DOC_READCTX_HOOKS_ALLOW_GROWTH='why'.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

@@ -1,0 +1,9 @@
+code = "vat"
+name = "ПДВ"
+tier = "ledger"
+type = "VatModule"
+order = 150
+
+[[client]]
+file = "../../engine/app/lib/features/vat/vat_module.dart"
+name = "vatModule"

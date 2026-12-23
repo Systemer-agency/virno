@@ -1,0 +1,40 @@
+{
+  "method": "job.list",
+  "examples": [
+    {
+      "name": "Задачі бази — перепроведення завершено, 1 з 1",
+      "description": "Сценарій «Довга операція — задача перепроведення, її стан, крок і скасування», крок 3 «Задачі бази — перепроведення завершено, 1 з 1»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "id": "$id4",
+            "method": "doc.repost",
+            "title": "Перепроведення документів за 01.03.2026 – 31.03.2026",
+            "state": "DONE",
+            "stateLabel": "Завершено",
+            "done": 1,
+            "total": 1,
+            "reason": null,
+            "progress": null,
+            "startedBy": "$user:Система",
+            "createdAt": "2026-03-31T10:00:00Z",
+            "updatedAt": "2026-03-31T10:00:00Z",
+            "result": {
+              "reposted": 1,
+              "errors": []
+            }
+          }
+        ]
+      },
+      "x-source": {
+        "case": "engine-core/long-operation-task",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

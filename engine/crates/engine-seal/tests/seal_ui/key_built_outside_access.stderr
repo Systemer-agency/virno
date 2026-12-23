@@ -1,0 +1,11 @@
+error[E0451]: fields `method`, `actor` and `params` of struct `engine::platform::api::access::key::Key` are private
+  --> tests/seal_ui/key_built_outside_access.rs:10:9
+   |
+ 9 |     let key = Key {
+   |               --- in this type
+10 |         method,
+   |         ^^^^^^ private field
+11 |         actor,
+   |         ^^^^^ private field
+12 |         params: Value::Null,
+   |         ^^^^^^ private field

@@ -1,0 +1,409 @@
+{
+  "method": "regforms.export",
+  "examples": [
+    {
+      "name": "Декларація з ПДВ за грудень 2026 — у журнал подань",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 29 «Декларація з ПДВ за грудень 2026 — у журнал подань»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J0200126"
+        },
+        {
+          "name": "period",
+          "value": "2026-12"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "files": [
+            {
+              "form": "J0200126",
+              "title": "Податкова декларація з податку на додану вартість",
+              "role": "MAIN",
+              "fileName": "26500034554325J0200126100000000111220262650.xml",
+              "cDocType": 0,
+              "cDocCnt": 1,
+              "state": "ORIGINAL",
+              "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"J0200126.xsd\"><DECLARHEAD><TIN>34554325</TIN><C_DOC>J02</C_DOC><C_DOC_SUB>001</C_DOC_SUB><C_DOC_VER>26</C_DOC_VER><C_DOC_TYPE>0</C_DOC_TYPE><C_DOC_CNT>1</C_DOC_CN…"
+            },
+            {
+              "form": "J0200526",
+              "title": "Додаток Д1 до декларації з ПДВ: відомості про ПН/РК і податковий кредит",
+              "role": "ANNEX",
+              "fileName": "26500034554325J0200526100000000111220262650.xml",
+              "cDocType": 0,
+              "cDocCnt": 1,
+              "state": "ORIGINAL",
+              "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"J0200526.xsd\"><DECLARHEAD><TIN>34554325</TIN><C_DOC>J02</C_DOC><C_DOC_SUB>005</C_DOC_SUB><C_DOC_VER>26</C_DOC_VER><C_DOC_TYPE>0</C_DOC_TYPE><C_DOC_CNT>1</C_DOC_CN…"
+            }
+          ],
+          "packageId": "$id4",
+          "submissions": [
+            {
+              "id": "$id4",
+              "packageId": "$id4",
+              "org": "$org",
+              "form": "J0200126",
+              "packageForm": "J0200126",
+              "title": "Податкова декларація з податку на додану вартість",
+              "role": "MAIN",
+              "period": "2026-12",
+              "periodLabel": "грудень 2026",
+              "state": "ORIGINAL",
+              "cDocType": 0,
+              "cDocCnt": 1,
+              "fileName": "26500034554325J0200126100000000111220262650.xml",
+              "size": 1555,
+              "dFill": "2027-01-15",
+              "status": "EXPORTED",
+              "statusLabel": "вивантажено",
+              "createdAt": "2027-01-15T10:00:00Z"
+            },
+            {
+              "id": "$id5",
+              "packageId": "$id4",
+              "org": "$org",
+              "form": "J0200526",
+              "packageForm": "J0200126",
+              "title": "Додаток Д1 до декларації з ПДВ: відомості про ПН/РК і податковий кредит",
+              "role": "ANNEX",
+              "period": "2026-12",
+              "periodLabel": "грудень 2026",
+              "state": "ORIGINAL",
+              "cDocType": 0,
+              "cDocCnt": 1,
+              "fileName": "26500034554325J0200526100000000111220262650.xml",
+              "size": 1737,
+              "dFill": "2027-01-15",
+              "status": "EXPORTED",
+              "statusLabel": "вивантажено",
+              "createdAt": "2027-01-15T10:00:00Z"
+            }
+          ],
+          "fileName": "26500034554325J0200126100000000111220262650.zip",
+          "contentType": "application/zip",
+          "size": 3654,
+          "base64": "UEsDBBQAAAAAAAAA…"
+        },
+        "x-truncated": {
+          "/files/0/xml": 1255,
+          "/files/1/xml": 1437,
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 29,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Звітний новий» після строку — теж без відмови (строк вибору вікно не перевіряє)",
+      "description": "Сценарій «3-борг за жовтень 2026 (15,4 тис., 1 особа): 20.11, після строку подання 09.11, «звітний» і «звітний новий» вивантажуються — строку вікно не перевіряє», крок 5 ««Звітний новий» після строку — теж без відмови (строк вибору вікно не перевіряє)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "S0220104"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        },
+        {
+          "name": "state",
+          "value": "NEW"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "files": [
+            {
+              "form": "S0220104",
+              "title": "№ 3-борг (місячна) «Звіт про заборгованість з оплати праці»",
+              "role": "MAIN",
+              "fileName": "800070038710018S022010410100001102026.xml",
+              "cDocType": 1,
+              "cDocCnt": 1,
+              "state": "NEW",
+              "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"S0220104.xsd\"><DECLARHEAD><TIN>38710018</TIN><C_DOC>S02</C_DOC><C_DOC_SUB>201</C_DOC_SUB><C_DOC_VER>04</C_DOC_VER><C_DOC_TYPE>1</C_DOC_TYPE><C_DOC_CNT>1</C_DOC_CNT><C_REG>80</C_REG><C_RAJ>007</C_RAJ><PERIOD_MONTH>10</PERIOD_MONTH><PERIOD_TYPE>1</PERIOD_TYPE><PERIOD_YEAR>2026</PERIOD_YEAR><D_FILL>20112026</D_FILL><SOFTWARE>chekchek 0.23.0</SOFTWARE></DECLARHEAD><DECLARBODY><FIRM_EDRPOU>38710018</FIRM_EDRPOU><FIRM_NAME>ТОВ «Тестова організація»</FIRM_NAME><OBL>80</OBL><RAY>007</RAY><A2010_1>15.4</A2010_1><A2020_1>0.0</A2020_1><A2030_1>1</A2030_1><A2040_1>0.0</A2040_1><A2050_1>0.0</A2050_1><KATOTTG_FACT>80000000000719633</KATOTTG_FACT><YY>2026</YY><MY_DATE>листопада</MY_DATE></DECLARBODY></DECLAR>"
+            }
+          ],
+          "packageId": "$id5",
+          "submissions": [
+            {
+              "id": "$id5",
+              "packageId": "$id5",
+              "org": "$org",
+              "form": "S0220104",
+              "packageForm": "S0220104",
+              "title": "№ 3-борг (місячна) «Звіт про заборгованість з оплати праці»",
+              "role": "MAIN",
+              "period": "2026-10",
+              "periodLabel": "жовтень 2026",
+              "state": "NEW",
+              "cDocType": 1,
+              "cDocCnt": 1,
+              "fileName": "800070038710018S022010410100001102026.xml",
+              "size": 841,
+              "dFill": "2026-11-20",
+              "status": "EXPORTED",
+              "statusLabel": "вивантажено",
+              "createdAt": "2026-10-31T10:00:00Z"
+            }
+          ],
+          "fileName": "800070038710018S022010410100001102026.xml",
+          "contentType": "application/xml",
+          "size": 841,
+          "base64": "PD94bWwgdmVyc2lv…"
+        },
+        "x-truncated": {
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "payroll/stat/3borg-new-state-after-deadline-not-checked",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "ПН №1 вивантажено окремо — один запис у журналі",
+      "description": "Сценарій «ПН і РК за жовтень одним ZIP для M.E.Doc: «не вивантажені» — 2 нові файли без уже вивантаженої ПН № 1 і чернетки, повторно — нічого, «усі» — 3 файли з журналу без нових записів», крок 6 «ПН №1 вивантажено окремо — один запис у журналі»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J1201016"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        },
+        {
+          "name": "document",
+          "value": "$ti1"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "files": [
+            {
+              "form": "J1201016",
+              "title": "Податкова накладна",
+              "role": "MAIN",
+              "fileName": "26500012345678J1201016100000000111020262650.xml",
+              "cDocType": 0,
+              "cDocCnt": 1,
+              "state": "ORIGINAL",
+              "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"J1201016.xsd\"><DECLARHEAD><TIN>12345678</TIN><C_DOC>J12</C_DOC><C_DOC_SUB>010</C_DOC_SUB><C_DOC_VER>16</C_DOC_VER><C_DOC_TYPE>0</C_DOC_TYPE><C_DOC_CNT>1</C_DOC_CN…"
+            }
+          ],
+          "packageId": "$id4",
+          "submissions": [
+            {
+              "id": "$id4",
+              "packageId": "$id4",
+              "org": "$org",
+              "form": "J1201016",
+              "packageForm": "J1201016",
+              "title": "Податкова накладна",
+              "role": "MAIN",
+              "period": "2026-10",
+              "periodLabel": "жовтень 2026",
+              "state": "ORIGINAL",
+              "cDocType": 0,
+              "cDocCnt": 1,
+              "docId": "$ti1",
+              "fileName": "26500012345678J1201016100000000111020262650.xml",
+              "size": 1318,
+              "dFill": "2026-10-31",
+              "status": "EXPORTED",
+              "statusLabel": "вивантажено",
+              "createdAt": "2026-10-31T10:00:00Z"
+            }
+          ],
+          "fileName": "26500012345678J1201016100000000111020262650.xml",
+          "contentType": "application/xml",
+          "size": 1318,
+          "base64": "PD94bWwgdmVyc2lv…"
+        },
+        "x-truncated": {
+          "/files/0/xml": 1018,
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "regforms/documents-export-medoc-zip",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "«Звітний новий» за листопад без звітного — відмова",
+      "description": "Сценарій «Журнал подань: неприйнятий ДПС документ подається знову як звітний; прийнятий — лише «звітним новим»; статус не змінюється двічі», крок 7 ««Звітний новий» за листопад без звітного — відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J0200126"
+        },
+        {
+          "name": "period",
+          "value": "2026-11"
+        },
+        {
+          "name": "state",
+          "value": "NEW"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "За листопад 2026 ще не подано звітного документа J0200126: «звітний новий» подається лише після звітного",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "regforms/journal-status-lifecycle",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Незареєстрована форма",
+      "description": "Сценарій «Регламентована звітність — помилки параметрів, невідома форма, невідоме подання», крок 3 «Незареєстрована форма»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J0999999"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Форму звітності J0999999 не зареєстровано. Доступні форми: S0500913, J1201016, F1201016, J1201216, F1201216, J0200126, F0200126, J0217026, F0217026, J0500110, J0500111, F0500111, S0301016, S0301121, S0220104, J3001005, F0103309, F0103407, J0103509, J0103507, J0103508, J0103203, J0602008, J0302108, J0303604, J0302006, J0800108, J0901107, J0901205, J0900108, J0900207, J0900904, J0901005, J0901602, J0901301, S0110014, S0111007, S0400124, J0100130",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "regform",
+          "id": "J0999999"
+        }
+      },
+      "x-source": {
+        "case": "regforms/api-errors",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Вивантаження експортної ПН — відмова",
+      "description": "Сценарій «ПН з нерезидентом без країни в картці — проводиться з попередженням, файл для ЄРПН не вивантажується (покупець експорту і продавець типу 14)», крок 3 «Вивантаження експортної ПН — відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J1201016"
+        },
+        {
+          "name": "period",
+          "value": "2026-03"
+        },
+        {
+          "name": "document",
+          "value": "$exp"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "У картці контрагента «Kaffeehaus Handels GmbH» не вказано країну (поле «Країна»): у файлі податкової накладної чи розрахунку коригування найменування нерезидента пишуть через кому з країною його реєстрації (п. 12 Порядку № 1307). Заповніть «Країна» в картці контрагента",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "counterparty.country",
+              "message": "У картці контрагента «Kaffeehaus Handels GmbH» не вказано країну (поле «Країна»): у файлі податкової накладної чи розрахунку коригування найменування нерезидента пишуть через кому з країною його реєстрації (п. 12 Порядку № 1307). Заповніть «Країна» в картці контрагента",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/counterparty/country"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "vat/nonresident-without-country-warns-export-refused",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Вивантаження без підтвердження — відмова 1006, у журнал нічого не записано",
+      "description": "Сценарій «Декларація з ПДВ ≠ обороти 641: ручна Дт 643 Кт 641 50,00 без ПН — попередження в «Потребує уваги», вивантаження лише з підтвердженням», крок 7 «Вивантаження без підтвердження — відмова 1006, у журнал нічого не записано»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J0200126"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Вивантаження потребує підтвердження: Декларація з ПДВ за жовтень 2026: податкові зобов'язання (рядки 1–7, з яких складається рядок 9, до округлення) — 200,00 грн, а в обліку (проводки 641 (ПДВ) з роллю «податкові зобов'язання» за період декларації) — 250,00 грн (різниця -50,00 грн) Звірте розшифровку декларації з карткою рахунку 641 (ПДВ) за місяць: проводку з ПДВ без податкового документа замініть податковим документом, а документ, з якого рядок декларації взято хибно, виправте. Якщо декларація правильна, її можна вивантажити з підтвердженням Якщо все одно подаєте форму, перегляньте попередження й вивантажте її з підтвердженням",
+        "data": {
+          "kind": "CONFIRMATION_REQUIRED",
+          "confirm": [
+            "Декларація з ПДВ за жовтень 2026: податкові зобов'язання (рядки 1–7, з яких складається рядок 9, до округлення) — 200,00 грн, а в обліку (проводки 641 (ПДВ) з роллю «податкові зобов'язання» за період декларації) — 250,00 грн (різниця -50,00 грн) Звірте розшифровку декларації з карткою рахунку 641 (ПДВ) за місяць: проводку з ПДВ без податкового документа замініть податковим документом, а документ, з якого рядок декларації взято хибно, виправте. Якщо декларація правильна, її можна вивантажити з підтвердженням"
+          ],
+          "unconfirmed": [
+            "Декларація з ПДВ за жовтень 2026: податкові зобов'язання (рядки 1–7, з яких складається рядок 9, до округлення) — 200,00 грн, а в обліку (проводки 641 (ПДВ) з роллю «податкові зобов'язання» за період декларації) — 250,00 грн (різниця -50,00 грн) Звірте розшифровку декларації з карткою рахунку 641 (ПДВ) за місяць: проводку з ПДВ без податкового документа замініть податковим документом, а документ, з якого рядок декларації взято хибно, виправте. Якщо декларація правильна, її можна вивантажити з підтвердженням"
+          ]
+        }
+      },
+      "x-source": {
+        "case": "vat/declaration-ledger-mismatch-needs-confirmation",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

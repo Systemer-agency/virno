@@ -1,0 +1,23 @@
+error[E0616]: field `module` of struct `DocumentTypeMeta` is private
+  --> tests/seal_ui/metadata_module_written.rs:11:9
+   |
+11 |     doc.module = "bank".to_string();
+   |         ^^^^^^ private field
+
+error[E0616]: field `module` of struct `CatalogTypeMeta` is private
+  --> tests/seal_ui/metadata_module_written.rs:13:10
+   |
+13 |     item.module = "bank".to_string();
+   |          ^^^^^^ private field
+
+error[E0616]: field `module` of struct `ReportMeta` is private
+  --> tests/seal_ui/metadata_module_written.rs:15:12
+   |
+15 |     report.module = "bank".to_string();
+   |            ^^^^^^ private field
+
+error[E0616]: field `module` of struct `ProcessorMeta` is private
+  --> tests/seal_ui/metadata_module_written.rs:17:9
+   |
+17 |     run.module = "bank".to_string();
+   |         ^^^^^^ private field

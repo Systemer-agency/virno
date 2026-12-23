@@ -1,0 +1,1205 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "code": "engine",
+ "kind": "MODULE",
+ "label": "Ядро",
+ "summary": "Довідники, документи, проведення, план рахунків, звіти ГК",
+ "methods": [
+  {
+   "name": "api.guide",
+   "summary": "Рецепти типових завдань бухгалтера: перелік або кроки рецепта з викликами й шаблонами параметрів",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "api.method",
+   "summary": "Повний опис методу: параметри, результат, помилки з підказками, пов'язані методи",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "api.module",
+   "summary": "Модуль, область модуля або простір методів: методи одним рядком, простори й модель даних",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "api.overview",
+   "summary": "Огляд API для агента: що це за система, поняття, конвенції, помилки, модулі й рецепти — перший виклик",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "api.prompt",
+   "summary": "Готова інструкція для ШІ-агента: знайомство з API, домовленості, правила безпеки і спосіб виклику",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "api.schema",
+   "summary": "Схема на вимогу: тіло документа, елемент довідника, параметри звіту, форма ДПС, спільна схема або дані помилки",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "api.search",
+   "summary": "Пошук методів, типів документів, довідників, звітів, форм ДПС і рецептів за словами назв",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "attachment.create",
+   "summary": "Прикріплення файлів (скану договору, первинного документа) до документа чи елемента довідника",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "attachment.get",
+   "summary": "Файл, прикріплений до документа чи елемента довідника, з вмістом",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "attachment.list",
+   "summary": "Файли документа чи елемента довідника (для документа — і файли його договору)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "attachment.markDeleted",
+   "summary": "Позначка на вилучення файлу (файл лишається в базі)",
+   "kind": "COMMAND",
+   "effect": "DATA",
+   "confirm": true
+  },
+  {
+   "name": "audit.chain.check",
+   "summary": "Перевірка цілісності журналу змін (ланцюжок SHA-256) порціями",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "audit.entry.list",
+   "summary": "Історія змін одного об'єкта з журналу, від новіших",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "audit.kind.list",
+   "summary": "Групи операцій, види об'єктів і дії журналу змін з назвами",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "audit.operation.get",
+   "summary": "Операція журналу змін з усіма записами об'єктів",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "audit.operation.list",
+   "summary": "Журнал змін: операції з фільтрами, від новіших",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "audit.stats.get",
+   "summary": "Обсяг журналу змін та історії версій, мінімальний строк зберігання",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "catalog.get",
+   "summary": "Елемент довідника",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "catalog.list",
+   "summary": "Список елементів довідника",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "catalog.markDeleted",
+   "summary": "Позначка на вилучення елемента довідника",
+   "kind": "COMMAND",
+   "effect": "DATA",
+   "confirm": true
+  },
+  {
+   "name": "catalog.new",
+   "summary": "Шаблон нового елемента довідника для створення з поля вибору",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "catalog.save",
+   "summary": "Створення або зміна елемента довідника",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "catalog.version.diff",
+   "summary": "Порівняння двох версій елемента довідника або версії з незаписаною карткою",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "catalog.version.get",
+   "summary": "Елемент довідника певної версії з автором",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "catalog.version.list",
+   "summary": "Історія версій елемента довідника: автор, час, дія і що змінилося",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "catalog.version.restore",
+   "summary": "Відновлення попередньої версії елемента довідника як нової версії",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "closing.impact.start",
+   "summary": "Звіт впливу перезакриття: що зміниться в проводках закриття, ОСВ і декларації ПДВ закритих місяців, без збереження",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "closing.month.close",
+   "summary": "Закриття місяця з установленням дати заборони",
+   "kind": "COMMAND",
+   "effect": "LEDGER",
+   "confirm": true
+  },
+  {
+   "name": "closing.month.get",
+   "summary": "Стан закриття місяця з кроками: результат, проводки й діагностики кожного кроку",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "closing.month.list",
+   "summary": "Стан закриття місяців року (місяці до початку обліку — before_start)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "closing.month.preview",
+   "summary": "Попередній перегляд закриття місяця без збереження",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "closing.month.reopen",
+   "summary": "Відкриття місяця: розпроводить закриття цього і всіх пізніших місяців",
+   "kind": "COMMAND",
+   "effect": "LEDGER",
+   "confirm": true
+  },
+  {
+   "name": "closing.year.close",
+   "summary": "Закриття року: закриває незакриті місяці року і виконує контрольні перевірки",
+   "kind": "COMMAND",
+   "effect": "LEDGER",
+   "confirm": true
+  },
+  {
+   "name": "doc.basedOnOption.list",
+   "summary": "Пункти «Ввести на підставі» документа з доступністю і причиною",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.copy",
+   "summary": "Копія документа (незбережена чернетка)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.explanation.get",
+   "summary": "Як пораховано число документа",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.explanation.list",
+   "summary": "Числа документа з поясненнями",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.get",
+   "summary": "Документ",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.list",
+   "summary": "Журнал документів",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.markDeleted",
+   "summary": "Позначка на вилучення документа",
+   "kind": "COMMAND",
+   "effect": "LEDGER",
+   "confirm": true
+  },
+  {
+   "name": "doc.movements.get",
+   "summary": "Проводки й рухи регістрів документа",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.new",
+   "summary": "Нова незбережена чернетка (за замовчуванням або на підставі)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.post",
+   "summary": "Проведення (перепроведення) документа",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "doc.recalculate",
+   "summary": "Перерахунок сум документа без збереження (зі зв'язками змінених полів)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.related.get",
+   "summary": "Структура підпорядкованості",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.repost",
+   "summary": "Перепроведення документів за період",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "doc.save",
+   "summary": "Запис документа",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "doc.unpost",
+   "summary": "Скасування проведення",
+   "kind": "COMMAND",
+   "effect": "LEDGER",
+   "confirm": true
+  },
+  {
+   "name": "doc.version.diff",
+   "summary": "Порівняння двох версій документа або версії з незаписаною формою",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.version.get",
+   "summary": "Знімок документа певної версії з автором",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.version.list",
+   "summary": "Історія версій документа: автор, час, дія і що змінилося",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "doc.version.restore",
+   "summary": "Відновлення вмісту попередньої версії документа як нової версії",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "integrity.start",
+   "summary": "Перевірка цілісності обліку: регістри відповідають проводкам, сальдо після закриття",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "integrity.reconciliation.get",
+   "summary": "Звірка регістрів з рахунками на дату: залишок кожного регістру-дзеркала за ключем проти сальдо його рахунків, з різницею",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "integrity.repost.start",
+   "summary": "Перевірка чистоти проведення: перепроведення документів періоду без запису і порівняння рухів за документами",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.accounts",
+   "summary": "План рахунків",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.calcRules",
+   "summary": "Правила розрахунку пояснень",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.catalogTypes",
+   "summary": "Метадані типів довідників (з правилами перевірки LIVR елемента: livr.item, livr.group)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.closingSteps",
+   "summary": "Кроки закриття місяця в порядку виконання: модуль і рахунки, на які крок проводить",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.documentTypes",
+   "summary": "Метадані типів документів (з правилами перевірки LIVR документа: livr.save, livr.post)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.infoRegisters",
+   "summary": "Регістри відомостей",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.invariants",
+   "summary": "Каталог правил цілісності обліку з нормами, рівнями й випадками-доказами",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.model",
+   "summary": "Уся модель одним викликом: типи документів і довідників, звіти, регістри, обробки, команди",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.policyOptions",
+   "summary": "Опції облікової політики для форми політики",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.registers",
+   "summary": "Регістри накопичення",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.reports",
+   "summary": "Перелік звітів з параметрами",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.sections",
+   "summary": "Розділи інтерфейсу з вмістом для організації",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "meta.subcontoKinds",
+   "summary": "Види субконто",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "org.create",
+   "summary": "Атомарне створення організації з політикою, рахунками, касою, складом і проведеними залишками",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "org.diiaCityStatus.get",
+   "summary": "Статус резидента Дія Сіті на дату",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "org.diiaCityStatus.list",
+   "summary": "Історія статусу резидента Дія Сіті",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "org.diiaCityStatus.set",
+   "summary": "Встановлення статусу резидента Дія Сіті з дати",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "org.requisites.validate",
+   "summary": "Перевірка контрольних розрядів ЄДРПОУ, РНОКПП, ІПН, IBAN",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "norms.list",
+   "summary": "Опис норм законодавства: вид значення і кількість знаків",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "norms.versions.list",
+   "summary": "Норми законодавства",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "norms.series.get",
+   "summary": "Помісячний ряд норми (ІСЦ)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "norms.series.import",
+   "summary": "Імпорт помісячного ряду з CSV «місяць;значення»",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "norms.versions.set",
+   "summary": "Запис версії норми",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "period.lock.get",
+   "summary": "Дата заборони змін",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "period.lock.set",
+   "summary": "Встановлення або зняття дати заборони змін",
+   "kind": "COMMAND",
+   "effect": "DATA",
+   "confirm": true
+  },
+  {
+   "name": "policy.get",
+   "summary": "Облікова політика організації на дату",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "policy.set",
+   "summary": "Встановлення облікової політики з дати",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "rates.get",
+   "summary": "Курс валюти на дату",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "rates.list",
+   "summary": "Історія курсів",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "rates.set",
+   "summary": "Встановлення курсу валюти",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "report.run",
+   "summary": "Формування звіту",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "report.variant.get",
+   "summary": "Варіант звіту з налаштуваннями й параметрами форми",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "report.variant.import",
+   "summary": "Перенесення локальних варіантів параметрів звітів у базу",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "report.variant.list",
+   "summary": "Збережені варіанти звітів",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "report.variant.listVersions",
+   "summary": "Історія змін варіанта звіту",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "report.variant.markDeleted",
+   "summary": "Позначка на вилучення варіанта звіту",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "report.variant.save",
+   "summary": "Збереження варіанта звіту (спільного для бази)",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "report.variant.setDefault",
+   "summary": "Варіант звіту за замовчуванням для користувача",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "reportBuilder.field.list",
+   "summary": "Поля джерела конструктора звітів",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "reportBuilder.source.list",
+   "summary": "Джерела даних конструктора звітів для організації",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "reportBuilder.template.list",
+   "summary": "Шаблони конструктора звітів",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "reportBuilder.validate",
+   "summary": "Перевірка налаштувань конструктора звітів",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "rpc.discover",
+   "summary": "Повний документ OpenRPC 1.4 збірки: методи з параметрами, результатами й помилками, компоненти, приклади",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "settlements.balance.list",
+   "summary": "Залишки розрахунків з контрагентами за договорами",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "system.info.get",
+   "summary": "Версія, шлях до бази, модулі, поточна дата",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "system.reset",
+   "summary": "Перестворює базу (лише для демо)",
+   "kind": "ADMIN",
+   "effect": "ADMIN",
+   "confirm": true,
+   "irreversible": true
+  },
+  {
+   "name": "user.agentToken.create",
+   "summary": "Видати собі токен ШІ-агента (показується один раз): агент діятиме від вашого імені",
+   "kind": "COMMAND",
+   "effect": "ACCESS"
+  },
+  {
+   "name": "user.agentToken.list",
+   "summary": "Токени ШІ-агентів користувачів бази",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "user.agentToken.revoke",
+   "summary": "Відкликати токен агента",
+   "kind": "COMMAND",
+   "effect": "ACCESS",
+   "confirm": true
+  },
+  {
+   "name": "user.create",
+   "summary": "Створення користувача",
+   "kind": "COMMAND",
+   "effect": "ACCESS"
+  },
+  {
+   "name": "user.disable",
+   "summary": "Вимкнути користувача: вхід заборонено, сеанси завершуються, ім'я лишається в журналі",
+   "kind": "COMMAND",
+   "effect": "ACCESS",
+   "confirm": true
+  },
+  {
+   "name": "user.enable",
+   "summary": "Увімкнути вимкненого користувача",
+   "kind": "COMMAND",
+   "effect": "ACCESS"
+  },
+  {
+   "name": "user.list",
+   "summary": "Користувачі бази",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "user.setPassword",
+   "summary": "Задати або прибрати пароль користувача",
+   "kind": "COMMAND",
+   "effect": "ACCESS"
+  },
+  {
+   "name": "user.update",
+   "summary": "Зміна імені або посади користувача",
+   "kind": "COMMAND",
+   "effect": "ACCESS"
+  }
+ ],
+ "model": {
+  "documentTypes": [
+   {
+    "code": "opening_balance",
+    "label": "Введення залишків",
+    "module": "engine",
+    "postable": true,
+    "commands": []
+   },
+   {
+    "code": "manual_operation",
+    "label": "Ручна операція",
+    "module": "engine",
+    "postable": true,
+    "commands": []
+   }
+  ],
+  "catalogTypes": [
+   {
+    "code": "organization",
+    "label": "Організація",
+    "module": "engine"
+   },
+   {
+    "code": "counterparty",
+    "label": "Контрагент",
+    "module": "engine"
+   },
+   {
+    "code": "contract",
+    "label": "Договір",
+    "module": "engine"
+   },
+   {
+    "code": "item",
+    "label": "Номенклатура",
+    "module": "engine"
+   },
+   {
+    "code": "division",
+    "label": "Підрозділ",
+    "module": "engine"
+   },
+   {
+    "code": "person",
+    "label": "Фізична особа",
+    "module": "engine"
+   },
+   {
+    "code": "cash_flow_item",
+    "label": "Стаття руху грошових коштів",
+    "module": "engine"
+   },
+   {
+    "code": "equity_movement",
+    "label": "Стаття руху капіталу",
+    "module": "engine"
+   },
+   {
+    "code": "tax_office",
+    "label": "Податкова інспекція",
+    "module": "engine"
+   },
+   {
+    "code": "kved",
+    "label": "Вид економічної діяльності (КВЕД)",
+    "module": "engine"
+   },
+   {
+    "code": "country",
+    "label": "Країна світу (ПК КС)",
+    "module": "engine"
+   },
+   {
+    "code": "kzep",
+    "label": "Послуга за КЗЕП",
+    "module": "engine"
+   },
+   {
+    "code": "vehicle",
+    "label": "Транспортний засіб",
+    "module": "engine"
+   },
+   {
+    "code": "warehouse",
+    "label": "Склад",
+    "module": "engine"
+   },
+   {
+    "code": "currency",
+    "label": "Валюта",
+    "module": "engine"
+   },
+   {
+    "code": "unit",
+    "label": "Одиниця виміру",
+    "module": "engine"
+   },
+   {
+    "code": "expense_item",
+    "label": "Стаття витрат",
+    "module": "engine"
+   },
+   {
+    "code": "income_item",
+    "label": "Стаття доходів",
+    "module": "engine"
+   },
+   {
+    "code": "term",
+    "label": "Строк забезпечення",
+    "module": "engine"
+   },
+   {
+    "code": "tax",
+    "label": "Податок",
+    "module": "engine"
+   },
+   {
+    "code": "bank_account",
+    "label": "Банківський рахунок",
+    "module": "engine"
+   },
+   {
+    "code": "cash_desk",
+    "label": "Каса",
+    "module": "engine"
+   },
+   {
+    "code": "fixed_asset",
+    "label": "Необоротний актив",
+    "module": "engine"
+   },
+   {
+    "code": "employee",
+    "label": "Працівник",
+    "module": "engine"
+   },
+   {
+    "code": "position",
+    "label": "Посада",
+    "module": "engine"
+   },
+   {
+    "code": "cost_mapping",
+    "label": "Відповідність витрат класу 8",
+    "module": "engine"
+   }
+  ],
+  "reports": [
+   {
+    "code": "trial_balance",
+    "label": "Оборотно-сальдова відомість",
+    "module": "engine",
+    "required": [
+     "org",
+     "from",
+     "to"
+    ]
+   },
+   {
+    "code": "account_card",
+    "label": "Картка рахунку",
+    "module": "engine",
+    "required": [
+     "org",
+     "from",
+     "to",
+     "account"
+    ]
+   },
+   {
+    "code": "account_analysis",
+    "label": "Аналіз рахунку",
+    "module": "engine",
+    "required": [
+     "org",
+     "from",
+     "to",
+     "account"
+    ]
+   },
+   {
+    "code": "subconto_analysis",
+    "label": "Аналіз субконто",
+    "module": "engine",
+    "required": [
+     "org",
+     "from",
+     "to",
+     "kind"
+    ]
+   },
+   {
+    "code": "chess_sheet",
+    "label": "Шахова відомість",
+    "module": "engine",
+    "required": [
+     "org",
+     "from",
+     "to"
+    ]
+   },
+   {
+    "code": "entries_journal",
+    "label": "Журнал проводок",
+    "module": "engine",
+    "required": [
+     "org",
+     "from",
+     "to"
+    ]
+   },
+   {
+    "code": "document_movements",
+    "label": "Результат проведення",
+    "module": "engine",
+    "required": [
+     "id"
+    ]
+   },
+   {
+    "code": "journal_order",
+    "label": "Журнал-ордер і відомість за рахунком",
+    "module": "engine",
+    "required": [
+     "org",
+     "from",
+     "to",
+     "account"
+    ]
+   },
+   {
+    "code": "register_356",
+    "label": "Регістри обліку (журнали-ордери, наказ № 356)",
+    "module": "engine",
+    "required": [
+     "org",
+     "from",
+     "to",
+     "form"
+    ]
+   },
+   {
+    "code": "general_ledger",
+    "label": "Головна книга",
+    "module": "engine",
+    "required": [
+     "org",
+     "from",
+     "to"
+    ]
+   },
+   {
+    "code": "accounting_policy",
+    "label": "Наказ про облікову політику",
+    "module": "engine",
+    "required": [
+     "org",
+     "date"
+    ]
+   },
+   {
+    "code": "register_report",
+    "label": "Регістри накопичення",
+    "module": "engine",
+    "required": [
+     "org",
+     "from",
+     "to",
+     "register"
+    ]
+   },
+   {
+    "code": "audit_journal",
+    "label": "Журнал змін",
+    "module": "engine",
+    "required": []
+   },
+   {
+    "code": "register_reconciliation",
+    "label": "Звірка регістрів з рахунками",
+    "module": "engine",
+    "required": [
+     "org",
+     "to"
+    ]
+   },
+   {
+    "code": "report_builder.custom_report",
+    "label": "Конструктор звітів",
+    "module": "engine",
+    "required": [
+     "org",
+     "to"
+    ]
+   },
+   {
+    "code": "report_builder.custom_report_details",
+    "label": "Розшифровка звіту конструктора",
+    "module": "engine",
+    "required": [
+     "org",
+     "to"
+    ]
+   }
+  ],
+  "registers": [
+   {
+    "code": "stock",
+    "label": "Товари на складах",
+    "module": "engine"
+   },
+   {
+    "code": "settlements",
+    "label": "Розрахунки з контрагентами",
+    "module": "engine"
+   },
+   {
+    "code": "cash",
+    "label": "Грошові кошти",
+    "module": "engine"
+   },
+   {
+    "code": "vat_events",
+    "label": "Події ПДВ",
+    "module": "engine"
+   },
+   {
+    "code": "accountable",
+    "label": "Розрахунки з підзвітними особами",
+    "module": "engine"
+   }
+  ],
+  "regforms": []
+ },
+ "guides": [
+  {
+   "topic": "getting_started",
+   "label": "Почати роботу з базою",
+   "readOnly": true
+  },
+  {
+   "topic": "month_status",
+   "label": "Стан закриття місяця і що заважає закрити",
+   "readOnly": true
+  },
+  {
+   "topic": "account_balance",
+   "label": "Сальдо й обороти рахунку на дату чи за період",
+   "readOnly": true
+  },
+  {
+   "topic": "explain_amount",
+   "label": "Чому стільки — пояснення числа документа",
+   "readOnly": true
+  },
+  {
+   "topic": "post_sale",
+   "label": "Провести реалізацію товарів",
+   "readOnly": false
+  },
+  {
+   "topic": "receive_payment",
+   "label": "Отримати оплату від покупця",
+   "readOnly": false
+  },
+  {
+   "topic": "close_month",
+   "label": "Закрити місяць",
+   "readOnly": false
+  },
+  {
+   "topic": "create_counterparty",
+   "label": "Створити контрагента і договір",
+   "readOnly": false
+  },
+  {
+   "topic": "create_document",
+   "label": "Створити документ будь-якого типу",
+   "readOnly": false
+  },
+  {
+   "topic": "purchase_goods",
+   "label": "Оприбуткувати товари від постачальника",
+   "readOnly": false
+  },
+  {
+   "topic": "trial_balance",
+   "label": "Переглянути ОСВ і картку рахунку",
+   "readOnly": true
+  },
+  {
+   "topic": "opening_balances",
+   "label": "Ввести початкові залишки",
+   "readOnly": false
+  },
+  {
+   "topic": "fixed_asset",
+   "label": "Ввести основний засіб і нарахувати амортизацію",
+   "readOnly": false
+  },
+  {
+   "topic": "payroll_month",
+   "label": "Нарахувати й виплатити зарплату",
+   "readOnly": false
+  },
+  {
+   "topic": "correct_closed_month",
+   "label": "Виправити документ у закритому місяці",
+   "readOnly": false
+  },
+  {
+   "topic": "close_year",
+   "label": "Закрити рік і затвердити фінзвітність",
+   "readOnly": false
+  }
+ ],
+ "next": "Повний опис модуля більший за 96 КБ: api.module {code: \"ns.<простір з namespaces>\", detail: \"FULL\"} — повні описи методів простору; api.method {name} — одного методу",
+ "namespaces": [
+  {
+   "code": "api",
+   "label": "Опис API для людей і агентів",
+   "methods": 7
+  },
+  {
+   "code": "attachment",
+   "label": "Файли документів і довідників: скани договорів, первинних документів",
+   "methods": 4
+  },
+  {
+   "code": "audit",
+   "label": "Журнал змін",
+   "methods": 6
+  },
+  {
+   "code": "catalog",
+   "label": "Довідники: перелік, елемент, запис, версії",
+   "methods": 9
+  },
+  {
+   "code": "closing",
+   "label": "Закриття місяця і року: стан, перегляд, закриття, відкриття",
+   "methods": 7
+  },
+  {
+   "code": "doc",
+   "label": "Документи: заготовка, запис, проведення, проводки, версії",
+   "methods": 19
+  },
+  {
+   "code": "integrity",
+   "label": "Перевірка цілісності обліку",
+   "methods": 3
+  },
+  {
+   "code": "meta",
+   "label": "Модель: типи документів, довідників, звітів, регістрів, план рахунків",
+   "methods": 13
+  },
+  {
+   "code": "org",
+   "label": "Організація: створення, реквізити",
+   "methods": 5
+  },
+  {
+   "code": "params",
+   "label": "Норми законодавства з датою дії",
+   "methods": 5
+  },
+  {
+   "code": "period",
+   "label": "Дата заборони змін",
+   "methods": 2
+  },
+  {
+   "code": "policy",
+   "label": "Облікова політика",
+   "methods": 2
+  },
+  {
+   "code": "rates",
+   "label": "Курси валют",
+   "methods": 3
+  },
+  {
+   "code": "report",
+   "label": "Звіти",
+   "methods": 8
+  },
+  {
+   "code": "reportBuilder",
+   "label": "Конструктор звітів",
+   "methods": 4
+  },
+  {
+   "code": "rpc",
+   "label": "Повний документ OpenRPC",
+   "methods": 1
+  },
+  {
+   "code": "settlements",
+   "label": "Розрахунки з контрагентами",
+   "methods": 1
+  },
+  {
+   "code": "system",
+   "label": "Система: версія, скидання",
+   "methods": 2
+  },
+  {
+   "code": "user",
+   "label": "Користувачі",
+   "methods": 9
+  }
+ ],
+ "clientMethods": [
+  "choice.links.calculate",
+  "setup.draft.get",
+  "setup.draft.set",
+  "ui.prefs.get",
+  "ui.prefs.set"
+ ],
+ "fullByNamespace": true
+}

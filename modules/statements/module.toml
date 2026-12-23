@@ -1,0 +1,9 @@
+code = "statements"
+name = "Фінансова звітність"
+tier = "ledger"
+type = "StatementsModule"
+order = 230
+
+[[client]]
+file = "../../engine/app/lib/features/statements/statements_module.dart"
+name = "statementsModule"

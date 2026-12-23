@@ -1,0 +1,221 @@
+{
+  "method": "print.document",
+  "examples": [
+    {
+      "name": "Казначей друкує виплату (Ctrl+P) — друкована форма формується",
+      "description": "Сценарій «Казначей друкує виплату зарплати, але не змінює й не проводить її», крок 4 «Казначей друкує виплату (Ctrl+P) — друкована форма формується»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$paid"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "fileName": "Платіжна відомість ВЗП-000001 від 05.04.2026.pdf",
+          "contentType": "application/pdf",
+          "pages": 1,
+          "base64": "JVBERi0xLjcKJYCA…"
+        },
+        "x-truncated": {
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "access/treasurer-salary-payment-print-qf0166",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Закупівля двох партій і реалізація із собівартістю за ФІФО",
+      "description": "Сценарій «Закупівля двох партій і реалізація із собівартістю за ФІФО», підсумкові перевірки",
+      "params": [
+        {
+          "name": "id",
+          "value": "$s1"
+        },
+        {
+          "name": "form",
+          "value": "trade.sales_waybill"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "fileName": "Видаткова накладна РН-000001 від 20.01.2026.pdf",
+          "contentType": "application/pdf",
+          "pages": 1,
+          "base64": "JVBERi0xLjcKJYCA…"
+        },
+        "x-truncated": {
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "_examples/purchase-and-sale-fifo",
+        "step": null,
+        "implicit": true
+      }
+    },
+    {
+      "name": "Рахунок, акт, накладна й акт звірки нерезиденту англійською і двома мовами; акт звірки у валюті договору й у гривні",
+      "description": "Сценарій «Рахунок, акт, накладна й акт звірки нерезиденту англійською і двома мовами; акт звірки у валюті договору й у гривні», перевірка кроку 2",
+      "params": [
+        {
+          "name": "id",
+          "value": "$inv"
+        },
+        {
+          "name": "form",
+          "value": "trade.invoice"
+        },
+        {
+          "name": "language",
+          "value": "EN"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "fileName": "Invoice RP-000001 dated 10.10.2026.pdf",
+          "contentType": "application/pdf",
+          "pages": 1,
+          "base64": "JVBERi0xLjcKJYCA…"
+        },
+        "x-truncated": {
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "trade/print-english-nonresident",
+        "step": 2,
+        "implicit": true
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Друк документа з некоректним ідентифікатором",
+      "description": "Сценарій «Параметри методів модулів — місяць, рік, перелік, список, булеві», крок 14 «Друк документа з некоректним ідентифікатором»",
+      "params": [
+        {
+          "name": "id",
+          "value": "x"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Документ»: некоректний ідентифікатор",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "id",
+              "message": "Поле «Документ»: некоректний ідентифікатор",
+              "code": "WRONG_UUID",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/id"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/module-params",
+        "step": 14,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Надрукувати пошкоджений документ — відмова 1010 з назвою поля, а не накладна в гривнях",
+      "description": "Сценарій «Пошкоджений «Договір» у збереженій реалізації — журнал показує рядок з позначкою, форма відкривається, проведення, друк і «на підставі» відмовляють з назвою поля», крок 9 «Надрукувати пошкоджений документ — відмова 1010 з назвою поля, а не накладна в гривнях»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$big"
+        }
+      ],
+      "error": {
+        "code": 1010,
+        "message": "Збережене значення пошкоджено — виправте поле й запишіть. Поле «Договір»: некоректний ідентифікатор «ЗЛАМАНО»; Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»; Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+        "data": {
+          "kind": "DAMAGED",
+          "messages": [
+            {
+              "field": "contract",
+              "message": "Поле «Договір»: некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "goods[0].contract",
+              "message": "Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "goods[0].contract",
+              "message": "Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "goods[0].contract",
+              "message": "Товари, рядок 1: поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "contract",
+              "message": "Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "contract",
+              "message": "Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            },
+            {
+              "field": "contract",
+              "message": "Поле «contract»: Некоректний ідентифікатор «ЗЛАМАНО»",
+              "code": "DAMAGED"
+            }
+          ],
+          "document": "$big"
+        }
+      },
+      "x-source": {
+        "case": "trade/damaged-stored-document-journal-and-form",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Реєстр зарплатного проєкту з виплати через банк: друкована форма і файл CSV (загальний формат і шаблон банку), працівник без картрахунку, виплата з каси, право друку",
+      "description": "Сценарій «Реєстр зарплатного проєкту з виплати через банк: друкована форма і файл CSV (загальний формат і шаблон банку), працівник без картрахунку, виплата з каси, право друку», перевірка кроку 10",
+      "params": [
+        {
+          "name": "id",
+          "value": "$cash"
+        },
+        {
+          "name": "form",
+          "value": "payroll.bank_register"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Друкована форма «Реєстр на зарахування коштів на картрахунки працівників» не застосовується до документа «Виплата зарплати» № ВЗП-000003 від 07.04.2026. Для нього призначено: «Платіжна відомість»",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "printForm",
+          "id": "payroll.bank_register"
+        }
+      },
+      "x-source": {
+        "case": "payroll/bank-register-salary-project",
+        "step": 10,
+        "implicit": true
+      }
+    }
+  ],
+  "wrote": true
+}

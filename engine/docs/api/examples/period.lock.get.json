@@ -1,0 +1,29 @@
+{
+  "method": "period.lock.get",
+  "examples": [
+    {
+      "name": "Рік закрито — дата заборони змін 31.12.2026",
+      "description": "Сценарій «Демо-шаблон 2026 — робоча дата, працівники, стани ЄРПН і налаштування декларації ПДВ», крок 4 «Рік закрито — дата заборони змін 31.12.2026»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "lockDate": "2026-12-31"
+        }
+      },
+      "x-source": {
+        "case": "_examples/agent-first-look",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,29 @@
+error[E0616]: field `recalculation` of struct `ReviewMeta` is private
+  --> tests/seal_ui/review_meta_fields.rs:20:7
+   |
+20 |     m.recalculation = true;
+   |       ^^^^^^^^^^^^^ private field
+
+error[E0616]: field `owner` of struct `ReviewMeta` is private
+  --> tests/seal_ui/review_meta_fields.rs:21:7
+   |
+21 |     m.owner = "engine".to_string();
+   |       ^^^^^ private field
+
+error[E0616]: field `adapter` of struct `ReviewMeta` is private
+  --> tests/seal_ui/review_meta_fields.rs:22:7
+   |
+22 |     m.adapter = true;
+   |       ^^^^^^^ private field
+
+error[E0616]: field `subjects` of struct `ReviewMeta` is private
+  --> tests/seal_ui/review_meta_fields.rs:23:7
+   |
+23 |     m.subjects = new().subjects;
+   |       ^^^^^^^^ private field
+
+error[E0616]: field `subjects` of struct `ReviewMeta` is private
+  --> tests/seal_ui/review_meta_fields.rs:23:24
+   |
+23 |     m.subjects = new().subjects;
+   |                        ^^^^^^^^ private field

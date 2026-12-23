@@ -1,0 +1,77 @@
+{
+  "method": "audit.operation.list",
+  "examples": [
+    {
+      "name": "Журнал змін — жодної операції агента",
+      "description": "Сценарій «Пробний запуск запису й проведення документа токеном лише для читання — дозволено, нічого не записано; без dryRun — відмова», крок 12 «Журнал змін — жодної операції агента»",
+      "params": [
+        {
+          "name": "actorKind",
+          "value": "AGENT"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [],
+          "nextCursor": null
+        }
+      },
+      "x-source": {
+        "case": "api/agent-read-dry-run",
+        "step": 12,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Період без операцій",
+      "description": "Сценарій «Фільтри журналу змін — користувач, організація, вид об'єкта, пошук, курсор», крок 16 «Період без операцій»",
+      "params": [
+        {
+          "name": "from",
+          "value": "2020-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2020-12-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [],
+          "nextCursor": null
+        }
+      },
+      "x-source": {
+        "case": "audit/journal-filters",
+        "step": 16,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Записів «closing» немає — закриття записано на місяці",
+      "description": "Сценарій «Журнал змін — зміна одного об'єкта показує один об'єкт», крок 19 «Записів «closing» немає — закриття записано на місяці»",
+      "params": [
+        {
+          "name": "entity",
+          "value": "CLOSING"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [],
+          "nextCursor": null
+        }
+      },
+      "x-source": {
+        "case": "audit/one-object-one-record",
+        "step": 19,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

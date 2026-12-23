@@ -1,0 +1,13 @@
+error[E0053]: method `take` has an incompatible type for trait
+  --> tests/seal_ui/closing_snapshot_writes.rs:12:24
+   |
+12 |     fn take(&self, tx: &mut WriteCtx<'_>, org: &Id, _period: Period) -> Result<Option<Value>> {
+   |                        ^^^^^^^^^^^^^^^^^ types differ in mutability
+   |
+   = note: expected signature `fn(&Snapshot, &dyn PostingReads, &Id, Period) -> Result<Option<Value>, Error>`
+              found signature `fn(&Snapshot, &mut engine::WriteCtx<'_>, &Id, Period) -> Result<Option<Value>, Error>`
+help: change the parameter type to match the trait
+   |
+12 -     fn take(&self, tx: &mut WriteCtx<'_>, org: &Id, _period: Period) -> Result<Option<Value>> {
+12 +     fn take(&self, tx: &dyn PostingReads, org: &Id, _period: Period) -> Result<Option<Value>> {
+   |

@@ -1,0 +1,89 @@
+{
+  "method": "vat.dataTable.set",
+  "examples": [
+    {
+      "name": "Таблиця даних платника (код УКТЗЕД 1701) — щоб ПН не зупинили",
+      "description": "Сценарій «Реалізація з передоплатою — перша подія, ПН, ЄРПН і декларація з ПДВ», крок 1 «Таблиця даних платника (код УКТЗЕД 1701) — щоб ПН не зупинили»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "codes",
+          "value": [
+            {
+              "kind": "UKTZED",
+              "code": "1701"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "codes": [
+            {
+              "kind": "UKTZED",
+              "code": "1701"
+            }
+          ],
+          "updatedAt": "2026-02-28T10:00:00Z"
+        }
+      },
+      "x-source": {
+        "case": "_examples/sale-with-prepayment-vat",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Таблиця даних платника ПДВ — рядок без коду",
+      "description": "Сценарій «Параметри методів модулів — місяць, рік, перелік, список, булеві», крок 3 «Таблиця даних платника ПДВ — рядок без коду»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "codes",
+          "value": [
+            {
+              "kind": "UKTZED",
+              "code": "1701"
+            },
+            {
+              "kind": "KVED"
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Коди таблиці даних, рядок 2: не заповнено поле «Код»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "codes[1].code",
+              "message": "Коди таблиці даних, рядок 2: не заповнено поле «Код»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/codes/1/code"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/module-params",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

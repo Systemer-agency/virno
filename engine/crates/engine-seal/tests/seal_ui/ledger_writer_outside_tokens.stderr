@@ -1,0 +1,64 @@
+error[E0603]: tuple struct constructor `DerivedCap` is private
+  --> tests/seal_ui/ledger_writer_outside_tokens.rs:10:60
+   |
+10 |     let _ = ctx.ledger(&engine::platform::ledger::derived::DerivedCap(()));
+   |                                                            ^^^^^^^^^^ private tuple struct constructor
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/derived.rs
+   |
+   | pub struct DerivedCap(());
+   |                       -- a constructor is private if any of the fields is private
+   |
+note: the tuple struct constructor `DerivedCap` is defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/ledger/derived.rs
+   |
+   | pub struct DerivedCap(());
+   | ^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: the trait bound `Mine: engine::platform::ledger::writer::caps::sealed::Token` is not satisfied
+ --> tests/seal_ui/ledger_writer_outside_tokens.rs:7:20
+  |
+7 | impl LedgerCap for Mine {}
+  |                    ^^^^ unsatisfied trait bound
+  |
+help: the trait `engine::platform::ledger::writer::caps::sealed::Token` is not implemented for `Mine`
+ --> tests/seal_ui/ledger_writer_outside_tokens.rs:6:1
+  |
+6 | struct Mine;
+  | ^^^^^^^^^^^
+help: the following other types implement trait `engine::platform::ledger::writer::caps::sealed::Token`
+ --> $WORKSPACE/engine/crates/engine/src/platform/ledger/writer/caps.rs
+  |
+  | impl sealed::Token for crate::platform::document::posting::PostingCap {}
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `PostingCap`
+  | impl LedgerCap for crate::platform::document::posting::PostingCap {}
+  | impl sealed::Token for crate::platform::ledger::derived::DerivedCap {}
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `DerivedCap`
+  | impl LedgerCap for crate::platform::ledger::derived::DerivedCap {}
+  | impl sealed::Token for crate::platform::closing::TrialCap {}
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `TrialCap`
+  | impl LedgerCap for crate::platform::closing::TrialCap {}
+  | impl sealed::Token for BooksCap {}
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `BooksCap`
+note: required by a bound in `LedgerCap`
+ --> $WORKSPACE/engine/crates/engine/src/platform/ledger/writer/caps.rs
+  |
+  | pub trait LedgerCap: sealed::Token {}
+  |                      ^^^^^^^^^^^^^ required by this bound in `LedgerCap`
+  = note: `LedgerCap` is a "sealed trait", because to implement it you also need to implement `engine::platform::ledger::writer::caps::sealed::Token`, which is not accessible; this is usually done to force you to use one of the provided types that already implement it
+  = help: the following types implement the trait:
+            engine::posting::PostingCap
+            engine::platform::ledger::derived::DerivedCap
+            engine::closing::TrialCap
+            engine::platform::ledger::writer::BooksCap
+
+error[E0624]: associated function `new` is private
+  --> tests/seal_ui/ledger_writer_outside_tokens.rs:11:69
+   |
+11 |     let _ = ctx.ledger(&engine::platform::ledger::writer::BooksCap::new());
+   |                                                                     ^^^ private associated function
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/writer/caps.rs
+   |
+   |     pub(in crate::platform::ledger) fn new() -> Self {
+   |     ------------------------------------------------ private associated function defined here

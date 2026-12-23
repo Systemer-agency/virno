@@ -1,0 +1,46 @@
+{
+  "method": "profitTax.capitalWithdrawalTax.get",
+  "examples": [
+    {
+      "name": "ПнВК за 2026 рік — 0,00 (рішення не є подією, виплат немає)",
+      "description": "Сценарій «Дивіденди резидента Дія Сіті на особливих умовах: ПДФО 5 % і ВЗ 5 % під час нарахування, ПнВК 9 % датою кожної виплати з суми до утримання податків (часткова виплата — з її частини)», крок 4 «ПнВК за 2026 рік — 0,00 (рішення не є подією, виплат немає)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "year": 2026,
+          "from": "2026-01-01",
+          "to": "2026-12-31",
+          "special": true,
+          "kinds": [],
+          "base": "0.00",
+          "credit": "0.00",
+          "tax": "0.00",
+          "period": "YEAR",
+          "periodEnd": "2026-12-31",
+          "filingDeadline": "2027-03-01",
+          "paymentDeadline": "2027-03-11",
+          "lossOfStatusEnd": null,
+          "notes": []
+        }
+      },
+      "x-source": {
+        "case": "finance/dividends-diia-special-capital-tax-on-payment",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

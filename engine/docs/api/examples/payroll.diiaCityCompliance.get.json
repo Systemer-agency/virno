@@ -1,0 +1,32 @@
+{
+  "method": "payroll.diiaCityCompliance.get",
+  "examples": [
+    {
+      "name": "Попередня оцінка нічого не записує — місяць не перевірено, проводок немає",
+      "description": "Сценарій «Дія Сіті: попередня оцінка листопада до закриття — 1 129,55 € < 1 200 €, донарахування ПДФО 63 700,00 і ЄСВ 90 678,94 — закриття дає ті самі числа до копійки», крок 5 «Попередня оцінка нічого не записує — місяць не перевірено, проводок немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-11"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "checked": false
+        }
+      },
+      "x-source": {
+        "case": "payroll/diia-city-preview-equals-closing-not-met",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

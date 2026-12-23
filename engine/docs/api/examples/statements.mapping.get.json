@@ -1,0 +1,249 @@
+{
+  "method": "statements.mapping.get",
+  "examples": [
+    {
+      "name": "Відповідність рахунків рядкам балансу і звіту про фінрезультати",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 20 «Відповідність рахунків рядкам балансу і звіту про фінрезультати»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "version": "1-м@2026.1, 2-м@2026.1, 2-мс@2026.1",
+          "balanceSheet": {
+            "lines": [
+              {
+                "code": "",
+                "label": "АКТИВ",
+                "kind": "HEADER",
+                "section": "assets",
+                "normal": "DR",
+                "bracket": false,
+                "level": 0,
+                "anySign": false
+              },
+              {
+                "code": "",
+                "label": "I. Необоротні активи",
+                "kind": "HEADER",
+                "section": "assets",
+                "normal": "DR",
+                "bracket": false,
+                "level": 0,
+                "anySign": false
+              },
+              {
+                "code": "1000",
+                "label": "Нематеріальні активи",
+                "kind": "FORMULA",
+                "section": "assets",
+                "normal": "DR",
+                "bracket": false,
+                "formula": "1001-1002",
+                "others": [
+                  "1002",
+                  "1001"
+                ],
+                "level": 0,
+                "anySign": false
+              }
+            ],
+            "rules": [
+              {
+                "prefix": "10",
+                "dr": "1011",
+                "cr": "1011"
+              },
+              {
+                "prefix": "11",
+                "dr": "1011",
+                "cr": "1011"
+              },
+              {
+                "prefix": "12",
+                "dr": "1001",
+                "cr": "1001"
+              }
+            ],
+            "memos": [
+              {
+                "code": "1103",
+                "label": "у тому числі готова продукція",
+                "kind": "MEMO",
+                "section": "assets",
+                "normal": "DR",
+                "bracket": false,
+                "rules": [
+                  "…"
+                ],
+                "parent": "1100",
+                "level": 1,
+                "anySign": false
+              },
+              {
+                "code": "1136",
+                "label": "у тому числі з податку на прибуток",
+                "kind": "MEMO",
+                "section": "assets",
+                "normal": "DR",
+                "bracket": false,
+                "rules": [
+                  "…"
+                ],
+                "parent": "1135",
+                "level": 1,
+                "anySign": false
+              },
+              {
+                "code": "1621",
+                "label": "у тому числі з податку на прибуток",
+                "kind": "MEMO",
+                "section": "liabilities",
+                "normal": "CR",
+                "bracket": false,
+                "rules": [
+                  "…"
+                ],
+                "parent": "1620",
+                "level": 1,
+                "anySign": false
+              }
+            ],
+            "excluded": [
+              "00"
+            ]
+          },
+          "incomeStatement": {
+            "lines": [
+              {
+                "code": "2000",
+                "label": "Чистий дохід від реалізації продукції (товарів, робіт, послуг)",
+                "kind": "ACCOUNTS",
+                "section": "",
+                "normal": "DR",
+                "bracket": false,
+                "rules": [
+                  "…"
+                ],
+                "level": 0,
+                "anySign": false
+              },
+              {
+                "code": "2120",
+                "label": "Інші операційні доходи",
+                "kind": "ACCOUNTS",
+                "section": "",
+                "normal": "DR",
+                "bracket": false,
+                "rules": [
+                  "…"
+                ],
+                "level": 0,
+                "anySign": false
+              },
+              {
+                "code": "2240",
+                "label": "Інші доходи",
+                "kind": "ACCOUNTS",
+                "section": "",
+                "normal": "DR",
+                "bracket": false,
+                "rules": [
+                  "…"
+                ],
+                "level": 0,
+                "anySign": false
+              }
+            ],
+            "micro": {
+              "form": "2-мс",
+              "lines": [
+                {
+                  "code": "2000",
+                  "label": "Чистий дохід від реалізації продукції (товарів, робіт, послуг)",
+                  "kind": "ACCOUNTS",
+                  "section": "",
+                  "normal": "DR",
+                  "bracket": false,
+                  "rules": "…",
+                  "level": 0,
+                  "anySign": false
+                },
+                {
+                  "code": "2160",
+                  "label": "Інші доходи",
+                  "kind": "ACCOUNTS",
+                  "section": "",
+                  "normal": "DR",
+                  "bracket": false,
+                  "rules": "…",
+                  "level": 0,
+                  "anySign": false
+                },
+                {
+                  "code": "2280",
+                  "label": "Разом доходи (2000 + 2160)",
+                  "kind": "FORMULA",
+                  "section": "",
+                  "normal": "DR",
+                  "bracket": false,
+                  "formula": "2000+2160",
+                  "others": "…",
+                  "level": 0,
+                  "anySign": false
+                }
+              ]
+            },
+            "elements": {
+              "class8": [
+                [
+                  "80",
+                  "MATERIALS"
+                ],
+                [
+                  "81",
+                  "LABOR"
+                ],
+                [
+                  "82",
+                  "SOCIAL"
+                ]
+              ],
+              "costAccounts": [
+                "23",
+                "24",
+                "91"
+              ],
+              "internal": [
+                "23",
+                "24",
+                "25"
+              ]
+            }
+          }
+        },
+        "x-truncated": {
+          "/balanceSheet/lines": 47,
+          "/balanceSheet/rules": 81,
+          "/incomeStatement/lines": 8,
+          "/incomeStatement/elements/class8": 2,
+          "/incomeStatement/elements/costAccounts": 3,
+          "/incomeStatement/elements/internal": 8,
+          "/incomeStatement/micro/lines": 7,
+          "/balanceSheet/memos/0/rules/0": 5,
+          "/balanceSheet/memos/1/rules/0": 5,
+          "/balanceSheet/memos/2/rules/0": 5,
+          "/incomeStatement/lines/0/rules/0": 7,
+          "/incomeStatement/lines/1/rules/0": 7,
+          "…": 4
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 20,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

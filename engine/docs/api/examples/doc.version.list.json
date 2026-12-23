@@ -1,0 +1,44 @@
+{
+  "method": "doc.version.list",
+  "examples": [
+    {
+      "name": "Документ залишків — одна версія",
+      "description": "Сценарій «Перенесення з BAS — повторний імпорт тих самих файлів без змін», крок 6 «Документ залишків — одна версія»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$opening_balance:ВЗ-000001:2025-12-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "version": 1,
+            "action": "POST",
+            "actionLabel": "Проведено",
+            "status": "POSTED",
+            "changedAt": "2026-01-15T10:00:00Z",
+            "user": {
+              "id": "$user:Система",
+              "name": "Система"
+            },
+            "contentChanged": true,
+            "module": {
+              "code": "engine",
+              "label": "Ядро",
+              "version": "0.23.0"
+            }
+          }
+        ]
+      },
+      "x-source": {
+        "case": "migration/reimport-idempotent",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

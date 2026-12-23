@@ -1,0 +1,31 @@
+{
+  "method": "infobase.copy",
+  "examples": [
+    {
+      "name": "Копія бази для навчання",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 29 «Копія бази для навчання»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$base"
+        },
+        {
+          "name": "name",
+          "value": "Навчальна"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$copy"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 29,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

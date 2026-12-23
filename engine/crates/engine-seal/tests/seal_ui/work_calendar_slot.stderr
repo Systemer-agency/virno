@@ -1,0 +1,10 @@
+error[E0624]: method `slot_mut` is private
+ --> tests/seal_ui/work_calendar_slot.rs:5:9
+  |
+5 |     app.slot_mut::<dyn engine::WorkCalendar>();
+  |         ^^^^^^^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/app/builder.rs
+  |
+  |     pub(crate) fn slot_mut<T: Any + Default + Send + Sync>(&mut self) -> &mut T {
+  |     --------------------------------------------------------------------------- private method defined here

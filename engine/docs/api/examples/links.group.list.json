@@ -1,0 +1,154 @@
+{
+  "method": "links.group.list",
+  "examples": [
+    {
+      "name": "Догрузка групи з 20 — оплати 21–25 березня, більше немає",
+      "description": "Сценарій «Пов'язані документи — 25 оплат рахунку: 20 у групі й «ще 5», догрузка решти», крок 28 «Догрузка групи з 20 — оплати 21–25 березня, більше немає»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$inv"
+        },
+        {
+          "name": "node",
+          "value": "$inv"
+        },
+        {
+          "name": "kind",
+          "value": "PAYS"
+        },
+        {
+          "name": "offset",
+          "value": 20
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "children": [
+            {
+              "id": "$p21",
+              "type": "cash.bank_receipt",
+              "typeLabel": "Надходження на банківський рахунок",
+              "number": "НР-000021",
+              "date": "2026-03-21",
+              "status": "POSTED",
+              "deletionMark": false,
+              "total": "10.00",
+              "counterparty": "$buyer",
+              "counterparty$": "ТОВ «Альфа-Маркет»",
+              "current": false,
+              "link": {
+                "kind": "PAYS",
+                "field": "invoice",
+                "fieldLabel": "Рахунок на оплату",
+                "also": []
+              },
+              "children": []
+            },
+            {
+              "id": "$cash.bank_receipt:НР-000022:2026-03-22",
+              "type": "cash.bank_receipt",
+              "typeLabel": "Надходження на банківський рахунок",
+              "number": "НР-000022",
+              "date": "2026-03-22",
+              "status": "POSTED",
+              "deletionMark": false,
+              "total": "10.00",
+              "counterparty": "$buyer",
+              "counterparty$": "ТОВ «Альфа-Маркет»",
+              "current": false,
+              "link": {
+                "kind": "PAYS",
+                "field": "invoice",
+                "fieldLabel": "Рахунок на оплату",
+                "also": []
+              },
+              "children": []
+            },
+            {
+              "id": "$cash.bank_receipt:НР-000023:2026-03-23",
+              "type": "cash.bank_receipt",
+              "typeLabel": "Надходження на банківський рахунок",
+              "number": "НР-000023",
+              "date": "2026-03-23",
+              "status": "POSTED",
+              "deletionMark": false,
+              "total": "10.00",
+              "counterparty": "$buyer",
+              "counterparty$": "ТОВ «Альфа-Маркет»",
+              "current": false,
+              "link": {
+                "kind": "PAYS",
+                "field": "invoice",
+                "fieldLabel": "Рахунок на оплату",
+                "also": []
+              },
+              "children": []
+            }
+          ],
+          "more": 0
+        },
+        "x-truncated": {
+          "/children": 2
+        }
+      },
+      "x-source": {
+        "case": "engine-core/related/budget-and-more",
+        "step": 28,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Рівно одне — вид зв'язку або «За розрахунками»",
+      "description": "Сценарій «Пов'язані документи — 25 оплат рахунку: 20 у групі й «ще 5», догрузка решти», крок 29 «Рівно одне — вид зв'язку або «За розрахунками»»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$inv"
+        },
+        {
+          "name": "node",
+          "value": "$inv"
+        },
+        {
+          "name": "kind",
+          "value": "PAYS"
+        },
+        {
+          "name": "settlement",
+          "value": true
+        },
+        {
+          "name": "offset",
+          "value": 0
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вкажіть рівно одне: вид зв'язку або «За розрахунками»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "kind",
+              "message": "Вкажіть рівно одне: вид зв'язку або «За розрахунками»",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/kind"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/related/budget-and-more",
+        "step": 29,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

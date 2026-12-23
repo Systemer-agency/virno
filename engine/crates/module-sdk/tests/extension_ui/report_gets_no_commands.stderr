@@ -1,0 +1,5 @@
+error[E0599]: no method named `command` found for mutable reference `&mut dyn ReadHost` in the current scope
+  --> tests/extension_ui/report_gets_no_commands.rs:13:14
+   |
+13 |         host.command(CommandCall::RegisterWrite(RegisterWrite {
+   |         -----^^^^^^^ method not found in `&mut dyn ReadHost`

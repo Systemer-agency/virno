@@ -1,0 +1,33 @@
+{
+  "method": "server.network.get",
+  "examples": [
+    {
+      "name": "Мережеві налаштування",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 11 «Мережеві налаштування»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "enabled": false,
+          "active": false,
+          "bind": "0.0.0.0",
+          "port": 17399,
+          "addresses": [
+            "http://192.0.2.1:17399/"
+          ],
+          "hostnames": [],
+          "idleHours": 12,
+          "restartRequired": false,
+          "usersWithoutPassword": 0,
+          "local": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

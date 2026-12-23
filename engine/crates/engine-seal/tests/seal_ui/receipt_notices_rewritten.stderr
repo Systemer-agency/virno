@@ -1,0 +1,5 @@
+error[E0616]: field `0` of struct `engine::notice::Notices` is private
+ --> tests/seal_ui/receipt_notices_rewritten.rs:6:7
+  |
+6 |     n.0 = Default::default();
+  |       ^ private field

@@ -1,0 +1,248 @@
+{
+  "method": "production.plannedCost.fill",
+  "examples": [
+    {
+      "name": "Повторне заповнення не дублює рядків",
+      "description": "Сценарій «Встановлення планової собівартості — «Заповнити за специфікацією» ставить статтю «Матеріали»», крок 5 «Повторне заповнення не дублює рядків»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "production.planned_cost_setting",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {},
+            "tables": {
+              "rows": [
+                {
+                  "product": "$bread",
+                  "expenseItem": "$expense_item:production_materials",
+                  "amount": "12.3000",
+                  "product$": "Хліб",
+                  "expenseItem$": "Матеріали, передані у виробництво"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id5",
+          "type": "production.planned_cost_setting",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {},
+          "tables": {
+            "rows": [
+              {
+                "product": "$bread",
+                "expenseItem": "$expense_item:production_materials",
+                "amount": "12.3000",
+                "product$": "Хліб",
+                "expenseItem$": "Матеріали, передані у виробництво"
+              }
+            ]
+          },
+          "totals": {
+            "items": 1
+          },
+          "parties": [],
+          "typeLabel": "Встановлення планової собівартості",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "production/planned-cost-fill-by-spec",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Порожня форма з продуктом — стаття «Матеріали» 12,30",
+      "description": "Сценарій «Встановлення планової собівартості — «Заповнити за специфікацією» ставить статтю «Матеріали»», крок 3 «Порожня форма з продуктом — стаття «Матеріали» 12,30»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "production.planned_cost_setting",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {},
+            "tables": {}
+          }
+        },
+        {
+          "name": "item",
+          "value": "$bread"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$filled",
+          "type": "production.planned_cost_setting",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {},
+          "tables": {
+            "rows": [
+              {
+                "product": "$bread",
+                "expenseItem": "$expense_item:production_materials",
+                "amount": "12.3000",
+                "product$": "Хліб",
+                "expenseItem$": "Матеріали, передані у виробництво"
+              }
+            ]
+          },
+          "totals": {
+            "items": 1
+          },
+          "parties": [],
+          "typeLabel": "Встановлення планової собівартості",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "production/planned-cost-fill-by-spec",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Порожня калькуляція без продукту — помилка поля",
+      "description": "Сценарій «Встановлення планової собівартості — «Заповнити за специфікацією» ставить статтю «Матеріали»», крок 6 «Порожня калькуляція без продукту — помилка поля»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "production.planned_cost_setting",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {},
+            "tables": {}
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Вкажіть продукт: у калькуляції ще немає рядків",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "item",
+              "message": "Вкажіть продукт: у калькуляції ще немає рядків",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/header/item"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "production/planned-cost-fill-by-spec",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Матеріал без собівартості на дату — відмова з його назвою",
+      "description": "Сценарій «Встановлення планової собівартості — «Заповнити за специфікацією» ставить статтю «Матеріали»», крок 7 «Матеріал без собівартості на дату — відмова з його назвою»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "production.planned_cost_setting",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {},
+            "tables": {}
+          }
+        },
+        {
+          "name": "item",
+          "value": "$loaf"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "«Батон»: немає собівартості матеріалів на 30.11.2026 — Сіль. Без неї стаття «Матеріали» була б меншою: оприбуткуйте матеріали або задайте напівфабрикатам планову собівартість",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "production/planned-cost-fill-by-spec",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

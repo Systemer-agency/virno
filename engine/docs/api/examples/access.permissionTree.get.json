@@ -1,0 +1,406 @@
+{
+  "method": "access.permissionTree.get",
+  "examples": [
+    {
+      "name": "Каталог прав бачить кожен, хто увійшов",
+      "description": "Сценарій «Вузька роль — чужий документ і методи ролей недоступні (1007), «Адміністратор» і своє — доступні», крок 12 «Каталог прав бачить кожен, хто увійшов»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "count": 1514,
+          "sections": [
+            {
+              "code": "main",
+              "label": "Головне"
+            },
+            {
+              "code": "sales",
+              "label": "Продаж"
+            },
+            {
+              "code": "purchases",
+              "label": "Закупівля"
+            }
+          ],
+          "kinds": [
+            {
+              "kind": "document",
+              "label": "Документи",
+              "objects": [
+                {
+                  "object": "assets.commissioning",
+                  "label": "Введення в експлуатацію необоротних активів",
+                  "module": "assets",
+                  "sections": [
+                    "assets"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                },
+                {
+                  "object": "assets.disposal",
+                  "label": "Вибуття необоротних активів",
+                  "module": "assets",
+                  "sections": [
+                    "assets"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                },
+                {
+                  "object": "assets.held_for_sale",
+                  "label": "Переведення до утримуваних для продажу",
+                  "module": "assets",
+                  "sections": [
+                    "assets"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "catalog",
+              "label": "Довідники",
+              "objects": [
+                {
+                  "object": "analytic_object",
+                  "label": "Об'єкт аналітики",
+                  "module": "engine",
+                  "sections": [
+                    "catalogs"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                },
+                {
+                  "object": "analytic_type",
+                  "label": "Вид аналітики",
+                  "module": "engine",
+                  "sections": [
+                    "catalogs"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                },
+                {
+                  "object": "bank_account",
+                  "label": "Банківський рахунок",
+                  "module": "engine",
+                  "sections": [
+                    "cash",
+                    "catalogs"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "report",
+              "label": "Звіти",
+              "objects": [
+                {
+                  "object": "account_analysis",
+                  "label": "Аналіз рахунку",
+                  "module": "engine",
+                  "sections": [
+                    "reporting"
+                  ],
+                  "actions": [
+                    "…"
+                  ]
+                },
+                {
+                  "object": "account_card",
+                  "label": "Картка рахунку",
+                  "module": "engine",
+                  "sections": [
+                    "reporting"
+                  ],
+                  "actions": [
+                    "…"
+                  ]
+                },
+                {
+                  "object": "accounting_policy",
+                  "label": "Наказ про облікову політику",
+                  "module": "engine",
+                  "sections": [
+                    "main"
+                  ],
+                  "actions": [
+                    "…"
+                  ]
+                }
+              ]
+            }
+          ],
+          "bricks": [
+            {
+              "code": "admin_bases",
+              "label": "Ця база",
+              "module": "engine",
+              "count": 3
+            },
+            {
+              "code": "admin_users",
+              "label": "Користувачі й ролі",
+              "module": "engine",
+              "count": 2
+            },
+            {
+              "code": "assets_view",
+              "label": "ОЗ і НМА: перегляд",
+              "module": "engine",
+              "count": 33
+            }
+          ]
+        },
+        "x-truncated": {
+          "/bricks": 36,
+          "/kinds": 3,
+          "/sections": 13,
+          "/kinds/0/objects": 134,
+          "/kinds/1/objects": 47,
+          "/kinds/2/objects": 107,
+          "/kinds/0/objects/0/actions": 4,
+          "/kinds/0/objects/1/actions": 4,
+          "/kinds/0/objects/2/actions": 4,
+          "/kinds/1/objects/0/actions": 2,
+          "/kinds/1/objects/1/actions": 2,
+          "/kinds/1/objects/2/actions": 2,
+          "…": 21
+        }
+      },
+      "x-source": {
+        "case": "access/narrow-role",
+        "step": 12,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Каталог прав для редактора ролей",
+      "description": "Сценарій «Ролі бази — системні й свої, копія, позначка, ролі користувача, захист від блокування», крок 17 «Каталог прав для редактора ролей»",
+      "params": [
+        {
+          "name": "brick",
+          "value": "period_lock"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "count": 1514,
+          "sections": [
+            {
+              "code": "main",
+              "label": "Головне"
+            },
+            {
+              "code": "sales",
+              "label": "Продаж"
+            },
+            {
+              "code": "purchases",
+              "label": "Закупівля"
+            }
+          ],
+          "kinds": [
+            {
+              "kind": "document",
+              "label": "Документи",
+              "objects": [
+                {
+                  "object": "assets.commissioning",
+                  "label": "Введення в експлуатацію необоротних активів",
+                  "module": "assets",
+                  "sections": [
+                    "assets"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                },
+                {
+                  "object": "assets.disposal",
+                  "label": "Вибуття необоротних активів",
+                  "module": "assets",
+                  "sections": [
+                    "assets"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                },
+                {
+                  "object": "assets.held_for_sale",
+                  "label": "Переведення до утримуваних для продажу",
+                  "module": "assets",
+                  "sections": [
+                    "assets"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "catalog",
+              "label": "Довідники",
+              "objects": [
+                {
+                  "object": "analytic_object",
+                  "label": "Об'єкт аналітики",
+                  "module": "engine",
+                  "sections": [
+                    "catalogs"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                },
+                {
+                  "object": "analytic_type",
+                  "label": "Вид аналітики",
+                  "module": "engine",
+                  "sections": [
+                    "catalogs"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                },
+                {
+                  "object": "bank_account",
+                  "label": "Банківський рахунок",
+                  "module": "engine",
+                  "sections": [
+                    "cash",
+                    "catalogs"
+                  ],
+                  "actions": [
+                    "…",
+                    "…",
+                    "…"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "report",
+              "label": "Звіти",
+              "objects": [
+                {
+                  "object": "account_analysis",
+                  "label": "Аналіз рахунку",
+                  "module": "engine",
+                  "sections": [
+                    "reporting"
+                  ],
+                  "actions": [
+                    "…"
+                  ]
+                },
+                {
+                  "object": "account_card",
+                  "label": "Картка рахунку",
+                  "module": "engine",
+                  "sections": [
+                    "reporting"
+                  ],
+                  "actions": [
+                    "…"
+                  ]
+                },
+                {
+                  "object": "accounting_policy",
+                  "label": "Наказ про облікову політику",
+                  "module": "engine",
+                  "sections": [
+                    "main"
+                  ],
+                  "actions": [
+                    "…"
+                  ]
+                }
+              ]
+            }
+          ],
+          "bricks": [
+            {
+              "code": "admin_bases",
+              "label": "Ця база",
+              "module": "engine",
+              "count": 3
+            },
+            {
+              "code": "admin_users",
+              "label": "Користувачі й ролі",
+              "module": "engine",
+              "count": 2
+            },
+            {
+              "code": "assets_view",
+              "label": "ОЗ і НМА: перегляд",
+              "module": "engine",
+              "count": 33
+            }
+          ]
+        },
+        "x-truncated": {
+          "/bricks": 36,
+          "/kinds": 3,
+          "/sections": 13,
+          "/kinds/0/objects": 134,
+          "/kinds/1/objects": 47,
+          "/kinds/2/objects": 107,
+          "/kinds/0/objects/0/actions": 4,
+          "/kinds/0/objects/1/actions": 4,
+          "/kinds/0/objects/2/actions": 4,
+          "/kinds/1/objects/0/actions": 2,
+          "/kinds/1/objects/1/actions": 2,
+          "/kinds/1/objects/2/actions": 2,
+          "…": 21
+        }
+      },
+      "x-source": {
+        "case": "access/roles",
+        "step": 17,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

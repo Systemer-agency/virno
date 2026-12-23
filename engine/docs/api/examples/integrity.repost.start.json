@@ -1,0 +1,81 @@
+{
+  "method": "integrity.repost.start",
+  "examples": [
+    {
+      "name": "Перепроведення березня без запису (закритий місяць) — ті самі рухи за кожним документом",
+      "description": "Сценарій «Журнал рухів, підсумки й чистота проведення — облік торгівлі за березень і квітень узгоджений», крок 11 «Перепроведення березня без запису (закритий місяць) — ті самі рухи за кожним документом»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-03-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-03-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "reposted": 7,
+          "recorders": 8,
+          "differences": [],
+          "errors": []
+        }
+      },
+      "x-source": {
+        "case": "engine-core/invariants/ledger-journal-and-totals",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Кінець періоду раніше за початок — помилка параметрів",
+      "description": "Сценарій «Журнал рухів, підсумки й чистота проведення — облік торгівлі за березень і квітень узгоджений», крок 13 «Кінець періоду раніше за початок — помилка параметрів»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-04-30"
+        },
+        {
+          "name": "to",
+          "value": "2026-04-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Кінець періоду не може бути раніше за початок",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "to",
+              "message": "Кінець періоду не може бути раніше за початок",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/to"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/invariants/ledger-journal-and-totals",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

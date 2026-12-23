@@ -1,0 +1,24 @@
+# Cargo configuration of the workspace. Cargo reads this file only when
+# it runs from the root of the workspace or below (the release builds change into it first).
+
+# Windows: the C runtime is linked statically, so ledgerd.exe starts on a clean Windows without
+# the Visual C++ Redistributable (vcruntime140.dll). cargo-xwin merges these flags with its own.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# `cargo xtask check-deps` / `cargo xtask metrics` (engine/xtask/README.md): the architecture
+# lint, a small crate that does not depend on the app crates and builds in seconds.
+[alias]
+xtask = "run -q -p xtask --"
+
+# SQLite of rusqlite (bundled) without SQLITE_ENABLE_MEMORY_MANAGEMENT, which libsqlite3-sys turns
+# on: with it every connection of a process shares ONE page cache behind a global mutex. Also
+# without the memory statistics (another global mutex on every allocation). The application never
+# calls sqlite3_release_memory, sqlite3_soft_heap_limit or sqlite3_memory_used. Measured on the
+# accounting scenarios (20 threads): futex calls 183 000 → 15 000, system CPU
+# 12–38 s → 1 s, an area of cases 20–25 % less CPU. https://www.sqlite.org/compile.html
+[env]
+LIBSQLITE3_FLAGS = "-USQLITE_ENABLE_MEMORY_MANAGEMENT -DSQLITE_DEFAULT_MEMSTATUS=0"

@@ -1,0 +1,211 @@
+{
+  "method": "user.create",
+  "examples": [
+    {
+      "name": "Новий користувач",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 32 «Новий користувач»",
+      "params": [
+        {
+          "name": "name",
+          "value": "Ірина Тестова"
+        },
+        {
+          "name": "position",
+          "value": "Бухгалтер"
+        },
+        {
+          "name": "password",
+          "value": "пароль-ірини"
+        },
+        {
+          "name": "roles",
+          "value": [
+            "viewer"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$accountant",
+          "name": "Ірина Тестова",
+          "kind": "PERSON",
+          "position": "Бухгалтер",
+          "hasPassword": true,
+          "mustChangePassword": false,
+          "disabled": false,
+          "version": 1,
+          "createdAt": "2027-01-15T10:00:00Z",
+          "lastLoginAt": null
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 32,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Ірина з паролем без позначки — пароль її",
+      "description": "Сценарій «Пароль від адміністратора — людину створюють лише з паролем, «попросити змінити під час першого входу»», крок 3 «Ірина з паролем без позначки — пароль її»",
+      "params": [
+        {
+          "name": "name",
+          "value": "Ірина Мельник"
+        },
+        {
+          "name": "password",
+          "value": "від-анни-2"
+        },
+        {
+          "name": "roles",
+          "value": [
+            "accountant"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$iryna",
+          "name": "Ірина Мельник",
+          "kind": "PERSON",
+          "position": "",
+          "hasPassword": true,
+          "mustChangePassword": false,
+          "disabled": false,
+          "version": 1,
+          "createdAt": "2026-03-31T10:00:00Z",
+          "lastLoginAt": null
+        }
+      },
+      "x-source": {
+        "case": "access/s1b-password-given",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Олег з паролем від Анни й позначкою «попросити змінити»",
+      "description": "Сценарій «Пароль від адміністратора — людину створюють лише з паролем, «попросити змінити під час першого входу»», крок 2 «Олег з паролем від Анни й позначкою «попросити змінити»»",
+      "params": [
+        {
+          "name": "name",
+          "value": "Олег Петренко"
+        },
+        {
+          "name": "position",
+          "value": "Бухгалтер"
+        },
+        {
+          "name": "password",
+          "value": "від-анни-1"
+        },
+        {
+          "name": "mustChangePassword",
+          "value": true
+        },
+        {
+          "name": "roles",
+          "value": [
+            "accountant"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$oleg",
+          "name": "Олег Петренко",
+          "kind": "PERSON",
+          "position": "Бухгалтер",
+          "hasPassword": true,
+          "mustChangePassword": true,
+          "disabled": false,
+          "version": 1,
+          "createdAt": "2026-03-31T10:00:00Z",
+          "lastLoginAt": null
+        }
+      },
+      "x-source": {
+        "case": "access/s1b-password-given",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома роль нового користувача — 1001, користувача не створено",
+      "description": "Сценарій «Вузька роль — чужий документ і методи ролей недоступні (1007), «Адміністратор» і своє — доступні», крок 26 «Невідома роль нового користувача — 1001, користувача не створено»",
+      "params": [
+        {
+          "name": "name",
+          "value": "Ще Хтось"
+        },
+        {
+          "name": "password",
+          "value": "пароль-хтось"
+        },
+        {
+          "name": "roles",
+          "value": [
+            "cashier"
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Ролі «cashier» у базі немає",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "roles",
+              "message": "Ролі «cashier» у базі немає",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/roles"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "access/narrow-role",
+        "step": 26,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Адміністрування не для агентів — створити користувача",
+      "description": "Сценарій «Токен ШІ-агента — від імені людини, що його видала; READ лише читає, адміністрування заборонено», крок 15 «Адміністрування не для агентів — створити користувача»",
+      "params": [
+        {
+          "name": "name",
+          "value": "Ще один користувач"
+        },
+        {
+          "name": "password",
+          "value": "пароль-ще-одного"
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Агентам недоступний метод «user.create» (x-effect ACCESS): адміністрування і дії поза програмою виконує людина",
+        "data": {
+          "method": "user.create",
+          "effect": "ACCESS",
+          "reason": "ADMIN",
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "api/agent-access",
+        "step": 15,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

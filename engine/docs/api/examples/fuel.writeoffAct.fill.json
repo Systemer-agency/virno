@@ -1,0 +1,129 @@
+{
+  "method": "fuel.writeoffAct.fill",
+  "examples": [
+    {
+      "name": "Акт списання ПММ за квітень — заповнити за подорожніми листами",
+      "description": "Сценарій «Квітень парку — 2 ТЗ, 2 водії, залишки в баках, журнал, норма і факт, рух ПММ, акт списання», крок 10 «Акт списання ПММ за квітень — заповнити за подорожніми листами»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "fuel.writeoff_act",
+            "org": "$org",
+            "date": "2026-04-30",
+            "header": {},
+            "tables": {
+              "lines": []
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "type": "fuel.writeoff_act",
+          "org": "$org",
+          "number": "",
+          "date": "2026-04-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "approvedBy$role": null,
+            "approvedBy$role$": null
+          },
+          "tables": {
+            "lines": [
+              "…",
+              "…",
+              "…"
+            ],
+            "commission": []
+          },
+          "totals": {
+            "amount": "2825.00",
+            "normAmount": "2725.00",
+            "overNormAmount": "100.00",
+            "total": "2825.00"
+          },
+          "parties": [
+            {
+              "field": "driver",
+              "table": "lines",
+              "row": 0,
+              "role": "DRIVER",
+              "role$": "Водій",
+              "side": null,
+              "settles": false,
+              "id": "$drv1",
+              "name": "Водієнко Іван Петрович"
+            },
+            {
+              "field": "driver",
+              "table": "lines",
+              "row": 1,
+              "role": "DRIVER",
+              "role$": "Водій",
+              "side": null,
+              "settles": false,
+              "id": "$drv2",
+              "name": "Шоферук Петро Іванович"
+            },
+            {
+              "field": "driver",
+              "table": "lines",
+              "row": 2,
+              "role": "DRIVER",
+              "role$": "Водій",
+              "side": null,
+              "settles": false,
+              "id": "$drv1",
+              "name": "Водієнко Іван Петрович"
+            }
+          ],
+          "typeLabel": "Акт списання паливно-мастильних матеріалів",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/tables/lines": 1,
+          "/parties": 1,
+          "/availableActions": 5,
+          "/tables/lines/0": 19,
+          "/tables/lines/1": 19,
+          "/tables/lines/2": 19
+        }
+      },
+      "x-source": {
+        "case": "fuel/month-two-vehicles-drivers-reports-act",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

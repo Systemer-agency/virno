@@ -1,0 +1,58 @@
+{
+  "method": "access.role.list",
+  "examples": [
+    {
+      "name": "Демо-шаблон 2026 — робоча дата, працівники, стани ЄРПН і налаштування декларації ПДВ",
+      "description": "Сценарій «Демо-шаблон 2026 — робоча дата, працівники, стани ЄРПН і налаштування декларації ПДВ», підготовка (setup)",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "id": "$id1",
+            "code": "administrator",
+            "name": "Адміністратор",
+            "description": "Усі права, зокрема ті, що з'являться в нових версіях програми",
+            "system": true,
+            "seed": "administrator",
+            "startSection": null,
+            "deleted": false,
+            "version": 1,
+            "users": 0
+          },
+          {
+            "id": "$id2",
+            "code": "accountant",
+            "name": "Бухгалтер",
+            "description": "Увесь облік: робота в усіх розділах, звіти ГК, ручні операції, закриття, налаштування обліку — без користувачів, бази й налаштувань програми",
+            "system": true,
+            "seed": "accountant",
+            "startSection": null,
+            "deleted": false,
+            "version": 1,
+            "users": 1
+          },
+          {
+            "id": "$id3",
+            "code": "viewer",
+            "name": "Лише перегляд",
+            "description": "Перегляд і друк усього обліку: розділи, звіти ГК, ручні операції й початкові залишки, журнал змін — без змін і проведення",
+            "system": true,
+            "seed": "viewer",
+            "startSection": null,
+            "deleted": false,
+            "version": 1,
+            "users": 0
+          }
+        ]
+      },
+      "x-source": {
+        "case": "_examples/agent-first-look",
+        "step": null,
+        "implicit": true
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

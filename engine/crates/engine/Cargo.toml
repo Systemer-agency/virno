@@ -1,0 +1,63 @@
+[package]
+name = "engine"
+description = "Accounting engine core: metadata, catalogs, documents and posting, registers, general ledger, virtual tables, period locks, versions, audit, parameters, calculators, closing step registry, reports, RPC registry and dispatcher, test harness."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+kernel = { workspace = true, features = ["sql", "schema"] }
+store = { workspace = true }
+# the derives of the domain model (`engine::typed`)
+engine-macros = { workspace = true }
+rusqlite = { workspace = true, features = ["functions", "chrono"] }
+rust_decimal = { workspace = true }
+rust_decimal_macros = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+indexmap = { workspace = true }
+# the data files of the built-in versions of the norms (`norms/*.yaml`, compiled in)
+serde_yaml = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+# The kit of use cases: the envelope of JSON-RPC and the error on the wire; the input checked by
+# LIVR, its errors and its JSON Schema
+rpc-kit = { workspace = true }
+livr = { workspace = true }
+# JSON Schema (draft-07) of the results for the OpenRPC document
+schemars = { workspace = true, features = ["chrono04", "rust_decimal1"] }
+sha2 = { workspace = true }
+# Sizes and hashes of the `migration.import` files in the journal (redact.rs)
+base64 = { workspace = true }
+hex = { workspace = true }
+argon2 = { workspace = true }
+# Secrets of agent tokens and their constant-time check
+getrandom = { workspace = true }
+subtle = { workspace = true }
+# The only reader of ZIP containers, with limits (`platform::zip::read_zip`: XLSX, tax invoice
+# archives)
+zip = { workspace = true }
+# Reference data packs (`platform::reference`): the pack manifest signature (Ed25519,
+# `verify_strict`); the test key and the pack writer sign
+ed25519-dalek = { workspace = true }
+
+[features]
+# Document test stubs that skip the rules of the books (`DocumentType::skips_invariants`,
+# `testing::FnDocument` without `.checked()`): only tests turn it on (in their
+# `[dev-dependencies]`), so a production build has no way to skip a rule.
+test-stubs = []
+
+[dev-dependencies]
+# the integration tests of the engine use the test stubs too
+engine = { path = ".", features = ["test-stubs"] }
+proptest = { workspace = true }
+pretty_assertions = { workspace = true }
+trybuild = { workspace = true }
+
+[lints]
+workspace = true

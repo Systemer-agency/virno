@@ -1,0 +1,43 @@
+error[E0603]: module `dim_set` is private
+  --> tests/seal_ui/dim_set_key_forged.rs:10:34
+   |
+10 |     let set = engine::analytics::dim_set::DimSet::new([]);
+   |                                  ^^^^^^^  ------ struct `DimSet` is not publicly re-exported
+   |                                  |
+   |                                  private module
+   |
+note: the module `dim_set` is defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/analytics/mod.rs
+   |
+   | pub(crate) mod dim_set;
+   | ^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0624]: associated function `parse` is private
+ --> tests/seal_ui/dim_set_key_forged.rs:9:26
+  |
+9 |     let key = DimSetKey::parse("2ac2756040cafea051934f9107f20b42").unwrap();
+  |                          ^^^^^ private associated function
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/analytics/dim_set.rs
+  |
+  |     pub(crate) fn parse(text: &str) -> Option<Self> {
+  |     ----------------------------------------------- private associated function defined here
+
+error[E0624]: associated function `new` is private
+  --> tests/seal_ui/dim_set_key_forged.rs:10:51
+   |
+10 |       let set = engine::analytics::dim_set::DimSet::new([]);
+   |                                                     ^^^ private associated function
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/analytics/dim_set.rs
+   |
+   | /     pub(crate) fn new(
+   | |         pairs: impl IntoIterator<Item = (AnalyticTypeCode, Id)>,
+   | |     ) -> Result<Option<Self>> {
+   | |_____________________________- private associated function defined here
+
+error[E0616]: field `dr_dims` of struct `GlEntry` is private
+  --> tests/seal_ui/dim_set_key_forged.rs:12:7
+   |
+12 |     e.dr_dims = Some(key);
+   |       ^^^^^^^ private field

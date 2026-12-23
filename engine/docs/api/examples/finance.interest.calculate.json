@@ -1,0 +1,60 @@
+{
+  "method": "finance.interest.calculate",
+  "examples": [
+    {
+      "name": "Відсотки березня за днями — до закриття місяця",
+      "description": "Сценарій «Позика видана під 15 % (30/360) — нарахування 373/732, повернення тіла й відсотків», крок 3 «Відсотки березня за днями — до закриття місяця»",
+      "params": [
+        {
+          "name": "contract",
+          "value": "$loan"
+        },
+        {
+          "name": "from",
+          "value": "2026-03-16"
+        },
+        {
+          "name": "to",
+          "value": "2026-03-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "contract": "$loan",
+          "from": "2026-03-16",
+          "to": "2026-03-31",
+          "dayCount": "30_360",
+          "periods": [
+            {
+              "from": "2026-03-16",
+              "to": "2026-03-31",
+              "days": "15",
+              "amount": "375.00"
+            }
+          ],
+          "segments": [
+            {
+              "from": "2026-03-16",
+              "to": "2026-03-31",
+              "days": "15",
+              "base": "60000.00",
+              "rate": "15",
+              "yearDays": "360",
+              "amount": "375.00",
+              "overdue": false
+            }
+          ],
+          "total": "375.00"
+        }
+      },
+      "x-source": {
+        "case": "finance/loan-issued-30-360",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

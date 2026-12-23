@@ -1,0 +1,612 @@
+{
+  "method": "payroll.calculate",
+  "examples": [
+    {
+      "name": "Нарахування зарплати за березень",
+      "description": "Сценарій «Зарплата за місяць — нарахування, утримання, ЄСВ, виплата, сплата податків, закриття», крок 1 «Нарахування зарплати за березень»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-03"
+        },
+        {
+          "name": "post",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$march_payroll",
+          "type": "payroll.accrual",
+          "org": "$org",
+          "number": "НЗ-000001",
+          "date": "2026-03-31",
+          "seq": 2,
+          "status": "POSTED",
+          "deletionMark": false,
+          "version": 1,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "period": "2026-03",
+            "manualFields": [
+              "period"
+            ]
+          },
+          "tables": {
+            "accruals": [
+              {
+                "employee": "$ivanenko",
+                "kind": "$payroll.accrual_kind:salary",
+                "actionPeriod": "2026-03",
+                "dateFrom": "2026-03-01",
+                "dateTo": "2026-03-31",
+                "days": 22,
+                "normDays": 22,
+                "workRate": "1",
+                "base": "20000.00",
+                "amount": "20000.00",
+                "note": "Оклад 20 000,00 × ставка 1 × 22 / 22 роб. дн.",
+                "rowOrigin": "…",
+                "employee$": "Іваненко Іван Іванович",
+                "kind$": "Оплата за окладом",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "taxes": [
+              {
+                "employee": "$ivanenko",
+                "accrued": "20000.00",
+                "otherAccrued": "0.00",
+                "benefit": "0.00",
+                "pdfoBase": "20000.00",
+                "psp": "0.00",
+                "otherPdfo": "0.00",
+                "otherMilitaryLevy": "0.00",
+                "pdfo": "3600.00",
+                "militaryLevy": "1000.00",
+                "esv": "4400.00",
+                "toPay": "15400.00",
+                "employee$": "Іваненко Іван Іванович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "esv": [
+              {
+                "employee": "$ivanenko",
+                "actionPeriod": "2026-03",
+                "base": "20000.00",
+                "accrued": "20000.00",
+                "totalBase": "20000.00",
+                "baseDelta": "20000.00",
+                "ratePercent": "22",
+                "esv": "4400.00",
+                "employee$": "Іваненко Іван Іванович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "deductions": []
+          },
+          "totals": {
+            "total": "20000.00",
+            "accrued": "20000.00",
+            "benefit": "0.00",
+            "psp": "0.00",
+            "pdfo": "3600.00",
+            "militaryLevy": "1000.00",
+            "esv": "4400.00",
+            "toPay": "15400.00"
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "accruals",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$ivanenko",
+              "name": "Іваненко Іван Іванович"
+            },
+            {
+              "field": "employee",
+              "table": "taxes",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$ivanenko",
+              "name": "Іваненко Іван Іванович"
+            },
+            {
+              "field": "employee",
+              "table": "esv",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$ivanenko",
+              "name": "Іваненко Іван Іванович"
+            }
+          ],
+          "typeLabel": "Нарахування зарплати",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            },
+            "period": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5,
+          "/tables/accruals/0/rowOrigin": 3
+        }
+      },
+      "x-source": {
+        "case": "_examples/payroll-month",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Аванс за першу половину листопада — ще резидент, 5 %",
+      "description": "Сценарій «статус втрачено 15.11, аванс 40 000,00 з 5 % до того — листопад на загальних умовах: ПДФО 15 120,00, ЄСВ 18 480,00», крок 2 «Аванс за першу половину листопада — ще резидент, 5 %»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-11"
+        },
+        {
+          "name": "firstHalf",
+          "value": true
+        },
+        {
+          "name": "post",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$half",
+          "type": "payroll.salary_advance",
+          "org": "$org",
+          "number": "НПМ-000001",
+          "date": "2026-11-15",
+          "seq": 2,
+          "status": "POSTED",
+          "deletionMark": false,
+          "version": 1,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "period": "2026-11"
+          },
+          "tables": {
+            "accruals": [
+              {
+                "employee": "$dev",
+                "kind": "$payroll.accrual_kind:salary",
+                "actionPeriod": "2026-11",
+                "dateFrom": "2026-11-01",
+                "dateTo": "2026-11-15",
+                "days": 10,
+                "normDays": 21,
+                "workRate": "1",
+                "base": "84000.00",
+                "amount": "40000.00",
+                "note": "Оклад 84 000,00 × ставка 1 × 10 / 21 роб. дн. — перша половина місяця",
+                "rowOrigin": {
+                  "key": "$dev|$payroll.accrual_kind:salary|2026-11|2026-11-01|2026-11-15|",
+                  "rule": "payroll.accrual_fill",
+                  "stamp": "4fab9af73d87749a"
+                },
+                "employee$": "Литвин Олексій Петрович",
+                "kind$": "Оплата за окладом",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "taxes": [
+              {
+                "employee": "$dev",
+                "accrued": "40000.00",
+                "pdfoBase": "40000.00",
+                "pdfo": "2000.00",
+                "militaryLevyBase": "40000.00",
+                "militaryLevy": "2000.00",
+                "toPay": "36000.00",
+                "employee$": "Литвин Олексій Петрович",
+                "employee$role": null,
+                "employee$role$": null
+              }
+            ],
+            "deductions": []
+          },
+          "totals": {
+            "total": "40000.00",
+            "accrued": "40000.00",
+            "pdfo": "2000.00",
+            "militaryLevy": "2000.00",
+            "toPay": "36000.00"
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "accruals",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$dev",
+              "name": "Литвин Олексій Петрович"
+            },
+            {
+              "field": "employee",
+              "table": "taxes",
+              "row": 0,
+              "role": null,
+              "role$": null,
+              "side": null,
+              "settles": false,
+              "id": "$dev",
+              "name": "Литвин Олексій Петрович"
+            }
+          ],
+          "typeLabel": "Нарахування за першу половину місяця",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "payroll/diia-city-status-lost-mid-month-advance",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Березень 2026",
+      "description": "Сценарій «Пояснення окладу за дні: 22 000 × 1 × 15 / 22 = 15 000,00; дні 22 − 7 = 15», крок 2 «Березень 2026»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-03"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$nz",
+          "type": "payroll.accrual",
+          "org": "$org",
+          "number": "НЗ-000001",
+          "date": "2026-03-31",
+          "seq": 2,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 1,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "period": "2026-03",
+            "manualFields": [
+              "period"
+            ]
+          },
+          "tables": {
+            "accruals": [
+              {
+                "employee": "$tkach",
+                "kind": "$payroll.accrual_kind:salary",
+                "actionPeriod": "2026-03",
+                "dateFrom": "2026-03-01",
+                "dateTo": "2026-03-31",
+                "days": 15,
+                "normDays": 22,
+                "workRate": "1",
+                "base": "22000.00",
+                "amount": "15000.00",
+                "note": "Оклад 22 000,00 × ставка 1 × 15 / 22 роб. дн.",
+                "rowOrigin": "…",
+                "employee$": "Ткач Тарас Іванович",
+                "kind$": "Оплата за окладом",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "taxes": [
+              {
+                "employee": "$tkach",
+                "accrued": "15000.00",
+                "otherAccrued": "0.00",
+                "benefit": "0.00",
+                "pdfoBase": "15000.00",
+                "psp": "0.00",
+                "otherPdfo": "0.00",
+                "otherMilitaryLevy": "0.00",
+                "pdfo": "2700.00",
+                "militaryLevy": "750.00",
+                "esv": "4732.11",
+                "toPay": "11550.00",
+                "employee$": "Ткач Тарас Іванович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "esv": [
+              {
+                "employee": "$tkach",
+                "actionPeriod": "2026-03",
+                "base": "15000.00",
+                "accrued": "21509.59",
+                "totalBase": "21509.59",
+                "baseDelta": "21509.59",
+                "ratePercent": "22",
+                "esv": "4732.11",
+                "employee$": "Ткач Тарас Іванович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "deductions": []
+          },
+          "totals": {
+            "total": "15000.00",
+            "accrued": "15000.00",
+            "benefit": "0.00",
+            "psp": "0.00",
+            "pdfo": "2700.00",
+            "militaryLevy": "750.00",
+            "esv": "4732.11",
+            "toPay": "11550.00"
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "accruals",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$tkach",
+              "name": "Ткач Тарас Іванович"
+            },
+            {
+              "field": "employee",
+              "table": "taxes",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$tkach",
+              "name": "Ткач Тарас Іванович"
+            },
+            {
+              "field": "employee",
+              "table": "esv",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$tkach",
+              "name": "Ткач Тарас Іванович"
+            }
+          ],
+          "typeLabel": "Нарахування зарплати",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            },
+            "period": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5,
+          "/tables/accruals/0/rowOrigin": 3
+        }
+      },
+      "x-source": {
+        "case": "payroll/explain/salary-by-days-vacation",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Розрахунок зарплати за вересень — та сама відмова",
+      "description": "Сценарій ««Заповнити» нарахування: працівник, прийнятий карткою з 01.10.2026, — у вересні команда вимкнена й відмовляє тією самою причиною, у жовтні заповнює оклад 20 000,00», крок 3 «Розрахунок зарплати за вересень — та сама відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-09"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "За вересень 2026 немає нарахувань: в організації немає працівників, які працювали в цьому місяці",
+        "data": {
+          "kind": "NO_STAFF"
+        }
+      },
+      "x-source": {
+        "case": "payroll/salary/fill-available-for-card-hire",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Утримання 10 000,00 більші за 6 930,00 до виплати",
+      "description": "Сценарій «Добровільні утримання понад суму до виплати — помилка проведення», крок 2 «Утримання 10 000,00 більші за 6 930,00 до виплати»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        },
+        {
+          "name": "post",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Василенко Василь Олегович: утримання перевищують суму до виплати — зменште добровільні утримання",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "deductions",
+              "message": "Василенко Василь Олегович: утримання перевищують суму до виплати — зменште добровільні утримання",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/deductions"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "payroll/deductions-negative-net",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Грудень 2017 — відмова (максимальна база ЄСВ у прожиткових мінімумах)",
+      "description": "Сценарій «Зарплата за грудень 2015 і грудень 2017 — відмова (ЄСВ за класами ризику, дві ставки ПДФО, максимальна база в прожиткових мінімумах); січень 2018 — ЄСВ 11 000,00, ПДФО 9 000,00, ВЗ 750,00», крок 2 «Грудень 2017 — відмова (максимальна база ЄСВ у прожиткових мінімумах)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2017-12"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Максимальну величину бази нарахування єдиного внеску за періоди до 01.01.2018 програма не визначає: до цієї дати її встановлювали в прожиткових мінімумах для працездатних осіб — п'ятнадцять, з 01.10.2011 — сімнадцять, з 01.01.2016 — двадцять п'ять (п. 4 ч. 1 ст. 1 Закону № 2464-VI в редакції до Закону № 2148-VIII).",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "payroll/payroll-before-2016-and-max-base-before-2018-refused",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

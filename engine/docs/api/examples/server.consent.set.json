@@ -1,0 +1,27 @@
+{
+  "method": "server.consent.set",
+  "examples": [
+    {
+      "name": "Дати згоду першого запуску (текст № 1)",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 59 «Дати згоду першого запуску (текст № 1)»",
+      "params": [
+        {
+          "name": "version",
+          "value": 1
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 59,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

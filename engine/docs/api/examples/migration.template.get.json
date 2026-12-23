@@ -1,0 +1,35 @@
+{
+  "method": "migration.template.get",
+  "examples": [
+    {
+      "name": "Шаблон файла перенесення контрагентів з BAS / 1С",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 19 «Шаблон файла перенесення контрагентів з BAS / 1С»",
+      "params": [
+        {
+          "name": "kinds",
+          "value": [
+            "counterparties"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "fileName": "Перенесення з BAS — шаблон.xlsx",
+          "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "base64": "UEsDBBQACAAIAAAA…"
+        },
+        "x-truncated": {
+          "/base64": "base64"
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 19,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

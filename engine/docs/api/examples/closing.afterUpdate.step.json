@@ -1,0 +1,90 @@
+{
+  "method": "closing.afterUpdate.step",
+  "examples": [
+    {
+      "name": "Нічого не змінилось — перезакривати нічого",
+      "description": "Сценарій «Перезакриття після оновлення лишає місяць з власною версією норми бухгалтера; дозаповнення демо перезакриває», крок 3 «Нічого не змінилось — перезакривати нічого»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "did": "NOTHING",
+          "period": null,
+          "reason": null,
+          "months": 0,
+          "done": 0,
+          "more": false
+        }
+      },
+      "x-source": {
+        "case": "closing/reclose-after-update-own-norm-version-left",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "… і закриває його знову",
+      "description": "Сценарій «Перезакриття після оновлення лишає місяць з власною версією норми бухгалтера; дозаповнення демо перезакриває», крок 9 «… і закриває його знову»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "all",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "did": "CLOSED",
+          "period": "2026-03",
+          "reason": null,
+          "months": 1,
+          "done": 1,
+          "more": false
+        }
+      },
+      "x-source": {
+        "case": "closing/reclose-after-update-own-norm-version-left",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома організація — 1004",
+      "description": "Сценарій «Перезакриття після оновлення лишає місяць з власною версією норми бухгалтера; дозаповнення демо перезакриває», крок 11 «Невідома організація — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Організацію не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "organization",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "closing/reclose-after-update-own-norm-version-left",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

@@ -1,0 +1,22 @@
+{
+  "method": "auth.logout",
+  "examples": [
+    {
+      "name": "Вийти",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 35 «Вийти»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 35,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

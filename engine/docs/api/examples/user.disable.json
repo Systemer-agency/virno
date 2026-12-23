@@ -1,0 +1,60 @@
+{
+  "method": "user.disable",
+  "examples": [
+    {
+      "name": "Анна вимикає Олега",
+      "description": "Сценарій «Користувачі бази — унікальне ім'я, пароль, вимкнення, журнал без паролів», крок 5 «Анна вимикає Олега»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$oleg"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$oleg",
+          "name": "Олег Петренко",
+          "kind": "PERSON",
+          "position": "",
+          "hasPassword": true,
+          "mustChangePassword": false,
+          "disabled": true,
+          "version": 2,
+          "createdAt": "2026-03-31T10:00:00Z",
+          "lastLoginAt": null
+        }
+      },
+      "x-source": {
+        "case": "audit/users",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Вимкнути останню активну Анну — 1006",
+      "description": "Сценарій «Користувачі бази — унікальне ім'я, пароль, вимкнення, журнал без паролів», крок 7 «Вимкнути останню активну Анну — 1006»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$anna"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Не можна вимкнути останнього активного користувача",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "audit/users",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

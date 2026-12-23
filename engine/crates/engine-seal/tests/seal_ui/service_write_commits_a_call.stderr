@@ -1,0 +1,13 @@
+error[E0308]: mismatched types
+ --> tests/seal_ui/service_write_commits_a_call.rs:9:15
+  |
+9 |     tx.commit(write)
+  |        ------ ^^^^^ expected `Sealed<'_>`, found `ServiceWrite<'_>`
+  |        |
+  |        arguments to this method are incorrect
+  |
+note: method defined here
+ --> $WORKSPACE/engine/crates/engine/src/platform/api/rpc/tx.rs
+  |
+  |     pub fn commit(&self, sealed: Sealed<'id>) -> Ending<'id, Called> {
+  |            ^^^^^^

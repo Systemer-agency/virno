@@ -1,0 +1,171 @@
+{
+  "method": "meta.policyOptions",
+  "examples": [
+    {
+      "name": "Читання з core false — лише розділи модулів, як його бачив клієнт до Н2",
+      "description": "Сценарій «Наказ про облікову політику — розділи невикористаних модулів друкуються як «не застосовується»», крок 2 «Читання з core false — лише розділи модулів, як його бачив клієнт до Н2»",
+      "params": [
+        {
+          "name": "core",
+          "value": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "module": "engine",
+            "moduleLabel": "Реквізити наказу",
+            "field": {
+              "name": "orderNumber",
+              "label": "Наказ про облікову політику: номер",
+              "kind": "STRING",
+              "required": false,
+              "readOnly": false,
+              "hint": "Порожньо — політика типова, не затверджена наказом (Закон № 996-XIV ст. 8 ч. 5; МР № 635 п. 1.3)"
+            },
+            "class": "ORG_SETTING"
+          },
+          {
+            "module": "engine",
+            "moduleLabel": "Реквізити наказу",
+            "field": {
+              "name": "orderDate",
+              "label": "Наказ про облікову політику: дата",
+              "kind": "DATE",
+              "required": false,
+              "readOnly": false
+            },
+            "class": "ORG_SETTING"
+          },
+          {
+            "module": "engine",
+            "moduleLabel": "Реквізити наказу",
+            "field": {
+              "name": "orderPlace",
+              "label": "Наказ про облікову політику: місце складання",
+              "kind": "STRING",
+              "required": false,
+              "readOnly": false,
+              "hint": "Населений пункт, у якому видано наказ: друкується в його заголовку"
+            },
+            "class": "ORG_SETTING"
+          }
+        ],
+        "x-truncated": {
+          "": 102
+        }
+      },
+      "x-source": {
+        "case": "engine-core/policy-order-not-applicable",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Опції розділу «Банк і каса» на формі облікової політики",
+      "description": "Сценарій «Облікова політика модуля «Банк і каса» — невідоме значення опції не записується», крок 1 «Опції розділу «Банк і каса» на формі облікової політики»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "module": "core",
+            "moduleLabel": "Основні положення",
+            "field": {
+              "name": "inventoryMethod",
+              "label": "Оцінка запасів при вибутті",
+              "kind": "ENUM",
+              "required": true,
+              "readOnly": false,
+              "enumValues": [
+                {
+                  "value": "FIFO",
+                  "label": "ФІФО"
+                },
+                {
+                  "value": "AVERAGE",
+                  "label": "Середньозважена собівартість"
+                }
+              ],
+              "default": "FIFO",
+              "hint": "Метод оцінки вибуття запасів (НП(С)БО 9 п. 16)"
+            },
+            "flat": true,
+            "clause": {
+              "number": "1.1",
+              "section": "core",
+              "norm": {
+                "act": "НП(С)БО 9 «Запаси»",
+                "article": "п. 16",
+                "redaction": "2023-01-01"
+              },
+              "valueNotes": [
+                {
+                  "value": "AVERAGE",
+                  "note": "на дату кожної операції з вибуття запасів за п. 19 НП(С)БО 9"
+                }
+              ]
+            },
+            "class": "ELEMENT",
+            "setup": true
+          },
+          {
+            "module": "core",
+            "moduleLabel": "Основні положення",
+            "field": {
+              "name": "allowNegativeStock",
+              "label": "Дозволити від'ємні залишки запасів",
+              "kind": "BOOL",
+              "required": false,
+              "readOnly": false,
+              "default": false,
+              "hint": "Діє лише на складах виду «Роздрібний» і в магазинах: на оптовому складі документ, що списує більше за залишок, не проводиться за будь-якої політики. Продавати можна лише товари, відображені в обліку (Закон № 265/95-ВР, ст. 3 п. 12)"
+            },
+            "flat": true,
+            "clause": {
+              "number": "1.2",
+              "section": "core",
+              "printed": false
+            },
+            "class": "ORG_SETTING"
+          },
+          {
+            "module": "core",
+            "moduleLabel": "Основні положення",
+            "field": {
+              "name": "close79Monthly",
+              "label": "Закривати рахунок 79 щомісяця",
+              "kind": "BOOL",
+              "required": false,
+              "readOnly": false,
+              "default": false,
+              "hint": "Сальдо рахунку 79 переноситься на рахунок 44 щомісяця; інакше — під час закриття грудня"
+            },
+            "flat": true,
+            "clause": {
+              "number": "1.3",
+              "section": "core",
+              "norm": {
+                "act": "Інструкція № 291",
+                "article": "рахунок 79",
+                "redaction": "2025-12-23"
+              }
+            },
+            "class": "ELEMENT"
+          }
+        ],
+        "x-truncated": {
+          "": 106
+        }
+      },
+      "x-source": {
+        "case": "cash/policy-invalid-option",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

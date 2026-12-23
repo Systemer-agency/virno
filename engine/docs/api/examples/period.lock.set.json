@@ -1,0 +1,70 @@
+{
+  "method": "period.lock.set",
+  "examples": [
+    {
+      "name": "Зняти дату заборони",
+      "description": "Сценарій «Помилки — перевірка полів, дата заборони змін, відсутній документ, параметри», крок 5 «Зняти дату заборони»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": null
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "lockDate": null
+        }
+      },
+      "x-source": {
+        "case": "_examples/errors-and-period-lock",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Дата заборони невідомої організації",
+      "description": "Сценарій «Дата заборони змін — проведення, скасування, вилучення, зміна, перенесення, перепроведення», крок 18 «Дата заборони невідомої організації»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "date",
+          "value": "2026-02-28"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Організацію не знайдено",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "org",
+              "message": "Організацію не знайдено",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/org"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/period-lock-operations",
+        "step": 18,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

@@ -1,0 +1,171 @@
+{
+  "method": "choice.links.calculate",
+  "examples": [
+    {
+      "name": "Той самий рахунок зносу — змін немає",
+      "description": "Сценарій «Картка ОЗ — рахунок зносу видно одразу після вибору рахунку обліку, до запису», крок 6 «Той самий рахунок зносу — змін немає»",
+      "params": [
+        {
+          "name": "values",
+          "value": {
+            "org": "$org",
+            "name": "Принтер",
+            "account": "104",
+            "depreciationAccount": "131"
+          }
+        },
+        {
+          "name": "form",
+          "value": "catalog:fixed_asset"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "changed",
+          "value": [
+            "account"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "changes": [],
+          "notices": [],
+          "fieldStates": {
+            "expense": {},
+            "taxMethod": {},
+            "taxUsefulLife": {},
+            "taxResidualValue": {}
+          }
+        }
+      },
+      "x-source": {
+        "case": "assets/card-depreciation-account-before-save",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "IBAN очищено — МФО лишається таким, як запише програма (без IBAN його не обчислити)",
+      "description": "Сценарій «Банківський рахунок — МФО банку видно одразу після введення IBAN, до запису», крок 2 «IBAN очищено — МФО лишається таким, як запише програма (без IBAN його не обчислити)»",
+      "params": [
+        {
+          "name": "form",
+          "value": "catalog:bank_account"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "values",
+          "value": {
+            "org": "$org",
+            "name": "Поточний рахунок",
+            "iban": "",
+            "bankCode": "322313",
+            "currency": "$currency:UAH"
+          }
+        },
+        {
+          "name": "changed",
+          "value": [
+            "iban"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "changes": [
+            {
+              "path": "derivedValues",
+              "value": {
+                "currency": "$currency:UAH"
+              }
+            }
+          ],
+          "notices": [],
+          "fieldStates": {
+            "currency": {}
+          }
+        }
+      },
+      "x-source": {
+        "case": "cash/bank-account-mfo-before-save",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Фізособу очищено — ПІБ лишається і знову редагується",
+      "description": "Сценарій «Працівник — ПІБ з картки фізичної особи лише для читання, поки її вибрано», крок 2 «Фізособу очищено — ПІБ лишається і знову редагується»",
+      "params": [
+        {
+          "name": "form",
+          "value": "catalog:employee"
+        },
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "values",
+          "value": {
+            "org": "$org",
+            "name": "Гончаренко Віталій Петрович",
+            "person": null
+          }
+        },
+        {
+          "name": "changed",
+          "value": [
+            "person"
+          ]
+        },
+        {
+          "name": "previous",
+          "value": {
+            "person": "$vitalii"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "changes": [
+            {
+              "path": "expense",
+              "value": {
+                "account": "92"
+              }
+            },
+            {
+              "path": "derivedValues",
+              "value": {
+                "expense.account": "92"
+              }
+            }
+          ],
+          "notices": [],
+          "fieldStates": {
+            "expense": {},
+            "name": {
+              "readOnly": false
+            }
+          }
+        }
+      },
+      "x-source": {
+        "case": "hr/employee-name-from-person",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

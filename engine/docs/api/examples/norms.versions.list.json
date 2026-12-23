@@ -1,0 +1,81 @@
+{
+  "method": "norms.versions.list",
+  "examples": [
+    {
+      "name": "До 01.01.2022 ставки Дія Сіті ще немає",
+      "description": "Сценарій «Норми законодавства Дія Сіті — значення на дату, вид і посилання на норму», крок 4 «До 01.01.2022 ставки Дія Сіті ще немає»",
+      "params": [
+        {
+          "name": "code",
+          "value": "payroll.diia_pdfo_rate"
+        },
+        {
+          "name": "date",
+          "value": "2021-12-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "engine-data/diia-city-params",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Значення не записано",
+      "description": "Сценарій «Норма законодавства без оголошення не записується — помилка поля «Код параметра»», крок 2 «Значення не записано»",
+      "params": [
+        {
+          "name": "code",
+          "value": "fuel_hw_max_lpg"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "engine-data/params-undeclared-code",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "2027 рік — діє тимчасова 20 закону про бюджет-2027, 15 ще перервано",
+      "description": "Сценарій «Безстрокова версія під тимчасовою — перерва дії, «діятиме знову», «діє по» без дня перед тимчасовою», крок 2 «2027 рік — діє тимчасова 20 закону про бюджет-2027, 15 ще перервано»",
+      "params": [
+        {
+          "name": "code",
+          "value": "esv_max_base_mult"
+        },
+        {
+          "name": "asOf",
+          "value": "2027-03-01"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          "…",
+          "…",
+          "…"
+        ],
+        "x-truncated": {
+          "/0": 17,
+          "/1": 18,
+          "/2": 18
+        }
+      },
+      "x-source": {
+        "case": "engine-data/norm-intervals-under-temporary-version",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

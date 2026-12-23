@@ -1,0 +1,1074 @@
+table drv_core_accountable_balances
+  org_id TEXT NOT NULL
+  d1 TEXT NOT NULL
+  r1 BIGINT NOT NULL DEFAULT 0
+  PRIMARY KEY (org_id, d1)
+  WITHOUT ROWID
+table drv_core_card_texts
+  rid INTEGER PRIMARY KEY
+  card_id TEXT NOT NULL
+  type TEXT NOT NULL
+  code TEXT NOT NULL
+  name TEXT NOT NULL
+  extra TEXT NOT NULL
+table drv_core_card_texts__fts_substr
+  code
+  name
+  extra
+  content='drv_core_card_texts'
+  content_rowid='rid'
+  columnsize=0
+  tokenize='trigram'
+table drv_core_card_texts__fts_substr_config
+  k PRIMARY KEY
+  v
+  WITHOUT ROWID
+table drv_core_card_texts__fts_substr_data
+  id INTEGER PRIMARY KEY
+  block BLOB
+table drv_core_card_texts__fts_substr_idx
+  segid
+  term
+  pgno
+  PRIMARY KEY(segid, term)
+  WITHOUT ROWID
+table drv_core_card_texts__fts_words
+  code
+  name
+  extra
+  content='drv_core_card_texts'
+  content_rowid='rid'
+  columnsize=0
+  prefix='1 2'
+  tokenize='unicode61 remove_diacritics 0 tokenchars '''''''''
+table drv_core_card_texts__fts_words_config
+  k PRIMARY KEY
+  v
+  WITHOUT ROWID
+table drv_core_card_texts__fts_words_data
+  id INTEGER PRIMARY KEY
+  block BLOB
+table drv_core_card_texts__fts_words_idx
+  segid
+  term
+  pgno
+  PRIMARY KEY(segid, term)
+  WITHOUT ROWID
+table drv_core_catalog_owners
+  item_id TEXT NOT NULL PRIMARY KEY
+  owner_id TEXT NOT NULL
+  type TEXT NOT NULL
+  WITHOUT ROWID
+table drv_core_change_marks
+  org_id TEXT NOT NULL
+  class TEXT NOT NULL
+  period TEXT NOT NULL
+  seq INTEGER NOT NULL
+  PRIMARY KEY (org_id, class, period)
+  WITHOUT ROWID
+table drv_core_closing_verdicts
+  org_id TEXT NOT NULL
+  period TEXT NOT NULL
+  seq_org INTEGER NOT NULL
+  seq_global INTEGER NOT NULL
+  build INTEGER NOT NULL
+  inputs TEXT NOT NULL
+  regulated TEXT NOT NULL
+  full TEXT NOT NULL
+  ledger TEXT NOT NULL
+  card_refs TEXT NOT NULL
+  norms TEXT NOT NULL
+  PRIMARY KEY (org_id, period)
+  WITHOUT ROWID
+table drv_core_doc_counts
+  org_id TEXT NOT NULL
+  type TEXT NOT NULL
+  docs BIGINT NOT NULL DEFAULT 0
+  deleted BIGINT NOT NULL DEFAULT 0
+  PRIMARY KEY (org_id, type)
+  WITHOUT ROWID
+table drv_core_document_keys
+  org_id TEXT NOT NULL
+  type TEXT NOT NULL
+  field TEXT NOT NULL
+  value TEXT NOT NULL
+  doc_id TEXT NOT NULL
+  date TEXT NOT NULL
+  seq INTEGER NOT NULL
+  PRIMARY KEY (org_id, type, field, value, doc_id)
+  WITHOUT ROWID
+table drv_core_document_marks
+  mark TEXT NOT NULL
+  doc_id TEXT NOT NULL
+  org_id TEXT NOT NULL
+  PRIMARY KEY (mark, doc_id)
+  WITHOUT ROWID
+table drv_core_document_refs
+  item_id TEXT NOT NULL
+  org_id TEXT NOT NULL
+  type TEXT NOT NULL
+  date TEXT NOT NULL
+  seq INTEGER NOT NULL
+  doc_id TEXT NOT NULL
+  field TEXT NOT NULL
+  party INTEGER NOT NULL CHECK (party IN (0, 1))
+  role TEXT NOT NULL
+  PRIMARY KEY (item_id, org_id, type, date, seq, doc_id, field, role)
+  WITHOUT ROWID
+table drv_core_document_verdicts
+  doc_id TEXT NOT NULL PRIMARY KEY
+  doc_version INTEGER NOT NULL
+  org_id TEXT NOT NULL
+  seq_org INTEGER NOT NULL
+  seq_global INTEGER NOT NULL
+  build INTEGER NOT NULL
+  inputs TEXT NOT NULL
+  result TEXT NOT NULL
+  WITHOUT ROWID
+table drv_core_gl_analytics_totals
+  org_id TEXT NOT NULL
+  account TEXT NOT NULL
+  carrier TEXT NOT NULL
+  dims TEXT NOT NULL
+  period TEXT NOT NULL
+  dr_amount BIGINT NOT NULL DEFAULT 0
+  cr_amount BIGINT NOT NULL DEFAULT 0
+  dr_qty BIGINT NOT NULL DEFAULT 0
+  cr_qty BIGINT NOT NULL DEFAULT 0
+  alloc_dr BIGINT NOT NULL DEFAULT 0
+  alloc_cr BIGINT NOT NULL DEFAULT 0
+  PRIMARY KEY (org_id, account, carrier, dims, period)
+  WITHOUT ROWID
+table drv_core_gl_balances
+  org_id TEXT NOT NULL
+  account TEXT NOT NULL
+  net_amount BIGINT NOT NULL DEFAULT 0
+  net_qty BIGINT NOT NULL DEFAULT 0
+  PRIMARY KEY (org_id, account)
+  WITHOUT ROWID
+table drv_core_gl_corr_totals
+  org_id TEXT NOT NULL
+  account TEXT NOT NULL
+  period TEXT NOT NULL
+  corr TEXT NOT NULL
+  dr_amount BIGINT NOT NULL DEFAULT 0
+  cr_amount BIGINT NOT NULL DEFAULT 0
+  dr_qty BIGINT NOT NULL DEFAULT 0
+  cr_qty BIGINT NOT NULL DEFAULT 0
+  PRIMARY KEY (org_id, account, period, corr)
+  WITHOUT ROWID
+table drv_core_gl_detail_balances
+  org_id TEXT NOT NULL
+  account TEXT NOT NULL
+  sub1 TEXT NOT NULL
+  sub2 TEXT NOT NULL
+  sub3 TEXT NOT NULL
+  currency TEXT NOT NULL
+  net_amount BIGINT NOT NULL DEFAULT 0
+  net_qty BIGINT NOT NULL DEFAULT 0
+  net_cur BIGINT NOT NULL DEFAULT 0
+  PRIMARY KEY (org_id, account, sub1, sub2, sub3, currency)
+  WITHOUT ROWID
+table drv_core_gl_sub1_totals
+  org_id TEXT NOT NULL
+  account TEXT NOT NULL
+  sub1 TEXT NOT NULL
+  period TEXT NOT NULL
+  dr_amount BIGINT NOT NULL DEFAULT 0
+  cr_amount BIGINT NOT NULL DEFAULT 0
+  dr_qty BIGINT NOT NULL DEFAULT 0
+  cr_qty BIGINT NOT NULL DEFAULT 0
+  PRIMARY KEY (org_id, account, sub1, period)
+  WITHOUT ROWID
+table drv_core_gl_totals
+  org_id TEXT NOT NULL
+  account TEXT NOT NULL
+  period TEXT NOT NULL
+  dr_amount BIGINT NOT NULL DEFAULT 0
+  cr_amount BIGINT NOT NULL DEFAULT 0
+  dr_qty BIGINT NOT NULL DEFAULT 0
+  cr_qty BIGINT NOT NULL DEFAULT 0
+  PRIMARY KEY (org_id, account, period)
+  WITHOUT ROWID
+table drv_core_meta
+  name TEXT NOT NULL PRIMARY KEY
+  version INTEGER NOT NULL
+  built_at TEXT NOT NULL
+  WITHOUT ROWID
+table drv_core_read_memos
+  org_id TEXT NOT NULL
+  kind TEXT NOT NULL
+  slot TEXT NOT NULL
+  args TEXT NOT NULL
+  seq_org INTEGER NOT NULL
+  seq_global INTEGER NOT NULL
+  build INTEGER NOT NULL
+  inputs TEXT NOT NULL
+  result TEXT NOT NULL
+  PRIMARY KEY (org_id, kind, slot)
+  WITHOUT ROWID
+table drv_core_reg_totals
+  register TEXT NOT NULL
+  org_id TEXT NOT NULL
+  d1 TEXT NOT NULL
+  d2 TEXT NOT NULL
+  d3 TEXT NOT NULL
+  d4 TEXT NOT NULL
+  d5 TEXT NOT NULL
+  d6 TEXT NOT NULL
+  period TEXT NOT NULL
+  r1 BIGINT NOT NULL DEFAULT 0
+  r2 BIGINT NOT NULL DEFAULT 0
+  r3 BIGINT NOT NULL DEFAULT 0
+  r4 BIGINT NOT NULL DEFAULT 0
+  PRIMARY KEY (register, org_id, d1, d2, d3, d4, d5, d6, period)
+  WITHOUT ROWID
+table drv_inventory_cost_checkpoints
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  warehouse TEXT NOT NULL
+  item TEXT NOT NULL
+  date TEXT NOT NULL
+  seq INTEGER NOT NULL
+  state TEXT NOT NULL
+  PRIMARY KEY (org_id, warehouse, item, date, seq)
+table led_core_costing_requests
+  id INTEGER PRIMARY KEY
+  recorder_id TEXT NOT NULL REFERENCES pri_core_documents(id)
+  line_no INTEGER NOT NULL
+  register TEXT NOT NULL
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  date TEXT NOT NULL
+  seq INTEGER NOT NULL
+  warehouse TEXT NOT NULL
+  item TEXT NOT NULL
+  qty BIGINT NOT NULL
+  dr_account TEXT NOT NULL REFERENCES pri_core_accounts(code)
+  dr_sub1 TEXT
+  dr_sub2 TEXT
+  dr_sub3 TEXT
+  cr_account TEXT NOT NULL REFERENCES pri_core_accounts(code)
+  content TEXT NOT NULL DEFAULT ''
+  attrs TEXT
+  return_of TEXT REFERENCES pri_core_documents(id)
+  dr_carrier TEXT REFERENCES pri_core_catalog_items(id)
+  dr_dims TEXT REFERENCES led_core_dim_sets(set_key)
+table led_core_dim_set_items
+  set_key TEXT NOT NULL REFERENCES led_core_dim_sets(set_key)
+  type TEXT NOT NULL
+  value TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  PRIMARY KEY (set_key, type)
+  WITHOUT ROWID
+table led_core_dim_sets
+  set_key TEXT NOT NULL PRIMARY KEY
+  pair_count INTEGER NOT NULL CHECK (pair_count >= 1)
+  WITHOUT ROWID
+table led_core_doc_explanation_sets
+  doc_id TEXT NOT NULL REFERENCES pri_core_documents(id)
+  version INTEGER NOT NULL
+  calc_version INTEGER NOT NULL
+  state TEXT NOT NULL
+  program TEXT NOT NULL
+  PRIMARY KEY (doc_id, version)
+  FOREIGN KEY (doc_id, version) REFERENCES pri_core_document_versions(doc_id, version)
+  CHECK (calc_version <= version)
+  CHECK (state <> 'COMPUTED' OR calc_version = version)
+  CHECK (state <> 'CARRIED' OR calc_version < version)
+table led_core_doc_explanations
+  doc_id TEXT NOT NULL REFERENCES pri_core_documents(id)
+  version INTEGER NOT NULL
+  subject TEXT NOT NULL
+  rule TEXT NOT NULL
+  origin TEXT NOT NULL
+  state TEXT NOT NULL
+  unit TEXT NOT NULL
+  result TEXT NOT NULL
+  hash TEXT REFERENCES led_core_explanation_bodies(hash)
+  PRIMARY KEY (doc_id, version, subject)
+  CHECK (state <> 'EXPLAINED' OR hash IS NOT NULL)
+  CHECK (state <> 'NOT_REPRODUCED' OR hash IS NULL)
+table led_core_explanation_bodies
+  hash TEXT NOT NULL PRIMARY KEY
+  body TEXT NOT NULL
+table led_core_gl_entries
+  id INTEGER PRIMARY KEY
+  recorder_id TEXT NOT NULL REFERENCES pri_core_documents(id)
+  line_no INTEGER NOT NULL
+  source TEXT NOT NULL
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  date TEXT NOT NULL
+  seq INTEGER NOT NULL
+  dr_account TEXT REFERENCES pri_core_accounts(code)
+  cr_account TEXT REFERENCES pri_core_accounts(code)
+  amount BIGINT NOT NULL
+  dr_sub1 TEXT
+  dr_sub2 TEXT
+  dr_sub3 TEXT
+  cr_sub1 TEXT
+  cr_sub2 TEXT
+  cr_sub3 TEXT
+  dr_qty BIGINT
+  cr_qty BIGINT
+  dr_currency TEXT
+  dr_cur_amount BIGINT
+  cr_currency TEXT
+  cr_cur_amount BIGINT
+  content TEXT NOT NULL DEFAULT ''
+  origin_account TEXT REFERENCES pri_core_accounts(code)
+  origin_sub1 TEXT
+  origin_sub2 TEXT
+  origin_sub3 TEXT
+  explain_subject TEXT
+  dr_carrier TEXT REFERENCES pri_core_catalog_items(id)
+  cr_carrier TEXT REFERENCES pri_core_catalog_items(id)
+  origin_carrier TEXT CHECK (origin_carrier IS NULL OR origin_account IS NOT NULL) REFERENCES pri_core_catalog_items(id)
+  dr_dims TEXT REFERENCES led_core_dim_sets(set_key)
+  cr_dims TEXT REFERENCES led_core_dim_sets(set_key)
+  origin_dims TEXT CHECK (origin_dims IS NULL OR origin_account IS NOT NULL) REFERENCES led_core_dim_sets(set_key)
+  entry_kind TEXT
+  author INTEGER NOT NULL REFERENCES sys_core_module_versions(id)
+table led_core_integrity_findings
+  id INTEGER PRIMARY KEY
+  rule TEXT NOT NULL
+  org_id TEXT NOT NULL
+  recorder_id TEXT NOT NULL DEFAULT ''
+  key TEXT NOT NULL DEFAULT 'null'
+  period TEXT NOT NULL DEFAULT ''
+  outcome TEXT NOT NULL
+  message TEXT NOT NULL
+  details TEXT NOT NULL DEFAULT '{}'
+  cause TEXT
+  fix TEXT
+  link TEXT
+  deadline TEXT
+  first_seen TEXT NOT NULL
+  last_seen TEXT NOT NULL
+table led_core_integrity_rule_sets
+  org_id TEXT NOT NULL
+  period TEXT NOT NULL
+  hash TEXT NOT NULL
+  rules TEXT NOT NULL
+  stamped_at TEXT NOT NULL
+  PRIMARY KEY (org_id, period)
+table led_core_journal
+  id INTEGER PRIMARY KEY
+  tx INTEGER NOT NULL
+  recorder_id TEXT NOT NULL
+  source TEXT NOT NULL
+  doc_version INTEGER NOT NULL
+  rows_digest TEXT NOT NULL
+  prev_hash TEXT NOT NULL
+  hash TEXT NOT NULL
+  actor TEXT NOT NULL
+  at TEXT NOT NULL
+table led_core_norm_usage
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  period TEXT NOT NULL
+  code TEXT NOT NULL
+  read_from TEXT
+  read_to TEXT
+  PRIMARY KEY (org_id, period, code)
+table led_core_reg_movements
+  id INTEGER PRIMARY KEY
+  register TEXT NOT NULL
+  recorder_id TEXT NOT NULL REFERENCES pri_core_documents(id)
+  line_no INTEGER NOT NULL
+  source TEXT NOT NULL
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  date TEXT NOT NULL
+  seq INTEGER NOT NULL
+  sign INTEGER NOT NULL CHECK (sign IN (1, -1))
+  d1 TEXT
+  d2 TEXT
+  d3 TEXT
+  d4 TEXT
+  d5 TEXT
+  d6 TEXT
+  r1 BIGINT NOT NULL DEFAULT 0
+  r2 BIGINT NOT NULL DEFAULT 0
+  r3 BIGINT NOT NULL DEFAULT 0
+  r4 BIGINT NOT NULL DEFAULT 0
+  attrs TEXT
+  attr_key TEXT
+  author INTEGER NOT NULL REFERENCES sys_core_module_versions(id)
+table pri_closing_prior_incomes
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  year INTEGER NOT NULL
+  amount BIGINT NOT NULL CHECK (amount >= 0)
+  updated_at TEXT NOT NULL
+  PRIMARY KEY (org_id, year)
+table pri_closing_tax_losses
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  year INTEGER NOT NULL
+  amount BIGINT NOT NULL CHECK (amount >= 0)
+  updated_at TEXT NOT NULL
+  PRIMARY KEY (org_id, year)
+table pri_core_access_role_grants
+  role_id TEXT NOT NULL REFERENCES pri_core_access_roles(id)
+  permission TEXT NOT NULL
+  PRIMARY KEY (role_id, permission)
+table pri_core_access_role_includes
+  role_id TEXT NOT NULL REFERENCES pri_core_access_roles(id)
+  included TEXT NOT NULL
+  PRIMARY KEY (role_id, included)
+table pri_core_access_roles
+  id TEXT NOT NULL PRIMARY KEY
+  code TEXT NOT NULL UNIQUE
+  name TEXT NOT NULL
+  name_key TEXT NOT NULL UNIQUE
+  description TEXT NOT NULL DEFAULT ''
+  system INTEGER NOT NULL DEFAULT 0 CHECK (system IN (0, 1))
+  seed TEXT
+  seed_owner TEXT
+  start_section TEXT
+  deleted INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+  version INTEGER NOT NULL DEFAULT 1
+  created_at TEXT NOT NULL
+  created_by TEXT NOT NULL
+  updated_at TEXT NOT NULL
+  updated_by TEXT NOT NULL
+table pri_core_access_user_roles
+  user_id TEXT NOT NULL REFERENCES pri_core_users(id)
+  role TEXT NOT NULL REFERENCES pri_core_access_roles(id)
+  org_id TEXT NOT NULL DEFAULT ''
+  position INTEGER NOT NULL
+  PRIMARY KEY (user_id, role, org_id)
+table pri_core_accounts
+  code TEXT NOT NULL PRIMARY KEY
+  name TEXT NOT NULL
+  kind TEXT NOT NULL CHECK (kind IN ('A', 'P', 'AP'))
+  parent_code TEXT REFERENCES pri_core_accounts(code)
+  quantitative INTEGER NOT NULL DEFAULT 0 CHECK (quantitative IN (0, 1))
+  currency INTEGER NOT NULL DEFAULT 0 CHECK (currency IN (0, 1))
+  off_balance INTEGER NOT NULL DEFAULT 0 CHECK (off_balance IN (0, 1))
+  subconto TEXT NOT NULL DEFAULT '[]'
+table pri_core_agent_tokens
+  id TEXT NOT NULL PRIMARY KEY
+  user_id TEXT NOT NULL REFERENCES pri_core_users(id)
+  label TEXT NOT NULL DEFAULT ''
+  secret_hash TEXT NOT NULL
+  hint TEXT NOT NULL
+  access TEXT NOT NULL
+  created_at TEXT NOT NULL
+  created_by TEXT NOT NULL
+  last_used_at TEXT
+  revoked_at TEXT
+  revoked_by TEXT
+table pri_core_attachment_contents
+  attachment_id TEXT NOT NULL PRIMARY KEY REFERENCES pri_core_attachments(id)
+  content BLOB NOT NULL
+table pri_core_attachments
+  id TEXT NOT NULL PRIMARY KEY
+  owner_kind TEXT NOT NULL
+  owner_type TEXT NOT NULL
+  owner_id TEXT NOT NULL
+  org_id TEXT REFERENCES pri_core_catalog_items(id)
+  file_name TEXT NOT NULL
+  mime TEXT NOT NULL
+  size INTEGER NOT NULL CHECK (size > 0)
+  sha256 TEXT NOT NULL
+  created_at TEXT NOT NULL
+  created_by TEXT NOT NULL REFERENCES pri_core_users(id)
+  deletion_mark INTEGER NOT NULL DEFAULT 0 CHECK (deletion_mark IN (0, 1))
+  marked_at TEXT
+  marked_by TEXT REFERENCES pri_core_users(id)
+table pri_core_audit_entries
+  id INTEGER PRIMARY KEY
+  at TEXT NOT NULL
+  action TEXT NOT NULL
+  entity TEXT NOT NULL
+  entity_id TEXT NOT NULL
+  details TEXT NOT NULL DEFAULT '{}'
+  op_id INTEGER REFERENCES pri_core_audit_operations(id)
+  user_id TEXT
+  org_id TEXT
+  object_type TEXT NOT NULL DEFAULT ''
+  label TEXT NOT NULL DEFAULT ''
+  version INTEGER
+  on_date TEXT
+table pri_core_audit_operations
+  id INTEGER PRIMARY KEY
+  at TEXT NOT NULL
+  user_id TEXT NOT NULL REFERENCES pri_core_users(id)
+  user_name TEXT NOT NULL
+  session_id TEXT
+  client TEXT NOT NULL DEFAULT ''
+  method TEXT NOT NULL
+  kind TEXT NOT NULL
+  title TEXT NOT NULL
+  org_id TEXT
+  params TEXT NOT NULL DEFAULT '{}'
+  objects INTEGER NOT NULL DEFAULT 0
+  actor_kind TEXT NOT NULL DEFAULT 'PERSON'
+  request_id TEXT
+  prev_hash TEXT
+  entries_hash TEXT
+  hash TEXT
+table pri_core_catalog_items
+  id TEXT NOT NULL PRIMARY KEY
+  type TEXT NOT NULL
+  code TEXT NOT NULL DEFAULT ''
+  name TEXT NOT NULL
+  name_key TEXT NOT NULL DEFAULT ''
+  parent_id TEXT REFERENCES pri_core_catalog_items(id)
+  is_group INTEGER NOT NULL DEFAULT 0 CHECK (is_group IN (0, 1))
+  org_id TEXT REFERENCES pri_core_catalog_items(id)
+  data TEXT NOT NULL DEFAULT '{}'
+  deletion_mark INTEGER NOT NULL DEFAULT 0 CHECK (deletion_mark IN (0, 1))
+  created_at TEXT NOT NULL
+  updated_at TEXT NOT NULL
+  version INTEGER NOT NULL DEFAULT 1
+  created_by TEXT NOT NULL
+  updated_by TEXT NOT NULL
+  subtype TEXT
+table pri_core_catalog_versions
+  item_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  version INTEGER NOT NULL
+  action TEXT NOT NULL
+  body TEXT NOT NULL
+  user_id TEXT
+  op_id INTEGER
+  changed_at TEXT NOT NULL
+  restored_from INTEGER
+  PRIMARY KEY (item_id, version)
+table pri_core_closing_periods
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  period TEXT NOT NULL
+  state TEXT NOT NULL CHECK (state IN ('CLOSED', 'FAILED', 'REOPENED'))
+  doc_id TEXT REFERENCES pri_core_documents(id)
+  fingerprint TEXT
+  steps TEXT NOT NULL DEFAULT '[]'
+  locked INTEGER NOT NULL DEFAULT 0 CHECK (locked IN (0, 1))
+  ran_at TEXT NOT NULL
+  snapshot TEXT
+  norms TEXT
+  versions TEXT
+  trial TEXT
+  sections TEXT
+  analytics_fingerprint TEXT
+  PRIMARY KEY (org_id, period)
+table pri_core_counters
+  name TEXT NOT NULL PRIMARY KEY
+  value INTEGER NOT NULL
+table pri_core_document_versions
+  doc_id TEXT NOT NULL REFERENCES pri_core_documents(id)
+  version INTEGER NOT NULL
+  status TEXT NOT NULL
+  action TEXT NOT NULL
+  body TEXT NOT NULL
+  changed_at TEXT NOT NULL
+  user_id TEXT
+  op_id INTEGER
+  same_as INTEGER
+  restored_from INTEGER
+  deletion_mark INTEGER NOT NULL DEFAULT 0 CHECK (deletion_mark IN (0, 1))
+  author INTEGER NOT NULL REFERENCES sys_core_module_versions(id)
+  PRIMARY KEY (doc_id, version)
+table pri_core_documents
+  id TEXT NOT NULL PRIMARY KEY
+  type TEXT NOT NULL
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  number TEXT NOT NULL
+  date TEXT NOT NULL
+  seq INTEGER NOT NULL
+  status TEXT NOT NULL CHECK (status IN ('DRAFT', 'POSTED'))
+  deletion_mark INTEGER NOT NULL DEFAULT 0 CHECK (deletion_mark IN (0, 1))
+  version INTEGER NOT NULL
+  body TEXT NOT NULL
+  based_on_id TEXT REFERENCES pri_core_documents(id)
+  comment TEXT NOT NULL DEFAULT ''
+  created_at TEXT NOT NULL
+  updated_at TEXT NOT NULL
+  created_by TEXT NOT NULL
+  updated_by TEXT NOT NULL
+  year INTEGER NOT NULL
+table pri_core_info_records
+  id INTEGER PRIMARY KEY
+  register TEXT NOT NULL
+  org_id TEXT
+  period TEXT NOT NULL
+  d1 TEXT
+  d2 TEXT
+  d3 TEXT
+  value TEXT NOT NULL
+  recorder_id TEXT
+  author INTEGER NOT NULL REFERENCES sys_core_module_versions(id)
+table pri_core_norm_versions
+  code TEXT NOT NULL
+  valid_from TEXT NOT NULL
+  origin TEXT NOT NULL
+  status TEXT NOT NULL
+  valid_to TEXT
+  value TEXT NOT NULL
+  article TEXT NOT NULL DEFAULT ''
+  act TEXT NOT NULL DEFAULT ''
+  act_date TEXT
+  redaction TEXT
+  note TEXT NOT NULL DEFAULT ''
+  verified_on TEXT
+  withdrawn INTEGER NOT NULL DEFAULT 0 CHECK (withdrawn IN (0, 1))
+  PRIMARY KEY (code, valid_from, origin, status)
+table pri_core_numbering
+  org_id TEXT NOT NULL
+  doc_type TEXT NOT NULL
+  year INTEGER NOT NULL
+  last INTEGER NOT NULL
+  first_number INTEGER
+  PRIMARY KEY (org_id, doc_type, year)
+table pri_core_period_locks
+  org_id TEXT NOT NULL PRIMARY KEY REFERENCES pri_core_catalog_items(id)
+  lock_date TEXT NOT NULL
+table pri_core_reference_rows
+  set_code TEXT NOT NULL
+  key TEXT NOT NULL
+  valid_from TEXT NOT NULL DEFAULT ''
+  valid_to TEXT
+  name TEXT NOT NULL DEFAULT ''
+  data TEXT NOT NULL DEFAULT '{}'
+  PRIMARY KEY (set_code, key, valid_from)
+  WITHOUT ROWID
+table pri_core_reference_sets
+  code TEXT NOT NULL PRIMARY KEY
+  schema INTEGER NOT NULL
+  version TEXT NOT NULL
+  sha256 TEXT NOT NULL
+  pack TEXT NOT NULL
+  pack_version TEXT NOT NULL
+  checked_through TEXT NOT NULL
+  signed_by TEXT NOT NULL DEFAULT ''
+  rows INTEGER NOT NULL
+  applied_at TEXT NOT NULL
+  applied_by TEXT NOT NULL REFERENCES pri_core_users(id)
+  WITHOUT ROWID
+table pri_core_report_user_defaults
+  user_id TEXT NOT NULL
+  report TEXT NOT NULL
+  variant_id TEXT NOT NULL REFERENCES pri_core_report_variants(id)
+  updated_at TEXT NOT NULL
+  PRIMARY KEY (user_id, report)
+table pri_core_report_variant_versions
+  variant_id TEXT NOT NULL REFERENCES pri_core_report_variants(id)
+  version INTEGER NOT NULL
+  action TEXT NOT NULL
+  name TEXT NOT NULL
+  spec TEXT NOT NULL
+  changed_at TEXT NOT NULL
+  changed_by TEXT
+  PRIMARY KEY (variant_id, version)
+table pri_core_report_variants
+  id TEXT NOT NULL PRIMARY KEY
+  kind TEXT NOT NULL
+  report TEXT NOT NULL
+  name TEXT NOT NULL
+  description TEXT NOT NULL DEFAULT ''
+  folder TEXT NOT NULL DEFAULT ''
+  section TEXT
+  spec TEXT NOT NULL
+  spec_version INTEGER NOT NULL
+  template TEXT
+  version INTEGER NOT NULL
+  deletion_mark INTEGER NOT NULL DEFAULT 0 CHECK (deletion_mark IN (0, 1))
+  created_at TEXT NOT NULL
+  created_by TEXT
+  updated_at TEXT NOT NULL
+  updated_by TEXT
+table pri_core_settings
+  code TEXT NOT NULL
+  org TEXT NOT NULL DEFAULT ''
+  value TEXT NOT NULL
+  updated_at TEXT NOT NULL
+  updated_by TEXT NOT NULL
+  PRIMARY KEY (code, org)
+table pri_core_setup_drafts
+  key TEXT NOT NULL PRIMARY KEY
+  draft TEXT NOT NULL
+  updated_at TEXT NOT NULL
+table pri_core_user_prefs
+  user_id TEXT NOT NULL REFERENCES pri_core_users(id)
+  key TEXT NOT NULL
+  value TEXT NOT NULL
+  updated_at TEXT NOT NULL
+  PRIMARY KEY (user_id, key)
+table pri_core_users
+  id TEXT NOT NULL PRIMARY KEY
+  name TEXT NOT NULL
+  name_key TEXT NOT NULL
+  kind TEXT NOT NULL
+  position TEXT NOT NULL DEFAULT ''
+  password_hash TEXT
+  disabled INTEGER NOT NULL DEFAULT 0 CHECK (disabled IN (0, 1))
+  version INTEGER NOT NULL DEFAULT 1
+  created_at TEXT NOT NULL
+  created_by TEXT
+  updated_at TEXT NOT NULL
+  last_login_at TEXT
+  password_change INTEGER NOT NULL DEFAULT 0 CHECK (password_change IN (0, 1))
+table pri_fop_receipt_overrides
+  doc_id TEXT NOT NULL PRIMARY KEY REFERENCES pri_core_documents(id)
+  kind TEXT NOT NULL
+  comment TEXT
+table pri_migration_batches
+  id TEXT NOT NULL PRIMARY KEY
+  org TEXT NOT NULL
+  at TEXT NOT NULL
+  user_id TEXT
+  user_name TEXT NOT NULL DEFAULT ''
+  date TEXT
+  files_json TEXT NOT NULL
+  options_json TEXT NOT NULL
+  summary_json TEXT NOT NULL
+  documents_json TEXT NOT NULL
+  hash TEXT NOT NULL
+table pri_migration_links
+  org TEXT NOT NULL
+  type TEXT NOT NULL
+  key TEXT NOT NULL
+  object_id TEXT NOT NULL
+  batch_id TEXT NOT NULL
+  PRIMARY KEY (org, type, key)
+table pri_regforms_not_filed_forms
+  org TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  form TEXT NOT NULL
+  created_at TEXT NOT NULL
+  PRIMARY KEY (org, form)
+table pri_regforms_tax_submissions
+  id TEXT NOT NULL PRIMARY KEY
+  origin TEXT NOT NULL
+  package_id TEXT NOT NULL
+  org TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  form TEXT NOT NULL
+  package_form TEXT NOT NULL
+  title TEXT NOT NULL
+  role TEXT NOT NULL
+  period TEXT NOT NULL
+  period_type INTEGER NOT NULL
+  period_month INTEGER NOT NULL
+  period_year INTEGER NOT NULL
+  c_doc_stan INTEGER NOT NULL
+  c_doc_type INTEGER NOT NULL
+  c_doc_cnt INTEGER NOT NULL
+  doc_id TEXT
+  file_name TEXT
+  xml BLOB
+  size INTEGER
+  sha256 TEXT
+  d_fill TEXT NOT NULL
+  status TEXT NOT NULL
+  status_note TEXT
+  status_at TEXT
+  filed_on TEXT
+  receipt TEXT
+  created_at TEXT NOT NULL
+  seq INTEGER NOT NULL
+  submission_key TEXT
+  CHECK (origin <> 'EXPORT' OR (xml IS NOT NULL AND file_name IS NOT NULL AND size IS NOT NULL AND sha256 IS NOT NULL))
+  CHECK ((origin <> 'MARK' AND origin <> 'OPENING') OR (xml IS NULL AND file_name IS NULL AND size IS NULL AND sha256 IS NULL))
+  CHECK ((origin <> 'MARK' AND origin <> 'OPENING') OR (status = 'ACCEPTED' AND role = 'MAIN' AND id = package_id))
+  CHECK (status <> 'ACCEPTED' OR filed_on IS NOT NULL)
+  CHECK ((status <> 'EXPORTED' AND status <> 'REJECTED') OR filed_on IS NULL)
+table pri_statements_adjustments
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  form TEXT NOT NULL
+  year INTEGER NOT NULL
+  month INTEGER NOT NULL
+  column_key TEXT NOT NULL
+  line TEXT NOT NULL
+  delta INTEGER NOT NULL CHECK (delta IN (-1, 1))
+  reason TEXT NOT NULL
+  updated_at TEXT NOT NULL
+  PRIMARY KEY (org_id, form, year, month, column_key, line)
+table pri_statements_categories
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  year INTEGER NOT NULL
+  category TEXT NOT NULL CHECK (category IN ('MICRO', 'SMALL', 'MEDIUM', 'LARGE'))
+  computed TEXT
+  assets BIGINT
+  revenue BIGINT
+  employees INTEGER
+  rate TEXT
+  source TEXT NOT NULL
+  reason TEXT NOT NULL DEFAULT ''
+  updated_at TEXT NOT NULL
+  PRIMARY KEY (org_id, year)
+table pri_statements_comparatives
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  form TEXT NOT NULL
+  edition TEXT NOT NULL
+  year INTEGER NOT NULL
+  month INTEGER NOT NULL
+  column_key TEXT NOT NULL
+  line TEXT NOT NULL
+  exact BIGINT
+  presented TEXT
+  source TEXT NOT NULL
+  comment TEXT NOT NULL DEFAULT ''
+  updated_at TEXT NOT NULL
+  PRIMARY KEY (org_id, form, year, month, column_key, line)
+table pri_statements_manual_lines
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  form TEXT NOT NULL
+  year INTEGER NOT NULL
+  month INTEGER NOT NULL
+  line TEXT NOT NULL
+  amount BIGINT NOT NULL
+  reason TEXT NOT NULL
+  updated_at TEXT NOT NULL
+  PRIMARY KEY (org_id, form, year, month, line)
+table pri_statements_runs
+  id TEXT NOT NULL PRIMARY KEY
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  period_type INTEGER NOT NULL
+  period_month INTEGER NOT NULL
+  period_year INTEGER NOT NULL
+  framework TEXT NOT NULL
+  status TEXT NOT NULL
+  fingerprint TEXT NOT NULL
+  data TEXT NOT NULL
+  reason TEXT NOT NULL DEFAULT ''
+  created_at TEXT NOT NULL
+table pri_statements_share_events
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  line_no INTEGER NOT NULL
+  date TEXT NOT NULL
+  kind TEXT NOT NULL
+  qty BIGINT NOT NULL CHECK (qty > 0)
+  note TEXT NOT NULL DEFAULT ''
+  PRIMARY KEY (org_id, line_no)
+table pri_statements_share_settings
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  year INTEGER NOT NULL
+  potential BIGINT NOT NULL DEFAULT 0
+  preferred BIGINT NOT NULL DEFAULT 0
+  PRIMARY KEY (org_id, year)
+table pri_vat_data_table_codes
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  kind TEXT NOT NULL
+  code TEXT NOT NULL
+  PRIMARY KEY (org_id, kind, code)
+table pri_vat_data_tables
+  org_id TEXT NOT NULL PRIMARY KEY REFERENCES pri_core_catalog_items(id)
+  updated_at TEXT NOT NULL
+table pri_vat_erpn_log_entries
+  id INTEGER PRIMARY KEY
+  doc_id TEXT NOT NULL REFERENCES pri_core_documents(id)
+  on_date TEXT NOT NULL
+  action TEXT NOT NULL
+  status TEXT NOT NULL
+  reason TEXT NOT NULL DEFAULT ''
+  created_at TEXT NOT NULL
+table pri_vat_erpn_statuses
+  doc_id TEXT NOT NULL PRIMARY KEY REFERENCES pri_core_documents(id)
+  org_id TEXT NOT NULL
+  status TEXT NOT NULL
+  reason TEXT NOT NULL DEFAULT ''
+  submitted_at TEXT
+  registered_at TEXT
+  reg_number TEXT
+  explanation TEXT
+  snapshot TEXT
+  updated_at TEXT NOT NULL
+  CHECK (status <> 'NOT_SUBMITTED' OR (submitted_at IS NULL AND snapshot IS NULL AND reason = '' AND registered_at IS NULL AND reg_number IS NULL AND explanation IS NULL))
+  CHECK ((status <> 'REGISTERED' AND status <> 'SUSPENDED' AND status <> 'REJECTED' AND status <> 'AWAITING_BUYER') OR (submitted_at IS NOT NULL AND snapshot IS NOT NULL))
+table pri_vat_return_settings
+  org_id TEXT NOT NULL REFERENCES pri_core_catalog_items(id)
+  period TEXT NOT NULL
+  body TEXT NOT NULL
+  updated_at TEXT NOT NULL
+  PRIMARY KEY (org_id, period)
+table pri_vat_sea_openings
+  org_id TEXT NOT NULL PRIMARY KEY REFERENCES pri_core_catalog_items(id)
+  on_date TEXT NOT NULL
+  amount BIGINT NOT NULL
+table sys_core_api_requests
+  user_id TEXT NOT NULL REFERENCES pri_core_users(id)
+  request_id TEXT NOT NULL
+  method TEXT NOT NULL
+  params_hash TEXT NOT NULL
+  result TEXT NOT NULL
+  created_at TEXT NOT NULL
+  PRIMARY KEY (user_id, request_id)
+table sys_core_auth_failures
+  user_id TEXT NOT NULL REFERENCES pri_core_users(id)
+  network TEXT NOT NULL
+  failures INTEGER NOT NULL
+  locked_until TEXT
+  last_failure_at TEXT NOT NULL
+  PRIMARY KEY (user_id, network)
+table sys_core_auth_sessions
+  id TEXT NOT NULL PRIMARY KEY
+  token_hash TEXT NOT NULL UNIQUE
+  user_id TEXT NOT NULL REFERENCES pri_core_users(id)
+  created_at TEXT NOT NULL
+  last_seen_at TEXT NOT NULL
+  ended_at TEXT
+  end_reason TEXT
+  ended_by TEXT
+  peer TEXT NOT NULL DEFAULT ''
+  agent TEXT NOT NULL DEFAULT ''
+table sys_core_base_meta
+  key TEXT NOT NULL PRIMARY KEY
+  value TEXT NOT NULL
+table sys_core_change_feed
+  seq INTEGER PRIMARY KEY AUTOINCREMENT
+  at TEXT NOT NULL
+  entity TEXT NOT NULL
+  entity_id TEXT NOT NULL
+  action TEXT NOT NULL
+  user_id TEXT
+  user_name TEXT
+  session_id TEXT
+table sys_core_change_seq
+  org_id TEXT NOT NULL PRIMARY KEY
+  seq INTEGER NOT NULL
+  WITHOUT ROWID
+table sys_core_jobs
+  id TEXT NOT NULL PRIMARY KEY
+  method TEXT NOT NULL
+  input TEXT NOT NULL
+  cursor TEXT
+  done INTEGER NOT NULL DEFAULT 0
+  total INTEGER
+  state TEXT NOT NULL
+  reason TEXT
+  scope TEXT NOT NULL
+  started_by TEXT NOT NULL REFERENCES pri_core_users(id)
+  build_id TEXT NOT NULL
+  release TEXT NOT NULL
+  created_at TEXT NOT NULL
+  updated_at TEXT NOT NULL
+table sys_core_migrations
+  id TEXT NOT NULL PRIMARY KEY
+  applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+table sys_core_module_versions
+  id INTEGER PRIMARY KEY
+  code TEXT NOT NULL
+  version TEXT NOT NULL
+  tier TEXT NOT NULL
+  first_seen TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+table sys_core_modules
+  code TEXT NOT NULL PRIMARY KEY
+  tier TEXT NOT NULL
+  label TEXT NOT NULL
+  first_seen TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+table sys_core_seeders
+  name TEXT NOT NULL PRIMARY KEY
+  applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+table sys_core_ui_prefs
+  key TEXT NOT NULL PRIMARY KEY
+  value TEXT NOT NULL
+  updated_at TEXT NOT NULL
+table sys_demo_sessions
+  org_id TEXT NOT NULL PRIMARY KEY
+  template TEXT NOT NULL
+  volume TEXT NOT NULL
+  gen_version INTEGER NOT NULL
+  cursor TEXT NOT NULL
+  state TEXT NOT NULL
+  updated_on TEXT NOT NULL
+index drv_core_card_texts__ix_card: CREATE INDEX drv_core_card_texts__ix_card ON drv_core_card_texts(card_id)
+index drv_core_catalog_owners__ix_owner: CREATE INDEX drv_core_catalog_owners__ix_owner ON drv_core_catalog_owners(owner_id, type)
+index drv_core_document_keys__ix_doc: CREATE INDEX drv_core_document_keys__ix_doc ON drv_core_document_keys(doc_id)
+index drv_core_document_marks__ix_org: CREATE INDEX drv_core_document_marks__ix_org ON drv_core_document_marks(mark, org_id)
+index drv_core_document_refs__ix_doc: CREATE INDEX drv_core_document_refs__ix_doc ON drv_core_document_refs(doc_id)
+index drv_core_document_refs__ix_role: CREATE INDEX drv_core_document_refs__ix_role ON drv_core_document_refs(org_id, role, type)
+index led_core_costing_requests__ix_key: CREATE INDEX led_core_costing_requests__ix_key ON led_core_costing_requests(org_id, warehouse, item, date, seq)
+index led_core_costing_requests__ix_recorder: CREATE INDEX led_core_costing_requests__ix_recorder ON led_core_costing_requests(recorder_id)
+index led_core_costing_requests__ix_return_of: CREATE INDEX led_core_costing_requests__ix_return_of ON led_core_costing_requests(return_of) WHERE return_of IS NOT NULL
+index led_core_dim_set_items__ix_value: CREATE INDEX led_core_dim_set_items__ix_value ON led_core_dim_set_items(type, value, set_key)
+index led_core_gl_entries__ix_cr: CREATE INDEX led_core_gl_entries__ix_cr ON led_core_gl_entries(org_id, cr_account, date, seq)
+index led_core_gl_entries__ix_cr_sub: CREATE INDEX led_core_gl_entries__ix_cr_sub ON led_core_gl_entries(org_id, cr_account, cr_sub1, date, seq) WHERE cr_sub1 IS NOT NULL
+index led_core_gl_entries__ix_cr_sub2: CREATE INDEX led_core_gl_entries__ix_cr_sub2 ON led_core_gl_entries(org_id, cr_sub2, date, seq) WHERE cr_account = '282'
+index led_core_gl_entries__ix_cr_sub3: CREATE INDEX led_core_gl_entries__ix_cr_sub3 ON led_core_gl_entries(org_id, cr_sub3, date, seq) WHERE cr_account = '23'
+index led_core_gl_entries__ix_dr: CREATE INDEX led_core_gl_entries__ix_dr ON led_core_gl_entries(org_id, dr_account, date, seq)
+index led_core_gl_entries__ix_dr_sub: CREATE INDEX led_core_gl_entries__ix_dr_sub ON led_core_gl_entries(org_id, dr_account, dr_sub1, date, seq) WHERE dr_sub1 IS NOT NULL
+index led_core_gl_entries__ix_dr_sub2: CREATE INDEX led_core_gl_entries__ix_dr_sub2 ON led_core_gl_entries(org_id, dr_sub2, date, seq) WHERE dr_account = '282'
+index led_core_gl_entries__ix_dr_sub3: CREATE INDEX led_core_gl_entries__ix_dr_sub3 ON led_core_gl_entries(org_id, dr_sub3, date, seq) WHERE dr_account = '23'
+index led_core_gl_entries__ix_org_recorder: CREATE INDEX led_core_gl_entries__ix_org_recorder ON led_core_gl_entries(org_id, recorder_id)
+index led_core_gl_entries__ix_recorder: CREATE INDEX led_core_gl_entries__ix_recorder ON led_core_gl_entries(recorder_id)
+index led_core_integrity_findings__ix_org: CREATE INDEX led_core_integrity_findings__ix_org ON led_core_integrity_findings(org_id, period, rule)
+index led_core_integrity_findings__ix_recorder: CREATE INDEX led_core_integrity_findings__ix_recorder ON led_core_integrity_findings(recorder_id, rule)
+index led_core_journal__ix_recorder: CREATE INDEX led_core_journal__ix_recorder ON led_core_journal(recorder_id, source, id)
+index led_core_reg_movements__ix_date: CREATE INDEX led_core_reg_movements__ix_date ON led_core_reg_movements(register, org_id, date, seq)
+index led_core_reg_movements__ix_key: CREATE INDEX led_core_reg_movements__ix_key ON led_core_reg_movements(register, org_id, d1, d2, d3, date, seq)
+index led_core_reg_movements__ix_org_recorder: CREATE INDEX led_core_reg_movements__ix_org_recorder ON led_core_reg_movements(org_id, recorder_id)
+index led_core_reg_movements__ix_recorder: CREATE INDEX led_core_reg_movements__ix_recorder ON led_core_reg_movements(recorder_id)
+index pri_core_accounts__ix_parent: CREATE INDEX pri_core_accounts__ix_parent ON pri_core_accounts(parent_code)
+index pri_core_agent_tokens__ix_user: CREATE INDEX pri_core_agent_tokens__ix_user ON pri_core_agent_tokens(user_id, created_at)
+index pri_core_attachments__ix_owner: CREATE INDEX pri_core_attachments__ix_owner ON pri_core_attachments(owner_id, created_at)
+index pri_core_audit_entries__ix_entity: CREATE INDEX pri_core_audit_entries__ix_entity ON pri_core_audit_entries(entity, entity_id)
+index pri_core_audit_entries__ix_op: CREATE INDEX pri_core_audit_entries__ix_op ON pri_core_audit_entries(op_id)
+index pri_core_audit_entries__ix_org: CREATE INDEX pri_core_audit_entries__ix_org ON pri_core_audit_entries(org_id, id)
+index pri_core_audit_entries__ix_type: CREATE INDEX pri_core_audit_entries__ix_type ON pri_core_audit_entries(entity, object_type, id)
+index pri_core_audit_entries__ix_user: CREATE INDEX pri_core_audit_entries__ix_user ON pri_core_audit_entries(user_id, id)
+index pri_core_audit_operations__ix_actor_kind: CREATE INDEX pri_core_audit_operations__ix_actor_kind ON pri_core_audit_operations(actor_kind, id)
+index pri_core_audit_operations__ix_at: CREATE INDEX pri_core_audit_operations__ix_at ON pri_core_audit_operations(at)
+index pri_core_audit_operations__ix_kind: CREATE INDEX pri_core_audit_operations__ix_kind ON pri_core_audit_operations(kind, id)
+index pri_core_audit_operations__ix_org: CREATE INDEX pri_core_audit_operations__ix_org ON pri_core_audit_operations(org_id, id)
+index pri_core_audit_operations__ix_user: CREATE INDEX pri_core_audit_operations__ix_user ON pri_core_audit_operations(user_id, id)
+index pri_core_catalog_items__ix_analytic_type_code: CREATE UNIQUE INDEX pri_core_catalog_items__ix_analytic_type_code ON pri_core_catalog_items(code) WHERE type = 'analytic_type'
+index pri_core_catalog_items__ix_k_counterparty_edrpou: CREATE UNIQUE INDEX pri_core_catalog_items__ix_k_counterparty_edrpou ON pri_core_catalog_items(json_extract(data, '$.edrpou')) WHERE type = 'counterparty' AND deletion_mark = 0 AND is_group = 0 AND json_extract(data, '$.edrpou') IS NOT NULL AND json_extract(data, '$.edrpou') <> ''
+index pri_core_catalog_items__ix_k_person_rnokpp: CREATE UNIQUE INDEX pri_core_catalog_items__ix_k_person_rnokpp ON pri_core_catalog_items(json_extract(data, '$.rnokpp')) WHERE type = 'person' AND deletion_mark = 0 AND json_extract(data, '$.rnokpp') IS NOT NULL AND json_extract(data, '$.rnokpp') <> ''
+index pri_core_catalog_items__ix_name_key: CREATE INDEX pri_core_catalog_items__ix_name_key ON pri_core_catalog_items(type, org_id, is_group DESC, name_key, id)
+index pri_core_catalog_items__ix_parent: CREATE INDEX pri_core_catalog_items__ix_parent ON pri_core_catalog_items(parent_id)
+index pri_core_catalog_items__ix_subtype: CREATE INDEX pri_core_catalog_items__ix_subtype ON pri_core_catalog_items(org_id, type, subtype, code) WHERE subtype IS NOT NULL
+index pri_core_catalog_items__ix_type: CREATE INDEX pri_core_catalog_items__ix_type ON pri_core_catalog_items(type, org_id, code)
+index pri_core_catalog_versions__ix_op: CREATE INDEX pri_core_catalog_versions__ix_op ON pri_core_catalog_versions(op_id)
+index pri_core_document_versions__ix_op: CREATE INDEX pri_core_document_versions__ix_op ON pri_core_document_versions(op_id)
+index pri_core_documents__ix_based_on: CREATE INDEX pri_core_documents__ix_based_on ON pri_core_documents(based_on_id)
+index pri_core_documents__ix_k_cash_order: CREATE UNIQUE INDEX pri_core_documents__ix_k_cash_order ON pri_core_documents(org_id, year, json_extract(body, '$.header.cashOrderKind'), json_extract(body, '$.header.cashOrderNumber')) WHERE json_extract(body, '$.header.cashOrderNumber') IS NOT NULL AND json_extract(body, '$.header.cashOrderNumber') <> ''
+index pri_core_documents__ix_number_unique: CREATE UNIQUE INDEX pri_core_documents__ix_number_unique ON pri_core_documents(number, org_id, type, year)
+index pri_core_documents__ix_org_date: CREATE INDEX pri_core_documents__ix_org_date ON pri_core_documents(org_id, date, seq)
+index pri_core_documents__ix_type: CREATE INDEX pri_core_documents__ix_type ON pri_core_documents(type, org_id, date, seq)
+index pri_core_info_records__ix_key: CREATE UNIQUE INDEX pri_core_info_records__ix_key ON pri_core_info_records(register, coalesce(org_id, ''), coalesce(d1, ''), coalesce(d2, ''), coalesce(d3, ''), period, coalesce(recorder_id, ''))
+index pri_core_info_records__ix_recorder: CREATE INDEX pri_core_info_records__ix_recorder ON pri_core_info_records(recorder_id, register, org_id, period)
+index pri_core_report_variants__ix_report: CREATE INDEX pri_core_report_variants__ix_report ON pri_core_report_variants(report, deletion_mark)
+index pri_core_users__ix_name_key: CREATE UNIQUE INDEX pri_core_users__ix_name_key ON pri_core_users(name_key)
+index pri_migration_batches__ix_org: CREATE INDEX pri_migration_batches__ix_org ON pri_migration_batches(org, date)
+index pri_regforms_tax_submissions__ix_doc: CREATE INDEX pri_regforms_tax_submissions__ix_doc ON pri_regforms_tax_submissions(doc_id)
+index pri_regforms_tax_submissions__ix_key: CREATE INDEX pri_regforms_tax_submissions__ix_key ON pri_regforms_tax_submissions(org, form, period_type, period_month, period_year, c_doc_cnt)
+index pri_regforms_tax_submissions__ix_package: CREATE INDEX pri_regforms_tax_submissions__ix_package ON pri_regforms_tax_submissions(package_id)
+index pri_statements_runs__ix_org: CREATE INDEX pri_statements_runs__ix_org ON pri_statements_runs(org_id, period_year)
+index pri_vat_erpn_log_entries__ix_doc: CREATE INDEX pri_vat_erpn_log_entries__ix_doc ON pri_vat_erpn_log_entries(doc_id, id)
+index pri_vat_erpn_statuses__ix_org: CREATE INDEX pri_vat_erpn_statuses__ix_org ON pri_vat_erpn_statuses(org_id, status)
+index pri_vat_erpn_statuses__ix_registered: CREATE INDEX pri_vat_erpn_statuses__ix_registered ON pri_vat_erpn_statuses(org_id, registered_at)
+index sys_core_api_requests__ix_created: CREATE INDEX sys_core_api_requests__ix_created ON sys_core_api_requests(created_at)
+index sys_core_auth_sessions__ix_user: CREATE INDEX sys_core_auth_sessions__ix_user ON sys_core_auth_sessions(user_id, created_at)
+index sys_core_jobs__ix_state: CREATE INDEX sys_core_jobs__ix_state ON sys_core_jobs(state, created_at)
+index sys_core_module_versions__ix_code_version: CREATE UNIQUE INDEX sys_core_module_versions__ix_code_version ON sys_core_module_versions(code, version)
+trigger drv_core_card_texts__trg_fts_delete: CREATE TRIGGER drv_core_card_texts__trg_fts_delete AFTER DELETE ON drv_core_card_texts BEGIN INSERT INTO drv_core_card_texts__fts_substr(drv_core_card_texts__fts_substr, rowid, code, name, extra) VALUES ('delete', old.rid, old.code, old.name, old.extra); INSERT INTO drv_core_card_texts__fts_words(drv_core_card_texts__fts_words, rowid, code, name, extra) VALUES ('delete', old.rid, old.code, old.name, old.extra); END
+trigger drv_core_card_texts__trg_fts_insert: CREATE TRIGGER drv_core_card_texts__trg_fts_insert AFTER INSERT ON drv_core_card_texts BEGIN INSERT INTO drv_core_card_texts__fts_substr(rowid, code, name, extra) VALUES (new.rid, new.code, new.name, new.extra); INSERT INTO drv_core_card_texts__fts_words(rowid, code, name, extra) VALUES (new.rid, new.code, new.name, new.extra); END
+trigger drv_core_card_texts__trg_fts_update: CREATE TRIGGER drv_core_card_texts__trg_fts_update AFTER UPDATE ON drv_core_card_texts BEGIN INSERT INTO drv_core_card_texts__fts_substr(drv_core_card_texts__fts_substr, rowid, code, name, extra) VALUES ('delete', old.rid, old.code, old.name, old.extra); INSERT INTO drv_core_card_texts__fts_words(drv_core_card_texts__fts_words, rowid, code, name, extra) VALUES ('delete', old.rid, old.code, old.name, old.extra); INSERT INTO drv_core_card_texts__fts_substr(rowid, code, name, extra) VALUES (new.rid, new.code, new.name, new.extra); INSERT INTO drv_core_card_texts__fts_words(rowid, code, name, extra) VALUES (new.rid, new.code, new.name, new.extra); END
+trigger led_core_dim_set_items__trg_no_delete: CREATE TRIGGER led_core_dim_set_items__trg_no_delete BEFORE DELETE ON led_core_dim_set_items BEGIN SELECT RAISE(ABORT, 'Набір вимірів не можна змінювати або видаляти'); END
+trigger led_core_dim_set_items__trg_no_update: CREATE TRIGGER led_core_dim_set_items__trg_no_update BEFORE UPDATE ON led_core_dim_set_items BEGIN SELECT RAISE(ABORT, 'Набір вимірів не можна змінювати або видаляти'); END
+trigger led_core_dim_sets__trg_no_delete: CREATE TRIGGER led_core_dim_sets__trg_no_delete BEFORE DELETE ON led_core_dim_sets BEGIN SELECT RAISE(ABORT, 'Набір вимірів не можна змінювати або видаляти'); END
+trigger led_core_dim_sets__trg_no_update: CREATE TRIGGER led_core_dim_sets__trg_no_update BEFORE UPDATE ON led_core_dim_sets BEGIN SELECT RAISE(ABORT, 'Набір вимірів не можна змінювати або видаляти'); END
+trigger led_core_doc_explanation_sets__trg_no_delete: CREATE TRIGGER led_core_doc_explanation_sets__trg_no_delete BEFORE DELETE ON led_core_doc_explanation_sets BEGIN SELECT RAISE(ABORT, 'Пояснення розрахунку не можна змінювати або видаляти'); END
+trigger led_core_doc_explanation_sets__trg_no_update: CREATE TRIGGER led_core_doc_explanation_sets__trg_no_update BEFORE UPDATE ON led_core_doc_explanation_sets BEGIN SELECT RAISE(ABORT, 'Пояснення розрахунку не можна змінювати або видаляти'); END
+trigger led_core_doc_explanations__trg_no_delete: CREATE TRIGGER led_core_doc_explanations__trg_no_delete BEFORE DELETE ON led_core_doc_explanations BEGIN SELECT RAISE(ABORT, 'Пояснення розрахунку не можна змінювати або видаляти'); END
+trigger led_core_doc_explanations__trg_no_update: CREATE TRIGGER led_core_doc_explanations__trg_no_update BEFORE UPDATE ON led_core_doc_explanations BEGIN SELECT RAISE(ABORT, 'Пояснення розрахунку не можна змінювати або видаляти'); END
+trigger led_core_explanation_bodies__trg_no_delete: CREATE TRIGGER led_core_explanation_bodies__trg_no_delete BEFORE DELETE ON led_core_explanation_bodies BEGIN SELECT RAISE(ABORT, 'Пояснення розрахунку не можна змінювати або видаляти'); END
+trigger led_core_explanation_bodies__trg_no_update: CREATE TRIGGER led_core_explanation_bodies__trg_no_update BEFORE UPDATE ON led_core_explanation_bodies BEGIN SELECT RAISE(ABORT, 'Пояснення розрахунку не можна змінювати або видаляти'); END
+trigger led_core_journal__trg_no_delete: CREATE TRIGGER led_core_journal__trg_no_delete BEFORE DELETE ON led_core_journal BEGIN SELECT RAISE(ABORT, 'Журнал рухів не можна змінювати або видаляти'); END
+trigger led_core_journal__trg_no_update: CREATE TRIGGER led_core_journal__trg_no_update BEFORE UPDATE ON led_core_journal BEGIN SELECT RAISE(ABORT, 'Журнал рухів не можна змінювати або видаляти'); END
+trigger pri_core_access_roles__trg_no_delete: CREATE TRIGGER pri_core_access_roles__trg_no_delete BEFORE DELETE ON pri_core_access_roles BEGIN SELECT RAISE(ABORT, 'Роль не видаляють: її позначають на вилучення'); END
+trigger pri_core_agent_tokens__trg_no_delete: CREATE TRIGGER pri_core_agent_tokens__trg_no_delete BEFORE DELETE ON pri_core_agent_tokens BEGIN SELECT RAISE(ABORT, 'Токен агента не можна видалити — його можна відкликати'); END
+trigger pri_core_attachment_contents__trg_no_delete: CREATE TRIGGER pri_core_attachment_contents__trg_no_delete BEFORE DELETE ON pri_core_attachment_contents BEGIN SELECT RAISE(ABORT, 'Збережений файл не змінюється і не видаляється фізично: додайте новий файл або позначте прикріплений на вилучення'); END
+trigger pri_core_attachment_contents__trg_no_update: CREATE TRIGGER pri_core_attachment_contents__trg_no_update BEFORE UPDATE ON pri_core_attachment_contents BEGIN SELECT RAISE(ABORT, 'Збережений файл не змінюється і не видаляється фізично: додайте новий файл або позначте прикріплений на вилучення'); END
+trigger pri_core_attachments__trg_fixed: CREATE TRIGGER pri_core_attachments__trg_fixed BEFORE UPDATE OF id, owner_kind, owner_type, owner_id, org_id, file_name, mime, size, sha256, created_at, created_by ON pri_core_attachments BEGIN SELECT RAISE(ABORT, 'Збережений файл не змінюється і не видаляється фізично: додайте новий файл або позначте прикріплений на вилучення'); END
+trigger pri_core_attachments__trg_no_delete: CREATE TRIGGER pri_core_attachments__trg_no_delete BEFORE DELETE ON pri_core_attachments BEGIN SELECT RAISE(ABORT, 'Збережений файл не змінюється і не видаляється фізично: додайте новий файл або позначте прикріплений на вилучення'); END
+trigger pri_core_audit_entries__trg_no_delete: CREATE TRIGGER pri_core_audit_entries__trg_no_delete BEFORE DELETE ON pri_core_audit_entries BEGIN SELECT RAISE(ABORT, 'Журнал змін не можна змінювати або видаляти'); END
+trigger pri_core_audit_entries__trg_no_update: CREATE TRIGGER pri_core_audit_entries__trg_no_update BEFORE UPDATE ON pri_core_audit_entries BEGIN SELECT RAISE(ABORT, 'Журнал змін не можна змінювати або видаляти'); END
+trigger pri_core_audit_operations__trg_fixed: CREATE TRIGGER pri_core_audit_operations__trg_fixed BEFORE UPDATE OF id, at, user_id, user_name, session_id, client, method, kind, params, actor_kind, request_id, prev_hash ON pri_core_audit_operations BEGIN SELECT RAISE(ABORT, 'Журнал змін не можна змінювати або видаляти'); END
+trigger pri_core_audit_operations__trg_no_delete: CREATE TRIGGER pri_core_audit_operations__trg_no_delete BEFORE DELETE ON pri_core_audit_operations BEGIN SELECT RAISE(ABORT, 'Журнал змін не можна змінювати або видаляти'); END
+trigger pri_core_audit_operations__trg_set_once: CREATE TRIGGER pri_core_audit_operations__trg_set_once BEFORE UPDATE ON pri_core_audit_operations WHEN OLD.hash IS NOT NULL BEGIN SELECT RAISE(ABORT, 'Журнал змін не можна змінювати або видаляти'); END
+trigger pri_core_catalog_versions__trg_no_delete: CREATE TRIGGER pri_core_catalog_versions__trg_no_delete BEFORE DELETE ON pri_core_catalog_versions BEGIN SELECT RAISE(ABORT, 'Історію версій не можна змінювати або видаляти'); END
+trigger pri_core_catalog_versions__trg_no_update: CREATE TRIGGER pri_core_catalog_versions__trg_no_update BEFORE UPDATE ON pri_core_catalog_versions BEGIN SELECT RAISE(ABORT, 'Історію версій не можна змінювати або видаляти'); END
+trigger pri_core_document_versions__trg_no_delete: CREATE TRIGGER pri_core_document_versions__trg_no_delete BEFORE DELETE ON pri_core_document_versions BEGIN SELECT RAISE(ABORT, 'Історію версій не можна змінювати або видаляти'); END
+trigger pri_core_document_versions__trg_no_update: CREATE TRIGGER pri_core_document_versions__trg_no_update BEFORE UPDATE ON pri_core_document_versions BEGIN SELECT RAISE(ABORT, 'Історію версій не можна змінювати або видаляти'); END
+trigger pri_core_documents__trg_no_delete_when: CREATE TRIGGER pri_core_documents__trg_no_delete_when BEFORE DELETE ON pri_core_documents WHEN OLD.status = 'POSTED' BEGIN SELECT RAISE(ABORT, 'Проведений документ не можна видалити: виправлення — сторно або позначка на вилучення'); END
+trigger pri_core_report_variant_versions__trg_no_delete: CREATE TRIGGER pri_core_report_variant_versions__trg_no_delete BEFORE DELETE ON pri_core_report_variant_versions BEGIN SELECT RAISE(ABORT, 'pri_core_report_variant_versions: history of report variants is append-only'); END
+trigger pri_core_report_variant_versions__trg_no_update: CREATE TRIGGER pri_core_report_variant_versions__trg_no_update BEFORE UPDATE ON pri_core_report_variant_versions BEGIN SELECT RAISE(ABORT, 'pri_core_report_variant_versions: history of report variants is append-only'); END
+trigger pri_core_users__trg_no_delete: CREATE TRIGGER pri_core_users__trg_no_delete BEFORE DELETE ON pri_core_users BEGIN SELECT RAISE(ABORT, 'Користувача не можна видалити — його можна вимкнути'); END
+trigger pri_migration_batches__trg_no_delete: CREATE TRIGGER pri_migration_batches__trg_no_delete BEFORE DELETE ON pri_migration_batches BEGIN SELECT RAISE(ABORT, 'Журнал перенесень не можна змінювати або видаляти'); END
+trigger pri_migration_batches__trg_no_update: CREATE TRIGGER pri_migration_batches__trg_no_update BEFORE UPDATE ON pri_migration_batches BEGIN SELECT RAISE(ABORT, 'Журнал перенесень не можна змінювати або видаляти'); END
+trigger sys_core_module_versions__trg_no_delete: CREATE TRIGGER sys_core_module_versions__trg_no_delete BEFORE DELETE ON sys_core_module_versions BEGIN SELECT RAISE(ABORT, 'Версії модулів, що записували в базу, не змінюються і не видаляються'); END
+trigger sys_core_module_versions__trg_no_update: CREATE TRIGGER sys_core_module_versions__trg_no_update BEFORE UPDATE ON sys_core_module_versions BEGIN SELECT RAISE(ABORT, 'Версії модулів, що записували в базу, не змінюються і не видаляються'); END

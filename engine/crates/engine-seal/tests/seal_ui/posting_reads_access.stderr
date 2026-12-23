@@ -1,0 +1,5 @@
+error[E0599]: no method named `access` found for reference `&dyn PostingReads` in the current scope
+ --> tests/seal_ui/posting_reads_access.rs:7:15
+  |
+7 |     let _ = r.access();
+  |               ^^^^^^ method not found in `&dyn PostingReads`

@@ -1,0 +1,53 @@
+{
+  "method": "vat.filedDeclaration.list",
+  "examples": [
+    {
+      "name": "До вивантаження поданих редакцій немає",
+      "description": "Сценарій «Подані редакції: декларація за жовтень у журналі, р. 18 = 2 000; юрособі F0200126 не формується — потрібна J0200126», крок 3 «До вивантаження поданих редакцій немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "vat-corrections/filed-returns-and-form-kind",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Неприйнята декларація — не подана редакція",
+      "description": "Сценарій «Подані редакції: декларація за жовтень у журналі, р. 18 = 2 000; юрособі F0200126 не формується — потрібна J0200126», крок 9 «Неприйнята декларація — не подана редакція»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-10"
+        },
+        {
+          "name": "to",
+          "value": "2026-10"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "vat-corrections/filed-returns-and-form-kind",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

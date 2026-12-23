@@ -1,0 +1,23 @@
+[package]
+name = "sample-module"
+description = "The sample over-ledger module: planned expenses by cost object compared with the actual figures of account 23. Depends on module-sdk alone."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+# a member of the ce/ workspace that lives in the module's folder (one folder per module)
+workspace = "../../.."
+
+# the tier xtask recognises the crate by (an extension: module-sdk only)
+[package.metadata.oblik]
+tier = "extension"
+code = "sample"
+
+[dependencies]
+module-sdk = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

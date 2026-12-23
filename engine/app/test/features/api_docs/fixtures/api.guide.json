@@ -1,0 +1,195 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "items": [
+  {
+   "topic": "getting_started",
+   "label": "Почати роботу з базою",
+   "module": "engine",
+   "steps": 4,
+   "readOnly": true
+  },
+  {
+   "topic": "receivables_payables",
+   "label": "Хто нам винен і кому винні ми",
+   "module": "trade",
+   "steps": 3,
+   "readOnly": true
+  },
+  {
+   "topic": "cash_position",
+   "label": "Гроші на рахунках і в касі",
+   "module": "cash",
+   "steps": 3,
+   "readOnly": true
+  },
+  {
+   "topic": "payroll_summary",
+   "label": "Зарплата за місяць — нараховано, утримано, до виплати",
+   "module": "payroll",
+   "steps": 5,
+   "readOnly": true
+  },
+  {
+   "topic": "taxes_due",
+   "label": "Податки — що і коли сплатити й подати",
+   "module": "vat",
+   "steps": 5,
+   "readOnly": true
+  },
+  {
+   "topic": "month_status",
+   "label": "Стан закриття місяця і що заважає закрити",
+   "module": "engine",
+   "steps": 5,
+   "readOnly": true
+  },
+  {
+   "topic": "sales_overview",
+   "label": "Продажі й валовий прибуток за період",
+   "module": "trade",
+   "steps": 3,
+   "readOnly": true
+  },
+  {
+   "topic": "account_balance",
+   "label": "Сальдо й обороти рахунку на дату чи за період",
+   "module": "engine",
+   "steps": 3,
+   "readOnly": true
+  },
+  {
+   "topic": "counterparty_payments",
+   "label": "Оплати від контрагента за період і його борг",
+   "module": "cash",
+   "steps": 5,
+   "readOnly": true
+  },
+  {
+   "topic": "explain_amount",
+   "label": "Чому стільки — пояснення числа документа",
+   "module": "engine",
+   "steps": 5,
+   "readOnly": true
+  },
+  {
+   "topic": "post_sale",
+   "label": "Провести реалізацію товарів",
+   "module": "trade",
+   "steps": 8,
+   "readOnly": false
+  },
+  {
+   "topic": "receive_payment",
+   "label": "Отримати оплату від покупця",
+   "module": "cash",
+   "steps": 6,
+   "readOnly": false
+  },
+  {
+   "topic": "register_tax_invoices",
+   "label": "Сформувати й зареєструвати податкові накладні",
+   "module": "vat",
+   "steps": 4,
+   "readOnly": false
+  },
+  {
+   "topic": "close_month",
+   "label": "Закрити місяць",
+   "module": "engine",
+   "steps": 5,
+   "readOnly": false
+  },
+  {
+   "topic": "vat_declaration",
+   "label": "Сформувати декларацію з ПДВ",
+   "module": "vat",
+   "steps": 6,
+   "readOnly": false
+  },
+  {
+   "topic": "create_counterparty",
+   "label": "Створити контрагента і договір",
+   "module": "engine",
+   "steps": 7,
+   "readOnly": false
+  },
+  {
+   "topic": "create_document",
+   "label": "Створити документ будь-якого типу",
+   "module": "engine",
+   "steps": 8,
+   "readOnly": false
+  },
+  {
+   "topic": "purchase_goods",
+   "label": "Оприбуткувати товари від постачальника",
+   "module": "trade",
+   "steps": 9,
+   "readOnly": false
+  },
+  {
+   "topic": "import_bank_statement",
+   "label": "Імпортувати банківську виписку",
+   "module": "cash",
+   "steps": 5,
+   "readOnly": false
+  },
+  {
+   "topic": "trial_balance",
+   "label": "Переглянути ОСВ і картку рахунку",
+   "module": "engine",
+   "steps": 4,
+   "readOnly": true
+  },
+  {
+   "topic": "vacation_pay",
+   "label": "Відпускні працівника — середньоденна зарплата, дні й сума",
+   "module": "payroll",
+   "steps": 6,
+   "readOnly": true
+  },
+  {
+   "topic": "fop_income_limit",
+   "label": "Дохід ФОП для ліміту єдиного податку і скільки ще можна отримати",
+   "module": "fop",
+   "steps": 3,
+   "readOnly": true
+  },
+  {
+   "topic": "opening_balances",
+   "label": "Ввести початкові залишки",
+   "module": "engine",
+   "steps": 5,
+   "readOnly": false
+  },
+  {
+   "topic": "fixed_asset",
+   "label": "Ввести основний засіб і нарахувати амортизацію",
+   "module": "assets",
+   "steps": 9,
+   "readOnly": false
+  },
+  {
+   "topic": "payroll_month",
+   "label": "Нарахувати й виплатити зарплату",
+   "module": "payroll",
+   "steps": 7,
+   "readOnly": false
+  },
+  {
+   "topic": "correct_closed_month",
+   "label": "Виправити документ у закритому місяці",
+   "module": "engine",
+   "steps": 8,
+   "readOnly": false
+  },
+  {
+   "topic": "close_year",
+   "label": "Закрити рік і затвердити фінзвітність",
+   "module": "statements",
+   "steps": 6,
+   "readOnly": false
+  }
+ ],
+ "next": "api.guide {topic} — що робить рецепт, кроки з викликами й шаблонами параметрів, норми, доказ; readOnly: true — рецепт лише читає (досить токена READ)"
+}

@@ -1,0 +1,214 @@
+{
+  "method": "closing.month.preview",
+  "examples": [
+    {
+      "name": "Що заважає закрити лютий — перегляд без запису",
+      "description": "Сценарій «Стан місяців: лютий не перевіряли — «Можна закрити» і нулі в підсумку не означають «помилок немає»; після невдалої спроби закриття — місяць перевірений, з помилкою «зарплату не нараховано», і підсумок лишається станом на час спроби й після виправлення», крок 4 «Що заважає закрити лютий — перегляд без запису»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-02"
+        },
+        {
+          "name": "diagnosticsOnly",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "period": "2026-02",
+          "label": "Лютий 2026",
+          "closed": false,
+          "preview": true,
+          "status": "OPEN",
+          "docId": null,
+          "lockDate": "2026-01-31",
+          "error": "Лютий 2026 не закрито: помилка на кроці «Перевірка зарплати» — Зарплату за лютий 2026 не нараховано. Виправте причини й повторіть закриття.",
+          "steps": [
+            {
+              "code": "inventory.costing_check",
+              "label": "Собівартість і перевірка залишків",
+              "order": 30,
+              "scope": "EVERY_MONTH",
+              "status": "DONE",
+              "movements": 0,
+              "diagnostics": [
+                {
+                  "severity": "INFO",
+                  "code": "inventory.costing_ok",
+                  "message": "Собівартість актуальна, від'ємних залишків немає"
+                }
+              ],
+              "ranAt": "2026-03-15T10:00:00Z"
+            },
+            {
+              "code": "payroll.check",
+              "label": "Перевірка зарплати",
+              "order": 60,
+              "scope": "EVERY_MONTH",
+              "status": "ERROR",
+              "movements": 0,
+              "diagnostics": [
+                {
+                  "severity": "ERROR",
+                  "code": "payroll.month_accrued",
+                  "message": "Зарплату за лютий 2026 не нараховано",
+                  "cause": "У місяці працює працівників: 1, а проведеного документа «Нарахування зарплати» немає",
+                  "fix": "Виконайте розрахунок зарплати за місяць і проведіть документ",
+                  "deadline": "2026-03-07"
+                }
+              ],
+              "ranAt": "2026-03-15T10:00:00Z"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/month-list-diagnosed",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Закриття лютого — розрахунки згорнуто, попередження немає",
+      "description": "Сценарій «Ручний залік авансу Дт 681 Кт 361 за одним договором лишається як введено; закриття попереджає про незгорнуті борг і аванс», крок 4 «Закриття лютого — розрахунки згорнуто, попередження немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-02"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "period": "2026-02",
+          "label": "Лютий 2026",
+          "closed": false,
+          "preview": true,
+          "status": "OPEN",
+          "docId": null,
+          "lockDate": null,
+          "error": null,
+          "steps": [
+            {
+              "code": "cash.control",
+              "label": "Контроль банку і каси",
+              "order": 5,
+              "scope": "EVERY_MONTH",
+              "status": "SKIPPED",
+              "movements": 0,
+              "diagnostics": [],
+              "skipReason": "Перевірку виконано: зауважень немає",
+              "ranAt": "2026-02-28T10:00:00Z"
+            },
+            {
+              "code": "period_checks",
+              "label": "Перевірка передумов закриття",
+              "order": 6,
+              "scope": "EVERY_MONTH",
+              "status": "SKIPPED",
+              "movements": 0,
+              "diagnostics": [],
+              "skipReason": "Перевірку виконано: зауважень немає",
+              "ranAt": "2026-02-28T10:00:00Z"
+            },
+            {
+              "code": "class8_writeoff",
+              "label": "Списання рахунків класу 8",
+              "order": 8,
+              "scope": "EVERY_MONTH",
+              "status": "SKIPPED",
+              "movements": 0,
+              "diagnostics": [],
+              "skipReason": "У місяці немає даних для цього кроку: проводок і рухів не потрібно",
+              "ranAt": "2026-02-28T10:00:00Z"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/steps": 39
+        }
+      },
+      "x-source": {
+        "case": "cash/manual-offset-gross-opening-as-entered",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Попередній перегляд вересня — та сама відмова",
+      "description": "Сценарій «Закриття — облік з жовтня, місяці до початку обліку не закриваються», крок 5 «Попередній перегляд вересня — та сама відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$organization:00002"
+        },
+        {
+          "name": "period",
+          "value": "2026-09"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Вересень 2026 — до початку обліку (01.10.2026): закривати його не потрібно, залишки на початок обліку введено документом «Введення залишків». Перший місяць для закриття — жовтень 2026",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "closing/start-mid-year",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Без організації і періоду — усі помилки разом",
+      "description": "Сценарій «Закриття двох організацій незалежне; помилки параметрів методів закриття», крок 10 «Без організації і періоду — усі помилки разом»",
+      "params": [],
+      "error": {
+        "code": 1001,
+        "message": "Не заповнено поле «Організація»; Не заповнено поле «Місяць»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "org",
+              "message": "Не заповнено поле «Організація»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/org"
+            },
+            {
+              "field": "period",
+              "message": "Не заповнено поле «Місяць»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/period"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/closing-two-orgs-and-params",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

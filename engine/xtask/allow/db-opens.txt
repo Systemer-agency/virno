@@ -1,0 +1,11 @@
+# Allowlist of `cargo xtask check-deps`, check `db-opens` (engine/xtask/README.md).
+# A connection of the program is opened only by the functions of opening of store::profile: every
+# connection has its profile. In the production code of every scanned crate, the path
+# Connection::open… outside engine/crates/store/src/profile.rs. The list is empty and stays so
+# (a ban). Key: file, count.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

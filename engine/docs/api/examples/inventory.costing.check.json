@@ -1,0 +1,55 @@
+{
+  "method": "inventory.costing.check",
+  "examples": [
+    {
+      "name": "Перевірка собівартості",
+      "description": "Сценарій «Виправлення ціни надходження в закритому місяці — перерахунок ФІФО і перезакриття», крок 9 «Перевірка собівартості»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "diffs": []
+        }
+      },
+      "x-source": {
+        "case": "_examples/backdated-correction-fifo-reclose",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Повний перерахунок у зворотному порядку складів і запасів у переробника дає ту саму собівартість",
+      "description": "Сценарій «Повний перерахунок собівартості після зміни методу на середньозважений: переробка зі зворотними відходами 700,00 закривається, борошно 300,00», крок 7 «Повний перерахунок у зворотному порядку складів і запасів у переробника дає ту саму собівартість»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "reverseKeyOrder",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true,
+          "diffs": []
+        }
+      },
+      "x-source": {
+        "case": "consignment/costing-full-recalc-processing-waste-key-order",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

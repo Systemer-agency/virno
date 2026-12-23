@@ -1,0 +1,5 @@
+error[E0616]: field `handler` of struct `rpc_kit::method::Method` is private
+ --> tests/seal_ui/handler_without_proof.rs:9:21
+  |
+9 |     let handler = m.handler.clone();
+  |                     ^^^^^^^ private field

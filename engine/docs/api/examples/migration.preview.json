@@ -1,0 +1,654 @@
+{
+  "method": "migration.preview",
+  "examples": [
+    {
+      "name": "Перегляд — рахунок з валютою UAH знайдено",
+      "description": "Сценарій «Перенесення з BAS — гривневий залишок 311 без IBAN знаходить рахунок з валютою «UAH» у картці», крок 1 «Перегляд — рахунок з валютою UAH знайдено»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2025-12-31"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "balances-bank-hryvnia-no-iban.csv",
+              "content": "0KDQsNGF0YPQvdC+…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "date": "2025-12-31",
+          "summary": {
+            "counterparty": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "contract": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "item": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "unit": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "warehouse": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "person": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "employee": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "division": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "position": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "fixed_asset": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "bank_account": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "cash_desk": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "errors": 0,
+            "warnings": 0,
+            "conflicts": 0
+          },
+          "items": [],
+          "accountMap": [
+            {
+              "from": "311",
+              "fromName": null,
+              "to": "311",
+              "rule": "same",
+              "sub": null,
+              "dr": "10000.00",
+              "cr": "0.00"
+            },
+            {
+              "from": "401",
+              "fromName": null,
+              "to": "401",
+              "rule": "same",
+              "sub": null,
+              "dr": "0.00",
+              "cr": "10000.00"
+            }
+          ],
+          "balances": {
+            "dr": "10000.00",
+            "cr": "10000.00",
+            "difference": "0.00",
+            "accounts": [
+              {
+                "account": "311",
+                "dr": "10000.00",
+                "cr": "0.00",
+                "qty": null
+              },
+              {
+                "account": "401",
+                "dr": "0.00",
+                "cr": "10000.00",
+                "qty": null
+              }
+            ],
+            "documents": [
+              {
+                "type": "opening_balance",
+                "action": "create",
+                "id": null,
+                "number": null,
+                "accounts": {
+                  "added": [
+                    "311",
+                    "401"
+                  ],
+                  "replaced": [],
+                  "kept": []
+                }
+              }
+            ]
+          },
+          "errors": [],
+          "warnings": []
+        }
+      },
+      "x-source": {
+        "case": "migration/balances-bank-hryvnia-explicit-uah",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "4б. Заміна рахунку 361 — план",
+      "description": "Сценарій «Перенесення з BAS — залишки частинами, повтор без змін і заміна рахунку», крок 11 «4б. Заміна рахунку 361 — план»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2025-12-31"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "osv-361-changed.xlsx",
+              "content": "UEsDBBQAAAAIAAAA…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        },
+        {
+          "name": "options",
+          "value": {
+            "replaceBalances": true
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "date": "2025-12-31",
+          "summary": {
+            "counterparty": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "contract": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "item": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "unit": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "warehouse": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "person": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "employee": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "division": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "position": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "fixed_asset": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "bank_account": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "cash_desk": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "errors": 0,
+            "warnings": 2,
+            "conflicts": 0
+          },
+          "items": [],
+          "accountMap": [
+            {
+              "from": "361",
+              "fromName": null,
+              "to": "361",
+              "rule": "same",
+              "sub": null,
+              "dr": "35800.00",
+              "cr": "0.00"
+            }
+          ],
+          "balances": {
+            "dr": "45300.00",
+            "cr": "0.00",
+            "difference": "45300.00",
+            "accounts": [
+              {
+                "account": "281",
+                "dr": "9500.00",
+                "cr": "0.00",
+                "qty": "190.000"
+              },
+              {
+                "account": "361",
+                "dr": "35800.00",
+                "cr": "0.00",
+                "qty": null
+              }
+            ],
+            "documents": [
+              {
+                "type": "opening_balance",
+                "action": "update",
+                "id": "$opening_balance:ВЗ-000001:2025-12-31",
+                "number": "ВЗ-000001",
+                "accounts": {
+                  "added": [],
+                  "replaced": [
+                    "361"
+                  ],
+                  "kept": [
+                    "281"
+                  ]
+                }
+              }
+            ]
+          },
+          "errors": [],
+          "warnings": [
+            {
+              "code": "migration.document_edited",
+              "message": "Документ ВЗ-000001 змінено вручну після перенесення — заміна рахунків запише нову версію поверх цих змін"
+            },
+            {
+              "code": "migration.unbalanced",
+              "message": "Залишки не збалансовані: Дт 45 300,00, Кт 0,00, різниця Дт − Кт 45 300,00 — на рахунку 00 лишиться сальдо (часткове перенесення — нормальна ситуація)"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "migration/reimport-merge-replace",
+        "step": 11,
+        "implicit": false
+      }
+    },
+    {
+      "name": "План перенесення — Імпорт — склад без МВО, попередження",
+      "description": "Сценарій «Перенесення з BAS — МВО складу, якого немає серед працівників, — склад без МВО і попередження», крок 1 «План перенесення — Імпорт — склад без МВО, попередження»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "warehouses-mvo-unknown.csv",
+              "content": "0J3QsNC50LzQtdC9…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "date": null,
+          "summary": {
+            "counterparty": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "contract": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "item": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "unit": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "warehouse": {
+              "create": 1,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "person": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "employee": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "division": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "position": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "fixed_asset": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "bank_account": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "cash_desk": {
+              "create": 0,
+              "update": 0,
+              "match": 0,
+              "duplicate": 0,
+              "skip": 0
+            },
+            "errors": 0,
+            "warnings": 1,
+            "conflicts": 0
+          },
+          "items": [
+            {
+              "file": "warehouses-mvo-unknown.csv",
+              "sheet": 0,
+              "row": 2,
+              "type": "warehouse",
+              "action": "create",
+              "source": "Склад № 7",
+              "name": "Склад № 7",
+              "matchedBy": null,
+              "id": null,
+              "changes": [
+                {
+                  "field": "name",
+                  "label": "Найменування",
+                  "from": null,
+                  "to": "Склад № 7",
+                  "text": "Склад № 7"
+                },
+                {
+                  "field": "kind",
+                  "label": "Вид",
+                  "from": null,
+                  "to": "WHOLESALE",
+                  "text": "Оптовий"
+                },
+                {
+                  "field": "address",
+                  "label": "Адреса",
+                  "from": null,
+                  "to": "м. Київ, вул. Складська, 7",
+                  "text": "м. Київ, вул. Складська, 7"
+                }
+              ],
+              "conflicts": [],
+              "duplicateOf": null,
+              "message": null
+            }
+          ],
+          "accountMap": [],
+          "balances": {
+            "dr": "0.00",
+            "cr": "0.00",
+            "difference": "0.00",
+            "accounts": [],
+            "documents": []
+          },
+          "errors": [],
+          "warnings": [
+            {
+              "code": "migration.warehouse_mvo_unknown",
+              "file": "warehouses-mvo-unknown.csv",
+              "sheet": 0,
+              "row": 2,
+              "message": "Матеріально відповідальну особу «Мороз О. В.» складу «Склад № 7» не знайдено серед працівників організації або знайдено кількох з таким ім'ям: склад записано без неї, оберіть працівника в картці складу"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "migration/catalogs-warehouses-mvo-not-found",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Три поля з помилками разом",
+      "description": "Сценарій «Перенесення з BAS — помилки параметрів (1001, 1004)», крок 1 «Три поля з помилками разом»",
+      "params": [
+        {
+          "name": "org",
+          "value": "abc"
+        },
+        {
+          "name": "date",
+          "value": "2025-13-01"
+        },
+        {
+          "name": "files",
+          "value": []
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Організація»: некоректний ідентифікатор; Поле «Дата залишків»: некоректна дата (очікується РРРР-ММ-ДД); Не заповнено поле «Файли»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "org",
+              "message": "Поле «Організація»: некоректний ідентифікатор",
+              "code": "WRONG_UUID",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/org"
+            },
+            {
+              "field": "date",
+              "message": "Поле «Дата залишків»: некоректна дата (очікується РРРР-ММ-ДД)",
+              "code": "WRONG_DATE",
+              "rule": "date",
+              "params": null,
+              "pointer": "/date"
+            },
+            {
+              "field": "files",
+              "message": "Не заповнено поле «Файли»",
+              "code": "CANNOT_BE_EMPTY",
+              "rule": "not_empty_list",
+              "params": null,
+              "pointer": "/files"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "migration/errors-params",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Невідома організація",
+      "description": "Сценарій «Перенесення з BAS — помилки параметрів (1001, 1004)», крок 4 «Невідома організація»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "b.csv",
+              "content": "0KDQsNGF0YPQvdC+…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Організацію не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "migration/errors-params",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

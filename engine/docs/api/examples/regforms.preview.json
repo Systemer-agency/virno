@@ -1,0 +1,399 @@
+{
+  "method": "regforms.preview",
+  "examples": [
+    {
+      "name": "Уточнююча за півріччя 2026 — чинна форма, без попередження",
+      "description": "Сценарій «Звітна декларація за I квартал 2026 — попередження про попередню редакцію форми», крок 5 «Уточнююча за півріччя 2026 — чинна форма, без попередження»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J0100130"
+        },
+        {
+          "name": "period",
+          "value": "2026-H1"
+        },
+        {
+          "name": "state",
+          "value": "CLARIFYING"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "form": "J0100130",
+          "title": "Податкова декларація з податку на прибуток підприємств",
+          "period": "2026-H1",
+          "periodLabel": "півріччя 2026",
+          "state": "CLARIFYING",
+          "cDocType": 0,
+          "ok": false,
+          "files": [],
+          "issues": [
+            {
+              "severity": "WARNING",
+              "source": "DATA",
+              "form": "J0100130",
+              "message": "За півріччя 2026 ще не подано звітного документа J0100130: «уточнюючий» подається лише після звітного",
+              "code": "regforms.state_conflicts_journal"
+            },
+            {
+              "severity": "ERROR",
+              "source": "DATA",
+              "form": "J0901107",
+              "message": "Форма J0901107 не має відміток стану документа: подається лише як звітна; виправлення — новим документом (для ПН — розрахунком коригування)"
+            }
+          ],
+          "deadline": "2026-08-10",
+          "afterDeadline": true,
+          "confirm": []
+        }
+      },
+      "x-source": {
+        "case": "closing/profit-tax-early-2026-original-edition-warning",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Звітний новий» на наказ № 12-к неможливий — у формі немає відміток стану (виправлення — новим повідомленням)",
+      "description": "Сценарій «J3001005: два прийняття в листопаді різними наказами — два повідомлення (номер однотипного документа 1 і 2), кожне зі своїм працівником; попередження закриття зникає лише для наказу з вивантаженим повідомленням», крок 10 ««Звітний новий» на наказ № 12-к неможливий — у формі немає відміток стану (виправлення — новим повідомленням)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J3001005"
+        },
+        {
+          "name": "period",
+          "value": "2026-11"
+        },
+        {
+          "name": "document",
+          "value": "$order1"
+        },
+        {
+          "name": "state",
+          "value": "NEW"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "form": "J3001005",
+          "title": "Повідомлення про прийняття працівника на роботу",
+          "period": "2026-11",
+          "periodLabel": "листопад 2026",
+          "state": "NEW",
+          "cDocType": 1,
+          "ok": false,
+          "files": [],
+          "issues": [
+            {
+              "severity": "WARNING",
+              "source": "CHECK",
+              "form": "J3001005",
+              "message": "Повідомлення подається до початку роботи працівника (03.11.2026); подання 30.11.2026 — із запізненням (постанова КМУ № 413, ст. 265 КЗпП)",
+              "code": "hr.hire_notice_late"
+            },
+            {
+              "severity": "ERROR",
+              "source": "DATA",
+              "form": "J3001005",
+              "message": "Форма J3001005 не має відміток стану документа: подається лише як звітна; виправлення — новим документом (для ПН — розрахунком коригування)"
+            }
+          ],
+          "afterDeadline": false,
+          "confirm": [],
+          "previous": {
+            "id": "$id4",
+            "packageId": "$id4",
+            "org": "$org",
+            "form": "J3001005",
+            "packageForm": "J3001005",
+            "title": "Повідомлення про прийняття працівника на роботу",
+            "role": "MAIN",
+            "period": "2026-11",
+            "periodLabel": "листопад 2026",
+            "state": "ORIGINAL",
+            "cDocType": 0,
+            "cDocCnt": 1,
+            "docId": "$order1",
+            "fileName": "26500030000016J3001005100000000111120262650.xml",
+            "size": 1190,
+            "dFill": "2026-11-30",
+            "status": "EXPORTED",
+            "statusLabel": "вивантажено",
+            "createdAt": "2026-11-30T10:00:00Z",
+            "submissionKey": "doc:$order1"
+          },
+          "filedBefore": "файл 26500030000016J3001005100000000111120262650.xml, звітний вивантажено",
+          "submissionKey": "doc:$order1"
+        }
+      },
+      "x-source": {
+        "case": "payroll/regforms/j3001005-second-hire-same-month",
+        "step": 10,
+        "implicit": false
+      }
+    },
+    {
+      "name": "ПН на митній території за 0 % — код 902",
+      "description": "Сценарій «Нульові ставки і звільнені операції: рядки 2.1, 3, 5 декларації, коди 901 / 902 / 903, додаток Д4», крок 13 «ПН на митній території за 0 % — код 902»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J1201016"
+        },
+        {
+          "name": "period",
+          "value": "2026-03"
+        },
+        {
+          "name": "document",
+          "value": "$domestic"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "form": "J1201016",
+          "title": "Податкова накладна",
+          "period": "2026-03",
+          "periodLabel": "березень 2026",
+          "state": "ORIGINAL",
+          "cDocType": 0,
+          "ok": true,
+          "files": [
+            {
+              "form": "J1201016",
+              "title": "Податкова накладна",
+              "role": "MAIN",
+              "fileName": "26500038710018J1201016100000000210320262650.xml",
+              "cDocType": 0,
+              "cDocCnt": 2,
+              "state": "ORIGINAL",
+              "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"J1201016.xsd\"><DECLARHEAD><TIN>38710018</TIN><C_DOC>J12</C_DOC><C_DOC_SUB>010</C_DOC_SUB><C_DOC_VER>16</C_DOC_VER><C_DOC_TYPE>0</C_DOC_TYPE><C_DOC_CNT>2</C_DOC_CNT><C_REG>26</C_REG><C_RAJ>50</C_RAJ><PERIOD_MONTH>3</PERIOD_MONTH><PERIOD_TYPE>1</PERIOD_TYPE><PERIOD_YEAR>2026</PERIOD_YEAR><C_STI_ORIG>2650</C_STI_ORIG><C_DOC_STAN>1</C_DOC_STAN><D_FILL>10042026</D_FILL><SOFTWARE>chekchek 0.23.0</SOFTWARE></DECLARHEAD><DECLARBODY><HFILL>06032026</HFILL><HNUM>2</HNUM><HNAMESEL>ТОВ «Тестова організація»</HNAMESEL><HNAMEBUY>ТОВ «Покупець»</HNAMEBUY><HKSEL>387100180126</HKSEL><HTINSEL>38710018</HTINSEL><HKS>1</HKS><HKBUY>410000070001</HKBUY><HTINBUY>41000007</HTINBUY><HKB>1</HKB><R04G11>3000.00</R04G11><R01G8>3000.00</R01G8><RXXXXG3S ROWNUM=\"1\">Товар</RXXXXG3S><RXXXXG4 ROWNUM=\"1\">1701</RXXXXG4><RXXXXG4S ROWNUM=\"1\">шт</RXXXXG4S><RXXXXG105_2S ROWNUM=\"1\">2009</RXXXXG105_2S><RXXXXG008 ROWNUM=\"1\">902</RXXXXG008><RXXXXG010 ROWNUM=\"1\">3000.00</RXXXXG010><HBOS>Іван ПЕТРЕНКО</HBOS><HKBOS>1234567890</HKBOS></DECLARBODY></DECLAR>",
+              "data": {
+                "code": "J1201016",
+                "values": {
+                  "HBOS": "Іван ПЕТРЕНКО",
+                  "HFILL": "2026-03-06",
+                  "HKB": "1",
+                  "HKBOS": "1234567890",
+                  "HKBUY": "410000070001",
+                  "HKS": "1",
+                  "HKSEL": "387100180126",
+                  "HNAMEBUY": "ТОВ «Покупець»",
+                  "HNAMESEL": "ТОВ «Тестова організація»",
+                  "HNUM": "2",
+                  "HTINBUY": "41000007",
+                  "HTINSEL": "38710018",
+                  "R01G8": "3000.00",
+                  "R03G11": "0.00",
+                  "R04G11": "3000.00"
+                },
+                "rows": {
+                  "RXXXXG008": {
+                    "1": "902"
+                  },
+                  "RXXXXG010": {
+                    "1": "3000.00"
+                  },
+                  "RXXXXG105_2S": {
+                    "1": "2009"
+                  },
+                  "RXXXXG3S": {
+                    "1": "Товар"
+                  },
+                  "RXXXXG4": {
+                    "1": "1701"
+                  },
+                  "RXXXXG4S": {
+                    "1": "шт"
+                  }
+                },
+                "docCount": 2
+              },
+              "fieldTypes": {
+                "HBOS": {
+                  "kind": "TEXT"
+                },
+                "HFILL": {
+                  "kind": "DATE"
+                },
+                "HKB": {
+                  "kind": "INTEGER"
+                },
+                "HKBOS": {
+                  "kind": "TEXT"
+                },
+                "HKBUY": {
+                  "kind": "TEXT"
+                },
+                "HKS": {
+                  "kind": "INTEGER"
+                },
+                "HKSEL": {
+                  "kind": "INTEGER"
+                },
+                "HNAMEBUY": {
+                  "kind": "TEXT"
+                },
+                "HNAMESEL": {
+                  "kind": "TEXT"
+                },
+                "HNUM": {
+                  "kind": "INTEGER"
+                },
+                "HTINBUY": {
+                  "kind": "TEXT"
+                },
+                "HTINSEL": {
+                  "kind": "TEXT"
+                },
+                "R01G8": {
+                  "kind": "KOP"
+                },
+                "R03G11": {
+                  "kind": "KOP"
+                },
+                "R04G11": {
+                  "kind": "KOP"
+                },
+                "RXXXXG008": {
+                  "kind": "INTEGER"
+                },
+                "RXXXXG010": {
+                  "kind": "KOP"
+                },
+                "RXXXXG105_2S": {
+                  "kind": "TEXT"
+                },
+                "RXXXXG3S": {
+                  "kind": "TEXT"
+                },
+                "RXXXXG4": {
+                  "kind": "TEXT"
+                },
+                "RXXXXG4S": {
+                  "kind": "TEXT"
+                }
+              },
+              "requisites": [
+                {
+                  "tag": "HBOS",
+                  "label": "Керівник"
+                },
+                {
+                  "tag": "HFILL",
+                  "label": "Дата заповнення"
+                },
+                {
+                  "tag": "HKBOS",
+                  "label": "РНОКПП керівника"
+                }
+              ]
+            }
+          ],
+          "issues": [],
+          "afterDeadline": false,
+          "confirm": []
+        }
+      },
+      "x-source": {
+        "case": "vat/zero-rates-exempt-and-d4",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "J-форма для ФОП — помилка з назвою F-форми",
+      "description": "Сценарій «ФОП — платник ПДВ: ПН F1201016 і декларація F0200126 + Д1 F0200426 за XSD, РНОКПП у заголовку та імені файлу», крок 7 «J-форма для ФОП — помилка з назвою F-форми»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J0200126"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Форма J0200126 подається юридичними особами. ФОП — платник ПДВ подає форму F0200126",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "vat-corrections/fop-vat-f-forms",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "ПН філії у звітності основної організації",
+      "description": "Сценарій «Файл ПН для ЄРПН: чернетка і позначена на вилучення ПН — «не проведено»; ПН іншої організації — помилка поля document; проведена — файл за XSD», крок 9 «ПН філії у звітності основної організації»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "J1201016"
+        },
+        {
+          "name": "period",
+          "value": "2026-05"
+        },
+        {
+          "name": "document",
+          "value": "$tib"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Документ належить іншій організації",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "document",
+              "message": "Документ належить іншій організації",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/document"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "vat/xml-tax-invoice-only-posted-own",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

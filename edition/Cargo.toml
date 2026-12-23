@@ -1,0 +1,71 @@
+[package]
+name = "edition-community"
+description = "The chekchek Community edition: the list of its modules (the engine knows none) and the ledgerd binary."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The library holds only the list of modules (`EDITION`): engine types and no server, so an engine
+# test can take it as a dev-dependency. The binary passes it to the server.
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "ledgerd"
+path = "src/main.rs"
+
+# The folders of its modules: from the module.toml of every ledger module there,
+# `cargo xtask modules sync` writes the `MODULES` list (src/modules_generated.rs) and the
+# dependencies between `# modules:begin` and `# modules:end`.
+[package.metadata.oblik.edition]
+modules = ["../modules"]
+
+[dependencies]
+module-host = { workspace = true }
+# modules:begin — written by `cargo xtask modules sync`
+mod-trade = { workspace = true }
+mod-inventory = { workspace = true }
+mod-production = { workspace = true }
+mod-retail = { workspace = true }
+mod-cash = { workspace = true }
+mod-vat = { workspace = true }
+mod-assets = { workspace = true }
+mod-payroll = { workspace = true }
+mod-fop = { workspace = true }
+mod-finance = { workspace = true }
+mod-localtax = { workspace = true }
+mod-fuel = { workspace = true }
+mod-consignment = { workspace = true }
+mod-statements = { workspace = true }
+mod-closing = { workspace = true }
+mod-demo = { workspace = true }
+mod-migration = { workspace = true }
+# modules:end the binary: the single entry point of the server over this edition
+# (`server::cli::run`)
+server = { workspace = true }
+
+# The static Linux release (musl): mimalloc instead of the slow allocator of musl, for Rust and
+# for SQLite (src/main.rs, the workspace Cargo.toml).
+[target.'cfg(target_env = "musl")'.dependencies]
+mimalloc = { workspace = true }
+
+# The tests of the built binary (`CARGO_BIN_EXE_ledgerd`): they live with it.
+[dev-dependencies]
+engine = { workspace = true }
+store = { workspace = true }
+rusqlite = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+chrono = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true }
+
+[[test]]
+name = "product"
+path = "tests/product/main.rs"
+
+[lints]
+workspace = true

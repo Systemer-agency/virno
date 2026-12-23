@@ -1,0 +1,22 @@
+warning: unreachable expression
+ --> tests/seal_ui/cost_object_key_forged.rs:8:5
+  |
+8 |     CostObjectKey { of: todo!() }
+  |     ^^^^^^^^^^^^^^^^^^^^-------^^
+  |     |                   |
+  |     |                   any code following this expression is unreachable
+  |     unreachable expression
+  |
+  = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+error[E0451]: field `of` of struct `CostObjectKey` is private
+ --> tests/seal_ui/cost_object_key_forged.rs:8:21
+  |
+8 |     CostObjectKey { of: todo!() }
+  |                     ^^ private field
+
+error: type `wip_count::KeyOf` is private
+ --> tests/seal_ui/cost_object_key_forged.rs:8:25
+  |
+8 |     CostObjectKey { of: todo!() }
+  |                         ^^^^^^^ private type

@@ -1,0 +1,106 @@
+{
+  "method": "assets.depreciationSchedule.get",
+  "examples": [
+    {
+      "name": "Графік першого сервера — 1 000,00 щомісяця, останній місяць — жовтень 2030 року (61-й)",
+      "description": "Сценарій «Залишки ОЗ зі зносом, меншим за плановий, — листопад 1 000,00 без доганяння, графік до жовтня 2030 року», крок 5 «Графік першого сервера — 1 000,00 щомісяця, останній місяць — жовтень 2030 року (61-й)»",
+      "params": [
+        {
+          "name": "asset",
+          "value": "$server"
+        },
+        {
+          "name": "date",
+          "value": "2026-12-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "asset": "$server",
+          "asset$": "Сервер",
+          "planned": false,
+          "method": "STRAIGHT_LINE",
+          "method$": "Прямолінійний",
+          "taxMethod": "STRAIGHT_LINE",
+          "taxMethod$": "Прямолінійний",
+          "cost": "60000.00",
+          "taxCost": "60000.00",
+          "note": null,
+          "rows": [
+            {
+              "period": "2025-10",
+              "month": 1,
+              "accrued": true,
+              "tax": "0.00",
+              "taxAccumulated": "0.00",
+              "taxBookValue": "0.00",
+              "accounting": "0.00",
+              "accountingAccumulated": "0.00",
+              "bookValue": "0.00"
+            },
+            {
+              "period": "2025-11",
+              "month": 2,
+              "accrued": true,
+              "tax": "0.00",
+              "taxAccumulated": "0.00",
+              "taxBookValue": "0.00",
+              "accounting": "0.00",
+              "accountingAccumulated": "0.00",
+              "bookValue": "0.00"
+            },
+            {
+              "period": "2025-12",
+              "month": 3,
+              "accrued": true,
+              "tax": "0.00",
+              "taxAccumulated": "0.00",
+              "taxBookValue": "0.00",
+              "accounting": "0.00",
+              "accountingAccumulated": "0.00",
+              "bookValue": "0.00"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/rows": 58
+        }
+      },
+      "x-source": {
+        "case": "assets/opening-accumulated-below-plan-no-catch-up",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Без вартості — графіка немає",
+      "description": "Сценарій «Графік амортизації на весь строк — сума за строк = первісна − ліквідаційна за кожним методом; відмови графіка», крок 11 «Без вартості — графіка немає»",
+      "params": [
+        {
+          "name": "asset",
+          "value": "$future"
+        },
+        {
+          "name": "date",
+          "value": "2026-06-30"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Для «Компресор (ще не придбано)» (інв. № 3507) немає вартості, з якої можна скласти графік амортизації",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "assets/schedule-full-life-totals-and-refusals",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

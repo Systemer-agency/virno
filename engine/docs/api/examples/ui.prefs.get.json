@@ -1,0 +1,48 @@
+{
+  "method": "ui.prefs.get",
+  "examples": [
+    {
+      "name": "Порожні налаштування",
+      "description": "Сценарій «Налаштування користувача і чернетка майстра зберігаються в базі», крок 1 «Порожні налаштування»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "values": {}
+        }
+      },
+      "x-source": {
+        "case": "engine-core/ui-prefs-and-drafts",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Олег вимкнув сповіщення",
+      "description": "Сценарій «Журнал документів — автор і час останньої зміни документа», крок 8 «Олег вимкнув сповіщення»",
+      "params": [
+        {
+          "name": "keys",
+          "value": [
+            "notifyOthers"
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "values": {
+            "notifyOthers": false
+          }
+        }
+      },
+      "x-source": {
+        "case": "audit/doc-list-author",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,197 @@
+{
+  "method": "vat.incomingInvoice.fill",
+  "examples": [
+    {
+      "name": "«Заповнити» — решта першої події 29 520,00 з ПДВ, 6 шт. за ціною 4 100,00 грн",
+      "description": "Сценарій «Вхідна ПН і РК з надходження й повернення за договором у USD — суми в гривні першої події, а не у валюті», крок 4 ««Заповнити» — решта першої події 29 520,00 з ПДВ, 6 шт. за ціною 4 100,00 грн»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "header": {
+              "purchase": "$receipt"
+            },
+            "tables": {
+              "goods": []
+            },
+            "type": "vat.incoming_tax_invoice",
+            "org": "$org",
+            "date": "2026-10-07"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id5",
+          "type": "vat.incoming_tax_invoice",
+          "org": "$org",
+          "number": "",
+          "date": "2026-10-07",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "За документом Надходження товарів і послуг НТ-000001 від 05.10.2026",
+          "header": {
+            "purchase": "$receipt",
+            "counterparty": "$vendor",
+            "contract": "$usd_c",
+            "derivedValues": {
+              "supplierDate": "2026-10-05",
+              "registrationDate": "2026-10-07"
+            },
+            "supplierDate": "2026-10-05",
+            "registrationDate": "2026-10-07",
+            "counterparty$": "ТОВ «Імпорт-Трейд»",
+            "contract$": "Договір постачання № 12-USD",
+            "purchase$": "Надходження товарів і послуг НТ-000001 від 05.10.2026",
+            "counterparty$role": "SUPPLIER",
+            "counterparty$role$": "Постачальник"
+          },
+          "tables": {
+            "goods": [
+              {
+                "item": "$pump",
+                "description": "Насос",
+                "manualFields": [
+                  "description",
+                  "uktzed",
+                  "unit"
+                ],
+                "uktzed": "8413",
+                "unit": "$unit:pcs",
+                "qty": "6.000",
+                "price": "4100.0000",
+                "amount": "24600.00",
+                "vatRate": "20",
+                "vat": "4920.00",
+                "derivedValues": {
+                  "benefitCode": null
+                },
+                "benefitCode": null,
+                "total": "29520.00",
+                "item$": "Насос",
+                "unit$": "шт",
+                "vatRate$": "20%"
+              }
+            ]
+          },
+          "totals": {
+            "amount": "24600.00",
+            "vat": "4920.00",
+            "total": "29520.00"
+          },
+          "parties": [
+            {
+              "field": "counterparty",
+              "table": null,
+              "row": null,
+              "role": "SUPPLIER",
+              "role$": "Постачальник",
+              "side": "SUPPLIER",
+              "settles": true,
+              "id": "$vendor",
+              "name": "ТОВ «Імпорт-Трейд»"
+            }
+          ],
+          "typeLabel": "Вхідна податкова накладна",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            },
+            "goods/0/description": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            },
+            "goods/0/uktzed": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            },
+            "goods/0/unit": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            },
+            "goods/0/vatRate": {
+              "hint": "Змінено вручну. Очистіть поле, щоб програма знову заповнила його сама"
+            },
+            "goods/0/unitCodes": {
+              "visible": false
+            },
+            "goods/0/unitCodesConfirmed": {
+              "visible": false
+            }
+          }
+        },
+        "x-truncated": {
+          "/tables/goods/0/manualFields": 1,
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "vat/incoming-invoice-currency-contract-uah",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "«Заповнити за надходженням» вдруге — ПН на все надходження вже зареєстровано, заповнювати нічого",
+      "description": "Сценарій «Вхідні ПН і вступні залишки: ПК, узятий до початку обліку, не дає місця для другої ПН; заповнення з надходження — лише решта понад аванс із ПН», крок 6 ««Заповнити за надходженням» вдруге — ПН на все надходження вже зареєстровано, заповнювати нічого»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "vat.incoming_tax_invoice",
+            "org": "$organization:00002",
+            "date": "2026-10-10",
+            "header": {
+              "purchase": "$nt1"
+            },
+            "tables": {
+              "goods": []
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "За надходженням «Надходження товарів і послуг НТ-000001 від 05.10.2026» уже зареєстровано вхідну податкову накладну «Вхідна податкова накладна ВПН-000001 від 05.10.2026»: відкрийте її. Повторна реєстрація тієї самої ПН постачальника подвоїла б податковий кредит (п. 198.6 ПКУ): ПН за ним покривають усю першу подію надходження (30 000,00 грн). Якщо постачальник склав на цю поставку ще одну ПН, зареєструйте її окремо: ПДВ → Вхідні податкові накладні → Створити.",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "doc.header.purchase",
+              "message": "За надходженням «Надходження товарів і послуг НТ-000001 від 05.10.2026» уже зареєстровано вхідну податкову накладну «Вхідна податкова накладна ВПН-000001 від 05.10.2026»: відкрийте її. Повторна реєстрація тієї самої ПН постачальника подвоїла б податковий кредит (п. 198.6 ПКУ): ПН за ним покривають усю першу подію надходження (30 000,00 грн). Якщо постачальник склав на цю поставку ще одну ПН, зареєструйте її окремо: ПДВ → Вхідні податкові накладні → Створити.",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/header/doc/header/purchase"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "vat/incoming-invoice-opening-credit-and-remainder",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

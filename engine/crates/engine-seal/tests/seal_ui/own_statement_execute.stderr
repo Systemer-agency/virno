@@ -1,0 +1,9 @@
+error[E0599]: no method named `execute` found for struct `OwnStatement<'c>` in the current scope
+ --> tests/seal_ui/own_statement_execute.rs:6:10
+  |
+4 | /     r.own_tables()
+5 | |         .prepare_cached("DELETE FROM pri_vat_erpn_statuses")?
+6 | |         .execute([])
+  | |         -^^^^^^^ method not found in `OwnStatement<'_>`
+  | |_________|
+  |

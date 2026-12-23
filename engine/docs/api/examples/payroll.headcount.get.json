@@ -1,0 +1,75 @@
+{
+  "method": "payroll.headcount.get",
+  "examples": [
+    {
+      "name": "Місяці 2025 року — 3 у червні, 4 у липні",
+      "description": "Сценарій «Категорія — середня кількість працівників за рік з модуля «Зарплата» (сума місяців / 12)», крок 1 «Місяці 2025 року — 3 у червні, 4 у липні»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2025-06"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "period": "2025-06",
+          "average": "3",
+          "averageRounded": 3,
+          "onLastDay": 3,
+          "disabled": 0,
+          "employees": 3,
+          "gph": 0
+        }
+      },
+      "x-source": {
+        "case": "statements/category-headcount-from-payroll",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри перевіряються",
+      "description": "Сценарій «Середньооблікова кількість штатних працівників за жовтень 2026 — 2 (66 / 31)», крок 3 «Параметри перевіряються»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-13"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Місяць»: некоректний місяць (очікується РРРР-ММ)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "period",
+              "message": "Поле «Місяць»: некоректний місяць (очікується РРРР-ММ)",
+              "code": "WRONG_PERIOD",
+              "rule": "period",
+              "params": null,
+              "pointer": "/period"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "payroll/headcount",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

@@ -1,0 +1,108 @@
+{
+  "method": "profitTax.regime.get",
+  "examples": [
+    {
+      "name": "Керівник бачить режим податку на прибуток (VIEW «Закриття місяця і року»)",
+      "description": "Сценарій «Методи модулів грошей, податків і звітності — право обробки, звіту, документа; закриті введення залишків», крок 21 «Керівник бачить режим податку на прибуток (VIEW «Закриття місяця і року»)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "year": 2026,
+          "priorYearIncome": null,
+          "incomeSource": "NONE",
+          "entered": null,
+          "limit": "40000000.00",
+          "overLimit": false,
+          "policyPeriod": "YEAR",
+          "policyDifferences": false,
+          "period": "YEAR",
+          "applyDifferences": false,
+          "overrides": []
+        }
+      },
+      "x-source": {
+        "case": "access/money-taxes-a5",
+        "step": 21,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома організація",
+      "description": "Сценарій «Режим податку на прибуток — помилки параметрів», крок 4 «Невідома організація»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Організацію не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "organization",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "closing/profit-tax-regime-errors",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Рік поза діапазоном",
+      "description": "Сценарій «Режим податку на прибуток — помилки параметрів», крок 3 «Рік поза діапазоном»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 1990
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Рік 1990 поза допустимим діапазоном 2000–2100",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "year",
+              "message": "Рік 1990 поза допустимим діапазоном 2000–2100",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/year"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "closing/profit-tax-regime-errors",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

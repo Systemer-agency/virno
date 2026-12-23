@@ -1,0 +1,49 @@
+{
+  "method": "help.page.list",
+  "examples": [
+    {
+      "name": "Сторінки довідки «Можливості програми»",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 19 «Сторінки довідки «Можливості програми»»",
+      "params": [
+        {
+          "name": "part",
+          "value": "FEATURES"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "pages": [
+            {
+              "id": "about",
+              "part": "FEATURES",
+              "title": "Про тестову версію",
+              "status": "PARTIAL"
+            },
+            {
+              "id": "platform",
+              "part": "FEATURES",
+              "title": "Платформа і рушій",
+              "status": "READY"
+            },
+            {
+              "id": "mobile",
+              "part": "FEATURES",
+              "title": "Телефон і планшет",
+              "status": "PARTIAL"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/pages": 32
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 19,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

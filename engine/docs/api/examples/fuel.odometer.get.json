@@ -1,0 +1,42 @@
+{
+  "method": "fuel.odometer.get",
+  "examples": [
+    {
+      "name": "Одометр легкового — показник повернення з ПЛ 4",
+      "description": "Сценарій «Квітень парку — 2 ТЗ, 2 водії, залишки в баках, журнал, норма і факт, рух ПММ, акт списання», крок 12 «Одометр легкового — показник повернення з ПЛ 4»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "vehicle",
+          "value": "$car"
+        },
+        {
+          "name": "date",
+          "value": "2026-04-30"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "odometer": "45350",
+          "source": "WAYBILL",
+          "waybill": {
+            "id": "$w4",
+            "number": "ПЛ-000004",
+            "date": "2026-04-22"
+          }
+        }
+      },
+      "x-source": {
+        "case": "fuel/month-two-vehicles-drivers-reports-act",
+        "step": 12,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

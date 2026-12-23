@@ -1,0 +1,39 @@
+{
+  "method": "payroll.vacationBalance.get",
+  "examples": [
+    {
+      "name": "Залишок відпустки на 31.10.2026: належить 20 днів, використано 10, залишок 10",
+      "description": "Сценарій «Залишок відпустки на 31.10.2026: належить 20 днів, використано 10, залишок 10», крок 2",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "employee",
+          "value": "$zhuk"
+        },
+        {
+          "name": "date",
+          "value": "2026-10-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "countedDays": 304,
+          "entitled": 20,
+          "used": 10,
+          "unused": 10
+        }
+      },
+      "x-source": {
+        "case": "payroll/vacation-balance",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

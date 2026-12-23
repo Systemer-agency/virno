@@ -1,0 +1,109 @@
+{
+  "method": "retail.inventory.fill",
+  "examples": [
+    {
+      "name": "«Заповнити за обліковими залишками»",
+      "description": "Сценарій «Природний убуток — норма більша за нестачу, уся нестача в межах норми; заповнення інвентаризації за залишками», крок 3 ««Заповнити за обліковими залишками»»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "retail.inventory",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {
+              "store": "$store"
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "type": "retail.inventory",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "store": "$store",
+            "store$": "Магазин «Город»"
+          },
+          "tables": {
+            "goods": [
+              {
+                "item": "$potato",
+                "qtyActual": "400.000",
+                "price": "20.0000",
+                "qtyBook": "400.000",
+                "diffQty": "0.000",
+                "saleActual": "8000.00",
+                "saleBook": "8000.00",
+                "diffSale": "0.00",
+                "item$": "Картопля"
+              },
+              {
+                "item": "$onion",
+                "qtyActual": "200.000",
+                "price": "16.0000",
+                "qtyBook": "200.000",
+                "diffQty": "0.000",
+                "saleActual": "3200.00",
+                "saleBook": "3200.00",
+                "diffSale": "0.00",
+                "item$": "Цибуля ріпчаста"
+              }
+            ],
+            "commission": []
+          },
+          "totals": {
+            "saleBook": "11200.00",
+            "saleActual": "11200.00",
+            "shortage": "0.00",
+            "surplus": "0.00",
+            "total": "11200.00"
+          },
+          "parties": [],
+          "typeLabel": "Інвентаризація товарів у магазині",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 3
+        }
+      },
+      "x-source": {
+        "case": "retail/natural-loss-within-norm-fill-inventory",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

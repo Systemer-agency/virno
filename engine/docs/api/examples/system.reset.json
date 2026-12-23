@@ -1,0 +1,67 @@
+{
+  "method": "system.reset",
+  "examples": [
+    {
+      "name": "Скидання бази з шаблоном «Приклад Виробництво» за 2025 рік",
+      "description": "Сценарій «Скидання бази з шаблоном «Приклад Виробництво» за 2025 рік», крок 2",
+      "params": [
+        {
+          "name": "seedDemo",
+          "value": true
+        },
+        {
+          "name": "template",
+          "value": "demo_production"
+        },
+        {
+          "name": "year",
+          "value": 2025
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true
+        }
+      },
+      "x-source": {
+        "case": "demo/production-reset-to-template",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідомий шаблон — база не змінюється",
+      "description": "Сценарій «Скидання бази з шаблоном «Приклад Виробництво» за 2025 рік», крок 1 «Невідомий шаблон — база не змінюється»",
+      "params": [
+        {
+          "name": "seedDemo",
+          "value": true
+        },
+        {
+          "name": "template",
+          "value": "demo_bakery"
+        },
+        {
+          "name": "year",
+          "value": 2025
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Шаблон демо-даних «demo_bakery» недоступний: модуль демо-даних його не пропонує",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "demo/production-reset-to-template",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

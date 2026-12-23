@@ -1,0 +1,16 @@
+error[E0277]: the document type `ManualOperation` cannot be created «на підставі» `OpeningBalance`
+ --> tests/seal_ui/based_on_without_factory.rs:8:7
+  |
+8 |     d.based_on::<OpeningBalance>();
+  |       ^^^^^^^^ `.based_on::<OpeningBalance>()` needs `impl FromBasis<OpeningBalance> for ManualOperation`
+  |
+  = help: the trait `FromBasis<OpeningBalance>` is not implemented for `ManualOperation`
+  = note: a base of another module is named by its capability, `ByCap<marker>`, never by its type
+note: required by a bound in `aggregate::<impl TypedDocDecl<'_, K>>::based_on`
+ --> $WORKSPACE/engine/crates/engine/src/platform/typed/aggregate.rs
+  |
+  |     pub fn based_on<B: Basis>(self) -> Self
+  |            -------- required by a bound in this associated function
+  |     where
+  |         K: FromBasis<B>,
+  |            ^^^^^^^^^^^^ required by this bound in `aggregate::<impl TypedDocDecl<'_, K>>::based_on`

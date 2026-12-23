@@ -1,0 +1,41 @@
+{
+  "method": "vat.erpnReceipt.list",
+  "examples": [
+    {
+      "name": "Квитанції ПН №3 — зупинення і реєстрація, введені з M.E.Doc",
+      "description": "Сценарій «ЄРПН через M.E.Doc: симулятор не реєструє, номер і дату квитанції вводить бухгалтер; ПН від 20.10 зареєстровано 20.11 — 2 дні прострочення, штраф 2 % × 100,00 = 2,00; після зупинення — без штрафу», крок 17 «Квитанції ПН №3 — зупинення і реєстрація, введені з M.E.Doc»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$ti3"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "date": "2026-11-10",
+            "action": "RECORD",
+            "status": "SUSPENDED",
+            "statusLabel": "Реєстрацію зупинено",
+            "reason": "Реєстрацію зупинено: критерії ризиковості операції"
+          },
+          {
+            "date": "2026-11-24",
+            "action": "RECORD",
+            "status": "REGISTERED",
+            "statusLabel": "Зареєстровано",
+            "reason": "Зареєстровано в ЄРПН (дані M.E.Doc)"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "vat/erpn-external-medoc-mode",
+        "step": 17,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

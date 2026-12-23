@@ -1,0 +1,21 @@
+error[E0624]: method `slot_mut` is private
+ --> tests/seal_ui/extension_mut_core_slot.rs:8:9
+  |
+8 |     app.slot_mut::<engine::accounts::ChartPatches>().0.clear();
+  |         ^^^^^^^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/app/builder.rs
+  |
+  |     pub(crate) fn slot_mut<T: Any + Default + Send + Sync>(&mut self) -> &mut T {
+  |     --------------------------------------------------------------------------- private method defined here
+
+error[E0624]: method `slot` is private
+  --> tests/seal_ui/extension_mut_core_slot.rs:12:9
+   |
+12 |     app.slot::<engine::accounts::ChartPatches>().is_some()
+   |         ^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/app/mod.rs
+   |
+   |     pub(crate) fn slot<T: Any + Send + Sync>(&self) -> Option<&T> {
+   |     ------------------------------------------------------------- private method defined here

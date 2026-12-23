@@ -1,0 +1,74 @@
+{
+  "method": "setup.balanceTables.get",
+  "examples": [
+    {
+      "name": "Опис таблиць «Інших залишків»",
+      "description": "Сценарій «Майстер — таблиці «Інших залишків» від сервера — рахунки капіталу, 471 з «у т. ч. ЄСВ», рахунки податків», крок 1 «Опис таблиць «Інших залишків»»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "equity": {
+            "accounts": [
+              {
+                "account": "401",
+                "account$": "Статутний капітал",
+                "side": "CREDIT"
+              },
+              {
+                "account": "402",
+                "account$": "Пайовий капітал",
+                "side": "CREDIT"
+              },
+              {
+                "account": "403",
+                "account$": "Інший зареєстрований капітал",
+                "side": "CREDIT"
+              }
+            ],
+            "newRow": {
+              "account": "401",
+              "account$": "Статутний капітал",
+              "side": "CREDIT"
+            }
+          },
+          "taxes": {
+            "taxes": [
+              {
+                "tax": "military_levy",
+                "name": "Військовий збір з доходів фізичних осіб",
+                "account": "642"
+              },
+              {
+                "tax": "military_levy_fop_general",
+                "name": "Військовий збір ФОП на загальній системі",
+                "account": "642"
+              },
+              {
+                "tax": "military_levy_fop",
+                "name": "Військовий збір ФОП — платника єдиного податку",
+                "account": "642"
+              }
+            ],
+            "newRow": {
+              "account": "641",
+              "account$": "Розрахунки за податками",
+              "side": "CREDIT"
+            }
+          }
+        },
+        "x-truncated": {
+          "/equity/accounts": 32,
+          "/taxes/taxes": 20
+        }
+      },
+      "x-source": {
+        "case": "engine-core/setup-balance-tables",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,33 @@
+error[E0624]: method `insert_movement` is private
+  --> tests/seal_ui/extension_after_raw_ledger.rs:17:12
+   |
+17 |           tx.insert_movement(&rec, "primary", &RegMovement::receipt("stock"))?;
+   |              ^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/ledger/registers.rs
+   |
+   | /     pub(in crate::platform::ledger) fn insert_movement(
+   | |         &mut self,
+   | |         recorder: &Recorder,
+   | |         source: &MovementSource,
+   | |         m: &RegMovement,
+   | |         author: super::writer::Author,
+   | |     ) -> Result<i64> {
+   | |____________________- private method defined here
+
+error[E0624]: method `write_movements` is private
+  --> tests/seal_ui/extension_after_raw_ledger.rs:18:12
+   |
+18 |           tx.write_movements(&rec, "primary", MovementSet::new())?;
+   |              ^^^^^^^^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/document/posting/pipeline.rs
+   |
+   | /     pub(crate) fn write_movements(
+   | |         &mut self,
+   | |         cap: &impl LedgerCap,
+   | |         recorder: &Recorder,
+   | |         source: &MovementSource,
+   | |         set: MovementSet,
+   | |     ) -> Result<()> {
+   | |___________________- private method defined here

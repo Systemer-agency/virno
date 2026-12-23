@@ -1,0 +1,49 @@
+{
+  "method": "localtax.luxuryCar.list",
+  "examples": [
+    {
+      "name": "Підбір рядка переліку для автомобіля",
+      "description": "Сценарій «Перелік автомобілів (транспортний податок) — імпорт CSV, підбір рядка для автомобіля, після позначки — податок 2 083,33 за січень (перезакриття) і лютий», крок 2 «Підбір рядка переліку для автомобіля»",
+      "params": [
+        {
+          "name": "vehicle",
+          "value": "$car"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "id": "$localtax.luxury_car_entry:00001",
+            "name": "Mercedes-Benz S 580 4MATIC",
+            "brand": "Mercedes-Benz",
+            "model": "S 580 4MATIC",
+            "manufactureYear": 2025,
+            "engineCc": 3982,
+            "fuel": "PETROL",
+            "matched": [
+              "brand",
+              "model",
+              "manufactureYear"
+            ],
+            "exact": true
+          }
+        ],
+        "x-truncated": {
+          "/0/matched": 2
+        }
+      },
+      "x-source": {
+        "case": "local-taxes/transport-luxury-list-import",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

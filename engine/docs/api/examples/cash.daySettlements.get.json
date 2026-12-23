@@ -1,0 +1,137 @@
+{
+  "method": "cash.daySettlements.get",
+  "examples": [
+    {
+      "name": "Вікно 5 днів — звіт 25.04 поза пошуком (15.04 + 5 = 20.04), за 15.04 лише 4 000,00",
+      "description": "Сценарій «Налаштування — вікно пошуку авансових звітів змінює суму дня граничної суми готівкою, а не облік», крок 8 «Вікно 5 днів — звіт 25.04 поза пошуком (15.04 + 5 = 20.04), за 15.04 лише 4 000,00»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2027-04-15"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "counterparty": "$supplier",
+            "counterparty$": "ТОВ «Сервіс»",
+            "direction": "OUT",
+            "total": "4000.00",
+            "limit": "10000.00",
+            "available": "6000.00",
+            "exceeded": false,
+            "documents": [
+              "$payment"
+            ]
+          }
+        ]
+      },
+      "x-source": {
+        "case": "cash/settings-advance-report-window",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Скільки ще можна сплатити ФОП готівкою того дня",
+      "description": "Сценарій «Гранична сума — ФОП є суб'єктом господарювання (10 000,00), ліміт рахується за контрагентом за всіма договорами дня», крок 5 «Скільки ще можна сплатити ФОП готівкою того дня»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "counterparty",
+          "value": "$fop"
+        },
+        {
+          "name": "date",
+          "value": "2027-02-10"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "counterparty": "$fop",
+            "counterparty$": "ФОП Мельник Ольга Петрівна",
+            "direction": "OUT",
+            "total": "10500.00",
+            "limit": "10000.00",
+            "available": "0.00",
+            "exceeded": true,
+            "documents": [
+              "$cash.expense:ВКО-000001:2027-02-10",
+              "$cash.expense:ВКО-000002:2027-02-10",
+              "$cash.expense:ВКО-000003:2027-02-10"
+            ]
+          }
+        ]
+      },
+      "x-source": {
+        "case": "cash/cash-limit-fop-and-several-contracts",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Довідка за день — два рядки, по одному на напрям",
+      "description": "Сценарій «Отримане і сплачене готівкою рахуються окремо», крок 3 «Довідка за день — два рядки, по одному на напрям»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2027-03-05"
+        },
+        {
+          "name": "counterparty",
+          "value": "$partner"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "counterparty": "$partner",
+            "counterparty$": "ТОВ «Партнер»",
+            "direction": "IN",
+            "total": "6000.00",
+            "limit": "10000.00",
+            "available": "4000.00",
+            "exceeded": false,
+            "documents": [
+              "$cash.receipt:ПКО-000001:2027-03-05"
+            ]
+          },
+          {
+            "counterparty": "$partner",
+            "counterparty$": "ТОВ «Партнер»",
+            "direction": "OUT",
+            "total": "6000.00",
+            "limit": "10000.00",
+            "available": "4000.00",
+            "exceeded": false,
+            "documents": [
+              "$cash.expense:ВКО-000001:2027-03-05"
+            ]
+          }
+        ]
+      },
+      "x-source": {
+        "case": "cash/cash-limit-directions-separate",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

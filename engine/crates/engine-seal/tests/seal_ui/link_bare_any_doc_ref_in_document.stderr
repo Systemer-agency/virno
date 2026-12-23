@@ -1,0 +1,7 @@
+error[E0080]: evaluation panicked: a field of the document refers to a document without a kind of link (`AnyDocRef`, `CapRef` of a document): write `Link<engine::links::<Kind>, …>`
+  --> tests/seal_ui/link_bare_any_doc_ref_in_document.rs:14:1
+   |
+14 | engine::typed_document!(Note => header = NoteHeader);
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `_` failed here
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `engine::typed_document` (in Nightly builds, run with -Z macro-backtrace for more info)

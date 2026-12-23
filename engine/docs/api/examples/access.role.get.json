@@ -1,0 +1,93 @@
+{
+  "method": "access.role.get",
+  "examples": [
+    {
+      "name": "Картка ролі «Бухгалтер» — роль системна",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 35 «Картка ролі «Бухгалтер» — роль системна»",
+      "params": [
+        {
+          "name": "code",
+          "value": "accountant"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id2",
+          "code": "accountant",
+          "name": "Бухгалтер",
+          "description": "Увесь облік: робота в усіх розділах, звіти ГК, ручні операції, закриття, налаштування обліку — без користувачів, бази й налаштувань програми",
+          "system": true,
+          "seed": "accountant",
+          "startSection": null,
+          "deleted": false,
+          "version": 1,
+          "users": 2,
+          "includes": [
+            {
+              "kind": "BRICK",
+              "code": "assets_work",
+              "label": "ОЗ і НМА: робота",
+              "known": true
+            },
+            {
+              "kind": "BRICK",
+              "code": "audit",
+              "label": "Журнал змін і цілісність",
+              "known": true
+            },
+            {
+              "kind": "BRICK",
+              "code": "cash_work",
+              "label": "Банк і каса: робота",
+              "known": true
+            }
+          ],
+          "grants": [
+            {
+              "kind": "PERMISSION",
+              "code": "catalog:organization:CHOOSE",
+              "label": "Вибір: Організація",
+              "known": true
+            },
+            {
+              "kind": "PERMISSION",
+              "code": "catalog:organization:CREATE",
+              "label": "Створення: Організація",
+              "known": true
+            },
+            {
+              "kind": "PERMISSION",
+              "code": "catalog:organization:EDIT",
+              "label": "Зміна: Організація",
+              "known": true
+            }
+          ],
+          "permissions": 1506,
+          "assigned": [
+            {
+              "id": "$user:Ганна Литвиненко",
+              "name": "Ганна Литвиненко"
+            },
+            {
+              "id": "$accountant",
+              "name": "Ірина Тестова"
+            }
+          ],
+          "sourceAdds": []
+        },
+        "x-truncated": {
+          "/includes": 17,
+          "/grants": 5
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 35,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

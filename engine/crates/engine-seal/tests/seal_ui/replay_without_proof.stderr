@@ -1,0 +1,31 @@
+error[E0308]: mismatched types
+  --> tests/seal_ui/replay_without_proof.rs:16:20
+   |
+16 |     replay::stored(passed, tx, plan)
+   |     -------------- ^^^^^^ expected `&Granted<'_, Engine>`, found `&Static<'_>`
+   |     |
+   |     arguments to this function are incorrect
+   |
+   = note: expected reference `&rpc_kit::method::Granted<'_, engine::usecase::Engine>`
+              found reference `&Static<'_>`
+note: function defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/rpc/replay.rs
+   |
+   | pub fn stored(
+   |        ^^^^^^
+
+error[E0308]: mismatched types
+  --> tests/seal_ui/replay_without_proof.rs:20:20
+   |
+20 |     replay::stored(params, tx, plan)
+   |     -------------- ^^^^^^ expected `&Granted<'_, Engine>`, found `&Value`
+   |     |
+   |     arguments to this function are incorrect
+   |
+   = note: expected reference `&rpc_kit::method::Granted<'_, engine::usecase::Engine>`
+              found reference `&engine::prelude::Value`
+note: function defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/rpc/replay.rs
+   |
+   | pub fn stored(
+   |        ^^^^^^

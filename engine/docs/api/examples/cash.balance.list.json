@@ -1,0 +1,41 @@
+{
+  "method": "cash.balance.list",
+  "examples": [
+    {
+      "name": "Казначей бачить залишки на рахунках",
+      "description": "Сценарій «Зарплатник не бачить банку — імпорт виписки й залишки на рахунках (1007)», крок 4 «Казначей бачить залишки на рахунках»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-03-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "kind": "BANK",
+            "id": "$bank",
+            "name": "Поточний рахунок",
+            "currency": "UAH",
+            "account": "311",
+            "bankKind": "CURRENT",
+            "amount": "0.00",
+            "curAmount": "0.00"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "access/s01-payroll-no-bank-a5",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,141 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/models/models.dart';
+import 'package:oblik/core/theme/app_theme.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
+import 'package:oblik/features/print/print_button.dart';
+
+import '../../../../../harness_core/harness.dart';
+
+Future<void> _pump(WidgetTester tester, Widget child, {ThemeData? theme}) {
+  // Wide enough for the whole gallery on one line.
+  tester.view.physicalSize = const Size(3200, 400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  return tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? AppTheme.of(),
+      home: Scaffold(
+        body: Align(alignment: Alignment.topLeft, child: child),
+      ),
+    ),
+  );
+}
+
+/// One button of each kind a toolbar may hold, named by its key.
+List<Widget> _gallery() => [
+  FilledButton(
+    key: const Key('filled'),
+    onPressed: () {},
+    child: const Text('Записати'),
+  ),
+  FilledButton.icon(
+    key: const Key('filled-icon'),
+    onPressed: () {},
+    icon: const Icon(Icons.check),
+    label: const Text('Провести'),
+  ),
+  FilledButton.tonal(
+    key: const Key('tonal'),
+    onPressed: () {},
+    child: const Text('Тональна'),
+  ),
+  OutlinedButton(
+    key: const Key('outlined'),
+    onPressed: () {},
+    child: const Text('Відбір'),
+  ),
+  OutlinedButton.icon(
+    key: const Key('outlined-icon'),
+    onPressed: () {},
+    icon: const Icon(Icons.copy),
+    label: const Text('Копіювати'),
+  ),
+  TextButton(
+    key: const Key('text'),
+    onPressed: () {},
+    child: const Text('Скасувати'),
+  ),
+  TextButton.icon(
+    key: const Key('text-icon'),
+    onPressed: () {},
+    icon: const Icon(Icons.close),
+    label: const Text('Закрити'),
+  ),
+  ToolbarIconButton(
+    key: const Key('icon'),
+    icon: Icons.refresh,
+    tooltip: 'Оновити (F5)',
+    onPressed: () {},
+  ),
+  DangerButton(
+    key: const Key('danger'),
+    onPressed: () {},
+    label: const Text('Видалити'),
+  ),
+  DangerButton.outlined(
+    key: const Key('danger-outlined'),
+    onPressed: () {},
+    icon: Icons.delete_outline,
+    label: const Text('Видалити…'),
+  ),
+  DangerButton.text(
+    key: const Key('danger-text'),
+    onPressed: () {},
+    label: const Text('Очистити'),
+  ),
+  BusyButton(
+    key: const Key('busy-idle'),
+    busy: false,
+    onPressed: () {},
+    icon: Icons.rule,
+    label: const Text('Перевірити'),
+  ),
+  BusyButton(
+    key: const Key('busy'),
+    busy: true,
+    onPressed: () {},
+    icon: Icons.rule,
+    label: const Text('Перевірити'),
+    kind: DsButtonKind.outlined,
+  ),
+  CreateButton(key: const Key('create'), onPressed: () {}),
+  GenerateButton(key: const Key('generate'), onPressed: () {}),
+  PrintButton(
+    forms: const [PrintFormMeta(code: 'trade.invoice', label: 'Рахунок')],
+    onPrint: (_) {},
+  ),
+  SegmentedButton<int>(
+    key: const Key('segmented'),
+    segments: const [
+      ButtonSegment(value: 0, label: Text('Пакети')),
+      ButtonSegment(value: 1, label: Text('Журнал'), icon: Icon(Icons.list)),
+    ],
+    selected: const {0},
+    onSelectionChanged: (_) {},
+  ),
+  const SizedBox(
+    width: 160,
+    child: TextField(
+      key: Key('field'),
+      decoration: InputDecoration(labelText: 'Поле'),
+    ),
+  ),
+];
+
+/// The button with key [k].
+ButtonHarness _button(WidgetTester tester, String k) =>
+    ScreenHarness(tester).button(Key(k));
+
+void main() {
+  testWidgets('danger buttons speak in the error colour', (tester) async {
+    await _pump(tester, ActionBar(children: _gallery()));
+    final scheme = AppTheme.of().colorScheme;
+    Color? background(String k) => _button(tester, k).backgroundColor;
+    Color? foreground(String k) => _button(tester, k).foregroundColor;
+    expect(background('danger'), scheme.error);
+    expect(foreground('danger'), scheme.onError);
+    expect(foreground('danger-outlined'), scheme.error);
+    expect(foreground('danger-text'), scheme.error);
+  });
+}

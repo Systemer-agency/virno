@@ -1,0 +1,285 @@
+{
+  "method": "doc.version.restore",
+  "examples": [
+    {
+      "name": "doc.version.restore — відновлена версія 1 стає версією 6 зі станом",
+      "description": "Сценарій «Стан екземпляра (fieldStates, availableActions) у кожній відповіді з документом чи елементом довідника», крок 8 «doc.version.restore — відновлена версія 1 стає версією 6 зі станом»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$op"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "expectedVersion",
+          "value": 5
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$op",
+          "type": "manual_operation",
+          "org": "$org",
+          "number": "РО-000001",
+          "date": "2026-03-10",
+          "seq": 1,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 6,
+          "basedOn": null,
+          "comment": "Оренда за березень",
+          "header": {},
+          "tables": {
+            "entries": [
+              {
+                "dr": "92",
+                "cr": "685",
+                "crSub1": "$landlord",
+                "amount": "1000.00",
+                "dr$": "Адміністративні витрати",
+                "cr$": "Розрахунки з іншими кредиторами",
+                "crSub1$": "ТОВ «Орендодавець»"
+              }
+            ]
+          },
+          "totals": {
+            "amount": "1000.00",
+            "total": "1000.00"
+          },
+          "parties": [],
+          "typeLabel": "Ручна операція",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "model/instance-state-every-response",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Поточна версія — 1006",
+      "description": "Сценарій «Відновлення версії — поточна версія, позначений документ, застаріла форма, немає версії», крок 3 «Поточна версія — 1006»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$op"
+        },
+        {
+          "name": "version",
+          "value": 2
+        },
+        {
+          "name": "expectedVersion",
+          "value": 2
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Ця версія вже поточна",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "audit/restore-version-errors",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Неіснуюча версія — 1004",
+      "description": "Сценарій «Відновлення версії — поточна версія, позначений документ, застаріла форма, немає версії», крок 5 «Неіснуюча версія — 1004»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$op"
+        },
+        {
+          "name": "version",
+          "value": 9
+        },
+        {
+          "name": "expectedVersion",
+          "value": 2
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Версію 9 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "docVersion",
+          "id": "$op"
+        }
+      },
+      "x-source": {
+        "case": "audit/restore-version-errors",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Відновити версію 2 у закритому періоді — 1002",
+      "description": "Сценарій «Відновлення попередньої версії проведеної реалізації», крок 7 «Відновити версію 2 у закритому періоді — 1002»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$s"
+        },
+        {
+          "name": "version",
+          "value": 2
+        },
+        {
+          "name": "expectedVersion",
+          "value": 3
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.03.2026. Документи з датою 15.03.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-03-15",
+          "lockDate": "2026-03-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "audit/restore-version",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Застаріла форма — 1005",
+      "description": "Сценарій «Відновлення версії — поточна версія, позначений документ, застаріла форма, немає версії», крок 4 «Застаріла форма — 1005»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$op"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "expectedVersion",
+          "value": 1
+        }
+      ],
+      "error": {
+        "code": 1005,
+        "message": "Поки ви редагували документ «Ручна операція РО-000001 від 10.03.2026», його змінено під час службової операції (перепроведення або закриття місяця), 10:00 (версія 2, у вашій формі — 1). Ваші зміни ще не записано. Натисніть «Порівняти», щоб побачити зміни, або «Оновити», щоб завантажити актуальну версію",
+        "data": {
+          "kind": "CONFLICT",
+          "entity": "document",
+          "id": "$op",
+          "currentVersion": 2,
+          "yourVersion": 1,
+          "changedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "changedAt": "2026-03-31T10:00:00Z",
+          "action": "POST"
+        }
+      },
+      "x-source": {
+        "case": "audit/restore-version-errors",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Неправильні параметри — 1001 для кожного поля",
+      "description": "Сценарій «Відновлення версії — поточна версія, позначений документ, застаріла форма, немає версії», крок 8 «Неправильні параметри — 1001 для кожного поля»",
+      "params": [
+        {
+          "name": "id",
+          "value": "x"
+        },
+        {
+          "name": "version",
+          "value": 0
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Документ»: некоректний ідентифікатор; Поле «Версія»: очікується ціле додатне число; Не заповнено поле «Версія у формі»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "id",
+              "message": "Поле «Документ»: некоректний ідентифікатор",
+              "code": "WRONG_UUID",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/id"
+            },
+            {
+              "field": "version",
+              "message": "Поле «Версія»: очікується ціле додатне число",
+              "code": "NOT_POSITIVE_INTEGER",
+              "rule": "positive_integer",
+              "params": null,
+              "pointer": "/version"
+            },
+            {
+              "field": "expectedVersion",
+              "message": "Не заповнено поле «Версія у формі»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/expectedVersion"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "audit/restore-version-errors",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

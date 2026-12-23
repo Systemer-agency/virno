@@ -1,0 +1,99 @@
+{
+  "method": "production.plannedCost.calculate",
+  "examples": [
+    {
+      "name": "Пропозиція планової ціни НЦ-50 за специфікацією на 31.10 — корпус 895,50 за середньою",
+      "description": "Сценарій «D2 Насосний завод — два переділи, середня, планова з НЗВ, корпуси через місяць, ціна заднім числом», крок 23 «Пропозиція планової ціни НЦ-50 за специфікацією на 31.10 — корпус 895,50 за середньою»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "item",
+          "value": "$p50"
+        },
+        {
+          "name": "date",
+          "value": "2026-10-31"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "item": "$p50",
+          "bom": "$production.bom:00001",
+          "bom$": "НЦ-50 — основна",
+          "rows": [
+            {
+              "item": "$p50",
+              "article": "$expense_item:semis_own",
+              "article$": "Напівфабрикати власного виробництва",
+              "amount": "895.5000"
+            },
+            {
+              "item": "$p50",
+              "article": "$expense_item:purchased_semis",
+              "article$": "Купівельні напівфабрикати та комплектуючі",
+              "amount": "2000.0000"
+            }
+          ],
+          "total": "2895.5000",
+          "missing": []
+        }
+      },
+      "x-source": {
+        "case": "production/derived/pump-plant-two-stages-average",
+        "step": 23,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Встановлення планової собівартості — правила і пропозиція за специфікацією",
+      "description": "Сценарій «Встановлення планової собівартості — правила і пропозиція за специфікацією», крок 6",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-13-01"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Не заповнено поле «Продукт»; Поле «Дата»: некоректна дата (очікується РРРР-ММ-ДД)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "item",
+              "message": "Не заповнено поле «Продукт»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/item"
+            },
+            {
+              "field": "date",
+              "message": "Поле «Дата»: некоректна дата (очікується РРРР-ММ-ДД)",
+              "code": "WRONG_DATE",
+              "rule": "date",
+              "params": null,
+              "pointer": "/date"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "production/planned-cost-setting-rules",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

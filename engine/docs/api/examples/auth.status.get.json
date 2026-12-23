@@ -1,0 +1,48 @@
+{
+  "method": "auth.status.get",
+  "examples": [
+    {
+      "name": "Стан входу",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 6 «Стан входу»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "mode": "optional",
+          "authenticated": true,
+          "session": {
+            "id": "$id1",
+            "base": {
+              "id": "$base",
+              "name": "Приклад"
+            },
+            "user": {
+              "id": "$user:accountant",
+              "name": "Ірина Бухгалтер",
+              "hasPassword": true
+            },
+            "since": "2026-11-02T10:00:00Z"
+          },
+          "lastBase": "$base",
+          "network": {
+            "enabled": false,
+            "local": true
+          },
+          "serverAdmin": {
+            "passwordSet": true,
+            "source": "CATALOG",
+            "setAt": "2026-11-02T10:00:00Z",
+            "canSetFirst": false
+          },
+          "bugReportWithoutLogin": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

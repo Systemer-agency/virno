@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+  --> tests/seal_ui/commit_without_seal.rs:11:22
+   |
+11 |         Ok(tx.commit((Value::Null, Vec::new())))
+   |               ------ ^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Sealed<'_>`, found `(Value, Vec<_>)`
+   |               |
+   |               arguments to this method are incorrect
+   |
+   = note: expected struct `engine::rpc::seal::Sealed<'_>`
+               found tuple `(engine::prelude::Value, Vec<_>)`
+note: method defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/rpc/tx.rs
+   |
+   |     pub fn commit(&self, sealed: Sealed<'id>) -> Ending<'id, Called> {
+   |            ^^^^^^

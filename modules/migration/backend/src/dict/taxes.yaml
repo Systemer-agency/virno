@@ -1,0 +1,50 @@
+# The tax of a balance on 641 / 642 / 65x (subconto «Податки») by the name of the BAS account or
+# the value of the subconto. The value of the subconto
+# has priority over the name of the account. The numbering of the sub-accounts 641х / 642х /
+# 65х differs between BAS configurations, so it is never used — only the names.
+#
+# Each pattern is compared with the normalized text (lower case, «ё» → «е»): `contains` — a
+# part of the text, `word` — a whole word (short abbreviations like «ВЗ» must not match
+# inside «взаєморозрахунки»). The first matching tax wins, in the order of this list.
+# `tax` — the code of our catalog «Податки та збори».
+#
+# An organization that is a ФОП (тимчасово (а)): the own taxes of the entrepreneur
+# (`fop`) and the taxes he withholds from his employees as a tax agent (`tax`) share the
+# accounts 641, 642, 651. A marker of `fop_markers` in the subconto value or in the name of the
+# account chooses: `own` → `fop`, `agent` → `tax`. Without a marker — `fop_default`:
+#   own            — the own tax, with a warning: every ФОП pays ЄСВ for himself (п. 4 ч. 1
+#                    ст. 4 Закону № 2464-VI) and the military levy (пп. 2, 3 пп. 1.1 п. 16¹
+#                    підрозд. 10 розд. XX ПКУ); both checked on zakon.rada.gov.ua;
+#   own_on_general — the own tax on the general system (ст. 177 ПКУ); on the single tax the ФОП
+#                    pays no ПДФО on the income of his business (пп. 2 п. 297.1 ПКУ, checked
+#                    12.11.2026), so a balance of ПДФО is withheld from the employees; with a
+#                    warning;
+#   only           — only the own tax exists for a ФОП (the single tax): no warning.
+fop_markers:
+  own: [за себе, фоп, підприєм, предприним, власн]
+  agent: [працівник, найман, зарплат, заробітн, оплат праці, утрима, співробітник, сотрудник, работник, заработн]
+
+taxes:
+  - tax: pdfo
+    fop: pdfo_fop
+    fop_default: own_on_general
+    contains: [пдфо, доходи фізичних осіб, доходів фізичних осіб, ндфл, доходы физических лиц, податок з доходів]
+  - tax: military_levy
+    fop: military_levy_fop
+    fop_default: own
+    contains: [військов, военн]
+    word: [вз, вс]
+  - tax: esv
+    fop: esv_self
+    fop_default: own
+    contains: [єдиний соціальний, единый социальный, єдиного соціального, единого социального]
+    word: [єсв, есв]
+  - tax: vat
+    contains: [додану вартість, додана вартість, добавленную стоимость]
+    word: [пдв, ндс]
+  - tax: profit_tax
+    contains: [прибуток, прибыль, прибутку]
+  - tax: single_tax_legal
+    fop: single_tax_fop
+    fop_default: only
+    contains: [єдиний податок, единый налог, єдиного податку]

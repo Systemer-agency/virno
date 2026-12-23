@@ -1,0 +1,32 @@
+error[E0308]: mismatched types
+  --> tests/seal_ui/posting_reads_setting.rs:21:16
+   |
+21 |     WINDOW.get(ctx)
+   |            --- ^^^ expected `&ReadCtx<'_>`, found `&PostingCtx<'_>`
+   |            |
+   |            arguments to this method are incorrect
+   |
+   = note: expected reference `&ReadCtx<'_>`
+              found reference `&PostingCtx<'_>`
+note: method defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/settings.rs
+   |
+   |     pub fn get(&self, r: &ReadCtx<'_>) -> Result<T> {
+   |            ^^^
+
+error[E0308]: mismatched types
+  --> tests/seal_ui/posting_reads_setting.rs:25:19
+   |
+25 |     AHEAD.get_for(reads, org)
+   |           ------- ^^^^^ expected `&ReadCtx<'_>`, found `&dyn PostingReads`
+   |           |
+   |           arguments to this method are incorrect
+   |
+   = note: expected reference `&ReadCtx<'_>`
+              found reference `&dyn PostingReads`
+   = help: `ReadCtx<'_>` implements `PostingReads` so you could change the expected type to `Box<dyn PostingReads>`
+note: method defined here
+  --> $WORKSPACE/engine/crates/engine/src/platform/settings.rs
+   |
+   |     pub fn get_for(&self, r: &ReadCtx<'_>, org: &Id) -> Result<T> {
+   |            ^^^^^^^

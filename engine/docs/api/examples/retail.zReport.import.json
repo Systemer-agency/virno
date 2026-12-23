@@ -1,0 +1,106 @@
+{
+  "method": "retail.zReport.import",
+  "examples": [
+    {
+      "name": "Нічна зміна 20.11–21.11 з розбивкою за днями чеків — виручка кожного дня його датою",
+      "description": "Сценарій «Імпорт Z-звітів ПРРО — розпізнавання товарів, повторний імпорт без дублів, номер ПКО», крок 9 «Нічна зміна 20.11–21.11 з розбивкою за днями чеків — виручка кожного дня його датою»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "store",
+          "value": "$store"
+        },
+        {
+          "name": "json",
+          "value": "[{\"prroFiscalNumber\":\"4000123456\",\"zFiscalNumber\":\"Z-3\",\"shiftNumber\":18,\n  \"openedAt\":\"2026-12-01T10:00:00Z\",\"closedAt\":\"2026-12-01T10:00:00Z\",\n  \"payments\":{\"cash\":\"150.00\"},\n  \"days\":[{\"date\":\"2026-11-20\",\"payments\":{\"cash\":\"100.00\"}},{\"date\":\"2026-11-21\",\"payments\":{\"cash\":\"50.00\"}}],\n  \"goods\":[{\"sku\":\"B-1\",\"name\":\"Товар Б\",\"qty\":\"2\",\"amount\":\"100.00\",\"rate\":\"20\",\"checkDate\":\"2026-11-20\"},\n           {\"sku\":\"B-1\",\"name\":\"Товар Б\",\"qty\":\"1\",\"amount\":\"50.00\",\"rate\":\"20\",\"checkDate\":\"2026-11-21\"}]}]"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "created": [
+            {
+              "index": 0,
+              "id": "$retail.sales_report:ЗРП-000003:2026-11-21",
+              "number": "ЗРП-000003",
+              "date": "2026-11-21",
+              "prroFiscalNumber": "4000123456",
+              "zFiscalNumber": "Z-3",
+              "status": "POSTED",
+              "shiftNumber": 18,
+              "cash": "150.00",
+              "card": "0.00",
+              "other": "0.00",
+              "sales": "150.00",
+              "returns": "0.00",
+              "goods": 2,
+              "returnGoods": 0,
+              "goodsTotal": "150.00",
+              "returnGoodsTotal": "0.00"
+            }
+          ],
+          "skipped": [],
+          "totals": {
+            "reports": 1,
+            "cash": "150.00",
+            "card": "0.00",
+            "other": "0.00",
+            "sales": "150.00",
+            "returns": "0.00"
+          }
+        }
+      },
+      "x-source": {
+        "case": "retail/import-z-reports",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Не JSON",
+      "description": "Сценарій «Імпорт Z-звітів ПРРО — розпізнавання товарів, повторний імпорт без дублів, номер ПКО», крок 7 «Не JSON»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "store",
+          "value": "$store"
+        },
+        {
+          "name": "json",
+          "value": "не json"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Дані Z-звітів не є коректним JSON: expected value at line 1 column 1",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "json",
+              "message": "Дані Z-звітів не є коректним JSON: expected value at line 1 column 1",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/json"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "retail/import-z-reports",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

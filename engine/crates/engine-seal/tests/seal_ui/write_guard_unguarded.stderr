@@ -1,0 +1,24 @@
+error[E0425]: cannot find function `unguarded` in module `engine::platform::write_guard`
+ --> tests/seal_ui/write_guard_unguarded.rs:4:44
+  |
+4 |     let _ = engine::platform::write_guard::unguarded(|| {
+  |                                            ^^^^^^^^^ not found in `engine::platform::write_guard`
+  |
+note: found an item that was configured out
+ --> $WORKSPACE/engine/crates/engine/src/platform/write_guard.rs
+  |
+  | #[cfg(any(test, feature = "test-stubs"))]
+  |          ------------------------------ the item is gated here
+  | pub(crate) fn unguarded<R>(f: impl FnOnce() -> R) -> R {
+  |               ^^^^^^^^^
+
+error[E0624]: method `conn` is private
+ --> tests/seal_ui/write_guard_unguarded.rs:5:13
+  |
+5 |         ctx.conn().execute("DELETE FROM led_core_gl_entries", [])
+  |             ^^^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/ctx.rs
+  |
+  |     pub(crate) fn conn(&self) -> &'a Connection {
+  |     ------------------------------------------- private method defined here

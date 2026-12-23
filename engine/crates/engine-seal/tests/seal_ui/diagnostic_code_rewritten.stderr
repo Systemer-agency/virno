@@ -1,0 +1,11 @@
+error[E0616]: field `code` of struct `Diagnostic` is private
+ --> tests/seal_ui/diagnostic_code_rewritten.rs:5:7
+  |
+5 |     d.code = String::new();
+  |       ^^^^ private field
+
+error[E0616]: field `severity` of struct `Diagnostic` is private
+ --> tests/seal_ui/diagnostic_code_rewritten.rs:6:7
+  |
+6 |     d.severity = engine::closing::Severity::Info;
+  |       ^^^^^^^^ private field

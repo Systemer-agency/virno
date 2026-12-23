@@ -1,0 +1,27 @@
+{
+  "method": "server.updateCheck.set",
+  "examples": [
+    {
+      "name": "Вимкнути перевірку нових версій",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 61 «Вимкнути перевірку нових версій»",
+      "params": [
+        {
+          "name": "enabled",
+          "value": false
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 61,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

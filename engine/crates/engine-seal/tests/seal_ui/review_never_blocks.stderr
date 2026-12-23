@@ -1,0 +1,45 @@
+error[E0624]: associated function `of` is private
+  --> tests/seal_ui/review_never_blocks.rs:10:25
+   |
+10 |     let mut r = Remark::of(Severity::Error, "x.review", "Помилка");
+   |                         ^^ private associated function
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/review/remark.rs
+   |
+   |     pub(crate) fn of(severity: Severity, code: &str, what: impl Into<String>) -> Self {
+   |     --------------------------------------------------------------------------------- private associated function defined here
+
+error[E0624]: method `blocking` is private
+  --> tests/seal_ui/review_never_blocks.rs:12:11
+   |
+12 |     r = r.blocking(Some(Gate::Close));
+   |           ^^^^^^^^ private method
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/review/remark.rs
+   |
+   |     pub(crate) fn blocking(mut self, gate: Option<Gate>) -> Self {
+   |     ------------------------------------------------------------ private method defined here
+
+error[E0616]: field `severity` of struct `engine::review::Remark` is private
+  --> tests/seal_ui/review_never_blocks.rs:13:7
+   |
+13 |     r.severity = Severity::Error;
+   |       ^^^^^^^^ private field
+
+error[E0616]: field `blocks` of struct `engine::review::Remark` is private
+  --> tests/seal_ui/review_never_blocks.rs:14:7
+   |
+14 |     r.blocks = Some(Gate::Commit);
+   |       ^^^^^^ private field
+
+error[E0616]: field `markable` of struct `engine::review::Remark` is private
+  --> tests/seal_ui/review_never_blocks.rs:15:7
+   |
+15 |     r.markable = true;
+   |       ^^^^^^^^ private field
+
+error[E0616]: field `program_defect` of struct `engine::review::Remark` is private
+  --> tests/seal_ui/review_never_blocks.rs:16:7
+   |
+16 |     r.program_defect = true;
+   |       ^^^^^^^^^^^^^^ private field

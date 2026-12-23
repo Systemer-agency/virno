@@ -1,0 +1,256 @@
+{
+  "method": "finance.schedule.calculate",
+  "examples": [
+    {
+      "name": "Тіло в кінці строку",
+      "description": "Сценарій «Графік платежів — ануїтетний, диференційований, тіло в кінці, база 30/360», крок 3 «Тіло в кінці строку»",
+      "params": [
+        {
+          "name": "terms",
+          "value": {
+            "principal": 50000,
+            "rate": 24,
+            "dayCount": "ACT_365",
+            "startDate": "2026-03-02",
+            "maturityDate": "2026-06-01",
+            "scheduleMethod": "BULLET",
+            "paymentDay": 1,
+            "firstPaymentDate": "2026-04-01"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "rows": [
+            {
+              "date": "2026-04-01",
+              "days": "30",
+              "principal": "0.00",
+              "interest": "986.30",
+              "total": "986.30",
+              "balance": "50000.00"
+            },
+            {
+              "date": "2026-05-01",
+              "days": "30",
+              "principal": "0.00",
+              "interest": "986.30",
+              "total": "986.30",
+              "balance": "50000.00"
+            },
+            {
+              "date": "2026-06-01",
+              "days": "31",
+              "principal": "50000.00",
+              "interest": "1019.18",
+              "total": "51019.18",
+              "balance": "0.00"
+            }
+          ],
+          "totals": {
+            "principal": "50000.00",
+            "interest": "2991.78",
+            "total": "52991.78"
+          }
+        }
+      },
+      "x-source": {
+        "case": "finance/schedule-methods",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Розрахунок того самого графіка без запису",
+      "description": "Сценарій «Дострокове погашення зі збереженням строку — менший платіж тіла за новим графіком», крок 7 «Розрахунок того самого графіка без запису»",
+      "params": [
+        {
+          "name": "contract",
+          "value": "$loan"
+        },
+        {
+          "name": "date",
+          "value": "2026-02-15"
+        },
+        {
+          "name": "mode",
+          "value": "REDUCE_PAYMENT"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "rows": [
+            {
+              "date": "2026-03-01",
+              "days": "28",
+              "principal": "6000.00",
+              "interest": "138.08",
+              "total": "6138.08",
+              "balance": "24000.00"
+            },
+            {
+              "date": "2026-04-01",
+              "days": "31",
+              "principal": "6000.00",
+              "interest": "244.60",
+              "total": "6244.60",
+              "balance": "18000.00"
+            },
+            {
+              "date": "2026-05-01",
+              "days": "30",
+              "principal": "6000.00",
+              "interest": "177.53",
+              "total": "6177.53",
+              "balance": "12000.00"
+            }
+          ],
+          "totals": {
+            "principal": "30000.00",
+            "interest": "741.69",
+            "total": "30741.69"
+          }
+        },
+        "x-truncated": {
+          "/rows": 2
+        }
+      },
+      "x-source": {
+        "case": "finance/loan-early-repayment-reduce-payment",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перегляд графіка кредитної лінії — перший платіж 30.11.2026, не дата сервера",
+      "description": "Сценарій «Графік з кредитного договору = перегляд: дата видачі, спосіб погашення з договору, ті самі рядки; перший платіж без дати — 30.11.2026, а не дата сервера», крок 2 «Перегляд графіка кредитної лінії — перший платіж 30.11.2026, не дата сервера»",
+      "params": [
+        {
+          "name": "contract",
+          "value": "$line"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "rows": [
+            {
+              "date": "2026-11-30",
+              "days": "28",
+              "principal": "0.00",
+              "interest": "43726.03",
+              "total": "43726.03",
+              "balance": "3000000.00"
+            },
+            {
+              "date": "2026-12-31",
+              "days": "31",
+              "principal": "0.00",
+              "interest": "48410.96",
+              "total": "48410.96",
+              "balance": "3000000.00"
+            },
+            {
+              "date": "2027-01-31",
+              "days": "31",
+              "principal": "0.00",
+              "interest": "48410.96",
+              "total": "48410.96",
+              "balance": "3000000.00"
+            }
+          ],
+          "totals": {
+            "principal": "3000000.00",
+            "interest": "568438.38",
+            "total": "3568438.38"
+          }
+        },
+        "x-truncated": {
+          "/rows": 10
+        }
+      },
+      "x-source": {
+        "case": "finance/schedule-from-contract-equals-preview",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Некоректні умови — усі помилки разом",
+      "description": "Сценарій «Графік платежів — ануїтетний, диференційований, тіло в кінці, база 30/360», крок 5 «Некоректні умови — усі помилки разом»",
+      "params": [
+        {
+          "name": "terms",
+          "value": {
+            "principal": 0,
+            "rate": -1,
+            "dayCount": "act_999",
+            "startDate": "2026-03-16",
+            "scheduleMethod": "ANNUITY",
+            "paymentDay": 1,
+            "firstPaymentDate": "2026-03-01"
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Невідома база нарахування «act_999»: оберіть факт/факт, факт/365, факт/360 або 30/360; Сума договору має бути більшою за нуль; Процентна ставка не може бути від'ємною; Дата першого платежу 01.03.2026 раніша за дату видачі 16.03.2026; Для ануїтетного або диференційованого графіка вкажіть кількість платежів",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "terms.dayCount",
+              "message": "Невідома база нарахування «act_999»: оберіть факт/факт, факт/365, факт/360 або 30/360",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/terms/dayCount"
+            },
+            {
+              "field": "terms.principal",
+              "message": "Сума договору має бути більшою за нуль",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/terms/principal"
+            },
+            {
+              "field": "terms.rate",
+              "message": "Процентна ставка не може бути від'ємною",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/terms/rate"
+            },
+            {
+              "field": "terms.firstPaymentDate",
+              "message": "Дата першого платежу 01.03.2026 раніша за дату видачі 16.03.2026",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/terms/firstPaymentDate"
+            },
+            {
+              "field": "terms.paymentsCount",
+              "message": "Для ануїтетного або диференційованого графіка вкажіть кількість платежів",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/terms/paymentsCount"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "finance/schedule-methods",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

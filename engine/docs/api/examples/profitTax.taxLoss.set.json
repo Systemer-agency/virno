@@ -1,0 +1,142 @@
+{
+  "method": "profitTax.taxLoss.set",
+  "examples": [
+    {
+      "name": "Введено від'ємний об'єкт оподаткування на 01.01.2026 — таблиця модуля",
+      "description": "Сценарій «Змінено курс і таблицю модуля після закриття — звіт впливу називає обидві причини», крок 3 «Введено від'ємний об'єкт оподаткування на 01.01.2026 — таблиця модуля»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "amount",
+          "value": 5000
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$org",
+          "year": 2026,
+          "entered": "5000.00"
+        }
+      },
+      "x-source": {
+        "case": "closing/causes-rate-and-module-table-both-named",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Збиток минулих років на 01.01.2026 — закритий період",
+      "description": "Сценарій «Збиток минулих років і дохід попереднього року не змінюються в закритому періоді: заборону застосовує ядро», крок 2 «Збиток минулих років на 01.01.2026 — закритий період»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "amount",
+          "value": 1000
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.01.2026. Документи з датою 01.01.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-01-01",
+          "lockDate": "2026-01-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "closing/dated-inputs-refused-in-closed-period",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Від'ємне значення об'єкта оподаткування — сума словами",
+      "description": "Сценарій «Параметри методів модулів — місяць, рік, перелік, список, булеві», крок 12 «Від'ємне значення об'єкта оподаткування — сума словами»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        },
+        {
+          "name": "amount",
+          "value": "багато"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Сума»: некоректна сума",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "amount",
+              "message": "Поле «Сума»: некоректна сума",
+              "code": "WRONG_AMOUNT",
+              "rule": "amount",
+              "params": null,
+              "pointer": "/amount"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/module-params",
+        "step": 12,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Збиток 2026 року зменшує об'єкт оподаткування 2027 року — перенесення за п. 140.4.4 ПКУ",
+      "description": "Сценарій «Збиток 2026 року зменшує об'єкт оподаткування 2027 року — перенесення за п. 140.4.4 ПКУ», крок 5",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2027
+        },
+        {
+          "name": "amount",
+          "value": 100
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Від'ємне значення на 01.01.2027 розраховується автоматично за результатами закриття 2026 року; щоб змінити його, виправте дані 2026 року й перезакрийте грудень",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "closing/profit-tax-loss-carryforward",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

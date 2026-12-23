@@ -1,0 +1,9 @@
+code = "trade"
+name = "Продаж і закупівля"
+tier = "ledger"
+type = "TradeModule"
+order = 100
+
+[[client]]
+file = "../../engine/app/lib/features/trade/trade_module.dart"
+name = "tradeModule"

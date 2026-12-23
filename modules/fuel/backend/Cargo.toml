@@ -1,0 +1,36 @@
+[package]
+name = "mod-fuel"
+description = "Vehicles and fuel module: fuel norm orders, waybills, fuel write-off acts."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+kernel = { workspace = true }
+print = { workspace = true }
+rusqlite = { workspace = true }
+rust_decimal = { workspace = true }
+rust_decimal_macros = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# JSON Schema of the typed use case outputs (OpenRPC): dates and the decimals of the norm
+# (`rust_decimal`) as the engine describes them
+schemars = { workspace = true, features = ["chrono04", "rust_decimal1"] }
+
+[dev-dependencies]
+# Test stubs of documents (`engine::testing::FnDocument`)
+engine = { workspace = true, features = ["test-stubs"] }
+proptest = { workspace = true }
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,14 @@
+error[E0423]: cannot initialize a tuple struct which contains private fields
+ --> tests/seal_ui/remainder_forged.rs:9:5
+  |
+9 |     Remainder(value, Take::Rest)
+  |     ^^^^^^^^^
+  |
+  = note: a struct named `Remainder` exists in another namespace
+note: constructor is not visible here due to private fields
+ --> $WORKSPACE/engine/crates/engine/src/platform/document/fill.rs
+  |
+  | pub struct Remainder<T>(T, Take);
+  |                         ^  ^^^^ private field
+  |                         |
+  |                         private field

@@ -1,0 +1,26 @@
+{
+  "method": "server.agentSetup.get",
+  "examples": [
+    {
+      "name": "Підключення ШІ-агента: адреса API, канали агентів збірки і програма ledgerd",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 13 «Підключення ШІ-агента: адреса API, канали агентів збірки і програма ledgerd»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "rpcUrl": "http://127.0.0.1:17399/rpc",
+          "channels": [],
+          "executable": "/opt/oblik/ledgerd",
+          "dataDir": "/var/lib/oblik",
+          "local": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

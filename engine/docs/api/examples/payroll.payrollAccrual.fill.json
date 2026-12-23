@@ -1,0 +1,281 @@
+{
+  "method": "payroll.payrollAccrual.fill",
+  "examples": [
+    {
+      "name": "«Заповнити» жовтня — оклад 20 000,00, ПДФО 3 600,00, ВЗ 1 000,00, ЄСВ 4 400,00",
+      "description": "Сценарій ««Заповнити» нарахування: працівник, прийнятий карткою з 01.10.2026, — у вересні команда вимкнена й відмовляє тією самою причиною, у жовтні заповнює оклад 20 000,00», крок 5 ««Заповнити» жовтня — оклад 20 000,00, ПДФО 3 600,00, ВЗ 1 000,00, ЄСВ 4 400,00»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "payroll.accrual",
+            "org": "$org",
+            "date": "2026-10-31",
+            "header": {
+              "period": "2026-10"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id6",
+          "type": "payroll.accrual",
+          "org": "$org",
+          "number": "",
+          "date": "2026-10-31",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "period": "2026-10",
+            "derivedValues": {
+              "period": "2026-10"
+            }
+          },
+          "tables": {
+            "accruals": [
+              {
+                "employee": "$melnyk",
+                "kind": "$payroll.accrual_kind:salary",
+                "actionPeriod": "2026-10",
+                "dateFrom": "2026-10-01",
+                "dateTo": "2026-10-31",
+                "days": 22,
+                "normDays": 22,
+                "workRate": "1",
+                "base": "20000.00",
+                "amount": "20000.00",
+                "note": "Оклад 20 000,00 × ставка 1 × 22 / 22 роб. дн.",
+                "rowOrigin": {
+                  "key": "$melnyk|$payroll.accrual_kind:salary|2026-10|2026-10-01|2026-10-31|",
+                  "rule": "payroll.accrual_fill",
+                  "stamp": "b3f9565e5865f5ef"
+                },
+                "employee$": "Мельник Тарас Олегович",
+                "kind$": "Оплата за окладом",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "taxes": [
+              {
+                "employee": "$melnyk",
+                "accrued": "20000.00",
+                "otherAccrued": "0.00",
+                "benefit": "0.00",
+                "pdfoBase": "20000.00",
+                "psp": "0.00",
+                "otherPdfo": "0.00",
+                "otherMilitaryLevy": "0.00",
+                "pdfo": "3600.00",
+                "militaryLevy": "1000.00",
+                "esv": "4400.00",
+                "toPay": "15400.00",
+                "employee$": "Мельник Тарас Олегович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "esv": [
+              {
+                "employee": "$melnyk",
+                "actionPeriod": "2026-10",
+                "base": "20000.00",
+                "accrued": "20000.00",
+                "totalBase": "20000.00",
+                "baseDelta": "20000.00",
+                "ratePercent": "22",
+                "esv": "4400.00",
+                "employee$": "Мельник Тарас Олегович",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ],
+            "deductions": []
+          },
+          "totals": {
+            "total": "20000.00",
+            "accrued": "20000.00",
+            "benefit": "0.00",
+            "psp": "0.00",
+            "pdfo": "3600.00",
+            "militaryLevy": "1000.00",
+            "esv": "4400.00",
+            "toPay": "15400.00"
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "accruals",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$melnyk",
+              "name": "Мельник Тарас Олегович"
+            },
+            {
+              "field": "employee",
+              "table": "taxes",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$melnyk",
+              "name": "Мельник Тарас Олегович"
+            },
+            {
+              "field": "employee",
+              "table": "esv",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$melnyk",
+              "name": "Мельник Тарас Олегович"
+            }
+          ],
+          "typeLabel": "Нарахування зарплати",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "payroll/salary/fill-available-for-card-hire",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Місяць, у якому ніхто не працював, — нічого перераховувати",
+      "description": "Сценарій ««Заповнити» (перерахунок) проведене нарахування жовтня після відпустки без збереження — 22 000,00 → 17 000,00 у тому самому документі», крок 7 «Місяць, у якому ніхто не працював, — нічого перераховувати»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "payroll.accrual",
+            "org": "$org",
+            "date": "2020-01-31",
+            "header": {
+              "period": "2020-01"
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "За січень 2020 немає нарахувань: в організації немає працівників, які працювали в цьому місяці",
+        "data": {
+          "kind": "NO_STAFF"
+        }
+      },
+      "x-source": {
+        "case": "payroll/salary/accrual-recalculate-posted-in-place",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Заповнити» чужого виду документа — помилка поля",
+      "description": "Сценарій «fop3: ФОП групи 3 з працівником — нарахування датується робочим періодом і заповнюється з форми; календар не пише «сплачено» про ненараховане; меню без розкриття оренди й податкової відпустки», крок 6 ««Заповнити» чужого виду документа — помилка поля»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "payroll.salary_payment",
+            "org": "$org",
+            "date": "2026-07-31",
+            "header": {
+              "period": "2026-07"
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Заповнити можна лише нарахування зарплати",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "doc.type",
+              "message": "Заповнити можна лише нарахування зарплати",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/header/doc/type"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "fop/fop3-ux-fop-employer",
+        "step": 6,
+        "implicit": false
+      }
+    },
+    {
+      "name": "«Заповнити» нарахування зарплати за грудень 2017 — та сама відмова",
+      "description": "Сценарій «Зарплата за грудень 2015 і грудень 2017 — відмова (ЄСВ за класами ризику, дві ставки ПДФО, максимальна база в прожиткових мінімумах); січень 2018 — ЄСВ 11 000,00, ПДФО 9 000,00, ВЗ 750,00», крок 4 ««Заповнити» нарахування зарплати за грудень 2017 — та сама відмова»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "payroll.accrual",
+            "org": "$org",
+            "date": "2017-12-31",
+            "header": {
+              "period": "2017-12"
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Максимальну величину бази нарахування єдиного внеску за періоди до 01.01.2018 програма не визначає: до цієї дати її встановлювали в прожиткових мінімумах для працездатних осіб — п'ятнадцять, з 01.10.2011 — сімнадцять, з 01.01.2016 — двадцять п'ять (п. 4 ч. 1 ст. 1 Закону № 2464-VI в редакції до Закону № 2148-VIII).",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "payroll/payroll-before-2016-and-max-base-before-2018-refused",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

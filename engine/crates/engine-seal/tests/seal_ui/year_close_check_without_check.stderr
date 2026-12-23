@@ -1,0 +1,7 @@
+error[E0046]: not all trait items implemented, missing: `check`
+ --> tests/seal_ui/year_close_check_without_check.rs:6:1
+  |
+6 | impl engine::closing::YearCloseCheck for Check {}
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `check` in implementation
+  |
+  = help: implement the missing item: `fn check(&self, _: &dyn PostingReads, _: &engine::prelude::Id, _: engine::prelude::Date, _: engine::prelude::Date) -> std::result::Result<Vec<Diagnostic>, engine::Error> { todo!() }`

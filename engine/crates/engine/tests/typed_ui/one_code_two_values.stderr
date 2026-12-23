@@ -1,0 +1,5 @@
+error[E0080]: evaluation panicked: two values of `Status` have one code
+ --> tests/typed_ui/one_code_two_values.rs:6:10
+  |
+6 | #[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq)]
+  |          ^^^^^^^^^ evaluation of `_` failed here

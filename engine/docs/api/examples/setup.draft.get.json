@@ -1,0 +1,25 @@
+{
+  "method": "setup.draft.get",
+  "examples": [
+    {
+      "name": "Чернетки майстра ще немає",
+      "description": "Сценарій «Налаштування користувача і чернетка майстра зберігаються в базі», крок 9 «Чернетки майстра ще немає»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "key": "new_org",
+          "draft": null,
+          "updatedAt": null
+        }
+      },
+      "x-source": {
+        "case": "engine-core/ui-prefs-and-drafts",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

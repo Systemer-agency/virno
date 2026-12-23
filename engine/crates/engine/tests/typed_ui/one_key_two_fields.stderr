@@ -1,0 +1,5 @@
+error: the key «amount» is also the key (or an old name) of the field `amount`: one key — one field
+  --> tests/typed_ui/one_key_two_fields.rs:10:5
+   |
+10 |     gross: Option<Amount>,
+   |     ^^^^^

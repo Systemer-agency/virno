@@ -1,0 +1,34 @@
+{
+  "method": "session.agentToken.create",
+  "examples": [
+    {
+      "name": "Делегований токен агента на 5 хвилин, лише читання",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 52 «Делегований токен агента на 5 хвилин, лише читання»",
+      "params": [
+        {
+          "name": "access",
+          "value": "READ"
+        },
+        {
+          "name": "label",
+          "value": "helper"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "access": "READ",
+          "label": "helper",
+          "ttlSeconds": 300,
+          "expiresAt": "2026-11-02T10:00:00Z"
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 52,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

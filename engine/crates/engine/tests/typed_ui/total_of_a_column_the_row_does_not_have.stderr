@@ -1,0 +1,19 @@
+error[E0308]: mismatched types
+  --> tests/typed_ui/total_of_a_column_the_row_does_not_have.rs:18:5
+   |
+18 |     qty: Amount,
+   |     ^^^^^------
+   |     |    |
+   |     |    expected due to this
+   |     expected `FieldId<Amount, _>`, found `FieldId<Qty>`
+   |
+   = note: expected struct `FieldId<engine::prelude::Amount, _>`
+              found struct `FieldId<engine::prelude::Qty, AnyOwner>`
+
+error[E0609]: no field `vat` on type `RowFields`
+  --> tests/typed_ui/total_of_a_column_the_row_does_not_have.rs:19:5
+   |
+19 |     vat: Amount,
+   |     ^^^ unknown field
+   |
+   = note: available fields are: `amount`, `qty`

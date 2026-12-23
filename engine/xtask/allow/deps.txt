@@ -1,0 +1,16 @@
+# Allowlist of `cargo xtask check-deps`, check `deps` (engine/xtask/README.md).
+# Cargo dependencies between workspace crates follow the layers: no mod-* -> mod-* in
+# [dependencies] or [dev-dependencies]; kernel, store, engine below the modules, print and
+# regforms; the contract `channel` on no workspace crate, a channel `channel-*` only on `channel`,
+# neither on rusqlite or libsqlite3-sys. Key: `<from> -> <to> <kind>`. The test features: an entry
+# turns `test-stubs` on only in [dev-dependencies] (key `<from> -> <to> <kind> feature
+# test-stubs`), and no crate of the normal graph of an edition has it (key `<edition> normal
+# graph: <crate>/test-stubs`). The engine knows no module: server and golden-tests name a mod-* or
+# an edition-* only in [dev-dependencies]; an edition-* (the table of the modules and the binary
+# ledgerd) may depend on anything.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

@@ -1,0 +1,31 @@
+{
+  "method": "presence.set",
+  "examples": [
+    {
+      "name": "Що відкрито у вікні — картка користувача",
+      "description": "Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 9 «Що відкрито у вікні — картка користувача»",
+      "params": [
+        {
+          "name": "object",
+          "value": "catalog:$user:accountant"
+        },
+        {
+          "name": "mode",
+          "value": "view"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "ok": true
+        }
+      },
+      "x-source": {
+        "case": "server_examples",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

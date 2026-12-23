@@ -1,0 +1,39 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade:
+# робоча дата — січень, рік — попередній ($prevYear), його місяці закрито.
+topic: close_year
+label: Закрити рік і затвердити фінзвітність
+module: statements
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 150
+summary: Закрити рік (списати сальдо рахунку 79 на рахунок 44), отримати комплект фінзвітності з міжформними контролями, перевірити контрольні співвідношення, затвердити звітність з дозволу людини і переглянути XML балансу для ДПС
+demo: demo_trade
+norms:
+  - "Закон № 996-XIV, ст. 11, 13 (фінансова звітність, затвердження)"
+  - "НП(С)БО 1, НП(С)БО 25 (форми № 1-м, № 2-м), Інструкція № 291, рахунок 79: сальдо рахунку при його закритті списується на рахунок 44"
+notes:
+  - "closing.year.close закриває незакриті місяці року і виконує річні кроки (x-confirmText, спитайте людину)."
+  - "statements.approve — після нього звітність року не змінюють (x-confirmText); помилки контрольних співвідношень (statements.check) не дадуть затвердити."
+  - "XML форм фінзвітності для ДПС — regforms.preview з формою комплекту (J0901107 — баланс малого підприємства); перелік форм — regforms.form.list."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Закрити рік
+    call: closing.year.close
+    params: {org: $org, year: $prevYear}
+    expect: {/closed: true}
+  - title: Комплект фінзвітності на кінець року
+    call: statements.package.get
+    params: {org: $org, to: "${prevYear}-12-31"}
+  - title: Контрольні співвідношення
+    call: statements.check
+    params: {org: $org, from: "${prevYear}-01-01", to: "${prevYear}-12-31"}
+  - title: Затвердити фінзвітність
+    call: statements.approve
+    params: {org: $org, to: "${prevYear}-12-31", reason: Річна звітність}
+    expect: {/status: APPROVED}
+  - title: XML балансу для ДПС без запису
+    call: regforms.preview
+    params: {org: $org, form: J0901107, period: "${prevYear}"}
+    expect: {/ok: true}

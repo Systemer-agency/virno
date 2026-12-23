@@ -1,0 +1,877 @@
+{
+  "method": "doc.save",
+  "examples": [
+    {
+      "name": "Введення в експлуатацію 20.01",
+      "description": "Сценарій «Основний засіб — введення в експлуатацію і щомісячна амортизація при закритті», крок 2 «Введення в експлуатацію 20.01»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "id": "$commissioning",
+            "type": "assets.commissioning",
+            "org": "$org",
+            "number": "",
+            "date": "2026-01-20",
+            "seq": 0,
+            "status": "DRAFT",
+            "deletionMark": false,
+            "version": 0,
+            "basedOn": null,
+            "comment": "",
+            "header": {
+              "responsible$role": "MATERIALLY_RESPONSIBLE",
+              "responsible$role$": "Матеріально відповідальна особа"
+            },
+            "tables": {
+              "assets": [
+                {
+                  "asset": "$laptop"
+                }
+              ]
+            },
+            "totals": {
+              "total": "0.00"
+            },
+            "parties": [],
+            "typeLabel": "Введення в експлуатацію необоротних активів",
+            "org$": "ТОВ «Тестова організація»",
+            "availableActions": [
+              {
+                "id": "create",
+                "enabled": true
+              },
+              {
+                "id": "copy",
+                "enabled": false,
+                "reason": "Документ ще не записано"
+              },
+              {
+                "id": "edit",
+                "enabled": true
+              }
+            ],
+            "fieldStates": {
+              "number": {
+                "readOnly": true
+              }
+            }
+          },
+          "x-truncated": {
+            "/availableActions": 4
+          }
+        },
+        {
+          "name": "post",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$commissioning",
+          "type": "assets.commissioning",
+          "org": "$org",
+          "number": "ВЕ-000001",
+          "date": "2026-01-20",
+          "seq": 3,
+          "status": "POSTED",
+          "deletionMark": false,
+          "version": 1,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "responsible$role": "MATERIALLY_RESPONSIBLE",
+            "responsible$role$": "Матеріально відповідальна особа"
+          },
+          "tables": {
+            "assets": [
+              {
+                "asset": "$laptop",
+                "cost": "36000.00",
+                "asset$": "Ноутбук бухгалтера"
+              }
+            ]
+          },
+          "totals": {
+            "total": "36000.00"
+          },
+          "parties": [],
+          "typeLabel": "Введення в експлуатацію необоротних активів",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "_examples/fixed-asset-depreciation",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Анна записує ручну операцію без проведення",
+      "description": "Сценарій «Пробний запуск запису й проведення документа токеном лише для читання — дозволено, нічого не записано; без dryRun — відмова», крок 3 «Анна записує ручну операцію без проведення»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "manual_operation",
+            "org": "$org",
+            "date": "2026-03-10",
+            "comment": "Оренда березня",
+            "tables": {
+              "entries": [
+                {
+                  "dr": "92",
+                  "cr": "685",
+                  "crSub1": "$landlord",
+                  "amount": 1000
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$draft",
+          "type": "manual_operation",
+          "org": "$org",
+          "number": "РО-000001",
+          "date": "2026-03-10",
+          "seq": 1,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 1,
+          "basedOn": null,
+          "comment": "Оренда березня",
+          "header": {},
+          "tables": {
+            "entries": [
+              {
+                "dr": "92",
+                "cr": "685",
+                "crSub1": "$landlord",
+                "amount": "1000.00",
+                "dr$": "Адміністративні витрати",
+                "cr$": "Розрахунки з іншими кредиторами",
+                "crSub1$": "ТОВ «Орендодавець»"
+              }
+            ]
+          },
+          "totals": {
+            "amount": "1000.00",
+            "total": "1000.00"
+          },
+          "parties": [],
+          "typeLabel": "Ручна операція",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$anna",
+            "name": "Анна Коваль"
+          },
+          "updatedBy": {
+            "id": "$anna",
+            "name": "Анна Коваль"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 4
+        }
+      },
+      "x-source": {
+        "case": "api/agent-read-dry-run",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Записана калькуляція з заповненими рядками проводиться",
+      "description": "Сценарій «Встановлення планової собівартості — «Заповнити за специфікацією» ставить статтю «Матеріали»», крок 8 «Записана калькуляція з заповненими рядками проводиться»",
+      "params": [
+        {
+          "name": "post",
+          "value": true
+        },
+        {
+          "name": "doc",
+          "value": {
+            "type": "production.planned_cost_setting",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {},
+            "tables": {
+              "rows": [
+                {
+                  "product": "$bread",
+                  "expenseItem": "$expense_item:production_materials",
+                  "amount": "12.3000",
+                  "product$": "Хліб",
+                  "expenseItem$": "Матеріали, передані у виробництво"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$production.planned_cost_setting:ВПС-000001:2026-11-30",
+          "type": "production.planned_cost_setting",
+          "org": "$org",
+          "number": "ВПС-000001",
+          "date": "2026-11-30",
+          "seq": 2,
+          "status": "POSTED",
+          "deletionMark": false,
+          "version": 1,
+          "basedOn": null,
+          "comment": "",
+          "header": {},
+          "tables": {
+            "rows": [
+              {
+                "product": "$bread",
+                "expenseItem": "$expense_item:production_materials",
+                "amount": "12.3000",
+                "product$": "Хліб",
+                "expenseItem$": "Матеріали, передані у виробництво"
+              }
+            ]
+          },
+          "totals": {
+            "items": 1
+          },
+          "parties": [],
+          "typeLabel": "Встановлення планової собівартості",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "production/planned-cost-fill-by-spec",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Закритий 2026 рік змінити не можна",
+      "description": "Сценарій «Демо-шаблон 2026 — фінзвітність малого підприємства за еталоном», крок 3 «Закритий 2026 рік змінити не можна»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "id": "$id4",
+            "type": "manual_operation",
+            "org": "$org",
+            "number": "",
+            "date": "2026-12-31",
+            "seq": 0,
+            "status": "DRAFT",
+            "deletionMark": false,
+            "version": 0,
+            "basedOn": null,
+            "comment": "Спроба змінити закритий рік",
+            "header": {},
+            "tables": {
+              "entries": [
+                {
+                  "dr": "92",
+                  "cr": "685",
+                  "amount": 100
+                }
+              ]
+            },
+            "totals": {
+              "amount": "0.00",
+              "total": "0.00"
+            },
+            "parties": [],
+            "typeLabel": "Ручна операція",
+            "org$": "ТОВ «Приклад Трейд»",
+            "availableActions": [
+              {
+                "id": "create",
+                "enabled": true
+              },
+              {
+                "id": "copy",
+                "enabled": false,
+                "reason": "Документ ще не записано"
+              },
+              {
+                "id": "edit",
+                "enabled": false,
+                "reason": "Період закрито: дата заборони змін 31.12.2026. Документи з датою 31.12.2026 змінювати не можна"
+              }
+            ],
+            "fieldStates": {
+              "number": {
+                "readOnly": true
+              }
+            }
+          },
+          "x-truncated": {
+            "/availableActions": 4
+          }
+        },
+        {
+          "name": "post",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.12.2026. Документи з датою 31.12.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-12-31",
+          "lockDate": "2026-12-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "_examples/demo-template-year-2026",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Продати більше, ніж лишилося, не можна",
+      "description": "Сценарій «Закупівля двох партій і реалізація із собівартістю за ФІФО», крок 5 «Продати більше, ніж лишилося, не можна»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "id": "$id4",
+            "type": "trade.sales_invoice",
+            "org": "$org",
+            "number": "",
+            "date": "2026-01-25",
+            "seq": 0,
+            "status": "DRAFT",
+            "deletionMark": false,
+            "version": 0,
+            "basedOn": null,
+            "comment": "",
+            "header": {
+              "derivedValues": {
+                "warehouse": "$wh",
+                "vatMode": "INCLUDED"
+              },
+              "warehouse": "$wh",
+              "vatMode": "INCLUDED",
+              "orgVatPayer": true,
+              "exportSale": false,
+              "warehouse$": "Основний склад",
+              "vatMode$": "Ціни включають ПДВ",
+              "counterparty$role": "BUYER",
+              "counterparty$role$": "Покупець",
+              "counterparty": "$customer",
+              "contract": "$sale"
+            },
+            "tables": {
+              "goods": [
+                {
+                  "item": "$sugar",
+                  "qty": 6,
+                  "price": 120
+                }
+              ],
+              "services": []
+            },
+            "totals": {
+              "amount": "0.00",
+              "vat": "0.00",
+              "total": "0.00"
+            },
+            "parties": [],
+            "typeLabel": "Реалізація товарів і послуг",
+            "org$": "ТОВ «Тестова організація»",
+            "availableActions": [
+              {
+                "id": "create",
+                "enabled": true
+              },
+              {
+                "id": "copy",
+                "enabled": false,
+                "reason": "Документ ще не записано"
+              },
+              {
+                "id": "edit",
+                "enabled": true
+              }
+            ],
+            "fieldStates": {
+              "currency": {
+                "visible": false
+              },
+              "currencyRate": {
+                "visible": false
+              },
+              "customsDeclarationNumber": {
+                "visible": false
+              },
+              "customsDeclarationDate": {
+                "visible": false
+              },
+              "number": {
+                "readOnly": true
+              }
+            }
+          },
+          "x-truncated": {
+            "/availableActions": 4
+          }
+        },
+        {
+          "name": "post",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1003,
+        "message": "Недостатньо залишку (Товари на складах): Склад: Основний склад; Номенклатура: Цукор — Кількість після документа: -1",
+        "data": {
+          "kind": "INSUFFICIENT_STOCK",
+          "register": "stock",
+          "shortages": [
+            {
+              "key": "Склад: Основний склад; Номенклатура: Цукор",
+              "resource": "Кількість",
+              "balance": "-1.000",
+              "dims": {
+                "warehouse": "$wh",
+                "item": "$sugar"
+              }
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "_examples/purchase-and-sale-fifo",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Без контрагента і з нульовою кількістю — усі помилки разом",
+      "description": "Сценарій «Помилки — перевірка полів, дата заборони змін, відсутній документ, параметри», крок 1 «Без контрагента і з нульовою кількістю — усі помилки разом»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "id": "$id4",
+            "type": "trade.sales_invoice",
+            "org": "$org",
+            "number": "",
+            "date": "2026-03-10",
+            "seq": 0,
+            "status": "DRAFT",
+            "deletionMark": false,
+            "version": 0,
+            "basedOn": null,
+            "comment": "",
+            "header": {
+              "derivedValues": {
+                "warehouse": "$wh",
+                "vatMode": "INCLUDED"
+              },
+              "warehouse": "$wh",
+              "vatMode": "INCLUDED",
+              "orgVatPayer": true,
+              "exportSale": false,
+              "warehouse$": "Основний склад",
+              "vatMode$": "Ціни включають ПДВ",
+              "counterparty$role": "BUYER",
+              "counterparty$role$": "Покупець"
+            },
+            "tables": {
+              "goods": [
+                {
+                  "item": "$sugar",
+                  "qty": 0,
+                  "price": 120
+                }
+              ],
+              "services": []
+            },
+            "totals": {
+              "amount": "0.00",
+              "vat": "0.00",
+              "total": "0.00"
+            },
+            "parties": [],
+            "typeLabel": "Реалізація товарів і послуг",
+            "org$": "ТОВ «Тестова організація»",
+            "availableActions": [
+              {
+                "id": "create",
+                "enabled": true
+              },
+              {
+                "id": "copy",
+                "enabled": false,
+                "reason": "Документ ще не записано"
+              },
+              {
+                "id": "edit",
+                "enabled": true
+              }
+            ],
+            "fieldStates": {
+              "currency": {
+                "visible": false
+              },
+              "currencyRate": {
+                "visible": false
+              },
+              "customsDeclarationNumber": {
+                "visible": false
+              },
+              "customsDeclarationDate": {
+                "visible": false
+              },
+              "number": {
+                "readOnly": true
+              }
+            }
+          },
+          "x-truncated": {
+            "/availableActions": 4
+          }
+        },
+        {
+          "name": "post",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Не заповнено поле «Покупець»; Товари, рядок 1: кількість має бути більшою за нуль",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "counterparty",
+              "message": "Не заповнено поле «Покупець»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/header/counterparty"
+            },
+            {
+              "field": "goods[0].qty",
+              "message": "Товари, рядок 1: кількість має бути більшою за нуль",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/tables/goods/0/qty"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "_examples/errors-and-period-lock",
+        "step": 1,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Без dryRun запис тим самим токеном — відмова, як і раніше",
+      "description": "Сценарій «Пробний запуск запису й проведення документа токеном лише для читання — дозволено, нічого не записано; без dryRun — відмова», крок 8 «Без dryRun запис тим самим токеном — відмова, як і раніше»",
+      "params": [
+        {
+          "name": "post",
+          "value": true
+        },
+        {
+          "name": "doc",
+          "value": {
+            "type": "manual_operation",
+            "org": "$org",
+            "date": "2026-03-20",
+            "tables": {
+              "entries": [
+                {
+                  "dr": "92",
+                  "cr": "685",
+                  "crSub1": "$landlord",
+                  "amount": 1000
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Токен агента дає лише читання (READ), а метод «doc.save» записує (x-effect LEDGER). Попросіть людину видати токен з доступом WRITE",
+        "data": {
+          "method": "doc.save",
+          "effect": "LEDGER",
+          "reason": "READ_ONLY",
+          "need": "WRITE",
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "api/agent-read-dry-run",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Олег записує форму версії 1 — 1005 з автором",
+      "description": "Сценарій «Конфлікт версій документа — 1005 з автором змін, невдала спроба не записана в журнал», крок 4 «Олег записує форму версії 1 — 1005 з автором»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "id": "$op",
+            "type": "manual_operation",
+            "org": "$org",
+            "date": "2026-03-10",
+            "version": 1,
+            "comment": "Оренда березня",
+            "tables": {
+              "entries": [
+                {
+                  "dr": "92",
+                  "cr": "685",
+                  "crSub1": "$landlord",
+                  "amount": 1000
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1005,
+        "message": "Поки ви редагували документ «Ручна операція РО-000001 від 10.03.2026», його змінено: Анна Коваль, 10:00 (версія 2, у вашій формі — 1). Ваші зміни ще не записано. Натисніть «Порівняти», щоб побачити зміни, або «Оновити», щоб завантажити актуальну версію",
+        "data": {
+          "kind": "CONFLICT",
+          "entity": "document",
+          "id": "$op",
+          "currentVersion": 2,
+          "yourVersion": 1,
+          "changedBy": {
+            "id": "$anna",
+            "name": "Анна Коваль"
+          },
+          "changedAt": "2026-03-31T10:00:00Z",
+          "action": "POST"
+        }
+      },
+      "x-source": {
+        "case": "audit/version-conflict",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Імпорт за контрактом у валюті без курсу НБУ на дату не проводиться",
+      "description": "Сценарій «Надходження необоротних активів — ставки ПДВ 20 % / 7 %, НМА за 20 %, залік авансу постачальнику», крок 5 «Імпорт за контрактом у валюті без курсу НБУ на дату не проводиться»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "id": "$id7",
+            "type": "assets.receipt",
+            "org": "$org",
+            "number": "",
+            "date": "2026-02-10",
+            "seq": 0,
+            "status": "DRAFT",
+            "deletionMark": false,
+            "version": 0,
+            "basedOn": null,
+            "comment": "",
+            "header": {
+              "counterparty$role": "SUPPLIER",
+              "counterparty$role$": "Постачальник",
+              "counterparty": "$foreign",
+              "contract": "$usd_contract"
+            },
+            "tables": {
+              "assets": [
+                {
+                  "asset": "$scanner",
+                  "amount": 1000,
+                  "vatRate": "20"
+                }
+              ]
+            },
+            "totals": {
+              "amount": "0.00",
+              "vat": "0.00",
+              "total": "0.00"
+            },
+            "parties": [],
+            "typeLabel": "Надходження необоротних активів",
+            "org$": "ТОВ «Тестова організація»",
+            "availableActions": [
+              {
+                "id": "create",
+                "enabled": true
+              },
+              {
+                "id": "copy",
+                "enabled": false,
+                "reason": "Документ ще не записано"
+              },
+              {
+                "id": "edit",
+                "enabled": true
+              }
+            ],
+            "fieldStates": {
+              "personProperty": {
+                "visible": false
+              },
+              "saleOrder": {
+                "visible": false
+              },
+              "vehicleRegisteredOn": {
+                "visible": false
+              },
+              "inherited": {
+                "visible": false
+              },
+              "marketValue": {
+                "visible": false
+              },
+              "sellerIncome": {
+                "visible": false
+              },
+              "sellerPdfoRate": {
+                "visible": false
+              },
+              "sellerPdfo": {
+                "visible": false
+              },
+              "sellerMilitaryLevy": {
+                "visible": false
+              },
+              "sellerNet": {
+                "visible": false
+              },
+              "currency": {
+                "visible": false
+              },
+              "currencyRate": {
+                "visible": false
+              },
+              "number": {
+                "readOnly": true
+              }
+            }
+          },
+          "x-truncated": {
+            "/availableActions": 4
+          }
+        },
+        {
+          "name": "post",
+          "value": true
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Курс валюти USD на 10.02.2026 не встановлено",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "assets/receipt-advance-vat-rates",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

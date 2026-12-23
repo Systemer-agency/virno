@@ -1,0 +1,177 @@
+{
+  "method": "ui.target.resolve",
+  "examples": [
+    {
+      "name": "Без організації — shown немає, нотатка «Організацію не задано»",
+      "description": "Сценарій «Цілі інтерфейсу — екран як дані, посилання на нього й права людини», крок 12 «Без організації — shown немає, нотатка «Організацію не задано»»",
+      "params": [
+        {
+          "name": "targets",
+          "value": [
+            {
+              "kind": "SECTION",
+              "code": "production"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "target": {
+                "kind": "SECTION",
+                "code": "production"
+              },
+              "exists": true,
+              "available": true,
+              "label": "Розділ: Виробництво",
+              "link": "/#/open?t=eyJraW5kIjoiU0VDVElPTiIsImNvZGUiOiJwcm9kdWN0aW9uIn0"
+            }
+          ],
+          "notes": [
+            "link — шлях від адреси сервера (тієї, де /rpc чи канал агентів): адресу сервера додає викликач; без адреси (агент говорить з програмою через процес, а не за адресою) назвіть людині екран за label",
+            "Організацію не задано (org): чи є екран у меню організації (профіль ФОП, без виробництва…), не перевірено — shown немає"
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/ui-targets",
+        "step": 12,
+        "implicit": false
+      }
+    },
+    {
+      "name": "З організацією — «Виробництво» доступне, але в меню ТОВ без виробництва приховане; «Продаж» — у меню",
+      "description": "Сценарій «Цілі інтерфейсу — екран як дані, посилання на нього й права людини», крок 11 «З організацією — «Виробництво» доступне, але в меню ТОВ без виробництва приховане; «Продаж» — у меню»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "targets",
+          "value": [
+            {
+              "kind": "SECTION",
+              "code": "production"
+            },
+            {
+              "kind": "SECTION",
+              "code": "sales"
+            },
+            {
+              "kind": "CHART_OF_ACCOUNTS"
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "target": {
+                "kind": "SECTION",
+                "code": "production"
+              },
+              "exists": true,
+              "available": true,
+              "label": "Розділ: Виробництво",
+              "link": "/#/open?t=eyJraW5kIjoiU0VDVElPTiIsImNvZGUiOiJwcm9kdWN0aW9uIn0",
+              "shown": false,
+              "hiddenHint": "організація не має власного виробництва"
+            },
+            {
+              "target": {
+                "kind": "SECTION",
+                "code": "sales"
+              },
+              "exists": true,
+              "available": true,
+              "label": "Розділ: Продаж",
+              "link": "/#/open?t=eyJraW5kIjoiU0VDVElPTiIsImNvZGUiOiJzYWxlcyJ9",
+              "shown": true
+            },
+            {
+              "target": {
+                "kind": "CHART_OF_ACCOUNTS"
+              },
+              "exists": true,
+              "available": true,
+              "label": "План рахунків",
+              "link": "/#/open?t=eyJraW5kIjoiQ0hBUlRfT0ZfQUNDT1VOVFMifQ",
+              "shown": true
+            }
+          ],
+          "org": "$org",
+          "notes": [
+            "link — шлях від адреси сервера (тієї, де /rpc чи канал агентів): адресу сервера додає викликач; без адреси (агент говорить з програмою через процес, а не за адресою) назвіть людині екран за label"
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/ui-targets",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома організація — 1001 на org разом з помилками цілей",
+      "description": "Сценарій «Цілі інтерфейсу — екран як дані, посилання на нього й права людини», крок 13 «Невідома організація — 1001 на org разом з помилками цілей»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "targets",
+          "value": [
+            {
+              "kind": "DASHBOARD"
+            },
+            {
+              "kind": "SETTINGS",
+              "tab": "RATES",
+              "currency": "долар"
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Ціль 2: поле «Валюта»: очікується літерний код валюти з трьох латинських літер (USD); Організацію не знайдено",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "targets[1].currency",
+              "message": "Ціль 2: поле «Валюта»: очікується літерний код валюти з трьох латинських літер (USD)",
+              "code": "WRONG_FORMAT",
+              "rule": "like",
+              "params": "^[A-Za-z]{3}$",
+              "pointer": "/targets/1/currency"
+            },
+            {
+              "field": "org",
+              "message": "Організацію не знайдено",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/org"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/ui-targets",
+        "step": 13,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

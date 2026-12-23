@@ -1,0 +1,32 @@
+error[E0599]: no method named `requires` found for struct `engine::review::Remark` in the current scope
+ --> tests/seal_ui/review_requires_string.rs:8:48
+  |
+8 |     Remark::warning("x.review", "Давній борг").requires("special:audit")
+  |                                                ^^^^^^^^ private field, not a method
+  |
+help: there is a method `requires_codes` with a similar name, but with different arguments
+ --> $WORKSPACE/engine/crates/engine/src/platform/review/remark.rs
+  |
+  |     pub fn requires_codes(&self) -> &[PermCode] {
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `requires` found for struct `engine::review::Remark` in the current scope
+  --> tests/seal_ui/review_requires_string.rs:12:48
+   |
+12 |     Remark::warning("x.review", "Давній борг").requires(Perm::processor("x.screen", ProcAction::View))
+   |                                                ^^^^^^^^ private field, not a method
+   |
+help: there is a method `requires_codes` with a similar name, but with different arguments
+  --> $WORKSPACE/engine/crates/engine/src/platform/review/remark.rs
+   |
+   |     pub fn requires_codes(&self) -> &[PermCode] {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `requires_of_platform` found for struct `engine::review::Remark` in the current scope
+  --> tests/seal_ui/review_requires_string.rs:17:10
+   |
+16 | /     Remark::warning("x.review", "Давній борг")
+17 | |         .requires_of_platform(PermCode::report("trial_balance"))
+   | |         -^^^^^^^^^^^^^^^^^^^^ method not found in `engine::review::Remark`
+   | |_________|
+   |

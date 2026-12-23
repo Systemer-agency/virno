@@ -1,0 +1,36 @@
+{
+  "method": "statements.shareEvents.get",
+  "examples": [
+    {
+      "name": "Події статутного капіталу 2026 року — не вводилися",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 21 «Події статутного капіталу 2026 року — не вводилися»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "events": [],
+          "settings": {
+            "potential": 0,
+            "preferred": "0.00"
+          }
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 21,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,143 @@
+{
+  "method": "statements.manualLine.set",
+  "examples": [
+    {
+      "name": "0 скасовує введення",
+      "description": "Сценарій «Форма 2-мс — рядок 2310 вводиться вручну з причиною, 2350 = 2290 − 2300 − (+) 2310», крок 10 «0 скасовує введення»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "2-мс"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        },
+        {
+          "name": "line",
+          "value": "2310"
+        },
+        {
+          "name": "amount",
+          "value": 0
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "statements/micro-2ms-line-2310-manual",
+        "step": 10,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Доходи вводять від'ємною сумою — 2350 = 41,5",
+      "description": "Сценарій «Форма 2-мс — рядок 2310 вводиться вручну з причиною, 2350 = 2290 − 2300 − (+) 2310», крок 8 «Доходи вводять від'ємною сумою — 2350 = 41,5»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "2-мс"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        },
+        {
+          "name": "line",
+          "value": "2310"
+        },
+        {
+          "name": "amount",
+          "value": -500
+        },
+        {
+          "name": "reason",
+          "value": "Доходи, що не визнаються ПКУ і не відображені в інших статтях"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "form": "2-мс",
+            "year": 2026,
+            "month": 12,
+            "line": "2310",
+            "amount": "-500.00",
+            "reason": "Доходи, що не визнаються ПКУ і не відображені в інших статтях"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "statements/micro-2ms-line-2310-manual",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Рядок, який дає облік, вручну не вводиться",
+      "description": "Сценарій «Форма 2-мс — рядок 2310 вводиться вручну з причиною, 2350 = 2290 − 2300 − (+) 2310», крок 4 «Рядок, який дає облік, вручну не вводиться»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "form",
+          "value": "2-мс"
+        },
+        {
+          "name": "to",
+          "value": "2026-12-31"
+        },
+        {
+          "name": "line",
+          "value": "2165"
+        },
+        {
+          "name": "amount",
+          "value": 2000
+        },
+        {
+          "name": "reason",
+          "value": "Тест"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Рядок 2165 у форма № 2-мс (видання 2026.1) не вводиться вручну: його значення дає облік",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "line",
+              "message": "Рядок 2165 у форма № 2-мс (видання 2026.1) не вводиться вручну: його значення дає облік",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/line"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "statements/micro-2ms-line-2310-manual",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

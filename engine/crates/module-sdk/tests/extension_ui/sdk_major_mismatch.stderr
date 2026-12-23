@@ -1,0 +1,15 @@
+error[E0080]: evaluation panicked: module-sdk: модуль потребує іншої версії контракту, ніж 1.0 цієї збірки
+ --> tests/extension_ui/sdk_major_mismatch.rs:3:1
+  |
+3 | module_sdk::sdk_requirement!(pub SDK = "2.x");
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `SDK` failed here
+  |
+  = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `module_sdk::sdk_requirement` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+note: erroneous constant encountered
+ --> tests/extension_ui/sdk_major_mismatch.rs:3:1
+  |
+3 | module_sdk::sdk_requirement!(pub SDK = "2.x");
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this note originates in the macro `module_sdk::sdk_requirement` (in Nightly builds, run with -Z macro-backtrace for more info)

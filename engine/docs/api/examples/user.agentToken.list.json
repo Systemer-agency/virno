@@ -1,0 +1,99 @@
+{
+  "method": "user.agentToken.list",
+  "examples": [
+    {
+      "name": "Перелік токенів одного користувача",
+      "description": "Сценарій «Токен ШІ-агента — від імені людини, що його видала; READ лише читає, адміністрування заборонено», крок 21 «Перелік токенів одного користувача»",
+      "params": [
+        {
+          "name": "user",
+          "value": "$petro"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "id": "$petroTok",
+              "user": {
+                "id": "$petro",
+                "name": "Петро Сидоренко",
+                "disabled": false
+              },
+              "label": "Каса",
+              "access": "READ",
+              "createdAt": "2026-07-31T10:00:00Z",
+              "createdBy": "Петро Сидоренко",
+              "lastUsedAt": null,
+              "revokedAt": null,
+              "revokedBy": null,
+              "active": true
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/agent-access",
+        "step": 21,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Олена бачить лише свої токени",
+      "description": "Сценарій «Права ядра — версія норми в закритому періоді, журнал змін, користувачі, токени, дата заборони», крок 22 «Олена бачить лише свої токени»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "id": "$id5",
+              "user": {
+                "id": "$olena",
+                "name": "Олена Бондар",
+                "disabled": false
+              },
+              "label": "Помічник Олени",
+              "access": "READ",
+              "createdAt": "2026-04-30T10:00:00Z",
+              "createdBy": "Олена Бондар",
+              "lastUsedAt": null,
+              "revokedAt": null,
+              "revokedBy": null,
+              "active": true
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "access/a2-core-rest",
+        "step": 22,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Адміністрування не для агентів — перелік токенів (x-permission ADMIN)",
+      "description": "Сценарій «Токен ШІ-агента — від імені людини, що його видала; READ лише читає, адміністрування заборонено», крок 16 «Адміністрування не для агентів — перелік токенів (x-permission ADMIN)»",
+      "params": [],
+      "error": {
+        "code": 1007,
+        "message": "Агентам недоступний метод «user.agentToken.list» (x-effect NONE): адміністрування і дії поза програмою виконує людина",
+        "data": {
+          "method": "user.agentToken.list",
+          "effect": "NONE",
+          "reason": "ADMIN",
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "api/agent-access",
+        "step": 16,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

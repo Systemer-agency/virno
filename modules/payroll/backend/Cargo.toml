@@ -1,0 +1,44 @@
+[package]
+name = "mod-payroll"
+description = "Payroll and HR module: the areas hr (personnel records) and payroll (accruals, PDFO, military levy and ESV, deductions, payments, Diia City)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+print = { workspace = true }
+kernel = { workspace = true }
+rusqlite = { workspace = true }
+rust_decimal = { workspace = true }
+rust_decimal_macros = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+itertools = { workspace = true }
+# Typed use case inputs (`engine::input!`)
+livr = { workspace = true }
+# CSV import of the professions classifier (hr.profession.import): base64, windows-1251
+base64 = { workspace = true }
+encoding_rs = { workspace = true }
+# Regulated tax forms of the module: J0500111 with annexes, J3001005
+regforms = { workspace = true }
+# JSON Schema of the typed use case outputs (OpenRPC)
+schemars = { workspace = true, features = ["chrono04", "rust_decimal1"] }
+
+[dev-dependencies]
+# the render helpers of the print forms over the harness (`print::testing::render_document`)
+print = { workspace = true, features = ["test-stubs"] }
+# Test stubs of documents (`engine::testing::FnDocument`)
+engine = { workspace = true, features = ["test-stubs"] }
+proptest = { workspace = true }
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

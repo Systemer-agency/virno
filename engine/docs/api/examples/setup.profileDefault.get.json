@@ -1,0 +1,165 @@
+{
+  "method": "setup.profileDefault.get",
+  "examples": [
+    {
+      "name": "ФОП — без облікової політики, без працівників і ОЗ",
+      "description": "Сценарій «Типові значення нової організації — з одного оголошення: виробництво → середньозважена, юрособа → класи 8 і 9, ФОП — без працівників», крок 7 «ФОП — без облікової політики, без працівників і ОЗ»",
+      "params": [
+        {
+          "name": "kind",
+          "value": "FOP"
+        },
+        {
+          "name": "taxSystem",
+          "value": "SINGLE_3"
+        },
+        {
+          "name": "singleTaxRate",
+          "value": "WITHOUT_VAT"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "policy": {},
+          "profile": {
+            "hasConsignment": false,
+            "hasEmployees": false,
+            "hasFixedAssets": false,
+            "hasForeignCurrency": false,
+            "hasInventory": true,
+            "hasProduction": false,
+            "hasRetail": false,
+            "hasTransport": false
+          },
+          "switchingFlags": [
+            "hasInventory",
+            "hasProduction",
+            "hasRetail"
+          ]
+        },
+        "x-truncated": {
+          "/switchingFlags": 5
+        }
+      },
+      "x-source": {
+        "case": "engine-core/setup-defaults-by-profile",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "ФОП групи 3 — і виробництво, і основні засоби (O-38)",
+      "description": "Сценарій «Майстер нової організації питає ознаки профілю за законом: ФОП — і виробництво, і основні засоби; ФОП групи 1 — без найманих працівників», крок 2 «ФОП групи 3 — і виробництво, і основні засоби (O-38)»",
+      "params": [
+        {
+          "name": "kind",
+          "value": "FOP"
+        },
+        {
+          "name": "taxSystem",
+          "value": "SINGLE_3"
+        },
+        {
+          "name": "singleTaxRate",
+          "value": "WITHOUT_VAT"
+        },
+        {
+          "name": "date",
+          "value": "2026-01-01"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "policy": {},
+          "profile": {
+            "hasConsignment": false,
+            "hasEmployees": false,
+            "hasFixedAssets": false,
+            "hasForeignCurrency": false,
+            "hasInventory": true,
+            "hasProduction": false,
+            "hasRetail": false,
+            "hasTransport": false
+          },
+          "switchingFlags": [
+            "hasInventory",
+            "hasProduction",
+            "hasRetail"
+          ]
+        },
+        "x-truncated": {
+          "/switchingFlags": 5
+        }
+      },
+      "x-source": {
+        "case": "engine-core/setup-flags-by-profile",
+        "step": 2,
+        "implicit": false
+      }
+    },
+    {
+      "name": "ФОП групи 3 з виробництвом, працівниками й основними засобами — ті самі вісім ознак",
+      "description": "Сценарій «Майстер нової організації питає ознаки профілю за законом: ФОП — і виробництво, і основні засоби; ФОП групи 1 — без найманих працівників», крок 3 «ФОП групи 3 з виробництвом, працівниками й основними засобами — ті самі вісім ознак»",
+      "params": [
+        {
+          "name": "kind",
+          "value": "FOP"
+        },
+        {
+          "name": "taxSystem",
+          "value": "SINGLE_3"
+        },
+        {
+          "name": "singleTaxRate",
+          "value": "WITHOUT_VAT"
+        },
+        {
+          "name": "profile",
+          "value": {
+            "hasInventory": true,
+            "hasProduction": true,
+            "hasEmployees": true,
+            "hasFixedAssets": true
+          }
+        },
+        {
+          "name": "date",
+          "value": "2026-01-01"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "policy": {},
+          "profile": {
+            "hasConsignment": false,
+            "hasEmployees": false,
+            "hasFixedAssets": false,
+            "hasForeignCurrency": false,
+            "hasInventory": true,
+            "hasProduction": false,
+            "hasRetail": false,
+            "hasTransport": false
+          },
+          "switchingFlags": [
+            "hasInventory",
+            "hasProduction",
+            "hasRetail"
+          ]
+        },
+        "x-truncated": {
+          "/switchingFlags": 5
+        }
+      },
+      "x-source": {
+        "case": "engine-core/setup-flags-by-profile",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

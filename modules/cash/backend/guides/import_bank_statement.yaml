@@ -1,0 +1,87 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade.
+# Виписка за 15.01.2027 у форматі 1CClientBankExchange (UTF-8, вигадані дані демо-підприємства),
+# у content — її base64:
+#   1CClientBankExchange
+#   ВерсияФормата=1.02
+#   Кодировка=UTF-8
+#   Отправитель=Клієнт-банк (демо)
+#   Получатель=Бухгалтерія
+#   ДатаСоздания=15.01.2027
+#   ВремяСоздания=18:00:00
+#   ДатаНачала=15.01.2027
+#   ДатаКонца=15.01.2027
+#   РасчСчет=UA933000010000026001000000001
+#   Документ=Платежное поручение
+#   СекцияРасчСчет
+#   ДатаНачала=15.01.2027
+#   ДатаКонца=15.01.2027
+#   РасчСчет=UA933000010000026001000000001
+#   НачальныйОстаток=100000.00
+#   ВсегоПоступило=1800.00
+#   ВсегоСписано=1200.00
+#   КонечныйОстаток=100600.00
+#   КонецРасчСчет
+#   СекцияДокумент=Платежное поручение
+#   Номер=7001
+#   Дата=15.01.2027
+#   Сумма=1800.00
+#   ПлательщикСчет=UA533510050000026008000000013
+#   Плательщик=ТОВ «Бета-Опт»
+#   ПлательщикОКПО=45555551
+#   ПолучательСчет=UA933000010000026001000000001
+#   Получатель=ТОВ «Приклад Трейд»
+#   ПолучательОКПО=34554325
+#   НазначениеПлатежа=Оплата за товар, у т.ч. ПДВ 20% - 300.00
+#   ДатаПоступило=15.01.2027
+#   КонецДокумента
+#   СекцияДокумент=Платежное поручение
+#   Номер=7002
+#   Дата=15.01.2027
+#   Сумма=1200.00
+#   ПлательщикСчет=UA933000010000026001000000001
+#   Плательщик=ТОВ «Приклад Трейд»
+#   ПлательщикОКПО=34554325
+#   ПолучательСчет=UA743052990000026009000000021
+#   Получатель=ТОВ «Солодкий світ»
+#   ПолучательОКПО=42222224
+#   НазначениеПлатежа=Оплата за цукор згідно з договором № З-1, у т.ч. ПДВ 20% 200.00
+#   ДатаСписано=15.01.2027
+#   КонецДокумента
+#   КонецФайла
+topic: import_bank_statement
+label: Імпортувати банківську виписку
+module: cash
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 90
+summary: Розібрати виписку без запису (розпізнані контрагенти, договори й операції, контроль залишків файлу), імпортувати її з проведенням документів і переглянути залишки на рахунках
+demo: demo_trade
+norms:
+  - "Положення про організацію бухгалтерського обліку в банках України (постанова Правління НБУ від 04.07.2018 № 75), п. 62, 63: виписка з клієнтського рахунку підтверджує виконані за операційний день операції і може слугувати первинним документом"
+  - "ПКУ п. 187.1, 198.1 (передоплата — перша подія для ПЗ і ПК)"
+  - "Наказ Мінфіну № 291: 311, 361, 371, 631, 681"
+notes:
+  - "content — файл виписки в base64 (кодування файлу CP1251, UTF-8 або CP866 сервер визначає сам); format — \"1c\" (1CClientBankExchange)."
+  - "cash.bankStatement.preview нічого не записує: перегляньте lines[].match (розпізнана операція), checks (контроль залишків файлу й обліку) і summary.duplicates, перш ніж імпортувати."
+  - "Повторний імпорт тієї самої виписки нічого не створює: рядки, уже відображені в обліку, — у skipped."
+  - "Нерозпізнаний платник лишається чернеткою без контрагента; createCounterparties: true створює контрагентів за ЄДРПОУ з файлу — спитайте людину."
+steps:
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Поточний рахунок, на який прийшла виписка
+    call: catalog.list
+    params: {type: bank_account, org: $org, search: Поточний, choice: {form: "document:cash.bank_receipt", field: bankAccount, org: $org}}
+    save: {bank: /items/0/id}
+  - title: Розібрати виписку без запису
+    call: cash.bankStatement.preview
+    params: {org: $org, bankAccount: $bank, format: "1c", content: "MUNDbGllbnRCYW5rRXhjaGFuZ2UK0JLQtdGA0YHQuNGP0KTQvtGA0LzQsNGC0LA9MS4wMgrQmtC+0LTQuNGA0L7QstC60LA9VVRGLTgK0J7RgtC/0YDQsNCy0LjRgtC10LvRjD3QmtC70ZbRlNC90YIt0LHQsNC90LogKNC00LXQvNC+KQrQn9C+0LvRg9GH0LDRgtC10LvRjD3QkdGD0YXQs9Cw0LvRgtC10YDRltGPCtCU0LDRgtCw0KHQvtC30LTQsNC90LjRjz0xNS4wMS4yMDI3CtCS0YDQtdC80Y/QodC+0LfQtNCw0L3QuNGPPTE4OjAwOjAwCtCU0LDRgtCw0J3QsNGH0LDQu9CwPTE1LjAxLjIwMjcK0JTQsNGC0LDQmtC+0L3RhtCwPTE1LjAxLjIwMjcK0KDQsNGB0YfQodGH0LXRgj1VQTkzMzAwMDAxMDAwMDAyNjAwMTAwMDAwMDAwMQrQlNC+0LrRg9C80LXQvdGCPdCf0LvQsNGC0LXQttC90L7QtSDQv9C+0YDRg9GH0LXQvdC40LUK0KHQtdC60YbQuNGP0KDQsNGB0YfQodGH0LXRggrQlNCw0YLQsNCd0LDRh9Cw0LvQsD0xNS4wMS4yMDI3CtCU0LDRgtCw0JrQvtC90YbQsD0xNS4wMS4yMDI3CtCg0LDRgdGH0KHRh9C10YI9VUE5MzMwMDAwMTAwMDAwMjYwMDEwMDAwMDAwMDEK0J3QsNGH0LDQu9GM0L3Ri9C50J7RgdGC0LDRgtC+0Lo9MTAwMDAwLjAwCtCS0YHQtdCz0L7Qn9C+0YHRgtGD0L/QuNC70L49MTgwMC4wMArQktGB0LXQs9C+0KHQv9C40YHQsNC90L49MTIwMC4wMArQmtC+0L3QtdGH0L3Ri9C50J7RgdGC0LDRgtC+0Lo9MTAwNjAwLjAwCtCa0L7QvdC10YbQoNCw0YHRh9Ch0YfQtdGCCtCh0LXQutGG0LjRj9CU0L7QutGD0LzQtdC90YI90J/Qu9Cw0YLQtdC20L3QvtC1INC/0L7RgNGD0YfQtdC90LjQtQrQndC+0LzQtdGAPTcwMDEK0JTQsNGC0LA9MTUuMDEuMjAyNwrQodGD0LzQvNCwPTE4MDAuMDAK0J/Qu9Cw0YLQtdC70YzRidC40LrQodGH0LXRgj1VQTUzMzUxMDA1MDAwMDAyNjAwODAwMDAwMDAxMwrQn9C70LDRgtC10LvRjNGJ0LjQuj3QotCe0JIgwqvQkdC10YLQsC3QntC/0YLCuwrQn9C70LDRgtC10LvRjNGJ0LjQutCe0JrQn9CePTQ1NTU1NTUxCtCf0L7Qu9GD0YfQsNGC0LXQu9GM0KHRh9C10YI9VUE5MzMwMDAwMTAwMDAwMjYwMDEwMDAwMDAwMDEK0J/QvtC70YPRh9Cw0YLQtdC70Yw90KLQntCSIMKr0J/RgNC40LrQu9Cw0LQg0KLRgNC10LnQtMK7CtCf0L7Qu9GD0YfQsNGC0LXQu9GM0J7QmtCf0J49MzQ1NTQzMjUK0J3QsNC30L3QsNGH0LXQvdC40LXQn9C70LDRgtC10LbQsD3QntC/0LvQsNGC0LAg0LfQsCDRgtC+0LLQsNGALCDRgyDRgi7Rhy4g0J/QlNCSIDIwJSAtIDMwMC4wMArQlNCw0YLQsNCf0L7RgdGC0YPQv9C40LvQvj0xNS4wMS4yMDI3CtCa0L7QvdC10YbQlNC+0LrRg9C80LXQvdGC0LAK0KHQtdC60YbQuNGP0JTQvtC60YPQvNC10L3Rgj3Qn9C70LDRgtC10LbQvdC+0LUg0L/QvtGA0YPRh9C10L3QuNC1CtCd0L7QvNC10YA9NzAwMgrQlNCw0YLQsD0xNS4wMS4yMDI3CtCh0YPQvNC80LA9MTIwMC4wMArQn9C70LDRgtC10LvRjNGJ0LjQutCh0YfQtdGCPVVBOTMzMDAwMDEwMDAwMDI2MDAxMDAwMDAwMDAxCtCf0LvQsNGC0LXQu9GM0YnQuNC6PdCi0J7QkiDCq9Cf0YDQuNC60LvQsNC0INCi0YDQtdC50LTCuwrQn9C70LDRgtC10LvRjNGJ0LjQutCe0JrQn9CePTM0NTU0MzI1CtCf0L7Qu9GD0YfQsNGC0LXQu9GM0KHRh9C10YI9VUE3NDMwNTI5OTAwMDAwMjYwMDkwMDAwMDAwMjEK0J/QvtC70YPRh9Cw0YLQtdC70Yw90KLQntCSIMKr0KHQvtC70L7QtNC60LjQuSDRgdCy0ZbRgsK7CtCf0L7Qu9GD0YfQsNGC0LXQu9GM0J7QmtCf0J49NDIyMjIyMjQK0J3QsNC30L3QsNGH0LXQvdC40LXQn9C70LDRgtC10LbQsD3QntC/0LvQsNGC0LAg0LfQsCDRhtGD0LrQvtGAINC30LPRltC00L3QviDQtyDQtNC+0LPQvtCy0L7RgNC+0Lwg4oSWINCXLTEsINGDINGCLtGHLiDQn9CU0JIgMjAlIDIwMC4wMArQlNCw0YLQsNCh0L/QuNGB0LDQvdC+PTE1LjAxLjIwMjcK0JrQvtC90LXRhtCU0L7QutGD0LzQtdC90YLQsArQmtC+0L3QtdGG0KTQsNC50LvQsAo="}
+    # контроль файлу: 100 000,00 + 1 800,00 − 1 200,00 = 100 600,00
+    expect: {/summary/documents: 2, /summary/new: 2, /summary/duplicates: 0, /summary/totalIn: "1800.00", /summary/totalOut: "1200.00", /summary/closingBalance: "100600.00"}
+  - title: Імпортувати й провести
+    call: cash.bankStatement.import
+    params: {org: $org, bankAccount: $bank, format: "1c", post: true, content: "MUNDbGllbnRCYW5rRXhjaGFuZ2UK0JLQtdGA0YHQuNGP0KTQvtGA0LzQsNGC0LA9MS4wMgrQmtC+0LTQuNGA0L7QstC60LA9VVRGLTgK0J7RgtC/0YDQsNCy0LjRgtC10LvRjD3QmtC70ZbRlNC90YIt0LHQsNC90LogKNC00LXQvNC+KQrQn9C+0LvRg9GH0LDRgtC10LvRjD3QkdGD0YXQs9Cw0LvRgtC10YDRltGPCtCU0LDRgtCw0KHQvtC30LTQsNC90LjRjz0xNS4wMS4yMDI3CtCS0YDQtdC80Y/QodC+0LfQtNCw0L3QuNGPPTE4OjAwOjAwCtCU0LDRgtCw0J3QsNGH0LDQu9CwPTE1LjAxLjIwMjcK0JTQsNGC0LDQmtC+0L3RhtCwPTE1LjAxLjIwMjcK0KDQsNGB0YfQodGH0LXRgj1VQTkzMzAwMDAxMDAwMDAyNjAwMTAwMDAwMDAwMQrQlNC+0LrRg9C80LXQvdGCPdCf0LvQsNGC0LXQttC90L7QtSDQv9C+0YDRg9GH0LXQvdC40LUK0KHQtdC60YbQuNGP0KDQsNGB0YfQodGH0LXRggrQlNCw0YLQsNCd0LDRh9Cw0LvQsD0xNS4wMS4yMDI3CtCU0LDRgtCw0JrQvtC90YbQsD0xNS4wMS4yMDI3CtCg0LDRgdGH0KHRh9C10YI9VUE5MzMwMDAwMTAwMDAwMjYwMDEwMDAwMDAwMDEK0J3QsNGH0LDQu9GM0L3Ri9C50J7RgdGC0LDRgtC+0Lo9MTAwMDAwLjAwCtCS0YHQtdCz0L7Qn9C+0YHRgtGD0L/QuNC70L49MTgwMC4wMArQktGB0LXQs9C+0KHQv9C40YHQsNC90L49MTIwMC4wMArQmtC+0L3QtdGH0L3Ri9C50J7RgdGC0LDRgtC+0Lo9MTAwNjAwLjAwCtCa0L7QvdC10YbQoNCw0YHRh9Ch0YfQtdGCCtCh0LXQutGG0LjRj9CU0L7QutGD0LzQtdC90YI90J/Qu9Cw0YLQtdC20L3QvtC1INC/0L7RgNGD0YfQtdC90LjQtQrQndC+0LzQtdGAPTcwMDEK0JTQsNGC0LA9MTUuMDEuMjAyNwrQodGD0LzQvNCwPTE4MDAuMDAK0J/Qu9Cw0YLQtdC70YzRidC40LrQodGH0LXRgj1VQTUzMzUxMDA1MDAwMDAyNjAwODAwMDAwMDAxMwrQn9C70LDRgtC10LvRjNGJ0LjQuj3QotCe0JIgwqvQkdC10YLQsC3QntC/0YLCuwrQn9C70LDRgtC10LvRjNGJ0LjQutCe0JrQn9CePTQ1NTU1NTUxCtCf0L7Qu9GD0YfQsNGC0LXQu9GM0KHRh9C10YI9VUE5MzMwMDAwMTAwMDAwMjYwMDEwMDAwMDAwMDEK0J/QvtC70YPRh9Cw0YLQtdC70Yw90KLQntCSIMKr0J/RgNC40LrQu9Cw0LQg0KLRgNC10LnQtMK7CtCf0L7Qu9GD0YfQsNGC0LXQu9GM0J7QmtCf0J49MzQ1NTQzMjUK0J3QsNC30L3QsNGH0LXQvdC40LXQn9C70LDRgtC10LbQsD3QntC/0LvQsNGC0LAg0LfQsCDRgtC+0LLQsNGALCDRgyDRgi7Rhy4g0J/QlNCSIDIwJSAtIDMwMC4wMArQlNCw0YLQsNCf0L7RgdGC0YPQv9C40LvQvj0xNS4wMS4yMDI3CtCa0L7QvdC10YbQlNC+0LrRg9C80LXQvdGC0LAK0KHQtdC60YbQuNGP0JTQvtC60YPQvNC10L3Rgj3Qn9C70LDRgtC10LbQvdC+0LUg0L/QvtGA0YPRh9C10L3QuNC1CtCd0L7QvNC10YA9NzAwMgrQlNCw0YLQsD0xNS4wMS4yMDI3CtCh0YPQvNC80LA9MTIwMC4wMArQn9C70LDRgtC10LvRjNGJ0LjQutCh0YfQtdGCPVVBOTMzMDAwMDEwMDAwMDI2MDAxMDAwMDAwMDAxCtCf0LvQsNGC0LXQu9GM0YnQuNC6PdCi0J7QkiDCq9Cf0YDQuNC60LvQsNC0INCi0YDQtdC50LTCuwrQn9C70LDRgtC10LvRjNGJ0LjQutCe0JrQn9CePTM0NTU0MzI1CtCf0L7Qu9GD0YfQsNGC0LXQu9GM0KHRh9C10YI9VUE3NDMwNTI5OTAwMDAwMjYwMDkwMDAwMDAwMjEK0J/QvtC70YPRh9Cw0YLQtdC70Yw90KLQntCSIMKr0KHQvtC70L7QtNC60LjQuSDRgdCy0ZbRgsK7CtCf0L7Qu9GD0YfQsNGC0LXQu9GM0J7QmtCf0J49NDIyMjIyMjQK0J3QsNC30L3QsNGH0LXQvdC40LXQn9C70LDRgtC10LbQsD3QntC/0LvQsNGC0LAg0LfQsCDRhtGD0LrQvtGAINC30LPRltC00L3QviDQtyDQtNC+0LPQvtCy0L7RgNC+0Lwg4oSWINCXLTEsINGDINGCLtGHLiDQn9CU0JIgMjAlIDIwMC4wMArQlNCw0YLQsNCh0L/QuNGB0LDQvdC+PTE1LjAxLjIwMjcK0JrQvtC90LXRhtCU0L7QutGD0LzQtdC90YLQsArQmtC+0L3QtdGG0KTQsNC50LvQsAo="}
+    expect: {/errors: []}
+  - title: Залишки на рахунках і в касах
+    call: cash.balance.list
+    params: {org: $org, date: $today}

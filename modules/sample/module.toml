@@ -1,0 +1,11 @@
+code = "sample"
+name = "План витрат за об'єктами (приклад)"
+tier = "extension"
+type = "SampleModule"
+sdk = "1.x"
+# the template of an extension: `cargo xtask modules new <code>` copies it
+example = true
+
+[[client]]
+file = "client/lib/features/sample/sample_module.dart"
+name = "sampleModule"

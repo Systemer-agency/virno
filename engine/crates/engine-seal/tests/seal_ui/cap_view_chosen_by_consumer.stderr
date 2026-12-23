@@ -1,0 +1,13 @@
+error[E0107]: struct takes 1 generic argument but 2 generic arguments were supplied
+ --> tests/seal_ui/cap_view_chosen_by_consumer.rs:8:17
+  |
+8 | type Purchase = ByCap<SupplySupplierDeal, PaidDealView>;
+  |                 ^^^^^                   -------------- help: remove the unnecessary generic argument
+  |                 |
+  |                 expected 1 generic argument
+  |
+note: struct defined here, with 1 generic parameter: `C`
+ --> $WORKSPACE/engine/crates/engine/src/platform/typed/aggregate.rs
+  |
+  | pub struct ByCap<C: CapKind>(std::marker::PhantomData<fn() -> C>);
+  |            ^^^^^ -

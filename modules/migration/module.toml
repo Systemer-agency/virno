@@ -1,0 +1,9 @@
+code = "migration"
+name = "Перенесення з BAS / 1С"
+tier = "ledger"
+type = "MigrationModule"
+order = 260
+
+[[client]]
+file = "../../engine/app/lib/features/migration/migration_module.dart"
+name = "migrationModule"

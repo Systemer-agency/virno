@@ -1,0 +1,169 @@
+{
+  "method": "api.method",
+  "examples": [
+    {
+      "name": "Повний опис методу проведення документа",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 3 «Повний опис методу проведення документа»",
+      "params": [
+        {
+          "name": "name",
+          "value": "doc.post"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "method": {
+            "name": "doc.post",
+            "summary": "Проведення (перепроведення) документа",
+            "tags": [
+              "…",
+              "…"
+            ],
+            "paramStructure": "by-name",
+            "params": [
+              "…"
+            ],
+            "result": {
+              "name": "result",
+              "schema": "…"
+            },
+            "errors": [
+              "…",
+              "…",
+              "…"
+            ],
+            "x-module": "engine",
+            "x-namespace": "doc",
+            "x-kind": "COMMAND",
+            "x-effect": "LEDGER",
+            "x-dryRun": "READ",
+            "x-audit": {
+              "policy": "AUTO",
+              "kind": "DOCUMENT"
+            },
+            "x-access": "document:{id}:POST",
+            "x-receipt": "RECORD",
+            "x-audience": "PUBLIC",
+            "x-stability": "STABLE",
+            "x-since": "0.6.0",
+            "x-workflow": {
+              "requires": "…",
+              "next": "…",
+              "inverse": "doc.unpost"
+            },
+            "examples": [
+              "…"
+            ],
+            "x-errorExamples": [
+              "…",
+              "…",
+              "…"
+            ],
+            "x-examplesFile": "engine/docs/api/examples/doc.post.json"
+          },
+          "components": {
+            "schemas": {
+              "Id": "…",
+              "Document": "…",
+              "IntegrityErrorData": "…",
+              "Violation": "…",
+              "BusinessErrorData": "…",
+              "Date": "…",
+              "NotFoundErrorData": "…",
+              "InsufficientStockErrorData": "…",
+              "Shortage": "…",
+              "PeriodLockedErrorData": "…",
+              "ValidationErrorData": "…",
+              "FieldError": "…",
+              "FieldWarning": "…"
+            },
+            "errors": {
+              "VALIDATION": "…",
+              "PERIOD_LOCKED": "…",
+              "INSUFFICIENT_STOCK": "…",
+              "NOT_FOUND": "…",
+              "BUSINESS": "…",
+              "INTEGRITY": "…"
+            },
+            "tags": {
+              "engine": "…",
+              "ns.doc": "…"
+            }
+          },
+          "errorHints": {
+            "VALIDATION": {
+              "code": 1001,
+              "kind": "VALIDATION",
+              "next": "Виправте поля з data.messages (pointer) і повторіть"
+            },
+            "PERIOD_LOCKED": {
+              "code": 1002,
+              "kind": "PERIOD_LOCKED",
+              "next": "Період закрито (data.lockDate): не змінюйте, спитайте людину"
+            },
+            "INSUFFICIENT_STOCK": {
+              "code": 1003,
+              "kind": "INSUFFICIENT_STOCK",
+              "next": "Бракує залишку (data.shortages): перевірте надходження й дати"
+            },
+            "NOT_FOUND": {
+              "code": 1004,
+              "kind": "NOT_FOUND",
+              "next": "Знайдіть id через *.list; не вигадуйте id"
+            },
+            "BUSINESS": {
+              "code": 1006,
+              "kind": "BUSINESS",
+              "next": "Правило обліку не дозволяє: прочитайте message, без змін не повторюйте"
+            },
+            "INTEGRITY": {
+              "code": 1008,
+              "kind": "INTEGRITY",
+              "next": "Дефект програми, відкочено: зупиніться, повідомте людину (data.violations)"
+            }
+          },
+          "related": [
+            {
+              "name": "doc.copy",
+              "summary": "Копія документа (незбережена чернетка)",
+              "kind": "QUERY"
+            },
+            {
+              "name": "doc.get",
+              "summary": "Документ",
+              "kind": "QUERY"
+            },
+            {
+              "name": "doc.list",
+              "summary": "Журнал документів",
+              "kind": "QUERY"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/related": 9,
+          "/method/errors": 3,
+          "/components/errors/BUSINESS": 2,
+          "/components/errors/INSUFFICIENT_STOCK": 2,
+          "/components/errors/INTEGRITY": 2,
+          "/components/errors/NOT_FOUND": 2,
+          "/components/errors/PERIOD_LOCKED": 2,
+          "/components/errors/VALIDATION": 2,
+          "/components/schemas/BusinessErrorData": 3,
+          "/components/schemas/Date": 6,
+          "/components/schemas/Document": 6,
+          "/components/schemas/FieldError": 4,
+          "…": 24
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

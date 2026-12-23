@@ -1,0 +1,22 @@
+[package]
+name = "module-host"
+description = "The host side of module-sdk: registers an over-ledger module's declarations in the engine and serves its calls with the user's rights."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+engine = { workspace = true }
+kernel = { workspace = true }
+module-sdk = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+engine = { workspace = true, features = ["test-stubs"] }

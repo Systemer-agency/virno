@@ -1,0 +1,197 @@
+{
+  "method": "attachment.create",
+  "examples": [
+    {
+      "name": "Власний файл реалізації — фото підписаної видаткової",
+      "description": "Сценарій «Документ показує файли свого договору з позначкою «з договору» після власних», крок 4 «Власний файл реалізації — фото підписаної видаткової»",
+      "params": [
+        {
+          "name": "owner",
+          "value": "$s1"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "Видаткова.png",
+              "content": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGOQi1pAEmIY1TCqYfhqAABaJBgQW+XgqwAAAABJRU5ErkJggg=="
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [
+            {
+              "id": "$id5",
+              "ownerKind": "DOCUMENT",
+              "ownerType": "trade.sales_invoice",
+              "ownerId": "$s1",
+              "org": "$org",
+              "name": "Видаткова.png",
+              "mime": "image/png",
+              "size": 79,
+              "sizeLabel": "79 Б",
+              "createdAt": "2026-11-12T10:00:00Z",
+              "createdBy": {
+                "id": "$user:Система",
+                "name": "Система"
+              },
+              "deletionMark": false
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/document-shows-contract-files",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Порожній перелік файлів",
+      "description": "Сценарій «Файли — ліміт розміру з налаштування, лише дозволені типи, вміст відповідає розширенню», крок 7 «Порожній перелік файлів»",
+      "params": [
+        {
+          "name": "owner",
+          "value": "$c15"
+        },
+        {
+          "name": "files",
+          "value": []
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Не вибрано жодного файлу",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "files",
+              "message": "Не вибрано жодного файлу",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/files"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/limits-and-types",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "До позначеного документа файл не прикріплюється",
+      "description": "Сценарій «Файл проведеного документа — лише позначка на вилучення, вміст лишається, позначка знімається», крок 9 «До позначеного документа файл не прикріплюється»",
+      "params": [
+        {
+          "name": "owner",
+          "value": "$s1"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "Ще одна.png",
+              "content": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGOQi1pAEmIY1TCqYfhqAABaJBgQW+XgqwAAAABJRU5ErkJggg=="
+            }
+          ]
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Реалізація товарів і послуг РН-000001 від 10.11.2026 позначено на вилучення: файли до нього не прикріплюються. Зніміть позначку, щоб додати файл",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/posted-document-file-kept",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Невідомий об'єкт — файл не прикріплюється",
+      "description": "Сценарій «Файли — ліміт розміру з налаштування, лише дозволені типи, вміст відповідає розширенню», крок 9 «Невідомий об'єкт — файл не прикріплюється»",
+      "params": [
+        {
+          "name": "owner",
+          "value": "$id4"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "Договір 15.pdf",
+              "content": "JVBERi0xLjQKMSAw…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Документ або елемент довідника не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "object",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/limits-and-types",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "READ — додати не можна",
+      "description": "Сценарій «Файли для агента — READ читає без окремого дозволу, додає лише WRITE, від імені людини», крок 6 «READ — додати не можна»",
+      "params": [
+        {
+          "name": "owner",
+          "value": "$c15"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "name": "Акт.pdf",
+              "content": "JVBERi0xLjQKMSAw…"
+            }
+          ],
+          "x-truncated": {
+            "/0/content": "base64"
+          }
+        }
+      ],
+      "error": {
+        "code": 1007,
+        "message": "Токен агента дає лише читання (READ), а метод «attachment.create» записує (x-effect DATA). Попросіть людину видати токен з доступом WRITE",
+        "data": {
+          "method": "attachment.create",
+          "effect": "DATA",
+          "reason": "READ_ONLY",
+          "need": "WRITE",
+          "kind": "FORBIDDEN"
+        }
+      },
+      "x-source": {
+        "case": "engine-data/attachments/agent-access",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

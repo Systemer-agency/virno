@@ -1,0 +1,91 @@
+{
+  "method": "meta.infoRegisters",
+  "examples": [
+    {
+      "name": "Метадані відомості — умови вибору полів запису (клієнт будує з них форму рядка)",
+      "description": "Сценарій «Відповідність витрат класу 8 — рядки з датою, заміна запису, кінець дії, перевірки запису», крок 23 «Метадані відомості — умови вибору полів запису (клієнт будує з них форму рядка)»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "exchange_rate",
+            "label": "Курси валют",
+            "orgScoped": false,
+            "dims": [
+              {
+                "name": "currency",
+                "label": "Валюта (код)",
+                "refType": null,
+                "format": "CURRENCY"
+              }
+            ],
+            "values": [
+              {
+                "name": "rate",
+                "label": "Курс",
+                "kind": "RATE",
+                "required": false,
+                "readOnly": false
+              }
+            ],
+            "overlap": "EXCLUSIVE"
+          },
+          {
+            "code": "analytics_rules",
+            "label": "Правила аналітики",
+            "orgScoped": true,
+            "dims": [
+              {
+                "name": "analyticType",
+                "label": "Вид аналітики",
+                "refType": null,
+                "format": "TEXT"
+              }
+            ],
+            "values": [],
+            "overlap": "EXCLUSIVE"
+          },
+          {
+            "code": "analytics_derived",
+            "label": "Похідна аналітика з дати",
+            "orgScoped": true,
+            "dims": [
+              {
+                "name": "sourceItem",
+                "label": "Елемент-джерело",
+                "refType": "catalog"
+              },
+              {
+                "name": "analyticType",
+                "label": "Вид аналітики",
+                "refType": null,
+                "format": "TEXT"
+              }
+            ],
+            "values": [
+              {
+                "name": "derivedValue",
+                "label": "Значення аналітики",
+                "kind": "REF",
+                "required": false,
+                "readOnly": false
+              }
+            ],
+            "overlap": "EXCLUSIVE"
+          }
+        ],
+        "x-truncated": {
+          "": 23
+        }
+      },
+      "x-source": {
+        "case": "closing/cost-mapping-dated-rows",
+        "step": 23,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

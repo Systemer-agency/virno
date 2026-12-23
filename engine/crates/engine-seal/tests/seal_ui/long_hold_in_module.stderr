@@ -1,0 +1,52 @@
+error[E0425]: cannot find value `STEP_HOLD` in module `engine::platform::demo`
+  --> tests/seal_ui/long_hold_in_module.rs:35:44
+   |
+35 | const DEMO: Hold = engine::platform::demo::STEP_HOLD;
+   |                                            ^^^^^^^^^ not found in `engine::platform::demo`
+
+error[E0624]: associated constant `MONTH_CLOSING` is private
+  --> tests/seal_ui/long_hold_in_module.rs:16:45
+   |
+16 |     const HOLD: Hold = Hold::Long(LongHold::MONTH_CLOSING);
+   |                                             ^^^^^^^^^^^^^ private associated constant
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/api/usecase/job.rs
+   |
+   |     pub(crate) const MONTH_CLOSING: LongHold = LongHold(LongKind::MonthClosing);
+   |     ---------------------------------------- private associated constant defined here
+
+error[E0423]: cannot initialize a tuple struct which contains private fields
+  --> tests/seal_ui/long_hold_in_module.rs:26:16
+   |
+26 |     Hold::Long(LongHold(Default::default()))
+   |                ^^^^^^^^
+   |
+   = note: a struct named `LongHold` exists in another namespace
+note: constructor is not visible here due to private fields
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/usecase/job.rs
+   |
+   | pub struct LongHold(LongKind);
+   |                     ^^^^^^^^ private field
+
+error[E0624]: associated constant `ALL` is private
+  --> tests/seal_ui/long_hold_in_module.rs:31:28
+   |
+31 | const LISTED: Hold = Hold::ALL[2];
+   |                            ^^^ private associated constant
+   |
+  ::: $WORKSPACE/engine/crates/engine/src/platform/api/usecase/job.rs
+   |
+   |     pub(crate) const ALL: [Hold; 6] = [
+   |     ------------------------------- private associated constant defined here
+
+error[E0599]: no variant, associated function, or constant named `of_code` found for enum `engine::usecase::Hold` in the current scope
+  --> tests/seal_ui/long_hold_in_module.rs:39:11
+   |
+39 |     Hold::of_code("LONG_DEMO_PART")
+   |           ^^^^^^^ variant, associated function, or constant not found in `engine::usecase::Hold`
+   |
+help: there is a method `code` with a similar name, but with different arguments
+  --> $WORKSPACE/engine/crates/engine/src/platform/api/usecase/job.rs
+   |
+   |     pub const fn code(self) -> &'static str {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

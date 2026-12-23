@@ -1,0 +1,460 @@
+{
+  "method": "meta.sections",
+  "examples": [
+    {
+      "name": "Адміністратор системи, ФОП — «Довідників» немає, як і до перенесення",
+      "description": "Сценарій «План рахунків у «Довідниках» — і в адміністратора системи, і в користувача без ролей», крок 3 «Адміністратор системи, ФОП — «Довідників» немає, як і до перенесення»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$fop"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "main",
+            "label": "Головне",
+            "icon": "home",
+            "accent": "GENERAL",
+            "order": 10,
+            "help": "main",
+            "visible": true,
+            "groups": [
+              {
+                "code": "catalogs",
+                "label": "Довідники",
+                "items": [
+                  {
+                    "kind": "CATALOG",
+                    "code": "organization",
+                    "label": "Організації",
+                    "order": 10,
+                    "module": "engine"
+                  }
+                ]
+              },
+              {
+                "code": "processors",
+                "label": "Обробки",
+                "items": [
+                  {
+                    "kind": "PROCESSOR",
+                    "code": "main.dashboard",
+                    "label": "Робочий стіл",
+                    "order": 10,
+                    "module": "engine",
+                    "route": "/"
+                  },
+                  {
+                    "kind": "PROCESSOR",
+                    "code": "main.journal",
+                    "label": "Журнал операцій",
+                    "order": 20,
+                    "module": "engine",
+                    "route": "/documents",
+                    "hint": "Усі документи організації"
+                  }
+                ]
+              }
+            ],
+            "hotkey": 1,
+            "workspace": {
+              "summary": "Початок роботи: робочий стіл, журнал операцій, ручні операції, введення залишків, облікова політика",
+              "actions": [],
+              "signals": [
+                {
+                  "code": "engine.reference_data_missing",
+                  "label": "Довідкові дані не завантажено",
+                  "order": 90,
+                  "cost": "LIGHT",
+                  "scope": "TODAY",
+                  "explain": "Набори довідкових даних (класифікатори КВЕД, ДПІ, країн, КЗЕП, реквізити казначейства), яких немає в базі: без них не заповнити код ДПІ у звітності, КВЕД, країну нерезидента, а коди за ними не перевіряються. Пакет довідкових даних постачається разом із програмою"
+                }
+              ]
+            }
+          },
+          {
+            "code": "admin",
+            "label": "Адміністрування",
+            "icon": "admin_panel_settings",
+            "accent": "SERVICE",
+            "order": 150,
+            "help": "admin",
+            "visible": true,
+            "groups": [
+              {
+                "code": "reports",
+                "label": "Звіти",
+                "items": [
+                  {
+                    "kind": "REPORT",
+                    "code": "audit_journal",
+                    "label": "Журнал змін",
+                    "order": 90,
+                    "module": "engine"
+                  }
+                ]
+              },
+              {
+                "code": "processors",
+                "label": "Обробки",
+                "items": [
+                  {
+                    "kind": "PROCESSOR",
+                    "code": "admin.bases",
+                    "label": "Ця база",
+                    "order": 10,
+                    "module": "engine",
+                    "route": "/admin/base",
+                    "hint": "Перейменувати, копія, резервні копії, скидання відкритої бази"
+                  },
+                  {
+                    "kind": "PROCESSOR",
+                    "code": "admin.interface",
+                    "label": "Налаштування інтерфейсу",
+                    "order": 20,
+                    "module": "engine",
+                    "route": "/settings?tab=interface"
+                  },
+                  {
+                    "kind": "PROCESSOR",
+                    "code": "admin.programSettings",
+                    "label": "Налаштування програми",
+                    "order": 25,
+                    "module": "engine",
+                    "route": "/settings?tab=program",
+                    "hint": "Вікна пошуку, пороги попереджень і нагадувань: типові значення, межі"
+                  }
+                ]
+              }
+            ],
+            "hotkey": 2,
+            "workspace": {
+              "summary": "Ця база, користувачі й ролі, журнал змін, налаштування програми й інтерфейсу",
+              "actions": [],
+              "signals": []
+            }
+          }
+        ],
+        "x-truncated": {
+          "/1/groups/1/items": 10
+        }
+      },
+      "x-source": {
+        "case": "access/chart-of-accounts-for-narrow-roles",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Бухгалтер складу — «Склад», без банку й зарплати",
+      "description": "Сценарій «Меню кожної системної ролі — розділи без доступних пунктів зникають», крок 13 «Бухгалтер складу — «Склад», без банку й зарплати»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "main",
+            "label": "Головне",
+            "icon": "home",
+            "accent": "GENERAL",
+            "order": 10,
+            "help": "main",
+            "visible": true,
+            "groups": [
+              {
+                "code": "catalogs",
+                "label": "Довідники",
+                "items": [
+                  "…"
+                ]
+              },
+              {
+                "code": "reports",
+                "label": "Звіти",
+                "items": [
+                  "…"
+                ]
+              },
+              {
+                "code": "processors",
+                "label": "Обробки",
+                "items": [
+                  "…",
+                  "…",
+                  "…"
+                ]
+              }
+            ],
+            "hotkey": 1,
+            "workspace": {
+              "summary": "Початок роботи: робочий стіл, журнал операцій, ручні операції, введення залишків, облікова політика",
+              "actions": [],
+              "signals": [
+                {
+                  "code": "engine.reference_data_missing",
+                  "label": "Довідкові дані не завантажено",
+                  "order": 90,
+                  "cost": "LIGHT",
+                  "scope": "TODAY",
+                  "explain": "Набори довідкових даних (класифікатори КВЕД, ДПІ, країн, КЗЕП, реквізити казначейства), яких немає в базі: без них не заповнити код ДПІ у звітності, КВЕД, країну нерезидента, а коди за ними не перевіряються. Пакет довідкових даних постачається разом із програмою"
+                }
+              ]
+            }
+          },
+          {
+            "code": "sales",
+            "label": "Продаж",
+            "icon": "storefront",
+            "accent": "SALES",
+            "order": 20,
+            "help": "sales",
+            "visible": true,
+            "groups": [
+              {
+                "code": "catalogs",
+                "label": "Довідники",
+                "items": [
+                  "…"
+                ]
+              }
+            ],
+            "hotkey": 2,
+            "workspace": {
+              "summary": "Реалізація товарів і послуг, рахунки покупцям, повернення від покупців, коригування реалізації, взаємозаліки, розрахунки з покупцями",
+              "actions": [],
+              "signals": []
+            }
+          },
+          {
+            "code": "purchases",
+            "label": "Закупівля",
+            "icon": "shopping_cart",
+            "accent": "PURCHASES",
+            "order": 30,
+            "help": "purchases",
+            "visible": true,
+            "groups": [
+              {
+                "code": "catalogs",
+                "label": "Довідники",
+                "items": [
+                  "…"
+                ]
+              }
+            ],
+            "hotkey": 3,
+            "workspace": {
+              "summary": "Надходження товарів і послуг, повернення постачальникам, коригування надходження, митні декларації (імпорт), розрахунки з постачальниками",
+              "actions": [],
+              "signals": []
+            }
+          }
+        ],
+        "x-truncated": {
+          "": 4,
+          "/0/groups/0/items/0": 5,
+          "/0/groups/1/items/0": 5,
+          "/0/groups/2/items/0": 6,
+          "/0/groups/2/items/1": 7,
+          "/0/groups/2/items/2": 6,
+          "/1/groups/0/items/0": 5,
+          "/2/groups/0/items/0": 5
+        }
+      },
+      "x-source": {
+        "case": "access/menu-by-role-a1",
+        "step": 13,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Навіть у режимі «Показати всі розділи» — без недоступного",
+      "description": "Сценарій «Права в документах і довідниках — меню, журнал, дії з причиною, «на підставі», пов'язані, вибір у полі», крок 5 «Навіть у режимі «Показати всі розділи» — без недоступного»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "all",
+          "value": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "main",
+            "label": "Головне",
+            "icon": "home",
+            "accent": "GENERAL",
+            "order": 10,
+            "help": "main",
+            "visible": true,
+            "groups": [
+              {
+                "code": "catalogs",
+                "label": "Довідники",
+                "items": "…"
+              },
+              {
+                "code": "reports",
+                "label": "Звіти",
+                "items": "…"
+              },
+              {
+                "code": "processors",
+                "label": "Обробки",
+                "items": "…"
+              }
+            ],
+            "hotkey": 1,
+            "workspace": {
+              "summary": "Початок роботи: робочий стіл, журнал операцій, ручні операції, введення залишків, облікова політика",
+              "actions": [],
+              "signals": [
+                "…"
+              ]
+            }
+          },
+          {
+            "code": "hr",
+            "label": "Кадри",
+            "icon": "badge",
+            "accent": "PEOPLE",
+            "order": 90,
+            "help": "hr",
+            "visible": true,
+            "groups": [
+              {
+                "code": "documents",
+                "label": "Документи",
+                "items": "…"
+              },
+              {
+                "code": "catalogs",
+                "label": "Довідники",
+                "items": "…"
+              },
+              {
+                "code": "reports",
+                "label": "Звіти",
+                "items": "…"
+              }
+            ],
+            "hotkey": 2,
+            "workspace": {
+              "summary": "Працівники: прийняття на роботу, переведення, звільнення, відпустки, штатний розпис, військовий облік",
+              "actions": [
+                "…"
+              ],
+              "signals": [
+                "…",
+                "…",
+                "…"
+              ]
+            }
+          },
+          {
+            "code": "payroll",
+            "label": "Зарплата",
+            "icon": "payments",
+            "accent": "PEOPLE",
+            "order": 100,
+            "help": "payroll",
+            "visible": true,
+            "groups": [
+              {
+                "code": "documents",
+                "label": "Документи",
+                "items": "…"
+              },
+              {
+                "code": "catalogs",
+                "label": "Довідники",
+                "items": "…"
+              },
+              {
+                "code": "reports",
+                "label": "Звіти",
+                "items": "…"
+              }
+            ],
+            "hotkey": 3,
+            "workspace": {
+              "summary": "Нарахування й виплата заробітної плати, утримання, ПДФО, військовий збір і ЄСВ",
+              "actions": [
+                "…",
+                "…",
+                "…"
+              ],
+              "signals": [
+                "…",
+                "…",
+                "…"
+              ]
+            }
+          }
+        ],
+        "x-truncated": {
+          "": 3,
+          "/1/groups": 1,
+          "/2/groups": 2,
+          "/1/workspace/signals": 2,
+          "/2/workspace/actions": 2,
+          "/2/workspace/signals": 1,
+          "/0/groups/0/items": 1,
+          "/0/groups/1/items": 1,
+          "/0/groups/2/items": 3,
+          "/0/workspace/signals/0": 6,
+          "/1/groups/0/items": 3,
+          "/1/groups/1/items": 3,
+          "…": 14
+        }
+      },
+      "x-source": {
+        "case": "access/documents-catalogs",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома організація",
+      "description": "Сценарій «Розділи — видимість для торгівлі, виробництва і ФОП (UX-П5, C-23)», крок 5 «Невідома організація»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Організацію не знайдено",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "org",
+              "message": "Організацію не знайдено",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/org"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/sections-visibility",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

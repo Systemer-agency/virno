@@ -1,0 +1,33 @@
+{
+  "method": "report.variant.setDefault",
+  "examples": [
+    {
+      "name": "Типовий варіант ОСВ",
+      "description": "Сценарій «Варіанти параметрів ОСВ — збереження, конфлікт версій, типовий варіант, вилучення, історія, перенесення», крок 5 «Типовий варіант ОСВ»",
+      "params": [
+        {
+          "name": "report",
+          "value": "trial_balance"
+        },
+        {
+          "name": "variant",
+          "value": "$v1"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "report": "trial_balance",
+          "variant": "$v1"
+        }
+      },
+      "x-source": {
+        "case": "_examples/report-param-variants",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": true
+}

@@ -1,0 +1,15 @@
+error[E0382]: use of moved value: `granted`
+ --> tests/seal_ui/proof_runs_once.rs:9:5
+  |
+7 | fn twice(granted: Granted<'_>, ctx: &mut WriteCtx<'_>) -> Result<Value> {
+  |          ------- move occurs because `granted` has type `rpc_kit::method::Granted<'_, engine::usecase::Engine>`, which does not implement the `Copy` trait
+8 |     let _ = granted.run(|_inside, call| call.invoke(ctx))?;
+  |                     ------------------------------------- `granted` moved due to this method call
+9 |     granted.run(|_inside, call| call.invoke(ctx))
+  |     ^^^^^^^ value used here after move
+  |
+note: `rpc_kit::method::Granted::<'m, H>::run` takes ownership of the receiver `self`, which moves `granted`
+ --> $WORKSPACE/engine/crates/rpc-kit/src/method.rs
+  |
+  |     pub fn run<R>(self, body: impl for<'g> FnOnce(Inside<'g, H>, Call<'g, H>) -> R) -> R {
+  |                   ^^^^

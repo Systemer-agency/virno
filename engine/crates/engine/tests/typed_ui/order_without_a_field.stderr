@@ -1,0 +1,5 @@
+error: `order` does not list the field `tax`
+ --> tests/typed_ui/order_without_a_field.rs:6:13
+  |
+6 | #[op_fields(order(counterparty))]
+  |             ^^^^^

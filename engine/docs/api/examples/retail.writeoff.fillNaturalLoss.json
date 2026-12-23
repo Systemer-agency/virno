@@ -1,0 +1,125 @@
+{
+  "method": "retail.writeoff.fillNaturalLoss",
+  "examples": [
+    {
+      "name": "Обидва списання вичерпали норму",
+      "description": "Сценарій «Природний убуток — норма однієї інвентаризації спільна для кількох списань», крок 8 «Обидва списання вичерпали норму»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "retail.writeoff",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {
+              "store": "$store",
+              "inventory": "$count",
+              "reason": "SHORTAGE"
+            },
+            "tables": {
+              "goods": [
+                {
+                  "item": "$sugar",
+                  "qty": "0.8",
+                  "kind": "UNKNOWN"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id6",
+          "type": "retail.writeoff",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "store": "$store",
+            "inventory": "$count",
+            "reason": "SHORTAGE",
+            "store$": "Магазин",
+            "inventory$": "Інвентаризація товарів у магазині ІНР-000001 від 30.11.2026",
+            "reason$": "Нестача"
+          },
+          "tables": {
+            "goods": [
+              {
+                "item": "$sugar",
+                "qty": "0.800",
+                "kind": "UNKNOWN",
+                "conditionalSupply": true,
+                "sale": "20.00",
+                "markup": "4.00",
+                "cost": "16.00",
+                "item$": "Цукор",
+                "kind$": "Нестача, винних не встановлено",
+                "culpablePerson$role": "CULPABLE_PERSON",
+                "culpablePerson$role$": "Винна особа"
+              }
+            ],
+            "naturalLoss": [
+              {
+                "norm": "$norm",
+                "turnover": "30000.00",
+                "percent": "0.1",
+                "allowed": "30.00",
+                "shortageOfGroup": "20.00",
+                "usedElsewhere": "30.00",
+                "applied": "0.00",
+                "norm$": "Бакалія"
+              }
+            ]
+          },
+          "totals": {
+            "sale": "20.00",
+            "markup": "4.00",
+            "cost": "16.00",
+            "total": "20.00"
+          },
+          "parties": [],
+          "typeLabel": "Списання товарів у роздробі",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "retail/natural-loss-two-writeoffs",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

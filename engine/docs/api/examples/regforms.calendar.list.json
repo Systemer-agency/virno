@@ -1,0 +1,26 @@
+{
+  "method": "regforms.calendar.list",
+  "examples": [
+    {
+      "name": "Календар звітності ФОП-роботодавця порожній",
+      "description": "Сценарій «XML F0500111 за III квартал 2026: ФОП-роботодавець — основна частина за місяцями кварталу, ФІЗ-Д1 і ФІЗ-4ДФ на кожен місяць, ФІЗ-Д5 за квартал», крок 21 «Календар звітності ФОП-роботодавця порожній»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "payroll/regforms/f0500111-fop-employer-quarter",
+        "step": 21,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

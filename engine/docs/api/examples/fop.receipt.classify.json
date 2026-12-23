@@ -1,0 +1,139 @@
+{
+  "method": "fop.receipt.classify",
+  "examples": [
+    {
+      "name": "Бухгалтер класифікує надходження — «не дохід»",
+      "description": "Сценарій «ФОП групи 3: ручна операція Дт 313 Кт 311 20 000,00 — не дохід; надходження без ролі рахунку — «Потребує класифікації», закриття стоїть», крок 6 «Бухгалтер класифікує надходження — «не дохід»»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$unknown"
+        },
+        {
+          "name": "kind",
+          "value": "NONE"
+        },
+        {
+          "name": "comment",
+          "value": "Повернення помилково перерахованих коштів"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "docId": "$unknown",
+          "kind": "NONE"
+        }
+      },
+      "x-source": {
+        "case": "fop/receipts/manual-operation-own-transfer-not-income",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Класифікація документа, що не є грошовим, — 1001",
+      "description": "Сценарій «Книга доходів — класифікація надходжень, ручні записи, перевизначення і 15 %», крок 11 «Класифікація документа, що не є грошовим, — 1001»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$org"
+        },
+        {
+          "name": "kind",
+          "value": "NONE"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Документ $org не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "document",
+          "id": "$org"
+        }
+      },
+      "x-source": {
+        "case": "fop/income-classification",
+        "step": 11,
+        "implicit": false
+      }
+    },
+    {
+      "name": "У закритому періоді класифікацію не змінити",
+      "description": "Сценарій «Книга доходів — класифікація надходжень, ручні записи, перевизначення і 15 %», крок 4 «У закритому періоді класифікацію не змінити»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$loan_in"
+        },
+        {
+          "name": "kind",
+          "value": "OTHER"
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.01.2026. Документи з датою 15.01.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-01-15",
+          "lockDate": "2026-01-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "fop/income-classification",
+        "step": 4,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Невідома класифікація — 1001",
+      "description": "Сценарій «Книга доходів — класифікація надходжень, ручні записи, перевизначення і 15 %», крок 10 «Невідома класифікація — 1001»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$other_in"
+        },
+        {
+          "name": "kind",
+          "value": "GIFT"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Класифікація»: недопустиме значення «GIFT» (допустимі: AUTO, SALE, OTHER, VIOLATION, PASSIVE, NONE, REFUND)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "kind",
+              "message": "Поле «Класифікація»: недопустиме значення «GIFT» (допустимі: AUTO, SALE, OTHER, VIOLATION, PASSIVE, NONE, REFUND)",
+              "code": "NOT_ALLOWED_VALUE",
+              "rule": "one_of",
+              "params": [
+                "AUTO",
+                "SALE",
+                "OTHER",
+                "VIOLATION",
+                "PASSIVE",
+                "NONE",
+                "REFUND"
+              ],
+              "pointer": "/kind"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "fop/income-classification",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

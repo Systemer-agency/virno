@@ -1,0 +1,182 @@
+{
+  "format": "oblikdata",
+  "formatVersion": 1,
+  "pack": "ua-classifiers-test",
+  "version": "2026.12.1",
+  "title": "Довідкові дані для тестів (підмножина, тестовий ключ)",
+  "created": "2026-12-20T00:00:00Z",
+  "checkedThrough": "2026-12-15",
+  "requires": {
+    "ledgerd": "0.1.0"
+  },
+  "keyId": "test-2026",
+  "license": "LicenseRef-Chekchek-Data",
+  "sets": [
+    {
+      "code": "cash.kyiv_payees",
+      "schema": 1,
+      "version": "2026.12.1",
+      "title": "Отримувачі податків районів м. Києва (демо)",
+      "file": "",
+      "sha256": "",
+      "rows": 0,
+      "sources": [
+        {
+          "title": "Отримувачі податків районів м. Києва (демо)",
+          "retrieved": "2026-11-27",
+          "url": "https://kyiv.tax.gov.ua/data/files/688104.xls",
+          "sha256": "e9badd69f5d2abda1b4cc7a55197967af6efef6d8a051fbc38b47e7a1db3d36c",
+          "note": "підмножина повного набору для тестів відкритої версії (data/tools/subset_from_cases.py)"
+        }
+      ]
+    },
+    {
+      "code": "engine.banks",
+      "schema": 1,
+      "version": "2026.12.1",
+      "title": "Банки за МФО",
+      "file": "",
+      "sha256": "",
+      "rows": 0,
+      "sources": [
+        {
+          "title": "Банки за МФО",
+          "retrieved": "2026-11-12",
+          "note": "підмножина повного набору для тестів відкритої версії (data/tools/subset_from_cases.py)"
+        }
+      ]
+    },
+    {
+      "code": "engine.countries",
+      "schema": 1,
+      "version": "2026.12.1",
+      "title": "Країни світу (ПК КС)",
+      "file": "",
+      "sha256": "",
+      "rows": 0,
+      "sources": [
+        {
+          "title": "Країни світу (ПК КС)",
+          "retrieved": "2026-11-12",
+          "act": "наказ Держстату від 08.01.2020 № 32",
+          "url": "https://www.ukrstat.gov.ua/klasf/st_kls/PKKS.zip",
+          "sha256": "a7f642d1bb4ac2f3aa98bb708aa51ac6747d6cf31538a54382f643daf8c4ec01",
+          "note": "підмножина повного набору для тестів відкритої версії (data/tools/subset_from_cases.py)"
+        }
+      ]
+    },
+    {
+      "code": "engine.kved",
+      "schema": 1,
+      "version": "2026.12.1",
+      "title": "КВЕД ДК 009:2010",
+      "file": "",
+      "sha256": "",
+      "rows": 0,
+      "sources": [
+        {
+          "title": "КВЕД ДК 009:2010",
+          "retrieved": "2026-11-12",
+          "act": "наказ Держспоживстандарту від 11.10.2010 № 457",
+          "url": "https://www.ukrstat.gov.ua/klasf/st_kls/kved.htm",
+          "sha256": "1fa8268c0d8eb3d10152618fcf3adff014147bf2b367c4a42a1ceaeb4bcb56b7",
+          "note": "підмножина повного набору для тестів відкритої версії (data/tools/subset_from_cases.py)"
+        }
+      ]
+    },
+    {
+      "code": "engine.kzep",
+      "schema": 1,
+      "version": "2026.12.1",
+      "title": "Класифікація зовнішньоекономічних послуг (КЗЕП)",
+      "file": "",
+      "sha256": "",
+      "rows": 0,
+      "sources": [
+        {
+          "title": "Класифікація зовнішньоекономічних послуг (КЗЕП)",
+          "retrieved": "2026-11-12",
+          "act": "наказ Держстату від 27.02.2013 № 69 у редакції наказу від 22.02.2022 № 51",
+          "url": "https://www.ukrstat.gov.ua/klasf/st_kls/kzep.xlsx",
+          "sha256": "2c1c12f22f2750b21d36db315a29e5f4e7acd1e521adafa43425aad52160a49e",
+          "note": "підмножина повного набору для тестів відкритої версії (data/tools/subset_from_cases.py)"
+        }
+      ]
+    },
+    {
+      "code": "engine.tax_offices",
+      "schema": 1,
+      "version": "2026.12.1",
+      "title": "Податкові інспекції (SPR_STI)",
+      "file": "",
+      "sha256": "",
+      "rows": 0,
+      "sources": [
+        {
+          "title": "Податкові інспекції (SPR_STI)",
+          "retrieved": "2026-11-12",
+          "act": "наказ Мінфіну від 23.09.2019 № 729 (SPR_STI)",
+          "url": "https://tax.gov.ua/elektronna-zvitnist/",
+          "sha256": "7ee107f13deae3eaed34e6c2a11545845c85f0170cd8c0605e97cf01a4019f22",
+          "note": "підмножина повного набору для тестів відкритої версії (data/tools/subset_from_cases.py)"
+        }
+      ]
+    },
+    {
+      "code": "engine.treasury_kyiv",
+      "schema": 1,
+      "version": "2026.12.1",
+      "title": "Рахунки Казначейства в м. Києві",
+      "file": "",
+      "sha256": "",
+      "rows": 0,
+      "sources": [
+        {
+          "title": "Рахунки Казначейства в м. Києві",
+          "retrieved": "2026-11-26",
+          "url": "https://kyiv.tax.gov.ua/data/files/687700.xls",
+          "sha256": "660a2077275ddefd873793a19c35a5dde305978e5a55517171b22d5af2b6d9e2",
+          "note": "підмножина повного набору для тестів відкритої версії (data/tools/subset_from_cases.py)"
+        }
+      ]
+    },
+    {
+      "code": "statements.kved_nace",
+      "schema": 1,
+      "version": "2026.12.1",
+      "title": "Відповідність КВЕД-2010 → NACE 2.1-UA",
+      "file": "",
+      "sha256": "",
+      "rows": 0,
+      "sources": [
+        {
+          "title": "Відповідність КВЕД-2010 → NACE 2.1-UA",
+          "retrieved": "2026-10-27",
+          "act": "таблиця відповідності Держстату, редакція 27.10.2026",
+          "url": "https://stat.gov.ua/sites/default/files/2026-10/tv_nace_2.1ua_27.10.2026.xlsx",
+          "sha256": "a1c42c4911d8cd926562b5f7508abe295a9da2ae66ea9ab775df2fcd912b2bbe",
+          "note": "підмножина повного набору для тестів відкритої версії (data/tools/subset_from_cases.py)"
+        }
+      ]
+    },
+    {
+      "code": "trade.pkv",
+      "schema": 1,
+      "version": "2026.12.1",
+      "title": "Коди валют (ПКВ)",
+      "file": "",
+      "sha256": "",
+      "rows": 0,
+      "sources": [
+        {
+          "title": "Коди валют (ПКВ)",
+          "retrieved": "2026-11-12",
+          "act": "наказ Держстату від 08.01.2020 № 33",
+          "url": "https://www.ukrstat.gov.ua/klasf/st_kls/PKV.zip",
+          "sha256": "b1d90b43c4fe68acf407964b5d3adfdd39f7738f459bc9b5e6126c46d93c7570",
+          "note": "підмножина повного набору для тестів відкритої версії (data/tools/subset_from_cases.py)"
+        }
+      ]
+    }
+  ]
+}

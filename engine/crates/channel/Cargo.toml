@@ -1,0 +1,24 @@
+[package]
+name = "channel"
+description = "The contract of a channel: a transport mounted into ledgerd that reaches the API only as the verified caller of each request (Session), with no access to the database, the App or the server keys."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# No workspace crate dependencies: a channel that depends on `channel` alone cannot reach the
+# database except through its `Session` (the `channel` rule of `cargo xtask check-deps`).
+[dependencies]
+http = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+subtle = { workspace = true }
+base64 = { workspace = true }
+hex = { workspace = true }
+getrandom = { workspace = true }
+
+[lints]
+workspace = true

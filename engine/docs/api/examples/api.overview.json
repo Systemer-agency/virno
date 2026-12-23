@@ -1,0 +1,88 @@
+{
+  "method": "api.overview",
+  "examples": [
+    {
+      "name": "Огляд API — перший виклик агента",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 1 «Огляд API — перший виклик агента»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "system": {
+            "name": "chekchek",
+            "summary": "Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.",
+            "version": "0.23.0",
+            "openrpc": "1.4.1",
+            "transport": "…"
+          },
+          "concepts": [
+            "…",
+            "…",
+            "…"
+          ],
+          "conventions": [
+            "…",
+            "…",
+            "…"
+          ],
+          "errors": [
+            "…",
+            "…",
+            "…"
+          ],
+          "modules": [
+            "…",
+            "…",
+            "…"
+          ],
+          "namespaces": [
+            "…",
+            "…",
+            "…"
+          ],
+          "start": [
+            "api.guide — усі рецепти типових завдань (readOnly — лише читає); api.guide {topic} — кроки",
+            "api.search {query} — методи, документи, довідники, звіти",
+            "api.module {code} — модуль; {code: \"ns.<простір>\"} — простір з namespaces; api.method {name} — повна схема"
+          ],
+          "guides": [
+            "…",
+            "…",
+            "…"
+          ],
+          "methods": {
+            "total": 366,
+            "public": 355,
+            "client": 11,
+            "text": "355 публічних методів з 366: ще 11 — службові методи інтерфейсу (x-audience CLIENT), їх називає api.module у clientMethods"
+          },
+          "references": [
+            "…"
+          ]
+        },
+        "x-truncated": {
+          "/concepts": 7,
+          "/conventions": 7,
+          "/errors": 13,
+          "/guides": 15,
+          "/modules": 18,
+          "/namespaces": 37,
+          "/start": 1,
+          "/concepts/0": 3,
+          "/concepts/1": 3,
+          "/concepts/2": 3,
+          "/conventions/0": 2,
+          "/conventions/1": 2,
+          "…": 15
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

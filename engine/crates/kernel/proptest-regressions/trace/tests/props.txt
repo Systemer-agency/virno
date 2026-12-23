@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc adac72ed21612e20117a648b27cc77607f3740b8d21c6b3356345328f2dc0ca9 # shrinks to e = Child(ColumnSum([]))
+cc a1da15be6091c92d0755e233d032f876b99886928002c5d4a296883203ea8ca3 # shrinks to e = AsUnit(SubNonzero(ColumnSum([]), Leaf(0, 0, Money)), MoneyExact)

@@ -1,0 +1,16 @@
+error[E0624]: method `conn` is private
+ --> tests/seal_ui/module_has_no_connection.rs:6:17
+  |
+6 |     let _ = ctx.conn();
+  |                 ^^^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/ctx.rs
+  |
+  |     pub(crate) fn conn(&self) -> &'a Connection {
+  |     ------------------------------------------- private method defined here
+
+error[E0599]: no method named `test_conn` found for reference `&ReadCtx<'_>` in the current scope
+ --> tests/seal_ui/module_has_no_connection.rs:7:17
+  |
+7 |     let _ = ctx.test_conn();
+  |                 ^^^^^^^^^ method not found in `&ReadCtx<'_>`

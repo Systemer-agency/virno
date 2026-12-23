@@ -1,0 +1,11 @@
+# Allowlist of `cargo xtask check-deps`, check `domain-pure` (engine/xtask/README.md).
+# Files under domain/ of mod-* crates are pure: no ctx / …Ctx, SQL (rusqlite, store::, SQL
+# literals), today() / X::now(), file, network, env, process or console I/O, and no path into the
+# application layer (crate::[area::]usecases|queries|setup|ports|closing|calculators|sections).
+# Key: `<kind> <file>`, count; kinds ctx, sql, today, io, app-layer.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

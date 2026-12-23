@@ -1,0 +1,156 @@
+{
+  "method": "catalog.version.restore",
+  "examples": [
+    {
+      "name": "Відновити версію 1 — ЄДРПОУ попередній, позначка лишається",
+      "description": "Сценарій «Історія елемента довідника — версії, порівняння, конфлікт, позначка, відновлення», крок 7 «Відновити версію 1 — ЄДРПОУ попередній, позначка лишається»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$alpha"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "expectedVersion",
+          "value": 3
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$alpha",
+          "type": "counterparty",
+          "code": "00001",
+          "name": "ТОВ «Альфа»",
+          "parent": null,
+          "parent$": null,
+          "isGroup": false,
+          "org": null,
+          "deletionMark": true,
+          "data": {
+            "kind": "LEGAL",
+            "edrpou": "42000015",
+            "taxSystem": "UNKNOWN",
+            "risky": false,
+            "derivedValues": {
+              "vatPayer": false
+            },
+            "vatPayer": false,
+            "kind$": "Юридична особа",
+            "taxSystem$": "Не відомо"
+          },
+          "createdAt": "2026-03-31T10:00:00Z",
+          "updatedAt": "2026-03-31T10:00:00Z",
+          "version": 4,
+          "createdBy": {
+            "id": "$anna",
+            "name": "Анна Коваль"
+          },
+          "updatedBy": {
+            "id": "$anna",
+            "name": "Анна Коваль"
+          },
+          "warnings": [
+            {
+              "field": "data.edrpou",
+              "message": "Код ЄДРПОУ 42000015: контрольний розряд не збігається — перевірте код",
+              "code": "engine.requisite_check_digit",
+              "fix": {
+                "kind": "ACTION",
+                "target": "FIELD",
+                "object": "counterparty",
+                "field": "edrpou",
+                "how": "Перевірте код за документами контрагента"
+              }
+            }
+          ],
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            },
+            {
+              "id": "markDeletion",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "country": {
+              "visible": false
+            },
+            "nonresidentKind": {
+              "visible": false
+            },
+            "currency": {
+              "visible": false
+            },
+            "vatPayerFrom": {
+              "visible": false
+            },
+            "fopRegistry": {
+              "visible": false
+            },
+            "fopRegistryDate": {
+              "visible": false
+            }
+          }
+        }
+      },
+      "x-source": {
+        "case": "audit/catalog-history",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Відновити версію 1 E-2 (режим «Експорт») після проведеного авансу — 1001",
+      "description": "Сценарій «Договір з проведеними документами: режим «Експорт» не змінюється на інший і навпаки (1001); договір без проведених документів змінює режим», крок 11 «Відновити версію 1 E-2 (режим «Експорт») після проведеного авансу — 1001»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$spare"
+        },
+        {
+          "name": "version",
+          "value": 1
+        },
+        {
+          "name": "expectedVersion",
+          "value": 2
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Версію 1 не можна відновити: Режим «Ціни» договору «Контракт E-2» не можна змінити на «Експорт»: за договором уже проведено документи (оплати, відвантаження чи повернення), і їхню першу подію ПДВ визначено за звичайним режимом (пп. «а» п. 187.1 ПКУ). Вивезення товару за зміненими умовами оформіть за новим договором з режимом «Експорт»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "data.vatMode",
+              "message": "Версію 1 не можна відновити: Режим «Ціни» договору «Контракт E-2» не можна змінити на «Експорт»: за договором уже проведено документи (оплати, відвантаження чи повернення), і їхню першу подію ПДВ визначено за звичайним режимом (пп. «а» п. 187.1 ПКУ). Вивезення товару за зміненими умовами оформіть за новим договором з режимом «Експорт»",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/data/vatMode"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "vat/nonresident-export-mode-locked-after-posted-documents",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

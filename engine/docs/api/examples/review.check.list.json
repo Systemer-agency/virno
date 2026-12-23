@@ -1,0 +1,215 @@
+{
+  "method": "review.check.list",
+  "examples": [
+    {
+      "name": "Легкий огляд січня — попередження кроку закриття",
+      "description": "Сценарій «Перевірка обліку — попередження кроку закриття закритого місяця і пробне закриття відкритого», крок 3 «Легкий огляд січня — попередження кроку закриття»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "checks": [
+            {
+              "code": "engine.rules",
+              "label": "Правила цілісності обліку",
+              "kind": "REVIEW",
+              "owner": "engine",
+              "looksFor": "Порушення й знахідки правил цілісності обліку за період: регістри проти проводок, нетипове сальдо рахунків, розрахунки й каса в мінусі, записані знахідки закриття",
+              "area": "Цілісність обліку",
+              "method": "LIGHT",
+              "subjects": [
+                "special:audit"
+              ],
+              "visible": true,
+              "defaultOn": true,
+              "onPanel": false,
+              "mark": "SAME",
+              "identity": "PER_PERIOD",
+              "cost": "PER_RECORDER",
+              "since": "0.18.0",
+              "norm": {
+                "act": "Закон № 996-XIV",
+                "article": "ст. 9 ч. 3"
+              }
+            },
+            {
+              "code": "engine.closing",
+              "label": "Діагностики закриття місяця",
+              "kind": "REVIEW",
+              "owner": "engine",
+              "looksFor": "Попередження й помилки кроків закриття, збережені із закритими місяцями періоду",
+              "area": "Закриття періоду",
+              "method": "LIGHT",
+              "subjects": [
+                "processor:closing.month:VIEW"
+              ],
+              "visible": true,
+              "defaultOn": true,
+              "onPanel": false,
+              "mark": "SAME",
+              "identity": "PER_PERIOD",
+              "cost": "PER_ORG_PERIOD",
+              "since": "0.18.0",
+              "norm": {
+                "act": "НП(С)БО 1",
+                "article": "розд. III"
+              }
+            },
+            {
+              "code": "engine.year_checks",
+              "label": "Перевірка закриття року",
+              "kind": "REVIEW",
+              "owner": "engine",
+              "looksFor": "Невідповідності, які знаходить закриття року: баланс фінансової звітності, рядок 2350 звіту про фінансові результати",
+              "area": "Закриття періоду",
+              "method": "LIGHT",
+              "subjects": [
+                "processor:closing.month:RUN"
+              ],
+              "visible": true,
+              "defaultOn": true,
+              "onPanel": false,
+              "mark": "SAME",
+              "identity": "PER_PERIOD",
+              "cost": "PER_ORG_PERIOD",
+              "since": "0.18.0",
+              "norm": {
+                "act": "НП(С)БО 1",
+                "article": "розд. III"
+              }
+            }
+          ]
+        },
+        "x-truncated": {
+          "/checks": 12
+        }
+      },
+      "x-source": {
+        "case": "checkup/closing-diagnostics",
+        "step": 3,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перелік перевірок — правила цілісності видно й вони застосовні",
+      "description": "Сценарій «Перевірка обліку — дебетове сальдо пасивного 671 у відкритому місяці — попередження правила», крок 4 «Перелік перевірок — правила цілісності видно й вони застосовні»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "checks": [
+            {
+              "code": "engine.rules",
+              "label": "Правила цілісності обліку",
+              "kind": "REVIEW",
+              "owner": "engine",
+              "looksFor": "Порушення й знахідки правил цілісності обліку за період: регістри проти проводок, нетипове сальдо рахунків, розрахунки й каса в мінусі, записані знахідки закриття",
+              "area": "Цілісність обліку",
+              "method": "LIGHT",
+              "subjects": [
+                "special:audit"
+              ],
+              "visible": true,
+              "defaultOn": true,
+              "onPanel": false,
+              "mark": "SAME",
+              "identity": "PER_PERIOD",
+              "cost": "PER_RECORDER",
+              "since": "0.18.0",
+              "norm": {
+                "act": "Закон № 996-XIV",
+                "article": "ст. 9 ч. 3"
+              }
+            },
+            {
+              "code": "engine.closing",
+              "label": "Діагностики закриття місяця",
+              "kind": "REVIEW",
+              "owner": "engine",
+              "looksFor": "Попередження й помилки кроків закриття, збережені із закритими місяцями періоду",
+              "area": "Закриття періоду",
+              "method": "LIGHT",
+              "subjects": [
+                "processor:closing.month:VIEW"
+              ],
+              "visible": true,
+              "defaultOn": true,
+              "onPanel": false,
+              "mark": "SAME",
+              "identity": "PER_PERIOD",
+              "cost": "PER_ORG_PERIOD",
+              "since": "0.18.0",
+              "norm": {
+                "act": "НП(С)БО 1",
+                "article": "розд. III"
+              }
+            },
+            {
+              "code": "engine.year_checks",
+              "label": "Перевірка закриття року",
+              "kind": "REVIEW",
+              "owner": "engine",
+              "looksFor": "Невідповідності, які знаходить закриття року: баланс фінансової звітності, рядок 2350 звіту про фінансові результати",
+              "area": "Закриття періоду",
+              "method": "LIGHT",
+              "subjects": [
+                "processor:closing.month:RUN"
+              ],
+              "visible": true,
+              "defaultOn": true,
+              "onPanel": false,
+              "mark": "SAME",
+              "identity": "PER_PERIOD",
+              "cost": "PER_ORG_PERIOD",
+              "since": "0.18.0",
+              "norm": {
+                "act": "НП(С)БО 1",
+                "article": "розд. III"
+              }
+            }
+          ]
+        },
+        "x-truncated": {
+          "/checks": 12
+        }
+      },
+      "x-source": {
+        "case": "checkup/rules-balance-side",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідома організація — 1004",
+      "description": "Сценарій «Перевірка обліку — законні операції місяця — зауважень немає ні в легкому огляді, ні з перерахунком», крок 11 «Невідома організація — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "checkup/rules-none",
+        "step": 11,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

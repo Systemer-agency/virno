@@ -1,0 +1,12 @@
+error[E0423]: cannot initialize a tuple struct which contains private fields
+ --> tests/seal_ui/within_outside_access.rs:8:18
+  |
+8 |     Within::Root(Root(()))
+  |                  ^^^^
+  |
+  = note: a struct named `Root` exists in another namespace
+note: constructor is not visible here due to private fields
+ --> $WORKSPACE/engine/crates/engine/src/platform/api/access/key.rs
+  |
+  | pub struct Root(());
+  |                 ^^ private field

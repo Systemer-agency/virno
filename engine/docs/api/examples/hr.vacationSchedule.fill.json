@@ -1,0 +1,167 @@
+{
+  "method": "hr.vacationSchedule.fill",
+  "examples": [
+    {
+      "name": "Команда «Заповнити» — працівники з правом на щорічну відпустку 2026 року, нічого не записує",
+      "description": "Сценарій «Графік відпусток 2026: з 01.12 на 14 днів — повідомити до 17.11.2026; на 18.11 без повідомлення — прострочено; фактично з 07.12 — перенесено; перетин рядків — помилка», крок 1 «Команда «Заповнити» — працівники з правом на щорічну відпустку 2026 року, нічого не записує»",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.vacation_schedule",
+            "org": "$org",
+            "date": "2025-12-15",
+            "header": {
+              "year": 2026
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$id4",
+          "type": "hr.vacation_schedule",
+          "org": "$org",
+          "number": "",
+          "date": "2025-12-15",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "year": 2026
+          },
+          "tables": {
+            "rows": [
+              {
+                "employee": "$oliynyk",
+                "vacationKind": "ANNUAL",
+                "days": 48,
+                "employee$": "Онищенко Оксана Павлівна",
+                "vacationKind$": "Щорічна основна",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              },
+              {
+                "employee": "$pylypenko",
+                "vacationKind": "ANNUAL",
+                "days": 48,
+                "employee$": "Пилипенко Петро Сергійович",
+                "vacationKind$": "Щорічна основна",
+                "employee$role": "EMPLOYEE",
+                "employee$role$": "Працівник"
+              }
+            ]
+          },
+          "totals": {
+            "total": 0
+          },
+          "parties": [
+            {
+              "field": "employee",
+              "table": "rows",
+              "row": 0,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$oliynyk",
+              "name": "Онищенко Оксана Павлівна"
+            },
+            {
+              "field": "employee",
+              "table": "rows",
+              "row": 1,
+              "role": "EMPLOYEE",
+              "role$": "Працівник",
+              "side": null,
+              "settles": false,
+              "id": "$pylypenko",
+              "name": "Пилипенко Петро Сергійович"
+            }
+          ],
+          "typeLabel": "Графік відпусток",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "hr/vacation-schedule",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри методів кадрів неправильних типів — 1001 з усіма полями",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 18",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "hr.vacation_schedule",
+            "org": "$org",
+            "date": "2025-12-15",
+            "header": {
+              "year": 2026
+            }
+          }
+        },
+        {
+          "name": "includeRights",
+          "value": "1.5"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Додати права року»: очікується так/ні (true або false)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "includeRights",
+              "message": "Поле «Додати права року»: очікується так/ні (true або false)",
+              "code": "NOT_BOOLEAN",
+              "rule": "boolean",
+              "params": null,
+              "pointer": "/includeRights"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 18,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

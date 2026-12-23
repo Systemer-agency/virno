@@ -1,0 +1,5 @@
+error[E0451]: field `m` of struct `CoreBuilder` is private
+ --> tests/seal_ui/core_builder_literal.rs:6:32
+  |
+6 |     engine::app::CoreBuilder { m }
+  |                                ^ private field

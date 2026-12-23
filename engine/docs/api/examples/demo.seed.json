@@ -1,0 +1,159 @@
+{
+  "method": "demo.seed",
+  "examples": [
+    {
+      "name": "ФОП-демо за 2026 рік",
+      "description": "Сценарій «Засів демо-даних — помилки параметрів і повторний засів», крок 7 «ФОП-демо за 2026 рік»",
+      "params": [
+        {
+          "name": "template",
+          "value": "demo_fop3"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$organization:00002",
+          "template": "demo_fop3",
+          "year": 2026,
+          "lastMonth": "2026-12",
+          "yearClosed": true,
+          "documents": 149,
+          "closedMonths": 12
+        }
+      },
+      "x-source": {
+        "case": "demo/seed-errors",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Засів «Приклад Трейд» по вересень 2026 року",
+      "description": "Сценарій «Демо-база до заданого місяця: «Приклад Трейд» по вересень 2026 року, засіяна в січні 2027», крок 5 «Засів «Приклад Трейд» по вересень 2026 року»",
+      "params": [
+        {
+          "name": "template",
+          "value": "demo_trade"
+        },
+        {
+          "name": "through",
+          "value": "2026-09"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$organization:00002",
+          "template": "demo_trade",
+          "year": 2026,
+          "lastMonth": "2026-09",
+          "yearClosed": false,
+          "documents": 252,
+          "closedMonths": 9
+        }
+      },
+      "x-source": {
+        "case": "demo/seed-through-month",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Засів демо-року 2026 (усі місяці закрито)",
+      "description": "Сценарій «Демо-2026 з ІСЦ вересня: індексація з листопада 252,93, водієві вересень перераховано −103,17; лікарняні з 6-го дня коштом ПФУ; прибуток 202 447,36, баланс 1 943 372,07», крок 1 «Засів демо-року 2026 (усі місяці закрито)»",
+      "params": [
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "org": "$organization:00002",
+          "template": "demo_trade",
+          "year": 2026,
+          "lastMonth": "2026-12",
+          "yearClosed": true,
+          "documents": 346,
+          "closedMonths": 12
+        }
+      },
+      "x-source": {
+        "case": "payroll/derived/demo-2026-september-cpi-driver-raise",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Повторний засів того самого шаблону",
+      "description": "Сценарій «Засів демо-даних — помилки параметрів і повторний засів», крок 8 «Повторний засів того самого шаблону»",
+      "params": [
+        {
+          "name": "template",
+          "value": "demo_fop3"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Демо-дані вже створено: організація ФОП Тестова Олена Іванівна є в базі. Щоб створити їх заново, скиньте базу (system.reset {seedDemo: true})",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "demo/seed-errors",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Рік поза підтримуваними",
+      "description": "Сценарій «Засів демо-даних — помилки параметрів і повторний засів», крок 2 «Рік поза підтримуваними»",
+      "params": [
+        {
+          "name": "template",
+          "value": "demo_fop3"
+        },
+        {
+          "name": "year",
+          "value": 2040
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Демо-дані можна створити за 2025–2030 роки",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "year",
+              "message": "Демо-дані можна створити за 2025–2030 роки",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/year"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "demo/seed-errors",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

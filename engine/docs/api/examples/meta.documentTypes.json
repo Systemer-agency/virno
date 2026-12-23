@@ -1,0 +1,183 @@
+{
+  "method": "meta.documentTypes",
+  "examples": [
+    {
+      "name": "Рядок послуг надходження має поле частин «Розподіл» поруч з «Адресою витрат»",
+      "description": "Сценарій ««Розподілити рядок» — частини з «Адресою витрат» за ситуаціями А, Б, В, Г; ПДВ і розрахунки не діляться», крок 9 «Рядок послуг надходження має поле частин «Розподіл» поруч з «Адресою витрат»»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "code": "tax_status",
+            "label": "Податковий статус",
+            "labelPlural": "Податкові статуси",
+            "module": "engine",
+            "fields": [
+              "…",
+              "…",
+              "…"
+            ],
+            "tables": [
+              "…"
+            ],
+            "basedOn": [],
+            "capabilities": [
+              "TAX_STATUS"
+            ],
+            "postable": true,
+            "movements": "RECORDS",
+            "printable": true,
+            "printForms": [
+              "…"
+            ],
+            "numberPrefix": "ПС-",
+            "system": false,
+            "commands": [],
+            "placements": [
+              "…"
+            ],
+            "standardFields": [
+              "…",
+              "…",
+              "…"
+            ],
+            "related": [
+              "…",
+              "…",
+              "…"
+            ],
+            "actions": [
+              "…",
+              "…",
+              "…"
+            ],
+            "livr": {
+              "save": "…",
+              "post": "…"
+            }
+          },
+          {
+            "code": "opening_balance",
+            "label": "Введення залишків",
+            "labelPlural": "Введення залишків",
+            "module": "engine",
+            "fields": [],
+            "tables": [
+              "…",
+              "…",
+              "…"
+            ],
+            "basedOn": [],
+            "postable": true,
+            "movements": "RECORDS",
+            "printable": true,
+            "printForms": [
+              "…",
+              "…"
+            ],
+            "numberPrefix": "ВЗ-",
+            "system": false,
+            "commands": [],
+            "placements": [
+              "…"
+            ],
+            "standardFields": [
+              "…",
+              "…",
+              "…"
+            ],
+            "related": [
+              "…",
+              "…",
+              "…"
+            ],
+            "actions": [
+              "…",
+              "…",
+              "…"
+            ],
+            "totalLabels": [
+              "…",
+              "…",
+              "…"
+            ],
+            "livr": {
+              "save": "…",
+              "post": "…"
+            }
+          },
+          {
+            "code": "manual_operation",
+            "label": "Ручна операція",
+            "labelPlural": "Ручні операції",
+            "module": "engine",
+            "fields": [],
+            "tables": [
+              "…"
+            ],
+            "basedOn": [],
+            "postable": true,
+            "movements": "RECORDS",
+            "printable": true,
+            "printForms": [
+              "…",
+              "…"
+            ],
+            "numberPrefix": "РО-",
+            "system": false,
+            "commands": [],
+            "placements": [
+              "…"
+            ],
+            "standardFields": [
+              "…",
+              "…",
+              "…"
+            ],
+            "related": [
+              "…",
+              "…",
+              "…"
+            ],
+            "actions": [
+              "…",
+              "…",
+              "…"
+            ],
+            "totalLabels": [
+              "…",
+              "…"
+            ],
+            "livr": {
+              "save": "…",
+              "post": "…"
+            }
+          }
+        ],
+        "x-truncated": {
+          "": 134,
+          "/0/actions": 4,
+          "/0/fields": 17,
+          "/0/standardFields": 1,
+          "/1/actions": 4,
+          "/1/related": 11,
+          "/1/standardFields": 1,
+          "/1/tables": 2,
+          "/1/totalLabels": 1,
+          "/2/actions": 4,
+          "/2/related": 11,
+          "/2/standardFields": 1,
+          "…": 54
+        }
+      },
+      "x-source": {
+        "case": "analytics/split-line-rules",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

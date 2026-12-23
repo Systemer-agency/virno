@@ -1,0 +1,6 @@
+code = "consignment"
+name = "Комісія і переробка"
+tier = "ledger"
+type = "ConsignmentModule"
+order = 220
+requires = ["inventory"]

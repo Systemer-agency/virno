@@ -1,0 +1,16 @@
+error[E0624]: method `system` is private
+ --> tests/seal_ui/metadata_system.rs:7:72
+  |
+7 |     let _ = DocumentTypeMeta::of("shop.close", "Закриття", "Закриття").system();
+  |                                                                        ^^^^^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/meta/mod.rs
+  |
+  |     pub(crate) fn system(mut self) -> Self {
+  |     -------------------------------------- private method defined here
+
+error[E0616]: field `system` of struct `DocumentTypeMeta` is private
+ --> tests/seal_ui/metadata_system.rs:9:9
+  |
+9 |     doc.system = true;
+  |         ^^^^^^ private field

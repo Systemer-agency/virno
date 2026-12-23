@@ -1,0 +1,248 @@
+{
+  "method": "hr.personalCard.get",
+  "examples": [
+    {
+      "name": "Особова справа директора на 15.01.2027",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 27 «Особова справа директора на 15.01.2027»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "employee",
+          "value": "$employee:0001"
+        },
+        {
+          "name": "date",
+          "value": "2027-01-15"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "employee": {
+            "id": "$employee:0001",
+            "name": "Бондаренко Олег Іванович",
+            "tabNumber": "0001",
+            "rnokpp": "2637121410",
+            "employment": "MAIN",
+            "employment$": "Основне місце роботи",
+            "hireDate": "2019-03-01",
+            "dismissalDate": null,
+            "contractKind": "INDEFINITE",
+            "contractKind$": "Безстроковий",
+            "contractEnd": null,
+            "probationEnd": null,
+            "person": "$person:00001"
+          },
+          "person": {
+            "lastName": "Бондаренко",
+            "firstName": "Олег",
+            "middleName": "Іванович",
+            "rnokpp": "2637121410",
+            "sex": "MALE",
+            "military": [
+              {
+                "from": "2025-12-31",
+                "category": "LIABLE",
+                "staffKind": "SOLDIER",
+                "rank": "солдат",
+                "vos": "100915",
+                "registryNumber": "000000000001",
+                "vodKind": "ELECTRONIC",
+                "tck": "$hr.tck:00001",
+                "category$": "Військовозобов'язаний",
+                "staffKind$": "Рядовий склад",
+                "vodKind$": "Електронний (Резерв+, Дія)",
+                "tck$": "Голосіївський РТЦК та СП м. Києва"
+              }
+            ],
+            "noRnokpp": false,
+            "citizenship": "UA",
+            "laborBookPaper": false,
+            "idp": false,
+            "birthDate": "1972-03-14",
+            "passport": "",
+            "name": "Бондаренко Олег Іванович"
+          },
+          "terms": {
+            "division": "$division:00001",
+            "division$": "Адміністрація",
+            "position": "$position:director",
+            "position$": "Директор",
+            "salary": "30000.00",
+            "rate": "1",
+            "schedule": null
+          },
+          "history": [],
+          "vacations": {
+            "employee": "$employee:0001",
+            "date": "2027-01-15",
+            "workYears": [
+              {
+                "from": "2019-03-01",
+                "to": "2020-02-29",
+                "excluded": 0,
+                "counted": 366,
+                "kinds": [
+                  {
+                    "kind": "ANNUAL",
+                    "kindLabel": "Щорічна основна",
+                    "entitled": "24",
+                    "accrued": "24",
+                    "opening": "-24.000",
+                    "used": "0",
+                    "compensated": "0",
+                    "balance": "0",
+                    "deferredMartial": "0"
+                  }
+                ]
+              },
+              {
+                "from": "2020-03-01",
+                "to": "2021-02-28",
+                "excluded": 0,
+                "counted": 365,
+                "kinds": [
+                  {
+                    "kind": "ANNUAL",
+                    "kindLabel": "Щорічна основна",
+                    "entitled": "24",
+                    "accrued": "24",
+                    "opening": "-24.000",
+                    "used": "0",
+                    "compensated": "0",
+                    "balance": "0",
+                    "deferredMartial": "0"
+                  }
+                ]
+              },
+              {
+                "from": "2021-03-01",
+                "to": "2022-02-28",
+                "excluded": 0,
+                "counted": 365,
+                "kinds": [
+                  {
+                    "kind": "ANNUAL",
+                    "kindLabel": "Щорічна основна",
+                    "entitled": "24",
+                    "accrued": "24",
+                    "opening": "-24.000",
+                    "used": "0",
+                    "compensated": "0",
+                    "balance": "0",
+                    "deferredMartial": "0"
+                  }
+                ]
+              }
+            ],
+            "totals": [
+              {
+                "kind": "ANNUAL",
+                "kindLabel": "Щорічна основна",
+                "balance": "35.000",
+                "deferredMartial": "0",
+                "advance": "0"
+              }
+            ]
+          },
+          "absences": [],
+          "military": {
+            "from": "2025-12-31",
+            "category": "LIABLE",
+            "staffKind": "SOLDIER",
+            "rank": "солдат",
+            "vos": "100915",
+            "registryNumber": "000000000001",
+            "vodKind": "ELECTRONIC",
+            "tck": "$hr.tck:00001"
+          },
+          "tenure": {
+            "insurance": {
+              "years": 7,
+              "months": 10,
+              "days": 15
+            },
+            "general": {
+              "years": 7,
+              "months": 10,
+              "days": 15
+            },
+            "ours": {
+              "years": 7,
+              "months": 10,
+              "days": 15
+            },
+            "sickPercent": 70,
+            "periods": [
+              {
+                "from": "2019-03-01",
+                "to": "2027-01-15",
+                "source": "employment",
+                "employer": "ТОВ «Приклад Трейд»"
+              }
+            ]
+          },
+          "deadlines": []
+        },
+        "x-truncated": {
+          "/vacations/workYears": 5
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 27,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Параметри методів кадрів неправильних типів — 1001 з усіма полями",
+      "description": "Сценарій «Параметри методів кадрів неправильних типів — 1001 з усіма полями», крок 4",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "employee",
+          "value": "not-a-uuid"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Працівник»: некоректний ідентифікатор; Не заповнено поле «Дата»",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "employee",
+              "message": "Поле «Працівник»: некоректний ідентифікатор",
+              "code": "WRONG_UUID",
+              "rule": "uuid",
+              "params": null,
+              "pointer": "/employee"
+            },
+            {
+              "field": "date",
+              "message": "Не заповнено поле «Дата»",
+              "code": "REQUIRED",
+              "rule": "required",
+              "params": null,
+              "pointer": "/date"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "hr/api-hr-params",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

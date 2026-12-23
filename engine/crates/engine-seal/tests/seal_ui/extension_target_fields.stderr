@@ -1,0 +1,45 @@
+error[E0271]: type mismatch resolving `<Of<Person> as Target>::Fields == CounterpartyData`
+  --> tests/seal_ui/extension_target_fields.rs:20:11
+   |
+20 |         &[TargetField::owner(CounterpartyData::F.address)];
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `CounterpartyData`, found `PersonData`
+
+error[E0308]: mismatched types
+  --> tests/seal_ui/extension_target_fields.rs:22:45
+   |
+22 |     const MOVES: &'static [RegisterKey] = &["stock"];
+   |                                             ^^^^^^^ expected `RegisterKey`, found `&str`
+
+error[E0277]: the trait bound `TargetField<engine::extension::Of<engine::core_catalogs::Person>>: std::convert::From<&str>` is not satisfied
+  --> tests/seal_ui/extension_target_fields.rs:33:22
+   |
+33 |         out.error_on("passport", "помилка");
+   |             -------- ^^^^^^^^^^ the trait `std::convert::From<&str>` is not implemented for `TargetField<engine::extension::Of<engine::core_catalogs::Person>>`
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `From<&str>` is not implemented for `TargetField<engine::extension::Of<engine::core_catalogs::Person>>`
+      but trait `From<engine::typed::FieldId<_, PersonData>>` is implemented for it
+  --> $WORKSPACE/engine/crates/engine/src/platform/extension/mod.rs
+   |
+   | impl<On: Target, T: ?Sized> From<FieldId<T, On::Fields>> for TargetField<On> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `engine::typed::FieldId<_, PersonData>`, found `&str`
+   = note: required for `&str` to implement `Into<TargetField<engine::extension::Of<engine::core_catalogs::Person>>>`
+note: required by a bound in `Checks::<E>::error_on`
+  --> $WORKSPACE/engine/crates/engine/src/platform/extension/checks.rs
+   |
+   |     pub fn error_on(
+   |            -------- required by a bound in this associated function
+   |         &mut self,
+   |         guard: impl Into<TargetField<E::On>>,
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Checks::<E>::error_on`
+
+error[E0308]: mismatched types
+  --> tests/seal_ui/extension_target_fields.rs:45:55
+   |
+45 |     const FILLS: &'static [TargetField<Self::On>] = &[TargetField::CODE];
+   |                                                       ^^^^^^^^^^^^^^^^^ expected `TargetField<ByCap<MoneyPaymentBankDoc>>`, found `TargetField<Of<_>>`
+   |
+   = note: expected struct `TargetField<engine::typed::ByCap<MoneyPaymentBankDoc>>`
+              found struct `TargetField<engine::extension::Of<_>>`

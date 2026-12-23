@@ -1,0 +1,33 @@
+{
+  "method": "audit.entry.list",
+  "examples": [
+    {
+      "name": "Записів «period» організації (дата заборони) немає — лише місяць",
+      "description": "Сценарій «Журнал змін — зміна одного об'єкта показує один об'єкт», крок 25 «Записів «period» організації (дата заборони) немає — лише місяць»",
+      "params": [
+        {
+          "name": "entity",
+          "value": "PERIOD"
+        },
+        {
+          "name": "entityId",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "items": [],
+          "nextCursor": null
+        }
+      },
+      "x-source": {
+        "case": "audit/one-object-one-record",
+        "step": 25,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

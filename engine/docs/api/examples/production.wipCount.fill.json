@@ -1,0 +1,100 @@
+{
+  "method": "production.wipCount.fill",
+  "examples": [
+    {
+      "name": "Інвентаризація НЗВ — заповнення продуктами з витратами, попередження про ранню дату",
+      "description": "Сценарій «Інвентаризація НЗВ — заповнення продуктами з витратами, попередження про ранню дату», крок 2",
+      "params": [
+        {
+          "name": "doc",
+          "value": {
+            "type": "production.wip_count",
+            "org": "$org",
+            "date": "2026-11-30",
+            "header": {
+              "division": "$shop"
+            },
+            "tables": {}
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$filled",
+          "type": "production.wip_count",
+          "org": "$org",
+          "number": "",
+          "date": "2026-11-30",
+          "seq": 0,
+          "status": "DRAFT",
+          "deletionMark": false,
+          "version": 0,
+          "basedOn": null,
+          "comment": "",
+          "header": {
+            "division": "$shop",
+            "derivedValues": {
+              "division": "$shop",
+              "conditionalSupply": null
+            },
+            "conditionalSupply": null,
+            "division$": "Цех 1",
+            "responsible$role": "MATERIALLY_RESPONSIBLE",
+            "responsible$role$": "Матеріально відповідальна особа"
+          },
+          "tables": {
+            "items": [
+              {
+                "product": "$bread",
+                "qty": "0.000",
+                "completion": "100",
+                "plannedPrice": "0.0000",
+                "amount": "0.00",
+                "product$": "Хліб"
+              }
+            ],
+            "manual": [],
+            "commission": []
+          },
+          "totals": {
+            "total": "0.00"
+          },
+          "parties": [],
+          "typeLabel": "Інвентаризація незавершеного виробництва",
+          "org$": "ТОВ «Тестова організація»",
+          "availableActions": [
+            {
+              "id": "create",
+              "enabled": true
+            },
+            {
+              "id": "copy",
+              "enabled": false,
+              "reason": "Документ ще не записано"
+            },
+            {
+              "id": "edit",
+              "enabled": true
+            }
+          ],
+          "fieldStates": {
+            "number": {
+              "readOnly": true
+            }
+          }
+        },
+        "x-truncated": {
+          "/availableActions": 5
+        }
+      },
+      "x-source": {
+        "case": "production/wip-count-fill-and-date-warning",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

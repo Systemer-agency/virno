@@ -1,0 +1,209 @@
+{
+  "method": "review.remark.get",
+  "examples": [
+    {
+      "name": "Одне зауваження цілком — те саме, що в огляді, позначок ще немає",
+      "description": "Сценарій «Перевірка обліку — дебетове сальдо пасивного 671 у відкритому місяці — попередження правила», крок 6 «Одне зауваження цілком — те саме, що в огляді, позначок ще немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-01-31"
+        },
+        {
+          "name": "check",
+          "value": "engine.rules"
+        },
+        {
+          "name": "code",
+          "value": "engine.balance_side_by_kind"
+        },
+        {
+          "name": "id",
+          "value": "$id4"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "remark": {
+            "id": "$id4",
+            "check": "engine.rules",
+            "code": "engine.balance_side_by_kind",
+            "label": "Сальдо рахунку з боку, що відповідає його виду",
+            "owner": "engine",
+            "key": {
+              "key": {
+                "account": "671",
+                "key": [
+                  "$member"
+                ]
+              },
+              "period": "2026-01"
+            },
+            "org": "$org",
+            "at": "2026-01-31",
+            "period": "2026-01",
+            "what": "Дебетове сальдо 3 000,00 грн на пасивному рахунку 671 «Розрахунки за нарахованими дивідендами» (Контрагенти: ТОВ «Учасник»)",
+            "why": "Пасивний рахунок не може мати дебетового залишку: імовірно, це переплата чи аванс, які слід показати як дебіторську заборгованість",
+            "fix": "Перевірте операції за карткою рахунку; переплату чи аванс перекласифікуйте (наприклад, дебетове сальдо 661 — у 375 чи 377)",
+            "link": {
+              "kind": "REPORT",
+              "code": "account_card",
+              "params": {
+                "org": "$org",
+                "from": "2026-01-01",
+                "to": "2026-01-31",
+                "account": "671"
+              }
+            },
+            "target": {
+              "kind": "REPORT",
+              "code": "account_card",
+              "params": {
+                "account": "671",
+                "from": "2026-01-01",
+                "org": "$org",
+                "to": "2026-01-31"
+              },
+              "run": true
+            },
+            "severity": "WARNING",
+            "programDefect": false,
+            "overdue": false,
+            "magnitude": "3000.00",
+            "details": {
+              "account": "671",
+              "key": [
+                "$member"
+              ],
+              "kind": "P",
+              "balance": "3000.00",
+              "rule": {
+                "area": "balance",
+                "level": "L3",
+                "owner": "engine",
+                "outcome": "WARN",
+                "gate": "CLOSE"
+              }
+            },
+            "norm": "Інструкція № 291 (вид рахунку — активний, пасивний, активно-пасивний; субрах. 372 — розгорнуте сальдо) (норму ще звіряємо); НП(С)БО 1 розд. IV п. 3 абз. 2 (згортання статей неприпустиме)",
+            "markable": true
+          },
+          "marks": []
+        }
+      },
+      "x-source": {
+        "case": "checkup/rules-balance-side",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Зауваження, якого дані вже не дають, — 1004",
+      "description": "Сценарій «Перевірка обліку — законні операції місяця — зауважень немає ні в легкому огляді, ні з перерахунком», крок 10 «Зауваження, якого дані вже не дають, — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-01-31"
+        },
+        {
+          "name": "check",
+          "value": "engine.rules"
+        },
+        {
+          "name": "code",
+          "value": "engine.balance_side_by_kind"
+        },
+        {
+          "name": "id",
+          "value": "$id6"
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Зауваження вже немає: дані змінились, оновіть перевірку",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "remark",
+          "id": "$id6"
+        }
+      },
+      "x-source": {
+        "case": "checkup/rules-none",
+        "step": 10,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Ідентифікатор строку замість зауваження — помилка поля",
+      "description": "Сценарій «Перевірка обліку — законні операції місяця — зауважень немає ні в легкому огляді, ні з перерахунком», крок 8 «Ідентифікатор строку замість зауваження — помилка поля»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "from",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "to",
+          "value": "2026-01-31"
+        },
+        {
+          "name": "check",
+          "value": "engine.rules"
+        },
+        {
+          "name": "code",
+          "value": "engine.balance_side_by_kind"
+        },
+        {
+          "name": "id",
+          "value": "$id5"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Ідентифікатор зауваження — rk_ і 26 знаків (строк панелі не є зауваженням)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "id",
+              "message": "Ідентифікатор зауваження — rk_ і 26 знаків (строк панелі не є зауваженням)",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/id"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "checkup/rules-none",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

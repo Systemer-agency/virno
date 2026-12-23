@@ -1,0 +1,5 @@
+code = "demo"
+name = "Демо-дані"
+tier = "ledger"
+type = "DemoModule"
+order = 250

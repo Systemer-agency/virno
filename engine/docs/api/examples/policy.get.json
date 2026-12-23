@@ -1,0 +1,36 @@
+{
+  "method": "policy.get",
+  "examples": [
+    {
+      "name": "Політика на дату",
+      "description": "Сценарій «Метод середньозваженої собівартості за обліковою політикою і зміна методу», крок 1 «Політика на дату»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-01-15"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "inventoryMethod": "AVERAGE",
+          "allowNegativeStock": false,
+          "close79Monthly": false,
+          "validFrom": "2026-01-01",
+          "org": "$org"
+        }
+      },
+      "x-source": {
+        "case": "_examples/inventory-average-policy",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

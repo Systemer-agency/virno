@@ -1,0 +1,75 @@
+{
+  "method": "settings.reset",
+  "examples": [
+    {
+      "name": "Скидання — знову 7 днів, нагадування повертається",
+      "description": "Сценарій «Налаштування — горизонт нагадування про кінець випробування змінює кадрову перевірку закриття», крок 7 «Скидання — знову 7 днів, нагадування повертається»",
+      "params": [
+        {
+          "name": "code",
+          "value": "hr.diagnostics_horizon_days"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "code": "hr.diagnostics_horizon_days",
+          "label": "Нагадувати про кінець випробування, днів наперед",
+          "description": "За скільки днів до кінця випробування кадрова перевірка (крок закриття «Перевірка зарплати») показує нагадування",
+          "group": "PAYROLL",
+          "unit": "DAYS",
+          "default": 7,
+          "min": 0,
+          "max": 90,
+          "level": "BASE",
+          "groupLabel": "Зарплата і кадри",
+          "unitLabel": "днів",
+          "module": "payroll",
+          "value": 7,
+          "changed": false,
+          "origin": "DEFAULT"
+        }
+      },
+      "x-source": {
+        "case": "hr/settings-diagnostics-horizon",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Скинути неоголошене налаштування не можна",
+      "description": "Сценарій «Налаштування програми — перелік налаштувань модуля, відмова на неоголошений код», крок 3 «Скинути неоголошене налаштування не можна»",
+      "params": [
+        {
+          "name": "code",
+          "value": "trade.unknown_setting"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Налаштування «trade.unknown_setting» не оголошено: перелік — settings.list",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "code",
+              "message": "Налаштування «trade.unknown_setting» не оголошено: перелік — settings.list",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/code"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "api/settings",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

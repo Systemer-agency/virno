@@ -1,0 +1,34 @@
+{
+  "method": "statements.comparatives.get",
+  "examples": [
+    {
+      "name": "Відмови нічого не записали",
+      "description": "Сценарій «Імпорт порівняльних показників — відмови — не Base64, не XML, без DECLARHEAD, не фінзвітність, без DECLARBODY, некоректний період», крок 9 «Відмови нічого не записали»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2027
+        },
+        {
+          "name": "form",
+          "value": "1-м"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "statements/import-comparatives-errors",
+        "step": 9,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

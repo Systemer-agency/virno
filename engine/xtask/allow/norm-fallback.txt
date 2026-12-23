@@ -1,0 +1,14 @@
+# Allowlist of `cargo xtask check-deps`, check `norm-fallback` (engine/xtask/README.md).
+# Readings of a norm of the legislation with a fallback value in mod-*, engine, print, regforms,
+# outside #[cfg(test)]: a reading by a string (the engine's own) or by a SCREAMING_CASE key
+# (KEY.on(, KEY.month() followed in its chain by .unwrap_or(, .unwrap_or_else(,
+# .unwrap_or_default(, .map_or( or .map_or_else( (Norm::opt is gone: the compiler refuses it). A
+# norm declares what a date without a version means instead. The list is empty and stays so (a
+# ban). Key: file, count of readings. The rewrite only lowers; a growth needs
+# NORM_FALLBACK_ALLOW_GROWTH='why'.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]

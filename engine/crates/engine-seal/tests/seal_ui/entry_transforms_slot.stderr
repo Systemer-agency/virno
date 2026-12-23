@@ -1,0 +1,24 @@
+error[E0603]: module `transform` is private
+ --> tests/seal_ui/entry_transforms_slot.rs:3:46
+  |
+3 |     app.slot_mut::<engine::platform::ledger::transform::EntryTransforms>()
+  |                                              ^^^^^^^^^  --------------- struct `EntryTransforms` is not publicly re-exported
+  |                                              |
+  |                                              private module
+  |
+note: the module `transform` is defined here
+ --> $WORKSPACE/engine/crates/engine/src/platform/ledger/mod.rs
+  |
+  | pub(crate) mod transform;
+  | ^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0624]: method `slot_mut` is private
+ --> tests/seal_ui/entry_transforms_slot.rs:3:9
+  |
+3 |     app.slot_mut::<engine::platform::ledger::transform::EntryTransforms>()
+  |         ^^^^^^^^ private method
+  |
+ ::: $WORKSPACE/engine/crates/engine/src/platform/app/builder.rs
+  |
+  |     pub(crate) fn slot_mut<T: Any + Default + Send + Sync>(&mut self) -> &mut T {
+  |     --------------------------------------------------------------------------- private method defined here

@@ -1,0 +1,245 @@
+{
+  "method": "regforms.submission.setStatus",
+  "examples": [
+    {
+      "name": "Квитанція «прийнято» 19.01.2027 — річну подано",
+      "description": "Сценарій «ТОВ на ЄП з обліком з 01.12 — три декларації до початку обліку, річна J0103509 має «Порядковий № за рік» 4», крок 7 «Квитанція «прийнято» 19.01.2027 — річну подано»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        },
+        {
+          "name": "status",
+          "value": "ACCEPTED"
+        },
+        {
+          "name": "filedOn",
+          "value": "2027-01-19"
+        },
+        {
+          "name": "receipt",
+          "value": "9300000001"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "id": "$id4",
+            "packageId": "$id4",
+            "org": "$org",
+            "form": "J0103509",
+            "packageForm": "J0103509",
+            "title": "Податкова декларація платника єдиного податку третьої групи (юридичної особи)",
+            "role": "MAIN",
+            "period": "2026-Y",
+            "periodLabel": "2026 рік",
+            "state": "ORIGINAL",
+            "cDocType": 0,
+            "cDocCnt": 1,
+            "fileName": "26500030000056J0103509100000000151220262650.xml",
+            "size": 1204,
+            "dFill": "2027-01-20",
+            "status": "ACCEPTED",
+            "statusLabel": "прийнято ДПС",
+            "statusAt": "2027-01-20T10:00:00Z",
+            "createdAt": "2027-01-20T10:00:00Z"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "fop/legal-declaration-hny-after-opening",
+        "step": 7,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Повідомлення прийнято",
+      "description": "Сценарій «Робоче місце «Звітність» — уточнюючий розрахунок з ПДВ і повідомлення про прийняття працівника без квитанції рахуються, податкова накладна — ні», крок 21 «Повідомлення прийнято»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id9"
+        },
+        {
+          "name": "status",
+          "value": "ACCEPTED"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "id": "$id9",
+            "packageId": "$id9",
+            "org": "$org",
+            "form": "J3001005",
+            "packageForm": "J3001005",
+            "title": "Повідомлення про прийняття працівника на роботу",
+            "role": "MAIN",
+            "period": "2026-11",
+            "periodLabel": "листопад 2026",
+            "state": "ORIGINAL",
+            "cDocType": 0,
+            "cDocCnt": 1,
+            "docId": "$order",
+            "fileName": "26500012345678J3001005100000000111120262650.xml",
+            "size": 1189,
+            "dFill": "2026-11-10",
+            "status": "ACCEPTED",
+            "statusLabel": "прийнято ДПС",
+            "statusAt": "2026-10-15T10:00:00Z",
+            "createdAt": "2026-10-15T10:00:00Z",
+            "submissionKey": "doc:$order"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "regforms/workspace-exported-without-receipt-documents",
+        "step": 21,
+        "implicit": false
+      }
+    },
+    {
+      "name": "ДПС не прийняла — позначка на пакеті",
+      "description": "Сценарій «Журнал подань: неприйнятий ДПС документ подається знову як звітний; прийнятий — лише «звітним новим»; статус не змінюється двічі», крок 8 «ДПС не прийняла — позначка на пакеті»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        },
+        {
+          "name": "status",
+          "value": "REJECTED"
+        },
+        {
+          "name": "note",
+          "value": "Квитанція № 2 — помилка в реквізитах"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "id": "$id4",
+            "packageId": "$id4",
+            "org": "$org",
+            "form": "J0200126",
+            "packageForm": "J0200126",
+            "title": "Податкова декларація з податку на додану вартість",
+            "role": "MAIN",
+            "period": "2026-10",
+            "periodLabel": "жовтень 2026",
+            "state": "ORIGINAL",
+            "cDocType": 0,
+            "cDocCnt": 1,
+            "fileName": "26500012345678J0200126100000000111020262650.xml",
+            "size": 1274,
+            "dFill": "2026-11-10",
+            "status": "REJECTED",
+            "statusLabel": "не прийнято ДПС",
+            "statusNote": "Квитанція № 2 — помилка в реквізитах",
+            "statusAt": "2026-11-10T10:00:00Z",
+            "createdAt": "2026-11-10T10:00:00Z"
+          },
+          {
+            "id": "$id5",
+            "packageId": "$id4",
+            "org": "$org",
+            "form": "J0200526",
+            "packageForm": "J0200126",
+            "title": "Додаток Д1 до декларації з ПДВ: відомості про ПН/РК і податковий кредит",
+            "role": "ANNEX",
+            "period": "2026-10",
+            "periodLabel": "жовтень 2026",
+            "state": "ORIGINAL",
+            "cDocType": 0,
+            "cDocCnt": 1,
+            "fileName": "26500012345678J0200526100000000111020262650.xml",
+            "size": 1330,
+            "dFill": "2026-11-10",
+            "status": "REJECTED",
+            "statusLabel": "не прийнято ДПС",
+            "statusNote": "Квитанція № 2 — помилка в реквізитах",
+            "statusAt": "2026-11-10T10:00:00Z",
+            "createdAt": "2026-11-10T10:00:00Z"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "regforms/journal-status-lifecycle",
+        "step": 8,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Остаточний статус не змінюється",
+      "description": "Сценарій «Журнал подань: неприйнятий ДПС документ подається знову як звітний; прийнятий — лише «звітним новим»; статус не змінюється двічі», крок 9 «Остаточний статус не змінюється»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        },
+        {
+          "name": "status",
+          "value": "ACCEPTED"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Подання 26500012345678J0200126100000000111020262650.xml уже має статус «не прийнято ДПС»: змінити його не можна. Для виправлення сформуйте новий документ",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "regforms/journal-status-lifecycle",
+        "step": 9,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Статус «вивантажено» вручну не встановлюється",
+      "description": "Сценарій «Регламентована звітність — помилки параметрів, невідома форма, невідоме подання», крок 6 «Статус «вивантажено» вручну не встановлюється»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$id4"
+        },
+        {
+          "name": "status",
+          "value": "EXPORTED"
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Статус подання»: недопустиме значення «EXPORTED» (допустимі: ACCEPTED, REJECTED)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "status",
+              "message": "Поле «Статус подання»: недопустиме значення «EXPORTED» (допустимі: ACCEPTED, REJECTED)",
+              "code": "NOT_ALLOWED_VALUE",
+              "rule": "one_of",
+              "params": [
+                "ACCEPTED",
+                "REJECTED"
+              ],
+              "pointer": "/status"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "regforms/api-errors",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

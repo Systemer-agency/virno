@@ -1,0 +1,154 @@
+{
+  "method": "regforms.submission.list",
+  "examples": [
+    {
+      "name": "Журнал подань звітності",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 30 «Журнал подань звітності»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": [
+          {
+            "id": "$id5",
+            "packageId": "$id4",
+            "org": "$org",
+            "form": "J0200526",
+            "packageForm": "J0200126",
+            "title": "Додаток Д1 до декларації з ПДВ: відомості про ПН/РК і податковий кредит",
+            "role": "ANNEX",
+            "period": "2026-12",
+            "periodLabel": "грудень 2026",
+            "state": "ORIGINAL",
+            "cDocType": 0,
+            "cDocCnt": 1,
+            "fileName": "26500034554325J0200526100000000111220262650.xml",
+            "size": 1737,
+            "dFill": "2027-01-15",
+            "status": "EXPORTED",
+            "statusLabel": "вивантажено",
+            "createdAt": "2027-01-15T10:00:00Z",
+            "deadline": "2027-01-20"
+          },
+          {
+            "id": "$id4",
+            "packageId": "$id4",
+            "org": "$org",
+            "form": "J0200126",
+            "packageForm": "J0200126",
+            "title": "Податкова декларація з податку на додану вартість",
+            "role": "MAIN",
+            "period": "2026-12",
+            "periodLabel": "грудень 2026",
+            "state": "ORIGINAL",
+            "cDocType": 0,
+            "cDocCnt": 1,
+            "fileName": "26500034554325J0200126100000000111220262650.xml",
+            "size": 1555,
+            "dFill": "2027-01-15",
+            "status": "EXPORTED",
+            "statusLabel": "вивантажено",
+            "createdAt": "2027-01-15T10:00:00Z",
+            "deadline": "2027-01-20"
+          }
+        ]
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 30,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Журнал подань без форми — лише форми з правом (подань ще немає)",
+      "description": "Сценарій «Платформа — форми звітності за розділом, друк за правом об'єкта», крок 5 «Журнал подань без форми — лише форми з правом (подань ще немає)»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "access/platform-a3",
+        "step": 5,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Бухгалтер з ПДВ бачить журнал подань декларації",
+      "description": "Сценарій «Платформа — форми звітності за розділом, друк за правом об'єкта», крок 6 «Бухгалтер з ПДВ бачить журнал подань декларації»",
+      "params": [
+        {
+          "name": "form",
+          "value": "J0200126"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": []
+      },
+      "x-source": {
+        "case": "access/platform-a3",
+        "step": 6,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Невідомий статус журналу у фільтрі",
+      "description": "Сценарій «Регламентована звітність — помилки параметрів, невідома форма, невідоме подання», крок 7 «Невідомий статус журналу у фільтрі»",
+      "params": [
+        {
+          "name": "status",
+          "value": "sent"
+        },
+        {
+          "name": "year",
+          "value": 1999
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Рік»: значення має бути не менше 2000; Поле «Статус подання»: недопустиме значення «sent» (допустимі: EXPORTED, ACCEPTED, REJECTED)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "year",
+              "message": "Поле «Рік»: значення має бути не менше 2000",
+              "code": "TOO_LOW",
+              "rule": "number_between",
+              "params": [
+                2000,
+                2099
+              ],
+              "pointer": "/year"
+            },
+            {
+              "field": "status",
+              "message": "Поле «Статус подання»: недопустиме значення «sent» (допустимі: EXPORTED, ACCEPTED, REJECTED)",
+              "code": "NOT_ALLOWED_VALUE",
+              "rule": "one_of",
+              "params": [
+                "EXPORTED",
+                "ACCEPTED",
+                "REJECTED"
+              ],
+              "pointer": "/status"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "regforms/api-errors",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

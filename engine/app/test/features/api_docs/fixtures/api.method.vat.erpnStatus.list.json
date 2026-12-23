@@ -1,0 +1,693 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "method": {
+  "name": "vat.erpnStatus.list",
+  "summary": "Стани ПН / РК у ЄРПН за період",
+  "tags": [
+   {
+    "$ref": "#/components/tags/vat"
+   }
+  ],
+  "paramStructure": "by-name",
+  "params": [
+   {
+    "name": "org",
+    "summary": "Організація",
+    "required": true,
+    "schema": {
+     "$ref": "#/components/schemas/Id"
+    },
+    "x-livr": [
+     "required",
+     "uuid"
+    ]
+   },
+   {
+    "name": "period",
+    "summary": "Місяць",
+    "required": true,
+    "schema": {
+     "$ref": "#/components/schemas/Period"
+    },
+    "x-livr": [
+     "required",
+     "period"
+    ]
+   }
+  ],
+  "result": {
+   "name": "result",
+   "schema": {
+    "title": "Array_of_VatErpnStatusLine",
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/VatErpnStatusLine"
+    }
+   },
+   "x-tables": [
+    {
+     "pointer": "",
+     "label": "Податкові накладні й розрахунки коригування",
+     "columns": [
+      {
+       "name": "docId",
+       "label": "Документ",
+       "kind": "REF",
+       "required": false,
+       "readOnly": false,
+       "refType": "document",
+       "refKind": "DOCUMENT"
+      },
+      {
+       "name": "type",
+       "label": "Вид документа (код)",
+       "kind": "STRING",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "typeLabel",
+       "label": "Вид документа",
+       "kind": "STRING",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "kind",
+       "label": "Вид коригування",
+       "kind": "STRING",
+       "required": false,
+       "readOnly": false,
+       "hint": "decrease — зменшення, increase — збільшення"
+      },
+      {
+       "name": "number",
+       "label": "Номер",
+       "kind": "STRING",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "date",
+       "label": "Дата",
+       "kind": "DATE",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "posted",
+       "label": "Проведено",
+       "kind": "BOOL",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "counterparty",
+       "label": "Контрагент",
+       "kind": "REF",
+       "required": false,
+       "readOnly": false,
+       "refType": "counterparty"
+      },
+      {
+       "name": "total",
+       "label": "Сума з ПДВ",
+       "kind": "AMOUNT",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "vat",
+       "label": "ПДВ",
+       "kind": "AMOUNT",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "status",
+       "label": "Стан у ЄРПН",
+       "kind": "ENUM",
+       "required": false,
+       "readOnly": false,
+       "enumValues": [
+        {
+         "value": "NOT_SUBMITTED",
+         "label": "Не подано на реєстрацію",
+         "outcome": "PENDING"
+        },
+        {
+         "value": "REGISTERED",
+         "label": "Зареєстровано",
+         "outcome": "DONE"
+        },
+        {
+         "value": "SUSPENDED",
+         "label": "Реєстрацію зупинено",
+         "outcome": "ATTENTION"
+        },
+        {
+         "value": "REJECTED",
+         "label": "Не прийнято",
+         "outcome": "FAILED"
+        },
+        {
+         "value": "AWAITING_BUYER",
+         "label": "Очікує реєстрації покупцем",
+         "outcome": "PENDING"
+        }
+       ]
+      },
+      {
+       "name": "statusLabel",
+       "label": "Стан (текст)",
+       "kind": "STRING",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "reason",
+       "label": "Причина",
+       "kind": "TEXT",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "deadline",
+       "label": "Граничний строк реєстрації",
+       "kind": "DATE",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "daysLeft",
+       "label": "Залишилось днів",
+       "kind": "INT",
+       "required": false,
+       "readOnly": false,
+       "hint": "Від'ємне — прострочено; порожньо — зареєстровано"
+      },
+      {
+       "name": "daysLate",
+       "label": "Днів прострочення",
+       "kind": "INT",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "penalty",
+       "label": "Штраф",
+       "kind": "AMOUNT",
+       "required": false,
+       "readOnly": false,
+       "hint": "ст. 120¹ ПКУ: нарахований або прогноз на сьогодні"
+      },
+      {
+       "name": "regNumber",
+       "label": "Реєстраційний номер",
+       "kind": "STRING",
+       "required": false,
+       "readOnly": false
+      },
+      {
+       "name": "registeredAt",
+       "label": "Дата реєстрації",
+       "kind": "DATE",
+       "required": false,
+       "readOnly": false
+      }
+     ]
+    }
+   ]
+  },
+  "errors": [
+   {
+    "$ref": "#/components/errors/VALIDATION"
+   },
+   {
+    "$ref": "#/components/errors/NOT_FOUND"
+   }
+  ],
+  "x-module": "vat",
+  "x-namespace": "vat",
+  "x-kind": "QUERY",
+  "x-effect": "NONE",
+  "x-speed": "SLOW_ON_LARGE_DATA",
+  "x-audience": "PUBLIC",
+  "x-stability": "BETA",
+  "x-since": "0.6.0",
+  "x-workflow": {
+   "guides": [
+    "register_tax_invoices"
+   ]
+  },
+  "examples": [
+   {
+    "name": "ЄРПН за листопад — ПН ФОП зареєстровано на 3 дні пізніше граничного строку 18.12",
+    "description": "Сценарій «Демо-шаблон 2026 — робоча дата, працівники, стани ЄРПН і налаштування декларації ПДВ», крок 8 «ЄРПН за листопад — ПН ФОП зареєстровано на 3 дні пізніше граничного строку 18.12»",
+    "params": [
+     {
+      "name": "org",
+      "value": "$org"
+     },
+     {
+      "name": "period",
+      "value": "2026-11"
+     }
+    ],
+    "result": {
+     "name": "result",
+     "value": [
+      {
+       "docId": "$tax_invoice:ПН-000029:2026-11-12",
+       "type": "vat.tax_invoice",
+       "typeLabel": "Податкова накладна",
+       "number": "ПН-000029",
+       "date": "2026-11-12",
+       "posted": true,
+       "counterparty": "$counterparty:00001",
+       "counterparty$": "ТОВ «Альфа-Маркет»",
+       "total": "411600.00",
+       "vat": "68600.00",
+       "status": "REGISTERED",
+       "statusLabel": "Зареєстровано",
+       "reason": "Зареєстровано в ЄРПН",
+       "deadline": "2026-12-05",
+       "daysLeft": null,
+       "daysLate": 0,
+       "penalty": "0.00",
+       "regNumber": "9000000030",
+       "registeredAt": "2026-11-28"
+      },
+      {
+       "docId": "$tax_invoice:ПН-000031:2026-11-18",
+       "type": "vat.tax_invoice",
+       "typeLabel": "Податкова накладна",
+       "number": "ПН-000031",
+       "date": "2026-11-18",
+       "posted": true,
+       "counterparty": "$counterparty:00003",
+       "counterparty$": "ТОВ «Бета-Опт»",
+       "total": "48000.00",
+       "vat": "8000.00",
+       "status": "REGISTERED",
+       "statusLabel": "Зареєстровано",
+       "reason": "Зареєстровано в ЄРПН",
+       "deadline": "2026-12-18",
+       "daysLeft": null,
+       "daysLate": 0,
+       "penalty": "0.00",
+       "regNumber": "9000000031",
+       "registeredAt": "2026-11-28"
+      },
+      {
+       "docId": "$tax_invoice:ПН-000030:2026-11-20",
+       "type": "vat.tax_invoice",
+       "typeLabel": "Податкова накладна",
+       "number": "ПН-000030",
+       "date": "2026-11-20",
+       "posted": true,
+       "counterparty": "$counterparty:00002",
+       "counterparty$": "ФОП Коваленко Ірина Василівна",
+       "total": "6000.00",
+       "vat": "1000.00",
+       "status": "REGISTERED",
+       "statusLabel": "Зареєстровано",
+       "reason": "Зареєстровано в ЄРПН",
+       "deadline": "2026-12-18",
+       "daysLeft": null,
+       "daysLate": 3,
+       "penalty": "20.00",
+       "regNumber": "9000000032",
+       "registeredAt": "2026-12-21"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "components": {
+  "schemas": {
+   "Id": {
+    "examples": [
+     "0190a000-0000-7000-8000-000000000001"
+    ],
+    "title": "Ідентифікатор",
+    "description": "Ідентифікатор об'єкта: UUID (RFC 9562) рядком; сервер видає UUIDv7 малими літерами",
+    "type": "string",
+    "format": "uuid",
+    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+   },
+   "Period": {
+    "examples": [
+     "2026-03"
+    ],
+    "title": "Місяць",
+    "description": "Місяць «РРРР-ММ»",
+    "type": "string",
+    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+   },
+   "VatErpnStatusLine": {
+    "description": "One line of `vat.erpnStatus.list` / `vat.deadline.list`.",
+    "type": "object",
+    "properties": {
+     "docId": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "type": {
+      "type": "string"
+     },
+     "typeLabel": {
+      "type": "string"
+     },
+     "kind": {
+      "description": "Kind of an adjustment: `decrease` / `increase` (absent for a tax invoice).",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "number": {
+      "type": "string"
+     },
+     "date": {
+      "type": "string",
+      "format": "date"
+     },
+     "posted": {
+      "type": "boolean"
+     },
+     "counterparty": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Id"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "counterparty$": {
+      "type": "string"
+     },
+     "total": {
+      "$ref": "#/components/schemas/Amount"
+     },
+     "vat": {
+      "$ref": "#/components/schemas/Amount"
+     },
+     "status": {
+      "$ref": "#/components/schemas/VatErpnStatus"
+     },
+     "statusLabel": {
+      "type": "string"
+     },
+     "reason": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "deadline": {
+      "type": "string",
+      "format": "date"
+     },
+     "buyerRegisters": {
+      "description": "A decreasing adjustment the buyer registers (п. 192.1.2 ПКУ): the deadline runs from its\nreceipt by the buyer and carries no penalty of the supplier.",
+      "type": "boolean"
+     },
+     "daysLeft": {
+      "description": "Days left until the deadline (negative = overdue); `None` once registered.",
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64"
+     },
+     "daysLate": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "penalty": {
+      "description": "Penalty for a registered document, or a forecast as of today for a pending one.",
+      "$ref": "#/components/schemas/Amount"
+     },
+     "regNumber": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "registeredAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date"
+     },
+     "external": {
+      "description": "The document is registered in ЄРПН through M.E.Doc (`vat.erpnExternal = true`): the\nregistration number and date are entered by `vat.erpn.record`, the simulator actions are\nnot offered.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "docId",
+     "type",
+     "typeLabel",
+     "number",
+     "date",
+     "posted",
+     "counterparty",
+     "counterparty$",
+     "total",
+     "vat",
+     "status",
+     "statusLabel",
+     "deadline",
+     "daysLeft",
+     "daysLate",
+     "penalty"
+    ]
+   },
+   "NotFoundErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "entity",
+     "id"
+    ],
+    "properties": {
+     "kind": {
+      "const": "NOT_FOUND"
+     },
+     "entity": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     }
+    }
+   },
+   "ValidationErrorData": {
+    "type": "object",
+    "required": [
+     "kind",
+     "messages"
+    ],
+    "properties": {
+     "kind": {
+      "const": "VALIDATION"
+     },
+     "messages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/FieldError"
+      }
+     }
+    }
+   },
+   "FieldError": {
+    "type": "object",
+    "title": "Помилка поля",
+    "required": [
+     "field",
+     "message",
+     "code",
+     "pointer"
+    ],
+    "properties": {
+     "field": {
+      "type": "string",
+      "description": "Шлях поля: org, goods[2].qty, data.edrpou"
+     },
+     "message": {
+      "type": "string",
+      "description": "Текст українською з назвою поля"
+     },
+     "code": {
+      "type": "string",
+      "description": "Код LIVR (REQUIRED, WRONG_DATE…), код перевірки рушія або BUSINESS_RULE"
+     },
+     "rule": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Правило LIVR, що не пройшло"
+     },
+     "params": {
+      "description": "Аргументи правила"
+     },
+     "pointer": {
+      "type": "string",
+      "description": "JSON Pointer значення в запиті: /tables/goods/2/qty, /data/edrpou, /codes/1/kind"
+     }
+    }
+   },
+   "Amount": {
+    "examples": [
+     "1200.50"
+    ],
+    "title": "Сума",
+    "description": "Сума: десяткове число рядком із крапкою; сервер приймає й число, кому та пробіли між розрядами, а повертає рівно Amount::SCALE знаків",
+    "type": "string",
+    "pattern": "^-?\\d{1,14}(\\.\\d{1,2})?$",
+    "x-scale": 2,
+    "x-maxUnits": 10000000000000
+   },
+   "VatErpnStatus": {
+    "description": "State of a document in the (simulated) Unified Register of Tax Invoices.",
+    "oneOf": [
+     {
+      "type": "string",
+      "enum": [
+       "REGISTERED"
+      ]
+     },
+     {
+      "description": "Not submitted yet.",
+      "type": "string",
+      "const": "NOT_SUBMITTED"
+     },
+     {
+      "description": "Registration suspended (Порядок 1165); needs an explanation.",
+      "type": "string",
+      "const": "SUSPENDED"
+     },
+     {
+      "description": "Not accepted (receipt 1): fix the document and submit again.",
+      "type": "string",
+      "const": "REJECTED"
+     },
+     {
+      "description": "An adjustment decreasing liabilities waits for the buyer's registration.",
+      "type": "string",
+      "const": "AWAITING_BUYER"
+     }
+    ]
+   }
+  },
+  "errors": {
+   "VALIDATION": {
+    "code": 1001,
+    "message": "Помилка перевірки полів"
+   },
+   "NOT_FOUND": {
+    "code": 1004,
+    "message": "Не знайдено"
+   }
+  },
+  "tags": {
+   "vat": {
+    "name": "vat",
+    "description": "ПДВ",
+    "x-tagKind": "MODULE"
+   }
+  }
+ },
+ "errorHints": {
+  "VALIDATION": {
+   "code": 1001,
+   "kind": "VALIDATION",
+   "next": "Виправте поля з data.messages (pointer) і повторіть"
+  },
+  "NOT_FOUND": {
+   "code": 1004,
+   "kind": "NOT_FOUND",
+   "next": "Знайдіть id через *.list; не вигадуйте id"
+  }
+ },
+ "related": [
+  {
+   "name": "vat.correctionPlan.get",
+   "summary": "План виправлення декларації з ПДВ: уточнюючий розрахунок, звітна нова або нічого",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.dataTable.get",
+   "summary": "Таблиця даних платника ПДВ",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.dataTable.set",
+   "summary": "Записати таблицю даних платника ПДВ",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "vat.deadline.list",
+   "summary": "Граничні строки реєстрації ПН / РК",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.declaration.get",
+   "summary": "Декларація з ПДВ за наказом № 21 у ред. наказу № 400 (рядки, додатки, перегляд файлу J0200126)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.declarationSettings.get",
+   "summary": "Налаштування декларації з ПДВ за місяць (податковий борг, бюджетне відшкодування)",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.declarationSettings.set",
+   "summary": "Записати налаштування декларації з ПДВ за місяць (податковий борг, бюджетне відшкодування)",
+   "kind": "COMMAND",
+   "effect": "DATA"
+  },
+  {
+   "name": "vat.erpn.explain",
+   "summary": "Пояснення до зупиненої ПН / РК",
+   "kind": "QUERY",
+   "effect": "NONE"
+  },
+  {
+   "name": "vat.erpn.record",
+   "summary": "Ввести стан ПН / РК в ЄРПН з M.E.Doc: реєстраційний номер і дату квитанції, зупинення чи відмову",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "vat.erpn.registerByBuyer",
+   "summary": "Реєстрація РК на зменшення покупцем (симулятор)",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "vat.erpn.submit",
+   "summary": "Надіслати ПН / РК на реєстрацію в ЄРПН (симулятор)",
+   "kind": "COMMAND",
+   "effect": "LEDGER"
+  },
+  {
+   "name": "vat.erpnReceipt.list",
+   "summary": "Квитанції ЄРПН документа",
+   "kind": "QUERY",
+   "effect": "NONE"
+  }
+ ]
+}

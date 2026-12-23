@@ -1,0 +1,60 @@
+{
+  "method": "doc.movements.get",
+  "examples": [
+    {
+      "name": "Підсумок без кількості й валютної суми",
+      "description": "Сценарій «Проводки документа — підсумок суми, кількості й валютної суми від сервера», крок 4 «Підсумок без кількості й валютної суми»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$rent"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "gl": [
+            {
+              "lineNo": 1,
+              "source": "primary",
+              "sourceLabel": "Документ",
+              "date": "2026-03-31",
+              "dr": "92",
+              "dr$": "Адміністративні витрати",
+              "drSub": [],
+              "drSub$": [],
+              "cr": "685",
+              "cr$": "Розрахунки з іншими кредиторами",
+              "crSub": [
+                "$landlord"
+              ],
+              "crSub$": [
+                "ТОВ «Орендодавець»"
+              ],
+              "amount": "300.00",
+              "content": ""
+            }
+          ],
+          "glTotal": {
+            "amount": "300.00"
+          },
+          "registers": [],
+          "authors": [
+            {
+              "code": "engine",
+              "label": "Ядро",
+              "version": "0.23.0"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "engine-core/movements-gl-total",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

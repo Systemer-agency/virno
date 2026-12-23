@@ -1,0 +1,5 @@
+error: `person` is reserved for the parties of a document: the party is `party(role = …, settles | extra)`; for the role of the layout write `meta = |f| f.role(…)`
+ --> tests/typed_ui/reserved_person.rs:8:34
+  |
+8 |     #[field(label = "Працівник", person)]
+  |                                  ^^^^^^

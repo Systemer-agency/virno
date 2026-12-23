@@ -1,0 +1,284 @@
+{
+  "method": "vat.incomingInvoice.check",
+  "examples": [
+    {
+      "name": "Файл у власному форматі M.E.Doc (ZVIT / CARD) — не документ ДПС, помилка перевірки",
+      "description": "Сценарій «Імпорт вхідних ПН і РК з XML M.E.Doc: продавець за ІПН, ПН № 15 на 2 040,00 (ПДВ 340,00) з прив'язкою до надходження, РК № 21 на −288,00 (ПДВ −48,00), повторний імпорт нічого не створює», крок 15 «Файл у власному форматі M.E.Doc (ZVIT / CARD) — не документ ДПС, помилка перевірки»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "registrationDate",
+          "value": "2026-10-17"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "fileName": "pn-15-zvit.xml",
+              "base64": "PD94bWwgdmVyc2lv…"
+            }
+          ],
+          "x-truncated": {
+            "/0/base64": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "rows": [
+            {
+              "file": "pn-15-zvit.xml",
+              "outcome": "ERROR",
+              "outcomeLabel": "Помилка",
+              "message": "Файл не є документом ДПС у форматі XML: Не вдалося визначити форму: немає xsi:noNamespaceSchemaLocation і кодів у DECLARHEAD"
+            }
+          ],
+          "ready": 0,
+          "existing": 0,
+          "pending": 0,
+          "errors": 1,
+          "message": "Буде створено: 0, уже є: 0, помилки: 1"
+        }
+      },
+      "x-source": {
+        "case": "vat/incoming-invoice-import-medoc-xml",
+        "step": 15,
+        "implicit": false
+      }
+    },
+    {
+      "name": "10 днів — перевірка шукає з 02.10, надходження 20.09 поза вікном, підстави немає",
+      "description": "Сценарій «Налаштування — вікно зіставлення імпортованих ПН змінює пошук надходження, а не податковий кредит», крок 8 «10 днів — перевірка шукає з 02.10, надходження 20.09 поза вікном, підстави немає»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "fileName": "pn-77.xml",
+              "base64": "PD94bWwgdmVyc2lv…",
+              "registrationDate": "2026-10-20"
+            }
+          ],
+          "x-truncated": {
+            "/0/base64": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "rows": [
+            {
+              "file": "pn-77.xml",
+              "form": "J1201016",
+              "kind": "INVOICE",
+              "number": "77",
+              "date": "2026-10-12",
+              "seller": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТЕХНОВАГИ ПЛЮС\"",
+              "sellerIpn": "430000090001",
+              "total": "43200.00",
+              "vat": "7200.00",
+              "outcome": "READY",
+              "outcomeLabel": "Буде створено",
+              "counterparty": "$vendor",
+              "counterparty$": "ТОВ «Техноваги Плюс»"
+            }
+          ],
+          "ready": 1,
+          "existing": 0,
+          "pending": 0,
+          "errors": 0,
+          "message": "Буде створено: 1, уже є: 0, помилки: 0"
+        }
+      },
+      "x-source": {
+        "case": "vat/settings-import-match-window",
+        "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Файл з переносами між елементами — за схемою, але не за форматом; контрагента буде створено",
+      "description": "Сценарій «Імпорт вхідних ПН: попередження з кодами — формат файлу, контрагент з даних файлу, РК до ПН того самого імпорту, кілька контрагентів з одним ІПН, суми документа проти файлу», крок 1 «Файл з переносами між елементами — за схемою, але не за форматом; контрагента буде створено»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "registrationDate",
+          "value": "2026-10-17"
+        },
+        {
+          "name": "createCounterparties",
+          "value": true
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "fileName": "pn-15.xml",
+              "base64": "PD94bWwgdmVyc2lv…"
+            }
+          ],
+          "x-truncated": {
+            "/0/base64": "base64"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "rows": [
+            {
+              "file": "pn-15.xml",
+              "form": "J1201016",
+              "kind": "INVOICE",
+              "number": "15",
+              "date": "2026-10-15",
+              "seller": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПРИКЛАД ТРЕЙД\"",
+              "sellerIpn": "123456789012",
+              "total": "2040.00",
+              "vat": "340.00",
+              "outcome": "READY",
+              "outcomeLabel": "Буде створено",
+              "proposal": {
+                "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПРИКЛАД ТРЕЙД\"",
+                "fullName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПРИКЛАД ТРЕЙД\"",
+                "ipn": "123456789012",
+                "edrpou": "12345678",
+                "kind": "LEGAL"
+              },
+              "warnings": [
+                {
+                  "field": "",
+                  "message": "Між елементами є пробіли або переноси рядків: за наказом № 729 документ записується без них",
+                  "code": "vat.import_file_format"
+                },
+                {
+                  "field": "",
+                  "message": "Буде створено контрагента «ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПРИКЛАД ТРЕЙД\"» (ІПН 123456789012) з даних ПН",
+                  "code": "vat.import_seller_created"
+                }
+              ]
+            }
+          ],
+          "ready": 1,
+          "existing": 0,
+          "pending": 0,
+          "errors": 0,
+          "message": "Буде створено: 1, уже є: 0, помилки: 0"
+        }
+      },
+      "x-source": {
+        "case": "vat/incoming-invoice-import-notices",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Перевірка файлів невідомої організації — 1004",
+      "description": "Сценарій «Імпорт вхідних ПН і РК з XML M.E.Doc: продавець за ІПН, ПН № 15 на 2 040,00 (ПДВ 340,00) з прив'язкою до надходження, РК № 21 на −288,00 (ПДВ −48,00), повторний імпорт нічого не створює», крок 18 «Перевірка файлів невідомої організації — 1004»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$id4"
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "fileName": "pn-15.xml",
+              "base64": "PD94bWwgdmVyc2lv…"
+            }
+          ],
+          "x-truncated": {
+            "/0/base64": "base64"
+          }
+        }
+      ],
+      "error": {
+        "code": 1004,
+        "message": "Елемент довідника «Організація» $id4 не знайдено",
+        "data": {
+          "kind": "NOT_FOUND",
+          "entity": "catalog",
+          "id": "$id4"
+        }
+      },
+      "x-source": {
+        "case": "vat/incoming-invoice-import-medoc-xml",
+        "step": 18,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Перевірка тих самих файлів — та сама відмова",
+      "description": "Сценарій «Імпорт вхідних ПН: надто стиснутий архів відхиляє весь запит, а проведення, контрагент і РК потребують своїх прав», крок 2 «Перевірка тих самих файлів — та сама відмова»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "registrationDate",
+          "value": "2026-10-17"
+        },
+        {
+          "name": "createCounterparties",
+          "value": true
+        },
+        {
+          "name": "files",
+          "value": [
+            {
+              "fileName": "pn-15.xml",
+              "base64": "PD94bWwgdmVyc2lv…"
+            },
+            {
+              "fileName": "archive.zip",
+              "base64": "UEsDBBQAAAAIAAAA…"
+            }
+          ],
+          "x-truncated": {
+            "/0/base64": "base64",
+            "/1/base64": "base64"
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Імпорт завеликий, зупинено на файлі «archive.zip». За один раз — до 200 МБ і 20000 файлів після розпакування, один файл — до 100 МБ; архів з надмірним стисненням не читається. Розділіть файли на кілька імпортів",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "files[1].base64",
+              "message": "Імпорт завеликий, зупинено на файлі «archive.zip». За один раз — до 200 МБ і 20000 файлів після розпакування, один файл — до 100 МБ; архів з надмірним стисненням не читається. Розділіть файли на кілька імпортів",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/files/1/base64"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "vat/incoming-invoice-import-limits-and-rights",
+        "step": 2,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

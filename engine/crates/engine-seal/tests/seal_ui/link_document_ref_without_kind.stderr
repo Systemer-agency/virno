@@ -1,0 +1,84 @@
+error[E0277]: `Sale` is not a catalog type: a field that refers to a document says the kind of the link
+  --> tests/seal_ui/link_document_ref_without_kind.rs:11:22
+   |
+11 |     pub sale: Option<Ref<Sale>>,
+   |                      ^^^^^^^^^ a reference to a document: `Link<engine::links::<Kind>, Sale>`
+   |
+help: the trait `CatalogKind` is not implemented for `Sale`
+  --> tests/seal_ui/link_document_ref_without_kind.rs:6:1
+   |
+ 6 | engine::document_kind!(pub Sale = "shop.sale");
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: the kinds of a link: Corrects, Returns, Pays, Consolidates, TaxDocument, Executes, Continues, Source, Mentions, BasedOn
+   = help: the following other types implement trait `CatalogKind`:
+             AnalyticObject
+             AnalyticType
+             BankAccount
+             CashDesk
+             CashFlowItem
+             CountryCatalog
+             Deferral
+             Division
+           and $N others
+   = note: required for `engine::typed::Ref<Sale>` to implement `FieldValue`
+   = note: this error originates in the macro `engine::document_kind` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `Sale` is not a catalog type: a field that refers to a document says the kind of the link
+  --> tests/seal_ui/link_document_ref_without_kind.rs:11:22
+   |
+11 |     pub sale: Option<Ref<Sale>>,
+   |                      ^^^^^^^^^ a reference to a document: `Link<engine::links::<Kind>, Sale>`
+   |
+help: the trait `CatalogKind` is not implemented for `Sale`
+  --> tests/seal_ui/link_document_ref_without_kind.rs:6:1
+   |
+ 6 | engine::document_kind!(pub Sale = "shop.sale");
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: the kinds of a link: Corrects, Returns, Pays, Consolidates, TaxDocument, Executes, Continues, Source, Mentions, BasedOn
+   = help: the following other types implement trait `CatalogKind`:
+             AnalyticObject
+             AnalyticType
+             BankAccount
+             CashDesk
+             CashFlowItem
+             CountryCatalog
+             Deferral
+             Division
+           and $N others
+   = note: required for `engine::typed::Ref<Sale>` to implement `FieldValue`
+note: required by a bound in `engine::typed::__private::read_opt`
+  --> $WORKSPACE/engine/crates/engine/src/platform/typed/private.rs
+   |
+   | pub fn read_opt<T: FieldValue>(
+   |                    ^^^^^^^^^^ required by this bound in `read_opt`
+   = note: this error originates in the macro `engine::document_kind` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `Sale` is not a catalog type: a field that refers to a document says the kind of the link
+  --> tests/seal_ui/link_document_ref_without_kind.rs:11:22
+   |
+11 |     pub sale: Option<Ref<Sale>>,
+   |                      ^^^^^^^^^ a reference to a document: `Link<engine::links::<Kind>, Sale>`
+   |
+help: the trait `CatalogKind` is not implemented for `Sale`
+  --> tests/seal_ui/link_document_ref_without_kind.rs:6:1
+   |
+ 6 | engine::document_kind!(pub Sale = "shop.sale");
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: the kinds of a link: Corrects, Returns, Pays, Consolidates, TaxDocument, Executes, Continues, Source, Mentions, BasedOn
+   = help: the following other types implement trait `CatalogKind`:
+             AnalyticObject
+             AnalyticType
+             BankAccount
+             CashDesk
+             CashFlowItem
+             CountryCatalog
+             Deferral
+             Division
+           and $N others
+   = note: required for `engine::typed::Ref<Sale>` to implement `FieldValue`
+note: required by a bound in `engine::typed::__private::write_opt`
+  --> $WORKSPACE/engine/crates/engine/src/platform/typed/private.rs
+   |
+   | pub fn write_opt<T: FieldValue>(row: &mut Row, key: &str, v: &Option<T>) {
+   |                     ^^^^^^^^^^ required by this bound in `write_opt`
+   = note: this error originates in the macro `engine::document_kind` (in Nightly builds, run with -Z macro-backtrace for more info)

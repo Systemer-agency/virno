@@ -1,0 +1,72 @@
+{
+  "method": "audit.kind.list",
+  "examples": [
+    {
+      "name": "Групи операцій журналу змін",
+      "description": "Сценарій «Довідкові читання демо-бази — опис API, модель, журнал, друк, кадри, подання», крок 10 «Групи операцій журналу змін»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "kinds": [
+            {
+              "code": "DOCUMENT",
+              "label": "Документи"
+            },
+            {
+              "code": "CATALOG",
+              "label": "Довідники"
+            },
+            {
+              "code": "CLOSING",
+              "label": "Закриття періоду"
+            }
+          ],
+          "entities": [
+            {
+              "code": "DOCUMENT",
+              "label": "Документ"
+            },
+            {
+              "code": "CATALOG",
+              "label": "Елемент довідника"
+            },
+            {
+              "code": "ORGANIZATION",
+              "label": "Організація"
+            }
+          ],
+          "actions": [
+            {
+              "entity": "DOCUMENT",
+              "action": "CREATE",
+              "label": "Створено"
+            },
+            {
+              "entity": "DOCUMENT",
+              "action": "SAVE",
+              "label": "Змінено"
+            },
+            {
+              "entity": "DOCUMENT",
+              "action": "POST",
+              "label": "Проведено"
+            }
+          ]
+        },
+        "x-truncated": {
+          "/kinds": 10,
+          "/entities": 25,
+          "/actions": 77
+        }
+      },
+      "x-source": {
+        "case": "_examples/reference-reads",
+        "step": 10,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

@@ -1,0 +1,29 @@
+{
+  "method": "audit.stats.get",
+  "examples": [
+    {
+      "name": "Строк зберігання — 1825 днів (пп. 44.3.2 ПКУ)",
+      "description": "Сценарій «Цілісність журналу змін — перевірка ланцюжка порціями, строк зберігання», крок 7 «Строк зберігання — 1825 днів (пп. 44.3.2 ПКУ)»",
+      "params": [],
+      "result": {
+        "name": "result",
+        "value": {
+          "ops": 6,
+          "entries": 332,
+          "docVersions": 1,
+          "catalogVersions": 325,
+          "oldestAt": "2026-03-31T10:00:00Z",
+          "retentionDays": 1825,
+          "dbBytes": 5001216
+        }
+      },
+      "x-source": {
+        "case": "audit/integrity",
+        "step": 7,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

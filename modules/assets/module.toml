@@ -1,0 +1,9 @@
+code = "assets"
+name = "Необоротні активи"
+tier = "ledger"
+type = "AssetsModule"
+order = 160
+
+[[client]]
+file = "../../engine/app/lib/features/assets/assets_module.dart"
+name = "assetsModule"

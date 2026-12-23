@@ -1,0 +1,81 @@
+{
+  "method": "doc.version.get",
+  "examples": [
+    {
+      "name": "Знімок версії 1 — сума 1 000,00",
+      "description": "Сценарій «Друку старої версії документа немає — друк з номером версії відхилено, хоча знімок старої версії є», крок 3 «Знімок версії 1 — сума 1 000,00»",
+      "params": [
+        {
+          "name": "id",
+          "value": "$op"
+        },
+        {
+          "name": "version",
+          "value": 1
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "id": "$op",
+          "type": "manual_operation",
+          "org": "$org",
+          "number": "РО-000001",
+          "date": "2026-03-10",
+          "seq": 1,
+          "status": "POSTED",
+          "deletionMark": false,
+          "version": 1,
+          "basedOn": null,
+          "comment": "Оренда березня",
+          "header": {},
+          "tables": {
+            "entries": [
+              {
+                "dr": "92",
+                "cr": "685",
+                "crSub1": "$landlord",
+                "amount": "1000.00",
+                "dr$": "Адміністративні витрати",
+                "cr$": "Розрахунки з іншими кредиторами",
+                "crSub1$": "ТОВ «Орендодавець»"
+              }
+            ]
+          },
+          "totals": {
+            "amount": "1000.00",
+            "total": "1000.00"
+          },
+          "parties": [],
+          "typeLabel": "Ручна операція",
+          "org$": "ТОВ «Тестова організація»",
+          "createdBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "updatedBy": {
+            "id": "$user:Система",
+            "name": "Система"
+          },
+          "versionInfo": {
+            "version": 1,
+            "user": {
+              "id": "$user:Система",
+              "name": "Система"
+            },
+            "changedAt": "2026-03-31T10:00:00Z",
+            "action": "POST",
+            "restoredFrom": null
+          }
+        }
+      },
+      "x-source": {
+        "case": "audit/old-version-print-absent",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

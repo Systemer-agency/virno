@@ -1,0 +1,133 @@
+{
+  "method": "policy.set",
+  "examples": [
+    {
+      "name": "Зміна методу на ФІФО з 01.01.2026",
+      "description": "Сценарій «Метод середньозваженої собівартості за обліковою політикою і зміна методу», крок 5 «Зміна методу на ФІФО з 01.01.2026»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-01-01"
+        },
+        {
+          "name": "policy",
+          "value": {
+            "inventoryMethod": "FIFO",
+            "allowNegativeStock": false,
+            "close79Monthly": false
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "inventoryMethod": "FIFO",
+          "allowNegativeStock": false,
+          "close79Monthly": false,
+          "validFrom": "2026-01-01",
+          "org": "$org"
+        }
+      },
+      "x-source": {
+        "case": "_examples/inventory-average-policy",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "Політику закритого періоду змінити не можна (дата заборони 31.03.2026)",
+      "description": "Сценарій «Документ заднім числом у закритому кварталі — статус «потребує перезакриття» і звіт впливу», крок 22 «Політику закритого періоду змінити не можна (дата заборони 31.03.2026)»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-03-01"
+        },
+        {
+          "name": "policy",
+          "value": {
+            "inventoryMethod": "FIFO",
+            "allowNegativeStock": false,
+            "close79Monthly": true,
+            "closing": {
+              "profitTaxPeriod": "QUARTER",
+              "applyTaxDifferences": false
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1002,
+        "message": "Період закрито: дата заборони змін 31.03.2026. Документи з датою 01.03.2026 змінювати не можна",
+        "data": {
+          "kind": "PERIOD_LOCKED",
+          "date": "2026-03-01",
+          "lockDate": "2026-03-31",
+          "lockedBy": null
+        }
+      },
+      "x-source": {
+        "case": "closing/reclose-impact-report",
+        "step": 22,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Від'ємний відсоток — і далі помилка, з новою межею в тексті",
+      "description": "Сценарій «Налаштування — найбільший відсоток профспілкових внесків змінює перевірку політики», крок 5 «Від'ємний відсоток — і далі помилка, з новою межею в тексті»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "validFrom",
+          "value": "2026-03-01"
+        },
+        {
+          "name": "policy",
+          "value": {
+            "inventoryMethod": "FIFO",
+            "allowNegativeStock": false,
+            "close79Monthly": false,
+            "payroll": {
+              "unionDuesPercent": -1
+            }
+          }
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Поле «Профспілкові внески, %»: від 0 до 15",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "policy.payroll.unionDuesPercent",
+              "message": "Поле «Профспілкові внески, %»: від 0 до 15",
+              "code": "TOO_LOW",
+              "rule": "min_number",
+              "params": 0,
+              "pointer": "/policy/payroll/unionDuesPercent"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "payroll/settings-union-dues-max",
+        "step": 5,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": true
+}

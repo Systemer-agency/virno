@@ -1,0 +1,22 @@
+error[E0616]: field `read_token_dry_run` of struct `EngineExt` is private
+  --> tests/seal_ui/read_token_dry_run_from_a_module.rs:14:15
+   |
+14 |         i.ext.read_token_dry_run = save.ext().read_token_dry_run();
+   |               ^^^^^^^^^^^^^^^^^^ private field
+
+error[E0616]: field `read_token_dry_run` of struct `EngineExt` is private
+  --> tests/seal_ui/read_token_dry_run_from_a_module.rs:19:14
+   |
+19 |     info.ext.read_token_dry_run = true;
+   |              ^^^^^^^^^^^^^^^^^^ private field
+
+error[E0616]: field `read_token_dry_run` of struct `EngineExt` is private
+  --> tests/seal_ui/read_token_dry_run_from_a_module.rs:25:34
+   |
+25 |         read_token_dry_run: save.read_token_dry_run,
+   |                                  ^^^^^^^^^^^^^^^^^^ private field
+   |
+help: a method `read_token_dry_run` also exists, call it with parentheses
+   |
+25 |         read_token_dry_run: save.read_token_dry_run(),
+   |                                                    ++

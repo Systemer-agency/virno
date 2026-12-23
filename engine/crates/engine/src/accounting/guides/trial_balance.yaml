@@ -1,0 +1,34 @@
+# Рецепт api.guide, перевіряється тестом на демо-базі demo_trade.
+topic: trial_balance
+label: Переглянути ОСВ і картку рахунку
+module: engine
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 100
+summary: Дізнатися параметри звіту, сформувати оборотно-сальдову відомість за місяць і розшифрувати рахунок карткою рахунку
+keywords:
+  - ОСВ
+  - оборотно-сальдова відомість
+demo: demo_trade
+norms:
+  - "Наказ Мінфіну № 291 (План рахунків і Інструкція до нього)"
+  - "НП(С)БО 1, розд. II (баланс: сальдо активних і пасивних рахунків)"
+notes:
+  - "Параметри будь-якого звіту — api.schema {ref: \"report:<code>\"}; перелік звітів — meta.reports або api.search {query, kinds: [\"REPORT\"]}."
+  - "Рядок відомості має клітинки сальдо на початок, обороти й сальдо на кінець; підсумок Дт дорівнює підсумку Кт."
+  - "Картка рахунку показує проводки з документами-підставами: кожну проводку можна відкрити doc.get {id} і doc.movements.get {id}."
+  - "drill: false — стисла відповідь без посилань розшифровки (ОСВ місяця — близько 10 КБ замість 70). Типово (drill: true) клітинка рядка має drill — звіт або документ, що її розшифровує: для ОСВ це картка рахунку з готовими параметрами."
+steps:
+  - title: Параметри ОСВ
+    call: api.schema
+    params: {ref: "report:trial_balance"}
+    expect: {/schema/required: [org, from, to]}
+  - title: Організація
+    call: catalog.list
+    params: {type: organization}
+    save: {org: /items/0/id}
+  - title: Оборотно-сальдова відомість за місяць до робочої дати
+    call: report.run
+    params: {code: trial_balance, drill: false, params: {org: $org, from: "${month}-01", to: $today}}
+  - title: Картка рахунку 361 «Розрахунки з вітчизняними покупцями»
+    call: report.run
+    params: {code: account_card, drill: false, params: {org: $org, from: "${month}-01", to: $today, account: "361"}}

@@ -1,0 +1,48 @@
+# Рецепт api.guide, перевіряється тестом на новій базі без
+# організації (demo: empty): облік починається з першого числа року робочої дати, залишки — на
+# останній день попереднього року.
+topic: opening_balances
+label: Ввести початкові залишки
+module: engine
+# місце в api.guide: спершу щоденні завдання бухгалтера (api.overview називає перші шість)
+order: 110
+summary: Створити організацію з датою початку обліку, ввести залишки на рахунках і в касі документом «Введення залишків» через рахунок 00 і перевірити їх в ОСВ
+demo: empty
+norms:
+  - "Наказ Мінфіну № 291: рахунок 00 — допоміжний для введення залишків, після введення його сальдо дорівнює нулю"
+  - "НП(С)БО 1, розд. II (рівність активу й пасиву балансу)"
+notes:
+  - "Організацію створює майстер (org.create {draft}); чернетку майстра можна зберігати між кроками — setup.draft.get / setup.draft.set."
+  - "Залишки датуються днем перед початком обліку; документ має вкладки accounts (рахунки), stock (товари), settlements (розрахунки з контрагентами), cash (гроші) — api.schema {ref: \"doc:opening_balance\", purpose: \"POST\"}."
+  - "Сума Дт дорівнює сумі Кт: інакше рахунок 00 матиме сальдо, і закриття місяця це покаже."
+steps:
+  - title: Створити організацію з датою початку обліку
+    call: org.create
+    params:
+      draft:
+        organization: {name: ТОВ «Нова справа», edrpou: "46123455", vatPayer: false, taxSystem: GENERAL}
+        accountingStartDate: "${year}-01-01"
+    save: {org: /org}
+  - title: Каса організації (створена майстром)
+    call: catalog.list
+    params: {type: cash_desk, org: $org}
+    save: {desk: /items/0/id}
+  - title: Заготовка введення залишків
+    call: doc.new
+    params: {type: opening_balance, org: $org, date: "${prevYear}-12-31"}
+    save: {draft: /}
+  - title: Гроші в касі 5 000,00 і статутний капітал 5 000,00 — записати й провести
+    call: doc.save
+    params:
+      doc:
+        $merge: $draft
+        tables:
+          cash: [{kind: CASH, cashDesk: $desk, amount: "5000.00"}]
+          accounts: [{account: "401", cr: "5000.00"}]
+      post: true
+    save: {opening: /id}
+    # Дт 301 5 000,00 = Кт 401 5 000,00: сальдо 00 — нуль
+    expect: {/status: POSTED, /totals/dr: "5000.00", /totals/cr: "5000.00", /totals/difference: "0.00"}
+  - title: ОСВ на початок року — сальдо 301 і 401, рахунок 00 закрито
+    call: report.run
+    params: {code: trial_balance, params: {org: $org, from: "${year}-01-01", to: $today}}

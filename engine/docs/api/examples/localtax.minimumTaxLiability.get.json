@@ -1,0 +1,82 @@
+{
+  "method": "localtax.minimumTaxLiability.get",
+  "examples": [
+    {
+      "name": "МПЗ за 2026 рік — 36 936,00",
+      "description": "Сценарій «ФОП групи 3 з ріллею 20 га: МПЗ 36 936,00 рахують «Місцеві податки», а в річну декларацію єдиного податку воно не йде — рядок 14.2 не заповнено», крок 3 «МПЗ за 2026 рік — 36 936,00»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2026
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "rows": [
+            {
+              "object": "$field",
+              "name": "Поле № 7",
+              "cadastralNumber": "3299999000:04:004:0007",
+              "purpose": "01.01",
+              "ngo": "648000.00",
+              "months": 12,
+              "mpz": "36936.00",
+              "landTax": "6480.00"
+            }
+          ],
+          "total": "36936.00",
+          "landTax": "6480.00"
+        }
+      },
+      "x-source": {
+        "case": "fop/minimum-tax-liability-not-in-declaration",
+        "step": 3,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [
+    {
+      "name": "МПЗ за 2021 рік — ще не визначається",
+      "description": "Сценарій «МПЗ — з 2022 року: рілля 100 га × 27 520,00 × 0,04 = 110 080,00; за 2021 рік МПЗ не визначають», крок 1 «МПЗ за 2021 рік — ще не визначається»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "year",
+          "value": 2021
+        }
+      ],
+      "error": {
+        "code": 1001,
+        "message": "Мінімальне податкове зобов'язання визначають починаючи з 2022 року (п. 64 підрозд. 10 розд. XX ПКУ)",
+        "data": {
+          "kind": "VALIDATION",
+          "messages": [
+            {
+              "field": "year",
+              "message": "Мінімальне податкове зобов'язання визначають починаючи з 2022 року (п. 64 підрозд. 10 розд. XX ПКУ)",
+              "code": "BUSINESS_RULE",
+              "rule": null,
+              "params": null,
+              "pointer": "/year"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "local-taxes/mpz-first-year-2022",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "wrote": false
+}

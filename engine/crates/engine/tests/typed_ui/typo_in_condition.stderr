@@ -1,0 +1,11 @@
+error[E0609]: no field `foriegn` on type `HeaderFields`
+  --> tests/typed_ui/typo_in_condition.rs:10:70
+   |
+10 |     #[field(label = "Курс", visible_when(Condition::field_in(Self::F.foriegn, &["true"])))]
+   |                                                                      ^^^^^^^ unknown field
+   |
+help: a field with a similar name exists
+   |
+10 -     #[field(label = "Курс", visible_when(Condition::field_in(Self::F.foriegn, &["true"])))]
+10 +     #[field(label = "Курс", visible_when(Condition::field_in(Self::F.foreign, &["true"])))]
+   |

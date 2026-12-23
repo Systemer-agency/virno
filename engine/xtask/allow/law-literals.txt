@@ -1,0 +1,25 @@
+# Allowlist of `cargo xtask check-deps`, check `law-literals` (engine/xtask/README.md).
+# Norms of Ukrainian law written in the code (replaces law-constants): in the production code of
+# engine/src/accounting, mod-* (not the demo data), regforms and print — a date, a number in a
+# constructor of a quantity type or a named constant of a term, a shift of a date by a literal, an
+# age compared with a literal, a list of literals (the forms:
+# ce/engine/xtask/src/checks/law_literals.rs, README). Not counted: 0, 1, 100, a shift by one, the
+# named operations of the calendar in kernel, the redaction date of a basis, the default and the
+# bounds in the declaration of a setting (`Setting::days(..)`) and the default of an option of a
+# policy (the serde default function of a field of `policy.rs`). Key: `<file or pattern> |
+# <fragment> | <kind>`, the count of the fragment (token by token) in the production code of the
+# matching files; every finding overlaps an occurrence of a line. Kinds: `pending <package>` (a
+# norm not yet in data; none by the release of epoch 8) and the exceptions `form`, `algorithm`,
+# `technical` (each with its reason after `#`, added only by the owner); no kind for a habit of
+# the program, it becomes a setting. A new finding: it is a norm, declare it and add its version
+# to a data file. The rewrite only lowers; a growth needs LAW_LITERALS_ALLOW_GROWTH='why' and
+# writes `pending ?` — name the package.
+#
+# Ratchet: the accepted violations of today. Entries may only be removed or their counts
+# lowered: a violation that is not listed fails, and so does an entry that no longer
+# occurs or whose count changed. Rewrite from the tree (keeps the reasons):
+# cargo xtask check-deps --write-allowlists
+# Line: <key> [count]  [# reason]
+**/edition*.rs | Edition {..} | form 13  # N4: період дії редакції форми в її описі (діє з / по, перший період нової редакції бланка, день опублікування наказу з новою редакцією) — редакція форми є кодом (нова будова XML за новою XSD чи новий бланк), даними її не додати, тож період дії їде разом з редакцією; один рядок на механізм (рішення власника N4, norms.md §8.3): редакції бланків Держстату (№ 9-ЗЕЗ, № 1-ПВ, № 3-борг) з першим і останнім звітним періодом; день подання — норми trade.stat_9zez_due_day, payroll.stat_1pv_due_day, payroll.stat_3borg_due_day (NP5g)
+**/regforms/*.rs | date!(..) | form 5  # N4: період дії редакції форми в її описі (діє з / по, перший період нової редакції бланка, день опублікування наказу з новою редакцією) — редакція форми є кодом (нова будова XML за новою XSD чи новий бланк), даними її не додати, тож період дії їде разом з редакцією; один рядок на механізм (рішення власника N4, norms.md §8.3): дати PendingEdition (опублікування наказу, перший період нової редакції бланка) і EDITION_FIRST_PERIOD_END декларації з прибутку
+**/regforms/*.rs | period!(..) | form 28  # N4: період дії редакції форми в її описі (діє з / по, перший період нової редакції бланка, день опублікування наказу з новою редакцією) — редакція форми є кодом (нова будова XML за новою XSD чи новий бланк), даними її не додати, тож період дії їде разом з редакцією; один рядок на механізм (рішення власника N4, norms.md §8.3): `.valid_from(..)` / `.valid_to(..)` / `first_period` пакетів форм ДПС і Держстату

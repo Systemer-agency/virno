@@ -1,0 +1,40 @@
+{
+  "method": "org.diiaCityStatus.get",
+  "examples": [
+    {
+      "name": "Без запису організація не резидент — загальні умови",
+      "description": "Сценарій «Статус резидента Дія Сіті — запис з датою дії, режим податку на прибуток, перевірки», крок 1 «Без запису організація не резидент — загальні умови»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "date",
+          "value": "2026-10-01"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "resident": false,
+          "statusDate": null,
+          "profitRegime": "GENERAL",
+          "qualifiedIncomeOk": false,
+          "startup": false,
+          "defenceCity": false,
+          "validFrom": null,
+          "org": "$org",
+          "isResident": false
+        }
+      },
+      "x-source": {
+        "case": "engine-core/diia-city-status",
+        "step": 1,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": [],
+  "wrote": false
+}

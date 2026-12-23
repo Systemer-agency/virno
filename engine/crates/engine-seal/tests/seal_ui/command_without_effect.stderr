@@ -1,0 +1,13 @@
+error[E0046]: not all trait items implemented, missing: `EFFECT`
+ --> tests/seal_ui/command_without_effect.rs:9:1
+  |
+9 | impl Command for Save {
+  | ^^^^^^^^^^^^^^^^^^^^^ missing `EFFECT` in implementation
+  |
+  = help: implement the missing item: `const EFFECT: WriteEffect = /* value */;`
+
+error[E0599]: no variant, associated function, or constant named `NoChange` found for enum `WriteEffect` in the current scope
+  --> tests/seal_ui/command_without_effect.rs:27:80
+   |
+27 |     const EFFECT: engine::usecase::WriteEffect = engine::usecase::WriteEffect::NoChange;
+   |                                                                                ^^^^^^^^ variant, associated function, or constant not found in `WriteEffect`

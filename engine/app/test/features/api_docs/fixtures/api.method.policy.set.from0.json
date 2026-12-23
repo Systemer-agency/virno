@@ -1,0 +1,1140 @@
+{
+ "apiHash": "sha256:69a721b99557d022",
+ "method": {
+  "name": "policy.set",
+  "summary": "Встановлення облікової політики з дати",
+  "tags": [
+   {
+    "$ref": "#/components/tags/engine"
+   },
+   {
+    "$ref": "#/components/tags/ns.policy"
+   }
+  ],
+  "paramStructure": "by-name",
+  "params": [
+   {
+    "name": "org",
+    "summary": "Організація",
+    "required": true,
+    "schema": {
+     "$ref": "#/components/schemas/Id"
+    },
+    "x-livr": [
+     "required",
+     "uuid"
+    ]
+   },
+   {
+    "name": "validFrom",
+    "summary": "Дата початку дії",
+    "required": true,
+    "schema": {
+     "$ref": "#/components/schemas/Date"
+    },
+    "x-livr": [
+     "required",
+     "date"
+    ]
+   },
+   {
+    "name": "policy",
+    "summary": "Облікова політика",
+    "required": true,
+    "schema": {
+     "type": "object"
+    },
+    "x-livr": [
+     "required",
+     "any_object"
+    ]
+   }
+  ],
+  "result": {
+   "name": "result",
+   "schema": {
+    "title": "AllOf_ref:Policy_PolicyRecord",
+    "allOf": [
+     {
+      "$ref": "#/components/schemas/Policy"
+     },
+     {
+      "$ref": "#/components/schemas/PolicyRecord"
+     }
+    ]
+   }
+  },
+  "errors": [
+   {
+    "$ref": "#/components/errors/VALIDATION"
+   },
+   {
+    "$ref": "#/components/errors/PERIOD_LOCKED"
+   },
+   {
+    "$ref": "#/components/errors/NOT_FOUND"
+   }
+  ],
+  "x-module": "engine",
+  "x-namespace": "policy",
+  "x-kind": "COMMAND",
+  "x-effect": "DATA",
+  "x-audit": {
+   "policy": "AUTO",
+   "kind": "settings"
+  },
+  "x-audience": "PUBLIC",
+  "x-stability": "STABLE",
+  "x-since": "0.6.0",
+  "examples": [
+   {
+    "name": "Зміна методу на ФІФО з 01.01.2026",
+    "description": "Сценарій «Метод середньозваженої собівартості за обліковою політикою і зміна методу», крок 5 «Зміна методу на ФІФО з 01.01.2026»",
+    "params": [
+     {
+      "name": "org",
+      "value": "$org"
+     },
+     {
+      "name": "validFrom",
+      "value": "2026-01-01"
+     },
+     {
+      "name": "policy",
+      "value": {
+       "inventoryMethod": "FIFO",
+       "allowNegativeStock": false,
+       "profitTaxPeriod": "YEAR",
+       "applyTaxDifferences": false,
+       "close79Monthly": false,
+       "assetThreshold": "20000.00",
+       "mnmaMethod": "100"
+      }
+     }
+    ],
+    "result": {
+     "name": "result",
+     "value": {
+      "inventoryMethod": "FIFO",
+      "allowNegativeStock": false,
+      "profitTaxPeriod": "YEAR",
+      "applyTaxDifferences": false,
+      "close79Monthly": false,
+      "assetThreshold": "20000.00",
+      "mnmaMethod": "100",
+      "validFrom": "2026-01-01",
+      "org": "$org"
+     }
+    }
+   }
+  ],
+  "x-examplesFile": "docs/api/examples/policy.set.json"
+ },
+ "components": {
+  "schemas": {
+   "Id": {
+    "examples": [
+     "0190a000-0000-7000-8000-000000000001"
+    ],
+    "title": "Ідентифікатор",
+    "description": "Ідентифікатор об'єкта: UUID (RFC 9562) рядком; сервер видає UUIDv7 малими літерами",
+    "type": "string",
+    "format": "uuid",
+    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+   },
+   "Date": {
+    "type": "string",
+    "format": "date",
+    "title": "Дата",
+    "description": "Дата «РРРР-ММ-ДД»; рік від 1900 до 2200",
+    "pattern": "^(19|20|21|22)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+    "examples": [
+     "2026-03-15"
+    ]
+   },
+   "Policy": {
+    "title": "Облікова політика",
+    "description": "Облікова політика організації з дати: налаштування ядра і розділи модулів (policy.<модуль>.<поле>, meta.policyOptions); policy.get дає чинну, policy.set {org, validFrom, policy} — записує",
+    "type": "object",
+    "properties": {
+     "inventoryMethod": {
+      "default": "FIFO",
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/InventoryMethod"
+       }
+      ]
+     },
+     "allowNegativeStock": {
+      "type": "boolean",
+      "default": false
+     },
+     "profitTaxPeriod": {
+      "default": "YEAR",
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/ProfitTaxPeriod"
+       }
+      ]
+     },
+     "applyTaxDifferences": {
+      "type": "boolean",
+      "default": false
+     },
+     "close79Monthly": {
+      "type": "boolean",
+      "default": false
+     },
+     "assetThreshold": {
+      "default": "20000.00",
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/Amount"
+       }
+      ]
+     },
+     "mnmaMethod": {
+      "default": "100",
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/MnmaMethod"
+       }
+      ]
+     },
+     "engine": {
+      "type": "object",
+      "title": "Реквізити наказу",
+      "properties": {
+       "orderNumber": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "title": "Наказ про облікову політику: номер",
+        "description": "Порожньо — політика типова, не затверджена наказом (Закон № 996-XIV ст. 8 ч. 5; МР № 635 п. 1.3)"
+       },
+       "orderDate": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Date"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Наказ про облікову політику: дата"
+       },
+       "orderPlace": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "title": "Наказ про облікову політику: місце складання",
+        "description": "Населений пункт, у якому видано наказ: друкується в його заголовку"
+       },
+       "changeGround": {
+        "x-multiline": true,
+        "type": [
+         "string",
+         "null"
+        ],
+        "title": "Підстава зміни облікової політики",
+        "description": "Для редакції не з 1 січня: зміна статутних вимог, вимог органу регулювання, НП(С)БО або достовірніше відображення подій (НП(С)БО 6 п. 9)"
+       }
+      },
+      "additionalProperties": true
+     },
+     "costs": {
+      "type": "object",
+      "title": "Облік витрат",
+      "properties": {
+       "scheme": {
+        "x-enumLabels": {
+         "CLASS9": "Лише клас 9 «Витрати діяльності»",
+         "CLASS8_AND_9": "Класи 8 і 9: витрати за елементами (80–84) зі списанням на 23, 91–94"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "CLASS9",
+         "CLASS8_AND_9",
+         null
+        ],
+        "title": "Рахунки обліку витрат",
+        "description": "Інструкція № 291, клас 8: витрата спершу на 80–84, закриття місяця списує її на 23, 91–94 за рахунком витрат документа або за відповідністю; після закриття 80–84 без сальдо",
+        "default": "CLASS9"
+       },
+       "class8Transit": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "title": "Клас 8 — через рахунок 899",
+        "description": "Дт 899 Кт 80–84, Дт 23/91–94 Кт 899; інакше напряму",
+        "default": true
+       }
+      },
+      "additionalProperties": true
+     },
+     "inventory": {
+      "type": "object",
+      "title": "Склад і собівартість",
+      "properties": {
+       "nrvTestPeriod": {
+        "x-enumLabels": {
+         "MONTH": "Щомісяця",
+         "QUARTER": "Щокварталу",
+         "YEAR": "На кінець року"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "MONTH",
+         "QUARTER",
+         "YEAR",
+         null
+        ],
+        "title": "Перевірка запасів на знецінення (уцінка до ЧВР)",
+        "description": "Дата балансу, на яку запаси оцінюються за чистою вартістю реалізації (П(С)БО 9 п. 24)",
+        "default": "QUARTER"
+       }
+      },
+      "additionalProperties": true
+     },
+     "production": {
+      "type": "object",
+      "title": "Виробництво",
+      "properties": {
+       "enabled": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "title": "Виробництво увімкнено",
+        "description": "Чи працюють кроки закриття 32–39. Не задано — за прапорцем «Виробництво» в профілі організації і наявністю виробничих документів у місяці; «ні» — ЗВВ розподіляє резервний крок 40"
+       },
+       "defaultDivision": {
+        "x-ref": {
+         "kind": "CATALOG",
+         "type": "division"
+        },
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Id"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Підрозділ за замовчуванням",
+        "description": "Куди потрапляють проводки на 23 і 91 без підрозділу (зарплата, амортизація, послуги)",
+        "x-choice": true
+       },
+       "fixedOverheadMethod": {
+        "x-enumLabels": {
+         "CAPACITY_RATIO": "За коефіцієнтом нормальної потужності",
+         "NORMATIVE_RATE": "За нормативною ставкою"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "CAPACITY_RATIO",
+         "NORMATIVE_RATE",
+         null
+        ],
+        "title": "Розподіл постійних ЗВВ",
+        "description": "НП(С)БО 16 п. 16: нерозподілені постійні ЗВВ — у собівартість реалізації",
+        "default": "CAPACITY_RATIO"
+       },
+       "defectExcessAccount": {
+        "x-enumLabels": {
+         "901": "901 — собівартість готової продукції",
+         "903": "903 — собівартість робіт і послуг"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "901",
+         "903",
+         null
+        ],
+        "title": "Рахунок наднормативного браку",
+        "description": "НП(С)БО 16 п. 11: наднормативні втрати не входять у собівартість продукції",
+        "default": "901"
+       },
+       "outputValuation": {
+        "x-enumLabels": {
+         "PLANNED_THEN_ACTUAL": "За плановою собівартістю з коригуванням до фактичної"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "PLANNED_THEN_ACTUAL",
+         null
+        ],
+        "title": "Оцінка випуску",
+        "description": "НП(С)БО 9 п. 21: облік випуску за нормативними затратами з приведенням до фактичних наприкінці місяця",
+        "default": "PLANNED_THEN_ACTUAL"
+       },
+       "maxLevel": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "title": "Найглибший рівень закриття підрозділів",
+        "description": "Від 1 до 5",
+        "default": 5
+       }
+      },
+      "additionalProperties": true
+     },
+     "cash": {
+      "type": "object",
+      "title": "Банк і каса",
+      "properties": {
+       "cashLimitControl": {
+        "x-enumLabels": {
+         "WARNING": "Попередження",
+         "ERROR": "Заборонити проведення",
+         "OFF": "Не перевіряти в документах"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "WARNING",
+         "ERROR",
+         "OFF",
+         null
+        ],
+        "title": "Гранична сума готівкових розрахунків за день",
+        "description": "10 000,00 грн з юрособою, 50 000,00 грн з фізособою (п. 6 розд. II Положення НБУ № 148)",
+        "default": "WARNING"
+       },
+       "accountableControl": {
+        "x-enumLabels": {
+         "WARNING": "Попередження",
+         "ERROR": "Заборонити проведення",
+         "OFF": "Не перевіряти в документах"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "WARNING",
+         "ERROR",
+         "OFF",
+         null
+        ],
+        "title": "Видача під звіт без звіту за попередній аванс",
+        "description": "Положення НБУ № 148, розд. II: наступний аванс — після звіту за попередній",
+        "default": "WARNING"
+       },
+       "currencyPurchaseLossAccount": {
+        "x-enumLabels": {
+         "942": "942 «Витрати на купівлю-продаж іноземної валюти»",
+         "949": "949 «Інші витрати операційної діяльності»"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "942",
+         "949",
+         null
+        ],
+        "title": "Рахунок різниці, якщо валюту куплено дорожче за курс НБУ",
+        "description": "Інструкція № 291: від'ємна різниця купівлі валюти — субрахунок 942",
+        "default": "942"
+       },
+       "residentFxControl": {
+        "x-enumLabels": {
+         "WARNING": "Попередження",
+         "ERROR": "Заборонити проведення",
+         "OFF": "Не перевіряти в документах"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "WARNING",
+         "ERROR",
+         "OFF",
+         null
+        ],
+        "title": "Розрахунки в іноземній валюті з резидентом",
+        "description": "Закон № 2473-VIII, ст. 5 ч. 2: розрахунки на території України — у гривні, крім операцій п. 1–6",
+        "default": "WARNING"
+       }
+      },
+      "additionalProperties": true
+     },
+     "vat": {
+      "type": "object",
+      "title": "ПДВ",
+      "properties": {
+       "taxInvoiceNumbering": {
+        "x-enumLabels": {
+         "YEAR": "З початку року",
+         "MONTH": "З початку місяця"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "YEAR",
+         "MONTH",
+         null
+        ],
+        "title": "Нумерація податкових накладних і розрахунків коригування",
+        "description": "Період порядкових номерів ПН і РК обирає платник (п. 6 Порядку заповнення ПН, наказ МФУ № 1307)",
+        "default": "YEAR"
+       },
+       "exportBaseRate": {
+        "x-enumLabels": {
+         "CUSTOMS_DATE": "Курс НБУ на дату митної декларації",
+         "ADVANCE": "Курс авансу"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "CUSTOMS_DATE",
+         "ADVANCE",
+         null
+        ],
+        "title": "Курс бази ПН 0 % при експорті",
+        "description": "Дата зобов'язань при експорті — дата митної декларації (п. 187.1, п. 188.1 ПКУ)",
+        "default": "CUSTOMS_DATE"
+       },
+       "untaxedPurchasesLine": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "title": "Заповнювати р. 10.4 декларації з ПДВ закупівлями без ПДВ",
+        "default": false
+       },
+       "invoiceComposer": {
+        "x-enumLabels": {
+         "DIRECTOR": "Керівник",
+         "ACCOUNTANT": "Головний бухгалтер"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "DIRECTOR",
+         "ACCOUNTANT",
+         null
+        ],
+        "title": "Особа, яка складає ПН і РК",
+        "description": "Її ім'я та РНОКПП з картки організації друкуються у ПН і РК і записуються в XML (HBOS, HKBOS); ФОП складає документи сам",
+        "default": "DIRECTOR"
+       },
+       "erpnExternal": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "title": "ПН і РК реєструють через M.E.Doc",
+        "default": false
+       },
+       "previousYearShare": {
+        "anyOf": [
+         {
+          "x-maximum": 100,
+          "x-minimum": 0,
+          "allOf": [
+           {
+            "$ref": "#/components/schemas/Decimal"
+           }
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Частка оподатковуваних операцій за попередній рік, %",
+        "description": "П. 199.2 ПКУ: для придбань змішаного використання (ст. 199) — частка оподатковуваних постачань у загальному обсязі постачань попереднього року. Вводиться, якщо в базі немає постачань того року. 100 % — неоподатковуваних операцій не було (тоді п. 199.3)",
+        "x-semantic": "PERCENT"
+       },
+       "previousYearShareYear": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 2000,
+        "maximum": 2100,
+        "title": "Рік, за який розраховано частку",
+        "description": "Частку за цей рік застосовують до придбань наступного року",
+        "x-semantic": "YEAR"
+       }
+      },
+      "additionalProperties": true
+     },
+     "assets": {
+      "type": "object",
+      "title": "Необоротні активи",
+      "properties": {
+       "yearBasis": {
+        "x-enumLabels": {
+         "REPORTING": "Звітні (календарні) роки",
+         "USAGE": "Роки корисного використання"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "REPORTING",
+         "USAGE",
+         null
+        ],
+        "title": "Роки для методів зменшення залишкової вартості",
+        "description": "Річна сума амортизації визначається від залишкової вартості на початок звітного року (П(С)БО 7 п. 26) або на початок року використання об'єкта",
+        "default": "REPORTING"
+       }
+      },
+      "additionalProperties": true
+     },
+     "payroll": {
+      "type": "object",
+      "title": "Зарплата",
+      "properties": {
+       "vacationReserve": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "title": "Резерв відпусток (471)",
+        "description": "П(С)БО 11 п. 12, 13; не створювати можуть лише мікропідприємства (НП(С)БО 25 розд. I п. 7)",
+        "default": false
+       },
+       "vacationReservePercent": {
+        "anyOf": [
+         {
+          "x-maximum": 100,
+          "x-minimum": 0,
+          "allOf": [
+           {
+            "$ref": "#/components/schemas/Decimal"
+           }
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Резерв відпусток, % ФОП з ЄСВ",
+        "x-semantic": "PERCENT",
+        "x-visibleWhen": {
+         "field": "vacationReserve",
+         "in": [
+          "true"
+         ]
+        }
+       },
+       "nightPercent": {
+        "anyOf": [
+         {
+          "x-maximum": 100,
+          "x-minimum": 20,
+          "allOf": [
+           {
+            "$ref": "#/components/schemas/Decimal"
+           }
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Доплата за нічні, %",
+        "description": "Не менше 20 % (ст. 108 КЗпП)",
+        "default": "20",
+        "x-semantic": "PERCENT"
+       },
+       "gphSettlementAccount": {
+        "x-enumLabels": {
+         "663": "663",
+         "685": "685"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "663",
+         "685",
+         null
+        ],
+        "title": "Рахунок ЦПХ",
+        "default": "663"
+       },
+       "indexationPartialMonth": {
+        "x-enumLabels": {
+         "ACTUAL": "Фактичний дохід у межах ПМ",
+         "PROPORTIONAL": "ПМ пропорційно часу"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "ACTUAL",
+         "PROPORTIONAL",
+         null
+        ],
+        "title": "Індексація неповного місяця",
+        "default": "ACTUAL"
+       },
+       "annualBonusAvgMethod": {
+        "x-enumLabels": {
+         "WORKED_DAYS": "За робочими днями",
+         "MONTHS": "Рівними частками"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "WORKED_DAYS",
+         "MONTHS",
+         null
+        ],
+        "title": "Премія за період у середньому",
+        "default": "WORKED_DAYS"
+       },
+       "retroDepth": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 1,
+        "maximum": 36,
+        "title": "Глибина перерахунку, міс.",
+        "default": 12
+       },
+       "unionDuesPercent": {
+        "anyOf": [
+         {
+          "x-maximum": 10,
+          "x-minimum": 0,
+          "allOf": [
+           {
+            "$ref": "#/components/schemas/Decimal"
+           }
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Профспілкові внески, %",
+        "default": "1",
+        "x-semantic": "PERCENT"
+       },
+       "idlePayPercent": {
+        "anyOf": [
+         {
+          "x-maximum": 100,
+          "x-minimum": 0,
+          "allOf": [
+           {
+            "$ref": "#/components/schemas/Decimal"
+           }
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Оплата простою, % окладу",
+        "description": "Не менше 2/3 (ст. 113 КЗпП)",
+        "x-semantic": "PERCENT"
+       }
+      },
+      "additionalProperties": true
+     },
+     "hr": {
+      "type": "object",
+      "title": "Кадри",
+      "properties": {
+       "staffScheduleControl": {
+        "x-enumLabels": {
+         "OFF": "Не контролювати",
+         "WARN": "Попереджати",
+         "ERROR": "Не проводити без вакансії"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "OFF",
+         "WARN",
+         "ERROR",
+         null
+        ],
+        "title": "Контроль штатного розпису",
+        "default": "WARN"
+       },
+       "tabNumberAuto": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "title": "Табельні номери автоматично",
+        "default": true
+       },
+       "martialAnnualCap": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "title": "Щорічна відпустка до 24 днів (воєнний стан)",
+        "description": "Ч. 1 ст. 12 Закону № 2136-IX",
+        "default": false
+       },
+       "vacationNoticeDays": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 14,
+        "maximum": 366,
+        "title": "Повідомлення про відпустку, днів",
+        "description": "Не менше 14 (ст. 10 Закону «Про відпустки»)",
+        "default": 14
+       },
+       "eveningFrom": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "title": "Вечірній час з (ГГ:ХХ)",
+        "default": "18:00"
+       },
+       "eveningTo": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "title": "Вечірній час до (ГГ:ХХ)",
+        "default": "22:00"
+       },
+       "summarizedRateMonth": {
+        "x-enumLabels": {
+         "LAST": "Останнього місяця",
+         "EACH": "Кожного місяця"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "LAST",
+         "EACH",
+         null
+        ],
+        "title": "Ставка надурочних (підсумований облік)",
+        "default": "LAST"
+       },
+       "hrOfficer": {
+        "x-ref": {
+         "kind": "CATALOG",
+         "type": "employee"
+        },
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Id"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Відповідальний за кадровий облік"
+       },
+       "militaryOfficer": {
+        "x-ref": {
+         "kind": "CATALOG",
+         "type": "employee"
+        },
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Id"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Відповідальний за військовий облік"
+       }
+      },
+      "additionalProperties": true
+     },
+     "fuel": {
+      "type": "object",
+      "title": "Транспорт і ПММ",
+      "properties": {
+       "writeoffMethod": {
+        "x-enumLabels": {
+         "ACTUAL": "За фактом (залишок при поверненні вводить водій)",
+         "NORM": "За нормою (залишок при поверненні розраховується)"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "ACTUAL",
+         "NORM",
+         null
+        ],
+        "title": "Списання пального в подорожніх листах",
+        "description": "За нормою справжній залишок у баку показує замір — інвентаризація бака",
+        "default": "ACTUAL"
+       },
+       "overNormAccount": {
+        "x-enumLabels": {
+         "949": "949 Інші витрати операційної діяльності",
+         "947": "947 Нестачі і втрати від псування цінностей"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "949",
+         "947",
+         null
+        ],
+        "title": "Рахунок необґрунтованої перевитрати палива",
+        "description": "Перевитрата понад норми без обґрунтування — інші операційні витрати (Інструкція № 291)",
+        "default": "949"
+       },
+       "overNormVat": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "title": "Нараховувати ПЗ з ПДВ на необґрунтовану перевитрату палива (п. 198.5 ПКУ)",
+        "description": "Позиція ДПС: перевитрата понад норми — використання не в господарській діяльності (п. 198.5 «г» ПКУ). Значення за замовчуванням у подорожньому листі; бухгалтер може змінити його в листі",
+        "default": true
+       },
+       "normDecimals": {
+        "x-enumLabels": {
+         "2": "0,01 л",
+         "3": "0,001 л"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "2",
+         "3",
+         null
+        ],
+        "title": "Точність норми витрати палива",
+        "description": "Кожна ділянка рахується з точністю 0,001 л, підсумок норми округлюється до цієї точності",
+        "default": "2"
+       }
+      },
+      "additionalProperties": true
+     },
+     "statements": {
+      "type": "object",
+      "title": "Фінансова звітність",
+      "properties": {
+       "cashFlowMethod": {
+        "x-enumLabels": {
+         "DIRECT": "Прямим методом (форма № 3)",
+         "INDIRECT": "Непрямим методом (форма № 3-н)"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "DIRECT",
+         "INDIRECT",
+         null
+        ],
+        "title": "Звіт про рух грошових коштів складати",
+        "description": "Прямий або непрямий метод — на вибір (НП(С)БО 1 розд. II п. 9)",
+        "default": "DIRECT"
+       }
+      },
+      "additionalProperties": true
+     },
+     "closing": {
+      "type": "object",
+      "title": "Закриття періоду",
+      "properties": {
+       "deferredTax": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "title": "Відстрочений податок на прибуток (НП(С)БО 17)",
+        "description": "Не задано — за концептуальною основою звітності: лише для повних П(С)БО; малі й мікропідприємства (НП(С)БО 25) відстрочених податків не визнають"
+       },
+       "deferredTaxOnLosses": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "title": "Визнавати відстрочений податковий актив на перенесений збиток",
+        "description": "Вимкніть, якщо отримання майбутнього оподатковуваного прибутку не є імовірним (НП(С)БО 17 п. 8, 13)",
+        "default": true
+       },
+       "capitalTaxCharge": {
+        "x-enumLabels": {
+         "EXPENSE": "Витрати з податку на прибуток: Дт 981 Кт 641 (П(С)БО 17)",
+         "EQUITY": "За рахунок власного капіталу: Дт 443 Кт 641"
+        },
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "EXPENSE",
+         "EQUITY",
+         null
+        ],
+        "title": "Податок на виведений капітал (резидент Дія Сіті на особливих умовах)",
+        "default": "EXPENSE"
+       }
+      },
+      "additionalProperties": true
+     }
+    },
+    "required": [],
+    "additionalProperties": true
+   },
+   "PolicyRecord": {
+    "description": "What `policy.get` / `policy.set` add to the policy.",
+    "type": "object",
+    "properties": {
+     "validFrom": {
+      "description": "The date of the record in force; `None` — no record, the defaults.",
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date"
+     },
+     "org": {
+      "$ref": "#/components/schemas/Id"
+     },
+     "warnings": {
+      "description": "Warnings of `policy.set` (the policy is saved).",
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/FieldWarning"
+      }
+     }
+    },
+    "required": [
+     "validFrom",
+     "org"
+    ]
+   }
+  },
+  "errors": {
+   "VALIDATION": {
+    "code": 1001,
+    "message": "Помилка перевірки полів"
+   },
+   "PERIOD_LOCKED": {
+    "code": 1002,
+    "message": "Період закрито"
+   },
+   "NOT_FOUND": {
+    "code": 1004,
+    "message": "Не знайдено"
+   }
+  },
+  "tags": {
+   "engine": {
+    "name": "engine",
+    "description": "Ядро",
+    "x-tagKind": "MODULE"
+   },
+   "ns.policy": {
+    "name": "policy.*",
+    "x-tagKind": "NAMESPACE",
+    "description": "Облікова політика"
+   }
+  }
+ },
+ "errorHints": {
+  "VALIDATION": {
+   "code": 1001,
+   "kind": "VALIDATION",
+   "next": "Виправте поля з data.messages (pointer) і повторіть"
+  },
+  "PERIOD_LOCKED": {
+   "code": 1002,
+   "kind": "PERIOD_LOCKED",
+   "next": "Період закрито (data.lockDate): не змінюйте, спитайте людину"
+  },
+  "NOT_FOUND": {
+   "code": 1004,
+   "kind": "NOT_FOUND",
+   "next": "Знайдіть id через *.list; не вигадуйте id"
+  }
+ },
+ "related": [
+  {
+   "name": "policy.get",
+   "summary": "Облікова політика організації на дату",
+   "kind": "QUERY",
+   "effect": "NONE"
+  }
+ ],
+ "deferredSchemas": [
+  "NotFoundErrorData",
+  "PeriodLockedErrorData",
+  "ValidationErrorData",
+  "FieldError",
+  "FieldWarning",
+  "InventoryMethod",
+  "ProfitTaxPeriod",
+  "Amount",
+  "MnmaMethod",
+  "Decimal"
+ ],
+ "schemaRefs": [
+  "schema:Amount",
+  "schema:Decimal",
+  "schema:FieldWarning",
+  "schema:InventoryMethod",
+  "schema:MnmaMethod",
+  "schema:ProfitTaxPeriod"
+ ],
+ "examplesOmitted": {
+  "examples": 0,
+  "errorExamples": 2,
+  "next": "api.method {name: \"policy.set\", exampleFrom: 1}"
+ }
+}
