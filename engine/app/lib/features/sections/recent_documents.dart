@@ -74,7 +74,7 @@ final recentDocumentsProvider = FutureProvider.autoDispose
 const recentIdsMax = 100;
 
 /// A type name the columns «Вид» and «Контрагент» keep readable in a narrow
-/// block (with «Дата створення» and «Автор» they were cut to a few letters).
+/// block.
 const _readableName = 'Реалізація товарів';
 
 /// The latest documents of the given [types] of an organization, newest first;
@@ -248,9 +248,11 @@ class RecentDocumentsTable extends ConsumerWidget {
       rowTextStyle: (context, d) =>
           d.deletionMark ? GridStyle.of(context).deletedRowText : null,
       // Column order: date, number, operation kind, amount, counterparty,
-      // creation date, author, comment («Вид», in a section with several kinds,
-      // comes after the number; «Змінив» on request). A narrow window keeps the
-      // card's columns in view, and the rest move behind horizontal scrolling.
+      // comment («Вид», in a section with several kinds, comes after the
+      // number; «Дата створення», «Автор» and «Змінив» on request: the block
+      // says what the documents are, and with every column it would cut the
+      // kind and the counterparty). A narrow window keeps the card's columns in
+      // view, and the rest move behind horizontal scrolling.
       columns: [
         GridColumn(
           role: ColumnRole.mark,
@@ -326,6 +328,7 @@ class RecentDocumentsTable extends ConsumerWidget {
           label: 'Дата створення',
           value: (d) => Fmt.dateTime(d.createdAt),
           sortValue: (d) => d.createdAt,
+          hiddenByDefault: true,
           card: RowCardPlace.hidden,
         ),
         GridColumn(
@@ -333,6 +336,7 @@ class RecentDocumentsTable extends ConsumerWidget {
           label: 'Автор',
           value: (d) => d.createdBy ?? '',
           flex: 1,
+          hiddenByDefault: true,
           card: RowCardPlace.hidden,
         ),
         GridColumn(

@@ -45,17 +45,26 @@ flutter:
   # depend on fonts.gstatic.com. Liberation
   # Sans — SIL Open Font License 1.1 (assets/fonts/LICENSE-OFL.txt), the
   # same font as the PDF print forms.
+  #
+  # A browser downloads everything under `fonts:` before the first frame, so
+  # only what the first screen shows is here. The italics and the machine font
+  # are assets that `LateFonts` (lib/core/theme/late_fonts.dart) loads after it.
+  assets:
+    - assets/fonts/LiberationSans-Italic.ttf
+    - assets/fonts/LiberationSans-BoldItalic.ttf
+    # Machine text (`DsFont.mono`: JSON, XML, codes) — Liberation Mono of the
+    # same release, under the family name the code asks for. Without it a
+    # browser has no monospace font at all (CanvasKit draws «monospace» with
+    # the proportional fallback) and a desktop takes the system's, whose
+    # Cyrillic may be another font.
+    - assets/fonts/LiberationMono-Regular.ttf
+    - assets/fonts/LiberationMono-Bold.ttf
   fonts:
     - family: Liberation Sans
       fonts:
         - asset: assets/fonts/LiberationSans-Regular.ttf
         - asset: assets/fonts/LiberationSans-Bold.ttf
           weight: 700
-        - asset: assets/fonts/LiberationSans-Italic.ttf
-          style: italic
-        - asset: assets/fonts/LiberationSans-BoldItalic.ttf
-          weight: 700
-          style: italic
     # The font of the identity (`DsFont.brand`, the theme «virno»):
     # Inter Tight, SIL Open Font License 1.1
     # (assets/fonts/LICENSE-OFL-InterTight.txt), from google/fonts
@@ -70,14 +79,4 @@ flutter:
         - asset: assets/fonts/InterTight-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/InterTight-Bold.ttf
-          weight: 700
-    # Machine text (`DsFont.mono`: JSON, XML, codes) — Liberation Mono of
-    # the same release, under the family name the code asks for. Without it
-    # a browser has no monospace font at all (CanvasKit draws «monospace»
-    # with the proportional fallback) and a desktop takes the system's,
-    # whose Cyrillic may be another font.
-    - family: monospace
-      fonts:
-        - asset: assets/fonts/LiberationMono-Regular.ttf
-        - asset: assets/fonts/LiberationMono-Bold.ttf
           weight: 700

@@ -20,10 +20,11 @@
   <!--
     The colour of the window before the client starts: the top bar of
     the default «virno» (white). The client then sets it to the top bar of the chosen theme
-    (lib/core/ui/window_frame). No viewport tag here: the engine of Flutter
-    replaces it with its own, and the client adds viewport-fit=cover to that
-    one (the safe area of an iPhone, the same folder).
+    (lib/core/ui/window_frame). The viewport tag serves the start screen
+    below: the engine of Flutter replaces it with its own, and the client adds
+    viewport-fit=cover to that one (the safe area of an iPhone, the same folder).
   -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="virno — українська облікова система">
@@ -72,8 +73,114 @@
   <style>
     flt-semantics:not(:has(*)) { overflow: hidden !important; }
   </style>
+
+  <!--
+    The start asks for its files in turn: the bootstrap script names the
+    engine, the engine reads the list of the fonts, the list names the fonts.
+    Every step waits for a whole answer of the server. Here the browser is told
+    of all of them at once. Which files it needs is the choice of `flutter.js`
+    (`builds` of the build, `hasImageCodecs`, `hasChromiumBreakIterators`); a
+    file guessed wrong costs its download and nothing else. The fonts are those
+    of `fonts:` in pubspec.yaml (test/architecture/web_bootstrap_test.dart).
+  -->
+  <script>
+    (() => {
+      const ask = (rel, href, as) => {
+        const link = document.createElement('link');
+        link.rel = rel;
+        link.href = href;
+        if (as) link.as = as;
+        if (as !== 'script') link.crossOrigin = 'anonymous';
+        document.head.append(link);
+      };
+      const blink = navigator.vendor === 'Google Inc.' || navigator.userAgent.includes('Edg/');
+      const wasmGc = WebAssembly.validate(
+        new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]));
+      const chromium = blink && 'ImageDecoder' in window && 'v8BreakIterator' in Intl && 'Segmenter' in Intl;
+      if (blink && wasmGc) {
+        const engine = chromium ? 'skwasm' : 'skwasm_heavy';
+        ask('modulepreload', 'main.dart.mjs');
+        ask('preload', 'main.dart.wasm', 'fetch');
+        ask('modulepreload', `canvaskit/${engine}.js`);
+        ask('preload', `canvaskit/${engine}.wasm`, 'fetch');
+      } else {
+        const engine = chromium ? 'canvaskit/chromium' : 'canvaskit';
+        ask('preload', 'main.dart.js', 'script');
+        ask('modulepreload', `${engine}/canvaskit.js`);
+        ask('preload', `${engine}/canvaskit.wasm`, 'fetch');
+      }
+      for (const file of [
+        'FontManifest.json',
+        'assets/fonts/LiberationSans-Regular.ttf',
+        'assets/fonts/LiberationSans-Bold.ttf',
+        'assets/fonts/InterTight-Regular.ttf',
+        'assets/fonts/InterTight-SemiBold.ttf',
+        'assets/fonts/InterTight-Bold.ttf',
+        'fonts/MaterialIcons-Regular.otf',
+      ]) ask('preload', `assets/${file}`, 'fetch');
+      // The dark theme of this computer (`StoreKeys.themeVariant`): the start
+      // screen is dark too.
+      try {
+        if (localStorage.getItem('ui.theme') === '"evening"') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) { /* No storage: the default theme. */ }
+    })();
+  </script>
+
+  <!--
+    The start screen: the logo and a running line until the client draws its
+    first frame. Only `transform` and `opacity` move, so it stays smooth while
+    the browser compiles the program.
+  -->
+  <style>
+    #start {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 28px;
+      background: #F5F8F5; color: #12382F; transition: opacity .2s ease-out;
+    }
+    #start.done { opacity: 0; pointer-events: none; }
+    #start svg { width: 168px; animation: start-in .4s ease-out both; }
+    #start .mark { fill: #5A3FBF; }
+    #start .line {
+      width: 168px; height: 3px; border-radius: 2px; overflow: hidden;
+      background: rgb(90 63 191 / .16);
+    }
+    #start .line::after {
+      content: ''; display: block; width: 40%; height: 100%; border-radius: 2px;
+      background: #5A3FBF; animation: start-run 1.2s ease-in-out infinite;
+    }
+    .dark #start { background: #22231E; color: #F8F8F2; }
+    .dark #start .mark { fill: #C8B6F6; }
+    .dark #start .line { background: rgb(200 182 246 / .2); }
+    .dark #start .line::after { background: #C8B6F6; }
+    @keyframes start-in { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes start-run {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(250%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #start, #start svg { animation: none; transition: none; }
+      #start .line::after { width: 100%; animation: none; }
+    }
+  </style>
 </head>
 <body>
+  <!-- The logo is assets/brand/logo.svg. -->
+  <div id="start" role="status" aria-label="virno завантажується">
+    <svg viewBox="0 0 592.9 150" aria-hidden="true">
+      <path fill="currentColor" d="M151.8 146L151.8 3.1L184.7 3.1L184.7 146ZM221.5 3.1L244.9 3.1L250.7 28.7C251.1 25.3 258.5 0 279.4 0C287 0 298.7 3.3 301.6 4.2L298.6 27.5C295.7 26.6 283.1 23.4 275.6 23.4C261.4 23.4 254.9 40.4 254.4 43.5L254.4 146L221.5 146ZM320.8 3.1L347.4 3.1L352 15.4C354.2 12.4 367.6 0.2 393.3 0.2C422.1 0.2 437.1 15.6 437.1 48.2L437.1 146L404.3 146L404.3 54.9C404.3 29.7 398 21.4 382 21.4C365.4 21.4 353.6 32.1 353.6 32.8L353.6 146L320.8 146ZM462.9 74.5C462.9 27 486.1 0 527.8 0C569.9 0 592.9 27 592.9 74.5C592.9 121.7 568.6 149.1 527.8 149.1C486.1 149.1 462.9 122.1 462.9 74.5ZM557.5 74.5C557.5 33 549.5 17.2 527.8 17.2C506.2 17.2 498.2 33 498.2 74.3C498.2 116 506.6 132.1 527.8 132.1C549.1 132.1 557.5 116.2 557.5 74.5Z"/>
+      <path class="mark" d="M130.3 3.1C108 37.4 89.1 74.5 73.7 114C66.8 131.7 59.4 150 44.5 150C34.8 150 30.2 142 25.7 130.6C19.4 114.6 11.4 99.1 2.2 85.4C-1.8 79.4 -0.1 75.1 4.8 72C11.4 67.7 15.4 65.1 20.5 62.5C27.1 59.4 32 62.2 34.8 70C39.4 81.4 44 90 48.8 99.7C64.3 64.8 82.3 30.5 102.9 3.1C102.9 3.1 130.3 3.1 130.3 3.1Z"/>
+    </svg>
+    <div class="line"></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', () => {
+      const start = document.getElementById('start');
+      start.classList.add('done');
+      setTimeout(() => start.remove(), 250);
+    }, { once: true });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

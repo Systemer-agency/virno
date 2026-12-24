@@ -203,9 +203,9 @@ void main() {
     ]);
   });
 
-  testWidgets('the columns of #94: date, internal №, operation, sum, party, '
-      'date of creation, author, comment; the person\'s choice of columns is '
-      'read from `ui.prefs`', (tester) async {
+  testWidgets('the columns: date, internal №, operation, sum, party, comment; '
+      'the date of creation, the author and who changed it are there to '
+      'choose', (tester) async {
     final docs = [
       {
         'id': _id(0),
@@ -241,18 +241,57 @@ void main() {
       'Вид операції',
       'Сума',
       'Контрагент',
-      'Дата створення',
-      'Автор',
       'Коментар',
     ]);
     expect(recent.table.textAt(0, 'Вид операції'), 'Оплата постачальнику');
-    expect(recent.table.textAt(0, 'Автор'), 'Іваненко Марія');
-    expect(recent.table.textAt(0, 'Дата створення'), startsWith('02.03.2026'));
-    // «Змінив» is there to choose, hidden by default
     expect(
       recent.table.columnChoices.map((c) => (c.label, c.shown)),
-      contains(('Змінив', false)),
+      containsAll([
+        ('Дата створення', false),
+        ('Автор', false),
+        ('Змінив', false),
+      ]),
     );
+  });
+
+  testWidgets('the author and the date of creation are shown once chosen', (
+    tester,
+  ) async {
+    final rpc = _rpc(
+      docs: [
+        {
+          'id': _id(0),
+          'type': 'cash.bank_payment',
+          'typeLabel': 'Списання з банківського рахунку',
+          'number': 'ПД-000001',
+          'date': '2026-03-02',
+          'status': 'POSTED',
+          'total': '500.00',
+          'createdBy': {'id': 'u1', 'name': 'Іваненко Марія'},
+          'createdAt': '2026-03-02T09:15:00Z',
+        },
+      ],
+    );
+    final get = rpc.handlerOf('ui.prefs.get')!;
+    rpc.on('ui.prefs.get', (p) async {
+      final r = asJsonMap(await get(p));
+      return {
+        'values': {
+          ...asJsonMap(r['values']),
+          UiPrefKeys.columnView(RecentDocumentsTable.defaultColumnsId): {
+            'order': ['date', 'number', 'total', 'createdAt', 'author'],
+            'hidden': <String>[],
+          },
+        },
+      };
+    });
+    final (_, recent) = await _open(
+      tester,
+      rpc,
+      window: const Size(2560, 1440),
+    );
+    expect(recent.table.textAt(0, 'Автор'), 'Іваненко Марія');
+    expect(recent.table.textAt(0, 'Дата створення'), startsWith('02.03.2026'));
   });
 
   testWidgets('a stored choice of columns of «Нещодавні» applies', (
@@ -283,8 +322,6 @@ void main() {
       'Стан',
       'Сума',
       'Контрагент',
-      'Дата створення',
-      'Автор',
       'Дата',
       'Внутрішній №',
       'Вид',

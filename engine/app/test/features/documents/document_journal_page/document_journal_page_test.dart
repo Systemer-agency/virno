@@ -68,6 +68,19 @@ void main() {
     expect(deleted.textStyle?.decoration, TextDecoration.lineThrough);
   });
 
+  testWidgets('the journal of one kind does not repeat it in every row; the '
+      'journal of all documents names it', (tester) async {
+    final one = await pumpApp(
+      tester,
+      _rpc(),
+      location: '/documents?type=trade.sales_invoice',
+    );
+    expect(one.journal.table.shownColumns, isNot(contains('Вид документа')));
+    expect(one.journal.table.shownColumns, contains('Внутрішній №'));
+    final all = await pumpApp(tester, _rpc(), location: '/documents');
+    expect(all.journal.table.shownColumns, contains('Вид документа'));
+  });
+
   // A limitation stated in the «Платформа» help: the journal has no postings
   // panel for the selected document; the postings are in its form.
   testWidgets('a selected posted document shows no postings panel under the '

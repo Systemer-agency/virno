@@ -214,7 +214,58 @@
  },
  "catalogs": {
   "summary": "Контрагенти, номенклатура, договори, організації, норми законодавства й інші довідники",
-  "actions": [],
+  "actions": [
+   {
+    "code": "counterparty",
+    "label": "Контрагенти",
+    "hint": "покупці, постачальники та інші",
+    "order": 10,
+    "target": {
+     "kind": "CATALOG",
+     "type": "counterparty"
+    }
+   },
+   {
+    "code": "item",
+    "label": "Номенклатура",
+    "hint": "товари, матеріали, послуги",
+    "order": 20,
+    "target": {
+     "kind": "CATALOG",
+     "type": "item"
+    }
+   },
+   {
+    "code": "contract",
+    "label": "Договори",
+    "hint": "умови й строки розрахунків",
+    "order": 30,
+    "target": {
+     "kind": "CATALOG",
+     "type": "contract"
+    }
+   },
+   {
+    "code": "employee",
+    "label": "Працівники",
+    "hint": "кадрові дані",
+    "order": 40,
+    "target": {
+     "kind": "CATALOG",
+     "type": "employee"
+    }
+   },
+   {
+    "code": "warehouse",
+    "label": "Склади",
+    "hint": "місця зберігання запасів",
+    "order": 50,
+    "target": {
+     "kind": "CATALOG",
+     "type": "warehouse"
+    }
+   }
+  ],
   "signals": []
  },
  "admin": {

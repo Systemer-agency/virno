@@ -35,7 +35,7 @@ class DashboardOrgCard extends ConsumerWidget {
     ['accountantName'],
   ];
 
-  /// Labels shorter than the catalog's own ones (the card is narrow).
+  /// Labels shorter than the catalog's own ones (two columns of them).
   static const _labels = {
     'edrpou': 'ЄДРПОУ / РНОКПП',
     'ipn': 'ІПН',
@@ -66,34 +66,37 @@ class DashboardOrgCard extends ConsumerWidget {
       icon: Icons.business_outlined,
       actions: [
         if (opens)
-          ToolbarIconButton(
-            key: const Key('dash-org-open'),
-            tooltip: 'Відкрити картку організації',
-            icon: Icons.open_in_new,
-            onPressed: open,
+          keyedAction(
+            TextButton(
+              key: const Key('dash-org-all'),
+              onPressed: open,
+              child: const Text('Усі реквізити →'),
+            ),
           ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          KeyValueList(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          Widget part(List<(String, String)> lines) => KeyValueList(
             items: [for (final (label, value) in lines) KeyValue(label, value)],
-          ),
-          if (opens)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: keyedAction(
-                TextButton(
-                  key: const Key('dash-org-all'),
-                  onPressed: open,
-                  child: const Text('Усі реквізити →'),
-                ),
-              ),
-            ),
-        ],
+          );
+          if (box.maxWidth < _twoColumnsFrom) return part(lines);
+          final half = (lines.length + 1) ~/ 2;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: part(lines.sublist(0, half))),
+              const SizedBox(width: DsSpace.xxl),
+              Expanded(child: part(lines.sublist(half))),
+            ],
+          );
+        },
       ),
     );
   }
+
+  /// The width from which the details take two columns, so the card is a strip
+  /// under the panels and not a tall column of short lines.
+  static const double _twoColumnsFrom = 700;
 
   (FieldMeta, String)? _first(List<String> names, Map<String, FieldMeta> meta) {
     for (final n in names) {

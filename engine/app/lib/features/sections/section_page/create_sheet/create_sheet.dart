@@ -43,7 +43,7 @@ class CreateSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppDialog(
     key: const Key('ws-create-sheet'),
-    title: 'Створити',
+    title: workspaceActionsVerb(actions),
     size: DialogSize.medium,
     dismiss: DialogDismiss.close,
     padded: false,

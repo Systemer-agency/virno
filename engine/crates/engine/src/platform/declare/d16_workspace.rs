@@ -6,11 +6,11 @@
 //!   (`subjects`) and where (a place); a module has at most [`MAX_ACTIONS`] actions in a section.
 //! * **D02**: the code of a signal is unique; an object has one action in a section.
 //! * **D03**: the code of a signal is in the namespace of its module.
-//! * **D05**: the section, the object of an action (a document type, a processor, a report) and the
-//!   source of a group of deadlines exist; a new document is not of a system type; `preset` names a
-//!   field of the header and a value among its `enumValues`; the norms are declared, the
-//!   permissions of `subjects` are in the catalog; an action of a module does not name an object of
-//!   the core.
+//! * **D05**: the section, the object of an action (a document type, a processor, a report, a
+//!   catalog) and the source of a group of deadlines exist; a new document is not of a system type;
+//!   `preset` names a field of the header and a value among its `enumValues`; the norms are
+//!   declared, the permissions of `subjects` are in the catalog; an action of a module does not name
+//!   an object of the core.
 //! * **D06**: an object, a section or a source of deadlines of another module is a finding.
 //! * **D12**: so are two actions or two signals with one `order` in one section, because the order
 //!   of the page would depend on the order of the modules.
@@ -97,6 +97,7 @@ fn object_owner(b: &AppBuilder, o: &ActionObject) -> Option<(String, bool)> {
             .map(|e| (e.meta.module.clone(), e.meta.is_system())),
         ActionObject::Processor(c) => b.processors.get(c).map(|p| (p.module.clone(), false)),
         ActionObject::Report(c) => b.reports.get(c).map(|e| (e.meta.module.clone(), false)),
+        ActionObject::Catalog(c) => b.catalogs.get(c).map(|e| (e.meta.module.clone(), false)),
     }
 }
 

@@ -144,6 +144,8 @@ class _Dashboard extends ConsumerWidget {
           title: 'Робочий стіл',
           subtitle: [?org?.name, 'робочий період ${period.label}'].join(' · '),
           actions: const [ActionButtons()],
+          // The panels come in one after another themselves.
+          enters: false,
           child: DsDataSwitcher(
             state: waiting,
             child: waiting
@@ -178,7 +180,6 @@ class _Dashboard extends ConsumerWidget {
     List<DashboardPanel> panels,
     bool Function(MenuObject object) shows,
   ) {
-    const gap = SizedBox(width: DsPage.gap, height: DsPage.gap);
     final org = this.org!;
     final profile = OrgProfile.of(org);
     final ctx = _panelContext;
@@ -220,50 +221,37 @@ class _Dashboard extends ConsumerWidget {
         : null;
     final unposted = journalShown ? DashboardUnpostedCard(dashKey: _key) : null;
     const favourites = DashboardFavouritesCard();
-    if (width < oneColumnBelow) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          hint,
-          current,
-          gap,
-          for (final p in overBalances) ...[p, gap],
-          ?balances,
-          if (balances != null) gap,
-          ?closing,
-          if (closing != null) gap,
-          ?unposted,
-          if (unposted != null) gap,
-          for (final p in besideUnposted) ...[p, gap],
-          overview,
-          gap,
-          favourites,
-        ],
-      );
-    }
+    final wide = width >= oneColumnBelow;
     final beside = [?unposted, ...besideUnposted];
+    final state = [current, ?closing, favourites];
+    // What needs an answer today comes first (the tax of a ФОП, the money and
+    // the debts, the documents not posted), then the state of the period, and
+    // the details of the organization, which seldom change, last. A narrow
+    // window keeps the order, one panel under another.
+    final rows = [
+      ...overBalances,
+      ?balances,
+      if (wide && beside.length > 1)
+        EqualHeightRow(
+          flex: [if (unposted != null) 3, for (final _ in besideUnposted) 2],
+          children: beside,
+        )
+      else
+        ...beside,
+      if (wide)
+        EqualHeightRow(key: const Key('dash-state-row'), children: state)
+      else
+        ...state,
+      overview,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         hint,
-        // The three top panels have one height (the tallest one's).
-        EqualHeightRow(
-          key: const Key('dash-top-row'),
-          children: [current, ?closing, overview],
-        ),
-        gap,
-        for (final p in overBalances) ...[p, gap],
-        ?balances,
-        if (balances != null) gap,
-        if (beside.length > 1)
-          EqualHeightRow(
-            flex: [if (unposted != null) 3, for (final _ in besideUnposted) 2],
-            children: beside,
-          )
-        else
-          ...beside,
-        if (beside.isNotEmpty) gap,
-        favourites,
+        for (final (i, row) in rows.indexed) ...[
+          if (i > 0) const SizedBox(height: DsPage.gap),
+          DsEnter(index: i, child: row),
+        ],
       ],
     );
   }

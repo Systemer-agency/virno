@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/async_view/async_view.dart';
 import '../../../shell/routes.dart';
 import '../dashboard_data.dart';
+import '../equal_height_row.dart';
 
 // --- key balances --------------------------------------------------------------
 
@@ -152,15 +153,7 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
                         ),
                     ],
                   )
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (var i = 0; i < tiles.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 12),
-                        Expanded(child: tiles[i]),
-                      ],
-                    ],
-                  ),
+                : EqualHeightRow(children: tiles),
           );
         },
       ),

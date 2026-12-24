@@ -228,7 +228,10 @@ class _ListBuilderState<T> extends State<ListBuilder<T>> {
                 runSpacing: DsSpace.md,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (actions.isNotEmpty) const ActionButtons(),
+                  // On a phone the rows are the page: the main button stays,
+                  // the others are in «⋮» (and in the menu of a row).
+                  if (actions.isNotEmpty)
+                    const ActionFold(child: ActionButtons()),
                   ?filters,
                 ],
               ),

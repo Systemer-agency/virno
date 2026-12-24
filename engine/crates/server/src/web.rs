@@ -21,10 +21,10 @@
 //!   and no body on a matching `If-None-Match`. A repeated start downloads nothing, and `no-cache`
 //!   stays.
 //! * The variant for `Accept-Encoding`: a compressed copy that the build made next to the file
-//!   (`<file>.br`, `<file>.gz`, the release script `compress-web.js`; used only if not older than
-//!   the file by more than [`COPY_SLACK_SECS`]); otherwise, for a text or wasm file of at least
-//!   [`crate::compress::MIN_BYTES`], a copy compressed here once and kept in memory by the file
-//!   hash (at most [`PACKED_BYTES`]). Every file response has `Vary: Accept-Encoding` and the
+//!   (`<file>.br`, `<file>.gz`, `cargo xtask web-compress` in `make build-web`; used only if not
+//!   older than the file by more than [`COPY_SLACK_SECS`]); otherwise, for a text or wasm file of
+//!   at least [`crate::compress::MIN_BYTES`], a copy compressed here once and kept in memory by the
+//!   file hash (at most [`PACKED_BYTES`]). Every file response has `Vary: Accept-Encoding` and the
 //!   `Content-Length` of what is sent, and a compressed one also has `Content-Encoding`. A request
 //!   without `Accept-Encoding` (or with only `identity`) gets the file as it is.
 //! * **A release binary holds the copies instead of the files** (`build.rs`, `web_embed`): a file

@@ -6145,6 +6145,8 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 name = "xtask"
 version = "0.23.0"
 dependencies = [
+ "brotli",
+ "flate2",
  "serde_json",
  "toml 1.2.3+spec-1.1.0",
 ]

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,6 +31,7 @@ class SectionIndex extends StatefulWidget {
     required this.onStar,
     this.columns = 1,
     this.accordion = false,
+    this.unfolded = false,
   });
 
   final SectionInfo section;
@@ -50,6 +53,11 @@ class SectionIndex extends StatefulWidget {
   /// The groups fold to their rows (a phone).
   final bool accordion;
 
+  /// Whether the groups of the [accordion] start unfolded: in a section whose
+  /// page is the index alone («Довідники», «Адміністрування»), folded groups
+  /// would leave the page empty.
+  final bool unfolded;
+
   @override
   State<SectionIndex> createState() => SectionIndexState();
 }
@@ -67,8 +75,11 @@ class SectionIndexState extends State<SectionIndex> {
     super.dispose();
   }
 
-  /// The groups unfolded on a phone, by their codes.
-  final _open = <String>{};
+  /// The groups on a phone that the user folded or unfolded against
+  /// [SectionIndex.unfolded], by their codes.
+  final _toggled = <String>{};
+
+  bool _isOpen(String code) => widget.unfolded != _toggled.contains(code);
 
   /// The position of group [code]'s row in the order of the entries.
   final _headerAt = <String, int>{};
@@ -86,7 +97,7 @@ class SectionIndexState extends State<SectionIndex> {
     final groups = <Widget>[];
     final rowsOf = <List<Widget>>[];
     for (final g in section.groups) {
-      final open = !accordion || _open.contains(g.code);
+      final open = !accordion || _isOpen(g.code);
       int? header;
       if (accordion) {
         header = index++;
@@ -170,55 +181,42 @@ class SectionIndexState extends State<SectionIndex> {
   }
 
   /// Lays the groups out in [widget.columns] side-by-side columns, like
-  /// newspaper columns: down the first column and on to the next, with columns
-  /// of about equal length. A long group continues at the top of the next
-  /// column (without repeating its title), and a short one leaves no gap beside
-  /// a long one. The order of the entries, and of ↑ ↓, is the menu order.
+  /// newspaper columns: down the first column and on to the next, all as short
+  /// as the entries allow ([_fill]). A long group continues at the top of the
+  /// next column (without repeating its title), and a short one leaves no gap
+  /// beside a long one. The order of the entries, and of ↑ ↓, is the menu order.
   Widget _columns(List<SectionGroup> groups, List<List<Widget>> rowsOf) {
     final columns = widget.columns;
-    // A group title weighs about one and a half entries.
-    const title = 1.5;
+    final sizes = [for (final rows in rowsOf) rows.length];
     var total = 0.0;
-    for (final rows in rowsOf) {
-      total += title + rows.length;
+    for (final n in sizes) {
+      total += _titleWeight + n;
     }
-    final target = total / columns;
-    final split = <List<Widget>>[[]];
-    var load = 0.0;
-    for (final (gi, g) in groups.indexed) {
-      final rows = rowsOf[gi];
-      var from = 0;
-      var first = true;
-      while (from < rows.length || (first && rows.isEmpty)) {
-        final room = target - load - (first ? title : 0);
-        final open = split.length < columns;
-        // A new column when this one is full: never a title alone at the bottom
-        // (at least two of its entries under it).
-        if (open && split.last.isNotEmpty && room < (first ? 2 : 1)) {
-          split.add([]);
-          load = 0;
-          continue;
-        }
-        var take = open ? room.floor().clamp(1, rows.length - from) : 0;
-        if (!open || take >= rows.length - from - 1) take = rows.length - from;
-        split.last.add(
-          _Group(
-            key: Key(
-              first
-                  ? 'section-group-${g.code}'
-                  : 'section-group-${g.code}-$from',
+    // The lowest height at which the entries fit into the columns: from the
+    // even share up, by half an entry (at the height of everything one column
+    // is enough).
+    var height = (total / columns * 2).ceil() / 2;
+    var slices = _fill(sizes, height);
+    while (slices.length > columns && height < total) {
+      height += 0.5;
+      slices = _fill(sizes, height);
+    }
+    final split = <List<Widget>>[
+      for (final column in slices)
+        [
+          for (final (:group, :from, :to) in column)
+            _Group(
+              key: Key(
+                from == 0
+                    ? 'section-group-${groups[group].code}'
+                    : 'section-group-${groups[group].code}-$from',
+              ),
+              group: groups[group],
+              titled: from == 0,
+              rows: rowsOf[group].sublist(from, to),
             ),
-            group: g,
-            titled: first,
-            rows: rows.sublist(from, from + take),
-          ),
-        );
-        load += (first ? title : 0) + take;
-        from += take;
-        first = false;
-        if (rows.isEmpty) break;
-      }
-    }
+        ],
+    ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -242,14 +240,51 @@ class SectionIndexState extends State<SectionIndex> {
     );
   }
 
+  /// How much a group title weighs against an entry: about one and a half.
+  static const double _titleWeight = 1.5;
+
+  /// The entries of groups of [sizes] in columns at most [height] high (in
+  /// entries). A title never stands alone at the bottom of a column, nor with a
+  /// single one of its many entries, and a group does not leave a single entry
+  /// for the next column.
+  static List<List<({int group, int from, int to})>> _fill(
+    List<int> sizes,
+    double height,
+  ) {
+    final columns = <List<({int group, int from, int to})>>[[]];
+    var load = 0.0;
+    for (final (group, size) in sizes.indexed) {
+      var from = 0;
+      do {
+        final title = from == 0 ? _titleWeight : 0.0;
+        final left = size - from;
+        var take = (height - load - title).floor().clamp(0, left);
+        if (left - take == 1) take--;
+        final least = math.min(2, left);
+        if (take < least) {
+          if (columns.last.isNotEmpty) {
+            columns.add([]);
+            load = 0;
+            continue;
+          }
+          take = least;
+        }
+        columns.last.add((group: group, from: from, to: from + take));
+        load += title + take;
+        from += take;
+      } while (from < size);
+    }
+    return columns;
+  }
+
   /// Unfolds group [code] or folds it back; if the keyboard focus is inside a
   /// folding group, it moves to the group's row.
   void _toggle(String code) {
     final header = _headerAt[code];
     setState(() {
-      if (!_open.remove(code)) _open.add(code);
+      if (!_toggled.remove(code)) _toggled.add(code);
     });
-    if (header == null || _open.contains(code)) return;
+    if (header == null || _isOpen(code)) return;
     final inside = _focus.focusedIndex;
     if (inside != null && inside != header) _focus.node(header).requestFocus();
   }
@@ -295,12 +330,10 @@ class SectionIndexState extends State<SectionIndex> {
     }
     final group = groupOf(at);
     switch (event.logicalKey) {
-      case LogicalKeyboardKey.arrowRight
-          when group != null && !_open.contains(group):
+      case LogicalKeyboardKey.arrowRight when group != null && !_isOpen(group):
         _toggle(group);
         return KeyEventResult.handled;
-      case LogicalKeyboardKey.arrowLeft
-          when group != null && _open.contains(group):
+      case LogicalKeyboardKey.arrowLeft when group != null && _isOpen(group):
         _toggle(group);
         return KeyEventResult.handled;
       case LogicalKeyboardKey.arrowUp ||
