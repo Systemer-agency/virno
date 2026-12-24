@@ -254,7 +254,7 @@ pub fn esv_annex_facts(
         }
         Some(_) | None => dates::first_day_of_month(run_from),
     };
-    // Months before accounting started in chekchek come from the opening data: the stretch begins
+    // Months before accounting started in virno come from the opening data: the stretch begins
     // with the first status, which is the start of accounting, not the state registration on its
     // day. So these months extend the period back, but never before the day the payer became a
     // single tax payer by its registration in the year (пп. 298.1.2 ПКУ: the month of the
@@ -436,7 +436,7 @@ fn fop_tag(line: &FormLine<FopDeclarationForm>) -> Option<LineTag> {
 }
 
 /// The description of the form of a FOP, F0103309 or F0103407 (`code`), with its annex 1 (`annex`):
-/// every tag of the body that chekchek does not fill from the card stands on the form by its line
+/// every tag of the body that virno does not fill from the card stands on the form by its line
 /// (field) and its name word for word (наказ № 578 у ред. № 57, f445117n51.pdf). The rows 01–29
 /// come from the module's catalog of lines ([`ROWS`]), which the computation, the document and the
 /// print form also use.

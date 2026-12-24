@@ -101,7 +101,7 @@ impl Invariant for CustomsVatMatchesLedger {
             .level(Level::L2)
             .gate(Gate::Commit)
             // The register and the entry are written in one loop, so a difference is a defect in
-            // chekchek. Every accounting scenario and the 5 demo templates give 0 findings.
+            // virno. Every accounting scenario and the 5 demo templates give 0 findings.
             .outcome(Outcome::Bug)
             .since("0.5.0")
             .cost(Cost::PerRecorder)

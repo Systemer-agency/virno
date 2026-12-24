@@ -3,7 +3,7 @@
 //! on a date, with the term in days (general, or special for the goods), the last day of the limit
 //! term, the days left or overdue and the penalty estimate (Закон № 2473-VIII ст. 13 ч. 5;
 //! Постанова НБУ № 18 п. 14-2, 14-6). The read model is [`crate::queries::fx_supervision`].
-//! chekchek does not book the penalty: the tax authority decides it in an audit act (ст. 13 ч. 8).
+//! virno does not book the penalty: the tax authority decides it in an audit act (ст. 13 ч. 8).
 
 use chrono::NaiveDate;
 use engine::kinds::Organization;

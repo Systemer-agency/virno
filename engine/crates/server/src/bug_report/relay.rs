@@ -3,7 +3,7 @@
 //! setting (`OBLIK_BUG_RELAY_URL`, compiled in with `option_env!` by the release script
 //! `build.sh`); the same variable at run time overrides it (a test against a fake backend). A build
 //! that names no address and has no repositories set at start ([`super::github`]) takes no reports:
-//! the program sends the user to the public issues page.
+//! the program sends the user to the support page.
 //!
 //! What is sent: the text the user wrote, the contact they gave, the versions of the program and
 //! the system, the screen, the technical journal (`client` and `server` of the report, as the user
@@ -179,7 +179,7 @@ pub fn send(cfg: &RelayConfig, report: &Report, install: &str) -> Result<(), Api
     let agent: ureq::Agent = crate::https::agent_config()
         .timeout_global(Some(cfg.timeout))
         .http_status_as_error(false)
-        .user_agent(concat!("chekchek/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("virno/", env!("CARGO_PKG_VERSION")))
         .build()
         .into();
     let mut response = agent
@@ -238,13 +238,12 @@ mod tests {
         let none = |_: &str| None;
         assert_eq!(RelayConfig::with_env(&none, None), None);
         assert_eq!(RelayConfig::with_env(&none, Some(" ")), None);
-        let built =
-            RelayConfig::with_env(&none, Some("https://chekchek.example/api/bug/")).unwrap();
-        assert_eq!(built.url, "https://chekchek.example/api/bug");
-        assert_eq!(built.host(), "chekchek.example");
+        let built = RelayConfig::with_env(&none, Some("https://virno.example/api/bug/")).unwrap();
+        assert_eq!(built.url, "https://virno.example/api/bug");
+        assert_eq!(built.host(), "virno.example");
         let start =
             |k: &str| (k == RELAY_URL_ENV).then(|| "http://127.0.0.1:9/api/bug".to_string());
-        let cfg = RelayConfig::with_env(&start, Some("https://chekchek.example/api/bug")).unwrap();
+        let cfg = RelayConfig::with_env(&start, Some("https://virno.example/api/bug")).unwrap();
         assert_eq!(
             (cfg.url.as_str(), cfg.host()),
             ("http://127.0.0.1:9/api/bug", "127.0.0.1")

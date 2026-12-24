@@ -27,7 +27,7 @@ Future<Directory> privateTempFolder(String kind) async {
 /// permissions, which let other users of the computer read it; on Windows the
 /// temporary folder already belongs to the user alone.
 Future<Directory> _make(String kind) async {
-  final folder = await Directory.systemTemp.createTemp('chekchek-$kind-');
+  final folder = await Directory.systemTemp.createTemp('virno-$kind-');
   if (Platform.isWindows) return folder;
   final closed = await Process.run('chmod', ['700', folder.path]);
   if (closed.exitCode != 0) {

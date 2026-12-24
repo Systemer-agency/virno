@@ -51,7 +51,7 @@ const _channelUrl = 'http://127.0.0.1:17383/test-channel';
 /// The shape of `api.prompt {transport: "HTTP"}`: the address and the token
 /// as placeholders, JSON in single braces.
 const _prompt =
-    'Ви — помічник бухгалтера в програмі chekchek.\n\n'
+    'Ви — помічник бухгалтера в програмі virno.\n\n'
     'JSON-RPC 2.0 через HTTP. Кожен виклик:\n\n'
     'POST {{url}}\n'
     'Authorization: Bearer {{token}}\n'

@@ -344,7 +344,7 @@ impl PrintForm for AdvanceReportForm {
 
         // The redaction of the form on the report date: before 13.07.2023 it says «коштів,
         // виданих…» instead of «коштів / електронних грошей» of наказ № 239. The issue and return
-        // documents keep their chekchek names (the bank document was «платіжне доручення» before
+        // documents keep their virno names (the bank document was «платіжне доручення» before
         // the Закон № 1591-IX, unverified).
         let redaction = ADVANCE_REPORT_REDACTION.on(ctx, doc.date)?;
         let earlier = !redaction.is_some_and(AdvanceReportFormRedaction::is_2023);

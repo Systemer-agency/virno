@@ -45,13 +45,13 @@ pub(crate) fn reporter(ctx: &Ctx<'_>) -> Result<Arc<Reporter>, Error> {
 pub(crate) fn github_of(r: &Reporter) -> Result<&crate::bug_report::GithubConfig, Error> {
     r.github().ok_or_else(|| {
         Error::business(
-            "Повідомлення цієї програми йдуть через сервер chekchek: власні токени GitHub не потрібні",
+            "Повідомлення цієї програми йдуть через сервер virno: власні токени GitHub не потрібні",
         )
     })
 }
 
 /// The error of a server without an outbox, because the build names no report repository (the open
-/// build, `crate::bug_report::github`): the user describes the problem on the public issues page,
+/// build, `crate::bug_report::github`): the user describes the problem on the support page,
 /// the same one the client opens (`system.info.get` `issuesUrl`).
 pub(crate) fn reports_off() -> Error {
     Error::business(format!(

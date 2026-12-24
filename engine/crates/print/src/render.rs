@@ -214,7 +214,7 @@ pub fn render(source: &PrintSource) -> Result<Rendered> {
     }
     let options = typst_pdf::PdfOptions {
         ident: Smart::Custom(source.file_name.clone()),
-        creator: Smart::Custom(Some("chekchek".to_string())),
+        creator: Smart::Custom(Some("virno".to_string())),
         timestamp: None,
         tagged: false,
         ..Default::default()

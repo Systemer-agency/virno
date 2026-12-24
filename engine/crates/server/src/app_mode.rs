@@ -389,7 +389,7 @@ pub fn run(opts: AppOptions, composition: &Composition) -> Result<Outcome, Serve
     // after this, once the lock of the data directory is gone.
     state.shutdown_bases();
     tracing::info!("ledgerd app зупинено");
-    println!("chekchek зупинено. Дані збережено.");
+    println!("virno зупинено. Дані збережено.");
     drop(lock);
     Ok(Outcome::Stopped)
 }
@@ -400,8 +400,8 @@ pub fn run(opts: AppOptions, composition: &Composition) -> Result<Outcome, Serve
 /// `secrets.json` beside the outbox (in the data directory for `ledgerd app`, in the directory of
 /// the database for `ledgerd serve`). With a `catalog`, the catalog of the data directory keeps the
 /// delivery state; `None` keeps it in the outbox files (`ledgerd serve --db`). Returns `None` if
-/// neither delivery is configured: there is no outbox, and the program sends the user to the public
-/// issues page.
+/// neither delivery is configured: there is no outbox, and the program sends the user to the
+/// support page.
 pub fn start_bug_reports(
     dir: PathBuf,
     catalog: Option<std::sync::Arc<crate::catalog::Catalog>>,
@@ -410,7 +410,7 @@ pub fn start_bug_reports(
     let Some(delivery) = Delivery::from_env() else {
         tracing::info!(
             issues = crate::issues_url(),
-            "повідомлення про проблему в цій збірці вимкнено: сторінка issues"
+            "повідомлення про проблему в цій збірці вимкнено: сторінка підтримки"
         );
         return None;
     };
@@ -736,11 +736,7 @@ fn print_banner(
     let logs = layout.logs_dir();
     let mut out = std::io::stdout().lock();
     let _ = writeln!(out, "{line}");
-    let _ = writeln!(
-        out,
-        "  chekchek {} запущено: {url}",
-        env!("CARGO_PKG_VERSION")
-    );
+    let _ = writeln!(out, "  virno {} запущено: {url}", env!("CARGO_PKG_VERSION"));
     if let Some(lan) = lan_url {
         let _ = writeln!(out, "  У мережі: {lan} (для колег)");
     }
@@ -792,7 +788,7 @@ fn already_running(layout: &Layout, open_browser: bool) -> Result<Outcome, Serve
             if open_browser && let Err(e) = desktop::open_browser(&open) {
                 tracing::warn!("браузер не відкрито: {e}");
             }
-            println!("chekchek уже запущено: {url}");
+            println!("virno уже запущено: {url}");
             let mut event = serde_json::json!({"event": "alreadyRunning", "url": url});
             if let (Some(t), Some(map)) = (&token, event.as_object_mut()) {
                 map.insert("localToken".into(), t.expose().into());

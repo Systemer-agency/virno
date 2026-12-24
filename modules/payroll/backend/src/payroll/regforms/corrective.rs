@@ -37,7 +37,7 @@
 //! * п. 11 пп. 1: 4ДФ, розділ I: to exclude a row, «у графі 10 указати „1“»; to enter one, «„0“»;
 //!   to replace one, two rows.
 //!
-//! chekchek reads what the tax office already holds for the period from the files of the journal of
+//! virno reads what the tax office already holds for the period from the files of the journal of
 //! submissions (filed, not rejected), as it does for Д5. The rows are compared as they are written
 //! to the file: the texts through the windows-1251 substitutions, the numbers without trailing
 //! zeros.

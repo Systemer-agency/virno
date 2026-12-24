@@ -14,7 +14,7 @@ import '../../../support/fixtures.dart';
 import '../../../support/test_app.dart';
 import 'theme_picker_harness.dart';
 
-const _store = {'session.period': '2026-03', 'ui.theme': 'chekchek'};
+const _store = {'session.period': '2026-03', 'ui.theme': 'virno'};
 
 final _labels = [for (final t in DsThemes.all) t.label];
 
@@ -28,16 +28,16 @@ void main() {
     final list = await shell.openThemes();
     expect(app.screen.first(AppSheetHarness.kind).title, 'Тема');
     expect(list.labels, _labels);
-    expect(list.checked, ['chekchek']);
-    // «chek chek» is the logo word in one line, in the text colour of its entry
+    expect(list.checked, ['virno']);
+    // «virno» is the logo word in one line, in the text colour of its entry
     // (for the current one, the selection accent); the other names are plain
     // text.
-    expect(list.wordmarks, ['chekchek']);
+    expect(list.wordmarks, ['virno']);
     expect(
-      list.wordmarkOf('chekchek').color,
-      AppThemeVariant.chekchek.spec.scheme.primary,
+      list.wordmarkOf('virno').color,
+      AppThemeVariant.virno.spec.scheme.primary,
     );
-    expect(list.spokenOf('chekchek'), 'chekchek');
+    expect(list.spokenOf('virno'), 'virno');
 
     await list.choose('Каламар');
     expect(list.isOpen, isFalse);
@@ -55,7 +55,7 @@ void main() {
     var list = await shell.openThemes();
     await list.press(LogicalKeyboardKey.escape);
     expect(list.isOpen, isFalse);
-    expect(app.store.getString('ui.theme'), 'chekchek');
+    expect(app.store.getString('ui.theme'), 'virno');
 
     list = await shell.openThemes();
     await list.press(LogicalKeyboardKey.arrowDown);
@@ -77,16 +77,16 @@ void main() {
       ThemePickerHarness.kind,
       const Key('pref-theme'),
     );
-    expect(field.selectedLabel, 'chekchek');
+    expect(field.selectedLabel, 'virno');
     await field.focus();
     await field.press(LogicalKeyboardKey.enter);
     final list = ThemeListHarness(tester);
-    expect(list.checked, ['chekchek']);
-    expect(list.wordmarks, ['chekchek']);
-    expect(list.spokenOf('chekchek'), 'chekchek');
+    expect(list.checked, ['virno']);
+    expect(list.wordmarks, ['virno']);
+    expect(list.spokenOf('virno'), 'virno');
     await field.press(LogicalKeyboardKey.escape);
     expect(list.isOpen, isFalse);
-    expect(app.store.getString('ui.theme'), 'chekchek');
+    expect(app.store.getString('ui.theme'), 'virno');
 
     await field.focus();
     await field.press(LogicalKeyboardKey.enter);
@@ -113,7 +113,7 @@ void main() {
     final list = ThemeListHarness(tester);
     expect(app.screen.first(AppSheetHarness.kind).title, 'Тема');
     expect(list.labels, _labels);
-    expect(list.checked, ['chekchek']);
+    expect(list.checked, ['virno']);
     await list.choose('Каламар');
     expect(app.screen.has(AppSheetHarness.kind), isFalse);
     expect(app.store.getString('ui.theme'), 'inkwell');

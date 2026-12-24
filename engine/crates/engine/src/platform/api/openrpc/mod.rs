@@ -277,7 +277,7 @@ pub struct Concept {
 /// What the program is (`api.overview.system`, `info` of the OpenRPC document).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Product {
-    /// «chekchek».
+    /// «virno».
     pub name: String,
     /// One paragraph: what the system does.
     pub summary: String,

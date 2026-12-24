@@ -35,7 +35,7 @@ String reportsOffSettingsText(String? issuesUrl) => [
 /// What the tab says when reports go to the program's report server
 /// (`bugReportsVia: RELAY`): the user needs no token.
 const reportsRelaySettingsText =
-    'Повідомлення про проблему йдуть на сервер повідомлень chekchek, тож '
+    'Повідомлення про проблему йдуть на сервер повідомлень virno, тож '
     'токени тут не потрібні. Що саме надсилається, видно у вікні '
     '«Повідомити про проблему» до надсилання.';
 
@@ -69,7 +69,7 @@ List<(String, String)> bugTokenSteps(BuildContext context, BugTokenState s) {
     ),
     (
       'Назва і строк дії',
-      'Note: «chekchek — повідомлення про проблему». Expiration: до кінця тестування '
+      'Note: «virno — повідомлення про проблему». Expiration: до кінця тестування '
           '(наприклад, 90 днів), не «No expiration».',
     ),
     (
@@ -95,7 +95,7 @@ List<(String, String)> bugTokenSteps(BuildContext context, BugTokenState s) {
 const bugTokenRisk =
     'Право «repo» дає токенові доступ до всіх приватних репозиторіїв вашого '
     'акаунта, не лише до цих двох. Тому створіть окремий токен лише для '
-    'chekchek і зі строком дії. Він зберігається на цьому комп\'ютері у '
+    'virno і зі строком дії. Він зберігається на цьому комп\'ютері у '
     'файлі, який може читати лише ваш користувач ОС, і надсилається лише на '
     'GitHub. Коли тестування скінчиться, натисніть «Скинути до вбудованих» і '
     'видаліть токен на GitHub (Settings → Developer settings → Personal '

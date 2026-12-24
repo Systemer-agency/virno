@@ -4,7 +4,7 @@ import 'package:oblik/core/ui/ds/ds.dart';
 
 import '../../../../../harness_core/harness.dart';
 
-/// `BrandLogo`: the vertical «chek / chek» of the identity.
+/// `BrandLogo`: the logo «virno».
 class BrandLogoHarness extends Harness {
   BrandLogoHarness(super.tester, super.root, super.description);
 

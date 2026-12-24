@@ -36,7 +36,7 @@ void main() {
     for (final step in InstallInstructionsDialog.steps) {
       expect(steps, showsText(step));
     }
-    expect(steps, showsTextContaining('як chekchek'));
+    expect(steps, showsTextContaining('як virno'));
     expect(steps.shareIcon, isShown);
     await steps.close();
     expect(

@@ -88,7 +88,7 @@ pub fn deadline<C: PostingReads + ?Sized>(
     let Some((_, last)) = quarter_range(year, quarter) else {
         return Ok(None);
     };
-    // Before the I quarter of 2025 the form chekchek builds was not in force
+    // Before the I quarter of 2025 the form virno builds was not in force
     // (`STAT_9ZEZ_BEFORE_2025`), so there is no deadline.
     let Some(day) = STAT_9ZEZ_DUE_DAY.on(ctx, last)? else {
         return Ok(None);

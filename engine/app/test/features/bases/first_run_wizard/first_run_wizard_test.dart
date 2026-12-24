@@ -95,7 +95,7 @@ FakeRpc firstStart({
     ..on(
       'infobase.list',
       (_) => {
-        'dataDir': '~/.local/share/chekchek',
+        'dataDir': '~/.local/share/virno',
         'bases': [?made],
       },
     )

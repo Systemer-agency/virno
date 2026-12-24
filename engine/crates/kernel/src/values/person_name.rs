@@ -261,7 +261,7 @@ impl<'de> Deserialize<'de> for PersonName {
 /// The only ways to make one are [`SignatoryName::of`] (or [`PersonName::signatory`]) and, for an
 /// official form whose norm names the person otherwise, [`SignatoryName::on_blank`]: the name is
 /// entered as in ЄДР («Кейсенко Ірина Сергіївна») or already in signature form («Ірина КЕЙСЕНКО»),
-/// and chekchek composes the signature itself. Every name under a signature in a print form and
+/// and virno composes the signature itself. Every name under a signature in a print form and
 /// every signatory of an XML file (`HBOS`, `HBUH`, `RUK`) is of this type, so a `String` built any
 /// other way cannot get there.
 #[must_use]

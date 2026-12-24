@@ -1,20 +1,19 @@
-# Code owners of chekchek Community Edition.
+# Code owners of virno.
 #
-# Every pull request asks the maintainers for a review; the `ce-main`
-# ruleset requires a code owner's approval. The team must exist in the
-# organization and have write access to this repository, otherwise GitHub
-# ignores the line.
+# Every pull request asks both maintainers for a review; an approval of either
+# one is enough. Each needs write access to this repository, otherwise GitHub
+# ignores the line. GitHub does not let the author of a pull request approve it.
 #
 # The last matching pattern wins: the security-sensitive paths stay at the
 # end, so a later per-module owner above them cannot take them over.
 
-*                   @chekchekua/ce-maintainers
+*                   @krupka-systemer @ITgrator
 
 # Security-sensitive paths: CI, dependency updates, licences and the CLA.
-/.github/           @chekchekua/ce-maintainers
-/LICENSE            @chekchekua/ce-maintainers
-/LICENSES/          @chekchekua/ce-maintainers
-/NOTICE             @chekchekua/ce-maintainers
-/REUSE.toml         @chekchekua/ce-maintainers
-/SECURITY.md        @chekchekua/ce-maintainers
-/CONTRIBUTING.md    @chekchekua/ce-maintainers
+/.github/           @krupka-systemer @ITgrator
+/LICENSE            @krupka-systemer @ITgrator
+/LICENSES/          @krupka-systemer @ITgrator
+/NOTICE             @krupka-systemer @ITgrator
+/REUSE.toml         @krupka-systemer @ITgrator
+/SECURITY.md        @krupka-systemer @ITgrator
+/CONTRIBUTING.md    @krupka-systemer @ITgrator

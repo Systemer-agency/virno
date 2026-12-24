@@ -933,7 +933,7 @@ pub const NO_CLIENT_PAGE: &str = r#"<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>chekchek — веб-клієнт не вбудовано</title>
+<title>virno — веб-клієнт не вбудовано</title>
 <style>
   body { font-family: "Liberation Sans", Arial, sans-serif; max-width: 42rem; margin: 3rem auto;
          padding: 0 1rem; line-height: 1.5; color: #1f2933; background: #fff; }
@@ -943,7 +943,7 @@ pub const NO_CLIENT_PAGE: &str = r#"<!doctype html>
 </head>
 <body>
 <h1>Веб-клієнт не вбудовано в цю збірку</h1>
-<p>Сервер chekchek працює: обліковий рушій і API доступні за цією адресою
+<p>Сервер virno працює: обліковий рушій і API доступні за цією адресою
 (<code>/rpc</code>, <code>/health</code>, довідка <code>/help/index.json</code>).
 Але інтерфейс користувача (Flutter web) у цю збірку не потрапив, бо під час збирання
 не було теки <code>engine/app/build/web</code>.</p>

@@ -1398,7 +1398,7 @@ fn discovery_through_the_dispatcher() {
     let mut c = |m: &str, p: Value| call(&app, &mut conn, m, p);
     let overview = c("api.overview", json!({})).unwrap();
     assert_eq!(overview["apiHash"], json!(doc.hash));
-    assert_eq!(overview["system"]["name"], "chekchek");
+    assert_eq!(overview["system"]["name"], "virno");
     assert!(
         overview["modules"]
             .as_array()
@@ -1850,7 +1850,7 @@ async fn discovery_in_the_app_mode_without_a_base() {
     let out = state.dispatch(body.to_string()).await;
     let response = out.response.unwrap();
     assert!(response.get("error").is_none(), "{response}");
-    assert_eq!(response["result"]["system"]["name"], "chekchek");
+    assert_eq!(response["result"]["system"]["name"], "virno");
     let body = json!({"jsonrpc": "2.0", "id": 2, "method": "api.method", "params": {"name": "infobase.create"}});
     let response = state.dispatch(body.to_string()).await.response.unwrap();
     assert_eq!(
@@ -3876,7 +3876,7 @@ fn the_open_build_gives_no_basis_of_a_norm() {
 
 /// The GitHub owners the open description may name: those of the public repository and of the
 /// invented one in the examples (`server::bug_report::github::EXAMPLE_REPO`).
-const OPEN_OWNERS: &[&str] = &["chekchekua", "example-org"];
+const OPEN_OWNERS: &[&str] = &["Systemer-agency", "example-org"];
 
 /// Collects the files of `docs/api/` (`*.md`, `*.json`, in every folder), with paths relative to
 /// it.

@@ -1167,7 +1167,7 @@ fn filed_cell(data: &regforms::FormData, tag: &str, n: u32) -> String {
 }
 
 /// The rows of a filed Д5 file `file` (`T1RXXXXG…` by `ROWNUM`) with their «Ознака (0,1)»
-/// (`mark_tag`). A file that chekchek wrote passes its XSD. A date or a category that cannot be
+/// (`mark_tag`). A file that virno wrote passes its XSD. A date or a category that cannot be
 /// read is an error that names the file, not a silently changed row.
 fn filed_annex_rows(data: &regforms::FormData, mark_tag: &str, file: &str) -> Result<Vec<D5Row>> {
     let mut numbers: Vec<u32> = data

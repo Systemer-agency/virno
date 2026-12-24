@@ -1,4 +1,4 @@
-//! First-start consent for a downloadable build (the archives of chekchek Community).
+//! First-start consent for a downloadable build (the archives of virno Community).
 //!
 //! Before the first screen of the program («Перший запуск»: a demo database or a new one), the user
 //! reads a short notice and ticks that they understand it. The notice says that the program is in

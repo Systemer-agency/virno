@@ -121,7 +121,7 @@ impl Extension for FopStatusPart {
             Phase::Commit => {}
         }
         // Under пп. 3 п. 291.4 ПКУ a legal entity has been a payer of the third group since Закон
-        // № 71-VIII; before that it was in groups 4 and 6, which chekchek does not support.
+        // № 71-VIII; before that it was in groups 4 and 6, which virno does not support.
         if single && crate::model::rates::legal_entity_before_group3(r, &org, date)? {
             out.error_on(
                 CoreHeader::F.system,

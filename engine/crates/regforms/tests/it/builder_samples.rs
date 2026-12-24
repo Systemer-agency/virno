@@ -281,7 +281,7 @@ fn request(t: Taxpayer, form: &str, period: ReportPeriod, today: &str) -> FillRe
 }
 
 fn software() -> Option<String> {
-    Some("chekchek (sample)".into())
+    Some("virno (sample)".into())
 }
 
 #[test]

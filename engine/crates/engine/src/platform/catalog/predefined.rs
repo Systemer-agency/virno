@@ -23,8 +23,8 @@ impl PredefinedItems {
 
 /// Whether the item `code` of `catalog` is predefined. That is a declared item
 /// ([`PredefinedItems`]) or any item of a catalog the accountant does not create items in
-/// (`CatalogTypeMeta::not_creatable`): the classifiers of chekchek (КВЕД, КЗЕП, the tax offices),
-/// where every card belongs to chekchek and is found by its code.
+/// (`CatalogTypeMeta::not_creatable`): the classifiers of virno (КВЕД, КЗЕП, the tax offices),
+/// where every card belongs to virno and is found by its code.
 pub(crate) fn is_predefined(app: &crate::App, catalog: &str, code: &str) -> bool {
     app.catalog_meta(catalog).is_some_and(|m| !m.creatable)
         || app

@@ -54,7 +54,7 @@ pub fn files_of(path: &Path) -> Result<Vec<PathBuf>, Error> {
 pub fn adopt_file(catalog: &Catalog, layout: &Layout, file: &Path) -> Result<Adopted, Error> {
     let inspected = super::inspect(file)
         .map_err(|e| Error::business(format!("файл не прочитано як базу: {e}")))?
-        .ok_or_else(|| Error::business("це не база chekchek (у файлі немає змін схеми)"))?;
+        .ok_or_else(|| Error::business("це не база virno (у файлі немає змін схеми)"))?;
     let identity = inspected.identity;
     let said_name = identity.name.clone().unwrap_or_else(|| {
         file.file_stem()

@@ -1,6 +1,6 @@
 name: oblik
-description: "chekchek — клієнт української облікової системи (Flutter: веб, Linux, Windows, macOS)."
-repository: https://github.com/chekchekua/chekchek-ce
+description: "virno — клієнт української облікової системи (Flutter: веб, Linux, Windows, macOS)."
+repository: https://github.com/Systemer-agency/virno
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -56,7 +56,7 @@ flutter:
         - asset: assets/fonts/LiberationSans-BoldItalic.ttf
           weight: 700
           style: italic
-    # The font of the identity (`DsFont.brand`, the theme «chekchek»):
+    # The font of the identity (`DsFont.brand`, the theme «virno»):
     # Inter Tight, SIL Open Font License 1.1
     # (assets/fonts/LICENSE-OFL-InterTight.txt), from google/fonts
     # (ofl/intertight/InterTight[wght].ttf): the static weights 400, 600 and

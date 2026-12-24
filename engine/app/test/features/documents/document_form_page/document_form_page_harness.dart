@@ -479,6 +479,6 @@ class DocStatusBadgeHarness extends Harness {
 
   StatusTone get tone => _look.tone;
 
-  /// Whether it is drawn as a filled pill («chek chek»).
+  /// Whether it is drawn as a filled pill («virno»).
   bool get isPill => exists && has(StatusPillHarness.kind);
 }

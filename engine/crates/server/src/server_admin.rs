@@ -127,7 +127,7 @@ pub fn not_set(sv: &Services, this_computer: bool, method: &str) -> Error {
         "Задайте його на екрані першого запуску програми"
     } else if sv.server().profile == ServerProfile::Desktop {
         // Another computer, or a page opened by the address, without the access token.
-        "Перший раз його задають на комп'ютері, де встановлено chekchek: запустіть там програму ще раз — вона сама відкриє потрібну сторінку"
+        "Перший раз його задають на комп'ютері, де встановлено virno: запустіть там програму ще раз — вона сама відкриє потрібну сторінку"
     } else {
         "Його задає оператор сервера: змінною оточення OBLIK_SERVER_ADMIN_PASSWORD або командою ledgerd server set-admin-password на машині сервера"
     };

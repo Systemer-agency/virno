@@ -325,10 +325,7 @@ fn a_second_start_points_to_the_running_instance() {
     assert!(out.status.success(), "{out:?}");
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(
-        text.contains(&format!(
-            "chekchek уже запущено: http://127.0.0.1:{}/",
-            s.port
-        )),
+        text.contains(&format!("virno уже запущено: http://127.0.0.1:{}/", s.port)),
         "{text}"
     );
     assert!(!text.contains("listening"), "no second server: {text}");
@@ -972,7 +969,7 @@ fn health_succeeds_while_serve_answers_and_fails_after_it_stops() {
     let up = probe();
     assert!(up.status.success(), "{up:?}");
     let said = String::from_utf8_lossy(&up.stdout);
-    assert!(said.starts_with("ok: chekchek "), "{said}");
+    assert!(said.starts_with("ok: virno "), "{said}");
     assert!(stop_serve(s).success());
     let down = probe();
     assert!(!down.status.success(), "{down:?}");
@@ -1183,7 +1180,7 @@ fn files_under(dir: &Path) -> Vec<String> {
 }
 
 /// The portable mode (`server::portable`, engine/docs/help/19-admin.md «Портативний режим»):
-/// `chekchek.portable.json` next to the executable keeps the data directory in `chekchek-data` beside it,
+/// `virno.portable.json` next to the executable keeps the data directory in `virno-data` beside it,
 /// for the app mode and a service command alike. Nothing goes to the folders of the OS user or to
 /// `OBLIK_DATA_DIR`; a broken file stops the start and creates nothing; `--data-dir` still takes
 /// precedence.
@@ -1191,8 +1188,8 @@ fn files_under(dir: &Path) -> Vec<String> {
 fn a_portable_copy_keeps_its_data_next_to_itself() {
     let home = data_dir();
     let (folder, exe) = portable_copy();
-    let config = folder.path().join("chekchek.portable.json");
-    let data = folder.path().join("chekchek-data");
+    let config = folder.path().join("virno.portable.json");
+    let data = folder.path().join("virno-data");
     let fresh = || portable_copy_command(&exe, home.path());
 
     // A typo in the key: the start stops, names the file and creates nothing.
@@ -1204,7 +1201,7 @@ fn a_portable_copy_keeps_its_data_next_to_itself() {
         .unwrap();
     assert!(!out.status.success(), "{out:?}");
     let err = String::from_utf8_lossy(&out.stderr);
-    assert!(err.contains("chekchek.portable.json"), "{err}");
+    assert!(err.contains("virno.portable.json"), "{err}");
     assert!(err.contains("datadir"), "{err}");
     assert!(!data.exists() && !folder.path().join("elsewhere").exists());
     assert_eq!(files_under(home.path()), Vec::<String>::new());
@@ -1223,7 +1220,7 @@ fn a_portable_copy_keeps_its_data_next_to_itself() {
     assert!(
         list["dataDir"]
             .as_str()
-            .is_some_and(|d| d.ends_with("chekchek-data")),
+            .is_some_and(|d| d.ends_with("virno-data")),
         "{list:#}"
     );
     s.shutdown();

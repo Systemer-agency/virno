@@ -52,7 +52,7 @@ abstract final class TreasuryTheme {
   static const _inverse = Color(0xFF1B2433);
 
   /// Colour scheme, set role by role. Roles that the table has no row for are
-  /// derived as in the default «chek chek»: the lowest container is the
+  /// derived as in the default «virno»: the lowest container is the
   /// surface, the low one the page, the high one the header of a grid, the
   /// scrim the shadow, the tint the accent.
   static const scheme = ColorScheme(

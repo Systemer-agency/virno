@@ -7,10 +7,10 @@ import '../tokens/ds_tokens.dart';
 import '../tokens/ds_tone.dart';
 import 'ds_theme_spec.dart';
 
-/// «chek chek» (`AppThemeVariant.chekchek`), the default theme of the program,
+/// «virno» (`AppThemeVariant.virno`), the default theme of the program,
 /// follows the identity of the product: a good universal default for many
-/// people, in the product's own style, without the yellow side panel of 1С. The
-/// name is drawn as in the logo, «chek chek»; in running text it is «chekchek».
+/// people, in the product's own style, without the yellow side panel of 1С. In
+/// the list of themes its name is drawn as the logo.
 ///
 /// Its shape (big rounded corners, pills, soft warm shadows, striped grids
 /// without rules, a page darker than the sheets on it, a menu entry tinted by
@@ -30,7 +30,7 @@ import 'ds_theme_spec.dart';
 /// (`DsThemeSpec.headingFont`). Every text colour pair meets AA
 /// (`themes-contrast.md`). Green means «done», amber «attention», crimson an
 /// error, kept apart from the burgundy of links and the burnt orange of Кт.
-abstract final class ChekchekTheme {
+abstract final class VirnoTheme {
   // The brand identity colours.
   static const _white = Color(0xFFFFFFFF);
   static const _tangerine = Color(0xFFFE8A3D);
@@ -197,14 +197,14 @@ abstract final class ChekchekTheme {
   );
 
   /// Big rounded corners, pills, soft warm shadows; striped grids without rules
-  /// (`DsShape.chekchek`).
-  static const shape = DsShape.chekchek;
+  /// (`DsShape.virno`).
+  static const shape = DsShape.virno;
 
   static const spec = DsThemeSpec(
-    code: 'chekchek',
-    label: 'chekchek',
+    code: 'virno',
+    label: 'virno',
     description:
-        'Типова, фірмовий вигляд chekchek: світле нейтральне тло, бордові '
+        'Типова, фірмовий вигляд virno: світле нейтральне тло, бордові '
         'кнопки й посилання, паприковий курсор, великі заокруглення, '
         'заголовки шрифтом Inter Tight.',
     scheme: scheme,

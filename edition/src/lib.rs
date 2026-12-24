@@ -1,4 +1,4 @@
-//! The chekchek Community edition: the list of its modules ([`EDITION`]) and the `ledgerd` binary
+//! The virno Community edition: the list of its modules ([`EDITION`]) and the `ledgerd` binary
 //! (`src/main.rs`), which passes the list to the server. This is the only place that names the
 //! modules. The engine does not know any of them: `server` registers the engine platform and
 //! whatever edition it is given (`server::Composition::of`).

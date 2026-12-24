@@ -454,9 +454,9 @@ pub fn build(ctx: &ReadCtx<'_>, p: &BuildParams) -> Result<Built> {
         .map(|r| &r.package)
         .zip(linked_filled)
         .collect();
-    // The program's name («chekchek») in the head of every file. Every form XSD in
+    // The program's name («virno») in the head of every file. Every form XSD in
     // engine/crates/regforms/xsd types SOFTWARE as plain `xs:string` (no length, no pattern).
-    let software = Some(format!("chekchek {}", ctx.app().version()));
+    let software = Some(format!("virno {}", ctx.app().version()));
     let mut assembled = assemble::assemble(
         &form.package,
         &req,

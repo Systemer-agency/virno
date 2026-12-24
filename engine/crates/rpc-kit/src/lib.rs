@@ -1,4 +1,4 @@
-//! `rpc-kit`: the use-case engine shared by chekchek and the services that run next to it.
+//! `rpc-kit`: the use-case engine shared by virno and the services that run next to it.
 //!
 //! The kit holds what any service with use cases needs and nothing about accounting: no `kernel`,
 //! `store` or `engine`, no I/O. Its modules cover the input and its schema, the envelope and errors

@@ -1174,7 +1174,7 @@ fn shares(
 /// invoice, ЗІР 101.15 № 44888, № 40043). For a refund of a prepayment it is the policy option
 /// `vat.refundPastAdjustmentTerm`: by default the liabilities by the mechanism of п. 198.5 ПКУ (ЗІР
 /// 101.15 № 41571; [`SelfInvoiced`], [`Self::self_invoice`]), or line 15 by the norm (Порядок № 21
-/// розд. V п. 4 пп. 4). chekchek says so in the warning of the refund, the notes of the return and
+/// розд. V п. 4 пп. 4). virno says so in the warning of the refund, the notes of the return and
 /// the closing control.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InvoiceTerm {

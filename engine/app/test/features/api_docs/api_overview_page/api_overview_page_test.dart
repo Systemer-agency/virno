@@ -19,10 +19,7 @@ void main() {
     final app = await pumpApiDocs(tester, rpc: rpc);
     final page = app.harness(ApiOverviewPageHarness.kind);
     expect(page.frame.title, 'Опис API');
-    expect(
-      page.frame.subtitle,
-      'chekchek 0.10.0 · JSON-RPC 2.0, OpenRPC 1.4.1',
-    );
+    expect(page.frame.subtitle, 'virno 0.10.0 · JSON-RPC 2.0, OpenRPC 1.4.1');
     expect(page.tabs.labels, [
       'Про систему',
       'Модулі й простори (48)',

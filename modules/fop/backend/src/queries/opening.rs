@@ -1,4 +1,4 @@
-//! The opening data of a single tax payer whose accounting in chekchek starts after 1 January
+//! The opening data of a single tax payer whose accounting in virno starts after 1 January
 //! (document «Вступні дані єдиного податку»): the income of the start year before the start, by
 //! quarters, and the single tax and the military levy of the last declaration filed before the
 //! start.
@@ -6,7 +6,7 @@
 //! The limit of the group applies to the income of the calendar year (п. 291.4 ПКУ), the
 //! declaration of the 3rd group is cumulative from the start of the year (п. 294.1, 296.7 ПКУ), and
 //! its rows 13 / 24 (J0103509 — 09 / 20) are the tax and the levy accrued for the previous
-//! reporting period (the form of наказ МФУ № 578 у ред. наказу № 57). The income book of chekchek
+//! reporting period (the form of наказ МФУ № 578 у ред. наказу № 57). The income book of virno
 //! begins on the first day of accounting, so these amounts come from the opening data: dated data,
 //! one posted document per year.
 
@@ -45,7 +45,7 @@ pub struct OpeningQuarter {
 /// ЄСВ за себе for a month of the start year before accounting starts: annex 1 and row 21 of the
 /// annual declaration cover every month of the year in which the person was an entrepreneur
 /// (п. 296.3 ПКУ; ч. 8 ст. 9 Закону № 2464-VI: the reporting period is the calendar year), but
-/// chekchek saw only the months from the start.
+/// virno saw only the months from the start.
 #[derive(Debug, Clone, PartialEq)]
 pub struct OpeningEsv {
     pub period: Period,
@@ -116,7 +116,7 @@ impl Opening {
 
     /// Adds the income of the quarters within `[from, to]` to the rows of the declaration by the
     /// status on the first day of accounting (the group and the rate the payer had before the start
-    /// are those of the first status in chekchek).
+    /// are those of the first status in virno).
     pub fn add_to(
         &self,
         out: &mut IncomeByRows,
@@ -321,7 +321,7 @@ pub fn default_esv_from(timeline: &Timeline, start: Date) -> Date {
 }
 
 /// The months of the start year before accounting starts (`start`) for which ЄСВ за себе is due
-/// from `from`: every month that ends before the start (the start month is in chekchek).
+/// from `from`: every month that ends before the start (the start month is in virno).
 pub fn esv_months_before(from: Date, start: Date) -> Vec<Period> {
     let mut out = Vec::new();
     if from.year() != start.year() {
@@ -335,7 +335,7 @@ pub fn esv_months_before(from: Date, start: Date) -> Vec<Period> {
     out
 }
 
-/// Whether a month of ЄСВ за себе before the start is as chekchek fills it: due, with the minimum
+/// Whether a month of ЄСВ за себе before the start is as virno fills it: due, with the minimum
 /// base of the month (`EsvRates::min_base`). This is the one predicate of «бази ЄСВ до початку
 /// обліку взято типовими» (`fop.opening_esv_unchecked`): the warning of the document «Вступні дані
 /// єдиного податку» and the remark of the declaration and its XML. A month the accountant changed
@@ -352,7 +352,7 @@ pub fn esv_month_is_default(
 
 /// Why the annual amounts of ЄСВ за себе of `year` are assumed: the opening data took the minimum
 /// base for months before the start of accounting, and the accountant has not confirmed them
-/// (chekchek's default, not a fact). `None` if there is nothing to warn about.
+/// (virno's default, not a fact). `None` if there is nothing to warn about.
 pub fn esv_default_warning(
     ctx: &dyn engine::BoundedReads,
     org: &Id,
@@ -383,7 +383,7 @@ pub fn esv_default_warning(
     )))
 }
 
-/// Why the amounts of `year` are incomplete: accounting in chekchek starts after 1 January of the
+/// Why the amounts of `year` are incomplete: accounting in virno starts after 1 January of the
 /// year, the payer is on the single tax on the start day, and no opening data are posted. `None` if
 /// nothing is missing.
 pub fn missing_warning(

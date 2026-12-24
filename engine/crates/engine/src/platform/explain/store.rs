@@ -6,7 +6,7 @@
 //!   ([`kernel::trace::Trace::to_json`]) keyed by its SHA-256, so an unchanged trace of a later
 //!   version is not stored again;
 //! * `led_core_doc_explanation_sets`: the set of a document version: the version it was computed in
-//!   (`calc_version`), `COMPUTED` or `CARRIED`, the version of chekchek;
+//!   (`calc_version`), `COMPUTED` or `CARRIED`, the version of virno;
 //! * `led_core_doc_explanations`: the subjects of a set computed in `version` (= `calc_version`):
 //!   the rule, where the trace was recorded, `EXPLAINED` or `NOT_REPRODUCED`, the result and the
 //!   hash of the body (none for `NOT_REPRODUCED`, whose `result` is the number the calculation
@@ -46,7 +46,7 @@ pub struct ExplanationSet {
     /// The version the subjects were computed in (`version` for a `COMPUTED` set).
     pub calc_version: i64,
     pub state: SetState,
-    /// The chekchek version that computed them.
+    /// The virno version that computed them.
     pub program: String,
 }
 

@@ -1,8 +1,8 @@
 {
     "id": "./",
-    "name": "chekchek",
-    "short_name": "chekchek",
-    "description": "chekchek — українська облікова система",
+    "name": "virno",
+    "short_name": "virno",
+    "description": "virno — українська облікова система",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",

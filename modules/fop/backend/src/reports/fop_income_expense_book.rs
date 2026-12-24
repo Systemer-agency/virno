@@ -352,7 +352,7 @@ fn day_rows(
 /// Розділ I «Доходи» of the form № 405: гр. 2 is the income from the goods (works, services) sold,
 /// without VAT; гр. 3 the refunds and returned prepayments, without VAT; гр. 4 = гр. 2 − гр. 3;
 /// гр. 5 free goods; гр. 6 written-off payables (the book has no kind for them yet); гр. 7 own
-/// agricultural produce (chekchek has no kind for it); гр. 8 = гр. 4 + 5 + 6 + 7; гр. 9–10 the kind
+/// agricultural produce (virno has no kind for it); гр. 8 = гр. 4 + 5 + 6 + 7; гр. 9–10 the kind
 /// and the amount of the income at 15 % (пп. 1, 3, 4 п. 293.4 ПКУ), which is not in гр. 2–8.
 fn form_405_income(
     ctx: &ReadCtx<'_>,
@@ -416,7 +416,7 @@ fn form_405_income(
 /// amount of the purchased goods (works, services) without VAT; гр. 4 the employees' pay: the wages
 /// paid, and the ПДФО and military levy withheld from them and paid to the budget (the accepted
 /// reading: the withheld taxes are part of the wages); гр. 5 the ЄСВ paid; гр. 6 own agricultural
-/// produce (none in chekchek); гр. 7 other expenses (bank services, other taxes, other); гр. 8 =
+/// produce (none in virno); гр. 7 other expenses (bank services, other taxes, other); гр. 8 =
 /// гр. 3 + … + гр. 7. The entrepreneur's own taxes (ЄП, ВЗ, ЄСВ за себе) are not expenses of the
 /// book.
 fn form_405_expenses(

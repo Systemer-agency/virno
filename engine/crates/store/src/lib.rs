@@ -106,7 +106,7 @@ pub enum Error {
     /// anything is written, regardless of its migrations (from epoch 8 on, a build does not rely on
     /// an unknown migration id to stop at a newer database).
     #[error(
-        "Базу створено новішою версією програми (формат {epoch}, ця версія працює з форматом {current}). Відкрийте її новішою версією chekchek або відновіть резервну копію. База лишається у файлі без змін",
+        "Базу створено новішою версією програми (формат {epoch}, ця версія працює з форматом {current}). Відкрийте її новішою версією virno або відновіть резервну копію. База лишається у файлі без змін",
         current = FORMAT_EPOCH
     )]
     NewerFormat { epoch: i64 },

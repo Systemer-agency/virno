@@ -423,7 +423,7 @@ fn open_checked(app: &App, path: &Path, name: &str) -> Result<Connection, Error>
     if !unknown.is_empty() {
         close(conn);
         return Err(Error::business(format!(
-            "Базу «{name}» створено новішою версією програми (невідомі зміни схеми: {}). Відкрийте її новішою версією chekchek або відновіть резервну копію",
+            "Базу «{name}» створено новішою версією програми (невідомі зміни схеми: {}). Відкрийте її новішою версією virno або відновіть резервну копію",
             unknown.join(", ")
         )));
     }

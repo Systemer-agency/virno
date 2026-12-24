@@ -75,7 +75,7 @@ class DocStatusBadge extends StatelessWidget {
   final bool iconOnly;
 
   /// The status in the document title bar: a filled pill in the status tone if
-  /// the theme has `DsShape.statusPills` («chek chek»), so «Проведено» and
+  /// the theme has `DsShape.statusPills` («virno»), so «Проведено» and
   /// «Чернетка» are visible at a glance; a coloured label otherwise.
   final bool prominent;
 

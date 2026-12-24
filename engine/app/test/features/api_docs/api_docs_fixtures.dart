@@ -32,7 +32,7 @@ JsonMap apiFixture(String name) => asJsonMap(
 /// A small OpenRPC document for «Зберегти openrpc.json».
 const openRpcDocument = <String, Object?>{
   'openrpc': '1.4.1',
-  'info': {'title': 'chekchek — JSON-RPC API', 'version': '0.10.0'},
+  'info': {'title': 'virno — JSON-RPC API', 'version': '0.10.0'},
   'methods': [
     {'name': 'doc.post', 'summary': 'Проведення (перепроведення) документа'},
   ],

@@ -1,4 +1,4 @@
-// The color theme of the client («Теми й кольорові ролі»): «chek chek» is the
+// The color theme of the client («Теми й кольорові ролі»): «virno» is the
 // default; its key colors, tones and form are a recorded snapshot, and each
 // accounting area has its own accent. The contract of every theme
 // (completeness, contrast, layout) is in theme_contract_test.dart,
@@ -45,13 +45,13 @@ SectionInfo _section(AccountingArea? area) => SectionInfo(
 const _areas = <AccountingArea?>[...AccountingArea.values, null];
 
 void main() {
-  group('«chek chek» is the default and does not change', () {
-    // Recorded when «chek chek» became the default and «Сучасна» and «Затишна»
+  group('«virno» is the default and does not change', () {
+    // Recorded when «virno» became the default and «Сучасна» and «Затишна»
     // were removed: a change here changes what users see, and is made on
     // purpose.
     test('the colour scheme', () {
       final s = AppTheme.of().colorScheme;
-      expect(s, DsThemes.chekchek.scheme);
+      expect(s, DsThemes.virno.scheme);
       expect(s.brightness, Brightness.light);
       expect(s.primary, const Color(0xFF7D1A2E));
       expect(s.onPrimary, const Color(0xFFFFFFFF));
@@ -72,7 +72,7 @@ void main() {
     test('the roles beyond the scheme', () {
       final theme = AppTheme.of();
       final c = theme.extension<DsColors>()!;
-      expect(c, same(DsColors.chekchek));
+      expect(c, same(DsColors.virno));
       expect(c.page, const Color(0xFFF8F6F5));
       // A light warm grey menu, one plane with the page: not a yellow one
       // (not as in 1С).
@@ -98,7 +98,7 @@ void main() {
     test('the tones', () {
       final theme = AppTheme.of();
       final t = theme.extension<DsTones>()!;
-      expect(t, same(DsThemes.chekchek.tones));
+      expect(t, same(DsThemes.virno.tones));
       expect(t.success, const Color(0xFF28744A));
       expect(t.warning, const Color(0xFF9A5A00));
       expect(t.favourite, const Color(0xFFB86412));
@@ -111,7 +111,7 @@ void main() {
     test('the form', () {
       final theme = AppTheme.of();
       final f = theme.extension<DsShape>()!;
-      expect(f, same(DsShape.chekchek));
+      expect(f, same(DsShape.virno));
       expect(
         [f.radiusControl, f.radiusCard, f.radiusDialog, f.radiusNavItem],
         [12, 16, 20, 14],
@@ -167,7 +167,7 @@ void main() {
             builder: (context) {
               final t = Theme.of(context);
               material = t.textTheme.bodyMedium!.copyWith(
-                color: DsColors.chekchek.onTooltip,
+                color: DsColors.virno.onTooltip,
                 fontSize: 14,
               );
               ours = t.tooltipTheme.textStyle;
@@ -177,20 +177,20 @@ void main() {
         ),
       );
       expect(ours, material);
-      expect(ours?.color, DsColors.chekchek.onTooltip);
+      expect(ours?.color, DsColors.virno.onTooltip);
     });
 
-    test('every variant builds its own theme; the default is «chek chek», '
+    test('every variant builds its own theme; the default is «virno», '
         'the first', () {
       for (final v in AppThemeVariant.values) {
         expect(AppTheme.of(v).colorScheme, v.spec.scheme);
       }
-      expect(AppTheme.of().colorScheme, AppThemeVariant.chekchek.spec.scheme);
-      expect(AppThemeVariant.values.first, AppThemeVariant.chekchek);
+      expect(AppTheme.of().colorScheme, AppThemeVariant.virno.spec.scheme);
+      expect(AppThemeVariant.values.first, AppThemeVariant.virno);
     });
 
     testWidgets('a bare theme (a test without the app) reads the roles of '
-        'the default «chek chek»', (tester) async {
+        'the default «virno»', (tester) async {
       DsColors? read;
       await tester.pumpWidget(
         MaterialApp(
@@ -203,11 +203,11 @@ void main() {
           ),
         ),
       );
-      expect(read, same(DsColors.chekchek));
+      expect(read, same(DsColors.virno));
     });
   });
 
-  group('«chek chek»', () {
+  group('«virno»', () {
     final theme = AppTheme.of();
     final s = theme.colorScheme;
     final c = theme.extension<DsColors>()!;
@@ -342,7 +342,7 @@ void main() {
           base.pageAccentOf(AccountingArea.sales),
           reason: '$v',
         );
-        if (v != AppThemeVariant.chekchek) expect(page, isNot(same(sales)));
+        if (v != AppThemeVariant.virno) expect(page, isNot(same(sales)));
       }
     });
 
@@ -496,17 +496,17 @@ void main() {
     });
   });
 
-  test('the stored variant is read back; nothing stored — «chekchek»', () {
+  test('the stored variant is read back; nothing stored — «virno»', () {
     expect(StoreKeys.themeVariant, 'ui.theme');
-    expect(AppThemeVariant.parse(null), AppThemeVariant.chekchek);
+    expect(AppThemeVariant.parse(null), AppThemeVariant.virno);
     // «Класична» no longer exists: a user who has it stored gets the default
     // theme from the first frame, without a migration.
-    expect(AppThemeVariant.parse('classic'), AppThemeVariant.chekchek);
+    expect(AppThemeVariant.parse('classic'), AppThemeVariant.virno);
     expect(AppThemeVariant.parse('evening'), AppThemeVariant.evening);
     // «Сучасна» and «Затишна» were removed: the stored code reads as the
     // default.
-    expect(AppThemeVariant.parse('modern'), AppThemeVariant.chekchek);
-    expect(AppThemeVariant.parse('cozy'), AppThemeVariant.chekchek);
-    expect(AppThemeVariant.parse('dark-purple'), AppThemeVariant.chekchek);
+    expect(AppThemeVariant.parse('modern'), AppThemeVariant.virno);
+    expect(AppThemeVariant.parse('cozy'), AppThemeVariant.virno);
+    expect(AppThemeVariant.parse('dark-purple'), AppThemeVariant.virno);
   });
 }

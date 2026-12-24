@@ -21,7 +21,7 @@ use std::net::IpAddr;
 /// The kind of installation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ServerProfile {
-    /// `ledgerd app`: the accountant's computer (also inside the window chekchek).
+    /// `ledgerd app`: the accountant's computer (also inside the window virno).
     #[default]
     Desktop,
     /// `ledgerd serve --db FILE`: a single database (for development, the API tests or a script).

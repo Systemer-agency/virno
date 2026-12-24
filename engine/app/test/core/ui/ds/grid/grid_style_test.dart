@@ -25,7 +25,7 @@ import '../../../../support/fixtures.dart';
 import '../../../../support/test_app.dart';
 
 /// The theme the engines are compared in: every variant of the client.
-var _variant = AppThemeVariant.chekchek;
+var _variant = AppThemeVariant.virno;
 
 ColorScheme get _scheme => AppTheme.of(_variant).colorScheme;
 
@@ -349,7 +349,7 @@ void main() {
     );
     group('тема «${variant.label}»', () {
       setUp(() => _variant = variant);
-      tearDown(() => _variant = AppThemeVariant.chekchek);
+      tearDown(() => _variant = AppThemeVariant.virno);
 
       testWidgets('DenseTable has the grid look', (tester) async {
         expect(await _denseTable(tester), expected);
@@ -460,16 +460,12 @@ void main() {
     });
 
     test('GridStyle paints a line only when the theme says so', () {
-      final scheme = AppTheme.of(AppThemeVariant.chekchek).colorScheme;
-      final off = GridStyle(
-        scheme,
-        DsColors.chekchek,
-        _plain(DsShape.chekchek),
-      );
+      final scheme = AppTheme.of(AppThemeVariant.virno).colorScheme;
+      final off = GridStyle(scheme, DsColors.virno, _plain(DsShape.virno));
       final on = GridStyle(
         scheme,
-        DsColors.chekchek,
-        DsShape.chekchek.copyWith(
+        DsColors.virno,
+        DsShape.virno.copyWith(
           gridColumnRules: true,
           gridRowRules: true,
           gridFooterRule: GridFooterRule.thick,

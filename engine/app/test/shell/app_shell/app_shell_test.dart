@@ -446,7 +446,7 @@ void main() {
     expect(nav.paintedSelectedKey, 'nav-sales');
   });
 
-  testWidgets('«chek chek» paints a section in the colour of its accounting '
+  testWidgets('«virno» paints a section in the colour of its accounting '
       'area; an area the client does not know is neutral', (tester) async {
     Map<String, Object?> section(String code, int order, String accent) => {
       'code': code,
@@ -467,16 +467,16 @@ void main() {
     final app = await pumpApp(
       tester,
       rpc,
-      store: {'session.period': '2026-03', 'ui.theme': 'chekchek'},
+      store: {'session.period': '2026-03', 'ui.theme': 'virno'},
     );
     final SideNavigationHarness nav = app.shell.sideNavigation;
     expect(
       nav.iconColorOf('sales'),
-      DsColors.chekchek.accents[AccountingArea.sales],
+      DsColors.virno.accents[AccountingArea.sales],
     );
     expect(
       nav.iconColorOf('space'),
-      DsColors.chekchek.accents[AccountingArea.service],
+      DsColors.virno.accents[AccountingArea.service],
     );
 
     await app.shell.openSection('space');

@@ -5,7 +5,7 @@ import 'ds_tokens.dart';
 /// How the rule above the totals footer of a grid is drawn
 /// ([DsShape.gridFooterRule]).
 enum GridFooterRule {
-  /// One thin line of `outline` («chek chek»).
+  /// One thin line of `outline` («virno»).
   single,
 
   /// A thick line of `primary` (a banking ledger).
@@ -46,9 +46,9 @@ class DsShape extends ThemeExtension<DsShape> {
     required this.statusPills,
   });
 
-  /// «chek chek», the default: big rounded corners, full pills, soft shadows;
+  /// «virno», the default: big rounded corners, full pills, soft shadows;
   /// striped grids without rules.
-  static const chekchek = DsShape(
+  static const virno = DsShape(
     radiusControl: DsRadius.control,
     radiusCard: DsRadius.card,
     radiusDialog: DsRadius.dialog,
@@ -128,14 +128,14 @@ class DsShape extends ThemeExtension<DsShape> {
   /// theme.
   final bool statusPills;
 
-  /// The form of the current theme; that of the default «chek chek» when a
+  /// The form of the current theme; that of the default «virno» when a
   /// test builds a bare `ThemeData`.
   static DsShape of(BuildContext context) => ofTheme(Theme.of(context));
 
   /// The shape of [theme] (for code that has a `ThemeData` rather than a
   /// context).
   static DsShape ofTheme(ThemeData theme) =>
-      theme.extension<DsShape>() ?? chekchek;
+      theme.extension<DsShape>() ?? virno;
 
   /// The shape of a status pill.
   ShapeBorder get pillShape => switch (pillRadius) {

@@ -23,7 +23,7 @@ void main() {
     expect(notice.notice, isShown);
     expect(
       notice.notice,
-      showsTextContaining('Вийшла нова версія chekchek 0.23.0'),
+      showsTextContaining('Вийшла нова версія virno 0.23.0'),
     );
     expect(notice.notice, showsTextContaining('чи потрібна нова база'));
     // The program works under it: the header is there.

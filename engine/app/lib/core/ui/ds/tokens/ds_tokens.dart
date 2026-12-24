@@ -27,10 +27,10 @@ abstract final class DsSpace {
   static const double xxl = 24;
 }
 
-/// Corner radii of the default theme «chek chek». A radius is a token of
+/// Corner radii of the default theme «virno». A radius is a token of
 /// the theme (`DsShape.of(context).radiusControl` …): screens and components
 /// take it from there, so another theme can change it. These constants are
-/// the values of «chek chek» (`DsShape.chekchek`) and the thin [bar], which no theme
+/// the values of «virno» (`DsShape.virno`) and the thin [bar], which no theme
 /// changes; the architecture test `theme_tokens_test.dart` allows only
 /// [bar] outside the design system's tokens and the theme.
 abstract final class DsRadius {
@@ -85,8 +85,8 @@ abstract final class DsFont {
   /// forms (pubspec.yaml).
   static const text = 'Liberation Sans';
 
-  /// The identity font of chekchek: Inter Tight, used for the headings of the
-  /// theme «chek chek» (`DsThemeSpec.headingFont`). A character missing from
+  /// The identity font of virno: Inter Tight, used for the headings of the
+  /// theme «virno» (`DsThemeSpec.headingFont`). A character missing from
   /// its subset (Latin, Cyrillic, punctuation, currency, arrows and
   /// mathematical signs) comes from [text].
   static const brand = 'Inter Tight';

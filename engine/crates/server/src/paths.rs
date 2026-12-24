@@ -14,17 +14,17 @@
 //!   backups/_catalog/    the daily copies of catalog.db
 //!   trash/<id>-<time>/   deleted bases (removed for good after 30 days)
 //!   logs/                ledgerd-YYYY-MM-DD.log, kept for 14 days
-//!   client/              preferences.json, artifacts.json of the desktop window `chekchek` — only
+//!   client/              preferences.json, artifacts.json of the desktop window `virno` — only
 //!                        in the portable mode (otherwise they are in the folders of the OS user)
 //!   packs/               signed packs of reference data (*.oblikdata) loaded from a file
 //!                        (`crate::reference_data`)
 //! ```
 //!
-//! Location: `--data-dir` → the portable mode (`chekchek.portable.json` next to the executable,
+//! Location: `--data-dir` → the portable mode (`virno.portable.json` next to the executable,
 //! `crate::portable`) → `OBLIK_DATA_DIR` → the platform directory: Windows
-//! `%LOCALAPPDATA%\chekchek` (Local, not Roaming: a roaming profile would copy a live SQLite
-//! database over the network at logon/logoff), macOS `~/Library/Application Support/chekchek`,
-//! Linux `${XDG_DATA_HOME:-~/.local/share}/chekchek`.
+//! `%LOCALAPPDATA%\virno` (Local, not Roaming: a roaming profile would copy a live SQLite
+//! database over the network at logon/logoff), macOS `~/Library/Application Support/virno`,
+//! Linux `${XDG_DATA_HOME:-~/.local/share}/virno`.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -69,16 +69,17 @@ impl Os {
 pub fn platform_data_dir_for(os: Os, env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
     let non_empty = |name: &str| env(name).filter(|v| !v.trim().is_empty());
     match os {
-        Os::Windows => non_empty("LOCALAPPDATA").map(|d| join_native(&d, &["chekchek"], '\\')),
+        Os::Windows => non_empty("LOCALAPPDATA").map(|d| join_native(&d, &["virno"], '\\')),
         Os::MacOs => non_empty("HOME")
-            .map(|h| join_native(&h, &["Library", "Application Support", "chekchek"], '/')),
+            .map(|h| join_native(&h, &["Library", "Application Support", "virno"], '/')),
         Os::Linux => {
             // XDG Base Directory: a relative XDG_DATA_HOME is invalid and ignored.
             let xdg = non_empty("XDG_DATA_HOME").filter(|d| d.starts_with('/'));
             match xdg {
-                Some(d) => Some(join_native(&d, &["chekchek"], '/')),
-                None => non_empty("HOME")
-                    .map(|h| join_native(&h, &[".local", "share", "chekchek"], '/')),
+                Some(d) => Some(join_native(&d, &["virno"], '/')),
+                None => {
+                    non_empty("HOME").map(|h| join_native(&h, &[".local", "share", "virno"], '/'))
+                }
             }
         }
     }
@@ -92,7 +93,7 @@ pub fn program_data_dir() -> Option<PathBuf> {
 }
 
 /// The program's `data/` for the executable `exe`: next to it, and inside a macOS application
-/// (`chekchek.app/Contents/MacOS/ledgerd`) in `Contents/Resources`, because the signature of an
+/// (`virno.app/Contents/MacOS/ledgerd`) in `Contents/Resources`, because the signature of an
 /// application takes every file in `Contents/MacOS` for code.
 fn program_data_dir_of(exe: &Path) -> Option<PathBuf> {
     let dir = exe.parent()?;
@@ -116,13 +117,13 @@ fn join_native(base: &str, parts: &[&str], sep: char) -> PathBuf {
 }
 
 /// The platform data directory of the current user: `directories::BaseDirs` (Windows
-/// `data_local_dir`, i.e. `%LOCALAPPDATA%`; elsewhere `data_dir`) plus `chekchek`.
+/// `data_local_dir`, i.e. `%LOCALAPPDATA%`; elsewhere `data_dir`) plus `virno`.
 pub fn platform_data_dir() -> Option<PathBuf> {
     let dirs = directories::BaseDirs::new()?;
     Some(match Os::current() {
-        Os::Windows => dirs.data_local_dir().join("chekchek"),
-        Os::MacOs => dirs.data_dir().join("chekchek"),
-        Os::Linux => dirs.data_dir().join("chekchek"),
+        Os::Windows => dirs.data_local_dir().join("virno"),
+        Os::MacOs => dirs.data_dir().join("virno"),
+        Os::Linux => dirs.data_dir().join("virno"),
     })
 }
 
@@ -547,28 +548,28 @@ mod tests {
         let win = env_of(&[("LOCALAPPDATA", r"C:\Users\alice\AppData\Local")]);
         assert_eq!(
             platform_data_dir_for(Os::Windows, &win).unwrap(),
-            PathBuf::from(r"C:\Users\alice\AppData\Local\chekchek")
+            PathBuf::from(r"C:\Users\alice\AppData\Local\virno")
         );
         let mac = env_of(&[("HOME", "/Users/alice")]);
         assert_eq!(
             platform_data_dir_for(Os::MacOs, &mac).unwrap(),
-            PathBuf::from("/Users/alice/Library/Application Support/chekchek")
+            PathBuf::from("/Users/alice/Library/Application Support/virno")
         );
         let linux = env_of(&[("HOME", "/home/alice")]);
         assert_eq!(
             platform_data_dir_for(Os::Linux, &linux).unwrap(),
-            PathBuf::from("/home/alice/.local/share/chekchek")
+            PathBuf::from("/home/alice/.local/share/virno")
         );
         let xdg = env_of(&[("HOME", "/home/alice"), ("XDG_DATA_HOME", "/data/xdg")]);
         assert_eq!(
             platform_data_dir_for(Os::Linux, &xdg).unwrap(),
-            PathBuf::from("/data/xdg/chekchek")
+            PathBuf::from("/data/xdg/virno")
         );
         // A relative XDG_DATA_HOME is invalid by the XDG specification.
         let rel = env_of(&[("HOME", "/home/alice"), ("XDG_DATA_HOME", "data")]);
         assert_eq!(
             platform_data_dir_for(Os::Linux, &rel).unwrap(),
-            PathBuf::from("/home/alice/.local/share/chekchek")
+            PathBuf::from("/home/alice/.local/share/virno")
         );
         assert_eq!(platform_data_dir_for(Os::Linux, &env_of(&[])), None);
     }
@@ -577,13 +578,10 @@ mod tests {
     #[test]
     fn program_data_next_to_the_executable_or_in_the_bundle() {
         let of = |exe: &str| program_data_dir_of(Path::new(exe)).unwrap();
+        assert_eq!(of("/opt/virno/ledgerd"), PathBuf::from("/opt/virno/data"));
         assert_eq!(
-            of("/opt/chekchek/ledgerd"),
-            PathBuf::from("/opt/chekchek/data")
-        );
-        assert_eq!(
-            of("/Applications/chekchek.app/Contents/MacOS/ledgerd"),
-            PathBuf::from("/Applications/chekchek.app/Contents/Resources/data")
+            of("/Applications/virno.app/Contents/MacOS/ledgerd"),
+            PathBuf::from("/Applications/virno.app/Contents/Resources/data")
         );
     }
 
@@ -594,12 +592,12 @@ mod tests {
     fn data_directory_priority() {
         use crate::portable::Portable;
         let env = env_of(&[(DATA_DIR_ENV, "/srv/o")]);
-        let platform = || Some(PathBuf::from("/home/alice/.local/share/chekchek"));
+        let platform = || Some(PathBuf::from("/home/alice/.local/share/virno"));
         let none = || Ok(None);
         let stick = || {
             Ok(Some(Portable {
-                config: PathBuf::from("/media/stick/chekchek/chekchek.portable.json"),
-                data_dir: PathBuf::from("/media/stick/chekchek/chekchek-data"),
+                config: PathBuf::from("/media/stick/virno/virno.portable.json"),
+                data_dir: PathBuf::from("/media/stick/virno/virno-data"),
             }))
         };
         let broken = || Err("файл зламано".to_string());
@@ -618,13 +616,11 @@ mod tests {
             .unwrap();
         assert_eq!(
             portable.path,
-            PathBuf::from("/media/stick/chekchek/chekchek-data")
+            PathBuf::from("/media/stick/virno/virno-data")
         );
         assert_eq!(
             portable.source,
-            DataDirSource::Portable(PathBuf::from(
-                "/media/stick/chekchek/chekchek.portable.json"
-            ))
+            DataDirSource::Portable(PathBuf::from("/media/stick/virno/virno.portable.json"))
         );
         assert_eq!(
             resolve_data_dir(None, broken, &env, platform).unwrap_err(),
@@ -640,7 +636,7 @@ mod tests {
         assert_eq!(
             resolve_data_dir(None, none, &env_of(&[]), platform).unwrap(),
             Some(DataDir {
-                path: PathBuf::from("/home/alice/.local/share/chekchek"),
+                path: PathBuf::from("/home/alice/.local/share/virno"),
                 source: DataDirSource::Platform
             })
         );
@@ -667,8 +663,8 @@ mod tests {
     fn home_is_hidden_in_displayed_paths() {
         let home = Path::new("/home/alice");
         assert_eq!(
-            display_path_with_home(Path::new("/home/alice/.local/share/chekchek"), Some(home)),
-            format!("~{}.local/share/chekchek", std::path::MAIN_SEPARATOR)
+            display_path_with_home(Path::new("/home/alice/.local/share/virno"), Some(home)),
+            format!("~{}.local/share/virno", std::path::MAIN_SEPARATOR)
         );
         assert_eq!(display_path_with_home(home, Some(home)), "~");
         assert_eq!(

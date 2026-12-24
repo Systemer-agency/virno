@@ -37,7 +37,7 @@ void main() {
     final ConsentPageHarness consent = app.screen.consent;
     expect(consent, isShown);
     expect(app.screen.has(FirstRunWizardHarness.kind), isFalse);
-    expect(consent, showsTextContaining('chekchek активно розробляється'));
+    expect(consent, showsTextContaining('virno активно розробляється'));
     // The program's own version, presented as a version before 1.0.
     expect(consent, showsTextContaining('Ви користуєтеся версією 0.22.0.'));
     expect(consent, showsTextContaining('До виходу версії 1.0 формат даних'));
@@ -47,7 +47,6 @@ void main() {
     expect(consent, showsTextContaining('номер останнього випуску'));
     expect(consent, showsTextContaining('Дані обліку нікуди не надсилаються'));
     expect(consent.links.github, isShown);
-    expect(consent.links.telegram, isShown);
 
     // The focus starts on the checkbox; Enter does nothing until it is ticked.
     expect(consent.tickHasFocus, isTrue);
@@ -92,7 +91,7 @@ void main() {
     expect(app.screen.has(ConsentPageHarness.kind), isFalse);
   });
 
-  testWidgets('the links open the repository and the channel', (tester) async {
+  testWidgets('the link opens the repository', (tester) async {
     final rpc = _firstStart();
     final opener = FakeUrlOpener();
     final app = await pumpApp(
@@ -103,8 +102,7 @@ void main() {
     );
     final consent = app.screen.consent;
     await consent.links.openGithub();
-    await consent.links.openTelegram();
-    expect(opener.opened, [communityGithubUrl, communityTelegramUrl]);
+    expect(opener.opened, [communityGithubUrl]);
     expect(consent, isShown, reason: 'a link is no consent');
   });
 

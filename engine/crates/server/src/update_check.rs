@@ -1,4 +1,4 @@
-//! The new version check for download builds (the chekchek Community archives from the landing
+//! The new version check for download builds (the virno Community archives from the landing
 //! page).
 //!
 //! **Only where the build names the source.** The edition `community` of the release script
@@ -15,7 +15,7 @@
 //! and «Не вдалося перевірити» in «Про програму», nothing else for the user.
 //!
 //! **What is sent:** a `GET` with no data from the books. GitHub sees the computer's address and
-//! `User-Agent: chekchek/<version>`; only the number, page and date of the latest release are read
+//! `User-Agent: virno/<version>`; only the number, page and date of the latest release are read
 //! from the response.
 //!
 //! **The comparison** is SemVer 2.0 ([`Version`]): the release tag (`v0.23.0`) against the program
@@ -227,7 +227,7 @@ pub fn fetch(url: &str, timeout: Duration) -> Result<Release, Failure> {
     let agent: ureq::Agent = crate::https::agent_config()
         .timeout_global(Some(timeout))
         .http_status_as_error(false)
-        .user_agent(concat!("chekchek/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("virno/", env!("CARGO_PKG_VERSION")))
         .build()
         .into();
     let mut response = agent
@@ -686,7 +686,7 @@ mod tests {
 
     #[test]
     fn the_answer_of_github_gives_the_version_the_page_and_the_date() {
-        let answer = r#"{"tag_name":"v0.23.0","name":"chekchek 0.23.0","html_url":"https://github.com/example-org/oblik/releases/tag/v0.23.0","published_at":"2026-12-24T10:00:00Z","draft":false,"prerelease":false,"body":"Що нового"}"#;
+        let answer = r#"{"tag_name":"v0.23.0","name":"virno 0.23.0","html_url":"https://github.com/example-org/oblik/releases/tag/v0.23.0","published_at":"2026-12-24T10:00:00Z","draft":false,"prerelease":false,"body":"Що нового"}"#;
         assert_eq!(
             release_of(answer),
             Ok(Release {

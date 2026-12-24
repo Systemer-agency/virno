@@ -41,7 +41,7 @@ pub struct LimitState {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transition_on: Option<Date>,
     /// The part of the excess received in the months of the military service (п. 25 підрозд. 10
-    /// розд. XX ПКУ): chekchek does not charge 15 % on it, but the tax authority (ЗІР № 44389)
+    /// розд. XX ПКУ): virno does not charge 15 % on it, but the tax authority (ЗІР № 44389)
     /// does, and the messages about the excess say so.
     #[serde(skip)]
     #[schemars(skip)]
@@ -217,7 +217,7 @@ pub fn limit_state(
 
 /// How the excess over the limit is taxed, for the messages about it (the finding
 /// `fop.income_limit` and the warning of a receipt): «Сума перевищення оподатковується 15 %». When
-/// the excess, or part of it, came in the months of the military service, chekchek does not charge
+/// the excess, or part of it, came in the months of the military service, virno does not charge
 /// 15 % on it (п. 25 підрозд. 10 розд. XX ПКУ), while the tax authority does (ЗІР, категорія
 /// 107.01.01, № 44389): the message names both and the amount that is not charged. `None` if no
 /// part of the excess is in the months of the service.

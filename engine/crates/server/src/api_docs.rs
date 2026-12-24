@@ -205,7 +205,7 @@ fn readme(
 ) -> String {
     let d = &doc.openrpc;
     let mut o = String::from(HEADER);
-    let _ = writeln!(o, "# API chekchek: довідник методів\n");
+    let _ = writeln!(o, "# API virno: довідник методів\n");
     let _ = writeln!(
         o,
         "{}\n",
@@ -586,7 +586,7 @@ fn agent_guide(doc: &ApiDocument, app: &App) -> String {
     let notes = catalog(app).map_or(&[][..], ApiCatalog::agent_notes);
     let overview = discovery::overview(doc);
     let mut o = String::from(HEADER);
-    let _ = writeln!(o, "# Як LLM-агенту працювати з chekchek\n");
+    let _ = writeln!(o, "# Як LLM-агенту працювати з virno\n");
     let _ = writeln!(
         o,
         "{}\n\nЦей файл — для агента, якому дали адресу сервера й завдання бухгалтера («проведи реалізацію», «закрий місяць», «сформуй декларацію ПДВ»). Код і внутрішню документацію читати не потрібно: усе, що треба, сервер описує сам.\n",
