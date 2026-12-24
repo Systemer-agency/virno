@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/actions/app_action.dart';
 import 'package:oblik/core/ui/actions/app_commands.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 
 import '../../../harness_core/harness.dart';
 import 'list_builder_harness.dart';
@@ -233,8 +234,10 @@ void main() {
     expect(list.sortId, 'test.list');
     expect(list, showsText('Відбір'));
     expect(list.size, const Size(1280, 700));
-    expect(list.table.size.width, 1280);
-    expect(list.table.rect.bottom, 700);
+    // The table lies on its sheet at the margins of the page.
+    expect(list.table.rect.left, DsPage.gutter);
+    expect(list.table.rect.right, 1280 - DsPage.gutter);
+    expect(list.table.rect.bottom, 700 - DsPage.gutter);
   });
 }
 

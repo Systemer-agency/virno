@@ -1062,13 +1062,14 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: DsPage.gutter),
           child: withSemanticsId(
             'status:closing-year-summary',
             Text(
               '${closedCountText(status)}'
               '${status.lastClosed == null ? '' : ' · останній закритий: ${status.lastClosed!.period.label}'}'
               '${accountingStartNote(status) == null ? '' : ' · ${accountingStartNote(status)}'}',
+              key: const Key('closing-year-summary'),
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: DsFontSize.caption,

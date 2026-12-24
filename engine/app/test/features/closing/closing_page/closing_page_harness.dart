@@ -54,6 +54,10 @@ class ClosingPageHarness extends Harness {
   NoticeBannerHarness get monthNote =>
       byKey(NoticeBannerHarness.kind, const Key('month-note'));
 
+  /// The line under the months («Закрито 2 з 12 місяців · …»).
+  WidgetHarness get yearSummary =>
+      byKey(WidgetHarness.kind, const Key('closing-year-summary'));
+
   /// The year shown between «‹» and «›».
   WidgetHarness get year =>
       byKey(WidgetHarness.kind, const Key('closing-year'));

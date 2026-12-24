@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/core/rpc/rpc_exception.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/print/print_actions.dart';
 
 import '../../../harness_core/harness.dart';
@@ -36,6 +37,8 @@ void main() {
       app.screen,
       showsText('Закрито 2 з 12 місяців · останній закритий: Лютий 2026'),
     );
+    // The line starts at the margin of the page, like all of its content.
+    expect(closing.yearSummary.rect.left - closing.rect.left, DsPage.gutter);
     // The working period (March) is selected; the step with the error is
     // focused first and its diagnostic explained.
     expect(app.screen, showsText('Березень 2026 — Відкритий'));
