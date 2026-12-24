@@ -56,23 +56,18 @@ docker run --rm -v virno_data:/data:ro -v "$PWD":/out busybox tar czf "/out/virn
 
 ## Якщо порти 80 і 443 зайняті
 
-Розкоментуйте в `.env` три рядки `VIRNO_LISTEN`, `VIRNO_HTTP`, `VIRNO_HTTPS`: Caddy слухатиме лише `127.0.0.1:8088` без HTTPS. Сертифікат і HTTPS лишаються за Вашим проксі; приклад для nginx:
+Так буває, коли на сервері вже є nginx з іншими сайтами. Його не зупиняйте: virno стане ще одним сайтом за ним.
 
-```nginx
-server {
-    listen 443 ssl;
-    server_name virno.com.ua;
-    # ssl_certificate …; ssl_certificate_key …;
-    client_max_body_size 0;
-    location / {
-        proxy_pass http://127.0.0.1:8088;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_buffering off;
-    }
-}
+1. Розкоментуйте в `.env` три рядки `VIRNO_LISTEN`, `VIRNO_HTTP`, `VIRNO_HTTPS` і запустіть `docker compose up -d`: Caddy слухатиме лише `127.0.0.1:8088`, без HTTPS. Перевірте: `curl -sI http://127.0.0.1:8088/support` має показати адресу Supporter.
+2. Отримайте сертифікат. Спершу додайте в nginx лише перший блок `server` (порт 80) з [nginx.conf.example](nginx.conf.example), далі:
+
+```sh
+sudo mkdir -p /var/www/virno-acme
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certonly --webroot -w /var/www/virno-acme -d virno.com.ua --deploy-hook 'systemctl reload nginx'
 ```
+
+3. Додайте другий блок `server` (порт 443) і знову `sudo nginx -t && sudo systemctl reload nginx`. Команда `nginx -t` перевіряє налаштування всіх сайтів: якщо вона показує помилку, `reload` не виконується й сайти працюють, як працювали.
 
 ## Зібрати образ самому
 
