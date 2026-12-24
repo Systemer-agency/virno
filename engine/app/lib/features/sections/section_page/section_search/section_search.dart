@@ -8,6 +8,7 @@ import '../../../../core/models/sections.dart';
 import '../../../../core/ui/ds/ds.dart';
 import '../../../../core/ui/input_mode/input_mode.dart';
 import '../../../documents/document_status.dart';
+import '../workspace_actions/workspace_actions.dart';
 
 /// What the search of a section found in the section itself: an action
 /// «Створити», a signal «Потребує уваги» or an entry of the index.
@@ -21,15 +22,16 @@ sealed class SectionHit {
 }
 
 final class ActionHit extends SectionHit {
-  const ActionHit(this.action);
+  const ActionHit(this.action, this.place);
 
   final WorkspaceAction action;
 
+  /// The title of the block of actions.
   @override
-  String get label => action.label;
+  final String place;
 
   @override
-  String get place => 'Створити';
+  String get label => action.label;
 }
 
 final class SignalHit extends SectionHit {
@@ -68,7 +70,7 @@ List<SectionHit> sectionHits(
 ) {
   if (query.trim().isEmpty) return const [];
   final all = <SectionHit>[
-    for (final a in actions) ActionHit(a),
+    for (final a in actions) ActionHit(a, workspaceActionsVerb(actions)),
     for (final s in signals) SignalHit(s),
     for (final g in section.groups)
       for (final i in g.items) ItemHit(i, g.label),

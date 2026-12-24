@@ -18,8 +18,17 @@ IconData workspaceActionIcon(Target target) => switch (target) {
   NewDocumentTarget() => Icons.note_add_outlined,
   ReportTarget() => Icons.table_chart_outlined,
   ProcessorTarget() => Icons.play_circle_outline,
+  CatalogTarget() => Icons.menu_book_outlined,
   _ => Icons.open_in_new,
 };
+
+/// What the block of [actions] does, as its title says: «Створити», or
+/// «Відкрити» in a section whose actions make no document («Довідники» with its
+/// lists, «Звітність» with its reports).
+String workspaceActionsVerb(List<WorkspaceAction> actions) =>
+    actions.isEmpty || actions.any((a) => a.target is NewDocumentTarget)
+    ? 'Створити'
+    : 'Відкрити';
 
 /// The «Створити» block of a section's workplace: a title above a grid of
 /// compact cells ([ActionTile], at least [DsWorkspace.actionHeight] high), the
@@ -27,7 +36,8 @@ IconData workspaceActionIcon(Target target) => switch (target) {
 /// columns as the width holds at [DsWorkspace.actionTileMinWidth] (`auto-fill`,
 /// like the «Потребує уваги» tiles), with all cells equally wide, and fewer
 /// columns if a displayed name would not fit whole in
-/// [DsWorkspace.actionGridLines] lines. At most [DsWorkspace.actionRows] rows:
+/// [DsWorkspace.actionGridLines] lines (a third line is taken when it keeps
+/// every cell in one row). At most [DsWorkspace.actionRows] rows:
 /// the rest are behind «Ще N ▾» in the last cell, a menu with the same keys
 /// (keys 1…5 work whether or not a cell is visible). The block is one Tab stop;
 /// the arrows move through the grid in both directions and, past its edge, to
@@ -49,7 +59,8 @@ class WorkspaceActions extends StatefulWidget {
   final bool grid;
 
   /// The grid's «Ще»: opens the sheet with every action and type of the
-  /// section; if `null`, «Ще» is the menu of the actions that did not fit.
+  /// section; if `null` (a section that makes no documents), «Ще» is the menu of
+  /// the actions that did not fit, and one action too many is simply shown.
   final VoidCallback? onMore;
 
   final List<WorkspaceAction> actions;
@@ -86,19 +97,21 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth;
-        final columns = _columns(context, width, touch: touch);
+        final (:columns, :lines) = _layout(context, width, touch: touch);
         // A width that holds fewer than two cells gets the phone grid.
         if (columns < 2 && actions.length > 1) return _grid(actions);
         final capacity = columns * DsWorkspace.actionRows;
         final over = actions.length > capacity;
         final shown = over ? capacity - 1 : actions.length;
         final cells = <Widget>[
-          for (final (i, a) in actions.take(shown).indexed) _tile(a, i),
+          for (final (i, a) in actions.take(shown).indexed)
+            _tile(a, i, lines: lines),
           if (over)
             Builder(
               builder: (context) => ActionTile.more(
                 key: moreKey,
                 count: actions.length - shown,
+                verb: _verb,
                 focusNode: _focus.node(shown),
                 semanticsId: 'action:ws-actions-more',
                 onPressed: () {
@@ -130,7 +143,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
             key: const Key('ws-actions-cells'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SectionTitle('Створити', key: Key('ws-actions-title')),
+              SectionTitle(_verb, key: const Key('ws-actions-title')),
               const SizedBox(height: DsWorkspace.titleGap),
               // Grid rows: the cells in a row are as tall as its tallest one
               // (with larger text), and all cells are equally wide; in an
@@ -165,7 +178,9 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
   /// buttons (a two-line name makes its button taller), then «Ще N» in the next
   /// cell.
   Widget _grid(List<WorkspaceAction> actions) {
-    final over = actions.length > DsWorkspace.actionGridShown;
+    // «Ще 1» would take the very cell of the action it hides.
+    final spare = widget.onMore == null ? 1 : 0;
+    final over = actions.length > DsWorkspace.actionGridShown + spare;
     final shown = over ? DsWorkspace.actionGridShown : actions.length;
     final more = over || widget.onMore != null;
     final cells = <Widget>[
@@ -175,6 +190,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
           builder: (context) => ActionTile.more(
             key: moreKey,
             count: actions.length - shown,
+            verb: _verb,
             tall: true,
             focusNode: _focus.node(shown),
             semanticsId: 'action:ws-actions-more',
@@ -208,7 +224,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
         key: const Key('ws-actions-grid'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle('Створити', key: Key('ws-actions-title')),
+          SectionTitle(_verb, key: const Key('ws-actions-title')),
           const SizedBox(height: DsWorkspace.titleGap),
           for (var r = 0; r * columns < cells.length; r++) ...[
             if (r > 0) const SizedBox(height: _gap),
@@ -231,8 +247,15 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
     );
   }
 
-  Widget _tile(WorkspaceAction a, int i, {bool tall = false}) => ActionTile(
+  Widget _tile(
+    WorkspaceAction a,
+    int i, {
+    bool tall = false,
+    int lines = DsWorkspace.actionGridLines,
+  }) => ActionTile(
     tall: tall,
+    lines: lines,
+    verb: _verb,
     key: Key('ws-action-${a.code}'),
     label: a.label,
     hint: a.hint,
@@ -248,23 +271,34 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
 
   static const double _gap = DsSpace.md;
 
+  String get _verb => workspaceActionsVerb(widget.actions);
+
   String? _keyOf(int i) => i < workspaceActionKeys ? '${i + 1}' : null;
 
   /// The width of one cell when [width] is split into [columns] columns.
   static double _cellWidth(double width, int columns) =>
       (width - _gap * (columns - 1)) / columns;
 
-  /// The number of columns for a grid [width] wide: as many as hold cells of
-  /// [DsWorkspace.actionTileMinWidth], fewer while a name shown in them would
-  /// not fit whole in [DsWorkspace.actionGridLines] lines (a word is never
-  /// broken across lines). For a name too long for any column count, the
-  /// maximum number of columns is kept and the name ends with «…» (shown whole
-  /// in its tooltip).
-  int _columns(BuildContext context, double width, {required bool touch}) {
+  /// The columns of a grid [width] wide and the most lines of a name in them:
+  /// as many columns as hold cells of [DsWorkspace.actionTileMinWidth], fewer
+  /// while a name shown in them would not fit whole in
+  /// [DsWorkspace.actionGridLines] lines (a word is never broken across lines).
+  /// If [DsWorkspace.actionRowLines] lines put every action in one row, the
+  /// names take them. For a name too long for any column count, the maximum
+  /// number of columns is kept and the name ends with «…» (shown whole in its
+  /// tooltip).
+  ({int columns, int lines}) _layout(
+    BuildContext context,
+    double width, {
+    required bool touch,
+  }) {
     final most = ((width + _gap) / (DsWorkspace.actionTileMinWidth + _gap))
         .floor();
     final actions = widget.actions;
-    if (most < 2 || actions.isEmpty) return most < 1 ? 1 : most;
+    const usual = DsWorkspace.actionGridLines;
+    if (most < 2 || actions.isEmpty) {
+      return (columns: most < 1 ? 1 : most, lines: usual);
+    }
     final direction = Directionality.of(context);
     final scaler = MediaQuery.textScalerOf(context);
     final style = DsText.strong(context);
@@ -285,7 +319,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
           return width > w ? width : w;
         }),
     ];
-    bool fits(int i, double cell) {
+    bool fits(int i, double cell, int lines) {
       final room =
           cell -
           ActionTile.chrome(
@@ -294,27 +328,33 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
             hasIcon: i == 0,
           );
       if (words[i] > room) return false;
-      final p = paint(
-        actions[i].label,
-        lines: DsWorkspace.actionGridLines,
-        room: room,
-      );
+      final p = paint(actions[i].label, lines: lines, room: room);
       final whole = !p.didExceedMaxLines;
       p.dispose();
       return whole;
     }
 
-    for (var c = most; c >= 2; c--) {
-      final capacity = c * DsWorkspace.actionRows;
-      final shown = actions.length > capacity ? capacity - 1 : actions.length;
-      final cell = _cellWidth(width, c);
-      var all = true;
-      for (var i = 0; i < shown && all; i++) {
-        all = fits(i, cell);
+    int columns(int lines) {
+      for (var c = most; c >= 2; c--) {
+        final capacity = c * DsWorkspace.actionRows;
+        final shown = actions.length > capacity ? capacity - 1 : actions.length;
+        final cell = _cellWidth(width, c);
+        var all = true;
+        for (var i = 0; i < shown && all; i++) {
+          all = fits(i, cell, lines);
+        }
+        if (all) return c;
       }
-      if (all) return c;
+      return most;
     }
-    return most;
+
+    final grid = columns(usual);
+    if (grid < actions.length) {
+      const dense = DsWorkspace.actionRowLines;
+      final row = columns(dense);
+      if (row >= actions.length) return (columns: row, lines: dense);
+    }
+    return (columns: grid, lines: usual);
   }
 
   /// «Ще ▾»: the actions that did not fit, with their keys.

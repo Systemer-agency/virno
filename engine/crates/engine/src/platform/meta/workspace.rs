@@ -19,7 +19,7 @@ use serde_json::Value;
 
 use super::sections::{MenuSection, ProfileFacts, Section, Visibility};
 use crate::app::App;
-use crate::platform::access::{AccessView, DocAction, PermCode, ProcAction};
+use crate::platform::access::{AccessView, CatAction, DocAction, PermCode, ProcAction};
 use crate::platform::api::target::Target;
 
 /// The section of an action or a signal: a core section by its type ([`Section`]), or a section the
@@ -69,15 +69,18 @@ pub(crate) enum ActionObject {
     Processor(String),
     /// A report of the module (its form, not yet run).
     Report(String),
+    /// A catalog of the module (its list).
+    Catalog(String),
 }
 
 impl ActionObject {
     /// The code of the object.
     pub(crate) fn code(&self) -> &str {
         match self {
-            ActionObject::NewDocument(c) | ActionObject::Processor(c) | ActionObject::Report(c) => {
-                c
-            }
+            ActionObject::NewDocument(c)
+            | ActionObject::Processor(c)
+            | ActionObject::Report(c)
+            | ActionObject::Catalog(c) => c,
         }
     }
 
@@ -87,13 +90,14 @@ impl ActionObject {
             ActionObject::NewDocument(c) => format!("новий документ «{c}»"),
             ActionObject::Processor(c) => format!("обробка «{c}»"),
             ActionObject::Report(c) => format!("звіт «{c}»"),
+            ActionObject::Catalog(c) => format!("довідник «{c}»"),
         }
     }
 }
 
 /// A «Створити» action of a section's workplace: a new document of one of the module's types, its
-/// processor or its report, with its place among the section's actions (`order`: 1…5 are the page
-/// keys 1…5) and the line under its name (`hint`).
+/// processor, its report or the list of its catalog, with its place among the section's actions
+/// (`order`: 1…5 are the page keys 1…5) and the line under its name (`hint`).
 ///
 /// ```
 /// use engine::app::Menu;
@@ -168,6 +172,21 @@ impl Action {
         )
     }
 
+    /// The list of the catalog marked by `K` (a catalog of the module).
+    pub fn catalog<K: crate::typed::Kind>(section: impl Into<SectionRef>, order: u32) -> Action {
+        const {
+            assert!(
+                matches!(K::TARGET, crate::typed::RefTarget::Catalog),
+                "Action::catalog — лише довідник"
+            );
+        }
+        Action::of(
+            ActionObject::Catalog(K::CODE.to_string()),
+            section.into(),
+            order,
+        )
+    }
+
     /// Uses this name instead of the object's name («Надходження оплати від покупця»).
     pub fn label(mut self, label: &str) -> Self {
         self.label = Some(label.to_string());
@@ -202,14 +221,14 @@ pub(crate) struct Actions(pub Vec<Action>);
 #[derive(Debug, Clone, PartialEq, Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkspaceAction {
-    /// The code of the object: a document type, a processor, a report.
+    /// The code of the object: a document type, a processor, a report, a catalog.
     pub code: String,
     pub label: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<String>,
     /// The position among the actions; the first five get the keys 1…5.
     pub order: u32,
-    // The screen the action opens: a `Target` of three kinds.
+    // The screen the action opens: a `Target` of four kinds.
     #[schemars(with = "ActionTarget")]
     pub target: Value,
     /// Header values of the new document (`{operation: FROM_CUSTOMER}`).
@@ -217,7 +236,7 @@ pub struct WorkspaceAction {
     pub preset: BTreeMap<String, Value>,
 }
 
-/// The `Target` an action opens: one of three kinds.
+/// The `Target` an action opens: one of four kinds.
 // The schema of `WorkspaceAction.target` only: the whole `Target` would double the description of
 // `meta.*` for agents.
 #[derive(schemars::JsonSchema)]
@@ -232,6 +251,10 @@ pub enum ActionTarget {
     },
     Report {
         code: String,
+    },
+    Catalog {
+        #[serde(rename = "type")]
+        catalog_type: String,
     },
 }
 
@@ -327,6 +350,18 @@ fn action_of(app: &App, view: &AccessView, a: &Action) -> Option<(Target, String
                     run: false,
                 },
                 m.label.clone(),
+            ))
+        }
+        ActionObject::Catalog(code) => {
+            let m = app.catalog_meta(code)?;
+            if !can(PermCode::catalog(code, CatAction::Read)) {
+                return None;
+            }
+            Some((
+                Target::Catalog {
+                    catalog_type: code.clone(),
+                },
+                m.label_plural.clone(),
             ))
         }
     }

@@ -1,4 +1,4 @@
-// Tests the motion tokens (smooth, not fast): a motion takes no time when the
+// Tests the motion tokens (light and short): a motion takes no time when the
 // system asks for no animations, an element's exit is shorter than its
 // entrance, and the curves start at 0 and end at 1 in either direction.
 import 'package:flutter_test/flutter_test.dart';
@@ -42,8 +42,8 @@ void main() {
     ));
   });
 
-  test('smooth, not fast: the motions stand on the medium durations of '
-      'Material 3 and what leaves is shorter than what comes in', () {
+  test('light and short: every motion fits 150–300 ms, and what leaves is '
+      'shorter than what comes in', () {
     const pairs = [
       (DsDuration.pageOpen, DsDuration.pageClose),
       (DsDuration.expand, DsDuration.collapse),
@@ -54,12 +54,23 @@ void main() {
     ];
     for (final (open, close) in pairs) {
       expect(close, lessThan(open));
-      expect(close.inMilliseconds, greaterThanOrEqualTo(200));
-      expect(open.inMilliseconds, lessThanOrEqualTo(400));
+      expect(close.inMilliseconds, greaterThanOrEqualTo(150));
+      expect(open.inMilliseconds, lessThanOrEqualTo(300));
     }
-    for (final d in [DsDuration.scroll, DsDuration.tab, DsDuration.dataIn]) {
-      expect(d.inMilliseconds, inInclusiveRange(250, 400));
+    for (final d in [
+      DsDuration.scroll,
+      DsDuration.tab,
+      DsDuration.dataIn,
+      DsDuration.blockIn,
+      DsDuration.navSelect,
+    ]) {
+      expect(d.inMilliseconds, inInclusiveRange(150, 300));
     }
+    // A whole page, with its last block, is in as fast as any other motion.
+    expect(
+      DsDuration.blockIn + DsDuration.blockStep * DsMotion.blockSteps,
+      lessThanOrEqualTo(const Duration(milliseconds: 300)),
+    );
     // The «just changed» mark appears immediately and fades slowly.
     expect(DsDuration.highlightIn, lessThan(DsDuration.highlightFade));
     // The suggestions under a field follow the typing closer than a search.
@@ -82,9 +93,9 @@ void main() {
     final frame = 16.667 / DsDuration.pageOpen.inMilliseconds;
     expect(DsMotion.pageCurve.transform(frame), lessThan(0.05));
     // Going back runs the animation from 1 to 0: one frame in, the page has
-    // also covered under 5 % of the way (the curve mirrored in time).
+    // covered under 10 % of the way (the curve mirrored in time).
     final back = 16.667 / DsDuration.pageClose.inMilliseconds;
-    expect(1 - DsMotion.pageReverseCurve.transform(1 - back), lessThan(0.05));
+    expect(1 - DsMotion.pageReverseCurve.transform(1 - back), lessThan(0.1));
     // The exit curve for a reverse run gives the same motion in time as [exit].
     for (final t in [0.1, 0.3, 0.5, 0.7, 0.9]) {
       expect(

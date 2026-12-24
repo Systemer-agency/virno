@@ -164,6 +164,21 @@ void main() {
       expect(app.location, '/documents/new/trade.sales_invoice');
     });
 
+    testWidgets('a section that makes no documents shows its fifth action in '
+        'the place of «Ще 1»', (tester) async {
+      final app = await pumpApp(
+        tester,
+        _rpc(),
+        location: '/section/catalogs',
+        window: WindowSize.phone,
+      );
+      final actions = app.harness(SectionPageHarness.kind).actions;
+      expect(actions.isGrid, isTrue);
+      expect(actions.shownLabels, actions.labels);
+      expect(actions.labels, hasLength(5));
+      expect(actions.moreLabel, isNull);
+    });
+
     testWidgets('«Усі види документів…» gives every type of the section', (
       tester,
     ) async {

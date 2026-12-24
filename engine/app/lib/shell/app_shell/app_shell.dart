@@ -791,6 +791,42 @@ class _RailLabel extends StatelessWidget {
   );
 }
 
+/// The fill of an entry of the side menu: it fades in at the entry that becomes
+/// [selected] and out at the previous one ([DsDuration.navSelect]), so the eye
+/// follows the choice. The content does not move.
+class _NavFill extends StatelessWidget {
+  const _NavFill({
+    required this.color,
+    required this.selected,
+    required this.radius,
+    required this.child,
+  });
+
+  final Color color;
+  final bool selected;
+  final BorderRadius radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: selected ? 1 : 0),
+    duration: DsMotion.of(context, DsDuration.navSelect),
+    curve: DsMotion.standard,
+    builder: (context, shown, child) => Material(
+      color: shown == 0
+          ? Colors.transparent
+          : color.withValues(alpha: color.a * shown),
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    ),
+    child: child,
+  );
+}
+
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.section,
@@ -856,15 +892,10 @@ class _NavItem extends StatelessWidget {
           horizontal: wide ? 8 : _railMargin,
           vertical: 1,
         ),
-        child: Material(
-          color: selected
-              ? colors.navSelectedFill(section)
-              : Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(shape.radiusNavItem),
-            side: BorderSide.none,
-          ),
-          clipBehavior: Clip.antiAlias,
+        child: _NavFill(
+          color: colors.navSelectedFill(section),
+          selected: selected,
+          radius: BorderRadius.circular(shape.radiusNavItem),
           child: InkWell(
             key: Key('nav-${section.code}'),
             borderRadius: BorderRadius.circular(shape.radiusNavItem),

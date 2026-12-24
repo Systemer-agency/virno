@@ -939,6 +939,9 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
             value: (d) => d.typeLabel,
             sortKey: 'type',
             flex: 3,
+            // In the journal of one kind every row would repeat the title of
+            // the page; «Колонки…» brings it back.
+            hiddenByDefault: _type != null,
             // A narrow window keeps the kind readable; the comment and the
             // state give way first.
             sample: _readableName,

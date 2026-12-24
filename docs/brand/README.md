@@ -44,7 +44,7 @@ python3 tool/brand_outlines.py lib/core/ui/ds/brand/brand_outlines.dart
 node tool/brand_icons.js
 ```
 
-Для останньої команди потрібен Chromium і `playwright-core`; деталі на початку файла.
+Перша команда оновлює й логотип стартового екрана в `web/index.html`. Для останньої команди потрібен Chromium і `playwright-core`; деталі на початку файла.
 
 ## Попередні пропозиції
 

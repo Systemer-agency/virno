@@ -18,6 +18,10 @@ doctest = false
 serde_json = { workspace = true }
 # `cargo xtask modules` reads the manifests of the modules (`module.toml`)
 toml = { workspace = true }
+# `cargo xtask web-compress` makes the compressed copies of the web client, with the encoders of
+# the server
+brotli = { workspace = true }
+flate2 = { workspace = true }
 
 [lints]
 workspace = true

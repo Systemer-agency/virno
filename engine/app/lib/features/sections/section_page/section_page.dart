@@ -645,6 +645,8 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
 
     final page = PageFrame(
       title: section.label,
+      // The blocks come in one after another themselves ([_part]).
+      enters: false,
       // The area's line under the name (one title bar, no separate band); a
       // phone keeps the title on one line and puts this line under «ⓘ».
       subtitle: !section.visible
@@ -731,9 +733,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
           final block = org == null || !section.visible
               ? null
               : _recent(org, fill: side != null);
-          final recent = block == null
-              ? null
-              : TabOrder.part(_tabRecent, block);
+          final recent = block == null ? null : _part(_tabRecent, block);
           final footer = _legend(context);
           // A section without journals («Звітність», «Адміністрування») has
           // nothing to fill the main column under the blocks, so the index
@@ -868,21 +868,21 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
           TabOrder.part(_tabHeader, _header(context, searching, compact: true)),
           if (org == null) ...[
             const SizedBox(height: DsWorkspace.blockGap),
-            TabOrder.part(_tabTop, _noOrganization(context)),
+            _part(_tabTop, _noOrganization(context)),
           ] else if (_actions.isNotEmpty || _canCreate) ...[
             // «Створити» sits directly under the search, visible immediately: a
             // two-column grid of finger-height buttons, where «Ще» opens the
             // sheet with every action and type (neither a row to scroll nor a
             // floating button over the content).
             const SizedBox(height: DsWorkspace.blockGap),
-            TabOrder.part(
+            _part(
               _tabTop,
               WorkspaceActions(
                 key: _actionsKey,
                 actions: _actions,
                 onRun: _runAction,
                 grid: true,
-                onMore: () => unawaited(_openCreateSheet()),
+                onMore: _canCreate ? () => unawaited(_openCreateSheet()) : null,
                 onLeave: ({required bool up}) => _leave('actions', up: up),
               ),
             ),
@@ -895,14 +895,14 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
             const SizedBox(height: DsWorkspace.blockGap),
             // The cards have their natural height and no separate scrolling, so
             // a finger on them scrolls the page (RecentBlock).
-            TabOrder.part(_tabRecent, recent),
+            _part(_tabRecent, recent),
           ],
           if (footer is! SizedBox) ...[
             const SizedBox(height: DsSpace.md),
             footer,
           ],
           const SizedBox(height: DsWorkspace.blockGap),
-          TabOrder.part(
+          _part(
             _tabIndex,
             SectionIndex(
               key: _indexKey,
@@ -913,6 +913,8 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
                   unawaited(_go(AppRoutes.newDocument(item.code))),
               onStar: ref.read(reportPrefsProvider.notifier).toggleFavourite,
               accordion: true,
+              // A section without journals is its index.
+              unfolded: recent == null,
             ),
           ),
         ],
@@ -934,8 +936,13 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
 
   /// [blocks] at their places from [from] on, in their order.
   static List<Widget> _parts(double from, List<Widget> blocks) => [
-    for (final (i, b) in blocks.indexed) TabOrder.part(from + i, b),
+    for (final (i, b) in blocks.indexed) _part(from + i, b),
   ];
+
+  /// [block] at its place [order] in Tab order; it comes in with the page, the
+  /// blocks one after another in the same order ([DsEnter]).
+  static Widget _part(double order, Widget block) =>
+      TabOrder.part(order, DsEnter(index: order ~/ _tabTop, child: block));
 
   /// The search field of the section: in the title bar of a wider window,
   /// over the whole width of a phone ([compact]), its results under it.
@@ -958,11 +965,14 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   );
 
   /// The index «Усе в розділі» in its card.
-  static Widget _indexCard(Widget index) => Card(
-    margin: EdgeInsets.zero,
-    child: Padding(
-      padding: const EdgeInsets.all(DsWorkspace.indexPadding),
-      child: index,
+  static Widget _indexCard(Widget index) => DsEnter(
+    index: _tabAttention ~/ _tabTop,
+    child: Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(DsWorkspace.indexPadding),
+        child: index,
+      ),
     ),
   );
 
@@ -1083,13 +1093,14 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   }
 
   Widget _legend(BuildContext context) {
+    final verb = workspaceActionsVerb(_actions).toLowerCase();
     final text = AppCommands.byInput(
       context,
       keys: [
         if (_actions.isNotEmpty)
           _actions.length == 1
-              ? '1 — створити'
-              : '1–${_actions.length.clamp(1, workspaceActionKeys)} — створити',
+              ? '1 — $verb'
+              : '1–${_actions.length.clamp(1, workspaceActionKeys)} — $verb',
         // A user who may create nothing here (Ins says why) is not offered it.
         if (_section.items.any(
           (i) => i.kind == MenuItemKind.document && i.create,

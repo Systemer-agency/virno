@@ -8,6 +8,7 @@ The logo is the word «virno» with a long check mark in place of the letter «v
     assets/brand/icon.svg         the white check mark on the fir rounded square: the icons of the program
     assets/brand/icon-small.svg   the same with a bigger mark, for 32 px and less
     web/favicon.svg               the small picture for the browser tab
+    web/index.html                the logo of the start screen, in the colour of its text
 
 Run from engine/app, then tool/brand_outlines.py and tool/brand_icons.js:
 
@@ -20,6 +21,8 @@ FIR = '#12382F'
 WHITE = '#FFFFFF'
 # The height of the logo in its own units.
 HEIGHT = 150
+# The logo inside the start screen of web/index.html.
+START = '<svg viewBox="0 0 {width:g} {height}" aria-hidden="true">{paths}\n    </svg>'
 
 
 def segments(d):
@@ -103,6 +106,14 @@ def main():
         'assets/brand/icon-small.svg': small,
         'web/favicon.svg': small,
     }
+    page, count = re.subn(
+        r'(?<=<div id="start")([^>]*>\s*)<svg.*?</svg>',
+        lambda m: m[1] + START.format(width=round((right - left) * scale, 1), height=HEIGHT, paths=''.join(
+            f'\n      <path fill="currentColor" d="{drawn(p, scale, -left, -top)}"/>' for p in (letters, mark))),
+        open('web/index.html', encoding='utf-8').read(), flags=re.S)
+    if count != 1:
+        raise SystemExit('web/index.html: no start screen with the logo')
+    files['web/index.html'] = page
     for name, text in files.items():
         with open(name, 'w', encoding='utf-8') as f:
             f.write(text)

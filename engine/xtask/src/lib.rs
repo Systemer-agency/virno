@@ -34,4 +34,6 @@ pub mod sweep;
 /// rule that the declarations compile against.
 #[path = "../../crates/store/src/table.rs"]
 pub mod table;
+// The compressed copies of the web client, a step of `make build-web`.
+pub mod web_compress;
 pub mod workspace;

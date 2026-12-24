@@ -5,7 +5,7 @@ import 'ds_tokens.dart';
 
 // Drawing the eye to a place in a form (the field of an error after «Провести»,
 // the banner of an error without a field): the smooth scroll to it is here, the
-// flash over it is `DsAttentionFlash`. The motion is smooth, not fast, never
+// flash over it is `DsAttentionFlash`. The motion is light and short, never
 // delays the next key, and with system animations off everything is in place
 // immediately ([DsMotion.of]).
 

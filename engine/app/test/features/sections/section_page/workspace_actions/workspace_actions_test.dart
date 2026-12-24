@@ -111,9 +111,17 @@ void main() {
           greaterThanOrEqualTo(DsWorkspace.actionTileMinWidth),
           reason: at,
         );
-        // compact: squarer than a button of a toolbar, not a card
+        // compact: squarer than a button of a toolbar, not a card; a third
+        // line of the names only where it keeps every cell in one row
         for (final h in actions.cellHeights) {
-          expect(h, inInclusiveRange(DsWorkspace.actionHeight, 48), reason: at);
+          expect(
+            h,
+            inInclusiveRange(
+              DsWorkspace.actionHeight,
+              actions.rowCount == 1 ? 66 : 48,
+            ),
+            reason: at,
+          );
         }
         expect(
           actions.title.rect.bottom,

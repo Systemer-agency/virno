@@ -177,11 +177,11 @@ void main() {
       }
     }
     const builder = PageSlideTransitionsBuilder();
-    // Smooth, not fast: medium4 in, medium2 back.
-    expect(builder.transitionDuration, const Duration(milliseconds: 400));
+    // Short: every opening of a document waits for it.
+    expect(builder.transitionDuration, const Duration(milliseconds: 280));
     expect(
       builder.reverseTransitionDuration,
-      const Duration(milliseconds: 300),
+      const Duration(milliseconds: 220),
     );
   });
 
@@ -206,7 +206,7 @@ void main() {
   });
 
   testWidgets('going back starts gently too: the page has left little after '
-      'one frame', (tester) async {
+      'one frame (it goes in less time than it came)', (tester) async {
     final router = await _pumpPages(tester);
     final width = _page(tester, _list).rect.width;
     unawaited(router.push('/list/1'));
@@ -216,7 +216,7 @@ void main() {
     router.pop();
     await tester.pump();
     await tester.pump(_frame);
-    expect(card.backdropRect.left - 40, inExclusiveRange(0, width / 20));
+    expect(card.backdropRect.left - 40, inExclusiveRange(0, width / 10));
     await tester.pumpAndSettle();
     expect(card.exists, isFalse);
   });
