@@ -16,7 +16,7 @@
 //! number «Д7»; the form of ред. № 400 is «Додаток 6», J0215826); the copies of the documents go to
 //! the tax office within the term of the return.
 //!
-//! **What chekchek fills** ([`candidates`], the command «Заповнити» `vat.complaint.fill`, which the
+//! **What virno fills** ([`candidates`], the command «Заповнити» `vat.complaint.fill`, which the
 //! form runs by itself on a new draft, `onNew`: the candidates are computed over the history of the
 //! books, and `doc.new` reads by a key only):
 //!

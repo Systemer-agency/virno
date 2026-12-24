@@ -27,11 +27,7 @@ fn sample(folder: &str, file: &str) -> (String, Vec<u8>) {
 fn as_sample(xml: &str) -> String {
     let start = xml.find("<SOFTWARE>").expect("SOFTWARE");
     let end = xml.find("</SOFTWARE>").expect("/SOFTWARE");
-    format!(
-        "{}<SOFTWARE>chekchek (sample){}",
-        &xml[..start],
-        &xml[end..]
-    )
+    format!("{}<SOFTWARE>virno (sample){}", &xml[..start], &xml[end..])
 }
 
 /// The organization of the samples: ТОВ «Приклад Трейд», ЄДРПОУ 12345678, ІПН 123456789012,

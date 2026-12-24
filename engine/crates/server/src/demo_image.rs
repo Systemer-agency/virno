@@ -237,7 +237,7 @@ fn read_manifest_from(r: &mut impl Read) -> io::Result<Manifest> {
     let magic = u32::from_le_bytes([head[0], head[1], head[2], head[3]]);
     let size = u32::from_le_bytes([head[4], head[5], head[6], head[7]]);
     if magic != MANIFEST_MAGIC {
-        return Err(invalid("це не демо-образ chekchek (немає маніфесту)"));
+        return Err(invalid("це не демо-образ virno (немає маніфесту)"));
     }
     if size > MANIFEST_MAX {
         return Err(invalid(format!(

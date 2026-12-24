@@ -726,16 +726,16 @@ fn text_of(kind: Kind, v: &Value) -> String {
 }
 
 /// The XML of a regulatory form names the program that made it with its number
-/// (`<SOFTWARE>chekchek 0.23.0</SOFTWARE>`, `regforms`). A new release number is not a change of
+/// (`<SOFTWARE>virno 0.23.0</SOFTWARE>`, `regforms`). A new release number is not a change of
 /// the database's data, so the comparison masks the number; otherwise every XML of the previous
 /// release would differ by it. The name of the program is not one either: earlier releases wrote
-/// «Облік», the next ones a capitalised name, and the later ones «chekchek», so all of them read as
-/// one program. Only a known name followed by a number of digits and dots is masked; any other text
+/// «Облік», the next ones a capitalised name, the later ones «chekchek» (the program virno is a fork
+/// of), and now «virno», so all of them read as one program. Only a known name followed by a number of digits and dots is masked; any other text
 /// in the element stays a difference.
 fn without_program_version(text: &str) -> String {
     const OPEN: &str = "<SOFTWARE>";
     const CLOSE: &str = "</SOFTWARE>";
-    const NAMES: [&str; 3] = ["chekchek ", "Chekchek ", "Облік "];
+    const NAMES: [&str; 4] = ["virno ", "chekchek ", "Chekchek ", "Облік "];
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(i) = rest.find(OPEN) {
@@ -785,6 +785,10 @@ fn the_number_of_the_release_in_the_xml_is_not_a_difference() {
     assert!(same(
         &xml("Chekchek 0.23.0", "1"),
         &xml("chekchek 0.24.0", "1")
+    ));
+    assert!(same(
+        &xml("chekchek 0.23.0", "1"),
+        &xml("virno 0.23.0", "1")
     ));
     assert!(!same(&xml("Облік 0.22.0", "1"), &xml("Інша 0.23.0", "1")));
 }

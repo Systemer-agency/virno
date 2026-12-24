@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "The chekchek Authors" "\0"
-            VALUE "FileDescription", "chekchek" "\0"
+            VALUE "CompanyName", "The virno Authors" "\0"
+            VALUE "FileDescription", "virno" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "chekchek" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 The chekchek Authors" "\0"
-            VALUE "OriginalFilename", "chekchek.exe" "\0"
-            VALUE "ProductName", "chekchek" "\0"
+            VALUE "InternalName", "virno" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 The chekchek Authors, The virno Authors" "\0"
+            VALUE "OriginalFilename", "virno.exe" "\0"
+            VALUE "ProductName", "virno" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

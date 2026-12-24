@@ -1,4 +1,4 @@
-/// For the downloadable archives of chekchek Community: the first-start consent
+/// For the downloadable archives of virno Community: the first-start consent
 /// (`server.consent.*`) and the server's check for new versions
 /// (`server.updateCheck.*`). Another build (the testers', the stand, SaaS) asks
 /// for no consent and checks nothing: the server says so (`required: false`,

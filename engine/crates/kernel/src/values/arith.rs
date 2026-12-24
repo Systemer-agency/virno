@@ -193,7 +193,7 @@ impl<'de> Deserialize<'de> for Percent {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Rounding {
     /// To the kopeck, the rule for every amount in the engine (`Amount::new`): accounting documents
-    /// and registers keep hryvnias with kopecks. It is chekchek's general rule («за загальними
+    /// and registers keep hryvnias with kopecks. It is virno's general rule («за загальними
     /// правилами округлення»), not one set by a single norm.
     Kopeck,
     /// To whole hryvnias, for the VAT return («Показники декларації … зазначаються в гривнях без

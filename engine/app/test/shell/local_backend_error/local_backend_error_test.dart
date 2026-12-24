@@ -41,7 +41,7 @@ void main() {
       LocalBackendError(
         title: 'Програма не запустилась',
         failure: const LocalBackendFailed(
-          'Файл портативного режиму /media/stick/chekchek/chekchek.portable.json '
+          'Файл портативного режиму /media/stick/virno/virno.portable.json '
           'не прочитано: це не JSON',
         ),
         onRetry: () async {},

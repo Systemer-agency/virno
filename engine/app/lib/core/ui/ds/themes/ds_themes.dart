@@ -1,10 +1,10 @@
-import 'chekchek.dart';
+import 'virno.dart';
 import 'ds_theme_spec.dart';
 import 'evening.dart';
 import 'inkwell.dart';
 import 'treasury.dart';
 
-export 'chekchek.dart';
+export 'virno.dart';
 export 'ds_theme_spec.dart';
 export 'evening.dart';
 export 'inkwell.dart';
@@ -14,10 +14,10 @@ export 'treasury.dart';
 /// `AppThemeVariant` names each of them, in this order; the theme switch shows
 /// them all.
 abstract final class DsThemes {
-  /// «chek chek», the default, follows the identity of the product: a neutral
+  /// «virno», the default, follows the identity of the product: a neutral
   /// light base, burgundy buttons and links, a paprika focus, big rounded
   /// corners, Inter Tight in the headings.
-  static const chekchek = ChekchekTheme.spec;
+  static const virno = VirnoTheme.spec;
 
   /// «Скарбниця»: a banking ledger, a navy menu, ruled grids.
   static const treasury = TreasuryTheme.spec;
@@ -29,5 +29,5 @@ abstract final class DsThemes {
   static const inkwell = InkwellTheme.spec;
 
   /// Every theme, the default first.
-  static const all = <DsThemeSpec>[chekchek, treasury, evening, inkwell];
+  static const all = <DsThemeSpec>[virno, treasury, evening, inkwell];
 }

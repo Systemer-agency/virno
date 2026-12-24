@@ -39,7 +39,7 @@ const basesLocation = '/login?bases=1';
 /// `infobase.list` without a current database: the server keeps none, and the
 /// client remembers its own ([remembering]).
 JsonMap registry() => {
-  'dataDir': '~/.local/share/chekchek',
+  'dataDir': '~/.local/share/virno',
   'bases': [
     {
       'id': demoBase,
@@ -196,7 +196,7 @@ void main() {
     );
     final list = bases(app);
     expect(list, showsText('Демо: ТОВ «Приклад Трейд» (торгівля)'));
-    expect(list, showsTextContaining('~/.local/share/chekchek'));
+    expect(list, showsTextContaining('~/.local/share/virno'));
     expect(list.currentMark(ownBase), isShown);
     expect(list.currentMark(demoBase), isNotShown);
     await list.keys.send(LogicalKeyboardKey.arrowUp);

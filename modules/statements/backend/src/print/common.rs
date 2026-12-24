@@ -383,7 +383,7 @@ pub fn footer(ctx: &PrintCtx<'_>, run: &FormRun) -> Result<(String, bool)> {
     let short: String = fingerprint.chars().take(12).collect();
     Ok((
         format!(
-            "Сформовано: chekchek, редакція форми {}, контрольна сума {short}{}",
+            "Сформовано: virno, редакція форми {}, контрольна сума {short}{}",
             run.edition.id(),
             if approved { "" } else { ", чернетка" }
         ),

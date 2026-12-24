@@ -67,7 +67,7 @@ class InstallInstructionsDialog extends StatelessWidget {
           ],
           const SizedBox(height: DsSpace.sm),
           const Text(
-            'Програма з\'явиться на початковому екрані як chekchek і '
+            'Програма з\'явиться на початковому екрані як virno і '
             'відкриватиметься у власному вікні, без адресного рядка.',
           ),
         ],

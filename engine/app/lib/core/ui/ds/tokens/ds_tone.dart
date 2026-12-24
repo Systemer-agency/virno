@@ -62,22 +62,22 @@ class DsTones extends ThemeExtension<DsTones> {
   /// The tones of the theme whose scheme is [scheme]. [StatusToneColors] is
   /// read from a `ColorScheme`, and every scheme of the client belongs to one
   /// theme of the registry ([DsThemes.all]). A scheme that belongs to no theme
-  /// (a test with a bare `ThemeData`) gets the tones of the default «chek
-  /// chek», just as `DsColors.of` does for its roles.
+  /// (a test with a bare `ThemeData`) gets the tones of the default «virno»,
+  /// just as `DsColors.of` does for its roles.
   static DsTones forScheme(ColorScheme scheme) {
     // `ThemeData` keeps a copy of the scheme: the last one found is
     // remembered, so a grid of many cells compares the schemes once.
     if (identical(scheme, _lastScheme)) return _lastTones;
     final found =
         DsThemes.all.where((t) => t.scheme == scheme).firstOrNull?.tones ??
-        DsThemes.chekchek.tones;
+        DsThemes.virno.tones;
     _lastScheme = scheme;
     _lastTones = found;
     return found;
   }
 
   static ColorScheme? _lastScheme;
-  static DsTones _lastTones = DsThemes.chekchek.tones;
+  static DsTones _lastTones = DsThemes.virno.tones;
 
   @override
   DsTones copyWith({

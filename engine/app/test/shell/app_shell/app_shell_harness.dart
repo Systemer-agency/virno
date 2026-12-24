@@ -320,7 +320,7 @@ class SideNavigationHarness extends Harness {
   /// The code of the section the menu should highlight.
   String? get selected => widgetAs<SideNavigation>().selected;
 
-  /// The program's mark at the top of the menu: the logo «chek / chek», smaller
+  /// The program's mark at the top of the menu: the logo «virno», smaller
   /// in the icon panel.
   BrandLogoHarness get logo => first(BrandLogoHarness.kind);
 
@@ -449,7 +449,7 @@ class SideNavigationHarness extends Harness {
     return null;
   }
 
-  /// The icon colour of the `nav-<code>` entry (in «chek chek», the accent of
+  /// The icon colour of the `nav-<code>` entry (in «virno», the accent of
   /// the section's area).
   Color? iconColorOf(String code) {
     for (final e in descendantsOf(element)) {

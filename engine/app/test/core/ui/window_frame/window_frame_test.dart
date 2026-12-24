@@ -79,15 +79,15 @@ void main() {
       builder: (context, child) => WindowFrame(child: child!),
       home: const SizedBox.expand(),
     );
-    await tester.pumpWidget(app(AppThemeVariant.chekchek));
-    expect(fake.colors, [_topBar(AppThemeVariant.chekchek)]);
+    await tester.pumpWidget(app(AppThemeVariant.virno));
+    expect(fake.colors, [_topBar(AppThemeVariant.virno)]);
 
     await tester.pumpWidget(app(AppThemeVariant.evening));
     await tester.pumpAndSettle();
     expect(fake.colors.last, _topBar(AppThemeVariant.evening));
     expect(
       _topBar(AppThemeVariant.evening),
-      isNot(_topBar(AppThemeVariant.chekchek)),
+      isNot(_topBar(AppThemeVariant.virno)),
     );
   });
 }

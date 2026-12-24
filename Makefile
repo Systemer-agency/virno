@@ -1,4 +1,4 @@
-# chekchek Community Edition: build and check this repository on its own.
+# virno Community Edition: build and check this repository on its own.
 #
 # Needs Rust 1.99 or newer (rustfmt and clippy for `make lint`), Flutter 3.47 (Dart 3.13) and make;
 # `make build-desktop` also needs the GTK 3 development packages (Linux). Every cargo call is
@@ -80,7 +80,7 @@ build-desktop: build ## Linux desktop client (GTK 3) with ledgerd beside it: eng
 	cd "$(APP)" && $(FLUTTER) build linux --release \
 	  --dart-define=OBLIK_DESKTOP=true --dart-define=OBLIK_BUILD=$(BUILD_MARK)
 	cp "$(LEDGERD_RELEASE)" "$(APP)/build/linux/x64/release/bundle/"
-	@echo "==> $(APP)/build/linux/x64/release/bundle/chekchek"
+	@echo "==> $(APP)/build/linux/x64/release/bundle/virno"
 
 # The ledgerd of `make build` on a fresh data folder: the web client is embedded (not the page
 # «веб-клієнт не вбудовано»), the help is served, the first password of the administrator of the

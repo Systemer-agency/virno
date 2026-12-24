@@ -7,16 +7,16 @@
 //! to the executable's folder, [`DEFAULT_DATA_DIR`] by default:
 //!
 //! ```json
-//! {"dataDir": "chekchek-data"}
+//! {"dataDir": "virno-data"}
 //! ```
 //!
 //! Why JSON: both programs read it with what they already have (`serde_json` here, `dart:convert`
-//! in the desktop window `chekchek`, which reads the same file: `engine/app/lib/core/portable/`), with
+//! in the desktop window `virno`, which reads the same file: `engine/app/lib/core/portable/`), with
 //! no new dependency on either side. An empty file means the defaults, so creating an empty file is
 //! enough to switch the mode on. A UTF-8 byte order mark (which Windows Notepad may write) is
 //! skipped.
 //!
-//! Why `chekchek-data` and not `data`: `data/` next to the executables is the program itself (the
+//! Why `virno-data` and not `data`: `data/` next to the executables is the program itself (the
 //! files of the Flutter window, the demo images of `crate::demo_image`, the data packs), replaced
 //! as a whole by a new version, while the user's data must survive copying a new version over the
 //! old one.
@@ -33,13 +33,13 @@ use serde::Deserialize;
 use crate::paths::Os;
 
 /// The name of the file that switches the portable mode on, next to the executable.
-pub const CONFIG_FILE: &str = "chekchek.portable.json";
+pub const CONFIG_FILE: &str = "virno.portable.json";
 /// The data directory of the portable mode when the file does not name one, relative to the
 /// folder of the executable.
-pub const DEFAULT_DATA_DIR: &str = "chekchek-data";
+pub const DEFAULT_DATA_DIR: &str = "virno-data";
 
 /// The content of [`CONFIG_FILE`] with the default data directory, for the messages.
-const EXAMPLE: &str = r#"{"dataDir": "chekchek-data"}"#;
+const EXAMPLE: &str = r#"{"dataDir": "virno-data"}"#;
 
 /// A portable copy: its configuration file and the data directory it gives.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -178,14 +178,14 @@ mod tests {
     use super::*;
 
     fn data_dir(content: &str, os: Os) -> Result<PathBuf, String> {
-        parse(content.as_bytes(), Path::new("/media/stick/chekchek"), os)
+        parse(content.as_bytes(), Path::new("/media/stick/virno"), os)
     }
 
     /// An empty file switches the mode on with the defaults; `dataDir` relative to the folder
     /// of the program, or absolute.
     #[test]
     fn the_data_directory_of_the_file() {
-        let def = PathBuf::from("/media/stick/chekchek/chekchek-data");
+        let def = PathBuf::from("/media/stick/virno/virno-data");
         assert_eq!(data_dir("", Os::Linux).unwrap(), def);
         assert_eq!(data_dir(" \n", Os::Linux).unwrap(), def);
         assert_eq!(data_dir("{}", Os::Linux).unwrap(), def);
@@ -195,11 +195,11 @@ mod tests {
         assert_eq!(data_dir("\u{feff}{}", Os::Linux).unwrap(), def);
         assert_eq!(
             data_dir(r#"{"dataDir": "дані"}"#, Os::Linux).unwrap(),
-            PathBuf::from("/media/stick/chekchek/дані")
+            PathBuf::from("/media/stick/virno/дані")
         );
         assert_eq!(
-            data_dir(r#"{"dataDir": "../chekchek-data"}"#, Os::Linux).unwrap(),
-            PathBuf::from("/media/stick/chekchek/../chekchek-data")
+            data_dir(r#"{"dataDir": "../virno-data"}"#, Os::Linux).unwrap(),
+            PathBuf::from("/media/stick/virno/../virno-data")
         );
         assert_eq!(
             data_dir(r#"{"dataDir": " /srv/oblik "}"#, Os::Linux).unwrap(),
@@ -233,8 +233,8 @@ mod tests {
         assert_eq!(classify("D:/oblik", Os::Windows), Kind::Absolute);
         assert_eq!(classify(r"\\nas\share\oblik", Os::Windows), Kind::Absolute);
         assert_eq!(classify(r"\\?\D:\oblik", Os::Windows), Kind::Absolute);
-        assert_eq!(classify("chekchek-data", Os::Windows), Kind::Relative);
-        assert_eq!(classify(r"..\chekchek-data", Os::Windows), Kind::Relative);
+        assert_eq!(classify("virno-data", Os::Windows), Kind::Relative);
+        assert_eq!(classify(r"..\virno-data", Os::Windows), Kind::Relative);
         assert!(matches!(
             classify(r"\oblik", Os::Windows),
             Kind::Ambiguous(w) if w.contains("кореня")

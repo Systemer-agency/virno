@@ -1370,14 +1370,14 @@ mod tests {
             std::fs::create_dir_all(p.parent().expect("parent")).expect("dir");
             std::fs::write(&p, text).expect("file");
         };
-        for folder in ["chekchek-ce", "ce"] {
+        for folder in ["virno", "ce"] {
             write(&format!("{folder}/Cargo.lock"), "# lock");
             write(&format!("{folder}/engine/x.rs"), "fn x() {}");
         }
         // Somebody else's folder around the clone: a Makefile and a workspace named `ee`.
         write("Makefile", "all:\n\ttrue\n");
         write("ee/Cargo.toml", "[workspace]\nmembers = [\"y\"]\n");
-        let clone = load_edition(&base.join("chekchek-ce"), "{}").expect("clone");
+        let clone = load_edition(&base.join("virno"), "{}").expect("clone");
         let names: Vec<&str> = clone.files.iter().map(|(p, _)| p.as_str()).collect();
         assert_eq!(names, ["ce/Cargo.lock", "ce/engine/x.rs"]);
         assert_eq!(clone.lock, "# lock");

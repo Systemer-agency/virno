@@ -87,7 +87,7 @@ class ProgramUpdatesSectionHarness extends Harness {
   CommunityLinksLineHarness get links => first(CommunityLinksLineHarness.kind);
 }
 
-/// `ProgramVersionLine`: «chekchek 0.4.0» and, under it, «Збірка …».
+/// `ProgramVersionLine`: «virno 0.4.0» and, under it, «Збірка …».
 class ProgramVersionLineHarness extends Harness {
   ProgramVersionLineHarness(super.tester, super.root, super.description);
 
@@ -99,7 +99,7 @@ class ProgramVersionLineHarness extends Harness {
 
   static bool _isLine(Widget w) => w is ProgramVersionLine;
 
-  /// «chekchek 0.4.0».
+  /// «virno 0.4.0».
   String get title => texts.first;
 
   /// «Збірка …»; `null` when the build is unknown.
@@ -118,7 +118,7 @@ class AppMenuVersionHarness {
   Future<MenuHarness> open() =>
       _screen.first(AppShellHarness.kind).openAppMenu();
 
-  /// The first line of the open menu: «chekchek …» and its build.
+  /// The first line of the open menu: «virno …» and its build.
   ButtonHarness get versionLine =>
       MenuHarness(tester).item(const Key('app-menu-version'));
 

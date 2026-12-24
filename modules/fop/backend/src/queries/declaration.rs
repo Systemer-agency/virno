@@ -68,7 +68,7 @@ pub struct Declaration {
     pub legal: bool,
     /// For a legal entity, the edition of the form of the order № 578 for the period (the norm
     /// `fop.legal_declaration_form` on its last day). `None` for a FOP, or for a period before the
-    /// first edition chekchek knows.
+    /// first edition virno knows.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub edition: Option<String>,
     /// The form rows: code → amount.
@@ -103,7 +103,7 @@ pub struct Declaration {
     pub termination: bool,
     pub to_general: bool,
     /// Where rows 13 / 24 (J0103509 — 09 / 20) come from: the filed declaration (`snapshot`), the
-    /// opening data of a payer who started accounting in chekchek after 1 January (`opening`,
+    /// opening data of a payer who started accounting in virno after 1 January (`opening`,
     /// document «Вступні дані єдиного податку»), or computed (`computed`); `none` is the first
     /// period of the year.
     #[schemars(with = "String")]
@@ -651,7 +651,7 @@ fn declaration_with(
                 // base, is accrued and paid. Annex 1, though, covers only the period on the
                 // simplified system with category code 6 (наказ № 578, додаток 1, п. 8, примітка
                 // 11; row 21 is its total). This month belongs in annex ЄСВ1 of the declaration of
-                // property and income (code 5, наказ № 859 розд. IV п. 6 пп. 7, 12), which chekchek
+                // property and income (code 5, наказ № 859 розд. IV п. 6 пп. 7, 12), which virno
                 // does not prepare, so the row of annex 1 stays empty.
                 if timeline
                     .records

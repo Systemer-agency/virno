@@ -42,7 +42,7 @@ void main() {
   group('the test itself', () {
     // Spoiling any pair of a theme fails it: each pair is checked, none is
     // hidden behind another.
-    final base = DsThemes.chekchek;
+    final base = DsThemes.virno;
 
     DsThemeSpec spoiled({
       ColorScheme? scheme,

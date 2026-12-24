@@ -11,7 +11,7 @@ void main() {
     final folder = await privateTempFolder('print');
     addTearDown(() => folder.deleteSync(recursive: true));
     expect((await privateTempFolder('print')).path, folder.path);
-    expect(folder.path, isNot(endsWith('chekchek-print')));
+    expect(folder.path, isNot(endsWith('virno-print')));
     if (!Platform.isWindows) {
       expect(folder.statSync().mode & 0x3f, 0, reason: 'group and others');
     }

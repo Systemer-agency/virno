@@ -24,7 +24,7 @@ class ConsentPage extends ConsumerStatefulWidget {
   static const title = 'Перш ніж почати';
 
   /// The first line: the program's current state.
-  static const intro = 'chekchek активно розробляється.';
+  static const intro = 'virno активно розробляється.';
 
   /// Tells the user plainly that the version they run is one before 1.0.
   /// [version] is the program's, from `server.updateCheck.get`; it is empty
@@ -46,7 +46,7 @@ class ConsentPage extends ConsumerStatefulWidget {
   /// `crate::update_check`); shown if the build checks for new versions.
   static const updatesText =
       'Раз на добу програма запитує в GitHub (репозиторій '
-      'chekchekua/chekchek-ce) лише номер останнього випуску, щоб повідомити '
+      'Systemer-agency/virno) лише номер останнього випуску, щоб повідомити '
       'вас про нову версію. Дані обліку нікуди не надсилаються. Вимкнути '
       'перевірку можна в «Про програму».';
 
@@ -113,7 +113,7 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
               constraints: const BoxConstraints(maxWidth: _width),
               child: TitledCard(
                 title: ConsentPage.title,
-                mark: const BrandLogo(key: Key('consent-logo'), height: 40),
+                mark: const BrandLogo(key: Key('consent-logo'), height: 32),
                 child: ActionHost(
                   actions: [
                     AppAction(

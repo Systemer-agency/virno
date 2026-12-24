@@ -1057,7 +1057,7 @@ class _Frame extends ConsumerWidget {
     // Where a problem cannot be reported before login, the card says to report
     // it after signing in.
     final reports = _reportsHere(ref);
-    // The page of the theme under the card (the light warm grey of «chek chek»).
+    // The page of the theme under the card (the light warm grey of «virno»).
     return ColoredBox(
       color: DsColors.of(context).page,
       child: Center(
@@ -1066,8 +1066,8 @@ class _Frame extends ConsumerWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: TitledCard(
-              title: 'chekchek',
-              // The one-line logo of the program heads the card («chek chek» as
+              title: 'virno',
+              // The one-line logo of the program heads the card («virno» as
               // a graphic).
               mark: BrandWordmark(
                 key: const Key('login-logo'),

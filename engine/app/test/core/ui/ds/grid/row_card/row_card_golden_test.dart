@@ -1,4 +1,4 @@
-// Checks the look of row cards on a phone (390×844, «chek chek»), drawn with
+// Checks the look of row cards on a phone (390×844, «virno»), drawn with
 // the client's real fonts: the switch «Таблиця / Картки», collapsed cards of a
 // tabular section (the current one, a long name, an error), the expanded card
 // of the current row with its commands and form, and journal cards with the

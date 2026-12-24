@@ -1,4 +1,4 @@
-# CI of chekchek Community Edition.
+# CI of virno Community Edition.
 #
 # The jobs run the targets of the Makefile at the root, the same commands a person runs after a
 # clone (README, «Зібрати з коду»), in parallel:

@@ -5,7 +5,7 @@
 //! «Рахунок покупцю» is not a primary document: it records no operation and makes no entries, and
 //! the books keep the settlements by the contract (361 / 681; Закон № 996-XIV ст. 1, ст. 9 ч. 1).
 //! So an «unpaid invoice» is a figure for managing the area, not a figure of the books, and its
-//! definition is a chekchek convention:
+//! definition is a virno convention:
 //!
 //! * **paid**: what the posted money receipts referring to the invoice (through their field
 //!   «Рахунок на оплату» or «на підставі» it, from its payer, in its currency) have paid on it.

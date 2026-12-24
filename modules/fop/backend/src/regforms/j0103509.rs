@@ -72,7 +72,7 @@ fn legal_tags(line: &FormLine<LegalDeclarationForm>) -> Vec<LineTag> {
 }
 
 /// The description of form J0103509: the rows from the module's catalog of lines ([`LEGAL_ROWS`])
-/// by their графи, the fields of розд. I that chekchek does not fill from the card, and the table
+/// by their графи, the fields of розд. I that virno does not fill from the card, and the table
 /// of the addition, word for word as the form prints them (наказ № 578 у ред. № 57,
 /// f445117n52.pdf).
 fn describe(p: FormPackage) -> FormPackage {

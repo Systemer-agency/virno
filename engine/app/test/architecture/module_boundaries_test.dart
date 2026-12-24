@@ -443,7 +443,7 @@ void main() {
       expect(p.crate, 'vat');
       expect(p.prefixes, {'vat'});
       expect(p.codes, {'vat.tax_invoice', 'vat.control'});
-      expect(parseApiPage('# API chekchek: довідник методів\n'), isNull);
+      expect(parseApiPage('# API virno: довідник методів\n'), isNull);
       final b = backendModules([
         p,
         (crate: 'engine', prefixes: {'doc', 'closing'}, codes: {'currency'}),

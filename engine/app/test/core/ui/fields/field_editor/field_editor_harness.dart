@@ -114,8 +114,8 @@ extension FieldEditorParts on FieldHarness {
   }
 
   /// The colour of the field's own unfocused border
-  /// (`InputDecoration.enabledBorder`); `null` means the theme's border. «chek
-  /// chek» gives an empty required field its own border.
+  /// (`InputDecoration.enabledBorder`); `null` means the theme's border. «virno»
+  /// gives an empty required field its own border.
   Color? get ownBorderColor {
     final decorator = first(WidgetHarness.ofType<InputDecorator>())
         .widgetAs<InputDecorator>();

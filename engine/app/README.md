@@ -1,6 +1,6 @@
 # oblik — клієнт Flutter
 
-Інтерфейс chekchek: одна кодова база для вебу й вікна програми (Linux, Windows, macOS). Усе він отримує від `ledgerd` через JSON-RPC 2.0 (`POST /rpc`), власних даних не має.
+Інтерфейс virno: одна кодова база для вебу й вікна програми (Linux, Windows, macOS). Усе він отримує від `ledgerd` через JSON-RPC 2.0 (`POST /rpc`), власних даних не має.
 
 Flutter 3.47 / Dart 3.13, Material 3, `flutter_riverpod`, `go_router`. Шрифт інтерфейсу (Liberation Sans, SIL OFL 1.1) вбудовано, тож веб-збірка нічого не вантажить з CDN.
 

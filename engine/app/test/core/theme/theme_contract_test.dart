@@ -17,7 +17,7 @@ void main() {
       expect(v.spec.code, v.name);
       expect(v.label, v.spec.label);
     }
-    expect(DsThemes.all.first, same(DsThemes.chekchek));
+    expect(DsThemes.all.first, same(DsThemes.virno));
     expect({
       for (final t in DsThemes.all) t.code,
     }, hasLength(DsThemes.all.length));
@@ -67,7 +67,7 @@ void main() {
           lessThanOrEqualTo(DsFontWeight.strong.value),
         );
         // A radius takes no room (the layout test). The limit of 20 is the
-        // radius of the dialog of «chek chek», the roundest theme.
+        // radius of the dialog of «virno», the roundest theme.
         for (final r in [
           f.radiusControl,
           f.radiusCard,
@@ -108,11 +108,11 @@ void main() {
         for (final v in AppThemeVariant.values)
           if (v.spec.headingFont != AppTheme.fontFamily) v,
       ],
-      [AppThemeVariant.chekchek],
+      [AppThemeVariant.virno],
     );
-    expect(DsThemes.chekchek.headingFont, 'Inter Tight');
+    expect(DsThemes.virno.headingFont, 'Inter Tight');
     expect(
-      AppTheme.of(AppThemeVariant.chekchek)
+      AppTheme.of(AppThemeVariant.virno)
           .textTheme
           .titleLarge
           ?.fontFamilyFallback,
@@ -120,10 +120,10 @@ void main() {
     );
   });
 
-  test('the default theme is «chek chek»', () {
-    // «chek chek» is the default, and `AppThemeVariant.byDefault` is the only
+  test('the default theme is «virno»', () {
+    // «virno» is the default, and `AppThemeVariant.byDefault` is the only
     // switch for it.
-    expect(AppThemeVariant.byDefault, AppThemeVariant.chekchek);
+    expect(AppThemeVariant.byDefault, AppThemeVariant.virno);
   });
 
   test('an unknown stored value and «Класична» read as the default theme', () {

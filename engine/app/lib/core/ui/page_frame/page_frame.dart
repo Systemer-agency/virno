@@ -263,7 +263,7 @@ class PageFrame extends StatelessWidget {
               bottom: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
           ),
-          // «chek chek»: the accent of the page's section as a bar over the
+          // «virno»: the accent of the page's section as a bar over the
           // bottom line; it is painted, not laid out, so the bar keeps its
           // height in every theme.
           foregroundDecoration: switch (DsColors.of(context).pageAccent) {

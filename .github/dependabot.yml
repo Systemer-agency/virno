@@ -1,12 +1,9 @@
-# Dependency updates of chekchek Community Edition.
+# Dependency updates of virno Community Edition.
 #
 # Weekly, grouped, with a cooldown: a release must be a week old (a month for
 # a major one) before Dependabot proposes it, so a hijacked fresh release
 # has time to be caught and yanked. Security updates come without the
 # cooldown, as soon as an advisory is published.
-#
-# Pull requests here are not merged on GitHub: the maintainers carry the
-# change into the source repository and it comes back with the next sync.
 
 version: 2
 updates:

@@ -1,7 +1,7 @@
 //! The annual limit of 240 000 € on the preferential income of a specialist (пп. 170.14¹.3 ПКУ):
 //! the month-by-month control of the year and the warnings in documents.
 //!
-//! The limit applies to the calendar year from 1 January. If accounting in chekchek starts after 1
+//! The limit applies to the calendar year from 1 January. If accounting in virno starts after 1
 //! January, that year's income before the start comes from «Дохід спеціалістів Дія Сіті до початку
 //! обліку» ([`crate::payroll::documents::diia_limit_opening`]). The report and the month closing
 //! name a specialist without such data, because the control of the year is then incomplete.
@@ -239,7 +239,7 @@ fn before_start(
 
 /// The note of the report. The limit belongs to the person, over all the residents (ЗІР 103.02
 /// № 40122, a position of the tax authority, not a norm: «Розмір 240 тисяч євро … застосовується до
-/// сукупного доходу по усім гіг-контрактам»), but chekchek counts only what this organization
+/// сукупного доходу по усім гіг-контрактам»), but virno counts only what this organization
 /// accrued.
 pub const OWN_INCOME_ONLY: &str = "Враховано лише дохід, нарахований цією організацією. Ліміт 240 000 € — на особу за календарний рік за всіма доходами у вигляді зарплати й винагороди за гіг-контрактами від резидентів Дія Сіті разом (так пояснює ДПС: ЗІР, категорія 103.02, № 40122 — позиція податкового органу, не норма): дохід спеціаліста від інших резидентів програма не знає.";
 

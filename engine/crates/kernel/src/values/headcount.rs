@@ -205,7 +205,7 @@ impl schemars::JsonSchema for StaffUnits {
 /// * [`AvgHeadcount::whole`]: rounded to a whole number by the even digit (додаток, п. 3: 2,5 → 2,
 ///   3,5 → 4), for рядок 091 of J0500111 and the category of the enterprise.
 /// * [`AvgHeadcount::hundredths`]: the average shown with two decimals (reports, messages);
-///   chekchek rounds it by the same even digit (the rule of the labour forms).
+///   virno rounds it by the same even digit (the rule of the labour forms).
 ///
 /// It is built from the person-days ([`AvgHeadcount::of`]), not by adding averages: the staff and
 /// the gig specialists of Дія Сіті form one average of their combined person-days, so no sum of two

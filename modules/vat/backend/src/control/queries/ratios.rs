@@ -351,8 +351,8 @@ pub fn compute(ctx: &ReadCtx<'_>, org: &Id, period: Period) -> Result<Vec<Contra
     // credit balance. Under the scheme in force the event books Dt 949 Ct 641 at once
     // (`engine::vat::liability::direct`).
     //
-    // Reads every VAT event from the earliest date chekchek accepts.
-    // saturate: the start of all data: 1 January of the earliest year chekchek accepts
+    // Reads every VAT event from the earliest date virno accepts.
+    // saturate: the start of all data: 1 January of the earliest year virno accepts
     let since = NaiveDate::from_ymd_opt(kernel::MIN_YEAR, 1, 1).unwrap_or(NaiveDate::MIN);
     let mut compensating: BTreeMap<ContractKey, Amount> = BTreeMap::new();
     for r in ctx.turnovers(

@@ -6,7 +6,7 @@
 //!   ([`kernel::requisites::edrpou_with_check`]);
 //! * ІПН of a VAT payer (legal entity): the 7 digits of the ЄДРПОУ without its check digit, the
 //!   region code `26`, the district code `59` and a 12th digit (Положення № 1130 розд. I п. 1.6).
-//!   The algorithm of the 12th digit is not published and chekchek checks only the format, so the
+//!   The algorithm of the 12th digit is not published and virno checks only the format, so the
 //!   digit here is the weighted sum `11, 13, 17, …, 47 mod 11 mod 10` used in practice and by most
 //!   of the story's codes, not a norm;
 //! * РНОКПП: from the birth date and the sex ([`kernel::requisites::rnokpp_of`]);

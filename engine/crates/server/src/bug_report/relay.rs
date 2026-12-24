@@ -179,7 +179,7 @@ pub fn send(cfg: &RelayConfig, report: &Report, install: &str) -> Result<(), Api
     let agent: ureq::Agent = crate::https::agent_config()
         .timeout_global(Some(cfg.timeout))
         .http_status_as_error(false)
-        .user_agent(concat!("chekchek/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("virno/", env!("CARGO_PKG_VERSION")))
         .build()
         .into();
     let mut response = agent
@@ -238,13 +238,12 @@ mod tests {
         let none = |_: &str| None;
         assert_eq!(RelayConfig::with_env(&none, None), None);
         assert_eq!(RelayConfig::with_env(&none, Some(" ")), None);
-        let built =
-            RelayConfig::with_env(&none, Some("https://chekchek.example/api/bug/")).unwrap();
-        assert_eq!(built.url, "https://chekchek.example/api/bug");
-        assert_eq!(built.host(), "chekchek.example");
+        let built = RelayConfig::with_env(&none, Some("https://virno.example/api/bug/")).unwrap();
+        assert_eq!(built.url, "https://virno.example/api/bug");
+        assert_eq!(built.host(), "virno.example");
         let start =
             |k: &str| (k == RELAY_URL_ENV).then(|| "http://127.0.0.1:9/api/bug".to_string());
-        let cfg = RelayConfig::with_env(&start, Some("https://chekchek.example/api/bug")).unwrap();
+        let cfg = RelayConfig::with_env(&start, Some("https://virno.example/api/bug")).unwrap();
         assert_eq!(
             (cfg.url.as_str(), cfg.host()),
             ("http://127.0.0.1:9/api/bug", "127.0.0.1")

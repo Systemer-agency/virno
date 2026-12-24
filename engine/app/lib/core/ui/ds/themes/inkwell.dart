@@ -48,7 +48,7 @@ abstract final class InkwellTheme {
   static const _shadow = Color(0xFF3B3122);
 
   /// Colour scheme, role by role. The roles the palette does not set are
-  /// derived as in the default «chek chek»: the lowest container is the paper,
+  /// derived as in the default «virno»: the lowest container is the paper,
   /// the low one the page, the high one the grid header, the scrim the shadow,
   /// the tint the ink.
   static const scheme = ColorScheme(

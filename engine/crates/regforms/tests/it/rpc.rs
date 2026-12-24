@@ -183,7 +183,7 @@ fn with(mut v: Value, extra: Value) -> Value {
 
 fn software(xml: &str) -> String {
     let v = env!("CARGO_PKG_VERSION");
-    xml.replace(&format!("chekchek {v}"), "chekchek (sample)")
+    xml.replace(&format!("virno {v}"), "virno (sample)")
 }
 
 fn fields(err: &engine::testing::RpcError) -> Vec<String> {

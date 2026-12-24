@@ -249,7 +249,7 @@ Future<void> main() async {
       expect(
         file.path,
         startsWith(
-          '${Directory.systemTemp.path}${Platform.pathSeparator}chekchek-print-',
+          '${Directory.systemTemp.path}${Platform.pathSeparator}virno-print-',
         ),
       );
       final bytes = Uint8List.fromList(file.readAsBytesSync());

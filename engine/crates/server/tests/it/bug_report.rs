@@ -311,7 +311,7 @@ async fn a_report_uploads_the_files_and_creates_the_issue() {
         format!("Bearer {ISSUES_TOKEN}"),
         "issues token for issues"
     );
-    assert_eq!(issue.body["title"], "[chekchek] Не проводиться реалізація");
+    assert_eq!(issue.body["title"], "[virno] Не проводиться реалізація");
     assert_eq!(
         issue.body["labels"],
         json!(["bug-report", "from-app", "ux"])

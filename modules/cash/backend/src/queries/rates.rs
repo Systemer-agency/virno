@@ -7,7 +7,7 @@
 //! **on** that day starts on the first working day of the next week: постанова Правління НБУ від
 //! 02.11.2026 № 125, розд. III п. 19, from 04.11.2026; before it постанова Правління НБУ від
 //! 10.12.2019 № 148, розд. III п. 10 (ред. від 31.03.2025), the same rule (both read). A record in
-//! chekchek is the day the rate is in force from, so by the norm every working day needs a record
+//! virno is the day the rate is in force from, so by the norm every working day needs a record
 //! of its own (a Friday record is in force Friday to Sunday).
 //!
 //! The indicator uses the same function [`fresh_rate_since`] by which the rule

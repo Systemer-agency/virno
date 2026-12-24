@@ -386,7 +386,7 @@ void main() {
     await dialog.fileButton.tap();
     expect(rpc.count('bug.report'), 0);
     final (name, bytes) = saved.single;
-    expect(name, startsWith('chekchek-report-'));
+    expect(name, startsWith('virno-report-'));
     expect(name, endsWith('.zip'));
     final text = latin1.decode(bytes);
     for (final entry in ['README.txt', 'report.json', 'screenshot.png']) {
@@ -397,7 +397,7 @@ void main() {
       contains('team@example.com'),
     );
     expect(app.screen, showsText('Повідомлення збережено у файл'));
-    expect(dialog.savedTo, showsTextContaining('/downloads/chekchek-report-'));
+    expect(dialog.savedTo, showsTextContaining('/downloads/virno-report-'));
     expect(app.screen, showsTextContaining('team@example.com'));
   });
 
@@ -409,7 +409,7 @@ void main() {
       ..onValue('bug.report', {
         'queued': true,
         'id': '20261107-101500-abcdef',
-        'reason': 'немає зв\'язку з chekchek.com.ua',
+        'reason': 'немає зв\'язку з virno.example',
       });
     final app = await _pump(tester, rpc, saved: saved, noScreenshot: true);
     await app.screen.keys.bugReport();

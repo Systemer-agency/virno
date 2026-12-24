@@ -198,7 +198,7 @@ pub const FOP_LIMIT_PROPORTIONAL_AFTER_MARTIAL: NormSwitch = NormSwitch::new(def
 /// господарювання будь-якої організаційно-правової форми»). It is a switch. No version, or `0`,
 /// means the years 2012–2014, when a legal entity was a payer of the fourth group (5 000 000
 /// гривень, up to 50 employees; 3 % / 5 %) or, from 12.08.2012, of the sixth (20 000 000 гривень; 7
-/// % / 10 %, and 5 % / 7 % as amended from 01.01.2013, Закон № 5503-VI). chekchek does not support
+/// % / 10 %, and 5 % / 7 % as amended from 01.01.2013, Закон № 5503-VI). virno does not support
 /// these groups: it rejects the single tax of a legal entity for those years
 /// ([`LEGAL_ENTITY_BEFORE_GROUP3`]) as a limitation of the program.
 pub const FOP_LEGAL_ENTITY_GROUP3: NormSwitch = NormSwitch::new(
@@ -355,9 +355,9 @@ pub const FOP_ESV_MARTIAL_EXEMPTION: NormSwitch = NormSwitch::new(def(
     None,
 ));
 
-/// What chekchek says of a quarter before 01.01.2016, when [`FOP_GENERAL_ADVANCE_DAY`] is not in
+/// What virno says of a quarter before 01.01.2016, when [`FOP_GENERAL_ADVANCE_DAY`] is not in
 /// force: the advances of a ФОП on the general system followed another rule (a limitation of
-/// chekchek, `engine/docs/help`).
+/// virno, `engine/docs/help`).
 pub const GENERAL_ADVANCE_BEFORE_2016: &str = "Авансові платежі ПДФО підприємця на загальній системі за періоди до 01.01.2016 програма не розраховує: до Закону № 909-VIII їх сплачували по 25 % річної суми податку за минулий рік до 15 березня, 15 травня, 15 серпня і 15 листопада (пп. 177.5.1 ПКУ в редакції до 01.01.2016). Нарахуйте аванс ручною операцією.";
 
 /// A ФОП on the general system pays the ПДФО advances «до» this day of the month after the quarter
@@ -414,9 +414,9 @@ impl NormVariants for EsvExpenseBasis {
 }
 
 /// Which ЄСВ за себе of a ФОП on the general system is an expense of the year: the one accrued for
-/// its months (ACCRUED) or the one paid in the period (PAID). The year from which chekchek counts
+/// its months (ACCRUED) or the one paid in the period (PAID). The year from which virno counts
 /// by the payment is dated data: the version PAID from 01.01.2026 rests on the accepted reading
-/// (п. 177.2, пп. 177.4.3 ПКУ did not change; the way chekchek counts did), and earlier years stay
+/// (п. 177.2, пп. 177.4.3 ПКУ did not change; the way virno counts did), and earlier years stay
 /// as they were declared.
 pub const FOP_GENERAL_ESV_EXPENSE_BASIS: NormChoice<EsvExpenseBasis> = NormChoice::new(def(
     "fop.general_esv_expense_basis",
@@ -649,7 +649,7 @@ impl EsvRates {
             let martial = FOP_ESV_MARTIAL_EXEMPTION.in_force(g.reads(), d)?;
             // The rate is 22 % from 01.01.2016 (Закон № 909-VIII), and the maximum base is counted
             // in minimum wages from 01.01.2018 (Закон № 2148-VIII). Before that the norm had
-            // another form, which chekchek does not compute.
+            // another form, which virno does not compute.
             let rate = g
                 .maybe(norms::ESV_RATE)?
                 .ok_or_else(|| Halt::Failed(Error::business(norms::ESV_SELF_BEFORE_2016)))?;

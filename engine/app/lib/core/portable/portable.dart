@@ -17,12 +17,12 @@ import 'dart:convert';
 export 'portable_io.dart' if (dart.library.js_interop) 'portable_web.dart';
 
 /// The file that switches the portable mode on, next to the executable.
-const portableConfigFile = 'chekchek.portable.json';
+const portableConfigFile = 'virno.portable.json';
 
 /// The data folder of the portable mode when the file names none, relative to
 /// the executable's folder. `data/` there belongs to the program itself
 /// (Flutter's files, the demo images) and is replaced by a new version.
-const portableDefaultDataDir = 'chekchek-data';
+const portableDefaultDataDir = 'virno-data';
 
 /// The content of a [portableConfigFile] with the default folder, for the
 /// messages.

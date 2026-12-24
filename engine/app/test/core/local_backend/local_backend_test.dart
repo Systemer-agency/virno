@@ -51,7 +51,7 @@ void main() {
     test('the banner, log lines and other events are skipped', () {
       for (final line in [
         '================================================================',
-        '  chekchek 0.6.1 запущено: http://127.0.0.1:17380/',
+        '  virno 0.6.1 запущено: http://127.0.0.1:17380/',
         '{"event":"other","url":"http://127.0.0.1:17380/"}',
         '{"event":"listening"}',
         '{"event":"listening","url":"не адреса"}',
@@ -70,33 +70,24 @@ void main() {
       ]);
     });
 
-    test(
-      'Windows: ledgerd.exe next to chekchek.exe, then the parent folder',
-      () {
-        expect(
-          ledgerdCandidates(
-            r'C:\Users\alice\chekchek\chekchek.exe',
-            windows: true,
-          ),
-          [
-            r'C:\Users\alice\chekchek\ledgerd.exe',
-            r'C:\Users\alice\ledgerd.exe',
-          ],
-        );
-      },
-    );
+    test('Windows: ledgerd.exe next to virno.exe, then the parent folder', () {
+      expect(
+        ledgerdCandidates(r'C:\Users\alice\virno\virno.exe', windows: true),
+        [r'C:\Users\alice\virno\ledgerd.exe', r'C:\Users\alice\ledgerd.exe'],
+      );
+    });
 
     test('macOS: also Contents/Resources of the app bundle', () {
       expect(
         ledgerdCandidates(
-          '/Applications/chekchek.app/Contents/MacOS/chekchek',
+          '/Applications/virno.app/Contents/MacOS/virno',
           windows: false,
           macos: true,
         ),
         [
-          '/Applications/chekchek.app/Contents/MacOS/ledgerd',
-          '/Applications/chekchek.app/Contents/Resources/ledgerd',
-          '/Applications/chekchek.app/Contents/ledgerd',
+          '/Applications/virno.app/Contents/MacOS/ledgerd',
+          '/Applications/virno.app/Contents/Resources/ledgerd',
+          '/Applications/virno.app/Contents/ledgerd',
         ],
       );
     });

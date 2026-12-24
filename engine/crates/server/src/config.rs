@@ -195,7 +195,7 @@ pub const VARS: &[Var] = &[
         names::DATA_DIR,
         Some("--data-dir"),
         Scope::Every,
-        "тека даних: бази, каталог `catalog.db`, копії, кошик, журнал. Без нього — `--db` у `serve`; у `app` — тека даних користувача (`~/.local/share/chekchek`, `%LOCALAPPDATA%\\chekchek`). У `app` і службових командах файл портативного режиму `chekchek.portable.json` поруч із програмою важить більше за змінну",
+        "тека даних: бази, каталог `catalog.db`, копії, кошик, журнал. Без нього — `--db` у `serve`; у `app` — тека даних користувача (`~/.local/share/virno`, `%LOCALAPPDATA%\\virno`). У `app` і службових командах файл портативного режиму `virno.portable.json` поруч із програмою важить більше за змінну",
     ),
     active(
         names::ADDR,

@@ -70,26 +70,26 @@ void main() {
   test('the data folder of the program is the one of ledgerd', () {
     expect(
       artifactsFolder({'XDG_DATA_HOME': '/x', 'HOME': '/h'}, os: 'linux'),
-      '/x/chekchek',
+      '/x/virno',
     );
     expect(
       artifactsFolder({'HOME': '/h'}, os: 'linux'),
-      '/h/.local/share/chekchek',
+      '/h/.local/share/virno',
     );
     expect(
       artifactsFolder({
         'APPDATA': r'C:\Users\u\AppData\Roaming',
         'LOCALAPPDATA': r'C:\Users\u\AppData\Local',
       }, os: 'windows'),
-      r'C:\Users\u\AppData\Local\chekchek',
+      r'C:\Users\u\AppData\Local\virno',
     );
     expect(
       artifactsFolder({'XDG_DATA_HOME': 'data', 'HOME': '/h'}, os: 'linux'),
-      '/h/.local/share/chekchek',
+      '/h/.local/share/virno',
     );
     expect(
       artifactsFolder({'HOME': '/h'}, os: 'macos'),
-      '/h/Library/Application Support/chekchek',
+      '/h/Library/Application Support/virno',
     );
     expect(artifactsFolder(const {}, os: 'linux'), isNull);
     expect(artifactsFolder({'HOME': '/h'}, os: 'android'), isNull);

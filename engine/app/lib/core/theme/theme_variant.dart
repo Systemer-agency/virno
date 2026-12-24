@@ -15,7 +15,7 @@ enum AppThemeVariant {
   /// The product identity and the default theme: a neutral light base, burgundy
   /// buttons and links, paprika focus, large rounded corners, Inter Tight
   /// headings.
-  chekchek(DsThemes.chekchek),
+  virno(DsThemes.virno),
 
   /// A banking ledger: a navy menu with a brass mark, a white working
   /// area, ruled grids, square corners.
@@ -40,9 +40,9 @@ enum AppThemeVariant {
   /// One sentence about the look, under the theme switch.
   String get description => spec.description;
 
-  /// The theme of a computer that has chosen none: «chek chek», a neutral theme
+  /// The theme of a computer that has chosen none: «virno», a neutral theme
   /// that suits most people.
-  static const byDefault = chekchek;
+  static const byDefault = virno;
 
   /// The variant stored as [name]; [byDefault] if nothing or something unknown
   /// is stored. That includes variants an older client wrote that this one no

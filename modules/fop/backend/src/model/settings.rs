@@ -1,5 +1,5 @@
 //! The «ФОП» program settings: the thresholds for warnings about a single tax group's income limit.
-//! The law (п. 291.4 ПКУ) gives only the limit; the warning thresholds are a habit of chekchek, and
+//! The law (п. 291.4 ПКУ) gives only the limit; the warning thresholds are a habit of virno, and
 //! the defaults are the ones the module has always used.
 
 use engine::norms::NormGroup;

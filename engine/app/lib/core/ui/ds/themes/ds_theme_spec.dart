@@ -55,8 +55,8 @@ class DsThemeSpec {
   final DsShape shape;
 
   /// The font of the headings (page, section and dialog titles, the display
-  /// figures): [DsFont.text] in every theme except the identity one («chek
-  /// chek», [DsFont.brand]). Body text, fields, buttons, grids and amounts use
+  /// figures): [DsFont.text] in every theme except the identity one («virno»,
+  /// [DsFont.brand]). Body text, fields, buttons, grids and amounts use
   /// Liberation Sans in every theme: the tabular figures of Inter Tight are
   /// 8–14 % wider, and an amount must never be cut in a column measured for
   /// another font. The font of the identity carries the line metrics of
@@ -65,7 +65,7 @@ class DsThemeSpec {
 
   /// The name is the word of the logo: the list of themes draws it as the
   /// logo in one line (`BrandWordmark`), not as text; a screen reader still
-  /// hears [label] («chekchek»).
+  /// hears [label] («virno»).
   final bool labelAsWordmark;
 
   Brightness get brightness => scheme.brightness;

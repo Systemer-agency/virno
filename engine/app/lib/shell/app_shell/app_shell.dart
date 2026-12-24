@@ -470,7 +470,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           onOpenMenu: drawer ? () => _drawer.currentState?.open() : null,
         ),
         // The accent of the page's section (`PageFrame` draws it under the
-        // title) in «chek chek»: the area of the menu section; none for a
+        // title) in «virno»: the area of the menu section; none for a
         // section missing from the menu (not loaded yet, or hidden).
         Expanded(
           child: Theme(
@@ -618,9 +618,9 @@ class SideNavigation extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The program's mark: the vertical «chek / chek» in the menu's brand
-          // colour, like the logo in the landing page header; smaller in the
-          // panel of icons (the «k» is for the favicon only).
+          // The program's mark: the logo «virno» in the menu's brand colour;
+          // smaller in the panel of icons (the letter «v» is for the icons of
+          // the program only).
           SizedBox(
             key: const Key('nav-brand'),
             height: 48,

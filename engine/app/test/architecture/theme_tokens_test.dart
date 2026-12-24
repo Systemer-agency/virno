@@ -20,7 +20,7 @@ const _print = ['lib/features/reports/report_viewer_page/report_print.dart'];
 /// A value that starts with a number: `4`, `4.0`, `.5`, `-1`.
 final _numeric = RegExp(r'^\s*-?(\d|\.\d)');
 
-/// Where the radii of the default «chek chek» may be constants: the tokens, the
+/// Where the radii of the default «virno» may be constants: the tokens, the
 /// themes and the theme built from them.
 const _radiusHomes = [
   'lib/core/ui/ds/tokens/',
@@ -28,7 +28,7 @@ const _radiusHomes = [
   'lib/core/theme/',
 ];
 
-/// A radius of the default «chek chek» taken as a constant (`DsRadius.bar`,
+/// A radius of the default «virno» taken as a constant (`DsRadius.bar`,
 /// used for the grip of a divider and a progress bar, is the same in every
 /// theme).
 final _modernRadius = RegExp(

@@ -21,7 +21,7 @@ abstract final class AppTheme {
   static const rowHeight = DsSize.gridRow;
   static const headerHeight = DsSize.gridHeader;
 
-  /// The text font of every theme; headings in «chek chek» use the identity
+  /// The text font of every theme; headings in «virno» use the identity
   /// font ([DsThemeSpec.headingFont]).
   static const fontFamily = DsFont.text;
 

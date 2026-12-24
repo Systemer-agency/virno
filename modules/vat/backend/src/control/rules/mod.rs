@@ -26,7 +26,7 @@
 //!   644 Кт 641) to its registration (Дт 641 Кт 644,
 //!   `engine::vat::liability::reverse_charge_on_644`). Інструкція № 291 names 644 «ПДВ, на яку
 //!   підприємство набуло право зменшити податкове зобов'язання»; keeping the unconfirmed credit on
-//!   it is the method of BAS and of chekchek, not the text of the Instruction **(unverified)**.
+//!   it is the method of BAS and of virno, not the text of the Instruction **(unverified)**.
 //!
 //! The rest of the rules, built on the templates of the core: [`coverage`] (Т6), [`special`] (Т6,
 //! Т10), [`credit_term`] (Т4 per document), [`state`] (Т4, Т12 and two rules by hand).

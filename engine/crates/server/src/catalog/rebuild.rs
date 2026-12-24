@@ -47,7 +47,7 @@ fn scan(layout: &Layout) -> Result<Vec<Found>, Error> {
         let inspected = match super::inspect(&file) {
             Ok(Some(i)) => i,
             Ok(None) => {
-                tracing::warn!(base = %id, "файл у теці bases/ — не база chekchek: не додано");
+                tracing::warn!(base = %id, "файл у теці bases/ — не база virno: не додано");
                 continue;
             }
             Err(e) => {

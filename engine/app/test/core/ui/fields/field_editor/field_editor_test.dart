@@ -155,14 +155,12 @@ void main() {
     );
     final base = AppTheme.of();
 
-    testWidgets('has the border of «chek chek» until it is filled', (
-      tester,
-    ) async {
+    testWidgets('has the border of «virno» until it is filled', (tester) async {
       for (final meta in [name, ref]) {
         final (_, host) = await _pump(tester, meta, theme: base);
         expect(
           host.editor.ownBorderColor,
-          DsColors.chekchek.fieldRequiredEmpty,
+          DsColors.virno.fieldRequiredEmpty,
           reason: meta.name,
         );
       }
@@ -203,12 +201,12 @@ void main() {
     testWidgets('has the same border in the default theme and in a bare '
         'theme', (tester) async {
       // A test without the app's theme reads the roles of the default
-      // «chek chek» (DsColors.of).
+      // «virno» (DsColors.of).
       for (final theme in [AppTheme.of(), null]) {
         final (_, host) = await _pump(tester, name, theme: theme);
         expect(
           host.editor.ownBorderColor,
-          DsColors.chekchek.fieldRequiredEmpty,
+          DsColors.virno.fieldRequiredEmpty,
           reason: '$theme',
         );
       }

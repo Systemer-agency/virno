@@ -28,7 +28,7 @@ FakeRpc _signedIn() {
     ..on(
       'infobase.list',
       (_) => {
-        'dataDir': '~/.local/share/chekchek',
+        'dataDir': '~/.local/share/virno',
         'bases': [
           {
             'id': baseId,
