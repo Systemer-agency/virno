@@ -254,6 +254,28 @@ void main() {
     );
   });
 
+  testWidgets('no comment in any row: no column «Коментар»', (tester) async {
+    final (_, recent) = await _open(
+      tester,
+      _rpc(
+        docs: [
+          {
+            'id': _id(0),
+            'type': 'cash.bank_payment',
+            'typeLabel': 'Списання з банківського рахунку',
+            'number': 'ПД-000001',
+            'date': '2026-03-02',
+            'status': 'POSTED',
+            'total': '500.00',
+          },
+        ],
+      ),
+      window: const Size(2560, 1440),
+    );
+    expect(recent.table.shownNames, contains('Вид'));
+    expect(recent.table.shownNames, isNot(contains('Коментар')));
+  });
+
   testWidgets('the author and the date of creation are shown once chosen', (
     tester,
   ) async {

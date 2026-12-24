@@ -339,13 +339,15 @@ class RecentDocumentsTable extends ConsumerWidget {
           hiddenByDefault: true,
           card: RowCardPlace.hidden,
         ),
-        GridColumn(
-          id: 'comment',
-          label: 'Коментар',
-          value: (d) => d.comment,
-          flex: 2,
-          card: RowCardPlace.hidden,
-        ),
+        // Omitted if no row has a comment: the kind and the party get its room.
+        if (rows.any((d) => d.comment.isNotEmpty))
+          GridColumn(
+            id: 'comment',
+            label: 'Коментар',
+            value: (d) => d.comment,
+            flex: 2,
+            card: RowCardPlace.hidden,
+          ),
         GridColumn(
           id: 'changedBy',
           label: 'Змінив',
