@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A row of panels that all get the height of the tallest one (the top row
-/// of the dashboard).
+/// A row of panels that all get the height of the tallest one (the state of
+/// the period on the dashboard, the tiles of «Ключові залишки»).
 ///
 /// [IntrinsicHeight] cannot do it here: panels contain [LayoutBuilder]s
 /// (`ClosingMonthGrid`), which do not report intrinsic sizes. This render

@@ -285,7 +285,22 @@ fn a_module_gets_its_workplace_from_its_declarations() {
     assert_eq!(main["signals"][0]["code"], "engine.unposted_documents");
     let catalogs = &section_of(&menu, "catalogs")["workspace"];
     assert_eq!(catalogs["signals"], json!([]));
-    assert_eq!(catalogs["actions"], json!([]));
+    // «Довідники»: the lists opened every day, ahead of the index of every catalog.
+    let codes: Vec<&str> = catalogs["actions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| a["code"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        codes,
+        ["counterparty", "item", "contract", "employee", "warehouse"]
+    );
+    assert_eq!(catalogs["actions"][0]["label"], "Контрагенти");
+    assert_eq!(
+        catalogs["actions"][0]["target"],
+        json!({"kind": "CATALOG", "type": "counterparty"})
+    );
 }
 
 #[test]

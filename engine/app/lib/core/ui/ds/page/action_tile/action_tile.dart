@@ -10,8 +10,7 @@ import '../../tokens/ds_tokens.dart';
 import '../page_style.dart';
 
 /// A «Створити» cell of the workplace of a section («Робоче місце розділу»): an
-/// icon, the name of what it creates on up to [DsWorkspace.actionGridLines]
-/// lines and, for mouse and keyboard users, the key that does the same (1…5) as
+/// icon, the name of what it creates on up to [lines] lines and, for mouse and keyboard users, the key that does the same (1…5) as
 /// a small key cap at its end. It fills the width of its grid cell and is at
 /// least [DsWorkspace.actionHeight] high (squarer than a toolbar button, but
 /// not one of the «величезні» cards). The line under the name («видаткова
@@ -35,6 +34,8 @@ class ActionTile extends StatelessWidget {
     this.icon = Icons.note_add_outlined,
     this.primary = false,
     this.showIcon = true,
+    this.lines = DsWorkspace.actionGridLines,
+    this.verb = 'Створити',
     this.tall = false,
     this.focusNode,
     this.semanticsId,
@@ -45,6 +46,7 @@ class ActionTile extends StatelessWidget {
   const ActionTile.more({
     super.key,
     required int count,
+    this.verb = 'Створити',
     this.tall = false,
     required this.onPressed,
     this.focusNode,
@@ -55,6 +57,7 @@ class ActionTile extends StatelessWidget {
        icon = Icons.expand_more,
        primary = false,
        showIcon = false,
+       lines = DsWorkspace.actionGridLines,
        more = true;
 
   /// Whether this is a cell of a phone grid: at least as high as a finger
@@ -79,6 +82,12 @@ class ActionTile extends StatelessWidget {
   /// The icon before the name; the grid keeps it on its main cell alone,
   /// so the names have more room.
   final bool showIcon;
+
+  /// The most lines of the name.
+  final int lines;
+
+  /// What the button does, read aloud before its name: the title of the block.
+  final String verb;
   final VoidCallback? onPressed;
   final FocusNode? focusNode;
 
@@ -153,11 +162,7 @@ class ActionTile extends StatelessWidget {
           const SizedBox(width: DsSpace.md),
         ],
         Expanded(
-          child: Text(
-            label,
-            maxLines: DsWorkspace.actionGridLines,
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Text(label, maxLines: lines, overflow: TextOverflow.ellipsis),
         ),
         if (more) ...[
           const SizedBox(width: DsSpace.xs),
@@ -203,10 +208,10 @@ class ActionTile extends StatelessWidget {
       Semantics(
         button: true,
         label: more
-            ? 'Створити: ${label.toLowerCase()}'
+            ? '$verb: ${label.toLowerCase()}'
             : key == null
-            ? 'Створити: $label'
-            : 'Створити: $label, клавіша $key',
+            ? '$verb: $label'
+            : '$verb: $label, клавіша $key',
         excludeSemantics: true,
         onTap: onPressed,
         child: tip == null || tip.isEmpty

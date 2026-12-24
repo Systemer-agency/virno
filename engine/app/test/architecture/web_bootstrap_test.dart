@@ -71,4 +71,37 @@ void main() {
           '!important; }`',
     );
   });
+
+  // The browser is told of the files of the start at once, not one after
+  // another. A font renamed in pubspec.yaml would be asked for in vain, and a
+  // new one would wait for its turn again.
+  test('the page asks for every font of the start', () {
+    final index = File('web/index.html').readAsStringSync();
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final declared = [
+      for (final m in RegExp(r'- asset: (\S+)').allMatches(pubspec)) m[1]!,
+    ];
+    expect(declared, isNotEmpty);
+    expect(
+      [
+        for (final m in RegExp(r"'(assets/fonts/\S+)'").allMatches(index))
+          m[1]!,
+      ],
+      unorderedEquals(declared),
+      reason: 'web/index.html must preload the fonts of `fonts:` of pubspec',
+    );
+  });
+
+  // The start screen is drawn by the page: it has to leave when the client
+  // draws, and it repeats the logo of the brand.
+  test('the start screen shows the logo and leaves at the first frame', () {
+    final index = File('web/index.html').readAsStringSync();
+    expect(index, contains("addEventListener('flutter-first-frame'"));
+    final logo = File('assets/brand/logo.svg').readAsStringSync();
+    final outlines = RegExp(' d="([^"]*)"').allMatches(logo);
+    expect(outlines, hasLength(2));
+    for (final m in outlines) {
+      expect(index, contains(m[1]!), reason: 'the logo changed: copy it');
+    }
+  });
 }

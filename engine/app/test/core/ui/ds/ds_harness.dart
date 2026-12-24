@@ -29,6 +29,7 @@ export 'explanation/explain_mark/explain_mark_harness.dart';
 export 'feedback/appear/appear_harness.dart';
 export 'feedback/attention_flash/attention_flash_harness.dart';
 export 'feedback/data_switcher/data_switcher_harness.dart';
+export 'feedback/enter/enter_harness.dart';
 export 'feedback/loading_delay/loading_delay_harness.dart';
 export 'feedback/notice_banner/notice_banner_harness.dart';
 export 'feedback/server_notices/server_notices_harness.dart';

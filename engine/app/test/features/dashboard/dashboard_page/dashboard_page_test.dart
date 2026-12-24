@@ -222,7 +222,6 @@ void main() {
     expect(
       dash.semanticsIds,
       containsAll([
-        'action:dash-org-open',
         'action:dash-org-all',
         'action:dash-period-closing',
         'action:dash-closing-open',

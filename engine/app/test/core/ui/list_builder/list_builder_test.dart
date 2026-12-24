@@ -64,6 +64,25 @@ void main() {
     expect(list.actions.canRun('open'), isTrue);
   });
 
+  testWidgets('a phone: the main button stays above the rows, the others are '
+      'in «⋮»', (tester) async {
+    final screen = await pumpListScreen(
+      tester,
+      ListRows(_rows),
+      actions: (selected) => [
+        ..._actions([])(selected),
+        AppAction(id: 'copy', label: 'Скопіювати', run: () async => null),
+      ],
+      window: WindowSize.phone,
+    );
+    final list = screen.first(ListBuilderHarness.kind);
+    expect(list.actions.labels, contains(startsWith('Створити')));
+    expect(list.actions.labels, isNot(contains(startsWith('Змінити'))));
+    expect(list.actions.labels, isNot(contains('Скопіювати')));
+    final menu = await screen.first(ActionMoreButtonHarness.kind).open();
+    expect(menu.ids, ['open', 'copy']);
+  });
+
   testWidgets('«Таблиця / Картки» in the bar of the list: the rows become '
       'cards and back, the selected row and the keys stay', (tester) async {
     final log = <String>[];

@@ -148,9 +148,13 @@ void main() {
       expect(page.actions.isCells, isTrue);
       expect(page.actions.rowCount, lessThanOrEqualTo(DsWorkspace.actionRows));
       expect(page.actions.cellWidths, hasLength(1));
-      // Compact cells, not cards
+      // Compact cells, not cards: in two lines of a name, or in three when all
+      // of them then stand in one row.
       for (final c in page.actions.cards) {
-        expect(c.height, lessThanOrEqualTo(48));
+        expect(
+          c.height,
+          lessThanOrEqualTo(page.actions.rowCount == 1 ? 66 : 48),
+        );
       }
       // The zeros are not shown.
       expect(page.attention.labels, [
@@ -696,6 +700,42 @@ void main() {
       expect(page.actions.labels, ['Закриття місяця і року']);
       await page.actions.card('closing.month').click();
       expect(app.location, startsWith('/closing'));
+    });
+
+    testWidgets('«Довідники»: the lists used most, 1 opens the first; the '
+        'block, its legend and the search say «Відкрити», not «Створити»', (
+      tester,
+    ) async {
+      final (app, page) = await _open(tester, _rpc(), section: 'catalogs');
+      expect(page.blockTitles.first, 'Відкрити');
+      expect(page.actions.labels, [
+        'Контрагенти',
+        'Номенклатура',
+        'Договори',
+        'Працівники',
+        'Склади',
+      ]);
+      expect(
+        page.actions.card('counterparty').semanticLabel,
+        'Відкрити: Контрагенти, клавіша 1',
+      );
+      await page.actions.card('item').click();
+      expect(app.location, '/catalogs/item');
+      app.router.pop();
+      await app.screen.settle();
+      await app.screen.keys.pressCharacter(LogicalKeyboardKey.digit1, '1');
+      expect(app.location, '/catalogs/counterparty');
+    });
+
+    testWidgets('a section whose actions make documents keeps «Створити»', (
+      tester,
+    ) async {
+      final (_, page) = await _open(tester, _rpc());
+      expect(page.blockTitles.first, 'Створити');
+      expect(
+        page.actions.card('trade.sales_invoice').semanticLabel,
+        startsWith('Створити: '),
+      );
     });
   });
 

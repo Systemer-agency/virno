@@ -69,10 +69,13 @@ build: build-web ## ledgerd (release) with the web client embedded: target/relea
 	@echo "==> $(LEDGERD_RELEASE): run it, the program opens in the browser"
 
 # The web client ledgerd embeds (server/build.rs reads engine/app/build/web): no CDN, so it works
-# offline, and the API on the page's own origin.
+# offline, and the API on the page's own origin. `web-compress` puts a brotli and a gzip copy of
+# every file beside it (the release build of xtask: brotli is slow in a debug one); the server sends
+# the copies as they are, so a first visit downloads less and waits for no compression.
 build-web: app-deps ## The web client for ledgerd into engine/app/build/web
 	cd "$(APP)" && $(FLUTTER) build web --release $(WEB_BUILD_FLAGS) --no-web-resources-cdn \
 	  --dart-define=OBLIK_EMBEDDED=true --dart-define=OBLIK_BUILD=$(BUILD_MARK)
+	$(CARGO) run --locked --release -q -p xtask -- web-compress "$(APP)/build/web"
 
 # The desktop window starts the ledgerd next to its executable (core/local_backend), so the
 # release ledgerd of `make build` is copied into the bundle.

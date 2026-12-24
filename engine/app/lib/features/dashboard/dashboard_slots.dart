@@ -24,8 +24,8 @@ final class DashboardPanelContext {
 /// Where a module's panel sits on the dashboard. The dashboard defines the
 /// places, between its own panels, for wide and narrow windows.
 enum DashboardPlace {
-  /// A separate row above «Ключові залишки»: below the three top panels on a
-  /// wide window, below «Поточний період» on a narrow one (the single tax).
+  /// A separate row above «Ключові залишки», the first on the page (the single
+  /// tax).
   overBalances,
 
   /// Beside «Непроведені документи» (a 3 : 2 split of the row) on a wide
