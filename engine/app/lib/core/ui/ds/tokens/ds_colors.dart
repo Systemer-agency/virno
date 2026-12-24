@@ -9,10 +9,12 @@ import '../themes/virno.dart';
 /// focus, the veil of a covered dialog, the tooltip, the series of a chart and
 /// the AI mark («Теми й кольорові ролі»).
 ///
-/// Each theme provides one instance (`DsThemeSpec.colors`). Every role but
-/// [navSelectedBackground], [navSelectedBar] and [pageAccent] is required, so a
-/// theme that lacks one does not compile. Screens read the roles through
-/// [DsColors.of] and components of `ds/`; they never define colours themselves.
+/// Each theme provides one instance (`DsThemeSpec.colors`). Every role is
+/// required, so a theme that lacks one does not compile; only the colours of the
+/// logo beyond [navBrand] may be left out ([navBrandTick], [surfaceBrand],
+/// [surfaceBrandTick]): the logo is then of one colour. Screens read the roles
+/// through [DsColors.of] and components of `ds/`; they never define colours
+/// themselves.
 @immutable
 class DsColors extends ThemeExtension<DsColors> {
   const DsColors({
@@ -25,6 +27,9 @@ class DsColors extends ThemeExtension<DsColors> {
     required this.navSelectedTint,
     required this.navSelectedBar,
     required this.navBrand,
+    this.navBrandTick,
+    this.surfaceBrand,
+    this.surfaceBrandTick,
     required this.navDivider,
     required this.topBarBackground,
     required this.accents,
@@ -79,8 +84,20 @@ class DsColors extends ThemeExtension<DsColors> {
   /// ([navSelectedBarOf]).
   final Color? navSelectedBar;
 
-  /// Logo and name of the program at the top of the panel.
+  /// Logo of the program at the top of the panel (its letters).
   final Color navBrand;
+
+  /// The check mark of the logo in the panel; `null` means the colour of the
+  /// letters ([navBrand]).
+  final Color? navBrandTick;
+
+  /// The letters of the logo on a sheet (the login card, a dialog); `null` means
+  /// [navBrand] where it is legible there (`BrandLogo.colorOnSurface`).
+  final Color? surfaceBrand;
+
+  /// The check mark of the logo on a sheet; `null` means the colour of its
+  /// letters.
+  final Color? surfaceBrandTick;
 
   /// Lines of the panel.
   final Color navDivider;
@@ -245,6 +262,9 @@ class DsColors extends ThemeExtension<DsColors> {
     navSelectedTint: navSelectedTint,
     navSelectedBar: navSelectedBar,
     navBrand: navBrand,
+    navBrandTick: navBrandTick,
+    surfaceBrand: surfaceBrand,
+    surfaceBrandTick: surfaceBrandTick,
     navDivider: navDivider,
     topBarBackground: topBarBackground,
     accents: accents,
@@ -282,6 +302,9 @@ class DsColors extends ThemeExtension<DsColors> {
     double? navSelectedTint,
     Color? navSelectedBar,
     Color? navBrand,
+    Color? navBrandTick,
+    Color? surfaceBrand,
+    Color? surfaceBrandTick,
     Color? navDivider,
     Color? topBarBackground,
     Map<AccountingArea, Color>? accents,
@@ -313,6 +336,9 @@ class DsColors extends ThemeExtension<DsColors> {
     navSelectedTint: navSelectedTint ?? this.navSelectedTint,
     navSelectedBar: navSelectedBar ?? this.navSelectedBar,
     navBrand: navBrand ?? this.navBrand,
+    navBrandTick: navBrandTick ?? this.navBrandTick,
+    surfaceBrand: surfaceBrand ?? this.surfaceBrand,
+    surfaceBrandTick: surfaceBrandTick ?? this.surfaceBrandTick,
     navDivider: navDivider ?? this.navDivider,
     topBarBackground: topBarBackground ?? this.topBarBackground,
     accents: accents ?? this.accents,

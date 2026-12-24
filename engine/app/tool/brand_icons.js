@@ -1,11 +1,12 @@
-// Renders the icons of the client from their mark
-// (assets/brand/icon.svg): the favicon and the icons of the installed web app (web/), the icon of the
-// Windows program (windows/runner/resources/app_icon.ico) and of the macOS one
-// (macos/Runner/Assets.xcassets). The Linux archive takes
+// Renders the icons of the client from their marks
+// (assets/brand/icon.svg, icon-small.svg): the favicon and the icons of the installed web app
+// (web/), the icon of the Windows program (windows/runner/resources/app_icon.ico) and of the macOS
+// one (macos/Runner/Assets.xcassets). The Linux archive takes
 // web/icons/Icon-512.png (the release script `build.sh`).
 //
-// The mark is the letter «v» on the burgundy rounded square: one letter reads from 16 px up.
-// tool/brand_marks.py makes it. Run after it changes:
+// The mark is the check mark of the logo on the fir rounded square; up to 32 px the picture is
+// assets/brand/icon-small.svg, where the mark is bigger. tool/brand_marks.py makes both. Run after
+// they change:
 //
 //   NODE_PATH=<node_modules with playwright-core> node engine/app/tool/brand_icons.js
 //
@@ -25,13 +26,13 @@ try {
 const app = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(app, p));
 const dataUrl = (p) => `data:image/svg+xml;base64,${read(p).toString('base64')}`;
-const burgundy = '#6C1021';
+const fir = '#12382F';
 
-const mark = 'assets/brand/icon.svg';
+const mark = (size) => `assets/brand/${size <= 32 ? 'icon-small' : 'icon'}.svg`;
 
 // [the size, where, whether the square fills the whole picture]
 // «full»: a maskable icon (the launcher cuts its own shape out of the middle 80 %) and the icon
-// of iOS (it rounds the corners itself) — burgundy edge to edge, the mark at 80 %.
+// of iOS (it rounds the corners itself) — fir edge to edge, the mark at 80 %.
 const pictures = [
   [32, 'web/favicon.png', false],
   [192, 'web/icons/Icon-192.png', false],
@@ -50,9 +51,9 @@ const mac = [16, 32, 64, 128, 256, 512, 1024];
 const macScale = 824 / 1024;
 
 const page = (size, full, scale = full ? 0.8 : 1) => `<!DOCTYPE html><html><head><style>
-*{margin:0}html,body{width:${size}px;height:${size}px;overflow:hidden;background:${full ? burgundy : 'transparent'}}
+*{margin:0}html,body{width:${size}px;height:${size}px;overflow:hidden;background:${full ? fir : 'transparent'}}
 img{display:block;width:${size * scale}px;height:${size * scale}px;margin:${size * (1 - scale) / 2}px}
-</style></head><body><img src="${dataUrl(mark)}"></body></html>`;
+</style></head><body><img src="${dataUrl(mark(size))}"></body></html>`;
 
 // The browser cut off from the session bus of the desktop (D-Bus), as every
 // test Chrome of the repository: no portal, keyring, tray icon or application

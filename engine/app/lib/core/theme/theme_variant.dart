@@ -12,8 +12,8 @@ import '../ui/ds/themes/ds_themes.dart';
 /// [name] is the code stored on this computer (`ui.theme`) and the code of the
 /// theme ([DsThemeSpec.code]).
 enum AppThemeVariant {
-  /// The product identity and the default theme: a neutral light base, burgundy
-  /// buttons and links, paprika focus, large rounded corners, Inter Tight
+  /// The product identity and the default theme: a fir menu, a light page, fir
+  /// buttons and links, violet focus, large rounded corners, Inter Tight
   /// headings.
   virno(DsThemes.virno),
 

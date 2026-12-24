@@ -90,7 +90,7 @@ void main() {
         '«Зіпсована»: fieldHint (підказка в полі) / surface — #E5E7EB на '
             '#FFFFFF: 1,24 < 4,50',
         '«Зіпсована»: fieldHint (підказка в полі) / dialog — #E5E7EB на '
-            '#F3EEEC: 1,08 < 4,50',
+            '#ECF1ED: 1,08 < 4,50',
       ]);
     });
   });
@@ -182,7 +182,11 @@ List<DsThemeSpec> _spoilers(DsThemeSpec spec, Color what, Color on) {
       if (v(c.navMuted) case final x?) c.copyWith(navMuted: x),
       if (v(c.navSelectedForeground) case final x?)
         c.copyWith(navSelectedForeground: x),
+      if (c.navSelectedBar == from) c.copyWith(navSelectedBar: to),
       if (v(c.navBrand) case final x?) c.copyWith(navBrand: x),
+      if (c.navBrandTick == from) c.copyWith(navBrandTick: to),
+      if (c.surfaceBrand == from) c.copyWith(surfaceBrand: to),
+      if (c.surfaceBrandTick == from) c.copyWith(surfaceBrandTick: to),
       if (v(c.topBarBackground) case final x?) c.copyWith(topBarBackground: x),
       if (v(c.debit) case final x?) c.copyWith(debit: x),
       if (v(c.credit) case final x?) c.copyWith(credit: x),
