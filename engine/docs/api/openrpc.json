@@ -8105,6 +8105,206 @@
       ]
     },
     {
+      "name": "auth.name.login",
+      "summary": "Вхід у базу за її назвою та ім'ям користувача",
+      "description": "Для сервера, який не показує переліку баз і людей до входу (auth.status.get → loginByName). Регістр літер, пробіли, лапки, апострофи й дефіси в назвах не мають значення. Невідома база, невідоме ім'я й неправильний пароль мають одну відповідь — 1001 на полі password. 1006 PASSWORD_CHANGE_REQUIRED містить baseId і userId для auth.password.set.",
+      "tags": [
+        {
+          "$ref": "#/components/tags/server"
+        },
+        {
+          "$ref": "#/components/tags/ns.auth"
+        }
+      ],
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "base",
+          "summary": "Назва бази",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "x-livr": [
+            "trim",
+            "required",
+            "string",
+            {
+              "max_length": 200
+            }
+          ]
+        },
+        {
+          "name": "user",
+          "summary": "Ваше ім'я",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "x-livr": [
+            "trim",
+            "required",
+            "string",
+            {
+              "max_length": 200
+            }
+          ]
+        },
+        {
+          "name": "password",
+          "summary": "Пароль",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "x-livr": "string"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/result:auth.firstUser.create-or-auth.login-etc"
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/BUSINESS"
+        }
+      ],
+      "x-refusals": [
+        "PASSWORD_CHANGE_REQUIRED"
+      ],
+      "x-module": "server",
+      "x-namespace": "auth",
+      "x-kind": "COMMAND",
+      "x-effect": "ACCESS",
+      "x-dryRun": "NEVER",
+      "x-audit": {
+        "policy": "AUTO",
+        "kind": "USERS"
+      },
+      "x-access": "anonymous",
+      "x-receipt": "CREDENTIAL",
+      "x-serverModes": [
+        "APP"
+      ],
+      "x-audience": "PUBLIC",
+      "x-stability": "STABLE",
+      "x-since": "0.6.0",
+      "x-workflow": {
+        "requires": [
+          "auth.status.get"
+        ]
+      },
+      "examples": [
+        {
+          "name": "Увійти за назвою бази та ім'ям",
+          "description": "Сценарій «Рівень сервера: вхід за назвою бази», крок 1",
+          "params": [
+            {
+              "name": "base",
+              "value": "приклад 2026"
+            },
+            {
+              "name": "user",
+              "value": "Ірина Бухгалтер"
+            },
+            {
+              "name": "password",
+              "value": "пароль-ірини"
+            }
+          ],
+          "result": {
+            "name": "result",
+            "value": {
+              "session": {
+                "id": "$id6",
+                "base": {
+                  "id": "$base",
+                  "name": "Приклад 2026"
+                },
+                "user": {
+                  "id": "$user:accountant",
+                  "name": "Ірина Бухгалтер",
+                  "hasPassword": true
+                },
+                "since": "2026-11-02T10:00:00Z"
+              }
+            }
+          }
+        }
+      ],
+      "x-errorExamples": [
+        {
+          "name": "Невідома база, невідоме ім'я чи неправильний пароль — одна відповідь",
+          "description": "Сценарій «Рівень сервера: вхід за назвою бази», крок 2",
+          "params": [
+            {
+              "name": "base",
+              "value": "Інша база"
+            },
+            {
+              "name": "user",
+              "value": "Ірина Бухгалтер"
+            },
+            {
+              "name": "password",
+              "value": "пароль-ірини"
+            }
+          ],
+          "error": {
+            "code": 1001,
+            "message": "Неправильна назва бази, ім'я або пароль",
+            "data": {
+              "kind": "VALIDATION",
+              "messages": [
+                {
+                  "field": "password",
+                  "message": "Неправильна назва бази, ім'я або пароль",
+                  "code": "BUSINESS_RULE",
+                  "rule": null,
+                  "params": null,
+                  "pointer": "/password"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Пароль від адміністратора — спершу задайте свій",
+          "description": "Сценарій «Рівень сервера: вхід за назвою бази», крок 3",
+          "params": [
+            {
+              "name": "base",
+              "value": "Приклад 2026"
+            },
+            {
+              "name": "user",
+              "value": "Новий Колега"
+            },
+            {
+              "name": "password",
+              "value": "пароль-від-адміна"
+            }
+          ],
+          "error": {
+            "code": 1006,
+            "message": "Адміністратор бази просить задати свій пароль: введіть новий пароль двічі",
+            "data": {
+              "kind": "PASSWORD_CHANGE_REQUIRED",
+              "baseId": "$base",
+              "userId": "$user:newcomer"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "auth.password.set",
       "summary": "Пароль людини під час входу — перший або свій замість пароля від адміністратора — і вхід",
       "description": "Людина без пароля: лише на цьому комп'ютері (ledgerd app), з паролем адміністратора програми або в сеансі адміністратора бази (право «Користувачі й ролі»); з мережі без них — 1007 ADMIN_SETS_PASSWORD. Людина, якій адміністратор задав пароль із позначкою «попросити змінити» (auth.login — 1006 PASSWORD_CHANGE_REQUIRED): поточний пароль — той, що дав адміністратор, новий — інший. Людина зі своїм паролем — 1006 PASSWORD_ALREADY_SET.",
@@ -8351,11 +8551,15 @@
               ]
             },
             "lastBase": {
-              "description": "The database logged into last on this server (the latest `lastOpenedAt`, `ledgerd app`), or\nthe only database of `ledgerd serve`. It is a hint for a client that remembers nothing yet;\nthe client keeps its own last database.",
+              "description": "The database logged into last on this server (the latest `lastOpenedAt`, `ledgerd app`), or\nthe only database of `ledgerd serve`. It is a hint for a client that remembers nothing yet;\nthe client keeps its own last database. Always `null` with `loginByName`.",
               "type": [
                 "string",
                 "null"
               ]
+            },
+            "loginByName": {
+              "description": "The server shows neither its databases nor their users before the login\n(`OBLIK_LOGIN_BY_NAME`): the login screen asks for their names, and `auth.name.login` signs\nin with them.",
+              "type": "boolean"
             },
             "network": {
               "$ref": "#/components/schemas/NetworkState"
@@ -8386,6 +8590,7 @@
             "authenticated",
             "session",
             "lastBase",
+            "loginByName",
             "network",
             "serverAdmin",
             "bugReportWithoutLogin"
@@ -8426,6 +8631,7 @@
                 "since": "2026-11-02T10:00:00Z"
               },
               "lastBase": "$base",
+              "loginByName": false,
               "network": {
                 "enabled": false,
                 "local": true
@@ -34046,26 +34252,7 @@
       "result": {
         "name": "result",
         "schema": {
-          "title": "ListOutput",
-          "type": "object",
-          "properties": {
-            "dataDir": {
-              "description": "The data directory with the home directory shown as `~`; only for this computer.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "bases": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/BaseView"
-              }
-            }
-          },
-          "required": [
-            "bases"
-          ]
+          "$ref": "#/components/schemas/result:infobase.list-or-infobase.listAll"
         }
       },
       "errors": [],
@@ -34091,6 +34278,100 @@
             "value": {
               "dataDir": "<path>",
               "bases": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "infobase.listAll",
+      "summary": "Список усіх баз теки даних для адміністратора програми",
+      "tags": [
+        {
+          "$ref": "#/components/tags/server"
+        },
+        {
+          "$ref": "#/components/tags/ns.infobase"
+        }
+      ],
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "serverPassword",
+          "description": "Пароль адміністратора програми; неправильний чи відсутній — 1007 SERVER_PASSWORD",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "x-livr": [
+            "required",
+            "string",
+            {
+              "max_length": 128
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/result:infobase.list-or-infobase.listAll"
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/VALIDATION"
+        }
+      ],
+      "x-module": "server",
+      "x-namespace": "infobase",
+      "x-kind": "QUERY",
+      "x-effect": "NONE",
+      "x-speed": "FAST",
+      "x-access": "server_admin",
+      "x-agent": "NEVER",
+      "x-serverModes": [
+        "APP"
+      ],
+      "x-audience": "PUBLIC",
+      "x-stability": "STABLE",
+      "x-since": "0.6.0",
+      "examples": [
+        {
+          "name": "Усі бази — за паролем адміністратора програми",
+          "description": "Сценарій «Рівень сервера: вхід за назвою бази», крок 4",
+          "params": [
+            {
+              "name": "serverPassword",
+              "value": "пароль-адміністратора"
+            }
+          ],
+          "result": {
+            "name": "result",
+            "value": {
+              "bases": [
+                {
+                  "id": "$base",
+                  "name": "Приклад 2026",
+                  "template": "demo_trade",
+                  "templateYear": 2026,
+                  "createdAt": "2026-11-02T10:00:00Z",
+                  "lastOpenedAt": "2026-11-02T10:00:00Z",
+                  "sizeBytes": 48234496,
+                  "schemaVersion": "migration_e9_001"
+                },
+                {
+                  "id": "$branch",
+                  "name": "Філія",
+                  "template": "empty",
+                  "templateYear": null,
+                  "createdAt": "2026-11-02T10:00:00Z",
+                  "lastOpenedAt": "2026-11-02T10:00:00Z",
+                  "sizeBytes": 3145728,
+                  "schemaVersion": "migration_e9_001"
+                }
+              ]
             }
           }
         }
@@ -110098,6 +110379,7 @@
               "USER_PASSWORD_SET",
               "BUG_TOKENS_CHANGED",
               "JOURNAL_READ",
+              "BASES_LISTED",
               "BASE_UPGRADED",
               "BASE_RECLOSED",
               "SIGNING_KEYS_ROTATED",
@@ -169217,6 +169499,32 @@
           }
         }
       },
+      "result:auth.firstUser.create-or-auth.login-etc": {
+        "title": "LoginOutput",
+        "description": "`{token, session}` of a new login.\nThe token of a new session and the session.",
+        "type": "object",
+        "properties": {
+          "token": {
+            "description": "The bearer token of the session (the `Authorization` header of every request).",
+            "type": "string",
+            "x-secret": true
+          },
+          "session": {
+            "$ref": "#/components/schemas/SessionView"
+          },
+          "metaHash": {
+            "description": "The fingerprint of the metadata for this user (`engine::artifacts`): the client caches the\nmetadata under it between sessions. `None` if the database could not be read for it just\nnow.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "token",
+          "session"
+        ]
+      },
       "field:contract": {
         "x-ref": {
           "kind": "CATALOG",
@@ -169635,32 +169943,6 @@
           "null"
         ],
         "title": "Коментар"
-      },
-      "result:auth.firstUser.create-or-auth.login-etc": {
-        "title": "LoginOutput",
-        "description": "`{token, session}` of a new login.\nThe token of a new session and the session.",
-        "type": "object",
-        "properties": {
-          "token": {
-            "description": "The bearer token of the session (the `Authorization` header of every request).",
-            "type": "string",
-            "x-secret": true
-          },
-          "session": {
-            "$ref": "#/components/schemas/SessionView"
-          },
-          "metaHash": {
-            "description": "The fingerprint of the metadata for this user (`engine::artifacts`): the client caches the\nmetadata under it between sessions. `None` if the database could not be read for it just\nnow.",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "token",
-          "session"
-        ]
       },
       "field:counterparty": {
         "x-ref": {
@@ -172678,6 +172960,28 @@
       "field:T1RXXXXG17": {
         "title": "Таблиця 1, графа 17 — Сума заробітної плати (доходу) у межах максимальної величини"
       },
+      "result:infobase.list-or-infobase.listAll": {
+        "title": "ListOutput",
+        "type": "object",
+        "properties": {
+          "dataDir": {
+            "description": "The data directory with the home directory shown as `~`; only for this computer.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BaseView"
+            }
+          }
+        },
+        "required": [
+          "bases"
+        ]
+      },
       "field:note": {
         "description": "How the value was obtained, or the event its end is tied to.",
         "type": "string"
@@ -175636,7 +175940,7 @@
         "session"
       ],
       "areas": [],
-      "methods": 43,
+      "methods": 45,
       "documentTypes": 0,
       "catalogTypes": 0,
       "reports": 0
@@ -175698,7 +176002,7 @@
       "modules": [
         "server"
       ],
-      "methods": 6
+      "methods": 7
     },
     {
       "code": "bug",
@@ -175828,7 +176132,7 @@
       "modules": [
         "server"
       ],
-      "methods": 14
+      "methods": 15
     },
     {
       "code": "integrity",
@@ -179246,7 +179550,7 @@
       }
     ]
   },
-  "x-apiHash": "sha256:dc0a627217f323b5",
+  "x-apiHash": "sha256:7d20120e569f3771",
   "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
   "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
 }

@@ -158,6 +158,7 @@ class AuthStatus {
     this.local = true,
     this.serverAdmin,
     this.bugReportWithoutLogin = false,
+    this.loginByName = false,
     this.extensions = const {},
   });
 
@@ -179,6 +180,7 @@ class AuthStatus {
       local: network.boolOr('local', true),
       serverAdmin: admin == null ? null : ServerAdminStatus.fromJson(admin),
       bugReportWithoutLogin: r.boolOr('bugReportWithoutLogin', false),
+      loginByName: r.boolOr('loginByName', false),
       extensions: {
         if (extensions != null)
           for (final e in extensions.entries)
@@ -202,6 +204,10 @@ class AuthStatus {
   /// stand) accepts it only after the login, so its login screen offers no
   /// report and says the report is sent after the login.
   final bool bugReportWithoutLogin;
+
+  /// The server shows neither its databases nor their users before the login:
+  /// the login screen asks for their names (`auth.name.login`).
+  final bool loginByName;
 
   /// The server administrator, or `null` for a server older than it (its
   /// actions ask for no password).
@@ -609,6 +615,7 @@ const serverActionLabels = <ServerJournalAction, String>{
   ServerJournalAction.bugTokensChanged:
       'Змінено токени повідомлень про проблему',
   ServerJournalAction.journalRead: 'Перегляд журналу серверних дій',
+  ServerJournalAction.basesListed: 'Перегляд переліку всіх баз',
   ServerJournalAction.baseUpgraded: 'Оновлено базу до версії програми',
   ServerJournalAction.baseReclosed:
       'Перезакрито місяці після оновлення програми',

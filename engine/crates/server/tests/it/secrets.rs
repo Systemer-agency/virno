@@ -306,6 +306,17 @@ async fn every_credential_in_an_answer_is_marked() {
         &mut issued,
     );
     lock.read(&s, &login).await;
+    let by_name = run(
+        call(
+            &s,
+            None,
+            "auth.name.login",
+            json!({"base": "Секрети", "user": "Анна Коваль", "password": PASSWORD}),
+        )
+        .await,
+        &mut issued,
+    );
+    lock.read(&s, &by_name).await;
     let person = call(
         &s,
         Some(&token),

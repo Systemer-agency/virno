@@ -6,6 +6,11 @@
 //! Anyone can see the database names before login, but the data directory and the database files
 //! (`dataDir`, `bases[].file`) are shown only to this computer (`Ctx::is_this_computer`): not to
 //! another computer on the network or a client of `serve --data-dir`, with or without a session.
+//!
+//! A server with `OBLIK_LOGIN_BY_NAME` shows no names before login
+//! ([`crate::usecases::auth::lists_hidden`]): there the list needs a session and holds only the
+//! database of that session, and the server administrator reads all of them with
+//! `infobase.listAll` ([`super::list_all`]).
 
 use engine::Error;
 use serde::Serialize;
@@ -43,20 +48,31 @@ impl ServerUseCase for List {
     }
 
     fn execute(&self, _input: ListInput, ctx: &mut Ctx<'_>) -> Result<ListOutput, Error> {
-        let dir = ctx.services().bases()?;
-        let paths = ctx.is_this_computer();
-        let bases = dir
-            .registry()?
-            .bases
-            .iter()
-            .map(|e| BaseView {
-                upgrade: ctx.services().upgrades.of(&e.id),
-                ..BaseView::of(dir, e, paths)
-            })
-            .collect();
-        Ok(ListOutput {
-            data_dir: paths.then(|| crate::paths::display_path(dir.layout().root())),
-            bases,
-        })
+        let only = match ctx.who() {
+            _ if !crate::usecases::auth::lists_hidden(ctx.services())? => None,
+            Some(session) => Some(session.base.clone()),
+            None => return Err(crate::usecases::auth::hidden_before_login(Self::NAME)),
+        };
+        listed(ctx, only.as_deref())
     }
+}
+
+/// The databases of the data directory, or `only` this one of them.
+pub(super) fn listed(ctx: &Ctx<'_>, only: Option<&str>) -> Result<ListOutput, Error> {
+    let dir = ctx.services().bases()?;
+    let paths = ctx.is_this_computer();
+    let bases = dir
+        .registry()?
+        .bases
+        .iter()
+        .filter(|e| only.is_none_or(|id| id == e.id))
+        .map(|e| BaseView {
+            upgrade: ctx.services().upgrades.of(&e.id),
+            ..BaseView::of(dir, e, paths)
+        })
+        .collect();
+    Ok(ListOutput {
+        data_dir: paths.then(|| crate::paths::display_path(dir.layout().root())),
+        bases,
+    })
 }

@@ -71,8 +71,12 @@ pub struct AuthStatus {
     pub agent: Option<AgentAccess>,
     /// The database logged into last on this server (the latest `lastOpenedAt`, `ledgerd app`), or
     /// the only database of `ledgerd serve`. It is a hint for a client that remembers nothing yet;
-    /// the client keeps its own last database.
+    /// the client keeps its own last database. Always `null` with `loginByName`.
     pub last_base: Option<String>,
+    /// The server shows neither its databases nor their users before the login
+    /// (`OBLIK_LOGIN_BY_NAME`): the login screen asks for their names, and `auth.name.login` signs
+    /// in with them.
+    pub login_by_name: bool,
     pub network: NetworkState,
     /// The administrator of the server.
     pub server_admin: crate::server_admin::Status,
@@ -105,7 +109,9 @@ impl ServerUseCase for AuthStatusGet {
 
     fn execute(&self, _input: NoInput, ctx: &mut Ctx<'_>) -> Result<AuthStatus, Error> {
         let session = ctx.who().map(|s| super::session_view(ctx, s));
+        let login_by_name = super::lists_hidden(ctx.services())?;
         let last_base = match ctx.services().bases() {
+            _ if login_by_name => None,
             Ok(dir) => dir
                 .registry()?
                 .bases
@@ -156,6 +162,7 @@ impl ServerUseCase for AuthStatusGet {
             session,
             agent,
             last_base,
+            login_by_name,
             network: NetworkState {
                 enabled: ctx.services().server().lan_active,
                 local: ctx.caller().is_local(),

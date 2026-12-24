@@ -1,0 +1,205 @@
+// Tests the login on a server open to the internet
+// (`auth.status.get {loginByName: true}`): the first page asks for the name of
+// the database, the user's own name and the password, asks the server for no
+// list, and remembers the names, so that later only the password is typed.
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oblik/features/auth/auth_controller.dart';
+
+import '../../../harness_core/harness.dart';
+import '../../../support/fake_rpc.dart';
+import '../../../support/fixtures.dart';
+import '../../../support/fixtures_auth.dart';
+import '../../../support/test_app.dart';
+import '../../bases/bases_manager/bases_manager_harness.dart';
+import '../server_password_dialog/server_password_dialog_harness.dart';
+
+const _base = 'ТОВ «Приклад Трейд»';
+const _oleg = 'Олег Петренко';
+const _wrong = "Неправильна назва бази, ім'я або пароль";
+
+/// What the client remembers after Олег worked here.
+final _remembered = {
+  'session.period': '2026-03',
+  AuthStoreKeys.lastBase(testServer): baseId,
+  AuthStoreKeys.lastUser(testServer, baseId): olegId,
+  AuthStoreKeys.baseName(testServer, baseId): _base,
+  AuthStoreKeys.userName(testServer, baseId): _oleg,
+};
+
+/// The server listed nothing: the client did not even ask.
+void _askedForNoList(FakeRpc rpc) {
+  for (final method in [
+    'infobase.list',
+    'infobase.listAll',
+    'auth.user.list',
+  ]) {
+    expect(rpc.count(method), 0, reason: method);
+  }
+}
+
+void main() {
+  testWidgets('a new browser: the first page asks for the database, the name '
+      'and the password, Enter goes from field to field and signs in', (
+    tester,
+  ) async {
+    final rpc = withLoginByName(standardRpc());
+    final app = await pumpApp(tester, rpc);
+    expect(app.location, startsWith('/login'));
+    final login = app.loginByName;
+    expect(login.base.text, isEmpty);
+    expect(login.user.text, isEmpty);
+    expect(login.base.hasFocus, isTrue);
+    _askedForNoList(rpc);
+
+    await login.base.enterText('тов приклад трейд');
+    await login.keys.enter();
+    expect(login.user.hasFocus, isTrue);
+    await login.user.enterText(_oleg);
+    await login.keys.enter();
+    expect(login.password.hasFocus, isTrue);
+    expect(rpc.count('auth.name.login'), 0);
+    await login.password.enterText('secret1');
+    await login.keys.enter();
+    expect(rpc.lastParams('auth.name.login'), {
+      'base': 'тов приклад трейд',
+      'user': _oleg,
+      'password': 'secret1',
+    });
+    expect(app.location, '/');
+  });
+
+  testWidgets('after the logout only the password is asked for', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, withLoginByName(standardRpc()));
+    await app.loginByName.logIn('приклад трейд', _oleg, 'secret1');
+    expect(app.location, '/');
+    await app.screen.userChip.logOut();
+    final login = app.loginByName;
+    // The names as the server knows them, not as they were typed.
+    expect(login.base.text, _base);
+    expect(login.user.text, _oleg);
+    expect(login.password.text, isEmpty);
+    expect(login.password.hasFocus, isTrue);
+  });
+
+  testWidgets('a returning person goes back to the page the link names', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      withLoginByName(standardRpc()),
+      location: '/catalogs',
+      store: _remembered,
+    );
+    final login = app.loginByName;
+    expect(login.base.text, _base);
+    expect(login.password.hasFocus, isTrue);
+    await login.password.enterText('secret1');
+    await login.keys.enter();
+    expect(app.location, '/catalogs');
+  });
+
+  testWidgets('empty fields are named, and a refusal does not say which of the '
+      'three is wrong', (tester) async {
+    final rpc = withLoginByName(standardRpc());
+    final app = await pumpApp(tester, rpc);
+    final login = app.loginByName;
+    await login.submitButton.tap();
+    expect(login.base, showsText('Введіть назву бази'));
+    expect(login.user, showsText("Введіть своє ім'я"));
+    expect(login.password, showsText('Введіть пароль'));
+    expect(login.base.hasFocus, isTrue);
+    expect(rpc.count('auth.name.login'), 0);
+
+    await login.logIn('ТОВ Інше', _oleg, 'secret1');
+    expect(login.password, showsText(_wrong));
+    expect(login, isNot(showsText('Введіть назву бази')));
+    expect(login.base.text, 'ТОВ Інше');
+    expect(app.location, startsWith('/login'));
+  });
+
+  testWidgets('the password the administrator gave is replaced by one\'s own', (
+    tester,
+  ) async {
+    final rpc = withLoginByName(standardRpc(), change: true);
+    final app = await pumpApp(tester, rpc);
+    await app.loginByName.logIn(_base, _oleg, 'secret1');
+    final login = app.loginByName;
+    expect(login.changePasswordNotice, isShown);
+    expect(login.password.hasFocus, isTrue);
+
+    await login.password.enterText('secret1');
+    await login.repeat.enterText('secret1');
+    await login.keys.enter();
+    expect(
+      login.password,
+      showsText(
+        'Новий пароль має відрізнятися від пароля, який дав адміністратор',
+      ),
+    );
+    expect(rpc.count('auth.password.set'), 0);
+
+    await login.password.enterText('мій-пароль');
+    await login.repeat.enterText('мій-пароль');
+    await login.keys.enter();
+    expect(rpc.lastParams('auth.password.set'), {
+      'baseId': baseId,
+      'userId': olegId,
+      'password': 'мій-пароль',
+      'currentPassword': 'secret1',
+    });
+    expect(app.location, '/');
+  });
+
+  testWidgets('«Керування базами…»: the list opens with the password of the '
+      'program administrator, and a chosen database is filled in', (
+    tester,
+  ) async {
+    final rpc = withLoginByName(standardRpc());
+    final app = await pumpApp(tester, rpc);
+    await app.loginByName.basesButton.tap();
+    _askedForNoList(rpc);
+    await ServerPasswordDialogHarness.on(app.screen).enter('admin123');
+    expect(rpc.lastParams('infobase.listAll'), {'serverPassword': 'admin123'});
+    final bases = app.screen.first(BasesManagerHarness.kind);
+    expect(bases.nameOf(baseId), showsText(_base));
+    await bases.chooseButton.tap();
+    final login = app.loginByName;
+    expect(login.base.text, _base);
+    expect(login.user.hasFocus, isTrue);
+  });
+
+  testWidgets('«Вийти й обрати іншу базу» starts from the name of the '
+      'database', (tester) async {
+    final app = await pumpApp(
+      tester,
+      withLoginByName(standardRpc()),
+      location: '/login?base=$baseId&bases=1',
+      store: _remembered,
+    );
+    final login = app.loginByName;
+    expect(login.base.text, _base);
+    expect(login.base.hasFocus, isTrue);
+    await login.keys.send(LogicalKeyboardKey.tab);
+    expect(login.user.hasFocus, isTrue);
+  });
+
+  testWidgets('a server that began to hide its databases after the client '
+      'started: the names are asked for', (tester) async {
+    final rpc = withLoginByName(standardRpc());
+    final hidden = rpc.handlerOf('auth.status.get')!;
+    var asked = 0;
+    rpc.on(
+      'auth.status.get',
+      (p) async => {
+        ...(await hidden(p))! as Map<String, Object?>,
+        if (asked++ == 0) 'loginByName': false,
+      },
+    );
+    final app = await pumpApp(tester, rpc);
+    expect(app.loginByName.base, isShown);
+    expect(asked, 2);
+  });
+}

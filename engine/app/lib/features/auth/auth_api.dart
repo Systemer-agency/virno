@@ -99,6 +99,20 @@ class AuthApi {
     }),
   );
 
+  /// `auth.name.login`: the login with the typed names of the database and of
+  /// the user, on a server that lists neither ([AuthStatus.loginByName]).
+  Future<AuthSession> loginByName({
+    required String base,
+    required String user,
+    required String password,
+  }) async => AuthSession.fromJson(
+    await _map('auth.name.login', {
+      'base': base,
+      'user': user,
+      'password': password,
+    }),
+  );
+
   Future<void> logout() => rpc.call('auth.logout');
 
   /// `session.list`: the sessions of the current database.

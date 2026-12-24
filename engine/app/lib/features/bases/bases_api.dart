@@ -7,6 +7,7 @@ import '../../core/providers.dart';
 import '../../core/rpc/rpc_client.dart';
 import '../auth/auth_controller.dart';
 import '../auth/auth_models.dart';
+import '../auth/server_admin.dart';
 
 // DemoVolume, the volume of a demo database (`infobase.create {volume}`), is
 // generated: the client offers [DemoVolume.full] and [DemoVolume.off]
@@ -556,6 +557,18 @@ class BasesApi {
 
   static bool _missing(RpcException e) => e.code == RpcErrorCode.methodNotFound;
 
+  /// `infobase.listAll`: every database, for the program administrator, on a
+  /// server that lists none before the login ([AuthStatus.loginByName]).
+  Future<BaseRegistry> listAll(String serverPassword) async =>
+      BaseRegistry.fromJson(
+        asJsonMap(
+          await rpc.call('infobase.listAll', {
+            'serverPassword': serverPassword,
+          }),
+          'infobase.listAll',
+        ),
+      );
+
   /// The registry, or `null` when the server has none (development mode).
   Future<BaseRegistry?> list() async {
     try {
@@ -744,10 +757,21 @@ final basesApiProvider = Provider<BasesApi>(
   (ref) => BasesApi(ref.watch(rpcProvider)),
 );
 
-/// The database registry; `null` in development mode (`ledgerd serve`).
-final basesRegistryProvider = FutureProvider<BaseRegistry?>(
-  (ref) => ref.watch(basesApiProvider).list(),
-);
+/// The database registry; `null` in development mode (`ledgerd serve`). A server
+/// that lists no databases before the login ([AuthStatus.loginByName]) shows
+/// them there only to the program administrator: `null` until their password is
+/// entered ([serverAdminProvider]).
+final basesRegistryProvider = FutureProvider<BaseRegistry?>((ref) async {
+  final api = ref.watch(basesApiProvider);
+  final hidden = ref.watch(
+    authProvider.select(
+      (a) => a.phase == AuthPhase.signedOut && (a.status?.loginByName ?? false),
+    ),
+  );
+  if (!hidden) return api.list();
+  final password = ref.watch(serverAdminProvider);
+  return password == null ? null : api.listAll(password);
+});
 
 final demoTemplatesProvider = FutureProvider<List<DemoTemplate>>((ref) async {
   final info = await ref.watch(systemInfoProvider.future);

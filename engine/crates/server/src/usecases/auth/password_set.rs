@@ -84,6 +84,7 @@ impl ServerUseCase for AuthPasswordSet {
         crate::server_admin::check_length("password", &input.password)?;
         let app = ctx.app();
         let base = input.base_id.clone();
+        super::keep_unknown_base_secret(ctx, &base).map_err(super::login::LoginRefusal::refuse)?;
         let (user, has) = ctx.with_base(&base, |conn| {
             let read = engine::ReadCtx::new(app, conn);
             let user = person(read.user_opt(&input.user_id)?)?;

@@ -119,6 +119,90 @@ FakeRpc withServerAdmin(FakeRpc rpc, {Map<String, Object?> also = const {}}) {
   return rpc;
 }
 
+/// A server that lists neither its databases nor their users before the login
+/// (`auth.status.get {loginByName: true}`): `auth.name.login` lets «Олег
+/// Петренко» with «secret1» into «Приклад Трейд»; with [change], the
+/// administrator gave him that password, and he sets his own first. The program
+/// administrator («admin123») reads the databases with `infobase.listAll`.
+FakeRpc withLoginByName(FakeRpc rpc, {bool change = false}) {
+  final server = withServerAdmin(
+    withAuth(rpc, serverAdmin: serverAdminSet, network: true),
+    also: {'infobase.listAll': registryJson},
+  );
+  final status = server.handlerOf('auth.status.get')!;
+  final list = server.handlerOf('infobase.list')!;
+  final logout = server.handlerOf('auth.logout')!;
+  var inside = false;
+  var changed = !change;
+  RpcException hidden(String method) => RpcException(
+    code: RpcErrorCode.auth,
+    message: 'Цей сервер не показує баз і людей до входу',
+    data: {'kind': 'FORBIDDEN', 'reason': 'LOGIN_BY_NAME', 'method': method},
+  );
+  JsonMap enter() {
+    inside = true;
+    return loginJson(olegId, 'Олег Петренко');
+  }
+
+  return server
+    ..on(
+      'auth.status.get',
+      (p) async => {
+        ...(await status(p))! as JsonMap,
+        'loginByName': true,
+        'lastBase': null,
+        'authenticated': inside,
+        if (inside) 'session': sessionJson(olegId, 'Олег Петренко'),
+      },
+    )
+    ..on(
+      'infobase.list',
+      (p) => inside ? list(p) : throw hidden('infobase.list'),
+    )
+    ..on('auth.user.list', (_) => throw hidden('auth.user.list'))
+    ..on('auth.name.login', (p) {
+      final known =
+          p['base'].toString().toLowerCase().contains('приклад трейд') &&
+          p['user'].toString().toLowerCase() == 'олег петренко' &&
+          p['password'] == 'secret1';
+      if (!known) {
+        throw const RpcException(
+          code: RpcErrorCode.validation,
+          message: 'Помилка перевірки даних',
+          data: {
+            'kind': 'VALIDATION',
+            'messages': [
+              {
+                'field': 'password',
+                'message': "Неправильна назва бази, ім'я або пароль",
+              },
+            ],
+          },
+        );
+      }
+      if (!changed) {
+        throw const RpcException(
+          code: RpcErrorCode.businessRule,
+          message: 'Адміністратор бази просить задати свій пароль',
+          data: {
+            'kind': 'PASSWORD_CHANGE_REQUIRED',
+            'baseId': baseId,
+            'userId': olegId,
+          },
+        );
+      }
+      return enter();
+    })
+    ..on('auth.password.set', (_) {
+      changed = true;
+      return enter();
+    })
+    ..on('auth.logout', (p) {
+      inside = false;
+      return logout(p);
+    });
+}
+
 /// A server with users. [rpc] gets `auth.status.get` (signed in as [signedIn]
 /// or not; [serverAdmin] is its `serverAdmin`), `auth.user.list` with Анна (no
 /// password) and Олег (with a password), `auth.login` that checks Олег's

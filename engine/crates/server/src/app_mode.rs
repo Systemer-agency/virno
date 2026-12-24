@@ -39,7 +39,7 @@ use std::time::Duration;
 use crate::directory::{CatalogDirectory, OpenPolicy};
 use crate::instance::{self, Acquire, InstanceInfo};
 use crate::paths::{self, DEFAULT_PORT, Layout, PORT_ATTEMPTS, Settings};
-use crate::profile::{LogFormat, ServerProfile, TrustedProxies};
+use crate::profile::{LogFormat, LoginNames, ServerProfile, TrustedProxies};
 use crate::services::Services;
 use crate::{
     AppState, Composition, OriginPolicy, ServerError, WebSource, desktop, logging, router,
@@ -479,6 +479,8 @@ pub struct ServerOptions {
     pub network_env: crate::config::NetworkEnv,
     /// `OBLIK_SERVER_ADMIN_PASSWORD` (or its `_FILE`).
     pub admin_password: Option<crate::config::Secret>,
+    /// `OBLIK_LOGIN_BY_NAME`.
+    pub login_names: LoginNames,
     /// Serves the web client from this directory instead of the embedded one (`serve --web-dir`: a
     /// developer build, or a driver session in the `server` profile).
     pub web_dir: Option<PathBuf>,
@@ -500,6 +502,8 @@ pub struct ServerConfig {
     /// The `settings.json` settings set by the environment (`crate::config`).
     pub network_env: crate::config::NetworkEnv,
     pub admin_password: Option<crate::config::Secret>,
+    /// `OBLIK_LOGIN_BY_NAME`.
+    pub login_names: LoginNames,
 }
 
 /// Builds the state of the `server` profile over a data directory: the database registry with the
@@ -524,6 +528,7 @@ pub fn server_state(
         s.trusted_proxies = config.trusted_proxies.clone();
         s.network_env = config.network_env.clone();
         s.admin_password = config.admin_password.clone();
+        s.login_names = config.login_names;
     });
     // `OBLIK_SESSION_IDLE_HOURS` > `settings.json` > 12
     let network = config.network_env.apply(&Settings::load(&layout).network);
@@ -616,6 +621,7 @@ pub fn run_server(opts: ServerOptions, composition: &Composition) -> Result<(), 
             trusted_proxies: opts.trusted_proxies.clone(),
             network_env: opts.network_env.clone(),
             admin_password,
+            login_names: opts.login_names,
         },
     )?
     .with_channels_of(composition)?

@@ -3073,6 +3073,7 @@ enum ServerJournalAction implements ServerEnum {
   userPasswordSet('USER_PASSWORD_SET'),
   bugTokensChanged('BUG_TOKENS_CHANGED'),
   journalRead('JOURNAL_READ'),
+  basesListed('BASES_LISTED'),
   baseUpgraded('BASE_UPGRADED'),
   baseReclosed('BASE_RECLOSED'),
   signingKeysRotated('SIGNING_KEYS_ROTATED'),

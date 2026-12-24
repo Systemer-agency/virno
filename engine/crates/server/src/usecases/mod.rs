@@ -439,6 +439,7 @@ const fn entry<U: ServerUseCase>() -> (&'static str, Make) {
 /// Every server-level method, in the order of the registry.
 const METHODS: &[(&str, Make)] = &[
     entry::<infobase::list::List>(),
+    entry::<infobase::list_all::ListAll>(),
     entry::<infobase::create::Create>(),
     entry::<infobase::rename::Rename>(),
     entry::<infobase::copy::Copy>(),
@@ -457,6 +458,7 @@ const METHODS: &[(&str, Make)] = &[
     entry::<auth::user_list::AuthUserList>(),
     entry::<auth::first_user_create::AuthFirstUserCreate>(),
     entry::<auth::login::Login>(),
+    entry::<auth::name_login::NameLogin>(),
     entry::<auth::password_set::AuthPasswordSet>(),
     entry::<auth::logout::Logout>(),
     entry::<session::list::List>(),

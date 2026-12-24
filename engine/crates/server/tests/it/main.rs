@@ -66,6 +66,7 @@ mod http;
 mod infobase;
 mod infobase_volume;
 mod local_token;
+mod login_by_name;
 mod login_refusals;
 mod not_a_request;
 mod object_ids;
