@@ -81,7 +81,8 @@
     of all of them at once. Which files it needs is the choice of `flutter.js`
     (`builds` of the build, `hasImageCodecs`, `hasChromiumBreakIterators`); a
     file guessed wrong costs its download and nothing else. The fonts are those
-    of `fonts:` in pubspec.yaml (test/architecture/web_bootstrap_test.dart).
+    of `fonts:` in pubspec.yaml (test/architecture/web_bootstrap_test.dart) and
+    the three the build of Flutter adds.
   -->
   <script>
     (() => {
@@ -117,6 +118,8 @@
         'assets/fonts/InterTight-SemiBold.ttf',
         'assets/fonts/InterTight-Bold.ttf',
         'fonts/MaterialIcons-Regular.otf',
+        'fonts/fallback/Roboto-Regular.ttf',
+        'packages/cupertino_icons/assets/CupertinoIcons.ttf',
       ]) ask('preload', `assets/${file}`, 'fetch');
       // The dark theme of this computer (`StoreKeys.themeVariant`): the start
       // screen is dark too.
