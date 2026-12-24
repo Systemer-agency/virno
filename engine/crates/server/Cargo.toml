@@ -55,7 +55,9 @@ zstd = { workspace = true }
 fs4 = { workspace = true }
 
 [features]
-# The clock of the delegated agent tokens a test moves (`Services::set_clock_offset`):
+# The clock of the delegated agent tokens a test moves (`Services::set_clock_offset`) and at least
+# eight cores for the permits of the heavy work (`HeavyPermits::of_machine`) and the most turns of the
+# compression (`compress::compress_jobs`):
 # only the tests turn it on (their `[dev-dependencies]`), so the release `ledgerd` has no such hook.
 test-clock = []
 

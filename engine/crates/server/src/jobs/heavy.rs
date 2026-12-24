@@ -136,6 +136,9 @@ impl HeavyPermits {
     pub fn of_machine() -> HeavyPermits {
         // saturate: the system does not tell its cores: one permit
         let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+        // the tests start four computations at once, also on a machine with two cores
+        #[cfg(feature = "test-clock")]
+        let cores = cores.max(8);
         HeavyPermits::new(
             cores.saturating_sub(1).max(1),
             Arc::new(super::available_memory),

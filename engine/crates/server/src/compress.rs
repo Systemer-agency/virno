@@ -82,6 +82,10 @@ pub const INLINE_BYTES: usize = 64 * 1024;
 /// simultaneous calls of `rpc.discover` take at most this many threads and this many buffers for
 /// compressed responses (≈ 0.5 MB each), and the rest are sent as they are.
 pub fn compress_jobs() -> usize {
+    // the tests of one process ask for long responses at once, also on a machine with two cores
+    if cfg!(feature = "test-clock") {
+        return 8;
+    }
     std::thread::available_parallelism()
         .map(|n| (n.get() / 2).clamp(1, 8))
         // saturate: a machine that cannot tell its cores compresses one answer at a time

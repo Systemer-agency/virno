@@ -119,14 +119,16 @@ jobs:
   rust:
     name: rust (fmt, clippy, tests)
     runs-on: ubuntu-24.04
-    # without a cache the builds alone take more than half an hour
-    timeout-minutes: 90
+    # without a cache, on a runner with two cores, the builds and the tests take more than an hour and a half
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Room on the disk
+        run: .github/scripts/free-disk.sh
       - name: Rust
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component rustfmt,clippy
@@ -178,7 +180,7 @@ jobs:
   flutter:
     name: flutter ${{ matrix.shard }} (format, analyze, tests)
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 90
     permissions:
       contents: read
     strategy:
