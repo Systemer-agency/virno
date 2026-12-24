@@ -1,11 +1,11 @@
 """The marks of virno as SVG files of the client, from the master files of the brand book.
 
-The logo is the word «virno» with a small check mark in place of the letter «v»
-(docs/brand/logos/halochka-mala). Reads its master files and writes
+The logo is the word «virno» with a long check mark in place of the letter «v», in one colour
+(docs/brand/logos/halochka-dovha). Reads its master files and writes
 
     assets/brand/logo.svg         the word, two paths (the letters, then the check mark), cut to its
                                   outline: the menu, the login, «Про програму»
-    assets/brand/icon.svg         the check mark on the fir rounded square: the icons of the program
+    assets/brand/icon.svg         the white check mark on the fir rounded square: the icons of the program
     assets/brand/icon-small.svg   the same with a bigger mark, for 32 px and less
     web/favicon.svg               the small picture for the browser tab
 
@@ -15,9 +15,9 @@ Run from engine/app, then tool/brand_outlines.py and tool/brand_icons.js:
 """
 import re
 
-MASTER = '../../docs/brand/logos/halochka-mala'
+MASTER = '../../docs/brand/logos/halochka-dovha'
 FIR = '#12382F'
-CROCUS = '#C8B6F6'
+WHITE = '#FFFFFF'
 # The height of the logo in its own units.
 HEIGHT = 150
 
@@ -83,7 +83,7 @@ def icon(mark, share):
     dx = (512 / scale - (left + right)) / 2
     dy = (512 / scale - (top + bottom)) / 2
     return svg(512, 512, f'<rect width="512" height="512" rx="116" fill="{FIR}"/>'
-                         f'<path fill="{CROCUS}" d="{drawn(mark, scale, dx, dy)}"/>')
+                         f'<path fill="{WHITE}" d="{drawn(mark, scale, dx, dy)}"/>')
 
 
 def main():
@@ -96,10 +96,10 @@ def main():
     logo = svg(round((right - left) * scale, 1), HEIGHT, ''.join(
         f'<path fill="{fill}" d="{drawn(p, scale, -left, -top)}"/>'
         for fill, p in zip(ink, (letters, mark))))
-    small = icon(mark, 0.7)
+    small = icon(mark, 0.76)
     files = {
         'assets/brand/logo.svg': logo,
-        'assets/brand/icon.svg': icon(mark, 0.56),
+        'assets/brand/icon.svg': icon(mark, 0.64),
         'assets/brand/icon-small.svg': small,
         'web/favicon.svg': small,
     }

@@ -48,9 +48,7 @@
 | onAiMark / aiMark (позначка ШІ) | 4,50 | 6,58 | 8,24 | 8,45 | 7,24 |
 | navForeground / navBackground | 4,50 | 10,02 | 10,29 | 11,02 | 10,21 |
 | navBrand / navBackground | 4,50 | 12,86 | 15,56 | 11,63 | 7,35 |
-| navBrandTick / navBackground | 4,50 | 7,03 | — | — | — |
 | surfaceBrand / surface | 4,50 | 12,86 | — | — | — |
-| surfaceBrandTick / surface | 4,50 | 7,25 | — | — | — |
 | navSelectedForeground / вибраний пункт: загальне | 4,50 | 9,10 | 10,40 | 9,30 | 10,65 |
 | navSelectedForeground / вибраний пункт: гроші | 4,50 | 9,10 | 10,40 | 9,30 | 10,87 |
 | navSelectedForeground / вибраний пункт: продаж | 4,50 | 9,10 | 10,40 | 9,07 | 10,76 |

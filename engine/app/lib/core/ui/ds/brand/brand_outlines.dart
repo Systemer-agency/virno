@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 /// The logo of virno as vector outlines, from `assets/brand/logo.svg`: the
-/// word «virno» on one line with a small check mark in place of the letter «v»
+/// word «virno» on one line with a long check mark in place of the letter «v»
 /// («checked»), the mark of the program and the name of the theme «virno» in
-/// the list of themes. The check mark is an outline of its own: it has its own
-/// colour, and alone it marks the narrow menu and the icons.
+/// the list of themes. The check mark is an outline of its own: alone it marks
+/// the narrow menu and the icons.
 /// `tool/brand_marks.py` makes the file from the master of the brand book
-/// (`docs/brand/logos/halochka-mala`); the outlines here are its paths in
+/// (`docs/brand/logos/halochka-dovha`); the outlines here are its paths in
 /// absolute coordinates (`brand_outlines_test.dart` reads the file and
 /// compares). `BrandLogo` and `BrandWordmark` paint them at any size: there is
 /// no image to load, the logo appears in the first frame, and no number is
@@ -23,10 +23,10 @@ abstract final class BrandOutlines {
   static const close = 3.0;
 
   /// The view box of the logo.
-  static const logoSize = Size(592.9, 150);
+  static const logoSize = Size(485.9, 150);
 
   /// The box of the check mark in it.
-  static const tickBox = Rect.fromLTRB(0, 3.1, 130.3, 150);
+  static const tickBox = Rect.fromLTRB(0, 0, 125.6, 150);
 
   // The numbers of the outlines stay as generated: a segment code and its
   // coordinates on a line, not one number on a line.
@@ -35,62 +35,60 @@ abstract final class BrandOutlines {
   /// The letters of the logo after the check mark (the first path of
   /// `logo.svg`).
   static const letters = <double>[
-    0, 151.8, 146,
-    1, 151.8, 3.1,
-    1, 184.7, 3.1,
-    1, 184.7, 146,
+    0, 127.9, 146.7,
+    1, 127.9, 30.7,
+    1, 154.6, 30.7,
+    1, 154.6, 146.7,
     3,
-    0, 221.5, 3.1,
-    1, 244.9, 3.1,
-    1, 250.7, 28.7,
-    2, 251.1, 25.3, 258.5, 0, 279.4, 0,
-    2, 287, 0, 298.7, 3.3, 301.6, 4.2,
-    1, 298.6, 27.5,
-    2, 295.7, 26.6, 283.1, 23.4, 275.6, 23.4,
-    2, 261.4, 23.4, 254.9, 40.4, 254.4, 43.5,
-    1, 254.4, 146,
-    1, 221.5, 146,
+    0, 184.5, 30.7,
+    1, 203.5, 30.7,
+    1, 208.2, 51.5,
+    2, 208.5, 48.7, 214.5, 28.2, 231.5, 28.2,
+    2, 237.6, 28.2, 247.1, 30.9, 249.5, 31.6,
+    1, 247, 50.5,
+    2, 244.7, 49.8, 234.4, 47.2, 228.3, 47.2,
+    2, 216.8, 47.2, 211.6, 61, 211.2, 63.5,
+    1, 211.2, 146.7,
+    1, 184.5, 146.7,
     3,
-    0, 320.8, 3.1,
-    1, 347.4, 3.1,
-    1, 352, 15.4,
-    2, 354.2, 12.4, 367.6, 0.2, 393.3, 0.2,
-    2, 422.1, 0.2, 437.1, 15.6, 437.1, 48.2,
-    1, 437.1, 146,
-    1, 404.3, 146,
-    1, 404.3, 54.9,
-    2, 404.3, 29.7, 398, 21.4, 382, 21.4,
-    2, 365.4, 21.4, 353.6, 32.1, 353.6, 32.8,
-    1, 353.6, 146,
-    1, 320.8, 146,
+    0, 265.1, 30.7,
+    1, 286.6, 30.7,
+    1, 290.3, 40.7,
+    2, 292.2, 38.3, 303, 28.4, 323.9, 28.4,
+    2, 347.2, 28.4, 359.5, 40.9, 359.5, 67.4,
+    1, 359.5, 146.7,
+    1, 332.8, 146.7,
+    1, 332.8, 72.8,
+    2, 332.8, 52.4, 327.7, 45.6, 314.7, 45.6,
+    2, 301.3, 45.6, 291.7, 54.3, 291.7, 54.9,
+    1, 291.7, 146.7,
+    1, 265.1, 146.7,
     3,
-    0, 462.9, 74.5,
-    2, 462.9, 27, 486.1, 0, 527.8, 0,
-    2, 569.9, 0, 592.9, 27, 592.9, 74.5,
-    2, 592.9, 121.7, 568.6, 149.1, 527.8, 149.1,
-    2, 486.1, 149.1, 462.9, 122.1, 462.9, 74.5,
+    0, 380.4, 88.7,
+    2, 380.4, 50.1, 399.2, 28.2, 433.1, 28.2,
+    2, 467.2, 28.2, 485.9, 50.1, 485.9, 88.7,
+    2, 485.9, 127, 466.1, 149.2, 433.1, 149.2,
+    2, 399.2, 149.2, 380.4, 127.3, 380.4, 88.7,
     3,
-    0, 557.5, 74.5,
-    2, 557.5, 33, 549.5, 17.2, 527.8, 17.2,
-    2, 506.2, 17.2, 498.2, 33, 498.2, 74.3,
-    2, 498.2, 116, 506.6, 132.1, 527.8, 132.1,
-    2, 549.1, 132.1, 557.5, 116.2, 557.5, 74.5,
+    0, 457.1, 88.7,
+    2, 457.1, 55, 450.6, 42.2, 433.1, 42.2,
+    2, 415.5, 42.2, 409, 55, 409, 88.5,
+    2, 409, 122.4, 415.8, 135.4, 433.1, 135.4,
+    2, 450.3, 135.4, 457.1, 122.5, 457.1, 88.7,
     3,
   ];
 
   /// The check mark, the «v» of the logo (the second path of `logo.svg`).
   static const tick = <double>[
-    0, 130.3, 3.1,
-    2, 108, 37.4, 89.1, 74.5, 73.7, 114,
-    2, 66.8, 131.7, 59.4, 150, 44.5, 150,
-    2, 34.8, 150, 30.2, 142, 25.7, 130.6,
-    2, 19.4, 114.6, 11.4, 99.1, 2.2, 85.4,
-    2, -1.8, 79.4, -0.1, 75.1, 4.8, 72,
-    2, 11.4, 67.7, 15.4, 65.1, 20.5, 62.5,
-    2, 27.1, 59.4, 32, 62.2, 34.8, 70,
-    2, 39.4, 81.4, 44, 90, 48.8, 99.7,
-    2, 64.3, 64.8, 82.3, 30.5, 102.9, 3.1,
-    2, 102.9, 3.1, 130.3, 3.1, 130.3, 3.1,
+    0, 125.6, 0,
+    2, 86.2, 51.8, 66.2, 115.1, 61.8, 126.8,
+    2, 58.5, 135.6, 51.7, 151.4, 40, 149.9,
+    2, 32.6, 148.9, 28.7, 141.3, 27, 134.2,
+    2, 21.2, 110.5, 10.7, 76.4, 0.7, 53.9,
+    2, -3.4, 44.6, 11.7, 38.3, 21.1, 33.5,
+    2, 29.5, 29.2, 32.7, 42.7, 32.7, 42.5,
+    2, 36.4, 58.8, 42.8, 82.3, 48.7, 100.6,
+    2, 76.8, 40.7, 119.7, 4.9, 125.6, 0,
     3,
   ];
   // dart format on

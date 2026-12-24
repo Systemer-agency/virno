@@ -56,12 +56,12 @@ width,height=re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"',open('assets/brand/log
 open(sys.argv[1],'w').write(f"""import 'package:material_ui/material_ui.dart';
 
 /// The logo of virno as vector outlines, from `assets/brand/logo.svg`: the
-/// word «virno» on one line with a small check mark in place of the letter «v»
+/// word «virno» on one line with a long check mark in place of the letter «v»
 /// («checked»), the mark of the program and the name of the theme «virno» in
-/// the list of themes. The check mark is an outline of its own: it has its own
-/// colour, and alone it marks the narrow menu and the icons.
+/// the list of themes. The check mark is an outline of its own: alone it marks
+/// the narrow menu and the icons.
 /// `tool/brand_marks.py` makes the file from the master of the brand book
-/// (`docs/brand/logos/halochka-mala`); the outlines here are its paths in
+/// (`docs/brand/logos/halochka-dovha`); the outlines here are its paths in
 /// absolute coordinates (`brand_outlines_test.dart` reads the file and
 /// compares). `BrandLogo` and `BrandWordmark` paint them at any size: there is
 /// no image to load, the logo appears in the first frame, and no number is

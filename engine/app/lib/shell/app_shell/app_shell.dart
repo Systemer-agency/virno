@@ -618,7 +618,7 @@ class SideNavigation extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The program's mark: the logo «virno» in the menu's brand colours;
+          // The program's mark: the logo «virno» in the menu's brand colour;
           // in the panel of icons its check mark alone.
           SizedBox(
             key: const Key('nav-brand'),
@@ -630,15 +630,9 @@ class SideNavigation extends StatelessWidget {
               children: [
                 if (wide) ...[
                   const SizedBox(width: 20),
-                  BrandLogo(
-                    color: colors.navBrand,
-                    tickColor: colors.navBrandTick,
-                  ),
+                  BrandLogo(color: colors.navBrand),
                 ] else
-                  BrandLogo.mark(
-                    color: colors.navBrand,
-                    tickColor: colors.navBrandTick,
-                  ),
+                  BrandLogo.mark(color: colors.navBrand),
               ],
             ),
           ),
