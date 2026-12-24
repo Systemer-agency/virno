@@ -15,11 +15,10 @@
 //!   is commit order: a reader that has seen `seq` N will never see a smaller one appear later, and
 //!   a cursor never skips a change.
 //! * **Purge** ([`purge`]): rows older than [`KEEP_HOURS`] and rows beyond the last [`KEEP_ROWS`]
-//!   are removed as a prefix of the feed, at most once per [`PURGE_EVERY`] calls that wrote the
-//!   feed (in their write transaction). The highest purged `seq` is kept in `sys_core_base_meta`
-//!   ([`PURGED`]): a cursor below it has missed changes, and `changes.since` returns `reset: true`.
-
-use std::sync::atomic::{AtomicU64, Ordering};
+//!   are removed as a prefix of the feed, once per [`PURGE_EVERY`] changes of this database (in the
+//!   write transaction of the call that wrote the last of them). The highest purged `seq` is kept
+//!   in `sys_core_base_meta` ([`PURGED`]): a cursor below it has missed changes, and
+//!   `changes.since` returns `reset: true`.
 
 use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
@@ -35,8 +34,10 @@ pub const KEEP_HOURS: i64 = 24;
 /// At most this many last rows are kept.
 pub const KEEP_ROWS: i64 = 10_000;
 
-/// The purge runs once per this many calls that wrote the feed.
-pub const PURGE_EVERY: u64 = 100;
+/// The purge runs once per this many changes: in the call that writes a `seq` divisible by it. The
+/// feed itself is the counter, so the work of a call depends only on its database: neither on the
+/// other databases of the process nor on its restart.
+pub const PURGE_EVERY: i64 = 100;
 
 /// `changes.since` answers `reset: true` instead of more changes than this.
 pub const MAX_CHANGES: usize = 500;
@@ -45,47 +46,44 @@ pub const MAX_CHANGES: usize = 500;
 /// purged).
 pub const PURGED: &str = "change_feed_purged";
 
-/// Counts this process's calls that wrote the feed: every [`PURGE_EVERY`]th one purges. It only
-/// controls frequency: each process counts its own calls, and a restart starts over (purging on the
-/// first call).
-static CALLS: AtomicU64 = AtomicU64::new(0);
-
 fn stamp(t: chrono::DateTime<chrono::Utc>) -> String {
     crate::Stamp::at(t).to_string()
 }
 
 /// Writes a row for every change in the transaction of `conn`, with the change's author (`by`) or,
-/// if it has none, `author`. Purges the feed once every [`PURGE_EVERY`] calls.
+/// if it has none, `author`. Purges the feed once every [`PURGE_EVERY`] changes.
 pub(crate) fn record(conn: &Connection, changes: &[Change], author: &ChangeAuthor) -> Result<()> {
     if changes.is_empty() {
         return Ok(());
     }
     let at = stamp(crate::Stamp::now().moment());
-    platform_write(|| -> Result<()> {
+    let due = platform_write(|| -> Result<bool> {
+        let mut due = false;
         // Prepared and dropped inside the flag: the platform never caches a write (write_guard).
         let mut stmt = conn.prepare(
             "INSERT INTO sys_core_change_feed(at, entity, entity_id, action, user_id, user_name, session_id)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) RETURNING seq",
         )?;
         for c in changes {
             // saturate: a change without its own author is attributed to the operation's author
             let by = c.by.as_ref().unwrap_or(author);
-            stmt.execute(rusqlite::params![
-                at,
-                c.entity,
-                c.id,
-                c.action,
-                by.user_id.to_string(),
-                by.name,
-                by.session_id,
-            ])?;
+            let seq: i64 = stmt.query_row(
+                rusqlite::params![
+                    at,
+                    c.entity,
+                    c.id,
+                    c.action,
+                    by.user_id.to_string(),
+                    by.name,
+                    by.session_id,
+                ],
+                |r| r.get(0),
+            )?;
+            due |= seq % PURGE_EVERY == 0;
         }
-        Ok(())
+        Ok(due)
     })?;
-    if CALLS
-        .fetch_add(1, Ordering::Relaxed)
-        .is_multiple_of(PURGE_EVERY)
-    {
+    if due {
         purge(conn, crate::Stamp::now().moment())?;
     }
     Ok(())

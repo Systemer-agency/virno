@@ -41,7 +41,9 @@
 //!   write permit queue is FIFO ([`giving_way`] tells the server whether a trial gave way). Then it
 //!   runs it once more as the [`last_attempt`]: the trial no longer gives way unless it has held
 //!   the writer longer than [`last_limit`] while somebody waits; then it answers 1009 `GAVE_WAY`
-//!   with `retryAfterMs`, and the client repeats the call. A message that also keeps something is
+//!   with `retryAfterMs`, and the client repeats the call. A computation has no last attempt: it is
+//!   repeated beyond those times until its patience ([`computation_patience`]) has passed since it
+//!   first gave way, then it answers 1009 `GAVE_WAY`. A message that also keeps something is
 //!   not repeated: its trial answers 1009;
 //! * the server's trial re-closing loop tries the month again when the database is free
 //!   (`closing.trial.step` answers «відкладено»);
@@ -64,8 +66,14 @@ use crate::platform::writers::{self, Rank};
 pub const LOOK_OPS: u64 = 10_000;
 
 /// How many times the server repeats a message of trial runs that gave way before it runs it as the
-/// [`last_attempt`] (K = 3).
+/// [`last_attempt`] (K = 3). A computation is repeated at least this many times, and further while
+/// its patience lasts ([`computation_patience`]).
 pub const GIVE_WAY_TIMES: usize = 3;
+
+/// The pause before a repeat of a computation beyond [`GIVE_WAY_TIMES`]: a writer that waits on
+/// another connection (not in the queue of the server, which orders the repeats itself) gets the
+/// database in it, and the repeats do not spin while it waits.
+pub const REPEAT_PAUSE: Duration = Duration::from_millis(50);
 
 /// How long the [`last_attempt`] of a trial may hold the database writer while somebody waits, on
 /// the x86 machine of the budgets (2 s, 4,4 s on the Pi).
@@ -76,16 +84,18 @@ pub fn last_limit() -> Duration {
     LAST_LIMIT.mul_f64(crate::platform::steps::holds::slower())
 }
 
-/// How long a computation (`TrialClass::Computation`) in the queue for a database's write permit
-/// keeps handing the permit back to writes and users' previews before it answers 1009 `GAVE_WAY`
-/// without running (`server::pool`), on the x86 machine of the budgets. It is longer than the
-/// patience of a preview ([`LAST_LIMIT`]): nobody waits for a computation to finish immediately
-/// (the screen shows its progress, and the client waits 5 min for `closing.impact.start`), and a
-/// short burst of colleagues' writes (a document saved and posted, a few steps of a long write)
-/// must not give the accountant 1009. It is also well below the queue limit (50 s on x86, 22 s ×2,2
-/// on the Pi), so a database that stays busy for a long time answers `GAVE_WAY` with
-/// `retryAfterMs`, not `BUSY` at the limit. Handing the permit back costs the writes nothing: the
-/// computation holds nothing meanwhile.
+/// How long a computation (`TrialClass::Computation`) keeps giving way to writes and users'
+/// previews before it answers 1009 `GAVE_WAY`, on the x86 machine of the budgets: in the queue for
+/// a database's write permit it hands the permit back (`server::pool`), and stopped under way it
+/// runs again (`server::TrialAgain`). The lease of each repeat counts its own time in the queue, so
+/// the answer may come later than one patience. It is longer than the patience of a preview
+/// ([`LAST_LIMIT`]): nobody waits for a computation to finish immediately (the screen shows its
+/// progress, and the client waits 5 min for `closing.impact.start`), and a short burst of
+/// colleagues' writes (a document saved and posted, a few steps of a long write) must not give the
+/// accountant 1009. It is also well below the queue limit (50 s on x86, 22 s ×2,2 on the Pi), so a
+/// database that stays busy for a long time answers `GAVE_WAY` with `retryAfterMs`, not `BUSY` at
+/// the limit. Handing the permit back costs the writes nothing: the computation holds nothing
+/// meanwhile.
 pub const COMPUTATION_PATIENCE: Duration = Duration::from_secs(10);
 
 /// [`COMPUTATION_PATIENCE`] on this machine (`OBLIK_HOLD_SLOWER`).

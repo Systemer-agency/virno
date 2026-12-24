@@ -53,7 +53,8 @@
 //!   within its hold limit, [`Lease::holds_place`]). A computation, after the longer
 //!   [`engine::platform::trial::computation_patience`], gives way without holding the writer and
 //!   answers 1009 `GAVE_WAY`. So a preview still answers under nonstop writes, and a computation
-//!   answers 1009 only when the database stays busy for long. The permit holder gets the place only
+//!   answers 1009 only when the database stays busy for long (one stopped under way runs again
+//!   for as long: `crate::TrialAgain`). The permit holder gets the place only
 //!   while no queued write has already waited for one ([`Slot::take_place`]): a write waits for one
 //!   last attempt at most.
 //! * **Writes «if free»** ([`BasePool::try_write`]): the service writes of

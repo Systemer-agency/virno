@@ -6,7 +6,7 @@
 //! here.
 
 use engine::platform::base_meta::generation;
-use engine::platform::change_feed::{self, KEEP_HOURS, MAX_CHANGES};
+use engine::platform::change_feed::{self, KEEP_HOURS, MAX_CHANGES, PURGE_EVERY};
 use engine::platform::presence::{self, TTL_SECS};
 use engine::prelude::*;
 use engine::testing::TestApp;
@@ -377,6 +377,42 @@ fn a_cursor_older_than_the_purge_is_a_reset() {
     // A cursor ahead of the feed (a different database) also starts over.
     let ahead = since(&mut t, json!({"generation": g, "cursor": head + 100}));
     assert_eq!(ahead["reset"], true);
+}
+
+/// The feed of a database purges itself once per [`PURGE_EVERY`] of its own changes: the changes of
+/// the other databases of the process neither bring its purge nearer nor take its turn.
+#[test]
+fn a_feed_is_purged_by_the_count_of_its_own_changes() {
+    let mut t = TestApp::new();
+    let mut other = TestApp::new();
+    let app = t.app.clone();
+    let one = [Change::new("CATALOG", "c", "SAVED")];
+    // A row older than the feed keeps.
+    engine::testing::unguarded(|| {
+        t.conn.execute(
+            "INSERT INTO sys_core_change_feed(at, entity, entity_id, action)
+             VALUES ('2000-01-01T00:00:00.000Z', '*', '', 'RESET')",
+            [],
+        )
+    })
+    .unwrap();
+    let old = change_feed::head(&t.conn).unwrap();
+    while change_feed::head(&t.conn).unwrap() < PURGE_EVERY - 1 {
+        app.record_changes(&mut t.conn, Actor::system(), &one)
+            .unwrap();
+        for _ in 0..2 {
+            other
+                .app
+                .clone()
+                .record_changes(&mut other.conn, Actor::system(), &one)
+                .unwrap();
+        }
+    }
+    assert_eq!(change_feed::purged(&t.conn).unwrap(), 0, "purged too early");
+    app.record_changes(&mut t.conn, Actor::system(), &one)
+        .unwrap();
+    assert_eq!(change_feed::purged(&t.conn).unwrap(), old, "the old row");
+    assert_eq!(change_feed::head(&t.conn).unwrap(), PURGE_EVERY);
 }
 
 #[test]

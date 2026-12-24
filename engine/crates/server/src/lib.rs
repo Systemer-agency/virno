@@ -1385,9 +1385,12 @@ impl TrialAgain {
     /// [`engine::platform::trial::GIVE_WAY_TIMES`] times (`h` is the response of the run that gave
     /// way). An interactive trial then runs once more as the last attempt, which gives way only
     /// past [`engine::platform::trial::last_limit`]. It takes the queue's last-attempt place
-    /// (`pool::Slot::admit`), like any run whose lease holds it. Returns the response of the last
-    /// run: a trial that still gave way answers 1009 `GAVE_WAY` with `retryAfterMs`, and the client
-    /// repeats it.
+    /// (`pool::Slot::admit`), like any run whose lease holds it. A computation is repeated further,
+    /// with a pause, until [`engine::platform::trial::computation_patience`] has passed since it
+    /// first gave way: a few writes with pauses between them stop it a few times within a second or
+    /// two, and that is not a database that stays busy. Returns the response of the last run: a
+    /// trial that still gave way answers 1009 `GAVE_WAY` with `retryAfterMs`, and the client repeats
+    /// it.
     fn run(
         self,
         state: &AppState,
@@ -1395,9 +1398,22 @@ impl TrialAgain {
         mut h: rpc::Handled,
         handle: impl Fn(rpc::Parsed) -> rpc::Handled,
     ) -> rpc::Handled {
-        use engine::platform::trial::{GIVE_WAY_TIMES, giving_way, last_attempt, last_limit};
-        let last = usize::from(self.class == engine::usecase::TrialClass::Interactive);
-        for attempt in 1..=GIVE_WAY_TIMES + last {
+        use engine::platform::trial::{
+            GIVE_WAY_TIMES, REPEAT_PAUSE, computation_patience, giving_way, last_attempt,
+            last_limit,
+        };
+        use engine::usecase::TrialClass;
+        let gave_way_at = std::time::Instant::now();
+        for attempt in 1.. {
+            if attempt > GIVE_WAY_TIMES {
+                match self.class {
+                    TrialClass::Interactive if attempt == GIVE_WAY_TIMES + 1 => {}
+                    TrialClass::Computation if gave_way_at.elapsed() < computation_patience() => {
+                        std::thread::sleep(REPEAT_PAUSE);
+                    }
+                    TrialClass::Interactive | TrialClass::Computation => break,
+                }
+            }
             tracing::debug!(base = %self.base, attempt, "пробний прогін поступився записові: повтор");
             // Queue behind the writers it gave way to, with its class's rank, so it waits for
             // earlier trials of that rank; the last attempt waits for the last-attempt place.
@@ -1405,7 +1421,7 @@ impl TrialAgain {
                 &self.base,
                 route,
                 engine::usecase::ReadClass::Fast,
-                if attempt > GIVE_WAY_TIMES {
+                if attempt > GIVE_WAY_TIMES && self.class == TrialClass::Interactive {
                     pool::Turn::LastAttempt
                 } else {
                     pool::Turn::Trial(engine::platform::writers::Rank::of(self.class))

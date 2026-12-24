@@ -2,8 +2,9 @@
 //! `engine::platform::trial`) up to `GIVE_WAY_TIMES` times, each time behind the writers it gave
 //! way to. An interactive trial then runs once more as the last attempt, which gives way only after
 //! holding the writer for longer than `trial::last_limit()`, so the preview of a month answers even
-//! while a writer is always waiting. A computation answers 1009 `GAVE_WAY` with `retryAfterMs`
-//! after its repeats, and the client repeats it. Nothing from any run is kept.
+//! while a writer is always waiting. A computation is repeated further until its patience
+//! (`trial::computation_patience`) has passed, then answers 1009 `GAVE_WAY` with `retryAfterMs`, and
+//! the client repeats it. Nothing from any run is kept.
 //!
 //! The writer here waits from before the call until it ends (`writers::waiting`). Every run that
 //! gives way does so at its first look, so the number of looks made while the writer waited
@@ -16,7 +17,7 @@ use server::OriginPolicy;
 use server::app_mode::open_state;
 use server::paths::Layout;
 
-use engine::platform::trial::GIVE_WAY_TIMES;
+use engine::platform::trial::{GIVE_WAY_TIMES, REPEAT_PAUSE, computation_patience};
 use engine::platform::writers::{most_looks_waited, waiting};
 
 use super::app_client::{Client, call, rpc};
@@ -74,8 +75,17 @@ fn content(file: &std::path::Path) -> Vec<String> {
     rows
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn a_message_of_a_trial_that_gave_way_runs_again_and_a_preview_answers_at_its_last_attempt() {
+/// The production demo database in a server: the client, the directory of the server (kept while
+/// the test runs), the file, and the organization with the month after its last closed one.
+struct Production {
+    c: Client,
+    _dir: tempfile::TempDir,
+    file: std::path::PathBuf,
+    org: String,
+    period: String,
+}
+
+async fn production() -> Production {
     let dir = tempfile::Builder::new()
         .prefix("oblik-trial-again-")
         .tempdir()
@@ -115,17 +125,31 @@ async fn a_message_of_a_trial_that_gave_way_runs_again_and_a_preview_answers_at_
         .expect("a period")
         .next()
         .to_string();
-    let preview = json!({"org": org, "period": period});
+    Production {
+        c,
+        _dir: dir,
+        file,
+        org,
+        period,
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_computation_that_gave_way_runs_again_until_its_patience_has_passed() {
+    let Production {
+        c, _dir, file, org, ..
+    } = production().await;
     // A computation that is still a trial: the impact report and the checks of a period are tasks
     // in parts, while the cost recalculation is a single run.
     let costing = json!({"org": org});
-    // The answers with nobody waiting.
-    let free = result(call(&c, "closing.month.preview", preview.clone()).await);
+    // It answers with nobody waiting.
     result(call(&c, "inventory.costing.check", costing.clone()).await);
     let before = content(&file);
 
-    // A computation (`x-holdsWriter: COMPUTATION`): the first run and `GIVE_WAY_TIMES` repeats give
-    // way, each at its first look; then 1009 `GAVE_WAY` to the client, which repeats it later.
+    // A computation (`x-holdsWriter: COMPUTATION`): the first run and its repeats give way, each at
+    // its first look, until its patience has passed; then 1009 `GAVE_WAY` to the client, which
+    // repeats it later. The repeats beyond `GIVE_WAY_TIMES` do not spin: a pause before each.
+    let began = std::time::Instant::now();
     {
         let _writer = waiting(&file);
         let gave = call(&c, "inventory.costing.check", costing.clone()).await;
@@ -136,16 +160,45 @@ async fn a_message_of_a_trial_that_gave_way_runs_again_and_a_preview_answers_at_
             "{gave:#}"
         );
     }
+    let took = began.elapsed();
+    let patience = computation_patience();
+    assert!(
+        took >= patience,
+        "the computation gave way after {} ms, before its patience of {} ms",
+        took.as_millis(),
+        patience.as_millis()
+    );
     let runs = most_looks_waited(&file);
-    assert_eq!(
-        runs,
-        1 + GIVE_WAY_TIMES as u64,
-        "the runs of the message of a computation"
+    let paused = took.as_millis() / REPEAT_PAUSE.as_millis();
+    assert!(
+        runs > 1 + GIVE_WAY_TIMES as u64 && u128::from(runs) <= 1 + GIVE_WAY_TIMES as u128 + paused,
+        "the computation ran {runs} times in {} ms",
+        took.as_millis()
     );
 
-    // An interactive trial (`INTERACTIVE`): the same runs give way, then the last attempt runs.
-    // Within its limit it runs to the end while the writer still waits, and answers like a run with
-    // nobody waiting.
+    assert!(
+        content(&file) == before,
+        "a trial of the server kept something"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_preview_that_gave_way_runs_again_and_answers_at_its_last_attempt() {
+    let Production {
+        c,
+        _dir,
+        file,
+        org,
+        period,
+    } = production().await;
+    let preview = json!({"org": org, "period": period});
+    // The answer with nobody waiting.
+    let free = result(call(&c, "closing.month.preview", preview.clone()).await);
+    let before = content(&file);
+
+    // An interactive trial (`INTERACTIVE`): the first run and `GIVE_WAY_TIMES` repeats give way,
+    // each at its first look, then the last attempt runs. Within its limit it runs to the end while
+    // the writer still waits, and answers like a run with nobody waiting.
     {
         let _writer = waiting(&file);
         let answered = result(call(&c, "closing.month.preview", preview.clone()).await);

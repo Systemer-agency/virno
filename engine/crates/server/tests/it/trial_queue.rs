@@ -764,6 +764,47 @@ async fn a_computation_under_writes_gives_way_after_its_patience() {
     );
 }
 
+/// A short burst of a colleague's writes with pauses between them does not give the accountant 1009:
+/// the computation starts in every pause and the next write stops it, more times than the server
+/// repeats a preview (`trial::GIVE_WAY_TIMES`), but it is repeated for as long as its patience lasts,
+/// so it answers once the burst is over.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_computation_outlasts_a_burst_of_writes_shorter_than_its_patience() {
+    let (c, dir, _, file) = with_stubs("oblik-trial-burst-", "demo_trade").await;
+    let t = trade_of(&c, dir.path(), &file);
+    let (n, alone) = long_rows(&c).await;
+    let burst = engine::platform::trial::computation_patience() / 3;
+    let writes = async {
+        until_under_way(&file).await;
+        let began = std::time::Instant::now();
+        let mut done = 0usize;
+        while began.elapsed() < burst {
+            let doc = &t.posted[done % t.posted.len()];
+            let (v, _) = timed(&c, "doc.post", json!({"id": doc})).await;
+            assert!(v.get("error").is_none(), "doc.post: {v:#}");
+            done += 1;
+            tokio::time::sleep(PAUSE).await;
+        }
+        done
+    };
+    let began = std::time::Instant::now();
+    let computation = async {
+        let (v, _) = timed(&c, "trialstub.count", json!({"n": n})).await;
+        (v, began.elapsed())
+    };
+    let (posts, (v, took)) = tokio::join!(writes, computation);
+    eprintln!(
+        "{posts} posts in a burst of {} ms; the computation of {} ms answered in {} ms",
+        ms(burst),
+        ms(alone),
+        ms(took)
+    );
+    assert_eq!(
+        v["result"], n,
+        "a burst shorter than the patience of the computation stopped it: {v:#}"
+    );
+}
+
 /// A computation in parts: its start returns the task immediately, every part runs on the server
 /// queue as a trial of computation rank, and the task ends with the sum of all its parts, as one
 /// run would. A user's preview and a write requested during a part wait for one look of it, not for
