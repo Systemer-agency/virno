@@ -41,7 +41,7 @@ type Log = Arc<Mutex<Vec<Seen>>>;
 fn release(tag: &str) -> Value {
     json!({
         "tag_name": tag,
-        "name": format!("chekchek {tag}"),
+        "name": format!("virno {tag}"),
         "html_url": format!("https://github.com/example-org/oblik/releases/tag/{tag}"),
         "published_at": "2026-12-24T10:00:00Z",
         "draft": false,
@@ -203,7 +203,7 @@ async fn a_newer_release_is_told_with_its_page_and_postponed_until_the_next_star
     let seen = log.lock().unwrap().clone();
     assert_eq!(seen.len(), 1, "{seen:?}");
     assert_eq!(seen[0].path, "/newer");
-    assert!(seen[0].user_agent.starts_with("chekchek/"), "{seen:?}");
+    assert!(seen[0].user_agent.starts_with("virno/"), "{seen:?}");
     assert_eq!(seen[0].accept, "application/vnd.github+json");
     assert!(!seen[0].authorization);
 

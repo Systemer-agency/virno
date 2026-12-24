@@ -44,7 +44,7 @@ class _LocalBackendErrorState extends State<LocalBackendError> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'chekchek',
+      title: 'virno',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.of(),
       home: Builder(

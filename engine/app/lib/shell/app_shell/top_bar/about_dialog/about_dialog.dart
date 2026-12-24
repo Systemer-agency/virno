@@ -43,8 +43,8 @@ class ProgramVersion {
   /// `0.3.1`; empty while `system.info.get` has not answered.
   String get version => info?.version ?? '';
 
-  /// «chekchek 0.3.1».
-  String get title => version.isEmpty ? 'chekchek' : 'chekchek $version';
+  /// «virno 0.3.1».
+  String get title => version.isEmpty ? 'virno' : 'virno $version';
 
   /// The build of the server as it came (`v0.3.1-2-gabc 2026-11-07`).
   String get build => info?.build ?? '';
@@ -99,7 +99,7 @@ final programVersionProvider = Provider<ProgramVersion>(
   ),
 );
 
-/// The first line of the menu `⋮`: «chekchek 0.3.1» and its build under it.
+/// The first line of the menu `⋮`: «virno 0.3.1» and its build under it.
 /// Not an item: it only shows the version.
 class ProgramVersionLine extends ConsumerWidget {
   const ProgramVersionLine({super.key});
@@ -184,7 +184,7 @@ class AboutProgramDialog extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The program logo on one line: «chek chek» as a graphic in the
+          // The program logo on one line: «virno» as a graphic in the
           // header of «Про програму».
           BrandWordmark(
             key: const Key('about-logo'),
@@ -194,7 +194,7 @@ class AboutProgramDialog extends ConsumerWidget {
           ),
           const SizedBox(height: DsSpace.lg),
           const Text(
-            'chekchek — тестова версія української облікової програми. '
+            'virno — тестова версія української облікової програми. '
             'Дані зберігаються лише на цьому комп\'ютері.',
           ),
           const SizedBox(height: DsSpace.lg),

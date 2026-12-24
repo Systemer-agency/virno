@@ -3,7 +3,7 @@
 //!
 //! * **D17**: the name and the condition are in Ukrainian, and the condition does not just repeat
 //!   the name; the norm is given (an act and an article, a decision and its variant, or why
-//!   chekchek itself needs the notice); only an informational notice has no action, and the action
+//!   virno itself needs the notice); only an informational notice has no action, and the action
 //!   of any other says how; the action names a registered field of a document or a card, a type of
 //!   document or catalog, a report, an RPC method or a policy option («a notice whose action is not
 //!   in the interface is forbidden»); a notice to confirm names a parameter of a registered method

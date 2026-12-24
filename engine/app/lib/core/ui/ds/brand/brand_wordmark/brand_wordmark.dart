@@ -2,9 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand_outlines.dart';
 
-/// The word «chek chek» as the logo draws it, on one line (`logo-h.svg` of the
-/// identity): the name of the theme «chek chek» in the list of themes. It is
-/// [height] high, and its width follows the proportions of the word. It is
+/// The word «virno» of the logo in a line of text: the name of the theme
+/// «virno» in the list of themes. It is [height] high, and its width follows the proportions of the word. It is
 /// painted in [color], else in the colour of the surrounding text
 /// (`DefaultTextStyle`), so a selected list entry paints it like its own text.
 /// A screen reader reads [label].
@@ -30,11 +29,9 @@ class BrandWordmark extends StatelessWidget {
 
   /// The width of the word at [height].
   static double widthOf(double height) =>
-      height *
-      BrandOutlines.logoLineSize.width /
-      BrandOutlines.logoLineSize.height;
+      height * BrandOutlines.logoSize.width / BrandOutlines.logoSize.height;
 
-  static final _outline = BrandOutlines.pathOf(BrandOutlines.logoLine);
+  static final _outline = BrandOutlines.pathOf(BrandOutlines.logo);
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +61,7 @@ class BrandWordmarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = size.height / BrandOutlines.logoLineSize.height;
+    final scale = size.height / BrandOutlines.logoSize.height;
     canvas
       ..save()
       ..scale(scale)

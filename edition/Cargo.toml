@@ -1,6 +1,6 @@
 [package]
 name = "edition-community"
-description = "The chekchek Community edition: the list of its modules (the engine knows none) and the ledgerd binary."
+description = "The virno Community edition: the list of its modules (the engine knows none) and the ledgerd binary."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

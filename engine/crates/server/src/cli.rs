@@ -16,7 +16,7 @@ use crate::{AppState, Composition, OriginPolicy, call_once, open_db, router};
 #[derive(Parser)]
 #[command(
     name = "ledgerd",
-    about = "chekchek: програма для бухгалтерського й податкового обліку. Без команди запускає режим app (інтерфейс у браузері)"
+    about = "virno: програма для бухгалтерського й податкового обліку. Без команди запускає режим app (інтерфейс у браузері)"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -27,9 +27,9 @@ struct Cli {
 #[derive(Args, Default)]
 struct AppArgs {
     /// Тека даних (бази, резервні копії, журнал). За замовчуванням — портативний режим (файл
-    /// chekchek.portable.json поруч із програмою: тека chekchek-data поруч або його dataDir), інакше
-    /// змінна OBLIK_DATA_DIR або тека даних користувача: Windows %LOCALAPPDATA%\chekchek, macOS
-    /// ~/Library/Application Support/chekchek, Linux ~/.local/share/chekchek.
+    /// virno.portable.json поруч із програмою: тека virno-data поруч або його dataDir), інакше
+    /// змінна OBLIK_DATA_DIR або тека даних користувача: Windows %LOCALAPPDATA%\virno, macOS
+    /// ~/Library/Application Support/virno, Linux ~/.local/share/virno.
     #[arg(long, value_name = "ШЛЯХ")]
     data_dir: Option<PathBuf>,
     /// Порт на 127.0.0.1 (за замовчуванням — OBLIK_PORT, збережений у settings.json або 17380;
@@ -911,7 +911,7 @@ fn health(
     match answer {
         Some(h) if is_program(&h) && h["status"] == "ok" => {
             println!(
-                "ok: chekchek {}, збірка {}",
+                "ok: virno {}, збірка {}",
                 // saturate: a health check response without a version is shown with a question mark
                 h["version"].as_str().unwrap_or("?"),
                 // saturate: a health check response without a build is shown with a question mark
@@ -920,7 +920,7 @@ fn health(
             Ok(())
         }
         Some(h) => Err(crate::ServerError::Incomplete(format!(
-            "http://{addr}/health: не «ok» сервера chekchek: {h}"
+            "http://{addr}/health: не «ok» сервера virno: {h}"
         ))),
         None => Err(crate::ServerError::Incomplete(format!(
             "http://{addr}/health не відповідає"

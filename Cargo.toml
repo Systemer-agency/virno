@@ -52,11 +52,10 @@ members = [
 version = "0.23.0"
 edition = "2024"
 rust-version = "1.99"
-# Community crates: AGPL-3.0-only (the dual license). Enterprise edition crates declare
-# LicenseRef-Chekchek-Commercial themselves. `authors` stays empty: NOTICE names the rights holder,
-# not this file.
+# AGPL-3.0-only, as the original program. `authors` stays empty: NOTICE names the rights holders, not
+# this file.
 license = "AGPL-3.0-only"
-repository = "https://github.com/chekchekua/chekchek-ce"
+repository = "https://github.com/Systemer-agency/virno"
 publish = false
 
 [workspace.dependencies]

@@ -210,7 +210,7 @@ fn a_report_is_assembled_as_the_sample() {
         &pkg,
         &req,
         Numbering { c_doc_type: 0 },
-        Some("chekchek (sample)".into()),
+        Some("virno (sample)".into()),
         Filled::new(pv_values()),
         Vec::new(),
     );
@@ -387,7 +387,7 @@ fn statistical_report_through_the_journal() {
     // The organization card has no КВЕД here: FIRM_KVED is left out.
     let expected = sample_text("S0301016").replace("<FIRM_KVED>62.01</FIRM_KVED>", "");
     assert_eq!(
-        text.replace(&format!("chekchek {v}"), "chekchek (sample)"),
+        text.replace(&format!("virno {v}"), "virno (sample)"),
         expected
     );
     // A second «звітний» is refused: a correction is «звітний новий» (п. 3.8 Порядку).

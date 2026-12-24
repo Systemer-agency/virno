@@ -71,7 +71,7 @@ void main() {
       );
       final view = app.harness(InterfaceSettingsViewHarness.kind);
       // Every theme of the registry: the stored one (that of the suite,
-      // OBLIK_TEST_THEME; «chek chek» by default) is chosen and described under
+      // OBLIK_TEST_THEME; «virno» by default) is chosen and described under
       // the switch.
       final chosen = testThemeVariant.spec;
       expect(view.theme.selectedLabel, chosen.label);
@@ -97,7 +97,7 @@ void main() {
           tester,
           rpc,
           location: '/settings?tab=interface',
-          store: {'session.period': '2026-03', 'ui.theme': 'chekchek'},
+          store: {'session.period': '2026-03', 'ui.theme': 'virno'},
         );
         final view = app.harness(InterfaceSettingsViewHarness.kind);
         await view.theme.select(spec.label);
@@ -109,16 +109,16 @@ void main() {
         expect(app.store.getString('ui.theme'), variant.name);
         expect(rpc.count('ui.prefs.set'), 0);
         // And back again: nothing of the theme remains.
-        await view.theme.select(DsThemes.chekchek.label);
-        expect(view.accent, DsThemes.chekchek.scheme.primary);
-        expect(view.navBackground, DsThemes.chekchek.colors.navBackground);
-        expect(app.store.getString('ui.theme'), 'chekchek');
+        await view.theme.select(DsThemes.virno.label);
+        expect(view.accent, DsThemes.virno.scheme.primary);
+        expect(view.navBackground, DsThemes.virno.colors.navBackground);
+        expect(app.store.getString('ui.theme'), 'virno');
       });
     }
 
     for (final gone in ['classic', 'modern', 'cozy']) {
       testWidgets('a stored «$gone» of an older client opens in the default '
-          '«chek chek»', (tester) async {
+          '«virno»', (tester) async {
         // «Класична» no longer exists: without a migration, an unknown stored
         // value reads as the default.
         final app = await pumpApp(
@@ -128,9 +128,9 @@ void main() {
           store: {'session.period': '2026-03', 'ui.theme': gone},
         );
         final view = app.harness(InterfaceSettingsViewHarness.kind);
-        expect(view.theme.selectedLabel, DsThemes.chekchek.label);
-        expect(view.accent, DsThemes.chekchek.scheme.primary);
-        expect(view.navBackground, DsThemes.chekchek.colors.navBackground);
+        expect(view.theme.selectedLabel, DsThemes.virno.label);
+        expect(view.accent, DsThemes.virno.scheme.primary);
+        expect(view.navBackground, DsThemes.virno.colors.navBackground);
       });
     }
 

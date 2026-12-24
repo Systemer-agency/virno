@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/sections.dart';
-import '../themes/chekchek.dart';
+import '../themes/virno.dart';
 
 /// Colour roles of the design system that the Material 3 [ColorScheme] lacks:
 /// the page, the navigation panel, the accents of the accounting areas, the
@@ -49,8 +49,8 @@ class DsColors extends ThemeExtension<DsColors> {
     required this.onAiMark,
   });
 
-  /// The roles of the default «chek chek» (`ChekchekTheme.colors`).
-  static const chekchek = ChekchekTheme.colors;
+  /// The roles of the default «virno» (`VirnoTheme.colors`).
+  static const virno = VirnoTheme.colors;
 
   /// Background of a page (the scaffold), under the white cards and the title
   /// bar.
@@ -157,10 +157,10 @@ class DsColors extends ThemeExtension<DsColors> {
   final Color aiMark;
   final Color onAiMark;
 
-  /// The roles of the current theme; those of the default «chek chek» when
+  /// The roles of the current theme; those of the default «virno» when
   /// a test builds a bare `ThemeData`.
   static DsColors of(BuildContext context) =>
-      Theme.of(context).extension<DsColors>() ?? chekchek;
+      Theme.of(context).extension<DsColors>() ?? virno;
 
   /// The accent of accounting area [area] in the panel, or `null` if the theme
   /// has no accents. An area unknown to this client (`null`: a newer server

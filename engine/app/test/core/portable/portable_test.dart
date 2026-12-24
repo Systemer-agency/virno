@@ -1,5 +1,5 @@
 // The portable mode of the desktop window (engine/docs/help/19-admin.md
-// «Портативний режим»): `chekchek.portable.json` next to the executable keeps the
+// «Портативний режим»): `virno.portable.json` next to the executable keeps the
 // data of `ledgerd` and the window's settings and artifacts in a folder beside
 // it, by the same rules as `server::portable`. A file that cannot be used stops
 // startup and says what to do.
@@ -12,7 +12,7 @@ import 'package:oblik/core/portable/portable.dart';
 import 'package:oblik/core/storage/file_key_value_store_io.dart';
 
 PortableLookup _linux(String? content) => portableIn(
-  '/media/stick/chekchek',
+  '/media/stick/virno',
   content == null ? null : utf8.encode(content),
   windows: false,
 );
@@ -27,33 +27,26 @@ void main() {
       expect(_linux(null), isA<NotPortable>());
     });
 
-    test(
-      'an empty file or {} — the folder chekchek-data beside the program',
-      () {
-        for (final content in ['', ' \n', '{}', '\uFEFF{}']) {
-          final p = _linux(content) as Portable;
-          expect(
-            p.dataDir,
-            '/media/stick/chekchek/chekchek-data',
-            reason: content,
-          );
-          expect(p.config, '/media/stick/chekchek/chekchek.portable.json');
-          expect(
-            p.clientFile('preferences.json'),
-            '/media/stick/chekchek/chekchek-data/client/preferences.json',
-          );
-        }
-      },
-    );
+    test('an empty file or {} — the folder virno-data beside the program', () {
+      for (final content in ['', ' \n', '{}', '\uFEFF{}']) {
+        final p = _linux(content) as Portable;
+        expect(p.dataDir, '/media/stick/virno/virno-data', reason: content);
+        expect(p.config, '/media/stick/virno/virno.portable.json');
+        expect(
+          p.clientFile('preferences.json'),
+          '/media/stick/virno/virno-data/client/preferences.json',
+        );
+      }
+    });
 
     test('dataDir relative to the folder of the program, or absolute', () {
       expect(
         _dataDir(_linux('{"dataDir": "дані"}')),
-        '/media/stick/chekchek/дані',
+        '/media/stick/virno/дані',
       );
       expect(
-        _dataDir(_linux('{"dataDir": "../chekchek-data"}')),
-        '/media/stick/chekchek/../chekchek-data',
+        _dataDir(_linux('{"dataDir": "../virno-data"}')),
+        '/media/stick/virno/../virno-data',
       );
       expect(_dataDir(_linux('{"dataDir": " /srv/oblik "}')), '/srv/oblik');
     });
@@ -64,8 +57,8 @@ void main() {
         utf8.encode(jsonEncode({'dataDir': dataDir})),
         windows: true,
       );
-      expect(_dataDir(win('chekchek-data')), r'D:\Облік\chekchek-data');
-      expect(_dataDir(win(r'..\chekchek-data')), r'D:\Облік\..\chekchek-data');
+      expect(_dataDir(win('virno-data')), r'D:\Облік\virno-data');
+      expect(_dataDir(win(r'..\virno-data')), r'D:\Облік\..\virno-data');
       expect(_dataDir(win(r'E:\дані')), r'E:\дані');
       expect(_dataDir(win('E:/дані')), 'E:/дані');
       expect(_dataDir(win(r'\\nas\share\oblik')), r'\\nas\share\oblik');
@@ -88,10 +81,7 @@ void main() {
       ]) {
         final reason = _reason(_linux(content));
         expect(reason, contains(words), reason: content);
-        expect(
-          reason,
-          contains('/media/stick/chekchek/chekchek.portable.json'),
-        );
+        expect(reason, contains('/media/stick/virno/virno.portable.json'));
         expect(reason, contains('видаліть'));
       }
       // Notepad's «Unicode» is UTF-16
@@ -115,10 +105,10 @@ void main() {
     test('the file beside the executable switches the mode on', () {
       final exe = '${dir.path}/oblik';
       expect(findPortableNextTo(exe, windows: false), isA<NotPortable>());
-      File('${dir.path}/chekchek.portable.json').writeAsStringSync('');
+      File('${dir.path}/virno.portable.json').writeAsStringSync('');
       expect(
         _dataDir(findPortableNextTo(exe, windows: false)),
-        '${dir.path}/chekchek-data',
+        '${dir.path}/virno-data',
       );
     });
   });
@@ -128,7 +118,7 @@ void main() {
     setUp(() => dir = Directory.systemTemp.createTempSync('portable-store'));
     tearDown(() => dir.deleteSync(recursive: true));
 
-    File file() => File('${dir.path}/chekchek-data/client/preferences.json');
+    File file() => File('${dir.path}/virno-data/client/preferences.json');
 
     test('keeps the settings for the next start', () async {
       final first = await FileKeyValueStore.open(file());
@@ -161,12 +151,12 @@ void main() {
 
   test('the window passes the data folder of a portable copy to ledgerd', () {
     expect(ledgerdArguments(), ['app', '--no-browser', '--exit-with-stdin']);
-    expect(ledgerdArguments(dataDir: '/media/stick/chekchek/chekchek-data'), [
+    expect(ledgerdArguments(dataDir: '/media/stick/virno/virno-data'), [
       'app',
       '--no-browser',
       '--exit-with-stdin',
       '--data-dir',
-      '/media/stick/chekchek/chekchek-data',
+      '/media/stick/virno/virno-data',
     ]);
   });
 }

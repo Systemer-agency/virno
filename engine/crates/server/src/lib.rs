@@ -123,7 +123,7 @@ pub fn releases_url() -> Option<&'static str> {
 /// problem when the build has no reports of its own (`system.info.get` `issuesUrl`,
 /// `bugReports: false`; the build and the startup options decide where reports go,
 /// `bug_report::Delivery`).
-pub const PUBLIC_ISSUES_URL: &str = "https://github.com/chekchekua/chekchek-ce/issues";
+pub const PUBLIC_ISSUES_URL: &str = "https://github.com/Systemer-agency/virno/issues";
 
 /// The page of issues of this build: `OBLIK_ISSUES_URL` of the build, else [`PUBLIC_ISSUES_URL`].
 pub fn issues_url() -> &'static str {

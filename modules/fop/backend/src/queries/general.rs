@@ -51,7 +51,7 @@ pub fn general_net(
 }
 
 /// Whether ЄСВ за себе of a FOP on the general system is an expense when paid on `date`: the norm
-/// choice `fop.general_esv_expense_basis` (the version PAID from 01.01.2026). chekchek computed
+/// choice `fop.general_esv_expense_basis` (the version PAID from 01.01.2026). virno computed
 /// earlier years with the contribution accrued for their months, and they were declared that way,
 /// so they stay as they are.
 pub(crate) fn paid_basis(ctx: &dyn engine::BoundedReads, date: Date) -> Result<bool> {

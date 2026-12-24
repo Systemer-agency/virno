@@ -4,7 +4,7 @@ import 'package:oblik/core/ui/ds/ds.dart';
 
 import '../../../../../harness_core/harness.dart';
 
-/// Drives `BrandWordmark`, the word «chek chek» of the logo in one line.
+/// Drives `BrandWordmark`, the word «virno» of the logo in a line of text.
 class BrandWordmarkHarness extends Harness {
   BrandWordmarkHarness(super.tester, super.root, super.description);
 

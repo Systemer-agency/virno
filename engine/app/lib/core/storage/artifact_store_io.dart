@@ -15,25 +15,25 @@ Future<ArtifactStore> openArtifactStore() async {
 }
 
 /// The program's data folder, the one of `ledgerd` (`server::paths`):
-/// `$XDG_DATA_HOME/chekchek` or `~/.local/share/chekchek` on Linux,
-/// `%LOCALAPPDATA%\chekchek` on Windows,
-/// `~/Library/Application Support/chekchek` on macOS; `null` if none is known.
+/// `$XDG_DATA_HOME/virno` or `~/.local/share/virno` on Linux,
+/// `%LOCALAPPDATA%\virno` on Windows,
+/// `~/Library/Application Support/virno` on macOS; `null` if none is known.
 String? artifactsFolder(Map<String, String> env, {String? os}) {
   final system = os ?? Platform.operatingSystem;
   String? nonEmpty(String? v) => v == null || v.isEmpty ? null : v;
   switch (system) {
     case 'windows':
       final appData = nonEmpty(env['LOCALAPPDATA']);
-      return appData == null ? null : '$appData\\chekchek';
+      return appData == null ? null : '$appData\\virno';
     case 'macos':
       final home = nonEmpty(env['HOME']);
-      return home == null ? null : '$home/Library/Application Support/chekchek';
+      return home == null ? null : '$home/Library/Application Support/virno';
     case 'linux':
       final xdg = nonEmpty(env['XDG_DATA_HOME']);
       // A relative XDG_DATA_HOME is invalid by the XDG specification.
-      if (xdg != null && xdg.startsWith('/')) return '$xdg/chekchek';
+      if (xdg != null && xdg.startsWith('/')) return '$xdg/virno';
       final home = nonEmpty(env['HOME']);
-      return home == null ? null : '$home/.local/share/chekchek';
+      return home == null ? null : '$home/.local/share/virno';
     default:
       return null;
   }

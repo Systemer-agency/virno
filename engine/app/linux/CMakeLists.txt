@@ -4,12 +4,12 @@ project(runner LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "chekchek")
+set(BINARY_NAME "virno")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
 # A reverse domain of the organization on GitHub, no own domain needed (as on Flathub);
 # the menu entry of the Linux release is named after it (StartupWMClass).
-set(APPLICATION_ID "io.github.chekchekua.oblik")
+set(APPLICATION_ID "io.github.systemeragency.virno")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.

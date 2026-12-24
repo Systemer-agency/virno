@@ -26,7 +26,7 @@ class UpdateNotice extends ConsumerWidget {
   /// databases: before 1.0 a version may require a new one, and only the
   /// release page says so.
   static String textOf(String version) =>
-      'Вийшла нова версія chekchek $version. Спершу прочитайте «Що нового»: '
+      'Вийшла нова версія virno $version. Спершу прочитайте «Що нового»: '
       'там сказано, чи потрібна нова база. Перед оновленням зробіть копію '
       'теки даних.';
 

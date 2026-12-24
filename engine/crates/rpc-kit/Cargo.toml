@@ -1,6 +1,6 @@
 [package]
 name = "rpc-kit"
-description = "The use-case engine shared by chekchek and the services that run next to it: the JSON-RPC 2.0 envelope and errors, method input checked by LIVR rules with field errors and JSON Schema, method descriptions, the registry, the proof of access and a minimal OpenRPC document. No I/O and nothing about accounting."
+description = "The use-case engine shared by virno and the services that run next to it: the JSON-RPC 2.0 envelope and errors, method input checked by LIVR rules with field errors and JSON Schema, method descriptions, the registry, the proof of access and a minimal OpenRPC document. No I/O and nothing about accounting."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

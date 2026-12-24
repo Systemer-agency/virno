@@ -66,7 +66,7 @@ pub const BIG_BODY_BYTES: usize = crate::PARSE_INLINE_BYTES;
 pub const BIG_BODY_JOBS: usize = 2;
 
 /// The maximum time to read a body past [`BIG_BODY_BYTES`] without a live session, counted from its
-/// turn (`data.kind` of the rejection is `BODY_TOO_SLOW_WITHOUT_SESSION`, HTTP 408). The chekchek
+/// turn (`data.kind` of the rejection is `BODY_TOO_SLOW_WITHOUT_SESSION`, HTTP 408). The virno
 /// client gives up on a call after 60 s anyway (`RpcClient.timeout`; `bug.report` is not one of its
 /// long calls), so a longer read helps nobody, and 60 s are enough for the largest report (≈ 11.2
 /// MB) at ≈ 1.5 Mbit/s. A client that sends slowly or stops holds a turn no longer than that.

@@ -30,7 +30,7 @@ use crate::registers::bank_payment_export::{
 };
 
 /// The program that writes the file (`Отправитель` of `1CClientBankExchange`).
-const SENDER: &str = "chekchek";
+const SENDER: &str = "virno";
 
 pub use engine::platform::encoding::FileEncoding;
 

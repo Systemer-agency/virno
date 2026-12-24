@@ -8,7 +8,7 @@
 //! п. 199.1 ПКУ: the liabilities are the VAT of the purchase × (100 % − the share of the taxable
 //! supplies), consolidated tax invoice code 2.
 //!
-//! **What chekchek does.** «Вхідна податкова накладна» has the field [`USAGE_FIELD`]:
+//! **What virno does.** «Вхідна податкова накладна» has the field [`USAGE_FIELD`]:
 //!
 //! * `NOT_OBJECT`: used only in supplies that are not an object (п. 198.5 «а»); the liabilities are
 //!   the whole VAT of the invoice;

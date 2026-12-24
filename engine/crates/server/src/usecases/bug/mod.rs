@@ -45,7 +45,7 @@ pub(crate) fn reporter(ctx: &Ctx<'_>) -> Result<Arc<Reporter>, Error> {
 pub(crate) fn github_of(r: &Reporter) -> Result<&crate::bug_report::GithubConfig, Error> {
     r.github().ok_or_else(|| {
         Error::business(
-            "Повідомлення цієї програми йдуть через сервер chekchek: власні токени GitHub не потрібні",
+            "Повідомлення цієї програми йдуть через сервер virno: власні токени GitHub не потрібні",
         )
     })
 }

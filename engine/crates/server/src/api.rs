@@ -147,7 +147,7 @@ pub fn register(app: &mut AppBuilder) {
         .collect();
     let catalog = c.api_catalog();
     catalog.product(Product {
-        name: "chekchek".into(),
+        name: "virno".into(),
         summary: "Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.".into(),
         version: env!("CARGO_PKG_VERSION").into(),
     });

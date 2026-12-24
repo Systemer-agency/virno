@@ -99,7 +99,7 @@ void main() {
         children: [
           TitledCard(
             key: const Key('card'),
-            title: 'chekchek',
+            title: 'virno',
             mark: const BrandLogo(height: 40),
             actions: [
               ToolbarIconButton(
@@ -119,9 +119,9 @@ void main() {
     final card = screen.byKey(TitledCardHarness.kind, const Key('card'));
     final logo = card.heading.first(BrandLogoHarness.kind);
     expect(logo.size.height, 40);
-    expect(card, hidesText('chekchek'));
+    expect(card, hidesText('virno'));
     // The card's semantics node reads the title first, then the body.
-    expect(logo.semanticsLabel, startsWith('chekchek\n'));
+    expect(logo.semanticsLabel, startsWith('virno\n'));
     final report = card.heading.byKey(
       ToolbarIconButtonHarness.kind,
       const Key('card-report'),

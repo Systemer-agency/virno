@@ -1,12 +1,11 @@
-# The Rust dependencies of chekchek Community Edition, checked by cargo-deny 0.22
+# The Rust dependencies of virno Community Edition, checked by cargo-deny 0.22
 # (https://embarkstudios.github.io/cargo-deny/) in CI and by the Makefile:
 #   make audit      cargo deny check advisories — no known vulnerability (RustSec advisory DB),
 #                   no yanked crate, no unmaintained direct dependency;
 #   make licenses   cargo deny check licenses — every dependency is permissive.
 #
-# The code is offered under the AGPL-3.0 and, by contract, under a commercial license, which works
-# only when every third-party crate is permissive: the check fails on any copyleft, not only on a
-# license incompatible with the AGPL. `allow` is the list of permissive licenses; a license that is
+# Every third-party crate must be permissive: the check fails on any copyleft, not only on a license
+# incompatible with the AGPL. `allow` is the list of permissive licenses; a license that is
 # needed by one crate only is an exception for that crate, with its reason.
 #
 # The same policy, for the Rust crates and the Dart packages together, is kept by the maintainers'

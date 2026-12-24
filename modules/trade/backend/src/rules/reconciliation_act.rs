@@ -16,7 +16,7 @@
 //! № 291). The mirror of the register (`engine.settlements_match_ledger`) keeps it equal to 36 / 63
 //! / 681 / 371, so a difference is a debt the act does not show: other debtors and creditors (377,
 //! 685), claims (374, 375). Template Т9 `FormLine` compares sums per organization, not per key, so
-//! the rule is written by hand. It is a warning of the full check (`In·Warn`): chekchek has no
+//! the rule is written by hand. It is a warning of the full check (`In·Warn`): virno has no
 //! approval of an act, and the act itself is correct for what it shows.
 //!
 //! A buyer's overpayment demanded back in money sits on 685 under the sale contract in a currency.

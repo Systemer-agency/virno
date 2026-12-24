@@ -1,8 +1,7 @@
-"""The outlines of the logo of chekchek for the client.
+"""The outlines of the logo of virno for the client.
 
-Reads the paths of assets/brand/logo.svg and logo-h.svg (the copies of the
-marks of the site, made from the vectors of the presentation) and writes
-lib/core/ui/ds/brand/brand_outlines.dart: each path in absolute coordinates, exact in decimals, one
+Reads the path and the view box of assets/brand/logo.svg (made by tool/brand_marks.py) and writes
+lib/core/ui/ds/brand/brand_outlines.dart: the path in absolute coordinates, exact in decimals, one
 segment on a line. Run from engine/app after the logo changes, then `dart format lib`:
 
     python3 tool/brand_outlines.py lib/core/ui/ds/brand/brand_outlines.dart
@@ -49,50 +48,39 @@ def dart(segs):
         lines.append('    '+', '.join(nums)+',')
     return '\n'.join(lines)
 logo=absolute(paths('assets/brand/logo.svg')[0])
-logo_h=absolute(paths('assets/brand/logo-h.svg')[0])
+width,height=re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"',open('assets/brand/logo.svg').read()).groups()
 open(sys.argv[1],'w').write(f"""import 'package:material_ui/material_ui.dart';
 
-/// The logo of chekchek as vector outlines, from the SVG files of the
-/// identity: `assets/brand/logo.svg` — the
-/// vertical «chek / chek», the mark of the program; `logo-h.svg` — the
-/// same word in one line, the name of the theme «chek chek» in the list of
-/// themes (the «k» of the favicon is for the small icons of the web client
-/// only). The files are the copies of the marks of the site, made from the
-/// vectors of the presentation;
-/// the outlines here are their paths in absolute coordinates, a letter is
-/// never drawn by hand (`brand_outlines_test.dart` reads the files and
-/// compares). Painted by `BrandLogo` and `BrandWordmark` at any size: no
-/// image to load, the logo is there in the first frame, and no number is
-/// parsed at run time. Written by `tool/brand_outlines.py`: change the SVG
-/// files, not these numbers.
+/// The logo of virno as vector outlines, from `assets/brand/logo.svg`: the
+/// word «virno» on one line, the mark of the program and the name of the theme
+/// «virno» in the list of themes (the letter «v» on a square is only for the
+/// icons). `tool/brand_marks.py` makes the file from the outlines of the font
+/// Inter Tight; the outlines here are its path in absolute coordinates
+/// (`brand_outlines_test.dart` reads the file and compares). `BrandLogo` and
+/// `BrandWordmark` paint them at any size: there is no image to load, the logo
+/// appears in the first frame, and no number is parsed at run time.
+/// `tool/brand_outlines.py` generates this file: change the SVG file, not
+/// these numbers.
 ///
-/// An outline is a flat list of segments: [move] x y, [line] x y,
-/// [cubic] x1 y1 x2 y2 x y, [close].
+/// An outline is a flat list of segments: [move] x y, [line] x y, [cubic] x1 y1
+/// x2 y2 x y, [close].
 abstract final class BrandOutlines {{
-  /// The codes of the segments of an outline.
+  /// Outline segment codes.
   static const move = 0.0;
   static const line = 1.0;
   static const cubic = 2.0;
   static const close = 3.0;
 
-  /// The view box of the vertical logo.
-  static const logoSize = Size(437.1, 300);
-
-  /// The view box of the logo in one line.
-  static const logoLineSize = Size(970.7, 151.5);
+  /// The view box of the logo.
+  static const logoSize = Size({width}, {height});
 
   // The numbers of the outlines stay as generated: a segment code and its
   // coordinates on a line, not one number on a line.
   // dart format off
 
-  /// The letters of the vertical logo (`logo.svg`).
+  /// The letters of the logo (`logo.svg`).
   static const logo = <double>[
 {dart(logo)}
-  ];
-
-  /// The letters of the logo in one line (`logo-h.svg`).
-  static const logoLine = <double>[
-{dart(logo_h)}
   ];
   // dart format on
 

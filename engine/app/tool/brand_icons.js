@@ -1,14 +1,11 @@
-// Renders the icons of the client from the marks of the identity
-// (assets/brand/): the favicon and the icons of the installed web app (web/), the icon of the
+// Renders the icons of the client from their mark
+// (assets/brand/icon.svg): the favicon and the icons of the installed web app (web/), the icon of the
 // Windows program (windows/runner/resources/app_icon.ico) and of the macOS one
 // (macos/Runner/Assets.xcassets). The Linux archive takes
 // web/icons/Icon-512.png (the release script `build.sh`).
 //
-//   favicon.svg — the «k» on the burgundy rounded square: what reads at 16–48 px
-//   icon.svg    — «chek / chek» on the same square: from 64 px up
-//
-// Both come from assets/brand/ (the copies of the marks of the site, made from the vectors of
-// the presentation). Run after the marks change:
+// The mark is the letter «v» on the burgundy rounded square: one letter reads from 16 px up.
+// tool/brand_marks.py makes it. Run after it changes:
 //
 //   NODE_PATH=<node_modules with playwright-core> node engine/app/tool/brand_icons.js
 //
@@ -30,35 +27,29 @@ const read = (p) => fs.readFileSync(path.join(app, p));
 const dataUrl = (p) => `data:image/svg+xml;base64,${read(p).toString('base64')}`;
 const burgundy = '#6C1021';
 
-// [the mark, the size, where, whether the square fills the whole picture]
+const mark = 'assets/brand/icon.svg';
+
+// [the size, where, whether the square fills the whole picture]
 // «full»: a maskable icon (the launcher cuts its own shape out of the middle 80 %) and the icon
 // of iOS (it rounds the corners itself) — burgundy edge to edge, the mark at 80 %.
 const pictures = [
-  ['assets/brand/favicon.svg', 32, 'web/favicon.png', false],
-  ['assets/brand/icon.svg', 192, 'web/icons/Icon-192.png', false],
-  ['assets/brand/icon.svg', 512, 'web/icons/Icon-512.png', false],
-  ['assets/brand/icon.svg', 192, 'web/icons/Icon-maskable-192.png', true],
-  ['assets/brand/icon.svg', 512, 'web/icons/Icon-maskable-512.png', true],
-  ['assets/brand/icon.svg', 180, 'web/icons/apple-touch-icon.png', true],
+  [32, 'web/favicon.png', false],
+  [192, 'web/icons/Icon-192.png', false],
+  [512, 'web/icons/Icon-512.png', false],
+  [192, 'web/icons/Icon-maskable-192.png', true],
+  [512, 'web/icons/Icon-maskable-512.png', true],
+  [180, 'web/icons/apple-touch-icon.png', true],
 ];
 
-// The sizes of the icon of Windows: the «k» where two words do not read.
-const windows = [
-  ['assets/brand/favicon.svg', 16],
-  ['assets/brand/favicon.svg', 24],
-  ['assets/brand/favicon.svg', 32],
-  ['assets/brand/favicon.svg', 48],
-  ['assets/brand/icon.svg', 64],
-  ['assets/brand/icon.svg', 128],
-  ['assets/brand/icon.svg', 256],
-];
+// The sizes of the icon of Windows.
+const windows = [16, 24, 32, 48, 64, 128, 256];
 
 // The sizes of the icon of macOS. An icon there takes 824 of 1024 points: the rest is the empty
 // margin every icon in the Dock has.
 const mac = [16, 32, 64, 128, 256, 512, 1024];
 const macScale = 824 / 1024;
 
-const page = (mark, size, full, scale = full ? 0.8 : 1) => `<!DOCTYPE html><html><head><style>
+const page = (size, full, scale = full ? 0.8 : 1) => `<!DOCTYPE html><html><head><style>
 *{margin:0}html,body{width:${size}px;height:${size}px;overflow:hidden;background:${full ? burgundy : 'transparent'}}
 img{display:block;width:${size * scale}px;height:${size * scale}px;margin:${size * (1 - scale) / 2}px}
 </style></head><body><img src="${dataUrl(mark)}"></body></html>`;
@@ -76,27 +67,26 @@ const isolated = (options) =>
     executablePath: process.env.CHROME || '/usr/bin/google-chrome',
     headless: true,
   }));
-  const shoot = async (mark, size, full, out, scale) => {
+  const shoot = async (size, full, out, scale) => {
     const tab = await browser.newPage({ viewport: { width: size, height: size } });
-    await tab.setContent(page(mark, size, full, scale));
+    await tab.setContent(page(size, full, scale));
     await tab.locator('img').evaluate((img) => img.decode());
     await tab.screenshot({ path: out, omitBackground: !full });
     await tab.close();
   };
-  for (const [mark, size, out, full] of pictures) {
-    await shoot(mark, size, full, path.join(app, out));
+  for (const [size, out, full] of pictures) {
+    await shoot(size, full, path.join(app, out));
     console.log(out, fs.statSync(path.join(app, out)).size, 'B');
   }
   for (const size of mac) {
     const out = `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_${size}.png`;
-    const mark = size < 64 ? 'assets/brand/favicon.svg' : 'assets/brand/icon.svg';
-    await shoot(mark, size, false, path.join(app, out), macScale);
+    await shoot(size, false, path.join(app, out), macScale);
     console.log(out, fs.statSync(path.join(app, out)).size, 'B');
   }
   const layers = [];
-  for (const [mark, size] of windows) {
+  for (const size of windows) {
     const tab = await browser.newPage({ viewport: { width: size, height: size } });
-    await tab.setContent(page(mark, size, false));
+    await tab.setContent(page(size, false));
     await tab.locator('img').evaluate((img) => img.decode());
     layers.push({ size, png: await tab.screenshot({ omitBackground: true }) });
     await tab.close();

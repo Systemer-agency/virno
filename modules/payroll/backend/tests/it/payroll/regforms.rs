@@ -130,7 +130,7 @@ fn xml4_j0500111_with_d1_and_4df_equals_the_samples() {
         &mod_payroll::payroll::regforms::j0500111::j0500111_package(),
         &req,
         Numbering { c_doc_type: 0 },
-        Some("chekchek (sample)".into()),
+        Some("virno (sample)".into()),
         filled,
         vec![],
     );
@@ -184,7 +184,7 @@ fn xml4_j0500110_for_june_2026_equals_the_samples() {
         &mod_payroll::payroll::regforms::j0500111::j0500110_package(),
         &req,
         Numbering { c_doc_type: 0 },
-        Some("chekchek (sample)".into()),
+        Some("virno (sample)".into()),
         filled,
         vec![],
     );
@@ -227,7 +227,7 @@ fn xml_j3_hire_notice_is_valid_by_the_xsd() {
         &mod_payroll::hr::regforms::j3001005::j3001005_package(),
         &req,
         Numbering { c_doc_type: 0 },
-        Some("chekchek (sample)".into()),
+        Some("virno (sample)".into()),
         filled,
         vec![],
     );

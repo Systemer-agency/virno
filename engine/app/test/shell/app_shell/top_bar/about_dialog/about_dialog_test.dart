@@ -41,10 +41,10 @@ void main() {
     await menu.open();
     expect(
       menu.versionLine.label,
-      'chekchek 0.4.0 Збірка v0.4.0-3-gabc1234 від 07.11.2026',
+      'virno 0.4.0 Збірка v0.4.0-3-gabc1234 від 07.11.2026',
     );
     final ProgramVersionLineHarness version = menu.version;
-    expect(version.title, 'chekchek 0.4.0');
+    expect(version.title, 'virno 0.4.0');
     expect(version.build, 'Збірка v0.4.0-3-gabc1234 від 07.11.2026');
     // A line to read, not an item to choose.
     expect(menu.versionLine.isEnabled, isFalse);
@@ -62,7 +62,7 @@ void main() {
     expect(about.dialog.title, 'Про програму');
     // The brand identity logo heads the dialog.
     expect(about.logo.exists, isTrue);
-    expect(about.facts.value('Версія'), 'chekchek 0.4.0');
+    expect(about.facts.value('Версія'), 'virno 0.4.0');
     expect(about.facts.value('Збірка'), 'v0.4.0-3-gabc1234 від 07.11.2026');
     expect(about.facts.value('Формат даних'), '2');
     // The embedded client of the same build: no second build line.
@@ -92,7 +92,7 @@ void main() {
     final menu = AppMenuVersionHarness(tester);
     await menu.open();
     final about = await menu.chooseAbout();
-    expect(about.facts.value('Версія'), 'chekchek 0.4.0');
+    expect(about.facts.value('Версія'), 'virno 0.4.0');
     expect(about.hasReleases, isFalse);
     expect(about, isNot(showsTextContaining('Нові версії публікуються')));
     expect(about, isNot(showsTextContaining('github.com')));
@@ -109,7 +109,7 @@ void main() {
     expect(about.copyButton.tooltip, 'Копіювати версію і збірку');
     await about.copy();
     expect(clipboard.copied, [
-      'chekchek 0.4.0, збірка v0.4.0-3-gabc1234 2026-11-07\nФормат даних: 2',
+      'virno 0.4.0, збірка v0.4.0-3-gabc1234 2026-11-07\nФормат даних: 2',
     ]);
     expect(app.screen.snack.message, 'Версію і збірку скопійовано');
   });
@@ -148,7 +148,7 @@ void main() {
     await open.keys.arrowDown();
     await open.keys.arrowDown();
     await open.keys.enter();
-    expect(menu.aboutDialog.facts.value('Версія'), 'chekchek 0.4.0');
+    expect(menu.aboutDialog.facts.value('Версія'), 'virno 0.4.0');
   });
 
   Future<AboutProgramDialogHarness> about(WidgetTester tester) async {
@@ -173,8 +173,8 @@ void main() {
     expect(updates, showsTextContaining('раз на добу'));
     // In the open build «Нові версії» reports the check, not «не перевіряє».
     expect(dialog, isNot(showsTextContaining('не перевіряє оновлення сама')));
-    await updates.links.openTelegram();
-    expect(opener.opened.last, communityTelegramUrl);
+    await updates.links.openGithub();
+    expect(opener.opened.last, communityGithubUrl);
   });
 
   testWidgets('the latest version, a failed check, the check switched off', (

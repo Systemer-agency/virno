@@ -127,7 +127,7 @@ void main() {
     );
     final view = await _open(tester, rpc);
     expect(view.reportsOff, isShown);
-    expect(view.reportsOff.text, contains('сервер повідомлень chekchek'));
+    expect(view.reportsOff.text, contains('сервер повідомлень virno'));
     expect(view.issuesField, isNotShown);
     expect(rpc.count('bug.token.get'), 0);
   });

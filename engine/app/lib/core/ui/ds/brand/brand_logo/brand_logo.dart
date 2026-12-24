@@ -6,30 +6,27 @@ import '../../tokens/ds_colors.dart';
 
 import '../brand_outlines.dart';
 
-/// The chekchek logo: the vertical «chek / chek» of the identity, in one
-/// colour, [height] high; its width follows the proportions of the logo, which
-/// is never stretched. It marks the program in every theme (it is a mark, not a
-/// theme): the side menu, the login screen, «Про програму».
+/// The virno logo: the word «virno» in one colour, [height] high; its width
+/// follows the proportions of the logo, which is never stretched. It marks the
+/// program in every theme (it is a mark, not a theme): the side menu, the login
+/// screen, «Про програму».
 ///
-/// The theme sets the colour, as the landing page logo takes `currentColor`:
-/// the brand colour of the menu (`DsColors.navBrand`), which is burgundy in
-/// «chek chek», white on the navy menu of «Скарбниця» and yellow in «Вечірня».
-/// On a
-/// surface ([colorOnSurface]) the logo keeps that colour where it is legible,
-/// else takes the text colour of the theme. A screen reader reads it as
-/// «chekchek».
+/// The theme sets the colour: the brand colour of the menu
+/// (`DsColors.navBrand`), which is burgundy in «virno», white on the navy menu
+/// of «Скарбниця» and yellow in «Вечірня». On a surface ([colorOnSurface]) the
+/// logo keeps that colour where it is legible, else takes the text colour of
+/// the theme. A screen reader reads it as «virno».
 class BrandLogo extends StatelessWidget {
   const BrandLogo({super.key, this.height = minHeight, this.color});
 
-  /// The height of the logo on screen (32 px in the brand identity).
-  static const double minHeight = 32;
+  /// The height of the logo on screen.
+  static const double minHeight = 24;
 
-  /// The height in the narrow icon panel (the same «chek / chek», only
-  /// smaller).
-  static const double compactHeight = 24;
+  /// The height in the narrow icon panel (the same word, only smaller).
+  static const double compactHeight = 18;
 
   /// The name a screen reader says.
-  static const name = 'chekchek';
+  static const name = 'virno';
 
   final double height;
 

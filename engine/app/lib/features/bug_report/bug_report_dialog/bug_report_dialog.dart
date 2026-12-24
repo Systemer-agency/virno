@@ -258,7 +258,7 @@ class _BugReportDialogState extends ConsumerState<BugReportDialog> {
     };
     final email = widget.email;
     final readme = [
-      'Повідомлення про проблему в програмі chekchek ($stamp).',
+      'Повідомлення про проблему в програмі virno ($stamp).',
       '',
       if (email != null && email.isNotEmpty)
         'Надішліть цей файл листом на $email.'
@@ -277,7 +277,7 @@ class _BugReportDialogState extends ConsumerState<BugReportDialog> {
       'screenshot.png': ?png,
     }, now);
     final saved = await saver(
-      'chekchek-report-$stamp.zip',
+      'virno-report-$stamp.zip',
       zip,
       mimeType: 'application/zip',
     );
@@ -418,7 +418,7 @@ class _BugReportDialogState extends ConsumerState<BugReportDialog> {
         const SizedBox(height: DsSpace.md),
         Text(
           sent && widget.relay
-              ? 'Дякуємо! Команда chekchek отримала опис і те, що ви '
+              ? 'Дякуємо! Команда virno отримала опис і те, що ви '
                     'додали до нього.'
               : sent
               ? 'Дякуємо! Розробники побачать знімок екрана й усі дані, '
@@ -564,7 +564,7 @@ class _Collected extends StatelessWidget {
     title: const Text('Що буде надіслано'),
     subtitle: Text(
       relay
-          ? 'Повідомлення отримає лише команда chekchek. Знімок і журнал зберігаються '
+          ? 'Повідомлення отримає лише команда virno. Знімок і журнал зберігаються '
                 '90 днів, тоді видаляються'
           : 'Повідомлення бачать лише розробники: закритий репозиторій',
       style: DsText.captionMuted(context),

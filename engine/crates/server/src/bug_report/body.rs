@@ -65,10 +65,10 @@ pub struct BodyInput<'a> {
     pub context_url: Option<&'a str>,
 }
 
-/// `[chekchek] <title>`, cut to GitHub's limit.
+/// `[virno] <title>`, cut to GitHub's limit.
 pub fn issue_title(title: &str) -> String {
     let one_line = title.split_whitespace().collect::<Vec<_>>().join(" ");
-    cut_chars(&format!("[chekchek] {one_line}"), TITLE_LIMIT - 1)
+    cut_chars(&format!("[virno] {one_line}"), TITLE_LIMIT - 1)
 }
 
 /// Length as GitHub counts it (UTF-16 code units: never less than the characters).
@@ -84,7 +84,7 @@ pub fn issue_body(b: &BodyInput<'_>, budget: usize) -> String {
     head.push_str(&format!(
         // term-exception: oblik-yak-nazva-prohramy: the head of a ticket of the private channel of
         // reports, in the format the testers' tools read
-        "> Повідомлення з програми chekchek · {} · `{}` · {}\n\n",
+        "> Повідомлення з програми virno · {} · `{}` · {}\n\n",
         b.source.label(),
         b.id,
         b.created_at
@@ -729,10 +729,7 @@ mod tests {
 
     #[test]
     fn titles_are_one_line_and_limited() {
-        assert_eq!(
-            issue_title("  Не\nпроводиться  "),
-            "[chekchek] Не проводиться"
-        );
+        assert_eq!(issue_title("  Не\nпроводиться  "), "[virno] Не проводиться");
         let long = issue_title(&"я".repeat(500));
         assert_eq!(long.chars().count(), TITLE_LIMIT); // with «…»
         assert!(long.ends_with('…'));

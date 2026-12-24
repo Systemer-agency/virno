@@ -169,8 +169,8 @@ enum GridCellLook { negative, bold, highlight, muted, good, warning }
 class GridStyle {
   const GridStyle(
     this.scheme, [
-    this.colors = DsColors.chekchek,
-    this.shape = DsShape.chekchek,
+    this.colors = DsColors.virno,
+    this.shape = DsShape.virno,
   ]);
 
   factory GridStyle.of(BuildContext context) => GridStyle(

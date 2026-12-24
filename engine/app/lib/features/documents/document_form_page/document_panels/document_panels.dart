@@ -1024,7 +1024,7 @@ class _AccountCell extends StatelessWidget {
   final String account;
   final String name;
 
-  /// The debit side (Дт), else the credit side (Кт): «chek chek» colours
+  /// The debit side (Дт), else the credit side (Кт): «virno» colours
   /// the two sides differently.
   final bool debit;
   final VoidCallback onOpen;

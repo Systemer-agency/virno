@@ -7,7 +7,7 @@ import '../../core/ui/system_open_io.dart';
 /// Writes [html] to a temporary file and opens it with the desktop's
 /// default handler ([openWithDefaultApp]).
 Future<String> printHtml(String html) async {
-  final dir = await Directory.systemTemp.createTemp('chekchek-print-');
+  final dir = await Directory.systemTemp.createTemp('virno-print-');
   final file = File('${dir.path}${Platform.pathSeparator}report.html');
   await file.writeAsString(html, encoding: utf8, flush: true);
   if (await openWithDefaultApp(file.path)) {

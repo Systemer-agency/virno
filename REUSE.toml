@@ -1,4 +1,4 @@
-# REUSE.toml — licensing tags for chekchek Community Edition.
+# REUSE.toml — licensing tags for virno.
 # Format: REUSE Specification 3.3, REUSE.toml schema version 1
 # (https://reuse.software/spec-3.3/). Check with `reuse lint`.
 #
@@ -14,16 +14,17 @@
 version = 1
 
 # --- Default: own code -------------------------------------------------------
-# Dual licensing: everyone receives the code under AGPL-3.0-only; the rights
-# holder may also grant it under a separate written commercial license.
-# «The chekchek Authors» names the rights holders collectively (see NOTICE);
-# when the rights pass to a legal entity, its name replaces this line.
-# The commercial option is a separate contract, not part of the SPDX
-# expression: the files are AGPL-3.0-only.
+# virno is a fork of chekchek Community Edition: the original code belongs to
+# «The chekchek Authors», the modifications to «The virno Authors» (see NOTICE).
+# Both are AGPL-3.0-only. The line of the original authors stays: the licence
+# requires it.
 [[annotations]]
 path = "**"
 precedence = "closest"
-SPDX-FileCopyrightText = "2026 The chekchek Authors"
+SPDX-FileCopyrightText = [
+  "2026 The chekchek Authors",
+  "2026 The virno Authors",
+]
 SPDX-License-Identifier = "AGPL-3.0-only"
 
 # --- Code of Conduct: Contributor Covenant 2.1, official Ukrainian translation
@@ -47,7 +48,7 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "OFL-1.1"
 
-# --- Font: Inter Tight (the headings of the theme «chek chek») ---
+# --- Font: Inter Tight (the headings of the theme «virno») ---
 # Static weights cut from google/fonts ofl/intertight/InterTight[wght].ttf, a
 # subset, the line metrics of Liberation Sans (a Modified Version under the
 # OFL; the font has no Reserved Font Name). The licence text is next to it.
@@ -78,15 +79,16 @@ precedence = "override"
 SPDX-FileCopyrightText = [
   "2014 The Flutter Authors",
   "2026 The chekchek Authors",
+  "2026 The virno Authors",
 ]
 SPDX-License-Identifier = "BSD-3-Clause"
 
 # The application icon is our own, not part of the Flutter template: the
-# marks of the identity of chekchek (engine/app/tool/brand_icons.js).
+# mark of virno (engine/app/tool/brand_marks.py, brand_icons.js).
 [[annotations]]
 path = "engine/app/windows/runner/resources/**"
 precedence = "override"
-SPDX-FileCopyrightText = "2026 The chekchek Authors"
+SPDX-FileCopyrightText = "2026 The virno Authors"
 SPDX-License-Identifier = "AGPL-3.0-only"
 
 # --- XSD schemas of the State Tax Service and the State Statistics Service ----

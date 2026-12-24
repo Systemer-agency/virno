@@ -65,7 +65,7 @@ List<TextSpan> highlightXml(String xml, ColorScheme scheme) {
         TextSpan(
           text: tag,
           // Text, not a border: `outline` is below AA as text (3,78 : 1 in
-          // «chek chek», 4,30 in the dark theme); the italic sets it apart.
+          // «virno», 4,30 in the dark theme); the italic sets it apart.
           style: TextStyle(
             color: syntax.punctuation,
             fontStyle: FontStyle.italic,

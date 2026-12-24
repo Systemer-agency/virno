@@ -19,7 +19,7 @@
 
 ```sh
 make build           # target/release/ledgerd з вбудованим веб-клієнтом
-make build-desktop   # вікно програми для Linux: engine/app/build/linux/x64/release/bundle/chekchek, поруч ledgerd
+make build-desktop   # вікно програми для Linux: engine/app/build/linux/x64/release/bundle/virno, поруч ledgerd
 make smoke           # після make build: запустити ledgerd на чистій теці даних і перевірити, що він відповідає
 ```
 
@@ -35,12 +35,12 @@ cargo build -p edition-community --bin ledgerd     # target/debug/ledgerd
 
 ```sh
 target/release/ledgerd                 # те саме, що `ledgerd app`: відкриває програму в браузері
-target/release/ledgerd app --no-browser --port 0 --data-dir ~/chekchek-data
-target/release/ledgerd serve --data-dir /srv/chekchek --addr 0.0.0.0:8080   # сервер для офісу, вхід обов'язковий
+target/release/ledgerd app --no-browser --port 0 --data-dir ~/virno-data
+target/release/ledgerd serve --data-dir /srv/virno --addr 0.0.0.0:8080   # сервер для офісу, вхід обов'язковий
 target/release/ledgerd --help          # усі команди
 ```
 
-- **`app`** (типовий режим) віддає веб-клієнт і API з одного порту на `127.0.0.1` і відкриває браузер. Бази лежать у теці даних користувача: `~/.local/share/chekchek` у Linux, `~/Library/Application Support/chekchek` у macOS, `%LOCALAPPDATA%\chekchek` у Windows; інший задає `--data-dir`.
+- **`app`** (типовий режим) віддає веб-клієнт і API з одного порту на `127.0.0.1` і відкриває браузер. Бази лежать у теці даних користувача: `~/.local/share/virno` у Linux, `~/Library/Application Support/virno` у macOS, `%LOCALAPPDATA%\virno` у Windows; інший задає `--data-dir`.
 - **`serve`** — сервер для офісної мережі: одна база (`--db`) або тека баз (`--data-dir`). Слухає `127.0.0.1:8080`, якщо `--addr` не каже інакше. Перш ніж відкривати його за межі своєї мережі, прочитайте розділ «Відомі обмеження» в [SECURITY.md](../../SECURITY.md).
 - `GET /health` відповідає JSON, у якому `"status":"ok"`; API — `POST /rpc`, JSON-RPC 2.0. `rpc.discover` повертає документ OpenRPC.
 
@@ -70,16 +70,16 @@ curl -s -X POST -H 'Content-Type: application/json' http://127.0.0.1:8080/rpc \
 Запустіть сервер, а потім клієнт з `engine/app/`:
 
 ```sh
-export OBLIK_DATA_PACKS=~/chekchek-packs     # тека з файлом .oblikdata з архіву релізу
-cargo run -p edition-community --bin ledgerd -- seed-demo --db ~/chekchek-data/demo.db
-cargo run -p edition-community --bin ledgerd -- serve --db ~/chekchek-data/demo.db --addr 127.0.0.1:8080
+export OBLIK_DATA_PACKS=~/virno-packs     # тека з файлом .oblikdata з архіву релізу
+cargo run -p edition-community --bin ledgerd -- seed-demo --db ~/virno-data/demo.db
+cargo run -p edition-community --bin ledgerd -- serve --db ~/virno-data/demo.db --addr 127.0.0.1:8080
 
 cd engine/app
 flutter pub get --enforce-lockfile
 flutter run -d chrome          # або: flutter run -d linux
 ```
 
-Демо-базі потрібен пакет довідкових даних: без нього `seed-demo` і створення демо-бази в програмі відмовляють ще до початку й кажуть, що зробити. Для розробки досить тестового пакета з репозиторію — малої вибірки кодів, підписаної ключем, якому звичайна збірка не довіряє: `OBLIK_DATA_PACKS=engine/crates/engine/testdata OBLIK_ALLOW_UNSIGNED_PACKS=1`. Для справжнього обліку він не годиться. Без пакета можна почати з порожньої бази: `ledgerd init --db ~/chekchek-data/empty.db`.
+Демо-базі потрібен пакет довідкових даних: без нього `seed-demo` і створення демо-бази в програмі відмовляють ще до початку й кажуть, що зробити. Для розробки досить тестового пакета з репозиторію — малої вибірки кодів, підписаної ключем, якому звичайна збірка не довіряє: `OBLIK_DATA_PACKS=engine/crates/engine/testdata OBLIK_ALLOW_UNSIGNED_PACKS=1`. Для справжнього обліку він не годиться. Без пакета можна почати з порожньої бази: `ledgerd init --db ~/virno-data/empty.db`.
 
 Типова адреса сервера — `http://127.0.0.1:8080`; змінити її можна через `--dart-define=LEDGER_URL=http://…` або в програмі, «Налаштування → База даних → Сервер обліку». Докладніше — [engine/app/README.md](../app/README.md).
 

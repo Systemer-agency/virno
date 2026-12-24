@@ -5,7 +5,8 @@
 
 use ed25519_dalek::{Signature, SigningKey, VerifyingKey};
 
-/// The public keys of the official packs: `(keyId, key)`. There are two from the first day, a
+/// The public keys of the official packs: `(keyId, key)`. They are the keys of chekchek, the program
+/// virno is a fork of: its packs of reference data name them, so the ids stay as they are. There are two from the first day, a
 /// working key and a reserve one, so that if the working key is lost, programs already released
 /// still accept packs signed with the reserve key. A key is revoked by a release that omits it.
 ///

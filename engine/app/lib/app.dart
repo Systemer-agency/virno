@@ -29,7 +29,7 @@ class OblikApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'chekchek',
+      title: 'virno',
       debugShowCheckedModeBanner: false,
       theme: ref.watch(appThemeProvider),
       locale: locale,

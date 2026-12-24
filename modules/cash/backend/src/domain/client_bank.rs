@@ -80,7 +80,7 @@ fn one_line(v: &str) -> String {
 }
 
 /// The text of a `1CClientBankExchange` file (format version 1.02) with the payment instructions.
-/// It uses the keys that the statement import of chekchek reads back and that the banks of Ukraine
+/// It uses the keys that the statement import of virno reads back and that the banks of Ukraine
 /// accept (`…ОКПО`, `…МФО`, `…Банк1`); lines end with CR LF.
 pub fn one_c(header: &FileHeader, orders: &[PaymentOrder]) -> String {
     let mut lines: Vec<String> = vec![
@@ -314,7 +314,7 @@ mod tests {
     #[test]
     fn the_one_c_file_has_a_section_per_instruction() {
         let header = FileHeader {
-            sender: "chekchek".into(),
+            sender: "virno".into(),
             created: d("2026-01-31"),
             from: d("2026-01-15"),
             to: d("2026-01-15"),

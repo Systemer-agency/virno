@@ -27,7 +27,7 @@ void main() {
     expect(frame.nav.columnTexts('Код'), containsAll(['vat', 'doc.*']));
     // The entry of the open page is under the cursor.
     expect(frame.nav.selectedIndex, 0);
-    expect(frame, showsTextContaining('chekchek 0.10.0 · ', times: null));
+    expect(frame, showsTextContaining('virno 0.10.0 · ', times: null));
 
     await frame.nav.rowWithText('vat').select();
     await frame.nav.openSelected();

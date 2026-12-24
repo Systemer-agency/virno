@@ -1,4 +1,4 @@
-// The service worker of chekchek: it caches nothing.
+// The service worker of virno: it caches nothing.
 //
 // It is here only so that the program can be installed: Samsung Internet
 // offers the installation only to a page with a registered service worker,

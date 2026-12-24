@@ -1,8 +1,6 @@
-// The logo outline is the SVG file of the brand identity: the client's
-// `assets/brand/logo.svg`. The files `assets/brand/*.svg` are copies of the
-// identity files; a release test outside the program keeps them in step with
-// their source. This test reads the paths from the files and compares them,
-// segment by segment, with the outlines the client paints.
+// The logo outline is the SVG file `assets/brand/logo.svg`
+// (`tool/brand_marks.py`). This test reads the path from the file and compares
+// it, segment by segment, with the outline the client paints.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -86,23 +84,15 @@ void main() {
     final paths = _paths('$_assets/logo.svg');
     expect(paths, hasLength(1));
     _same(BrandOutlines.logo, _outlineOf(paths.single), 'logo');
-    expect(_viewBox('$_assets/logo.svg'), '0 0 437.1 300');
-    expect(BrandOutlines.logoSize, const Size(437.1, 300));
-  });
-
-  test('the logo in one line is logo-h.svg', () {
-    final paths = _paths('$_assets/logo-h.svg');
-    expect(paths, hasLength(1));
-    _same(BrandOutlines.logoLine, _outlineOf(paths.single), 'logo-h');
-    expect(_viewBox('$_assets/logo-h.svg'), '0 0 970.7 151.5');
-    expect(BrandOutlines.logoLineSize, const Size(970.7, 151.5));
+    expect(_viewBox('$_assets/logo.svg'), '0 0 430.7 150');
+    expect(BrandOutlines.logoSize, const Size(430.7, 150));
   });
 
   test('the outline fills its view box', () {
     final logo = BrandOutlines.pathOf(BrandOutlines.logo).getBounds();
     expect(logo.left, closeTo(0, 0.5));
     expect(logo.top, closeTo(0, 0.5));
-    expect(logo.right, closeTo(437.1, 0.5));
-    expect(logo.bottom, closeTo(300, 0.5));
+    expect(logo.right, closeTo(430.7, 0.5));
+    expect(logo.bottom, closeTo(150, 0.5));
   });
 }

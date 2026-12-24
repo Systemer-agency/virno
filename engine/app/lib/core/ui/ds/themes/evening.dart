@@ -60,7 +60,7 @@ abstract final class EveningTheme {
   static const _outlineVariant = Color(0xFF49483E);
 
   /// Colour scheme, role by role. Roles that the palette does not set follow
-  /// the default «chek chek»: the lowest container is the surface, the low one
+  /// the default «virno»: the lowest container is the surface, the low one
   /// the page, the high one the header of a grid.
   static const scheme = ColorScheme(
     brightness: Brightness.dark,

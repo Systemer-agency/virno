@@ -280,11 +280,7 @@ fn mode_of(catalog: &ApiCatalog, name: &str) -> Vec<String> {
 
 fn info(app: &App, catalog: &ApiCatalog) -> Value {
     let p = &catalog.product;
-    let name = if p.name.is_empty() {
-        "chekchek"
-    } else {
-        &p.name
-    };
+    let name = if p.name.is_empty() { "virno" } else { &p.name };
     let version = if p.version.is_empty() {
         app.version()
     } else {

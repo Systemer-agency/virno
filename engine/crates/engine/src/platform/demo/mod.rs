@@ -91,7 +91,7 @@ use crate::error::{Error, Result};
 pub const GEN_VERSION: u32 = 1;
 
 /// The session value ([`Demo::put`]) that says the seeding is closing again the months that an
-/// upgrade of chekchek made «потребує перезакриття» (`mod-demo`, `scenario::calendar`); it holds
+/// upgrade of virno made «потребує перезакриття» (`mod-demo`, `scenario::calendar`); it holds
 /// the first month the seeding reopened. While it is set, the seeding is not complete
 /// (`infobase.list` → «не дозаповнено»), whatever its cursor. The seeding removes it once every
 /// month before the cursor is closed again.
@@ -830,7 +830,7 @@ impl<'c, 'a> Demo<'c, 'a> {
     }
 
     /// Whether month `month` of the story year is a month of this database, so a one-off event of
-    /// the story told in that month happened in chekchek. A database from 1 July has no story
+    /// the story told in that month happened in virno. A database from 1 July has no story
     /// before July: a loan received in March is not repaid in December.
     pub fn told(&self, month: u32) -> bool {
         month >= self.story.first

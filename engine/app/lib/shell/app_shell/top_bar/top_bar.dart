@@ -812,7 +812,7 @@ class _AppMenuButton extends ConsumerWidget {
         itemBuilder: (_) => [
           ArrowMenu(
             entries: [
-              // «chekchek 0.3.1» and the build: seen without opening anything.
+              // «virno 0.3.1» and the build: seen without opening anything.
               const PopupMenuItem<String>(
                 key: Key('app-menu-version'),
                 enabled: false,

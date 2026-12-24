@@ -1,3 +1,49 @@
+virno
+
+virno — змінена версія (форк) програми chekchek Community Edition 0.23.0
+(https://github.com/chekchekua/chekchek-ce). Зміни вносяться з 24.12.2026;
+що саме змінено, видно в історії git цього репозиторію. virno не є
+продуктом авторів chekchek, і вони за неї не відповідають.
+
+Copyright © 2026 автори chekchek (оригінальна програма)
+Copyright © 2026 автори virno (зміни)
+
+Ліцензія: GNU Affero General Public License v3.0 only (SPDX: AGPL-3.0-only).
+Повний текст — у файлі LICENSE. Іншої ліцензії автори virno не надають:
+комерційну ліцензію на оригінальний код може надати лише його правовласник.
+
+Сторонні частини (бібліотеки, шрифти, шаблони, офіційні схеми XSD)
+належать своїм правовласникам і поширюються за власними ліцензіями —
+перелік у THIRD-PARTY.md, позначки файлів — у REUSE.toml.
+
+-----------------------------------------------------------------------
+
+virno
+
+virno is a modified version (a fork) of chekchek Community Edition 0.23.0
+(https://github.com/chekchekua/chekchek-ce). It has been modified since
+24 December 2026; the git history of this repository shows what has
+changed. virno is not a product of the chekchek authors, and they are not
+responsible for it.
+
+Copyright © 2026 The chekchek Authors (the original program)
+Copyright © 2026 The virno Authors (the modifications)
+
+License: GNU Affero General Public License v3.0 only (SPDX: AGPL-3.0-only).
+The full text is in the LICENSE file. The virno authors offer no other
+license: only the rights holder of the original code may grant a commercial
+one.
+
+Third-party parts (libraries, fonts, templates, official XSD schemas)
+belong to their respective rights holders and are distributed under their
+own licenses — see THIRD-PARTY.md for the list and REUSE.toml for
+per-file tags.
+
+=======================================================================
+Повідомлення оригінальної програми, без змін /
+The notice of the original program, unchanged
+=======================================================================
+
 chekchek Community Edition
 
 Copyright © 2026 автори chekchek

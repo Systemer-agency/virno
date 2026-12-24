@@ -18,7 +18,7 @@
 //!   accrues nothing). The pay of a vacation is wages (ч. 5 ст. 115 КЗпП, ч. 1 ст. 21 name it so),
 //!   and wages are paid on working days, on a day off «напередодні» (ч. 1, 2 ст. 115 say this
 //!   directly). So the latest day is the day before the vacation starts or, if that is a day off,
-//!   the working day before it. A contract may set another deadline, which chekchek does not know:
+//!   the working day before it. A contract may set another deadline, which virno does not know:
 //!   the indicator only warns.
 //!
 //! What is unpaid: the same lots as 3-борг

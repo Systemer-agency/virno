@@ -8,7 +8,7 @@
 //! оплати, днів» of the contract, otherwise the date of the document itself: goods are paid «після
 //! його прийняття» (ЦК ст. 692 ч. 1), and work «після остаточної здачі роботи» (ст. 854 ч. 1). For
 //! services without a term the law counts seven days from the demand (ст. 903 ч. 1 → ст. 530 ч. 2).
-//! chekchek does not know about the demand and counts from the date of the act here too, which is
+//! virno does not know about the demand and counts from the date of the act here too, which is
 //! earlier than the law; the help names this limitation. **Covering**: a return or a price decrease
 //! lowers the delivery it was made from; a payment and an offset cover the oldest debt first (FIFO;
 //! [`crate::domain::aging`]).

@@ -4,7 +4,7 @@
 // a card of the cascade over a form, the interface settings and the shell with
 // its menu) are laid out at 1280×700 and 1920×1080 in each theme, and the
 // rectangle of every widget with a key or a semantics identifier must be that
-// of «chek chek» to the pixel. Unlike golden images, this does not depend on
+// of «virno» to the pixel. Unlike golden images, this does not depend on
 // the platform's fonts.
 
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +36,7 @@ Future<Map<String, Rect>> _layoutOf(
 List<String> _differences(Map<String, Rect> a, Map<String, Rect> b) => [
   for (final k in a.keys)
     if (!b.containsKey(k))
-      'лише в «chek chek»: $k'
+      'лише в «virno»: $k'
     else if (!_same(a[k]!, b[k]!))
       '$k: ${a[k]} → ${b[k]}',
   for (final k in b.keys)
@@ -49,12 +49,12 @@ bool _same(Rect a, Rect b) =>
     (a.width - b.width).abs() < 0.01 &&
     (a.height - b.height).abs() < 0.01;
 
-/// «chek chek» with every token of form that takes no room, and many colors,
+/// «virno» with every token of form that takes no room, and many colors,
 /// changed: another radius, shadow, heading weight, stripes, bar and palette.
-/// It must lay out like «chek chek». (A status shown as a label instead of a
+/// It must lay out like «virno». (A status shown as a label instead of a
 /// pill, `DsShape.statusPills`, does take room: see «the test itself».)
 ThemeData _everyTokenChanged() {
-  final m = DsThemes.chekchek;
+  final m = DsThemes.virno;
   return AppTheme.build(
     DsThemeSpec(
       code: 'probe',
@@ -104,11 +104,11 @@ void main() {
           tester,
           screen,
           window,
-          AppTheme.of(AppThemeVariant.chekchek),
+          AppTheme.of(AppThemeVariant.virno),
         );
         expect(base.length, greaterThan(20));
         for (final v in AppThemeVariant.values) {
-          if (v == AppThemeVariant.chekchek) continue;
+          if (v == AppThemeVariant.virno) continue;
           final other = await _layoutOf(tester, screen, window, AppTheme.of(v));
           final diff = _differences(base, other);
           expect(diff, isEmpty, reason: '«${v.label}», ${screen.name}, $size');
@@ -137,7 +137,7 @@ void main() {
       // the form of a document is laid out otherwise.
       final screen = themeScreens[1];
       const window = Size(1280, 700);
-      final base = AppTheme.of(AppThemeVariant.chekchek);
+      final base = AppTheme.of(AppThemeVariant.virno);
       final before = await _layoutOf(tester, screen, window, base);
       final padded = base.copyWith(
         inputDecorationTheme: base.inputDecorationTheme.copyWith(
@@ -180,13 +180,13 @@ void main() {
         'so every theme keeps the pill', (tester) async {
       final screen = themeScreens[1];
       const window = Size(1280, 700);
-      final base = AppTheme.of(AppThemeVariant.chekchek);
+      final base = AppTheme.of(AppThemeVariant.virno);
       final before = await _layoutOf(tester, screen, window, base);
       final labels = base.copyWith(
         extensions: [
           for (final e in base.extensions.values)
             if (e is! DsShape) e,
-          DsShape.chekchek.copyWith(statusPills: false),
+          DsShape.virno.copyWith(statusPills: false),
         ],
       );
       final after = await _layoutOf(tester, screen, window, labels);
@@ -202,7 +202,7 @@ void main() {
       expect(_differences(a, const {'k': Rect.fromLTWH(0, 1, 10, 10)}), [
         contains('k:'),
       ]);
-      expect(_differences(a, const {}), ['лише в «chek chek»: k']);
+      expect(_differences(a, const {}), ['лише в «virno»: k']);
     });
   });
 }

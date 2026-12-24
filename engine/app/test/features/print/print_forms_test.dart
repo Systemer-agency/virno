@@ -104,7 +104,7 @@ class _Desktop {
     api: api,
     writeFile: (name, bytes) async {
       written[name] = bytes;
-      return 'chekchek-print/$name';
+      return 'virno-print/$name';
     },
     launch: (path) async {
       launched.add(path);
@@ -568,7 +568,7 @@ void main() {
       expect(rpc.lastParams('print.document'), {'id': invoiceId});
       expect(desktop.written.keys, [_invoiceFile]);
       expect(desktop.written[_invoiceFile], _pdf);
-      expect(desktop.launched, ['chekchek-print/$_invoiceFile']);
+      expect(desktop.launched, ['virno-print/$_invoiceFile']);
       expect(message, 'Відкрито «$_invoiceFile» (1 сторінка)');
     });
 
@@ -580,7 +580,7 @@ void main() {
       expect(
         message,
         startsWith(
-          'PDF збережено: chekchek-print/Оборотно-сальдова відомість '
+          'PDF збережено: virno-print/Оборотно-сальдова відомість '
           '01.03.2026–31.03.2026.pdf (1 сторінка).',
         ),
       );
@@ -601,21 +601,27 @@ void main() {
       expect(desktop.launched, isEmpty);
     });
 
-    test('desktop: writeTempPdf writes into the temp folder of the run', () async {
-      final path = await writeTempPdf('Тест друку.pdf', _pdf);
-      addTearDown(() => File(path).parent.deleteSync(recursive: true));
-      expect(
-        path,
-        startsWith(
-          '${Directory.systemTemp.path}${Platform.pathSeparator}chekchek-print-',
-        ),
-      );
-      expect(path, endsWith('${Platform.pathSeparator}Тест друку.pdf'));
-      expect(File(path).readAsBytesSync(), _pdf);
-      // Printing again replaces the file.
-      await writeTempPdf('Тест друку.pdf', Uint8List.fromList([..._pdf, 0x0A]));
-      expect(File(path).lengthSync(), _pdf.length + 1);
-    });
+    test(
+      'desktop: writeTempPdf writes into the temp folder of the run',
+      () async {
+        final path = await writeTempPdf('Тест друку.pdf', _pdf);
+        addTearDown(() => File(path).parent.deleteSync(recursive: true));
+        expect(
+          path,
+          startsWith(
+            '${Directory.systemTemp.path}${Platform.pathSeparator}virno-print-',
+          ),
+        );
+        expect(path, endsWith('${Platform.pathSeparator}Тест друку.pdf'));
+        expect(File(path).readAsBytesSync(), _pdf);
+        // Printing again replaces the file.
+        await writeTempPdf(
+          'Тест друку.pdf',
+          Uint8List.fromList([..._pdf, 0x0A]),
+        );
+        expect(File(path).lengthSync(), _pdf.length + 1);
+      },
+    );
   });
 
   group('document form', () {
@@ -635,7 +641,7 @@ void main() {
       await print.defaultButton.tap();
       expect(rpc.lastParams('print.document'), {'id': invoiceId});
       expect(rpc.count('doc.save'), 0);
-      expect(desktop.launched, ['chekchek-print/$_invoiceFile']);
+      expect(desktop.launched, ['virno-print/$_invoiceFile']);
       expect(
         app.screen.snack,
         showsText('Відкрито «$_invoiceFile» (1 сторінка)'),

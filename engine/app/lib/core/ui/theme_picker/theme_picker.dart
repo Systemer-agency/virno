@@ -140,7 +140,7 @@ class _ThemeList extends ConsumerWidget {
 }
 
 /// A list entry: the name, with a check on the current one. A name that is the
-/// word of the logo («chek chek») is drawn as the logo in one line, in the text
+/// word of the logo («virno») is drawn as the logo in one line, in the text
 /// colour of the entry.
 class _ThemeLine extends StatelessWidget {
   const _ThemeLine({required this.variant, required this.current});

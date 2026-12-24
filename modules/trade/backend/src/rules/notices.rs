@@ -133,7 +133,7 @@ engine::notices! {
                 "Перевірте коригування кварталу за звітом «№ 9-ЗЕЗ»: від'ємних рядків бланк не має",
             ),
         },
-        /// № 9-ЗЕЗ with travel: chekchek does not count the people for the travel tables.
+        /// № 9-ЗЕЗ with travel: virno does not count the people for the travel tables.
         Stat9zezTravelPersons = "trade.stat_9zez_travel_persons" => NoticeSpec {
             label: "Кількість осіб подорожей № 9-ЗЕЗ не пораховано",
             kind: NoticeKind::Warning,
@@ -168,7 +168,7 @@ engine::notices! {
             ),
         },
         /// Control of settlement terms: the books reach back before 07.02.2019, when the terms of
-        /// Закон № 185/94-ВР applied; chekchek does not control those terms.
+        /// Закон № 185/94-ВР applied; virno does not control those terms.
         FxTermsBefore2019 = "trade.fx_terms_before_2019" => NoticeSpec {
             label: "Строки розрахунків до 07.02.2019 не контролюються",
             kind: NoticeKind::Info,

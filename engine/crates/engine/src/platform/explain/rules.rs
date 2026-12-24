@@ -208,7 +208,7 @@ pub struct CalcRule {
     /// The help page and an anchor in it.
     #[serde(serialize_with = "some_pair", skip_serializing_if = "Option::is_none")]
     pub help: Option<(String, String)>,
-    /// The chekchek version in which the rule appeared.
+    /// The virno version in which the rule appeared.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub since: String,
     /// The module that registered it (set by the registry).

@@ -1,5 +1,5 @@
 // Harness of the line «Стежити за новими версіями» (`CommunityLinksLine`):
-// the links of GitHub and of the Telegram channel.
+// the link of GitHub.
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/features/program_updates/community_links_line/community_links_line.dart';
 
@@ -18,11 +18,6 @@ class CommunityLinksLineHarness extends Harness {
 
   ButtonHarness get github => button(const Key('community-github'));
 
-  ButtonHarness get telegram => button(const Key('community-telegram'));
-
   /// Opens the repository on GitHub.
   Future<void> openGithub() => github.tap();
-
-  /// Opens the Telegram channel.
-  Future<void> openTelegram() => telegram.tap();
 }

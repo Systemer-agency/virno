@@ -1,10 +1,10 @@
 // The settings of the Runner target: the names a person sees.
 
-// The name of the program: chekchek.app, its executable, the menu and the window. The technical
+// The name of the program: virno.app, its executable, the menu and the window. The technical
 // name of the package stays `oblik`.
-PRODUCT_NAME = chekchek
+PRODUCT_NAME = virno
 
 // The same application id as on Linux (linux/CMakeLists.txt, APPLICATION_ID)
-PRODUCT_BUNDLE_IDENTIFIER = io.github.chekchekua.oblik
+PRODUCT_BUNDLE_IDENTIFIER = io.github.systemeragency.virno
 
-PRODUCT_COPYRIGHT = Copyright © 2026 The chekchek Authors
+PRODUCT_COPYRIGHT = Copyright © 2026 The chekchek Authors, The virno Authors

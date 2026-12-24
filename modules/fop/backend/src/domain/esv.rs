@@ -40,7 +40,7 @@ pub fn general_esv(net: Amount, rates: &EsvRates) -> Option<(Amount, Amount)> {
 }
 
 /// The base and the contribution for a month on the general system whose contribution becomes an
-/// expense when it is paid (a provisional decision, chekchek's reading).
+/// expense when it is paid (a provisional decision, virno's reading).
 ///
 /// `b0` is the net income of the month before the contribution, less the contribution paid in the
 /// month for the opening debt and for earlier months. `money` is what is left for the month's own
