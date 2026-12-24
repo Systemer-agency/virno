@@ -16,6 +16,7 @@ server {
     server_name virno.com.ua;
     ssl_certificate     /etc/letsencrypt/live/virno.com.ua/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/virno.com.ua/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
 
     # the access link carries the key
     access_log off;
