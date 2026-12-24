@@ -1,0 +1,49 @@
+# virno on a server: the program and, before it, Caddy (HTTPS, the access link, the support page).
+# The settings are in deploy/.env, which is never committed; deploy/README.md explains each.
+name: virno
+
+services:
+  virno:
+    image: ghcr.io/systemer-agency/virno:${VIRNO_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      OBLIK_SERVER_ADMIN_PASSWORD: ${VIRNO_ADMIN_PASSWORD:?set it in deploy/.env}
+      # Behind HTTPS the program accepts calls only from the pages of this origin.
+      OBLIK_ALLOW_ORIGINS: https://${VIRNO_DOMAIN:-virno.com.ua}
+      # The port is not published, so only Caddy reaches the program, from a private address.
+      OBLIK_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 1m
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      virno:
+        condition: service_healthy
+    environment:
+      # The address Caddy serves: the domain, with its own certificate; `:80` behind another proxy.
+      VIRNO_SITE: ${VIRNO_LISTEN:-${VIRNO_DOMAIN:-virno.com.ua}}
+      VIRNO_ACCESS_KEY: ${VIRNO_ACCESS_KEY:?set it in deploy/.env}
+      VIRNO_SUPPORT_URL: ${VIRNO_SUPPORT_URL:?set it in deploy/.env}
+    ports:
+      - "${VIRNO_HTTP:-80}:80"
+      - "${VIRNO_HTTPS:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  data:
+  caddy_data:
+  caddy_config:

@@ -489,7 +489,7 @@ pub const VARS: &[Var] = &[
         scope: Scope::Build,
         secret: false,
         status: Status::Development,
-        what: "сторінка issues, яку відкриває «Повідомити про проблему» збірки без власних звітів (`issuesUrl` відомостей про систему); типово — сторінка issues відкритого репозиторію",
+        what: "сторінка issues, яку відкриває «Повідомити про проблему» збірки без власних звітів (`issuesUrl` відомостей про систему); типово — сторінка підтримки virno",
     },
     Var {
         name: "OBLIK_UPDATE_URL",

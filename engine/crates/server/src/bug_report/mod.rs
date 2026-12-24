@@ -7,7 +7,7 @@
 //!   private repository. The program holds no GitHub key;
 //! * **GitHub directly** ([`github`]): a server run by the team names the repositories and the
 //!   tokens in its environment (a stand, a development machine, an agent);
-//! * neither: there is no outbox, and the program sends the user to the public issues page
+//! * neither: there is no outbox, and the program sends the user to the support page
 //!   (`crate::issues_url`).
 //!
 //! Every report is first saved in the outbox `bug-reports/<id>/` of the data directory

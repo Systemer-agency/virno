@@ -1,20 +1,19 @@
 # Code owners of virno.
 #
-# Every pull request asks the maintainers for a review; the `ce-main`
-# ruleset requires a code owner's approval. The team must exist in the
-# organization and have write access to this repository, otherwise GitHub
-# ignores the line.
+# Every pull request asks both maintainers for a review; an approval of either
+# one is enough. Each needs write access to this repository, otherwise GitHub
+# ignores the line. GitHub does not let the author of a pull request approve it.
 #
 # The last matching pattern wins: the security-sensitive paths stay at the
 # end, so a later per-module owner above them cannot take them over.
 
-*                   @Systemer-agency/virno-maintainers
+*                   @krupka-systemer @ITgrator
 
 # Security-sensitive paths: CI, dependency updates, licences and the CLA.
-/.github/           @Systemer-agency/virno-maintainers
-/LICENSE            @Systemer-agency/virno-maintainers
-/LICENSES/          @Systemer-agency/virno-maintainers
-/NOTICE             @Systemer-agency/virno-maintainers
-/REUSE.toml         @Systemer-agency/virno-maintainers
-/SECURITY.md        @Systemer-agency/virno-maintainers
-/CONTRIBUTING.md    @Systemer-agency/virno-maintainers
+/.github/           @krupka-systemer @ITgrator
+/LICENSE            @krupka-systemer @ITgrator
+/LICENSES/          @krupka-systemer @ITgrator
+/NOTICE             @krupka-systemer @ITgrator
+/REUSE.toml         @krupka-systemer @ITgrator
+/SECURITY.md        @krupka-systemer @ITgrator
+/CONTRIBUTING.md    @krupka-systemer @ITgrator

@@ -119,15 +119,16 @@ pub fn releases_url() -> Option<&'static str> {
     of_the_build(option_env!("OBLIK_RELEASES_URL"))
 }
 
-/// The public issue tracker of the open-source code. The client sends the user there to describe a
-/// problem when the build has no reports of its own (`system.info.get` `issuesUrl`,
-/// `bugReports: false`; the build and the startup options decide where reports go,
-/// `bug_report::Delivery`).
-pub const PUBLIC_ISSUES_URL: &str = "https://github.com/Systemer-agency/virno/issues";
+/// The support page of virno. The client sends the user there to describe a problem when the build
+/// has no reports of its own (`system.info.get` `issuesUrl`, `bugReports: false`; the build and the
+/// startup options decide where reports go, `bug_report::Delivery`). The address is our own: the
+/// proxy of the site (`deploy/Caddyfile`) forwards it to the support service, so a change of the
+/// service needs no new build.
+pub const PUBLIC_ISSUES_URL: &str = "https://virno.com.ua/support";
 
 /// The page of issues of this build: `OBLIK_ISSUES_URL` of the build, else [`PUBLIC_ISSUES_URL`].
 pub fn issues_url() -> &'static str {
-    // saturate: a build without its own issue page sends the user to the public one
+    // saturate: a build without its own issue page sends the user to the support page
     of_the_build(option_env!("OBLIK_ISSUES_URL")).unwrap_or(PUBLIC_ISSUES_URL)
 }
 

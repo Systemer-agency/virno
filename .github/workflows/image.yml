@@ -1,0 +1,57 @@
+# The Docker image of the server (deploy/Dockerfile), published to ghcr.io/systemer-agency/virno.
+#
+# Only a person starts it: Actions → Image → Run workflow, on `main`. Nothing is deployed: a server
+# takes the new image when somebody runs `docker compose pull` there (deploy/README.md).
+# The rules for workflow files are in ci.yml.
+
+name: Image
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: image
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: image
+    # only the reviewed code of `main` is published
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/systemer-agency/virno
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Room on the disk
+        run: .github/scripts/free-disk.sh
+      - name: Build
+        run: |
+          mark="${GITHUB_SHA::7}"
+          echo "MARK=$mark" >> "$GITHUB_ENV"
+          docker build -f deploy/Dockerfile --build-arg VIRNO_BUILD="$mark" -t "$IMAGE:$mark" -t "$IMAGE:latest" .
+      - name: The image starts and answers
+        run: |
+          docker run -d --name virno --read-only --tmpfs /tmp "$IMAGE:$MARK"
+          for _ in $(seq 1 30); do
+            if docker exec virno /usr/bin/ledgerd health; then exit 0; fi
+            sleep 1
+          done
+          docker logs virno
+          exit 1
+      - name: Publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$MARK"
+          docker push "$IMAGE:latest"
+          docker logout ghcr.io

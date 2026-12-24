@@ -400,8 +400,8 @@ pub fn run(opts: AppOptions, composition: &Composition) -> Result<Outcome, Serve
 /// `secrets.json` beside the outbox (in the data directory for `ledgerd app`, in the directory of
 /// the database for `ledgerd serve`). With a `catalog`, the catalog of the data directory keeps the
 /// delivery state; `None` keeps it in the outbox files (`ledgerd serve --db`). Returns `None` if
-/// neither delivery is configured: there is no outbox, and the program sends the user to the public
-/// issues page.
+/// neither delivery is configured: there is no outbox, and the program sends the user to the
+/// support page.
 pub fn start_bug_reports(
     dir: PathBuf,
     catalog: Option<std::sync::Arc<crate::catalog::Catalog>>,
@@ -410,7 +410,7 @@ pub fn start_bug_reports(
     let Some(delivery) = Delivery::from_env() else {
         tracing::info!(
             issues = crate::issues_url(),
-            "повідомлення про проблему в цій збірці вимкнено: сторінка issues"
+            "повідомлення про проблему в цій збірці вимкнено: сторінка підтримки"
         );
         return None;
     };

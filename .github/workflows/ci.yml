@@ -18,7 +18,8 @@
 #     with the version in a comment (Dependabot updates both); only actions of
 #     GitHub itself (`actions/*`): the repository allows no others;
 #   - no secrets: CI of a public repository runs code from forks;
-#   - triggers `pull_request` and `push` to `main` only; never
+#   - triggers `pull_request` and `push` to `main` only, and `workflow_dispatch` for a
+#     workflow that publishes (image.yml: a person starts it); never
 #     `pull_request_target` or `workflow_run` (they run with the rights of
 #     this repository on code a fork controls);
 #   - `actions/checkout` with `persist-credentials: false`;

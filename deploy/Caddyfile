@@ -1,0 +1,41 @@
+# The network server of virno shows the names of the bases and of their users before the login
+# (SECURITY.md, «Відомі обмеження»), so it must not face the internet by itself. Here only a browser
+# that once opened the access link https://<site>/enter/<VIRNO_ACCESS_KEY> reaches the program; the
+# others see a short page and the support link.
+{
+	servers {
+		# A proxy of the same server in front of Caddy (VIRNO_LISTEN=:80) passes the client address.
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+	}
+}
+
+{$VIRNO_SITE} {
+	encode zstd gzip
+
+	# The bug button of the program opens this address (`PUBLIC_ISSUES_URL`).
+	handle /support {
+		redir {$VIRNO_SUPPORT_URL} 302
+	}
+
+	handle /enter/{$VIRNO_ACCESS_KEY} {
+		header Set-Cookie "virno_access={$VIRNO_ACCESS_KEY}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax"
+		header Referrer-Policy no-referrer
+		header Cache-Control no-store
+		redir * / 302
+	}
+
+	@invited header_regexp Cookie (^|;\s*)virno_access={$VIRNO_ACCESS_KEY}(;|$)
+	handle @invited {
+		reverse_proxy virno:8080
+	}
+
+	handle {
+		root /srv
+		rewrite /index.html
+		header Cache-Control no-store
+		file_server {
+			status 403
+		}
+	}
+}

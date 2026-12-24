@@ -1,2 +1,3 @@
 /target
 /print-samples
+/deploy/.env

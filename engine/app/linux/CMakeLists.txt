@@ -9,7 +9,7 @@ set(BINARY_NAME "virno")
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
 # A reverse domain of the organization on GitHub, no own domain needed (as on Flathub);
 # the menu entry of the Linux release is named after it (StartupWMClass).
-set(APPLICATION_ID "io.github.systemeragency.virno")
+set(APPLICATION_ID "ua.com.virno")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
