@@ -59,7 +59,8 @@ class WorkspaceActions extends StatefulWidget {
   final bool grid;
 
   /// The grid's «Ще»: opens the sheet with every action and type of the
-  /// section; if `null`, «Ще» is the menu of the actions that did not fit.
+  /// section; if `null` (a section that makes no documents), «Ще» is the menu of
+  /// the actions that did not fit, and one action too many is simply shown.
   final VoidCallback? onMore;
 
   final List<WorkspaceAction> actions;
@@ -177,7 +178,9 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
   /// buttons (a two-line name makes its button taller), then «Ще N» in the next
   /// cell.
   Widget _grid(List<WorkspaceAction> actions) {
-    final over = actions.length > DsWorkspace.actionGridShown;
+    // «Ще 1» would take the very cell of the action it hides.
+    final spare = widget.onMore == null ? 1 : 0;
+    final over = actions.length > DsWorkspace.actionGridShown + spare;
     final shown = over ? DsWorkspace.actionGridShown : actions.length;
     final more = over || widget.onMore != null;
     final cells = <Widget>[

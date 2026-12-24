@@ -100,7 +100,8 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
       if (mounted) _tableFocus.requestFocus();
     });
     // A closing dialog (the import confirmation) gives the focus back to what
-    // had it when its exit transition ends, so take it again then.
+    // had it when its exit transition ends, so take it again then, unless the
+    // person has pointed somewhere else meanwhile ([build]).
     _refocus?.cancel();
     _refocus = Timer(_dialogExit, () {
       if (mounted && !_tableFocus.hasFocus) _tableFocus.requestFocus();
@@ -737,78 +738,82 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
         count: steps.length,
         selected: _step.index,
         onSelected: (i) => unawaited(_goTo(steps[i])),
-        child: Focus(
-          autofocus: true,
-          child: PageFrame(
-            // Tab and Enter move through the fields, then to the buttons
-            fieldsFirst: true,
-            title: 'Перенесення з BAS / 1С',
-            subtitle:
-                'Крок ${_step.index + 1} з ${steps.length}: ${_step.label}',
-            busy: _computing,
-            onBack: _close,
-            actions: const [
-              ActionButtons(only: ['help']),
-            ],
-            child: AsyncView(
-              value: org,
-              onRetry: () => ref.invalidate(organizationsProvider),
-              data: (o) {
-                if (o?.id == null) {
-                  return const EmptyState(
-                    icon: Icons.domain_disabled_outlined,
-                    message: 'Немає організації. Створіть її майстром «Нова організація».',
-                  );
-                }
-                _ensureDate(o);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppTabBar(
-                      key: const Key('migration-steps'),
-                      tabs: [
-                        for (final (i, s) in steps.indexed)
-                          AppTab(
-                            '${i + 1}. ${s.label}',
-                            key: Key('migration-step-${s.name}'),
-                          ),
-                      ],
-                      selected: _step.index,
-                      onSelected: (i) => unawaited(_goTo(steps[i])),
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: DsPage.body,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (_compute.error case final e?)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: DsSpace.md,
-                                ),
-                                child: ErrorBanner(
-                                  error: e,
-                                  onClose: _compute.clearError,
-                                ),
-                              ),
-                            Expanded(
-                              // Shows the current step with the motion every
-                              // tab uses.
-                              child: AppTabSwitch(
-                                index: _step.index,
-                                child: _stepBody(o!.id!),
-                              ),
+        child: Listener(
+          // The place a person points at keeps the focus.
+          onPointerDown: (_) => _refocus?.cancel(),
+          child: Focus(
+            autofocus: true,
+            child: PageFrame(
+              // Tab and Enter move through the fields, then to the buttons
+              fieldsFirst: true,
+              title: 'Перенесення з BAS / 1С',
+              subtitle:
+                  'Крок ${_step.index + 1} з ${steps.length}: ${_step.label}',
+              busy: _computing,
+              onBack: _close,
+              actions: const [
+                ActionButtons(only: ['help']),
+              ],
+              child: AsyncView(
+                value: org,
+                onRetry: () => ref.invalidate(organizationsProvider),
+                data: (o) {
+                  if (o?.id == null) {
+                    return const EmptyState(
+                      icon: Icons.domain_disabled_outlined,
+                      message: 'Немає організації. Створіть її майстром «Нова організація».',
+                    );
+                  }
+                  _ensureDate(o);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppTabBar(
+                        key: const Key('migration-steps'),
+                        tabs: [
+                          for (final (i, s) in steps.indexed)
+                            AppTab(
+                              '${i + 1}. ${s.label}',
+                              key: Key('migration-step-${s.name}'),
                             ),
-                            const SizedBox(height: DsSpace.md),
-                            const ActionButtons(only: ['back', 'next']),
-                          ],
+                        ],
+                        selected: _step.index,
+                        onSelected: (i) => unawaited(_goTo(steps[i])),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: DsPage.body,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (_compute.error case final e?)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: DsSpace.md,
+                                  ),
+                                  child: ErrorBanner(
+                                    error: e,
+                                    onClose: _compute.clearError,
+                                  ),
+                                ),
+                              Expanded(
+                                // Shows the current step with the motion every
+                                // tab uses.
+                                child: AppTabSwitch(
+                                  index: _step.index,
+                                  child: _stepBody(o!.id!),
+                                ),
+                              ),
+                              const SizedBox(height: DsSpace.md),
+                              const ActionButtons(only: ['back', 'next']),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),

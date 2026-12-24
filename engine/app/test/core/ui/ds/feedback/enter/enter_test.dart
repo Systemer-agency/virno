@@ -37,7 +37,7 @@ void main() {
     final block = _blocks(tester).single;
     expect(block.presence, 0);
     expect(block.rise, DsMotion.blockRise);
-    await tester.tapAt(block.rect.center);
+    await block.tapWithoutSettle();
     expect(taps, 1);
 
     await tester.pump(DsDuration.blockIn ~/ 4);

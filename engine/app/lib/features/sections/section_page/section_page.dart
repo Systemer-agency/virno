@@ -882,7 +882,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
                 actions: _actions,
                 onRun: _runAction,
                 grid: true,
-                onMore: () => unawaited(_openCreateSheet()),
+                onMore: _canCreate ? () => unawaited(_openCreateSheet()) : null,
                 onLeave: ({required bool up}) => _leave('actions', up: up),
               ),
             ),
