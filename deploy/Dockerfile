@@ -7,6 +7,10 @@
 
 # the full image, not `slim`: it has curl, git, make, unzip and xz, which Flutter needs
 FROM rust:1.99.1-trixie AS build
+# libclang: the bindings of SQLite are generated during the build
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libclang-dev \
+ && rm -rf /var/lib/apt/lists/*
 # The versions of .github/workflows/ci.yml.
 ARG FLUTTER_VERSION=3.47.7
 ARG FLUTTER_SHA256=af7455f540df951184c7953fbe3cf884766e7541dacf8571f9f582db03dd6230
