@@ -258,7 +258,7 @@ class _HelpContentsState extends ConsumerState<HelpContents> {
             focusNode: focusFor('page-${p.id}', p.id == current),
             label: p.title,
             selected: p.id == current,
-            muted: !(p.orgKinds.isEmpty || p.orgKinds.contains(kind.wire)),
+            muted: !p.concerns(kind),
             trailing: StatusPill(
               tone: switch (p.status) {
                 PageStatus.ready => StatusTone.success,
@@ -516,7 +516,7 @@ class HelpTocEntry extends StatelessWidget {
           )
         : TextStyle(
             fontWeight: selected ? DsFontWeight.strong : null,
-            color: muted ? scheme.outline : null,
+            color: muted && !selected ? scheme.onSurfaceVariant : null,
           );
     final id = page;
     return withSemanticsId(

@@ -421,7 +421,6 @@ class _DsCompositeFieldState extends State<DsCompositeField> {
       helperText: widget.helperText,
       hintText: _meta.hint,
       errorText: widget.errorText,
-      filled: readOnly,
       suffixIcon: DsFieldActions(
         children: [
           if (!readOnly && !_empty)
@@ -444,7 +443,7 @@ class _DsCompositeFieldState extends State<DsCompositeField> {
           ),
         ],
       ),
-    );
+    ).readOnly(context, when: readOnly);
     // An empty required field is marked before a save asks for it.
     if (_meta.required && empty && !readOnly) {
       decoration = DsFieldStyle.requiredEmpty(context, decoration);

@@ -28,6 +28,7 @@ import '../../features/help/help_source.dart';
 import '../../features/sections/sections_provider.dart';
 import 'client_update_banner/client_update_banner.dart';
 import 'demo_fill_banner/demo_fill_banner.dart';
+import 'nav_highlight/nav_highlight.dart';
 import 'command_palette/command_palette.dart';
 import 'no_roles_banner/no_roles_banner.dart';
 import '../routes.dart';
@@ -483,14 +484,31 @@ class _AppShellState extends ConsumerState<AppShell> {
         ),
       ],
     );
-    final body = Row(
-      children: [
-        if (!bare && !compact) ...[
-          nav(),
-          VerticalDivider(width: 1, color: DsColors.of(context).navDivider),
+    // The page is a sheet beside the menu: the surface of the menu goes on under
+    // it, and the corners of the sheet that meet the menu are rounded. They are
+    // only painted, so the page has the same room as with square ones.
+    final beside = !bare && !compact;
+    final corner = Radius.circular(
+      beside ? DsShape.of(context).radiusDialog : 0,
+    );
+    final body = DecoratedBox(
+      decoration: beside
+          ? DsColors.of(context).navSurface
+          : const BoxDecoration(),
+      child: Row(
+        children: [
+          if (beside) nav(),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.horizontal(left: corner),
+              clipBehavior: beside ? Clip.antiAlias : Clip.none,
+              // A surface, not a coloured box: the entries of a page draw
+              // their hover and focus on it.
+              child: Material(color: DsColors.of(context).page, child: page),
+            ),
+          ),
         ],
-        Expanded(child: page),
-      ],
+      ),
     );
     // Built at every width, so the page keeps its place in the tree when the
     // window is resized.
@@ -605,7 +623,7 @@ class SideNavigation extends StatelessWidget {
       curve: DsMotion.standard,
       builder: (context, shown, menu) => Container(
         width: shown,
-        color: colors.navBackground,
+        decoration: colors.navSurface,
         child: ClipRect(
           child: OverflowBox(
             alignment: AlignmentDirectional.centerStart,
@@ -615,58 +633,84 @@ class SideNavigation extends StatelessWidget {
           ),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The program's mark: the logo «virno» in the menu's brand colours;
-          // in the panel of icons its check mark alone.
-          SizedBox(
-            key: const Key('nav-brand'),
-            height: 48,
-            child: Row(
-              mainAxisAlignment: wide
-                  ? MainAxisAlignment.start
-                  : MainAxisAlignment.center,
-              children: [
-                if (wide) ...[
-                  const SizedBox(width: 20),
-                  BrandLogo(
-                    color: colors.navBrand,
-                    tickColor: colors.navBrandTick,
-                  ),
-                ] else
-                  BrandLogo.mark(
-                    color: colors.navBrand,
-                    tickColor: colors.navBrandTick,
-                  ),
-              ],
+      child: _lit(
+        colors,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The program's mark: the logo «virno» in the menu's brand colours;
+            // in the panel of icons its check mark alone.
+            SizedBox(
+              key: const Key('nav-brand'),
+              height: 48,
+              child: Row(
+                mainAxisAlignment: wide
+                    ? MainAxisAlignment.start
+                    : MainAxisAlignment.center,
+                children: [
+                  if (wide) ...[
+                    const SizedBox(width: 20),
+                    BrandLogo(
+                      color: colors.navBrand,
+                      tickColor: colors.navBrandTick,
+                    ),
+                  ] else
+                    BrandLogo.mark(
+                      color: colors.navBrand,
+                      tickColor: colors.navBrandTick,
+                    ),
+                ],
+              ),
             ),
-          ),
-          Divider(color: colors.navDivider),
-          const SizedBox(height: 4),
-          Expanded(
-            child: sections.isEmpty
-                ? _NavStatus(wide: wide, error: loadError, onRetry: onRetry)
-                : ListView(
-                    children: [
-                      for (final s in sections)
-                        _NavItem(
-                          section: s,
-                          selected: s.code == selected,
-                          wide: wide,
-                          keyTips: keyTips,
-                          shortcut: switch (visible.indexOf(s)) {
-                            final i when i >= 0 && i < ShellKeys.sectionKeys =>
-                              ShellKeys.section(i),
-                            _ => null,
-                          },
-                          onTap: () => onSelect(s),
-                        ),
-                    ],
-                  ),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Expanded(
+              child: sections.isEmpty
+                  ? _NavStatus(wide: wide, error: loadError, onRetry: onRetry)
+                  : ListView(children: [_entries(context, wide: wide)]),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+
+  /// [menu] over the light of the identity in the corner of the panel.
+  static Widget _lit(DsColors colors, Widget menu) => switch (colors.navLight) {
+    final light? => DecoratedBox(decoration: light, child: menu),
+    null => menu,
+  };
+
+  /// The entries over the mark of the selected one, which slides to the entry of
+  /// the section that opens.
+  Widget _entries(BuildContext context, {required bool wide}) {
+    final colors = DsColors.of(context);
+    final at = sections.indexWhere((s) => s.code == selected);
+    final current = at < 0 ? null : sections[at];
+    return NavHighlight(
+      selected: current == null ? null : at,
+      mark: current == null
+          ? null
+          : NavMark(
+              fill: colors.navSelectedFill(current),
+              bar: colors.navSelectedBarOf(current),
+              radius: DsShape.of(context).radiusNavItem,
+            ),
+      inset: _NavItem.insetOf(wide: wide),
+      children: [
+        for (final s in sections)
+          _NavItem(
+            section: s,
+            selected: s.code == selected,
+            wide: wide,
+            keyTips: keyTips,
+            shortcut: switch (visible.indexOf(s)) {
+              final i when i >= 0 && i < ShellKeys.sectionKeys =>
+                ShellKeys.section(i),
+              _ => null,
+            },
+            onTap: () => onSelect(s),
+          ),
+      ],
     );
   }
 }
@@ -728,9 +772,6 @@ class _NavStatus extends StatelessWidget {
     );
   }
 }
-
-/// The width of the selected bar at the left edge of an entry.
-const double _barWidth = 3;
 
 /// The margin between an entry of the panel of icons and the panel edges: the
 /// fill is the panel width minus 4 px on each side.
@@ -817,6 +858,11 @@ class _NavItem extends StatelessWidget {
   final SingleActivator? shortcut;
   final VoidCallback onTap;
 
+  /// The margin between an entry and the panel, which is also the margin of the
+  /// mark under it.
+  static EdgeInsets insetOf({required bool wide}) =>
+      EdgeInsets.symmetric(horizontal: wide ? 8 : _railMargin, vertical: 1);
+
   @override
   Widget build(BuildContext context) {
     final colors = DsColors.of(context);
@@ -826,30 +872,14 @@ class _NavItem extends StatelessWidget {
         : selected
         ? colors.navSelectedForeground
         : colors.navForeground;
-    // The icon takes the accent of the accounting area; the selected entry is
-    // filled (with the theme's fill or a tint of the accent) and marked with a
-    // bar (the theme's or the accent).
+    // The icon takes the accent of the accounting area; the mark of the selected
+    // entry (the theme's fill or a tint of the accent, with a bar in it) is
+    // painted under the entries (NavHighlight).
     final iconColor = section.visible
         ? colors.navIcon(section, selected: selected)
         : fg;
-    final bar = colors.navSelectedBarOf(section);
     final shape = DsShape.of(context);
     final touch = InputModeScope.of(context) == InputMode.touch;
-    // The selection bar at the left edge of the fill. In the panel with labels
-    // every entry reserves its 3 px, so the selected one does not shift. In the
-    // panel of icons it is painted over the fill and takes no width, so the
-    // icon and the label stay centred in the panel (laid out, the bar would
-    // push them 1.5 px off centre).
-    final barEdge = bar == null
-        ? null
-        : BoxDecoration(
-            border: Border(
-              left: BorderSide(
-                color: selected ? bar : Colors.transparent,
-                width: _barWidth,
-              ),
-            ),
-          );
     // The item is always as wide as the panel, whatever the parents give. The
     // tooltip around the entry lays it out loosely, so an icon entry would be
     // only as wide as its label: the fill of the selected «Склад» or «ПДВ»
@@ -858,14 +888,9 @@ class _NavItem extends StatelessWidget {
     final item = SizedBox(
       width: double.infinity,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: wide ? 8 : _railMargin,
-          vertical: 1,
-        ),
+        padding: insetOf(wide: wide),
         child: Material(
-          color: selected
-              ? colors.navSelectedFill(section)
-              : Colors.transparent,
+          type: MaterialType.transparency,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(shape.radiusNavItem),
             side: BorderSide.none,
@@ -892,8 +917,6 @@ class _NavItem extends StatelessWidget {
             ),
             hoverDuration: DsHover.fade,
             child: Container(
-              decoration: wide ? barEdge : null,
-              foregroundDecoration: wide ? null : barEdge,
               // The panel of icons: two lines of a label under the icon fit
               // its 48 px; a larger text of the system makes it taller.
               height: wide ? 34 : null,
@@ -901,7 +924,7 @@ class _NavItem extends StatelessWidget {
               child: wide
                   ? Row(
                       children: [
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 13),
                         Icon(
                           selected ? selectedIcon : icon,
                           size: 20,

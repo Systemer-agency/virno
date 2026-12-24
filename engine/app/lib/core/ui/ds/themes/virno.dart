@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../models/sections.dart';
 import '../tokens/ds_colors.dart';
 import '../tokens/ds_shape.dart';
-import '../tokens/ds_tokens.dart';
 import '../tokens/ds_tone.dart';
 import 'ds_theme_spec.dart';
 
@@ -12,10 +11,11 @@ import 'ds_theme_spec.dart';
 /// many people, without the yellow side panel of 1С. In the list of themes its
 /// name is drawn as the logo.
 ///
-/// A deep fir menu beside a very light misty page with white bars and dialogs;
-/// big rounded corners, pills, soft shadows, striped grids without rules. The
-/// identity has one accent, the violet ink of the check mark in the logo, and it
-/// marks one thing at a time:
+/// White sheets lie on a very light misty page, each with a hairline border and
+/// a soft shadow of the fir; beside them stands a deep fir menu that darkens to
+/// its bottom, with a light of the crocus in its corner. The identity has one
+/// accent, the violet ink of the check mark in the logo, and it marks one thing
+/// at a time:
 ///
 /// - crocus, the ink on the fir: the check mark of the logo and the selected
 ///   section of the menu;
@@ -24,8 +24,6 @@ import 'ds_theme_spec.dart';
 /// - fir: the buttons, the links, «Всього». It is lighter than the fir of the
 ///   menu, so that a report full of linked figures reads apart from the text.
 ///
-/// The headings are in Inter Tight; the body text, the grids and the amounts
-/// stay in Liberation Sans, as in every theme (`DsThemeSpec.headingFont`).
 /// Every text colour pair meets AA (`themes-contrast.md`). Дт is blue and Кт is
 /// brown, apart from the green of «done» and the red of an error.
 abstract final class VirnoTheme {
@@ -36,20 +34,20 @@ abstract final class VirnoTheme {
   static const _white = Color(0xFFFFFFFF);
 
   // The fir of buttons and links, a step lighter than the menu.
-  static const _firLight = Color(0xFF1B5546);
+  static const _firLight = Color(0xFF17594A);
 
   // The violet ink on the white: the check mark of the logo and a frame that
   // reads on the selected row.
   static const _ink = Color(0xFF5A3FBF);
 
   // The mist of the identity, lighter where a large area lies under the sheets.
-  static const _page = Color(0xFFF5F8F5);
-  static const _mist = Color(0xFFECF1ED); // the head of a grid, a dialog
-  static const _haze = Color(0xFFDDE4DF);
-  static const _seam = Color(0xFFD9DFD9); // the soft lines
-  static const _mute = Color(0xFF4F5C57);
-  static const _hint = Color(0xFF5B6863);
-  static const _ink2 = Color(0xFF2C3834);
+  static const _page = Color(0xFFF5F8F7);
+  static const _mist = Color(0xFFF2F6F4); // the head of a grid
+  static const _haze = Color(0xFFE3EAE6);
+  static const _seam = Color(0xFFE0E7E3); // the hairlines
+  static const _mute = Color(0xFF55635D);
+  static const _hint = Color(0xFF65726C);
+  static const _ink2 = Color(0xFF3A4742);
 
   /// The colour scheme, role by role.
   static const scheme = ColorScheme(
@@ -57,21 +55,21 @@ abstract final class VirnoTheme {
     primary: _firLight,
     onPrimary: _white,
     // The selected row of a grid: a pale crocus.
-    primaryContainer: Color(0xFFEAE4FB),
+    primaryContainer: Color(0xFFECE8FD),
     onPrimaryContainer: Color(0xFF2B1F5C),
     // Secondary (a grey fir): totals, a neutral selection.
     secondary: Color(0xFF4F665D),
     onSecondary: _white,
-    secondaryContainer: Color(0xFFDFE8E2),
-    onSecondaryContainer: Color(0xFF18302A),
+    secondaryContainer: Color(0xFFE2EEE8),
+    onSecondaryContainer: Color(0xFF14322A),
     // Tertiary (blue): «pending», a warning helper text.
     tertiary: Color(0xFF2F5D8C),
     onTertiary: _white,
-    tertiaryContainer: Color(0xFFDFEAF5),
+    tertiaryContainer: Color(0xFFE1ECF8),
     onTertiaryContainer: Color(0xFF16375A),
     error: Color(0xFFB3261E),
     onError: _white,
-    errorContainer: Color(0xFFFBDEDA),
+    errorContainer: Color(0xFFFCE3E0),
     onErrorContainer: Color(0xFF5E1210),
     surface: _white,
     onSurface: _coal,
@@ -79,15 +77,16 @@ abstract final class VirnoTheme {
     surfaceBright: _white,
     surfaceContainerLowest: _white,
     surfaceContainerLow: _page,
-    surfaceContainer: Color(0xFFF0F4F1),
+    surfaceContainer: Color(0xFFF0F4F2),
     surfaceContainerHigh: _mist,
     surfaceContainerHighest: _haze,
     onSurfaceVariant: _mute,
-    // The border of a field: 3,33 : 1 on a dialog.
-    outline: Color(0xFF78867F),
+    // The border of a field: 3,07 : 1 on the page.
+    outline: Color(0xFF84918B),
     outlineVariant: _seam,
-    shadow: _fir,
-    scrim: _fir,
+    // See-through: Material draws a shadow of a dense colour as a dark edge.
+    shadow: Color(0x7012382F),
+    scrim: Color(0xFF0B211B),
     // The snack bar: fir with a crocus action, as the menu.
     inverseSurface: _fir,
     onInverseSurface: Color(0xFFF2F5F1),
@@ -98,10 +97,10 @@ abstract final class VirnoTheme {
   /// A leaf green «done», an ochre «attention», an old gold star.
   static const tones = DsTones(
     success: Color(0xFF1E7347),
-    successContainer: Color(0xFFDDF1E4),
+    successContainer: Color(0xFFDFF4E8),
     onSuccessContainer: Color(0xFF0F3D26),
     warning: Color(0xFF8A5A00),
-    warningContainer: Color(0xFFFBEBC8),
+    warningContainer: Color(0xFFFDF0D2),
     onWarningContainer: Color(0xFF4A2F00),
     favourite: Color(0xFF9A7400),
   );
@@ -122,12 +121,14 @@ abstract final class VirnoTheme {
   /// The roles beyond the scheme.
   static const colors = DsColors(
     page: _page,
-    navBackground: _fir,
+    navBackground: Color(0xFF164439),
+    navBackgroundEnd: Color(0xFF0C2A23),
+    navGlow: Color(0x3879DDB6),
     navForeground: Color(0xFFDDE5E0),
     navMuted: Color(0xFF8DA398),
     navSelectedForeground: _coal,
     // The selected section is the one crocus block of the menu, the same in
-    // every section, with a bar of the ink along it.
+    // every section, with a mark of the ink in it.
     navSelectedBackground: _crocus,
     // Not used, because the theme has its own fill for the selected entry.
     navSelectedTint: 0.14,
@@ -138,7 +139,7 @@ abstract final class VirnoTheme {
     navBrandTick: _crocus,
     surfaceBrand: _fir,
     surfaceBrandTick: _ink,
-    navDivider: Color(0xFF285045),
+    navDivider: Color(0xFF2A574B),
     topBarBackground: _white,
     // The same hues on the fir of the menu: light and quiet, so that an icon
     // tells its area and the menu does not turn into a garland.
@@ -170,8 +171,8 @@ abstract final class VirnoTheme {
     grandTotal: _firLight,
     deletedRowText: _hint,
     gridHeaderText: _ink2,
-    gridStripe: Color(0xFFF7FAF8),
-    fieldReadOnlyFill: Color(0xFFF2F5F1),
+    gridStripe: Color(0xFFF9FBFA),
+    fieldReadOnlyFill: Color(0xFFF2F5F4),
     fieldRequiredEmpty: Color(0xFFB56A00),
     fieldHint: _hint,
     focusRing: _ink,
@@ -195,14 +196,13 @@ abstract final class VirnoTheme {
     code: 'virno',
     label: 'virno',
     description:
-        'Типова, фірмовий вигляд virno: темно-зелене меню, світла '
-        'робоча зона, фіолетовий курсор, великі заокруглення, заголовки '
-        'шрифтом Inter Tight.',
+        'Типова, фірмовий вигляд virno: глибоке смарагдове меню, білі '
+        'аркуші з м\'якими тінями на світлому тлі, фіолетовий курсор, '
+        'великі заокруглення.',
     scheme: scheme,
     tones: tones,
     colors: colors,
     shape: shape,
-    headingFont: DsFont.brand,
     labelAsWordmark: true,
   );
 }

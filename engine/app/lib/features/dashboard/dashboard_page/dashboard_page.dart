@@ -178,7 +178,6 @@ class _Dashboard extends ConsumerWidget {
     List<DashboardPanel> panels,
     bool Function(MenuObject object) shows,
   ) {
-    const gap = SizedBox(width: DsPage.gap, height: DsPage.gap);
     final org = this.org!;
     final profile = OrgProfile.of(org);
     final ctx = _panelContext;
@@ -194,7 +193,7 @@ class _Dashboard extends ConsumerWidget {
     final balancesShown = shows(_balances);
     final closingShown = shows(_closing);
     final journalShown = shows(_journal);
-    final overBalances = at(DashboardPlace.overBalances);
+    final underOverview = at(DashboardPlace.underOverview);
     final besideUnposted = at(DashboardPlace.besideUnposted);
     final hint = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -204,7 +203,12 @@ class _Dashboard extends ConsumerWidget {
         ClosedPeriodHint(org: _orgId, period: period),
       ],
     );
-    final overview = DashboardOrgCard(org: org, opens: shows(_organizations));
+    final narrow = width < oneColumnBelow;
+    final overview = DashboardOrgCard(
+      org: org,
+      opens: shows(_organizations),
+      strip: !narrow,
+    );
     final current = DashboardPeriodCard(
       org: _orgId,
       period: period,
@@ -220,50 +224,44 @@ class _Dashboard extends ConsumerWidget {
         : null;
     final unposted = journalShown ? DashboardUnpostedCard(dashKey: _key) : null;
     const favourites = DashboardFavouritesCard();
-    if (width < oneColumnBelow) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          hint,
-          current,
-          gap,
-          for (final p in overBalances) ...[p, gap],
-          ?balances,
-          if (balances != null) gap,
-          ?closing,
-          if (closing != null) gap,
-          ?unposted,
-          if (unposted != null) gap,
-          for (final p in besideUnposted) ...[p, gap],
-          overview,
-          gap,
-          favourites,
-        ],
-      );
-    }
+    // The money first, then the month and its closing, then what waits for the
+    // accountant; the blocks come in with the page one after another.
     final beside = [?unposted, ...besideUnposted];
+    final blocks = narrow
+        ? [
+            ?balances,
+            current,
+            ...underOverview,
+            ?closing,
+            ...beside,
+            overview,
+            favourites,
+          ]
+        : [
+            ?balances,
+            // The month and its closing have one height (the taller one's).
+            EqualHeightRow(
+              key: const Key('dash-top-row'),
+              gap: DsPage.gap,
+              children: [current, ?closing],
+            ),
+            ...underOverview,
+            if (beside.length > 1)
+              EqualHeightRow(gap: DsPage.gap, children: beside)
+            else
+              ...beside,
+            overview,
+            favourites,
+          ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         hint,
-        // The three top panels have one height (the tallest one's).
-        EqualHeightRow(
-          key: const Key('dash-top-row'),
-          children: [current, ?closing, overview],
-        ),
-        gap,
-        for (final p in overBalances) ...[p, gap],
-        ?balances,
-        if (balances != null) gap,
-        if (beside.length > 1)
-          EqualHeightRow(
-            flex: [if (unposted != null) 3, for (final _ in besideUnposted) 2],
-            children: beside,
-          )
-        else
-          ...beside,
-        if (beside.isNotEmpty) gap,
-        favourites,
+        for (final (i, block) in blocks.indexed)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : DsPage.gap),
+            child: DsEntrance(order: i, child: block),
+          ),
       ],
     );
   }

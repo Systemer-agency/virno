@@ -4,6 +4,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oblik/core/ui/ds/ds.dart';
+
 import '../../../harness_core/harness.dart';
 import '../api_docs_fixtures.dart';
 import '../api_docs_frame/api_docs_frame_harness.dart';
@@ -307,12 +309,13 @@ void main() {
       final app = await pumpApiDocs(tester, location: '/api-docs/module/vat');
       await resizeWindow(tester, size);
       final page = app.harness(ApiModulePageHarness.kind);
-      expect(page.methods.rect.right, size.width);
-      expect(page.methods.rect.bottom, size.height);
+      // The list lies on its sheet at the margins of the page.
+      expect(page.methods.rect.right, size.width - DsPage.gutter);
+      expect(page.methods.rect.bottom, size.height - DsPage.gutter);
       // Every method is on the screen or one scroll away: no empty band.
       expect(page.methods.rowsShown, greaterThan(10));
       await page.tabs.select('Документи (7)');
-      expect(page.model('documents').rect.bottom, size.height);
+      expect(page.model('documents').rect.bottom, size.height - DsPage.gutter);
       expect(tester.takeException(), isNull);
     });
   }

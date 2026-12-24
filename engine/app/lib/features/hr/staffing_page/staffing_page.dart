@@ -516,8 +516,8 @@ class _StaffingPageState extends ConsumerState<StaffingPage> {
         ],
       ),
     );
-    final positionsCard = Card(
-      clipBehavior: Clip.antiAlias,
+    final positionsCard = GridSheet(
+      margin: _positionsMargin,
       child: wrapTotals
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -528,7 +528,7 @@ class _StaffingPageState extends ConsumerState<StaffingPage> {
             )
           : positions,
     );
-    final employeesCard = Card(clipBehavior: Clip.antiAlias, child: employees);
+    final employeesCard = GridSheet(margin: _employeesMargin, child: employees);
     final employeesHeader = Padding(
       padding: DsPage.toolbar,
       child: SectionTitle.minor(
@@ -570,10 +570,25 @@ class _StaffingPageState extends ConsumerState<StaffingPage> {
     );
   }
 
+  /// The sheets keep the gutter of the page; the divider and the title of the
+  /// employees have their own gaps.
+  static const _positionsMargin = EdgeInsets.fromLTRB(
+    DsPage.gutter,
+    DsSpace.md,
+    DsPage.gutter,
+    DsSpace.xs,
+  );
+  static const _employeesMargin = EdgeInsets.fromLTRB(
+    DsPage.gutter,
+    DsSpace.xs,
+    DsPage.gutter,
+    DsPage.gutter,
+  );
+
   /// The minimum heights of the divider's panes: the positions keep a few rows,
   /// and the employees their header and a row.
   static const _minPositions = 160.0;
-  static const _minEmployees = 96.0;
+  static const _minEmployees = 124.0;
 
   /// A pane lower than this has no room for both panes of the divider.
   static const _splitLeast =

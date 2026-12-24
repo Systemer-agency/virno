@@ -347,7 +347,7 @@ class _ComplianceBodyState extends ConsumerState<_ComplianceBody> {
           actions: _actions(selected),
           child: diiaTableOverDetails(
             context: context,
-            table: _table(rows),
+            table: GridSheet(child: _table(rows)),
             details: selected == null
                 ? const SizedBox.shrink()
                 : _MonthDetails(month: selected),

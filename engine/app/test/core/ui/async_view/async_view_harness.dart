@@ -61,6 +61,9 @@ class EmptyStateHarness extends Harness {
   /// The rectangle of the message.
   Rect get messageRect => tester.getRect(inside(find.text(message)).first);
 
+  /// The pictogram over the message; `null` in a state of one line.
+  IconMarkHarness? get mark => maybe(IconMarkHarness.kind);
+
   /// The action of the empty state, if any.
   ButtonHarness get action => first(ButtonHarness.kind);
 }

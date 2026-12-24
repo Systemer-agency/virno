@@ -74,6 +74,8 @@ void main() {
     await closing.selectStep('Закриття доходів і витрат');
     expect(app.screen, showsText('Крок ще не виконувався'));
     expect(closing.diagnostics, showsText('Крок ще не виконувався'));
+    // Nothing was checked yet: no tick of a step without remarks.
+    expect(closing.diagnosticsAreClean, isFalse);
   });
 
   // The dialogs of the closing, the steps and the result of a run carry

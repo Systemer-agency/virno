@@ -53,7 +53,7 @@ class CountsText extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     if (counts.isEmpty) {
-      return Text('—', style: TextStyle(color: scheme.outline));
+      return Text('—', style: TextStyle(color: scheme.onSurfaceVariant));
     }
     final tone = counts.errors > 0
         ? StatusTone.error

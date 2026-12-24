@@ -159,7 +159,12 @@ class _CostingViewState extends State<_CostingView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          padding: const EdgeInsets.fromLTRB(
+            DsPage.gutter,
+            DsPage.gutter,
+            DsPage.gutter,
+            0,
+          ),
           child: Wrap(
             spacing: 12,
             runSpacing: 8,

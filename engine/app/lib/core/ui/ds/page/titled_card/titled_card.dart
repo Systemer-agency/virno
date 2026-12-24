@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
+import '../lift_card/lift_card.dart';
 import '../section_title/section_title.dart';
 
 /// A card with a title row: dashboard panels, settings blocks, the result of an
@@ -69,18 +70,18 @@ class TitledCard extends StatelessWidget {
 
   /// Padding of the title row.
   static const EdgeInsets titlePadding = EdgeInsets.fromLTRB(
+    DsSpace.xl,
     DsSpace.lg,
     DsSpace.md,
-    DsSpace.xs,
     DsSpace.xs,
   );
 
   /// Padding of the body under the title.
   static const EdgeInsets bodyPadding = EdgeInsets.fromLTRB(
-    DsSpace.lg,
+    DsSpace.xl,
     DsSpace.xs,
-    DsSpace.lg,
-    DsSpace.lg,
+    DsSpace.xl,
+    DsSpace.xl,
   );
 
   /// Height the title row reserves even without commands, so cards in a
@@ -119,8 +120,8 @@ class TitledCard extends StatelessWidget {
         child: ExpansionTile(
           initiallyExpanded: initiallyExpanded,
           tilePadding: const EdgeInsetsDirectional.only(
-            start: DsSpace.lg,
-            end: DsSpace.md,
+            start: DsSpace.xl,
+            end: DsSpace.lg,
           ),
           title: _title(context),
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,10 +139,9 @@ class TitledCard extends StatelessWidget {
         ],
       );
     }
-    final card = Card(
-      clipBehavior: Clip.antiAlias,
-      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
-    );
+    final card = onTap == null
+        ? Card(clipBehavior: Clip.antiAlias, child: content)
+        : LiftCard(onTap: onTap, child: content);
     return width == null ? card : SizedBox(width: width, child: card);
   }
 }

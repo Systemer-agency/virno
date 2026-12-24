@@ -581,8 +581,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         data: (r) {
           if (r != null && r.bases.isEmpty) _firstStart = true;
           if (r != null && (_firstStart || _view == _View.newBase)) {
-            return ColoredBox(
-              color: DsColors.of(context).page,
+            return _FirstRunSpace(
               child: FirstRunWizard(
                 target: FirstRunTarget.newBase,
                 dataDir: r.dataDir,
@@ -1038,7 +1037,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       : form;
 }
 
-/// The login card, centered in the window.
+/// The login card. In a window wide enough ([_sideFrom]) the program introduces
+/// itself beside it, on the surface of the menu, and the card lies on the sheet
+/// of the page, as the pages do after the login; in a narrower one the card
+/// stands in the middle alone.
 class _Frame extends ConsumerWidget {
   const _Frame({required this.child, this.maxWidth = narrow});
 
@@ -1049,6 +1051,11 @@ class _Frame extends ConsumerWidget {
   /// buttons on one line.
   static const wide = 760.0;
 
+  /// The window that has room for the program's side, and the shares of the two.
+  static const _sideFrom = 1120.0;
+  static const _sideShare = 9;
+  static const _cardShare = 11;
+
   final Widget child;
   final double maxWidth;
 
@@ -1058,7 +1065,7 @@ class _Frame extends ConsumerWidget {
     // it after signing in.
     final reports = _reportsHere(ref);
     // The page of the theme under the card (the misty grey of «virno»).
-    return ColoredBox(
+    final sheet = Material(
       color: DsColors.of(context).page,
       child: Center(
         child: SingleChildScrollView(
@@ -1099,7 +1106,55 @@ class _Frame extends ConsumerWidget {
         ),
       ),
     );
+    if (MediaQuery.sizeOf(context).width < _sideFrom) return sheet;
+    return DecoratedBox(
+      decoration: DsColors.of(context).navSurface,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Expanded(flex: _sideShare, child: _About()),
+          Expanded(
+            flex: _cardShare,
+            child: ClipRRect(
+              borderRadius: BorderRadius.horizontal(
+                left: Radius.circular(DsShape.of(context).radiusDialog),
+              ),
+              child: sheet,
+            ),
+          ),
+        ],
+      ),
+    );
   }
+}
+
+/// What the program is, beside the login card.
+class _About extends StatelessWidget {
+  const _About();
+
+  @override
+  Widget build(BuildContext context) => const BrandPanel(
+    key: Key('login-about'),
+    title: 'Українська бухгалтерія',
+    text:
+        'Бухгалтерський і податковий облік за законодавством України: від '
+        'первинного документа до декларації та фінансової звітності.',
+    points: [
+      (
+        Icons.account_tree_outlined,
+        'Проводки видно в кожному документі, а кожне число звіту '
+            'розшифровується до документа.',
+      ),
+      (
+        Icons.keyboard_outlined,
+        'Документ можна ввести з клавіатури, не торкаючись миші.',
+      ),
+      (
+        Icons.storage_outlined,
+        'База — один файл на вашому комп\'ютері чи сервері.',
+      ),
+    ],
+  );
 }
 
 /// Whether a problem can be reported before login: only where the server
@@ -1141,4 +1196,18 @@ class FirstUserPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LoginPage(baseId: baseId, from: from);
+}
+
+/// The space around the card of the first start: the surface of the identity;
+/// in a phone window the card is the window, on the page.
+class _FirstRunSpace extends StatelessWidget {
+  const _FirstRunSpace({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      DsBreakpoint.isCompactWindow(MediaQuery.sizeOf(context))
+      ? Material(color: DsColors.of(context).page, child: child)
+      : BrandBackdrop(child: child);
 }

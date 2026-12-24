@@ -160,11 +160,12 @@ class CompactLoading extends StatelessWidget {
   );
 }
 
-/// Neutral empty-state message.
+/// Neutral empty-state message: a quiet icon on its mark, the text under it.
 ///
 /// [dense] is the empty state of a grid (a list, a document table, a
 /// report): one muted line without the icon, so that it fits the two rows
-/// a grid sized by its rows keeps for it (`DsGrid.emptyStateRows`).
+/// a grid sized by its rows keeps for it (`DsGrid.emptyStateRows`). A grid with
+/// room for it ([roomFrom]) shows the icon as well.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -179,26 +180,41 @@ class EmptyState extends StatelessWidget {
   final Widget? action;
   final bool dense;
 
+  /// The height of a grid body from which its empty state has the icon.
+  static const double roomFrom = 200;
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final mark = IconMark(icon, size: DsSize.iconMarkLg);
     final text = Text(
       message,
       style: DsText.muted(context),
       textAlign: TextAlign.center,
     );
     if (dense) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: DsSpace.lg,
-            vertical: DsSpace.xs,
-          ),
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: DsSpace.md,
-            children: [text, ?action],
+      final line = Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: DsSpace.md,
+        children: [text, ?action],
+      );
+      return LayoutBuilder(
+        builder: (context, box) => Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DsSpace.lg,
+              vertical: DsSpace.xs,
+            ),
+            child: box.maxHeight.isFinite && box.maxHeight >= roomFrom
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      mark,
+                      const SizedBox(height: DsSpace.lg),
+                      line,
+                    ],
+                  )
+                : line,
           ),
         ),
       );
@@ -214,8 +230,8 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: DsSize.iconXl, color: scheme.outline),
-              const SizedBox(height: DsSpace.md),
+              mark,
+              const SizedBox(height: DsSpace.lg),
               text,
               if (action != null) ...[
                 const SizedBox(height: DsSpace.lg),

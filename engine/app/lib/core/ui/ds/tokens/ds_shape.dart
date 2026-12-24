@@ -33,6 +33,7 @@ class DsShape extends ThemeExtension<DsShape> {
     required this.radiusDialog,
     required this.radiusNavItem,
     required this.pillRadius,
+    required this.elevationSurface,
     required this.elevationMenu,
     required this.elevationCard,
     required this.elevationDialog,
@@ -44,10 +45,12 @@ class DsShape extends ThemeExtension<DsShape> {
     required this.gridSelectionBar,
     required this.headingWeight,
     required this.statusPills,
+    this.buttonSheen = 0,
   });
 
-  /// «virno», the default: big rounded corners, full pills, soft shadows;
-  /// striped grids without rules.
+  /// «virno», the default: big rounded corners, full pills, hairlines with soft
+  /// deep shadows (`ColorScheme.shadow` is see-through, so a shadow never looks
+  /// like a dark edge); striped grids without rules.
   static const virno = DsShape(
     radiusControl: DsRadius.control,
     radiusCard: DsRadius.card,
@@ -55,10 +58,11 @@ class DsShape extends ThemeExtension<DsShape> {
     radiusNavItem: DsRadius.navItem,
     // A status pill is a full pill.
     pillRadius: null,
-    elevationMenu: 6,
-    elevationCard: 10,
-    elevationDialog: 4,
-    flatOverlays: false,
+    elevationSurface: 1.5,
+    elevationMenu: 10,
+    elevationCard: 14,
+    elevationDialog: 18,
+    flatOverlays: true,
     gridStripes: true,
     gridColumnRules: false,
     gridRowRules: false,
@@ -66,6 +70,7 @@ class DsShape extends ThemeExtension<DsShape> {
     gridSelectionBar: true,
     headingWeight: DsFontWeight.strong,
     statusPills: true,
+    buttonSheen: 0.10,
   );
 
   /// A field, a button, a chip, a banner, a list that opens under a field.
@@ -83,6 +88,10 @@ class DsShape extends ThemeExtension<DsShape> {
   /// Corner radius of a status pill; `null` means fully rounded (a stadium).
   final double? pillRadius;
 
+  /// Shadow of a card lying on the page: a hint of depth beside
+  /// its hairline border; 0 in a theme without shadows.
+  final double elevationSurface;
+
   /// Shadow of a list over the page: the options of a choice field, the
   /// suggestions of a reference field.
   final double elevationMenu;
@@ -93,9 +102,9 @@ class DsShape extends ThemeExtension<DsShape> {
   /// Shadow of a dialog.
   final double elevationDialog;
 
-  /// Whether overlays (dialogs, cards, lists) are outlined with an
-  /// `outlineVariant` line for a flat look; the shape of the overlay paints the
-  /// line, which takes no room.
+  /// Whether overlays (dialogs, cards, lists) are outlined with a hairline of
+  /// `outlineVariant`, with or without a shadow; the shape of the overlay
+  /// paints the line, which takes no room.
   final bool flatOverlays;
 
   /// Odd rows of a grid have the stripe colour (`DsColors.gridStripe`).
@@ -128,6 +137,19 @@ class DsShape extends ThemeExtension<DsShape> {
   /// theme.
   final bool statusPills;
 
+  /// Corner radius of a tooltip: a small label, so its corners are never
+  /// rounder than [radiusMark].
+  double get radiusTooltip =>
+      radiusControl < radiusMark ? radiusControl : radiusMark;
+
+  /// The largest radius of a small mark: a tooltip, a key cap, the square of an
+  /// icon.
+  static const double radiusMark = 8;
+
+  /// How much lighter the top of a filled button is than its bottom, 0…1: the
+  /// button is a gradient of its own colour; 0 means a flat button.
+  final double buttonSheen;
+
   /// The form of the current theme; that of the default «virno» when a
   /// test builds a bare `ThemeData`.
   static DsShape of(BuildContext context) => ofTheme(Theme.of(context));
@@ -156,6 +178,7 @@ class DsShape extends ThemeExtension<DsShape> {
     double? radiusCard,
     double? radiusDialog,
     double? radiusNavItem,
+    double? elevationSurface,
     double? elevationMenu,
     double? elevationCard,
     double? elevationDialog,
@@ -167,12 +190,14 @@ class DsShape extends ThemeExtension<DsShape> {
     bool? gridSelectionBar,
     FontWeight? headingWeight,
     bool? statusPills,
+    double? buttonSheen,
   }) => DsShape(
     radiusControl: radiusControl ?? this.radiusControl,
     radiusCard: radiusCard ?? this.radiusCard,
     radiusDialog: radiusDialog ?? this.radiusDialog,
     radiusNavItem: radiusNavItem ?? this.radiusNavItem,
     pillRadius: pillRadius,
+    elevationSurface: elevationSurface ?? this.elevationSurface,
     elevationMenu: elevationMenu ?? this.elevationMenu,
     elevationCard: elevationCard ?? this.elevationCard,
     elevationDialog: elevationDialog ?? this.elevationDialog,
@@ -184,6 +209,7 @@ class DsShape extends ThemeExtension<DsShape> {
     gridSelectionBar: gridSelectionBar ?? this.gridSelectionBar,
     headingWeight: headingWeight ?? this.headingWeight,
     statusPills: statusPills ?? this.statusPills,
+    buttonSheen: buttonSheen ?? this.buttonSheen,
   );
 
   @override

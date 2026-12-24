@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../tokens/ds_colors.dart';
 import '../tokens/ds_shape.dart';
 import '../tokens/ds_tokens.dart';
+import 'field_border.dart';
 import 'field_button/field_button.dart';
 
 /// The look of form fields: the single source of truth.
@@ -24,7 +25,7 @@ abstract final class DsFieldStyle {
     fontSize: DsFontSize.body,
     height: DsLineHeight.body / DsFontSize.body,
     fontWeight: FontWeight.w400,
-    letterSpacing: 0.25,
+    letterSpacing: 0,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -92,7 +93,7 @@ abstract final class DsFieldStyle {
     if (decoration.errorText != null) return decoration;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
-      borderSide: BorderSide(color: color, width: 1.5),
+      borderSide: BorderSide(color: color, width: DsFieldLine.strong),
     );
     return decoration.copyWith(enabledBorder: border);
   }
@@ -115,24 +116,49 @@ abstract final class DsFieldStyle {
     DsShape shape,
   ) {
     final labelBase = text.copyWith(height: 1);
+    final radius = BorderRadius.circular(shape.radiusControl);
+    OutlineInputBorder line(Color color, {double width = DsFieldLine.rest}) =>
+        OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: color, width: width),
+        );
+    DsFocusBorder focus(Color color) => DsFocusBorder(
+      borderRadius: radius,
+      borderSide: BorderSide(color: color, width: DsFieldLine.strong),
+    );
     return InputDecorationThemeData(
-      fillColor: colors.fieldReadOnlyFill,
+      // A field to fill in is a clean sheet on the page; what cannot be changed
+      // takes the grey of [DsFieldDecoration.readOnly].
+      filled: true,
+      fillColor: scheme.surface,
       isDense: true,
       // Density is already in the tokens: no further −8 px of «compact».
       visualDensity: VisualDensity.standard,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(shape.radiusControl),
-      ),
+      // The outline of a field says its state and nothing else: under the mouse
+      // it does not change (Material draws it black there), with the keyboard it
+      // takes the ink of the focus and a soft ring. It is one border resolved by
+      // the state, not the five of the theme: those would also frame a field
+      // that asks for no border of its own (the ends of a period).
+      border: WidgetStateInputBorder.resolveWith((states) {
+        final error = states.contains(WidgetState.error);
+        if (states.contains(WidgetState.disabled)) {
+          return line(scheme.outlineVariant);
+        }
+        if (states.contains(WidgetState.focused)) {
+          return focus(error ? scheme.error : colors.focusRing);
+        }
+        return line(error ? scheme.error : scheme.outline);
+      }),
       contentPadding: contentPadding,
       floatingLabelBehavior: FloatingLabelBehavior.always,
       labelStyle: WidgetStateTextStyle.resolveWith(
         (states) => labelBase.copyWith(
           color: states.contains(WidgetState.disabled)
-              ? scheme.onSurface.withValues(alpha: 0.38)
+              ? scheme.onSurface.withValues(alpha: DsOpacity.disabled)
               : states.contains(WidgetState.error)
               ? scheme.error
               : states.contains(WidgetState.focused)
-              ? scheme.primary
+              ? colors.focusRing
               : scheme.onSurfaceVariant,
         ),
       ),
@@ -152,4 +178,12 @@ abstract final class DsFieldStyle {
       suffixIconConstraints: iconConstraints,
     );
   }
+}
+
+/// The look of a field that shows a value and does not take one.
+extension DsFieldDecoration on InputDecoration {
+  /// This decoration with the grey fill of a read-only field if [when]; a field
+  /// to fill in keeps the clean fill of the theme.
+  InputDecoration readOnly(BuildContext context, {bool when = true}) =>
+      when ? copyWith(fillColor: DsColors.of(context).fieldReadOnlyFill) : this;
 }

@@ -886,7 +886,18 @@ class _ReportTableState extends State<ReportTable> {
         if (i >= columns.length)
           specs[i]
         else
-          _fitLabel(specs[i], _labelWidthOf(context, columns[i].label)),
+          _fitLabel(
+            specs[i],
+            math.max(
+              _labelWidthOf(context, columns[i].label),
+              // The first column also holds the word of the totals row.
+              i == 0 &&
+                      widget.result.hasColumnTotals &&
+                      widget.result.totals[columns[i].key] == null
+                  ? _labelWidthOf(context, _totalLabel)
+                  : 0,
+            ),
+          ),
     ];
   }
 
@@ -913,6 +924,9 @@ class _ReportTableState extends State<ReportTable> {
       _labelWidths[label] ??= GridStyle.labelWidth(context, label);
 
   final _labelWidths = <String, double>{};
+
+  /// The word of the totals row, in its first cell.
+  static const _totalLabel = 'Разом';
 
   @override
   void didChangeDependencies() {
@@ -1536,7 +1550,7 @@ class _ReportTableState extends State<ReportTable> {
                 bold,
                 level,
                 rows.length,
-                spill: _spill(v.row, c, widths),
+                spill: _spill(v.row, c, widths, scrolls),
               ),
           ],
           firstWidth: widths.isEmpty ? 0 : widths.first,
@@ -1559,7 +1573,7 @@ class _ReportTableState extends State<ReportTable> {
     var covered = 0.0;
     for (var c = 0; c < widths.length; c++) {
       if (c > 0 && x >= covered && !(scrolls && c == 1)) out.add(x);
-      final spill = _spill(row, c, widths);
+      final spill = _spill(row, c, widths, scrolls);
       if (spill > 0) covered = x + widths[c] + spill;
       x += widths[c];
     }
@@ -1569,11 +1583,12 @@ class _ReportTableState extends State<ReportTable> {
   /// The room a text cell may spill into: the widths of the empty cells to its
   /// right (no value, no drill-down), so that the label of a balance or totals
   /// row («Сальдо на початок», «Обороти за період») is shown whole, as in BAS,
-  /// instead of being cut to «Сальдо на поч…». The first (frozen) column never
-  /// spills.
-  double _spill(ReportRow row, int c, List<double> widths) {
+  /// instead of being cut to «Сальдо на поч…». So is the label of a group («104
+  /// Машини та обладнання») in the first column, unless it is frozen (the table
+  /// [scrolls] under it) or wraps by itself ([_wrapFirst]).
+  double _spill(ReportRow row, int c, List<double> widths, bool scrolls) {
     final col = columns[c];
-    if (c == 0 || col.type.isNumeric) return 0;
+    if (col.type.isNumeric || (c == 0 && (scrolls || _wrapFirst))) return 0;
     final value = row.cells[col.key];
     if (value == null || value.toString().isEmpty) return 0;
     var extra = 0.0;
@@ -1672,17 +1687,26 @@ class _ReportTableState extends State<ReportTable> {
           ),
     );
     final lookBg = look == null ? null : grid.lookBackground(look);
-    Widget content = text;
-    if (spill > 0) {
-      // The text is laid out wider than the cell and painted over the empty
-      // cells to the right (they paint nothing but a selection border).
-      content = OverflowBox(
-        alignment: Alignment.centerLeft,
-        minWidth: 0,
-        maxWidth: math.max(0, width - 2 * DsGrid.cellPaddingX) + spill,
-        child: text,
-      );
-    }
+    // The room for the text is the cell less its padding (and, in the first
+    // column of a tree, its indent and its toggle), plus what it may spill
+    // into.
+    final room =
+        width -
+        2 * DsGrid.cellPaddingX +
+        spill -
+        (c == 0 && _tree
+            ? level * DsGrid.treeIndent + DsGrid.treeToggleSize + DsSpace.xs
+            : 0);
+    // The text is laid out wider than the cell and painted over the empty
+    // cells to the right (they paint nothing but a selection border).
+    Widget content = spill > 0
+        ? OverflowBox(
+            alignment: Alignment.centerLeft,
+            minWidth: 0,
+            maxWidth: math.max(0, room),
+            child: text,
+          )
+        : text;
     if (c == 0 && _tree) {
       final collapsed = widget.collapsed.contains(v.path);
       content = Row(
@@ -1708,7 +1732,7 @@ class _ReportTableState extends State<ReportTable> {
           else
             const SizedBox(width: DsGrid.treeToggleSize),
           const SizedBox(width: DsSpace.xs),
-          Expanded(child: text),
+          Expanded(child: content),
         ],
       );
     }
@@ -1722,16 +1746,7 @@ class _ReportTableState extends State<ReportTable> {
     // of a cut cell, and nothing else: a cell that opens something signals it
     // with the hand cursor (and its menu: «Розшифрувати», «Відкрити документ»),
     // not with a tooltip on every number the mouse rests on (as little as
-    // possible under the mouse). The room for the text is the cell less its
-    // padding (and, in the first column of a tree, its indent and its toggle),
-    // plus what it may spill into.
-    final room =
-        width -
-        2 * DsGrid.cellPaddingX +
-        spill -
-        (c == 0 && _tree
-            ? level * DsGrid.treeIndent + DsGrid.treeToggleSize + DsSpace.xs
-            : 0);
+    // possible under the mouse).
     final tooltip = numeric || !_cut(context, text, room) ? null : value;
     Widget body = Container(
       width: width,
@@ -1813,7 +1828,7 @@ class _ReportTableState extends State<ReportTable> {
                   ),
                   child: Text(
                     i == 0 && widget.result.totals[columns[i].key] == null
-                        ? 'Разом'
+                        ? _totalLabel
                         : _text(
                             columns[i],
                             widget.result.totals[columns[i].key],

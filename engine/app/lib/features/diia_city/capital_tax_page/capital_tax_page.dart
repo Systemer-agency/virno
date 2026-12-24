@@ -125,61 +125,63 @@ class _CapitalTaxBody extends ConsumerWidget {
             strip: true,
           ),
         ],
-        table: DenseTable<CapitalTaxKind>(
-          key: const Key('capital-tax-kinds'),
-          rows: s.kinds,
-          autofocus: true,
-          rowKey: (k) => k.kind,
-          sortPrefsId: 'diiaCity.capitalTax',
-          emptyText: AppCommands.byInput(
-            context,
-            keys:
-                'Операцій з виведення капіталу за $year рік '
-                'немає. ${AppCommands.createKey} — нова операція.',
-            touch:
-                'Операцій з виведення капіталу за $year рік '
-                'немає. Нова операція — кнопкою «Нова операція».',
+        table: GridSheet(
+          child: DenseTable<CapitalTaxKind>(
+            key: const Key('capital-tax-kinds'),
+            rows: s.kinds,
+            autofocus: true,
+            rowKey: (k) => k.kind,
+            sortPrefsId: 'diiaCity.capitalTax',
+            emptyText: AppCommands.byInput(
+              context,
+              keys:
+                  'Операцій з виведення капіталу за $year рік '
+                  'немає. ${AppCommands.createKey} — нова операція.',
+              touch:
+                  'Операцій з виведення капіталу за $year рік '
+                  'немає. Нова операція — кнопкою «Нова операція».',
+            ),
+            onActivate: (_, _) => context.go(capitalWithdrawalJournal),
+            footer: s.kinds.isEmpty
+                ? null
+                : GridFooter(
+                    key: const Key('capital-tax-total'),
+                    children: [
+                      Text('Усього: база ${Fmt.amount(s.base)}'),
+                      Text('податок нерезидента ${Fmt.amount(s.credit)}'),
+                      Text('податок ${Fmt.amount(s.tax)}'),
+                    ],
+                  ),
+            columns: [
+              GridColumn(
+                id: 'label',
+                label: 'Вид операції',
+                value: (k) => k.label,
+                flex: 4,
+              ),
+              GridColumn(
+                id: 'base',
+                role: ColumnRole.amount,
+                label: 'База',
+                value: (k) => Fmt.amount(k.base),
+              ),
+              GridColumn(
+                id: 'credit',
+                role: ColumnRole.amount,
+                label: 'Податок нерезидента',
+                value: (k) => Fmt.amount(k.credit),
+                tooltip: (_) =>
+                    'Використаний податок на доходи нерезидента (п. 141.4 '
+                    'ПКУ, графа 5 додатка ДІЯ)',
+              ),
+              GridColumn(
+                id: 'tax',
+                role: ColumnRole.amount,
+                label: 'Податок',
+                value: (k) => Fmt.amount(k.tax),
+              ),
+            ],
           ),
-          onActivate: (_, _) => context.go(capitalWithdrawalJournal),
-          footer: s.kinds.isEmpty
-              ? null
-              : GridFooter(
-                  key: const Key('capital-tax-total'),
-                  children: [
-                    Text('Усього: база ${Fmt.amount(s.base)}'),
-                    Text('податок нерезидента ${Fmt.amount(s.credit)}'),
-                    Text('податок ${Fmt.amount(s.tax)}'),
-                  ],
-                ),
-          columns: [
-            GridColumn(
-              id: 'label',
-              label: 'Вид операції',
-              value: (k) => k.label,
-              flex: 4,
-            ),
-            GridColumn(
-              id: 'base',
-              role: ColumnRole.amount,
-              label: 'База',
-              value: (k) => Fmt.amount(k.base),
-            ),
-            GridColumn(
-              id: 'credit',
-              role: ColumnRole.amount,
-              label: 'Податок нерезидента',
-              value: (k) => Fmt.amount(k.credit),
-              tooltip: (_) =>
-                  'Використаний податок на доходи нерезидента (п. 141.4 '
-                  'ПКУ, графа 5 додатка ДІЯ)',
-            ),
-            GridColumn(
-              id: 'tax',
-              role: ColumnRole.amount,
-              label: 'Податок',
-              value: (k) => Fmt.amount(k.tax),
-            ),
-          ],
         ),
         details: Padding(
           key: const Key('capital-tax-deadlines'),

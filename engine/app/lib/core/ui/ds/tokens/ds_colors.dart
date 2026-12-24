@@ -20,6 +20,8 @@ class DsColors extends ThemeExtension<DsColors> {
   const DsColors({
     required this.page,
     required this.navBackground,
+    this.navBackgroundEnd,
+    this.navGlow,
     required this.navForeground,
     required this.navMuted,
     required this.navSelectedForeground,
@@ -61,8 +63,17 @@ class DsColors extends ThemeExtension<DsColors> {
   /// bar.
   final Color page;
 
-  /// Background of the navigation panel.
+  /// Background of the navigation panel (its top, when [navBackgroundEnd] makes
+  /// it a gradient).
   final Color navBackground;
+
+  /// The colour the panel comes to at its bottom; `null` means a flat panel.
+  /// The text of the panel is legible on both ends.
+  final Color? navBackgroundEnd;
+
+  /// A soft light of the identity in the corner of the panel, already
+  /// see-through; `null` means none.
+  final Color? navGlow;
 
   /// Text and icons of an entry of the panel.
   final Color navForeground;
@@ -152,10 +163,11 @@ class DsColors extends ThemeExtension<DsColors> {
   /// Veil over a dialog that has another dialog above it.
   final Color coveredVeil;
 
-  /// Fill of a list that opens under a field, over the page (the list of a
-  /// reference field, `RefSuggestList`). A theme with shadows keeps it
-  /// `surface`; a theme without them makes it lighter than the page, so that
-  /// the list stands apart from the rows under it.
+  /// Fill of everything that lies over the page: a dialog, a card of the
+  /// cascade, a menu, the list that opens under a field (`RefSuggestList`). A
+  /// theme with shadows keeps it `surface`; a theme without them makes it
+  /// lighter than the page, so that the layer stands apart from the rows under
+  /// it.
   final Color overlay;
 
   /// Background and text of a tooltip.
@@ -192,6 +204,33 @@ class DsColors extends ThemeExtension<DsColors> {
     if (pageAccents.isEmpty) return accentOf(area);
     return pageAccents[area] ?? pageAccents[AccountingArea.service];
   }
+
+  /// The panel as it is painted: [navBackground], down to [navBackgroundEnd] if
+  /// the theme has it.
+  Decoration get navSurface => BoxDecoration(
+    color: navBackgroundEnd == null ? navBackground : null,
+    gradient: switch (navBackgroundEnd) {
+      final end? => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [navBackground, end],
+      ),
+      null => null,
+    },
+  );
+
+  /// The light of the identity in the lower corner of the panel ([navGlow]),
+  /// painted over [navSurface] and under the entries; `null` for none.
+  Decoration? get navLight => switch (navGlow) {
+    final glow? => BoxDecoration(
+      gradient: RadialGradient(
+        center: Alignment.bottomLeft,
+        radius: 1.7,
+        colors: [glow, glow.withValues(alpha: 0)],
+      ),
+    ),
+    null => null,
+  };
 
   /// Fill of the selected entry of [section] in the panel: the fill of the
   /// theme if it has one, else a tint of the section accent.
@@ -255,6 +294,8 @@ class DsColors extends ThemeExtension<DsColors> {
   DsColors _withPageAccent(Color? accent) => DsColors(
     page: page,
     navBackground: navBackground,
+    navBackgroundEnd: navBackgroundEnd,
+    navGlow: navGlow,
     navForeground: navForeground,
     navMuted: navMuted,
     navSelectedForeground: navSelectedForeground,
@@ -295,6 +336,8 @@ class DsColors extends ThemeExtension<DsColors> {
   DsColors copyWith({
     Color? page,
     Color? navBackground,
+    Color? navBackgroundEnd,
+    Color? navGlow,
     Color? navForeground,
     Color? navMuted,
     Color? navSelectedForeground,
@@ -329,6 +372,8 @@ class DsColors extends ThemeExtension<DsColors> {
   }) => DsColors(
     page: page ?? this.page,
     navBackground: navBackground ?? this.navBackground,
+    navBackgroundEnd: navBackgroundEnd ?? this.navBackgroundEnd,
+    navGlow: navGlow ?? this.navGlow,
     navForeground: navForeground ?? this.navForeground,
     navMuted: navMuted ?? this.navMuted,
     navSelectedForeground: navSelectedForeground ?? this.navSelectedForeground,

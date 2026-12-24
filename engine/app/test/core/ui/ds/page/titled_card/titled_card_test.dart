@@ -69,7 +69,7 @@ void main() {
       expect(styleOf('Форми'), DsText.title(context));
       expect(styleOf('Баланс'), DsText.title(context));
       expect(styleOf('Таблиця'), DsText.strong(context));
-      expect(screen.iconOf(Icons.business_outlined).size, DsSize.iconMd);
+      expect(screen.first(IconMarkHarness.kind).icon, Icons.business_outlined);
 
       // The body sits under the title in the card padding.
       final body = screen.box(const Key('card-body')).rect;

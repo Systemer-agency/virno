@@ -1,6 +1,6 @@
-// The program's fonts in a test (pubspec.yaml `fonts:`): Liberation Sans for
-// the text, Liberation Mono for `DsFont.mono` and the Material icons. Without
-// them a test draws every glyph as a square of the font size («FlutterTest»),
+// The program's fonts in a test (pubspec.yaml `fonts:`): Inter Tight for the
+// text (`DsFont.text`) with Liberation Sans behind it (`DsFont.fallback`),
+// Liberation Mono for `DsFont.mono` and the Material icons. Without them a test draws every glyph as a square of the font size («FlutterTest»),
 // so text is twice as wide as the accountant sees it. A check of what a screen
 // cuts off (`test/harness_core/clipping.dart`, the run of the screens) has to
 // measure the program's text.
@@ -18,6 +18,12 @@ Future<void> loadAppFonts() async {
     await loader.load();
   }
 
+  await family('Inter Tight', const [
+    'InterTight-Regular.ttf',
+    'InterTight-Medium.ttf',
+    'InterTight-SemiBold.ttf',
+    'InterTight-Bold.ttf',
+  ]);
   await family('Liberation Sans', const [
     'LiberationSans-Regular.ttf',
     'LiberationSans-Bold.ttf',

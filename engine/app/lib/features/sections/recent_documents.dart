@@ -75,7 +75,7 @@ const recentIdsMax = 100;
 
 /// A type name the columns «Вид» and «Контрагент» keep readable in a narrow
 /// block (with «Дата створення» and «Автор» they were cut to a few letters).
-const _readableName = 'Реалізація товарів';
+const _readableName = 'Реалізація товарів і послуг';
 
 /// The latest documents of the given [types] of an organization, newest first;
 /// a double click or Enter opens the document. Follows server changes of

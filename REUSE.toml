@@ -48,7 +48,7 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "OFL-1.1"
 
-# --- Font: Inter Tight (the headings of the theme «virno») ---
+# --- Font: Inter Tight (the interface of the client) ---
 # Static weights cut from google/fonts ofl/intertight/InterTight[wght].ttf, a
 # subset, the line metrics of Liberation Sans (a Modified Version under the
 # OFL; the font has no Reserved Font Name). The licence text is next to it.

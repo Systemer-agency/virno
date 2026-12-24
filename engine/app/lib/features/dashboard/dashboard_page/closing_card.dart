@@ -54,29 +54,53 @@ class DashboardClosingCard extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Row(
+                children: [
+                  // The text beside the ring says the same in words.
+                  ExcludeSemantics(
+                    child: ProgressRing(
+                      done: s.counts.closed,
+                      total: s.counts.accounting,
+                      child: Text(
+                        '${s.counts.closed}/${s.counts.accounting}',
+                        style: DsText.title(context)
+                            .copyWith(fontFeatures: DsFont.tabularFigures),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: DsSpace.xl),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          // The counts of the server: the months before the
+                          // start of accounting are not «not closed».
+                          '${closedCountText(s)}'
+                          '${last == null ? '' : ', останній — ${last.period.label}'}'
+                          '${accountingStartNote(s) == null ? '' : ' (${accountingStartNote(s)})'}',
+                          key: const Key('dash-closing-summary'),
+                        ),
+                        if (attention.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: DsSpace.xs),
+                            child: Text(
+                              'Потребують уваги: ${periodList(attention)}',
+                              style: TextStyle(color: scheme.warning),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: DsSpace.lg),
               ClosingMonthGrid(
                 status: s,
                 selected: period,
                 compact: true,
                 onSelect: (p) => context.go(closingLocation(period: p)),
               ),
-              const SizedBox(height: 6),
-              Text(
-                // The counts of the server: the months before the start of
-                // accounting are not «not closed».
-                '${closedCountText(s)}'
-                '${last == null ? '' : ', останній — ${last.period.label}'}'
-                '${accountingStartNote(s) == null ? '' : ' (${accountingStartNote(s)})'}',
-                key: const Key('dash-closing-summary'),
-              ),
-              if (attention.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    'Потребують уваги: ${periodList(attention)}',
-                    style: TextStyle(color: scheme.warning),
-                  ),
-                ),
             ],
           );
         },

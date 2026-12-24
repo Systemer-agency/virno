@@ -330,7 +330,7 @@ class _PeriodReport extends ConsumerWidget {
     final key = (org: org, period: period, code: code);
     final value = ref.watch(payrollReportProvider(key));
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: DsPage.body,
       child: AsyncView<FormedReport>(
         value: value,
         onRetry: () => ref.invalidate(payrollReportProvider(key)),
@@ -364,7 +364,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsView> {
     final employeesKey = (org: widget.org, period: widget.period);
     final employees = ref.watch(employeesProvider(employeesKey));
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: DsPage.body,
       child: AsyncView<List<PayrollEmployee>>(
         value: employees,
         onRetry: () => ref.invalidate(employeesProvider(employeesKey)),

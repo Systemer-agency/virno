@@ -423,6 +423,7 @@ class _VacationSchedulePageState extends ConsumerState<VacationSchedulePage> {
                     name: 'year',
                     label: 'Рік',
                     kind: FieldKind.int_,
+                    semantic: FieldSemantic.year,
                   ),
                   value: year,
                   onChanged: (v, _, {required commit}) {

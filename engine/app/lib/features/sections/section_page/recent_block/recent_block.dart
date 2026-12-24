@@ -258,7 +258,16 @@ class RecentBlock extends ConsumerWidget {
               child: Wrap(
                 spacing: DsSpace.md,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                children: [title, ...notes],
+                children: [
+                  title,
+                  for (final (i, n) in notes.indexed) ...[
+                    if (i > 0)
+                      ExcludeSemantics(
+                        child: Text('·', style: DsText.captionMuted(context)),
+                      ),
+                    n,
+                  ],
+                ],
               ),
             ),
             toggle,

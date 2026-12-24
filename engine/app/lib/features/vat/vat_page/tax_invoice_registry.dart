@@ -477,7 +477,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
       actions: _actions(rows, _current(rows)),
       child: TabOrder.fieldsFirst(
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: DsPage.body,
           child: vatHeadOverTable(
             context,
             head: [
@@ -612,7 +612,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
     ),
     GridColumn(
       id: 'status',
-      role: ColumnRole.code,
+      role: ColumnRole.status,
       label: 'Стан ЄРПН',
       value: (e) => e.status.labelOr(e.rawStatus),
       // Goes on the second line of a card with its label: a pill beside the
@@ -626,7 +626,8 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
     ),
     GridColumn(
       id: 'deadline',
-      role: ColumnRole.code,
+      role: ColumnRole.status,
+      strong: true,
       label: 'Граничний строк',
       value: (e) => Fmt.date(e.deadline),
       card: RowCardPlace.hidden,
@@ -636,6 +637,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
     GridColumn(
       id: 'penalty',
       role: ColumnRole.amount,
+      strong: true,
       label: 'Штраф, грн',
       value: (e) => e.hasPenalty ? Fmt.amount(e.penalty) : '',
       card: RowCardPlace.hidden,

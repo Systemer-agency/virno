@@ -413,16 +413,19 @@ extension _DocumentHeader on _DocumentFormPageState {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(child: editor),
-          const SizedBox(width: DsSpace.xxl),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: math.max(
-                0,
-                constraints.maxWidth * (1 - _commentMinShare) - DsSpace.xxl,
+          // Without totals the comment ends where the fields above it do.
+          if (totals.totals.isNotEmpty) ...[
+            const SizedBox(width: DsSpace.xxl),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: math.max(
+                  0,
+                  constraints.maxWidth * (1 - _commentMinShare) - DsSpace.xxl,
+                ),
               ),
+              child: totals,
             ),
-            child: totals,
-          ),
+          ],
         ],
       ),
     );

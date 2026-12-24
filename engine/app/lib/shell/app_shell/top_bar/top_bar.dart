@@ -196,19 +196,7 @@ class TopBar extends ConsumerWidget {
               onPressed: onOpenPalette,
             )
           else
-            withSemanticsId(
-              'action:palette-button',
-              OutlinedButton.icon(
-                key: const Key('palette-button'),
-                onPressed: onOpenPalette,
-                icon: const Icon(Icons.search),
-                label: Text(
-                  InputModeScope.of(context) == InputMode.touch
-                      ? 'Пошук і команди'
-                      : 'Пошук і команди  ${AppCommands.hint(ShellKeys.palette)}',
-                ),
-              ),
-            ),
+            _SearchButton(onPressed: onOpenPalette),
           const SizedBox(width: 4),
           for (final action in actions)
             if (action.dock != null)
@@ -253,6 +241,39 @@ class TopBar extends ConsumerWidget {
                 : const [],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// «Пошук і команди» with its key: a button that looks like the field it opens.
+class _SearchButton extends StatelessWidget {
+  const _SearchButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final touch = InputModeScope.of(context) == InputMode.touch;
+    return withSemanticsId(
+      'action:palette-button',
+      OutlinedButton(
+        key: const Key('palette-button'),
+        onPressed: onPressed,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search, size: DsSize.iconMd, color: muted),
+            const SizedBox(width: DsSpace.md),
+            Text('Пошук і команди', style: TextStyle(color: muted)),
+            // A finger has no keys.
+            if (!touch) ...[
+              const SizedBox(width: DsSpace.lg),
+              KeyCap(AppCommands.hint(ShellKeys.palette)),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -936,16 +957,19 @@ class _OrganizationSelector extends ConsumerWidget {
             // With too little room for even one word of the name (a window
             // about 600 px wide with a dock button), only the icon is shown,
             // with the name in its tooltip, so the bar never overflows.
+            borderRadius: BorderRadius.circular(
+              DsShape.of(context).radiusControl,
+            ),
             child: LayoutBuilder(
               builder: (context, box) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                 child: box.maxWidth < _minNamed
-                    ? const Icon(Icons.business_outlined, size: 18)
+                    ? const IconMark(Icons.business_outlined)
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.business_outlined, size: 18),
-                          const SizedBox(width: 6),
+                          const IconMark(Icons.business_outlined),
+                          const SizedBox(width: 8),
                           Flexible(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 280),
@@ -958,7 +982,14 @@ class _OrganizationSelector extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          const Icon(Icons.arrow_drop_down, size: 18),
+                          const SizedBox(width: 2),
+                          Icon(
+                            Icons.expand_more,
+                            size: DsSize.iconMd,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
                         ],
                       ),
               ),
@@ -970,7 +1001,8 @@ class _OrganizationSelector extends ConsumerWidget {
   }
 }
 
-/// The working period: «‹», the month (opens the month picker), «›». Without
+/// The working period: «‹», the month (opens the month picker), «›» in one
+/// block, since the three move the same thing. Without
 /// [arrows], only the month is shown (on a phone, where «‹ ›» are items of
 /// `⋮`).
 class _PeriodSelector extends ConsumerWidget {
@@ -982,7 +1014,7 @@ class _PeriodSelector extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final period = ref.watch(workingPeriodProvider);
     final notifier = ref.read(workingPeriodProvider.notifier);
-    return Row(
+    final steps = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (arrows)
@@ -1018,6 +1050,14 @@ class _PeriodSelector extends ConsumerWidget {
             onPressed: () => unawaited(notifier.next()),
           ),
       ],
+    );
+    if (!arrows) return steps;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
+      ),
+      child: steps,
     );
   }
 }

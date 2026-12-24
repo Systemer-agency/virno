@@ -258,7 +258,7 @@ class _VatDataTableViewState extends ConsumerState<VatDataTableView> {
             builder: (context) {
               final busy = ActionHost.of(context).busy;
               return Padding(
-                padding: const EdgeInsets.all(12),
+                padding: DsPage.body,
                 child: vatHeadOverTable(
                   context,
                   head: [

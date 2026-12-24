@@ -1,6 +1,6 @@
 // The color pairs that every theme must keep readable (WCAG 2.2 AA): text at
 // 4.5: 1 (SC 1.4.3); borders, the focus, icons and bars at 3 : 1 (SC 1.4.11).
-// The client has no large text: a page title is 18 px, so it counts as body
+// The client has no large text: a page title is 20 px, so it counts as body
 // text. The same list produces the table test/core/theme/themes-contrast.md.
 import 'dart:math' as math;
 
@@ -65,11 +65,16 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
   final t = spec.tones;
   final selection = s.primaryContainer;
   final gridHeader = s.surfaceContainerHigh;
-  // The background of a dialog and of a card of the cascade: Material 3 paints
-  // `Dialog` with `surfaceContainerHigh` (the theme sets no color for it), and
-  // the fields of a dialog are not filled, so their border, hint, label and
-  // message sit on it.
-  final dialog = s.surfaceContainerHigh;
+  // The background of a dialog and of a card of the cascade (`DsDialog.surface`):
+  // the label, the message and the border of a field sit on it.
+  final dialog = c.overlay;
+  // The side menu goes from navBackground down to navBackgroundEnd and is lit in
+  // its lower corner: its text reads at both ends and on the light.
+  final navEnd = c.navBackgroundEnd;
+  final navLit = switch (c.navGlow) {
+    final glow? => Color.alphaBlend(glow, navEnd ?? c.navBackground),
+    null => null,
+  };
   ContrastPair text(String name, Color what, Color on) =>
       (name: name, what: what, on: on, min: textContrast);
   ContrastPair control(String name, Color what, Color on) =>
@@ -155,6 +160,14 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
     text('onAiMark / aiMark (позначка ШІ)', c.onAiMark, c.aiMark),
     text('navForeground / navBackground', c.navForeground, c.navBackground),
     text('navBrand / navBackground', c.navBrand, c.navBackground),
+    if (navEnd != null) ...[
+      text('navForeground / navBackgroundEnd', c.navForeground, navEnd),
+      text('navBrand / navBackgroundEnd', c.navBrand, navEnd),
+    ],
+    if (navLit != null) ...[
+      text('navForeground / navGlow (світло меню)', c.navForeground, navLit),
+      text('navBrand / navGlow (світло меню)', c.navBrand, navLit),
+    ],
     // The check mark of the logo is its first letter, so it is held to the
     // text threshold.
     if (c.navBrandTick case final tick?)
@@ -174,11 +187,10 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
     text('onSurfaceVariant / overlay', s.onSurfaceVariant, c.overlay),
     text('primary / overlay («Створити»)', s.primary, c.overlay),
     text('fieldHint (підказка в полі) / dialog', c.fieldHint, dialog),
-    text(
-      'primary / dialog (підпис поля у фокусі, посилання)',
-      s.primary,
-      dialog,
-    ),
+    text('primary / dialog (посилання)', s.primary, dialog),
+    text('focusRing / surface (підпис поля у фокусі)', c.focusRing, s.surface),
+    text('focusRing / page (підпис поля у фокусі)', c.focusRing, c.page),
+    text('focusRing / dialog (підпис поля у фокусі)', c.focusRing, dialog),
     text('error / dialog (помилка поля)', s.error, dialog),
     text('tertiary / dialog (попередження під полем)', s.tertiary, dialog),
     text('success / dialog', t.success, dialog),
@@ -188,12 +200,16 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
       c.navMuted,
       c.navBackground,
     ),
+    if (navEnd != null)
+      control(
+        'navMuted / navBackgroundEnd (розділ не використовується)',
+        c.navMuted,
+        navEnd,
+      ),
     control('outline / surface (рамка поля)', s.outline, s.surface),
     control('outline / page', s.outline, c.page),
     control('outline / dialog (рамка поля в діалозі)', s.outline, dialog),
-    control('focusRing / dialog', c.focusRing, dialog),
     control('fieldRequiredEmpty / dialog', c.fieldRequiredEmpty, dialog),
-    control('focusRing / surface', c.focusRing, s.surface),
     control(
       'focusRing / selection (курсор, смуга рядка)',
       c.focusRing,

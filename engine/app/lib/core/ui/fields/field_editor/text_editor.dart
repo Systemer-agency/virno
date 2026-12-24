@@ -387,7 +387,7 @@ class _TextEditorState extends State<_TextEditor> with PausableEditor {
                 onPressed: () => setState(() => _revealed = !_revealed),
               )
             : null,
-      ).copyWith(filled: widget.readOnly, hintText: _hint),
+      ).copyWith(hintText: _hint).readOnly(context, when: widget.readOnly),
       // Enter commits and moves to the next field, after the answer to the edit
       // ([enterNext]); in a dialog of one field it confirms the dialog
       // ([EnterSubmits]).

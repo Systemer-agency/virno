@@ -28,6 +28,22 @@ FakeRpc _rpc() => standardRpc()
   });
 
 void main() {
+  testWidgets('without totals «Коментар» ends where the fields above it do', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      standardRpc()
+        ..onValue('doc.get', {...invoiceJson(), 'totals': <String, Object?>{}}),
+      location: '/documents/$invoiceId',
+    );
+    final form = app.documentForm;
+    expect(
+      form.comment.rect.right,
+      moreOrLessEquals(form.table().rect.right, epsilon: 1),
+    );
+  });
+
   for (final width in [1600.0, 1100.0, 860.0]) {
     testWidgets('at $width px «Коментар» keeps 30 % of the footer, every '
         'total is shown', (tester) async {

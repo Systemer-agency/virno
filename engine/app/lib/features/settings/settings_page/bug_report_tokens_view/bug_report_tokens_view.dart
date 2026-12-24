@@ -243,13 +243,17 @@ class _BugReportTokensViewState extends ConsumerState<BugReportTokensView> {
     if (!program.hasValue && !program.hasError) return const SizedBox.shrink();
     final info = program.value;
     if (info != null && (!info.bugReports || info.bugReportsRelay)) {
-      return Padding(
-        padding: DsPage.body,
-        child: Text(
-          info.bugReports
-              ? reportsRelaySettingsText
-              : reportsOffSettingsText(info.issuesUrl),
-          key: const Key('bug-tokens-off'),
+      return Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: DsPage.body,
+          child: NoticeBanner(
+            key: const Key('bug-tokens-off'),
+            tone: StatusTone.info,
+            text: info.bugReports
+                ? reportsRelaySettingsText
+                : reportsOffSettingsText(info.issuesUrl),
+          ),
         ),
       );
     }

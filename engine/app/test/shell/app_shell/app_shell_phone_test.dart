@@ -283,7 +283,7 @@ void main() {
     expect(bar.navMenu, isNotShown);
     expect(app.shell.sideMenuBesidePage, isTrue);
     expect(bar.baseButton, showsText('База: demo.db'));
-    expect(bar.paletteButton, showsText('Пошук і команди  Ctrl+K'));
+    expect(bar.paletteButton, showsText('Пошук і команди Ctrl+K'));
     final menu = await app.shell.openAppMenu();
     expect(
       menu.labels,

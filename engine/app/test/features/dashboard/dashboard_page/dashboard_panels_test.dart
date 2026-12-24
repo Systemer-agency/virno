@@ -149,19 +149,27 @@ void main() {
     expect(shiftIsoDate('2025-12-31', 1), '2026-01-01');
   });
 
-  testWidgets('1440×900: the top panels have one height, the key balances '
-      'are visible without scrolling', (tester) async {
+  testWidgets('1440×900: the key balances come first, the panels in a row '
+      'have one height, the organization is a strip across the page', (
+    tester,
+  ) async {
     final app = await pumpApp(tester, _rpc());
     tester.view.physicalSize = const Size(1440, 900);
     await tester.pumpAndSettle();
     final dash = app.harness(DashboardPageHarness.kind);
-    final heights = [
-      for (final k in ['dash-period', 'dash-closing', 'dash-org'])
-        dash.card(k).size.height,
-    ];
-    expect(heights[1], heights[0]);
-    expect(heights[2], heights[0]);
-    expect(dash.balancesCard.rect.bottom, lessThanOrEqualTo(900));
+    final balances = dash.balancesCard.rect;
+    final period = dash.periodCard.rect;
+    final closing = dash.closingCard.rect;
+    expect(balances.bottom, lessThan(period.top));
+    expect(closing.top, period.top);
+    expect(closing.height, period.height);
+    expect(closing.bottom, lessThanOrEqualTo(900));
+    expect(dash.vatCard.rect.top, dash.unpostedCard.rect.top);
+    expect(dash.vatCard.size.height, dash.unpostedCard.size.height);
+    final org = dash.orgCard.rect;
+    expect(org.left, balances.left);
+    expect(org.right, balances.right);
+    expect(org.height, lessThan(period.height));
   });
 
   testWidgets('the organization card shows the key requisites and links to '

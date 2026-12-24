@@ -303,9 +303,10 @@ void main() {
         final area = view.rect;
         final table = view.table.rect;
         final panel = view.panel.rect;
-        // The table edge to edge, the panel under it to the bottom gutter.
-        expect(table.left, area.left, reason: '$size');
-        expect(table.right, area.right, reason: '$size');
+        // The table on its sheet between the gutters of the page, the panel
+        // under it to the bottom one.
+        expect(table.left - area.left, DsPage.gutter, reason: '$size');
+        expect(area.right - table.right, DsPage.gutter, reason: '$size');
         expect(panel.top, greaterThanOrEqualTo(table.bottom), reason: '$size');
         expect(area.bottom - panel.bottom, DsPage.gutter, reason: '$size');
         expect(area.right - panel.right, DsPage.gutter, reason: '$size');

@@ -170,7 +170,6 @@ class _AppSheetState extends State<AppSheet>
         child: content,
       );
     }
-    final scheme = Theme.of(context).colorScheme;
     final shape = DsShape.of(context);
     // Not under the buttons the shell keeps over the dialogs.
     final room =
@@ -186,9 +185,7 @@ class _AppSheetState extends State<AppSheet>
     );
     final sheet = Material(
       key: _sheet,
-      color:
-          DialogTheme.of(context).backgroundColor ??
-          scheme.surfaceContainerHigh,
+      color: DsDialog.surface(context),
       elevation: shape.elevationDialog,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(

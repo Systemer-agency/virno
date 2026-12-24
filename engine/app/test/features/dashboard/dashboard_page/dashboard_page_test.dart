@@ -575,6 +575,7 @@ void main() {
     // A code that the server's menu does not have (unknown, or a report the
     // user may not run) is not offered.
     expect(dash.favouritesCard, hidesText('unknown_report'));
+    await dash.favourite('account_card').ensureVisible();
     await dash.favourite('account_card').tap();
     expect(app.location, '/reports/account_card');
   });

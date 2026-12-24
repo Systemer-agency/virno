@@ -111,27 +111,67 @@ class UserChip extends ConsumerWidget {
       onSelected: (v) => handleUserMenu(context, ref, v),
       // The keyboard walks the menu opened by a click too.
       itemBuilder: (_) => [ArrowMenu(entries: userMenuItems(user))],
+      borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: DsSpace.md),
+        padding: const EdgeInsets.symmetric(
+          horizontal: DsSpace.sm,
+          vertical: DsSpace.xs,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.person_outline,
-              size: DsSize.iconMd,
-              color: scheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: DsSpace.xs),
+            _Initials(user.name),
+            const SizedBox(width: DsSpace.md),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 160),
               child: Text(user.name, overflow: TextOverflow.ellipsis),
             ),
+            const SizedBox(width: DsSpace.xxs),
             Icon(
-              Icons.arrow_drop_down,
-              size: DsSize.dropdownIcon,
+              Icons.expand_more,
+              size: DsSize.iconMd,
               color: scheme.onSurfaceVariant,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The initials of the user in a circle of the accent («ОП»), read aloud by
+/// nobody: the name stands beside them.
+class _Initials extends StatelessWidget {
+  const _Initials(this.name);
+
+  final String name;
+
+  /// The first letters of the first two words of [name].
+  static String of(String name) => [
+    for (final word in name.trim().split(RegExp(r'\s+')).take(2))
+      if (word.isNotEmpty) word.characters.first.toUpperCase(),
+  ].join();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          shape: BoxShape.circle,
+        ),
+        child: SizedBox.square(
+          dimension: DsSize.fieldButton,
+          child: Center(
+            child: Text(
+              of(name),
+              maxLines: 1,
+              textScaler: TextScaler.noScaling,
+              style: DsText.badge(context)
+                  .copyWith(color: scheme.onPrimaryContainer),
+            ),
+          ),
         ),
       ),
     );

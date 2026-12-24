@@ -21,17 +21,16 @@ abstract final class AppTheme {
   static const rowHeight = DsSize.gridRow;
   static const headerHeight = DsSize.gridHeader;
 
-  /// The text font of every theme; headings in «virno» use the identity
-  /// font ([DsThemeSpec.headingFont]).
+  /// The font of the interface in every theme ([DsFont.text]).
   static const fontFamily = DsFont.text;
 
   /// The theme of [variant]; the default one ([AppThemeVariant.byDefault]).
   static ThemeData of([AppThemeVariant variant = AppThemeVariant.byDefault]) =>
       build(variant.spec);
 
-  /// The `ThemeData` of the theme [spec]: every colour, radius, shadow, heading
-  /// weight and heading font comes from [spec]; sizes, paddings and the text
-  /// font are tokens shared by all themes.
+  /// The `ThemeData` of the theme [spec]: every colour, radius, shadow and
+  /// heading weight comes from [spec]; sizes, paddings and the font are tokens
+  /// shared by all themes.
   static ThemeData build(DsThemeSpec spec) {
     final scheme = spec.scheme;
     final colors = spec.colors;
@@ -40,6 +39,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       // Bundled font with Cyrillic (pubspec.yaml): no CDN fonts needed.
       fontFamily: fontFamily,
+      fontFamilyFallback: const [DsFont.fallback],
       colorScheme: scheme,
       brightness: scheme.brightness,
       visualDensity: VisualDensity.compact,
@@ -54,26 +54,12 @@ abstract final class AppTheme {
         alpha: DsHover.pressedOpacity,
       ),
     );
-    final plain = base.textTheme.apply(
-      bodyColor: scheme.onSurface,
-      displayColor: scheme.onSurface,
+    final text = _untracked(
+      base.textTheme.apply(
+        bodyColor: scheme.onSurface,
+        displayColor: scheme.onSurface,
+      ),
     );
-    // Headings use the theme font (DsThemeSpec.headingFont) for the display,
-    // headline and title roles; letters the font lacks come from Liberation
-    // Sans. Body text, fields, buttons, grids and figures stay in Liberation
-    // Sans in every theme.
-    final text = spec.headingFont == fontFamily
-        ? plain
-        : plain.copyWith(
-            displayLarge: _heading(plain.displayLarge, spec.headingFont),
-            displayMedium: _heading(plain.displayMedium, spec.headingFont),
-            displaySmall: _heading(plain.displaySmall, spec.headingFont),
-            headlineLarge: _heading(plain.headlineLarge, spec.headingFont),
-            headlineMedium: _heading(plain.headlineMedium, spec.headingFont),
-            headlineSmall: _heading(plain.headlineSmall, spec.headingFont),
-            titleLarge: _heading(plain.titleLarge, spec.headingFont),
-            titleMedium: _heading(plain.titleMedium, spec.headingFont),
-          );
     final textTheme = text.copyWith(
       // Material 3 uses bodyLarge for TextField input, inline hints and
       // DropdownMenu, so it is set to the design system's field text, and typed
@@ -91,6 +77,7 @@ abstract final class AppTheme {
       titleLarge: text.titleLarge?.copyWith(
         fontSize: DsFontSize.headline,
         fontWeight: shape.headingWeight,
+        letterSpacing: DsFont.tight,
       ),
     );
     return base.copyWith(
@@ -107,8 +94,12 @@ abstract final class AppTheme {
         thickness: 1,
       ),
       inputDecorationTheme: DsFieldStyle.theme(scheme, colors, shape),
+      // A card is a sheet: the surface colour, a hairline and, in a theme with
+      // shadows, a hint of a shadow. Material's own card has the colour of the
+      // page (surfaceContainerLow) and would melt into it.
       cardTheme: CardThemeData(
-        elevation: 0,
+        color: scheme.surface,
+        elevation: shape.elevationSurface,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(shape.radiusCard),
@@ -120,20 +111,32 @@ abstract final class AppTheme {
       // forms one even line, and one icon size (DsSize.iconMd); screens never
       // size a button icon.
       filledButtonTheme: FilledButtonThemeData(
-        style: DsButtonStyle.base(
-          padding: DsButtonStyle.padding,
-          radius: shape.radiusControl,
-        ),
+        style:
+            DsButtonStyle.base(
+              padding: DsButtonStyle.padding,
+              radius: shape.radiusControl,
+            ).copyWith(
+              elevation: DsButtonStyle.lift(raised: shape.elevationSurface > 0),
+              backgroundBuilder: DsButtonStyle.sheen(shape.buttonSheen),
+              textStyle: WidgetStatePropertyAll(
+                text.labelLarge?.copyWith(
+                  fontSize: DsFontSize.body,
+                  fontWeight: DsFontWeight.strong,
+                ),
+              ),
+            ),
       ),
       // Outlined, text and icon buttons get the light DsHover fill on hover
       // (Material's 8 % is stronger). A filled button keeps Material's, because
       // its tonal variant has content of a different colour than the filled
       // one.
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: DsButtonStyle.base(
-          padding: DsButtonStyle.padding,
-          radius: shape.radiusControl,
-        ).copyWith(overlayColor: DsHover.overlay(scheme.primary)),
+        style: DsButtonStyle.outlined(scheme).merge(
+          DsButtonStyle.base(
+            padding: DsButtonStyle.padding,
+            radius: shape.radiusControl,
+          ),
+        ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: DsButtonStyle.base(
@@ -144,6 +147,11 @@ abstract final class AppTheme {
       iconButtonTheme: IconButtonThemeData(
         style: DsButtonStyle.icon.copyWith(
           overlayColor: DsHover.overlay(scheme.onSurfaceVariant),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(shape.radiusControl),
+            ),
+          ),
         ),
       ),
       // SegmentedButton ignores minimumSize: its height is 40 px plus the
@@ -166,12 +174,17 @@ abstract final class AppTheme {
               borderRadius: BorderRadius.circular(shape.radiusControl),
             ),
           ),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: DsButtonStyle.hairline(scheme)),
+          ),
           // The chosen segment in the accent, not the pale secondary
           // container.
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
                 ? scheme.primaryContainer
-                : null,
+                : states.contains(WidgetState.disabled)
+                ? null
+                : scheme.surface,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.disabled)
@@ -185,8 +198,11 @@ abstract final class AppTheme {
       // A menu that opens under a button (the theme list of the top bar,
       // `⋮`, the user menu): the corners of a card of the theme.
       popupMenuTheme: PopupMenuThemeData(
+        color: colors.overlay,
+        elevation: shape.elevationMenu,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(shape.radiusCard),
+          side: shape.overlaySide(scheme),
         ),
       ),
       menuButtonTheme: const MenuButtonThemeData(
@@ -201,6 +217,10 @@ abstract final class AppTheme {
         ),
       ),
       dialogTheme: DialogThemeData(
+        // The layer over the page; Material's own dialog has the grey of a
+        // grid header.
+        backgroundColor: colors.overlay,
+        barrierColor: scheme.scrim.withValues(alpha: DsOpacity.dialogScrim),
         titleTextStyle: text.titleMedium?.copyWith(
           fontSize: DsFontSize.title,
           fontWeight: shape.headingWeight,
@@ -223,7 +243,7 @@ abstract final class AppTheme {
         constraints: const BoxConstraints(maxWidth: DsSize.tooltipMaxWidth),
         decoration: BoxDecoration(
           color: colors.tooltip,
-          borderRadius: BorderRadius.circular(shape.radiusControl),
+          borderRadius: BorderRadius.circular(shape.radiusTooltip),
         ),
         // Material's own tooltip text (the body text of the localized theme at
         // the platform size, `Tooltip`), in the colour of the theme: Material's
@@ -261,6 +281,20 @@ abstract final class AppTheme {
       checkboxTheme: CheckboxThemeData(overlayColor: DsHover.none),
       radioTheme: RadioThemeData(overlayColor: DsHover.none),
       switchTheme: SwitchThemeData(overlayColor: DsHover.none),
+      // A scrollbar is a thin rounded thumb that darkens under the mouse; the
+      // width of its track stays Material's (the gutter of a grid).
+      scrollbarTheme: ScrollbarThemeData(
+        radius: const Radius.circular(DsRadius.control),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => scheme.onSurface.withValues(
+            alpha: states.contains(WidgetState.dragged)
+                ? 0.46
+                : states.contains(WidgetState.hovered)
+                ? 0.36
+                : 0.20,
+          ),
+        ),
+      ),
       listTileTheme: const ListTileThemeData(
         dense: true,
         visualDensity: VisualDensity.compact,
@@ -272,10 +306,28 @@ abstract final class AppTheme {
     );
   }
 
-  /// [style] in the heading font [family], Liberation Sans for a letter
-  /// the font has not.
-  static TextStyle? _heading(TextStyle? style, String family) =>
-      style?.copyWith(fontFamily: family, fontFamilyFallback: [fontFamily]);
+  /// [theme] without the tracking of Material: Inter Tight is spaced for the
+  /// screen as it is, and wider letters cost a dense table its columns.
+  static TextTheme _untracked(TextTheme theme) {
+    TextStyle? flat(TextStyle? style) => style?.copyWith(letterSpacing: 0);
+    return TextTheme(
+      displayLarge: flat(theme.displayLarge),
+      displayMedium: flat(theme.displayMedium),
+      displaySmall: flat(theme.displaySmall),
+      headlineLarge: flat(theme.headlineLarge),
+      headlineMedium: flat(theme.headlineMedium),
+      headlineSmall: flat(theme.headlineSmall),
+      titleLarge: flat(theme.titleLarge),
+      titleMedium: flat(theme.titleMedium),
+      titleSmall: flat(theme.titleSmall),
+      bodyLarge: flat(theme.bodyLarge),
+      bodyMedium: flat(theme.bodyMedium),
+      bodySmall: flat(theme.bodySmall),
+      labelLarge: flat(theme.labelLarge),
+      labelMedium: flat(theme.labelMedium),
+      labelSmall: flat(theme.labelSmall),
+    );
+  }
 
   /// The size of Material's tooltip text on [platform] (`Tooltip`): 12 on
   /// a desktop, 14 elsewhere.

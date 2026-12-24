@@ -63,8 +63,8 @@ enum ColumnRole {
   /// widest value.
   code,
 
-  /// A state drawn as a badge (`StatusBadge`): as wide as its widest value
-  /// with the icon and the padding of the badge.
+  /// A state drawn as a badge or a pill (`StatusBadge`, `StatusPill`): as wide
+  /// as its widest value with the icon and the padding around it.
   status,
 
   /// A mark: an icon, a check box, a small button. It is as wide as a control.
@@ -93,6 +93,7 @@ class GridColumn<T> {
     this.title,
     this.hiddenByDefault = false,
     this.sample,
+    this.strong = false,
     RowCardPlace? card,
     bool essential = false,
   }) : assert(
@@ -114,6 +115,10 @@ class GridColumn<T> {
   /// alone. A plain text column ([ColumnRole.text]) has none: it gives way
   /// first.
   final String? sample;
+
+  /// The [builder] of the column writes some values in bold (a delay in days):
+  /// a measured column is wide enough for them.
+  final bool strong;
 
   /// In a table whose columns the user chooses ([DenseTable.columnsPrefsId]),
   /// this column stays hidden until the user shows it in «Колонки…» («Змінив»
@@ -244,6 +249,18 @@ List<double> layoutColumns(
     ];
   }
   return [for (final w in widths) w ?? 0];
+}
+
+/// [widths] that fit [available] exactly when they are over it by no more than
+/// [slack]: the space of a grid may end in a part of a pixel (a card that takes
+/// a share of the page), and the least widths of its columns, whole pixels, then
+/// come out a part of a pixel wider. The widest column gives up the difference;
+/// a table wider than that keeps its widths and scrolls.
+List<double> trimSlack(List<double> widths, double available, double slack) {
+  final over = widths.fold<double>(0, (a, b) => a + b) - available;
+  if (over <= 0 || over > slack || widths.isEmpty) return widths;
+  final widest = widths.indexOf(widths.reduce(math.max));
+  return [for (final (i, w) in widths.indexed) i == widest ? w - over : w];
 }
 
 /// [cols] widened toward [oneLine], the widths of their labels on one line,
@@ -2015,6 +2032,8 @@ class DenseTableState<T> extends State<DenseTable<T>>
             total = widths.fold<double>(0, (a, b) => a + b);
           }
         }
+        widths = trimSlack(widths, place, _widthSlack);
+        total = widths.fold<double>(0, (a, b) => a + b);
         _shown = columns;
         _widthsNow = widths;
         // A label too wide for its column on one line wraps to two, and the
@@ -2477,7 +2496,7 @@ class DenseTableState<T> extends State<DenseTable<T>>
   double _measured(GridColumn<T> c) => _rowsNow()[c.id] ??= () {
     var w = _widest(c, sample: c.sample);
     if (c.role == ColumnRole.status && w > 0) {
-      w += DsStatus.icon + DsSpace.xs;
+      w += DsStatus.aroundLabel;
     }
     final now = math.max(w, _labelWidth(c));
     final kept = _measuredWidths[c.id] ?? 0;
@@ -2530,7 +2549,7 @@ class DenseTableState<T> extends State<DenseTable<T>>
       context,
       texts,
       numeric: c.numeric,
-      emphasis: widget.rowTextStyle != null,
+      emphasis: c.strong || widget.rowTextStyle != null,
     );
   }
 

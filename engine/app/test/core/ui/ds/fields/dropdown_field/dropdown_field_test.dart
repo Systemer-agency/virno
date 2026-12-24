@@ -335,5 +335,9 @@ void main() {
     final list = screen.first(DsDropdownHarness.kind);
     expect(list.value, '2026');
     expect(list.isEnabled, isFalse);
+    // Its value is read as any other: full ink on the grey of a read-only
+    // field, not the pale text of a control that is off.
+    expect(list.valueInk, list.colorScheme.onSurface);
+    expect(list.fill, DsColors.of(list.element).fieldReadOnlyFill);
   });
 }

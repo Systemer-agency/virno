@@ -386,36 +386,37 @@ class _DateEditorState extends State<_DateEditor> with PausableEditor {
                   hint: widget.readOnly ? null : dateInputHint,
                 )
               : _decoration(
-                  context,
-                  e,
-                  readOnly: widget.readOnly,
-                  error: _localError,
-                  suffix: widget.readOnly
-                      ? null
-                      : touch
-                      ? Builder(
-                          builder: (button) => DsFieldButton(
-                            id: e.buttonIdIn(context, 'calendar'),
-                            tooltip: 'Вибрати дату',
-                            icon: Icons.calendar_month_outlined,
-                            onPressed: () => unawaited(_menu(button)),
-                          ),
-                        )
-                      // Not a Tab / Enter stop: F4 opens it from the keyboard.
-                      : DsFieldButton(
-                          id: e.buttonIdIn(context, 'calendar'),
-                          tooltip: 'Календар',
-                          shortcut: const SingleActivator(
-                            LogicalKeyboardKey.f4,
-                          ),
-                          icon: Icons.calendar_month_outlined,
-                          onPressed: _pick,
-                        ),
-                ).copyWith(
-                  // A read-only field shows no input format.
-                  hintText: widget.readOnly ? e.meta.hint : dateInputHint,
-                  filled: widget.readOnly,
-                ),
+                      context,
+                      e,
+                      readOnly: widget.readOnly,
+                      error: _localError,
+                      suffix: widget.readOnly
+                          ? null
+                          : touch
+                          ? Builder(
+                              builder: (button) => DsFieldButton(
+                                id: e.buttonIdIn(context, 'calendar'),
+                                tooltip: 'Вибрати дату',
+                                icon: Icons.calendar_month_outlined,
+                                onPressed: () => unawaited(_menu(button)),
+                              ),
+                            )
+                          // Not a Tab / Enter stop: F4 opens it from the keyboard.
+                          : DsFieldButton(
+                              id: e.buttonIdIn(context, 'calendar'),
+                              tooltip: 'Календар',
+                              shortcut: const SingleActivator(
+                                LogicalKeyboardKey.f4,
+                              ),
+                              icon: Icons.calendar_month_outlined,
+                              onPressed: _pick,
+                            ),
+                    )
+                    .copyWith(
+                      // A read-only field shows no input format.
+                      hintText: widget.readOnly ? e.meta.hint : dateInputHint,
+                    )
+                    .readOnly(context, when: widget.readOnly),
           textInputAction: TextInputAction.next,
           onChanged: _onChanged,
           // Enter commits, then moves on after the answer to the edit

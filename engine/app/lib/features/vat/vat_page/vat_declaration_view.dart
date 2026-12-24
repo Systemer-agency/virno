@@ -91,7 +91,7 @@ class VatDeclarationView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(vatDeclarationProvider(_key));
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: DsPage.body,
       child: AsyncView<VatDeclaration>(
         value: value,
         onRetry: () => _reload(ref),

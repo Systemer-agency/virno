@@ -80,7 +80,7 @@ class _PageTitle extends StatelessWidget {
               Text(
                 sub,
                 key: PageFrame.subtitleKey,
-                style: DsText.caption(context),
+                style: DsText.captionMuted(context),
               ),
             )
           else
@@ -88,7 +88,7 @@ class _PageTitle extends StatelessWidget {
               OverflowText(
                 sub,
                 key: PageFrame.subtitleKey,
-                style: DsText.caption(context),
+                style: DsText.captionMuted(context),
               ),
             ),
       ],

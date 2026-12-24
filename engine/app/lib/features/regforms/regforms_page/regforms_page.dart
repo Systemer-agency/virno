@@ -565,7 +565,7 @@ class _FormsGrid extends StatelessWidget {
       child: withSemanticsId(
         'item:form:${report.key}',
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: DsPage.body,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

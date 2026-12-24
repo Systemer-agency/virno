@@ -33,6 +33,7 @@ void main() {
     double? iconTop;
     for (final code in shell.sections) {
       if (finger) {
+        await shell.revealSection(code);
         await shell.section(code).touch();
       } else {
         await shell.openSection(code);

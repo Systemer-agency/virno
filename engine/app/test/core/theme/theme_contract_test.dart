@@ -76,7 +76,12 @@ void main() {
         ]) {
           expect(r, inInclusiveRange(0, 20));
         }
-        for (final e in [f.elevationMenu, f.elevationCard, f.elevationDialog]) {
+        for (final e in [
+          f.elevationSurface,
+          f.elevationMenu,
+          f.elevationCard,
+          f.elevationDialog,
+        ]) {
           expect(e, greaterThanOrEqualTo(0));
         }
         // The tint of a selected menu entry is a fraction.
@@ -85,39 +90,25 @@ void main() {
     });
   }
 
-  test('the headings take the font of the theme, the text and the figures '
-      'Liberation Sans in every theme', () {
+  test('the whole interface is one font in every theme, with Liberation Sans '
+      'behind it for a character it lacks', () {
+    expect(AppTheme.fontFamily, 'Inter Tight');
+    expect(DsFont.fallback, 'Liberation Sans');
     for (final v in AppThemeVariant.values) {
       final t = AppTheme.of(v).textTheme;
-      for (final heading in [t.titleLarge, t.titleMedium, t.headlineSmall]) {
-        expect(heading?.fontFamily, v.spec.headingFont, reason: v.name);
-      }
-      for (final body in [
+      for (final style in [
+        t.titleLarge,
+        t.titleMedium,
+        t.headlineSmall,
         t.bodyLarge,
         t.bodyMedium,
         t.bodySmall,
         t.labelLarge,
       ]) {
-        expect(body?.fontFamily, AppTheme.fontFamily, reason: v.name);
+        expect(style?.fontFamily, AppTheme.fontFamily, reason: v.name);
+        expect(style?.fontFamilyFallback, [DsFont.fallback], reason: v.name);
       }
     }
-    // Only the theme of the identity has its own font for headings; a letter it
-    // lacks comes from Liberation Sans.
-    expect(
-      [
-        for (final v in AppThemeVariant.values)
-          if (v.spec.headingFont != AppTheme.fontFamily) v,
-      ],
-      [AppThemeVariant.virno],
-    );
-    expect(DsThemes.virno.headingFont, 'Inter Tight');
-    expect(
-      AppTheme.of(AppThemeVariant.virno)
-          .textTheme
-          .titleLarge
-          ?.fontFamilyFallback,
-      [AppTheme.fontFamily],
-    );
   });
 
   test('the default theme is «virno»', () {

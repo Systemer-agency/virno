@@ -14,13 +14,22 @@ import '../../../shell/routes.dart';
 // --- organization ------------------------------------------------------------
 
 class DashboardOrgCard extends ConsumerWidget {
-  const DashboardOrgCard({super.key, required this.org, this.opens = true});
+  const DashboardOrgCard({
+    super.key,
+    required this.org,
+    this.opens = true,
+    this.strip = false,
+  });
 
   final CatalogItem org;
 
   /// The user may view the organizations catalog, so the organization's card
   /// opens from here (what the user cannot view is not offered).
   final bool opens;
+
+  /// The details side by side over the whole width (a wide window), not one
+  /// under another.
+  final bool strip;
 
   /// The key details the card shows; the rest are in the organization's card
   /// («Усі реквізити →»). Each entry is a list of alternatives, and the first
@@ -60,11 +69,19 @@ class DashboardOrgCard extends ConsumerWidget {
     void open() => unawaited(
       context.push(AppRoutes.catalogItem(organizationCatalog, org.id!)),
     );
+    final all = keyedAction(
+      TextButton(
+        key: const Key('dash-org-all'),
+        onPressed: open,
+        child: const Text('Усі реквізити →'),
+      ),
+    );
     return TitledCard(
       key: const Key('dash-org'),
       title: 'Організація',
       icon: Icons.business_outlined,
       actions: [
+        if (opens && strip) all,
         if (opens)
           ToolbarIconButton(
             key: const Key('dash-org-open'),
@@ -77,19 +94,11 @@ class DashboardOrgCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           KeyValueList(
+            layout: strip ? KeyValueLayout.wrap : KeyValueLayout.lines,
             items: [for (final (label, value) in lines) KeyValue(label, value)],
           ),
-          if (opens)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: keyedAction(
-                TextButton(
-                  key: const Key('dash-org-all'),
-                  onPressed: open,
-                  child: const Text('Усі реквізити →'),
-                ),
-              ),
-            ),
+          if (opens && !strip)
+            Align(alignment: Alignment.centerLeft, child: all),
         ],
       ),
     );

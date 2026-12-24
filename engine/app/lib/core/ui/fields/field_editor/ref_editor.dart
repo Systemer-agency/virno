@@ -569,7 +569,7 @@ class _RefEditorState extends ConsumerState<_RefEditor> with PausableEditor {
                 e,
                 readOnly: true,
                 suffix: canOpen ? DsFieldActions(children: [open]) : null,
-              ).copyWith(filled: true),
+              ).readOnly(context),
               child: DsFieldText(hasValue ? _text : ''),
             ),
           ),
@@ -620,7 +620,7 @@ class _RefEditorState extends ConsumerState<_RefEditor> with PausableEditor {
                 ),
               ],
             ),
-          ).copyWith(filled: false),
+          ),
           onTap: () {
             if (!_listOpen) _openList('');
           },

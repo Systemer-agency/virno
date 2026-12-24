@@ -5,6 +5,7 @@ import '../../semantics_id.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
 import '../busy_button/busy_button.dart';
+import '../button_style.dart';
 
 /// A split button: the main part runs the default action, and the arrow opens
 /// the menu of the other variants.
@@ -80,7 +81,7 @@ class SplitButton extends StatelessWidget {
     final arrowEnabled = !busy && menuEnabled;
     final side = BorderSide(
       color: mainEnabled || arrowEnabled
-          ? scheme.outline
+          ? DsButtonStyle.hairline(scheme)
           : scheme.onSurface.withValues(alpha: 0.12),
     );
     Widget tip(String? message, Widget child) =>

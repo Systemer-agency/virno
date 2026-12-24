@@ -90,7 +90,7 @@ void main() {
         '«Зіпсована»: fieldHint (підказка в полі) / surface — #E5E7EB на '
             '#FFFFFF: 1,24 < 4,50',
         '«Зіпсована»: fieldHint (підказка в полі) / dialog — #E5E7EB на '
-            '#ECF1ED: 1,08 < 4,50',
+            '#FFFFFF: 1,24 < 4,50',
       ]);
     });
   });
@@ -178,6 +178,8 @@ List<DsThemeSpec> _spoilers(DsThemeSpec spec, Color what, Color on) {
     final colors = <DsColors>[
       if (v(c.page) case final x?) c.copyWith(page: x),
       if (v(c.navBackground) case final x?) c.copyWith(navBackground: x),
+      if (c.navBackgroundEnd == from) c.copyWith(navBackgroundEnd: to),
+      if (v(c.overlay) case final x?) c.copyWith(overlay: x),
       if (v(c.navForeground) case final x?) c.copyWith(navForeground: x),
       if (v(c.navMuted) case final x?) c.copyWith(navMuted: x),
       if (v(c.navSelectedForeground) case final x?)

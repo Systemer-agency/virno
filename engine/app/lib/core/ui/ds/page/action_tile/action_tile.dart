@@ -1,8 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../input_mode/input_mode.dart';
+import '../../buttons/key_cap/key_cap.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
@@ -95,17 +94,7 @@ class ActionTile extends StatelessWidget {
     String? key,
     bool hasIcon = true,
   }) {
-    var cap = 0.0;
-    if (key != null) {
-      final p = TextPainter(
-        text: TextSpan(text: key, style: _KeyCap.styleOf(context)),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      cap = math.max(DsWorkspace.keyCap, p.width + 2 * DsSpace.xs);
-      p.dispose();
-    }
+    final cap = key == null ? 0.0 : KeyCap.widthOf(context, key);
     return DsSpace.lg +
         (hasIcon ? DsSize.iconMd + DsSpace.md : 0) +
         (key != null ? DsSpace.md + cap : DsSpace.sm) +
@@ -164,7 +153,7 @@ class ActionTile extends StatelessWidget {
           Icon(Icons.expand_more, size: DsSize.iconMd, color: scheme.primary),
         ] else if (key != null) ...[
           const SizedBox(width: DsSpace.md),
-          _KeyCap(key, primary: primary),
+          KeyCap(key, color: primary ? scheme.onPrimaryContainer : null),
         ] else
           const SizedBox(width: DsSpace.sm),
       ],
@@ -212,43 +201,6 @@ class ActionTile extends StatelessWidget {
         child: tip == null || tip.isEmpty
             ? button
             : Tooltip(message: '$label — $tip', child: button),
-      ),
-    );
-  }
-}
-
-/// The key of a button, drawn as a small key cap.
-class _KeyCap extends StatelessWidget {
-  const _KeyCap(this.text, {required this.primary});
-
-  final String text;
-  final bool primary;
-
-  /// The text of a key cap: what [ActionTile.chrome] measures.
-  static TextStyle styleOf(BuildContext context) =>
-      DsText.caption(context).copyWith(fontFeatures: DsFont.tabularFigures);
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = primary ? scheme.onPrimaryContainer : scheme.onSurfaceVariant;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: color.withValues(alpha: DsWorkspace.keyCapEdge),
-        ),
-        borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: DsWorkspace.keyCap),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DsSpace.xs),
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: styleOf(context).copyWith(color: color),
-          ),
-        ),
       ),
     );
   }

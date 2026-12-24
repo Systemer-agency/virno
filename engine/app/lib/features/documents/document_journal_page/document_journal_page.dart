@@ -974,9 +974,10 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
           if (data.items.any((d) => d.partyRoleLabel != null))
             GridColumn(
               id: 'role',
+              // A word of a closed list, whole in every window.
+              role: ColumnRole.code,
               label: 'Роль',
               value: (d) => d.partyRoleLabel ?? '',
-              flex: 1,
             ),
           GridColumn(
             role: ColumnRole.amount,

@@ -424,6 +424,7 @@ class TreeTableState<T> extends State<TreeTable<T>> {
     return GridColumn<TreeRow<T>>(
       role: c.role,
       sample: c.sample,
+      strong: c.strong,
       label: c.label,
       value: (r) => c.value(r.node),
       builder: tree

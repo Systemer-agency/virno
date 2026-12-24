@@ -257,19 +257,18 @@ class PageFrame extends StatelessWidget {
         Container(
           constraints: const BoxConstraints(minHeight: DsPage.titleBarHeight),
           padding: DsPage.titleBarPadding,
+          // The title lies on the page itself, over the sheets of its content;
+          // the hairline parts them when the content scrolls under it.
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
+            color: DsColors.of(context).page,
             border: Border(
               bottom: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
           ),
-          // «virno»: the accent of the page's section as a bar over the
-          // bottom line; it is painted, not laid out, so the bar keeps its
-          // height in every theme.
+          // The accent of the page's section, fading along the hairline; it is
+          // painted, not laid out, so the bar keeps its height in every theme.
           foregroundDecoration: switch (DsColors.of(context).pageAccent) {
-            final accent? => BoxDecoration(
-              border: Border(bottom: BorderSide(color: accent, width: 2)),
-            ),
+            final accent? => DsAccentLine(accent),
             null => null,
           },
           child: _TitleBar(

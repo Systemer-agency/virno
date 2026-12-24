@@ -61,7 +61,7 @@ void main() {
   });
 
   group('Інтерфейс', () {
-    testWidgets('the switch lists every theme, the stored one is chosen and '
+    testWidgets('a card for every theme, the stored one is chosen and '
         'the theme is kept on this computer', (tester) async {
       final rpc = settingsRpc();
       final app = await pumpApp(
@@ -72,13 +72,10 @@ void main() {
       final view = app.harness(InterfaceSettingsViewHarness.kind);
       // Every theme of the registry: the stored one (that of the suite,
       // OBLIK_TEST_THEME; «virno» by default) is chosen and described under
-      // the switch.
+      // the cards.
       final chosen = testThemeVariant.spec;
       expect(view.theme.selectedLabel, chosen.label);
-      final list = await view.theme.open();
-      expect(list.labels, [for (final t in DsThemes.all) t.label]);
-      expect(list.checked, [chosen.label]);
-      await view.keys.escape();
+      expect(view.theme.labels, [for (final t in DsThemes.all) t.label]);
       expect(view.themeDescription, startsWith(chosen.description));
       expect(view.themeDescription, endsWith('на цьому комп\'ютері.'));
       expect(view.accent, chosen.scheme.primary);

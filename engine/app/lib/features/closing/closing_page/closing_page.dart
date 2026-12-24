@@ -1026,7 +1026,12 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
       mainAxisSize: pane == null ? MainAxisSize.max : MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+          padding: const EdgeInsets.fromLTRB(
+            DsPage.gutter,
+            DsSpace.lg,
+            DsPage.gutter,
+            DsSpace.xs,
+          ),
           child: Focus(
             focusNode: _gridFocus,
             autofocus: true,
@@ -1152,7 +1157,12 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
             ),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      padding: const EdgeInsets.fromLTRB(
+        DsPage.gutter,
+        DsSpace.md,
+        DsPage.gutter,
+        DsPage.gutter,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: pane == null ? MainAxisSize.max : MainAxisSize.min,
@@ -1482,6 +1492,9 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
                                     previewedStep?.diagnostics ??
                                     step.diagnostics,
                                 period: month.period,
+                                checked:
+                                    previewedStep != null ||
+                                    step.status != ClosingStepStatus.pending,
                                 emptyText: previewedStep != null
                                     ? 'Зауважень немає'
                                     : step.status == ClosingStepStatus.pending

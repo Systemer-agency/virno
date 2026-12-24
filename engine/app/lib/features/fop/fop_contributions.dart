@@ -18,7 +18,7 @@ final fopContributions = <Contribution>[
   // single tax, over the key balances of the dashboard.
   dashboardPanel.add(
     DashboardPanel(
-      place: DashboardPlace.overBalances,
+      place: DashboardPlace.underOverview,
       applies: (profile) => profile.isFop || profile.paysSingleTax,
       // The single tax panel that the card leads to.
       shows: const [

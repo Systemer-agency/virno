@@ -128,7 +128,7 @@ void main() {
       final panels = dashboardPanelsOf(_all);
       expect(
         [for (final p in panels) p.place],
-        [DashboardPlace.besideUnposted, DashboardPlace.overBalances],
+        [DashboardPlace.besideUnposted, DashboardPlace.underOverview],
       );
       const llc = OrgProfile(vatPayer: true);
       const fop = OrgProfile(

@@ -234,7 +234,7 @@ class _DsTraceTableState extends State<DsTraceTable> {
       height: DsGrid.rowHeight,
       // Opaque, like `SimpleTable` rows, so the stripes look the same on a card
       // and on a page.
-      color: style.rowColor(row) ?? style.scheme.surface,
+      color: style.rowColor(row),
       child: _cells(
         widths,
         (c) => Text(

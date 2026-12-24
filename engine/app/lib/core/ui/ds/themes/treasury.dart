@@ -212,6 +212,7 @@ abstract final class TreasuryTheme {
     // A list and a card of the cascade lie flat, outlined by a line of
     // `outlineVariant` (flatOverlays) with a hint of a shadow; a dialog has
     // a light navy shadow.
+    elevationSurface: 0,
     elevationMenu: 2,
     elevationCard: 2,
     elevationDialog: 4,

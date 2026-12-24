@@ -542,19 +542,18 @@ class _DsDropdownFieldState<T> extends State<DsDropdownField<T>> {
         labelText: widget.label,
         errorText: widget.errorText,
         helperText: widget.helperText,
-        enabled: _enabled,
+        // A list that cannot be changed still says its value: it looks like any
+        // other read-only field (grey, in full ink), only its arrow is pale.
         suffixIcon: Icon(
           _open ? Icons.arrow_drop_up : Icons.arrow_drop_down,
           size: DsSize.dropdownIcon,
           color: _enabled
               ? scheme.onSurfaceVariant
-              : scheme.onSurface.withValues(alpha: 0.38),
+              : scheme.onSurface.withValues(alpha: DsOpacity.disabled),
         ),
-      ),
+      ).readOnly(context, when: !_enabled),
       child: DefaultTextStyle(
-        style: _enabled
-            ? style
-            : style.copyWith(color: scheme.onSurface.withValues(alpha: 0.38)),
+        style: style,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         softWrap: false,

@@ -107,6 +107,7 @@ class _UserRightsDialogState extends ConsumerState<UserRightsDialog> {
               Expanded(
                 child: ListBuilder<EffectivePermission>(
                   id: 'admin.userRights',
+                  inset: false,
                   value: rows,
                   rowKey: (p) => p.code,
                   focusNode: _table,

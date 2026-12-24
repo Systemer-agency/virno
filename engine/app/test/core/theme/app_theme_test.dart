@@ -53,18 +53,18 @@ void main() {
       final s = AppTheme.of().colorScheme;
       expect(s, DsThemes.virno.scheme);
       expect(s.brightness, Brightness.light);
-      expect(s.primary, const Color(0xFF1B5546));
+      expect(s.primary, const Color(0xFF17594A));
       expect(s.onPrimary, const Color(0xFFFFFFFF));
-      expect(s.primaryContainer, const Color(0xFFEAE4FB));
+      expect(s.primaryContainer, const Color(0xFFECE8FD));
       expect(s.secondary, const Color(0xFF4F665D));
       expect(s.error, const Color(0xFFB3261E));
       expect(s.surface, const Color(0xFFFFFFFF));
       expect(s.onSurface, const Color(0xFF17201D));
-      expect(s.surfaceContainerLow, const Color(0xFFF5F8F5));
-      expect(s.surfaceContainerHigh, const Color(0xFFECF1ED));
-      expect(s.onSurfaceVariant, const Color(0xFF4F5C57));
-      expect(s.outline, const Color(0xFF78867F));
-      expect(s.outlineVariant, const Color(0xFFD9DFD9));
+      expect(s.surfaceContainerLow, const Color(0xFFF5F8F7));
+      expect(s.surfaceContainerHigh, const Color(0xFFF2F6F4));
+      expect(s.onSurfaceVariant, const Color(0xFF55635D));
+      expect(s.outline, const Color(0xFF84918B));
+      expect(s.outlineVariant, const Color(0xFFE0E7E3));
       expect(s.inverseSurface, const Color(0xFF12382F));
       expect(s.inversePrimary, const Color(0xFFC8B6F6));
     });
@@ -73,9 +73,11 @@ void main() {
       final theme = AppTheme.of();
       final c = theme.extension<DsColors>()!;
       expect(c, same(DsColors.virno));
-      expect(c.page, const Color(0xFFF5F8F5));
+      expect(c.page, const Color(0xFFF5F8F7));
       // The fir menu of the identity: not a yellow one (not as in 1С).
-      expect(c.navBackground, const Color(0xFF12382F));
+      expect(c.navBackground, const Color(0xFF164439));
+      expect(c.navBackgroundEnd, const Color(0xFF0C2A23));
+      expect(c.navGlow, const Color(0x3879DDB6));
       expect(c.navForeground, const Color(0xFFDDE5E0));
       // The selected section is a crocus pill, the same in every section.
       expect(c.navSelectedBackground, const Color(0xFFC8B6F6));
@@ -89,14 +91,14 @@ void main() {
       expect(c.focusRing, const Color(0xFF5A3FBF));
       expect(c.debit, const Color(0xFF1F5C94));
       expect(c.credit, const Color(0xFF8A4B08));
-      expect(c.grandTotal, const Color(0xFF1B5546));
-      expect(c.gridStripe, const Color(0xFFF7FAF8));
+      expect(c.grandTotal, const Color(0xFF17594A));
+      expect(c.gridStripe, const Color(0xFFF9FBFA));
       expect(c.aiMark, const Color(0xFFA6257F));
       expect(c.pageAccent, isNull);
       // A dark menu takes lighter accents than a white page.
       expect(c.pageAccents, hasLength(AccountingArea.values.length));
       expect(c.accents, hasLength(AccountingArea.values.length));
-      expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F8F5));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F8F7));
     });
 
     test('the tones', () {
@@ -118,16 +120,25 @@ void main() {
       expect(f, same(DsShape.virno));
       expect(
         [f.radiusControl, f.radiusCard, f.radiusDialog, f.radiusNavItem],
-        [12, 16, 20, 14],
+        [10, 16, 20, 12],
       );
       expect(
         [DsRadius.control, DsRadius.card, DsRadius.dialog, DsRadius.navItem],
-        [12, 16, 20, 14],
+        [10, 16, 20, 12],
       );
       expect(f.pillRadius, isNull);
       expect(f.pillShape, const StadiumBorder());
-      expect([f.elevationMenu, f.elevationCard, f.elevationDialog], [6, 10, 4]);
-      expect(f.flatOverlays, isFalse);
+      expect(
+        [
+          f.elevationSurface,
+          f.elevationMenu,
+          f.elevationCard,
+          f.elevationDialog,
+        ],
+        [1.5, 10, 14, 18],
+      );
+      expect(f.flatOverlays, isTrue);
+      expect(f.buttonSheen, 0.10);
       expect(f.gridStripes, isTrue);
       expect(f.gridColumnRules, isFalse);
       expect(f.gridRowRules, isFalse);
@@ -148,6 +159,7 @@ void main() {
         theme.dialogTheme.shape,
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(f.radiusDialog),
+          side: BorderSide(color: theme.colorScheme.outlineVariant),
         ),
       );
       expect(theme.dialogTheme.elevation, f.elevationDialog);

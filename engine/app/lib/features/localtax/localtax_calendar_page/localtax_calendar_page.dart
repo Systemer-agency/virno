@@ -99,7 +99,7 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
       onRetry: () => ref.invalidate(localTaxCalendarProvider(key)),
       data: (rows) => _tableOverDetails(
         context: context,
-        table: _table(rows),
+        table: GridSheet(child: _table(rows)),
         details: _Details(obligation: _selected ?? rows.firstOrNull),
       ),
     );

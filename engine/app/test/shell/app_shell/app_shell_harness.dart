@@ -7,12 +7,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/shell/app_shell/app_shell.dart';
 import 'package:oblik/shell/app_shell/top_bar/top_bar.dart';
 
 import '../../core/ui/theme_picker/theme_picker_harness.dart';
 import '../../harness_core/harness.dart';
+import 'nav_highlight/nav_highlight_harness.dart';
 
 class AppShellHarness extends Harness {
   AppShellHarness(super.tester, super.root, super.description);
@@ -48,27 +48,15 @@ class AppShellHarness extends Harness {
   Future<void> openSection(String code) async {
     if (!section(code).exists && navMenuButton.exists) {
       await openNavMenu();
-      await _scrollDrawerTo(code);
     }
+    await revealSection(code);
     await section(code).tap();
   }
 
-  /// Scrolls the drawer of a phone to the entry of the section [code]
-  /// (a phone held landscape does not show the whole menu).
-  Future<void> _scrollDrawerTo(String code) async {
-    final entry = find.byKey(Key('nav-$code'));
-    if (entry.evaluate().isNotEmpty) return;
-    await tester.scrollUntilVisible(
-      entry,
-      DsSize.button,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const Key('nav-drawer')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
+  /// Scrolls the menu to the entry of the section [code], if it does not show it
+  /// (a low window, a phone held landscape).
+  Future<void> revealSection(String code) async {
+    if (!section(code).isVisible) await section(code).ensureVisible();
   }
 
   /// «☰» of the top bar: the side menu of a phone (`nav-menu`).
@@ -353,16 +341,13 @@ class SideNavigationHarness extends Harness {
   /// The bounds of the entry of section [code].
   Rect entryRectOf(String code) => tester.getRect(find.byKey(Key('nav-$code')));
 
-  /// The bounds of the entry fill of section [code]: its `Material`, painted
-  /// with `DsColors.navSelectedFill` when the entry is selected (otherwise
-  /// transparent, with the same box).
-  Rect fillRectOf(String code) => tester.getRect(
-    find
-        .ancestor(
-          of: find.byKey(Key('nav-$code')),
-          matching: find.byType(Material),
-        )
-        .first,
+  /// The mark under the selected entry.
+  NavHighlightHarness get highlight => first(NavHighlightHarness.kind);
+
+  /// The bounds of the mark of section [code]: where it is painted when the
+  /// section is the selected one.
+  Rect fillRectOf(String code) => highlight.rectOf(
+    widgetAs<SideNavigation>().sections.indexWhere((s) => s.code == code),
   );
 
   /// The bounds of the icon in the entry of section [code].
@@ -418,33 +403,13 @@ class SideNavigationHarness extends Harness {
   /// panel with labels).
   double get width => size.width;
 
-  /// The key (`nav-<code>`) of the entry painted as selected: its
-  /// `Material` has the fill `DsColors.navSelectedFill` of the theme (the
-  /// other entries are transparent).
+  /// The key (`nav-<code>`) of the entry painted as selected: the one the mark
+  /// lies under.
   String? get paintedSelectedKey {
-    final colors = DsColors.of(element);
-    final sections = widgetAs<SideNavigation>().sections;
-    for (final e in descendantsOf(element)) {
-      final key = e.widget.key;
-      if (e.widget is! InkWell ||
-          key is! ValueKey<String> ||
-          !key.value.startsWith('nav-')) {
-        continue;
-      }
-      Material? material;
-      e.visitAncestorElements((a) {
-        if (a.widget is Material) {
-          material = a.widget as Material;
-          return false;
-        }
-        return true;
-      });
-      final code = key.value.substring(4);
-      final section = sections.where((s) => s.code == code).firstOrNull;
-      if (section != null &&
-          material?.color == colors.navSelectedFill(section)) {
-        return key.value;
-      }
+    final mark = highlight.drawnRect;
+    if (mark == null) return null;
+    for (final s in widgetAs<SideNavigation>().sections) {
+      if (entryRectOf(s.code).contains(mark.center)) return 'nav-${s.code}';
     }
     return null;
   }

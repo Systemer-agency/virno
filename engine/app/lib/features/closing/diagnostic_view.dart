@@ -268,6 +268,7 @@ class DiagnosticList extends StatelessWidget {
     required this.diagnostics,
     this.period,
     this.emptyText = 'Зауважень немає',
+    this.checked = true,
     this.onNavigate,
     this.shrinkWrap = false,
     this.semanticsId,
@@ -282,6 +283,10 @@ class DiagnosticList extends StatelessWidget {
   final List<Diagnostic> diagnostics;
   final Period? period;
   final String emptyText;
+
+  /// Whether there was a check at all: only then an empty list has the green
+  /// tick; «Крок ще не виконувався» has the icon of a step to be done.
+  final bool checked;
   final VoidCallback? onNavigate;
   final bool shrinkWrap;
 
@@ -318,7 +323,10 @@ class DiagnosticList extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.check_circle_outline, color: scheme.posted, size: 18),
+            if (checked)
+              Icon(Icons.check_circle_outline, color: scheme.posted, size: 18)
+            else
+              Icon(Icons.schedule, color: scheme.onSurfaceVariant, size: 18),
             const SizedBox(width: 8),
             Text(emptyText, style: TextStyle(color: scheme.onSurfaceVariant)),
           ],

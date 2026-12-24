@@ -275,13 +275,7 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
                     )
                   : Card(
                       clipBehavior: Clip.antiAlias,
-                      child: _file(
-                        context,
-                        org,
-                        selectedId,
-                        date,
-                        phone: phone,
-                      ),
+                      child: _file(context, org, selectedId, date),
                     );
               // A phone has no room for the list beside the file, so the list
               // goes above it.
@@ -412,16 +406,10 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
     ),
   );
 
-  /// The file of [employee] on [date]: its tabs, with «На дату» at the end of
-  /// the tab strip. On a [phone] the date is above the tabs, so the strip keeps
-  /// its width for the tabs.
-  Widget _file(
-    BuildContext context,
-    String org,
-    String employee,
-    String date, {
-    required bool phone,
-  }) {
+  /// The file of [employee] on [date]: «На дату» above its tabs. A field has a
+  /// label on its frame, so it does not fit the strip of the tabs, and the strip
+  /// keeps its width for them.
+  Widget _file(BuildContext context, String org, String employee, String date) {
     final key = (org: org, employee: employee, date: date);
     final value = ref.watch(personalCardProvider(key));
     final dateField = SizedBox(
@@ -446,7 +434,6 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
         for (final t in PersonalFileTab.values)
           AppTab(t.label, key: Key('personal-file-tab-${t.name}')),
       ],
-      trailing: [if (!phone) dateField],
       children: [
         for (final t in PersonalFileTab.values)
           AsyncView<PersonalCard>(
@@ -456,7 +443,6 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
           ),
       ],
     );
-    if (!phone) return tabs;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

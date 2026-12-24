@@ -202,6 +202,7 @@ abstract final class InkwellTheme {
     radiusNavItem: 3,
     // A status pill takes the radius of a control.
     pillRadius: 3,
+    elevationSurface: 0,
     elevationMenu: 8,
     elevationCard: 12,
     elevationDialog: 6,

@@ -50,8 +50,7 @@ class InterfaceSettingsViewHarness extends Harness {
   WidgetHarness pref(String name) =>
       byKey(WidgetHarness.kind, Key('pref-$name'));
 
-  /// «Тема оформлення»: the theme picker field, with the same list as the
-  /// palette of the top bar.
+  /// «Тема оформлення»: the cards of the themes.
   ThemePickerHarness get theme =>
       byKey(ThemePickerHarness.kind, const Key('pref-theme'));
 

@@ -149,6 +149,10 @@ abstract final class DsGrid {
   /// the range is kept but inactive.
   static const double rangeOpacityUnfocused = 0.08;
 
+  /// How strong the fill of the selected row is while the grid does not have the
+  /// keyboard, against the fill of a grid that has it.
+  static const double selectionUnfocused = 0.55;
+
   /// Space under the rows of a grid wider than its window for the horizontal
   /// scroll thumb, so that it covers no row.
   static const double thumbPlace = DsSpace.lg;
@@ -220,13 +224,16 @@ class GridStyle {
   TextStyle get creditText => TextStyle(color: colors.credit);
 
   /// The background of a row: the selection, else a stripe on odd rows (in a
-  /// theme with stripes, `DsShape.gridStripes`). [position] is the displayed
+  /// theme with stripes, `DsShape.gridStripes`), else the sheet: a row is paper
+  /// on whatever page the grid lies. [position] is the displayed
   /// position, so stripes follow the screen, not the data. [focused] tells
   /// whether the grid has keyboard focus.
-  Color? rowColor(int position, {bool selected = false, bool focused = true}) =>
+  Color rowColor(int position, {bool selected = false, bool focused = true}) =>
       selected
       ? selectionColor(focused: focused)
-      : (position.isOdd && shape.gridStripes ? colors.gridStripe : null);
+      : (position.isOdd && shape.gridStripes
+            ? colors.gridStripe
+            : scheme.surface);
 
   /// The x of the edges between the columns of [widths] laid out from 0:
   /// where a grid paints its vertical rules ([rowBackground],
@@ -307,10 +314,15 @@ class GridStyle {
   Color get _ruleColor => scheme.outlineVariant;
 
   /// The single selection colour of all grids: the selected row of a list or
-  /// document table, the current cell of a report. Muted when the grid does not
-  /// have the focus.
-  Color selectionColor({required bool focused}) =>
-      focused ? scheme.gridSelection : scheme.surfaceContainerHighest;
+  /// document table, the current cell of a report. Paler when the grid does not
+  /// have the focus, still the same hue, so the row stays the row the user
+  /// left.
+  Color selectionColor({required bool focused}) => focused
+      ? scheme.gridSelection
+      : Color.alphaBlend(
+          scheme.gridSelection.withValues(alpha: DsGrid.selectionUnfocused),
+          scheme.surface,
+        );
 
   /// The «just changed» mark of a row at [level] (1 at its peak, 0 gone): the
   /// theme accent ([DsGrid.markOpacity]). A row that was saved, posted or

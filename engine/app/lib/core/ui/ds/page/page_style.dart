@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:oblik/core/ui/ds/ds.dart';
+
 import '../tokens/ds_tokens.dart';
 
 /// Geometry of a page body («Сторінки й
 /// вкладки»): one gutter for lists, forms, settings and dashboards alike.
 abstract final class DsPage {
   /// Gutter of a page body: between the window edge (or the title bar) and
-  /// the content. Lists, forms, settings and reports use the same one.
-  static const double gutter = DsSpace.lg;
+  /// the content, which starts under the title of the page. Lists, forms,
+  /// settings and reports use the same one.
+  static const double gutter = DsSpace.xl;
 
   /// Padding of a page body ([gutter] on every side): `PageFrame(padded:
   /// true)`, or `ListView(padding: DsPage.body)` for a scrolling body.
@@ -72,7 +75,10 @@ abstract final class DsWorkspace {
   static const double keyCap = 18;
 
   /// How strong the edge of a key cap is against the text of its button.
-  static const double keyCapEdge = 0.45;
+  static const double keyCapEdge = 0.28;
+
+  /// How strong the fill of a key cap is against the text of its button.
+  static const double keyCapFill = 0.07;
 
   // --- «Потребує уваги» ---------------------------------------------------
 
@@ -93,10 +99,6 @@ abstract final class DsWorkspace {
   /// tooltip).
   static const int signalTextLines = 3;
 
-  /// Width of the tone stripe along the left edge of a tile: the tone shows as
-  /// a stripe, not as a fill of the whole tile.
-  static const double signalStripe = 3;
-
   /// Rows of tiles shown before «Ще N».
   static const int signalRows = 2;
 
@@ -107,11 +109,15 @@ abstract final class DsWorkspace {
   static const double signalBadge = 40;
 
   /// The font size of the number of a tile (tabular figures).
-  static const double signalNumberSize = 24;
+  static const double signalNumberSize = 22;
 
   /// The minimum width of the number of a tile, so that names start at the same
   /// position in tiles with one-digit and two-digit numbers.
-  static const double signalNumberMin = 28;
+  static const double signalNumberMin = 24;
+
+  /// The height of the block of the tone behind the number of a tile: the tone
+  /// is a small block, not a fill of the whole tile.
+  static const double signalNumberBlock = 36;
 
   // --- the title bar ------------------------------------------------------
 

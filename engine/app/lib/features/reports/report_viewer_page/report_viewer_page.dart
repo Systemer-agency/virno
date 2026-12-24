@@ -1249,7 +1249,10 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
   Widget _breadcrumbs(BuildContext context) {
     return Container(
       key: const Key('report-breadcrumbs'),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DsPage.gutter,
+        vertical: DsSpace.xs,
+      ),
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -1593,7 +1596,12 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
   }
 
   /// The padding around a report table.
-  static const _tablePadding = EdgeInsets.fromLTRB(12, 4, 12, 12);
+  static const _tablePadding = EdgeInsets.fromLTRB(
+    DsPage.gutter,
+    DsSpace.xs,
+    DsPage.gutter,
+    DsPage.gutter,
+  );
 
   Widget _resultTable(ReportResult result, ReportFrame frame) {
     return Padding(

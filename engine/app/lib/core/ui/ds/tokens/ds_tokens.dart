@@ -37,14 +37,17 @@ abstract final class DsRadius {
   /// Thin bars: the grip of a divider, a progress bar.
   static const double bar = 2;
 
+  /// A key cap: as small as a letter, so its corner is small in every theme.
+  static const double keyCap = 5;
+
   /// Buttons, fields.
-  static const double control = 12;
+  static const double control = 10;
 
   /// Cards, panels.
   static const double card = 16;
 
   /// Corner radius of a side menu entry.
-  static const double navItem = 14;
+  static const double navItem = 12;
 
   /// Dialogs: a soft rounded sheet.
   static const double dialog = 20;
@@ -68,7 +71,10 @@ abstract final class DsFontSize {
   static const double title = 15;
 
   /// Page titles.
-  static const double headline = 18;
+  static const double headline = 20;
+
+  /// The one figure a card is about: an amount of the dashboard.
+  static const double display = 24;
 }
 
 /// Font weights. Text is [regular]; [strong] marks a heading, a total or
@@ -79,17 +85,21 @@ abstract final class DsFontWeight {
   static const strong = FontWeight.w600;
 }
 
-/// Font families and features beyond the theme's text font.
+/// Font families and figure features.
 abstract final class DsFont {
-  /// The text font of every theme: Liberation Sans, also the font of the print
-  /// forms (pubspec.yaml).
-  static const text = 'Liberation Sans';
+  /// The font of the whole interface in every theme: Inter Tight, the font of
+  /// the identity (pubspec.yaml). Its line metrics are those of Liberation Sans
+  /// and its tabular figures are no wider, so a line of text and a column of
+  /// amounts take the same room as in the print forms.
+  static const text = 'Inter Tight';
 
-  /// The identity font of virno: Inter Tight, used for the headings of the
-  /// theme «virno» (`DsThemeSpec.headingFont`). A character missing from
-  /// its subset (Latin, Cyrillic, punctuation, currency, arrows and
-  /// mathematical signs) comes from [text].
-  static const brand = 'Inter Tight';
+  /// The font of what [text] lacks (italics, a character outside its subset),
+  /// also the font of the print forms: Liberation Sans.
+  static const fallback = 'Liberation Sans';
+
+  /// The tracking of a page title and a large figure: large letters stand closer
+  /// than the letters of the text.
+  static const double tight = -0.3;
 
   /// Machine text: XML, JSON, codes of a file, hashes.
   static const mono = 'monospace';
@@ -162,6 +172,12 @@ abstract final class DsSize {
 
   /// Height of the small preview of a screenshot (the bug report dialog).
   static const double screenshotPreview = 140;
+
+  /// Side of the block of the accent behind a pictogram (`IconMark`).
+  static const double iconMark = 26;
+
+  /// The mark of an empty state: the one icon of an empty space.
+  static const double iconMarkLg = 52;
 
   /// Icon sizes. [iconMd] is the icon of every button and menu entry.
   static const double iconSm = 16;
@@ -353,6 +369,15 @@ abstract final class DsOpacity {
   /// module over the page): `ColorScheme.scrim` at this opacity once the layer
   /// is fully in (Material 3: 32 %).
   static const double scrim = 0.32;
+
+  /// The barrier under a dialog: a little deeper than under a drawer, so that
+  /// the white sheet of the dialog stands apart from the white cards of the
+  /// page.
+  static const double dialogScrim = 0.42;
+
+  /// The ink of what does not answer now (the arrow of a locked list), over the
+  /// colour it stands on (Material 3: 38 %).
+  static const double disabled = 0.38;
 }
 
 /// Durations of the reactions and motion of the interface.
@@ -458,6 +483,20 @@ abstract final class DsDuration {
   /// [DsMotion.standard].
   static const navResize = expand;
 
+  /// The mark of the selected section sliding to another entry of the side menu:
+  /// a way of a few entries (medium2, [DsMotion.standard]).
+  static const navSelect = Duration(milliseconds: 280);
+
+  /// A block of a page coming in with the page (`DsEntrance`): a short rise with
+  /// [DsMotion.enter] (medium3), each block [entranceStep] after the one before
+  /// it.
+  static const entrance = Duration(milliseconds: 380);
+  static const entranceStep = Duration(milliseconds: 45);
+
+  /// A figure of the dashboard drawing itself (the ring of the closed months, the
+  /// line of a balance): long enough to see it grow (long4, [DsMotion.standard]).
+  static const draw = Duration(milliseconds: 700);
+
   /// The «just changed» mark appearing on a row, a field or a block (after a
   /// save, after a copy): quick, so it is noticed immediately (short3).
   static const highlightIn = Duration(milliseconds: 150);
@@ -551,6 +590,9 @@ abstract final class DsMotion {
   /// of Material 3 (30 dp): enough to see the direction, not a slide of the
   /// whole width.
   static const double tabShift = DsSpace.xxl;
+
+  /// How far a block of a page rises as it comes in (`DsEntrance`).
+  static const double entranceRise = DsSpace.lg;
 
   /// The curve of a page coming in: [standard]. The page starts moving gently
   /// and settles softly: in a window 1440 px wide its fastest frame moves it

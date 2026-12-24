@@ -8,6 +8,7 @@ import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../../tokens/ds_tone.dart';
+import '../lift_card/lift_card.dart';
 import '../page_style.dart';
 
 /// What a [SignalTile] currently shows.
@@ -146,96 +147,78 @@ class SignalTile extends StatelessWidget {
       : null;
 
   /// The tile of a wider window, [DsWorkspace.signalTileHeight] high in every
-  /// state: the tone stripe along its left edge, the number in large tabular
-  /// figures beside the name, and the server's sentence under them, in at most
-  /// [DsWorkspace.signalTextLines] lines (in full in its tooltip).
+  /// state: the number in large tabular figures on a block of its tone, the name
+  /// beside it, and the server's sentence under them, in at most
+  /// [DsWorkspace.signalTextLines] lines (in full in its tooltip). A tile that
+  /// opens its list rises under the mouse ([LiftCard]).
   Widget _tile(BuildContext context, SignalTileState state) {
-    final scheme = Theme.of(context).colorScheme;
     final tone = state == SignalTileState.failed ? StatusTone.error : this.tone;
-    final stripe = tone == StatusTone.neutral
-        ? scheme.primary
-        : scheme.toneColor(tone);
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        focusNode: focusNode,
-        onTap: state == SignalTileState.value ? onPressed : null,
-        // The tile is focusable in every state, so Tab and the arrows also
-        // reach «Повторити» on a failed one.
-        canRequestFocus: true,
-        // At least the height of the token; a longer name or sentence makes the
-        // tile taller (never cut across a line), and the row of the grid makes
-        // its tiles as high as the tallest one (AttentionBlock).
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: DsWorkspace.signalTileHeight,
+    return LiftCard(
+      focusNode: focusNode,
+      onTap: state == SignalTileState.value ? onPressed : null,
+      // The tile is focusable in every state, so Tab and the arrows also reach
+      // «Повторити» on a failed one.
+      canRequestFocus: true,
+      // At least the height of the token; a longer name or sentence makes the
+      // tile taller (never cut across a line), and the row of the grid makes its
+      // tiles as high as the tallest one (AttentionBlock).
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: DsWorkspace.signalTileHeight,
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            DsSpace.lg,
+            DsSpace.md + DsSpace.xxs,
+            DsSpace.xs,
+            DsSpace.md,
           ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: BorderDirectional(
-                start: BorderSide(
-                  color: stripe,
-                  width: DsWorkspace.signalStripe,
-                ),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                DsSpace.lg,
-                DsSpace.md,
-                DsSpace.xs,
-                DsSpace.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      DsDataSwitcher(
-                        state: state,
-                        child: _number(context, state, tone),
-                      ),
-                      const SizedBox(width: DsSpace.md),
-                      // Two lines beside the number, as high as the number.
-                      Expanded(
-                        child: Text(
-                          label,
-                          style: DsText.strong(context),
-                          maxLines: DsWorkspace.signalLabelLines,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      ?_retryButton(state),
-                      ?_explainButton(),
-                    ],
+                  DsDataSwitcher(
+                    state: state,
+                    child: _number(context, state, tone),
                   ),
-                  const SizedBox(height: DsSpace.xxs),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: DsSpace.md),
-                    child: DsDataSwitcher(
-                      state: state,
-                      child: _sentence(
-                        context,
-                        state,
-                        lines: DsWorkspace.signalTextLines,
-                      ),
+                  const SizedBox(width: DsSpace.sm),
+                  // Two lines beside the number, as high as the number.
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: DsText.strong(context),
+                      maxLines: DsWorkspace.signalLabelLines,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  ?_retryButton(state),
+                  ?_explainButton(),
                 ],
               ),
-            ),
+              const SizedBox(height: DsSpace.sm),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: DsSpace.md),
+                child: DsDataSwitcher(
+                  state: state,
+                  child: _sentence(
+                    context,
+                    state,
+                    lines: DsWorkspace.signalTextLines,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  /// The number of a tile: large tabular figures in the tone colour (the text
-  /// colour for the neutral tone). If computing it failed, an error icon is
-  /// shown.
+  /// The number of a tile: large tabular figures on a block of the tone. If
+  /// computing it failed, an error icon is shown.
   Widget _number(BuildContext context, SignalTileState state, StatusTone tone) {
     final scheme = Theme.of(context).colorScheme;
     final style = DsText.title(context).copyWith(
@@ -243,25 +226,37 @@ class SignalTile extends StatelessWidget {
       fontWeight: DsFontWeight.strong,
       fontFeatures: DsFont.tabularFigures,
     );
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: DsWorkspace.signalNumberMin),
-      child: switch (state) {
-        SignalTileState.failed => Icon(
-          Icons.error_outline,
-          size: DsSize.iconLg,
-          color: scheme.toneColor(StatusTone.error),
-        ),
-        SignalTileState.value => Text(
-          countText(count!),
-          key: const Key('signal-count'),
-          maxLines: 1,
-          style: style.copyWith(
-            color: tone == StatusTone.neutral
-                ? scheme.onSurface
-                : scheme.toneColor(tone),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.toneContainer(tone),
+        borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DsSpace.md),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: DsWorkspace.signalNumberMin,
+            minHeight: DsWorkspace.signalNumberBlock,
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: switch (state) {
+              SignalTileState.failed => Icon(
+                Icons.error_outline,
+                size: DsSize.iconLg,
+                color: scheme.onToneContainer(StatusTone.error),
+              ),
+              SignalTileState.value => Text(
+                countText(count!),
+                key: const Key('signal-count'),
+                maxLines: 1,
+                style: style.copyWith(color: scheme.onToneContainer(tone)),
+              ),
+            },
           ),
         ),
-      },
+      ),
     );
   }
 

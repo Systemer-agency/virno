@@ -209,7 +209,10 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
               Expanded(
                 child: _tableOverDetails(
                   context: context,
-                  table: _table(rows),
+                  table: GridSheet(
+                    margin: GridSheet.underToolbar,
+                    child: _table(rows),
+                  ),
                   details: _Details(line: selected),
                 ),
               ),

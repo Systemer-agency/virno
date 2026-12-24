@@ -152,6 +152,11 @@ class ClosingPageHarness extends Harness {
   WidgetHarness get previewedNote =>
       byKey(WidgetHarness.kind, const Key('diagnostics-previewed'));
 
+  /// Whether the diagnostics have the green tick of a step checked without
+  /// remarks.
+  bool get diagnosticsAreClean =>
+      diagnostics.hasIcon(Icons.check_circle_outline);
+
   /// The selected step's diagnostics (including the empty text).
   WidgetHarness get diagnostics =>
       first(WidgetHarness.ofType<DiagnosticList>());

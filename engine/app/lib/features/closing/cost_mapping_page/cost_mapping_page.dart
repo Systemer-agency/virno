@@ -151,15 +151,17 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Закриття місяця списує витрати класу 8 на рахунки 23, 91–94 за '
-            'цими рядками. Діє найточніший рядок: стаття і підрозділ, далі '
-            'лише стаття, далі лише підрозділ. Якщо рядка немає — рахунок '
-            'витрат підрозділу, далі рахунок статті витрат.',
-            key: const Key('cost-mapping-hint'),
-            style: DsText.muted(context),
+          Padding(
+            padding: DsPage.toolbar,
+            child: Text(
+              'Закриття місяця списує витрати класу 8 на рахунки 23, 91–94 за '
+              'цими рядками. Діє найточніший рядок: стаття і підрозділ, далі '
+              'лише стаття, далі лише підрозділ. Якщо рядка немає — рахунок '
+              'витрат підрозділу, далі рахунок статті витрат.',
+              key: const Key('cost-mapping-hint'),
+              style: DsText.muted(context),
+            ),
           ),
-          const SizedBox(height: DsSpace.md),
           Expanded(
             child: ListBuilder<CostMappingRow>(
               id: 'closing.costMapping',

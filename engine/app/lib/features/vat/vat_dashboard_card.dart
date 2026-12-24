@@ -179,7 +179,7 @@ class DashboardVatCard extends ConsumerWidget {
                     id: 'number',
                     label: 'ПН',
                     value: (d) => d.number,
-                    flex: 2,
+                    flex: 3,
                   ),
                   GridColumn(
                     id: 'deadline',
@@ -189,6 +189,9 @@ class DashboardVatCard extends ConsumerWidget {
                   ),
                   GridColumn(
                     id: 'daysLeft',
+                    // The delay is what the row is read for: never cut.
+                    role: ColumnRole.code,
+                    strong: true,
                     label: 'Залишилось',
                     value: (d) => deadlineText(d.daysLeft(today)),
                     builder: (context, d) {
@@ -211,13 +214,12 @@ class DashboardVatCard extends ConsumerWidget {
                         ),
                       );
                     },
-                    flex: 2,
                   ),
                   GridColumn(
                     id: 'status',
                     label: 'Стан ЄРПН',
                     value: (d) => vatStatusLabel(d.status),
-                    flex: 2,
+                    flex: 3,
                   ),
                 ],
               ),

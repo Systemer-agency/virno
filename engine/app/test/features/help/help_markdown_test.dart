@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oblik/core/models/server_enums.g.dart';
 import 'package:oblik/features/help/help_markdown.dart';
 import 'package:oblik/features/help/help_models.dart';
 import 'package:oblik/features/help/help_page/help_page.dart';
@@ -32,6 +33,24 @@ keywords: [реалізація, 361]
 ''';
 
 void main() {
+  test('whom a page concerns: the front matter names the kinds of an '
+      'organization as `legal` and `fop`', () {
+    final both = parseHelpDocument('sales', page).meta;
+    expect(both.concerns(OrgKind.legal), isTrue);
+    expect(both.concerns(OrgKind.fop), isTrue);
+    final legal = parseHelpDocument(
+      'assets',
+      page.replaceFirst('[legal, fop]', '[legal]'),
+    ).meta;
+    expect(legal.concerns(OrgKind.legal), isTrue);
+    expect(legal.concerns(OrgKind.fop), isFalse);
+    final everyone = parseHelpDocument(
+      'platform',
+      page.replaceFirst('orgKinds: [legal, fop]\n', ''),
+    ).meta;
+    expect(everyone.concerns(OrgKind.fop), isTrue);
+  });
+
   test('front matter, blocks and anchors', () {
     final doc = parseHelpDocument('sales', page);
     expect(doc.meta.title, 'Продаж');

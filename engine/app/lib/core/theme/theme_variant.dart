@@ -12,17 +12,16 @@ import '../ui/ds/themes/ds_themes.dart';
 /// [name] is the code stored on this computer (`ui.theme`) and the code of the
 /// theme ([DsThemeSpec.code]).
 enum AppThemeVariant {
-  /// The product identity and the default theme: a fir menu, a light page, fir
-  /// buttons and links, violet focus, large rounded corners, Inter Tight
-  /// headings.
+  /// The product identity and the default theme: a fir menu, white sheets on a
+  /// light page, fir buttons and links, violet focus, large rounded corners.
   virno(DsThemes.virno),
 
   /// A banking ledger: a navy menu with a brass mark, a white working
   /// area, ruled grids, square corners.
   treasury(DsThemes.treasury),
 
-  /// A dark evening interface in Monokai colours: a warm graphite background,
-  /// light text, a blue accent and yellow marks, soft corners without shadows.
+  /// The identity at night: a fir so deep that it is almost black, mint buttons
+  /// and links, a crocus cursor, large rounded corners without shadows.
   evening(DsThemes.evening),
 
   /// The ledger book: almost white paper with green rules, blue and red

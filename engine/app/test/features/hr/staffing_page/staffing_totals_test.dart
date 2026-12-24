@@ -18,8 +18,8 @@ import 'staffing_page_harness.dart';
 /// square glyphs of the test font.
 Future<void> _loadAppFont() async {
   final loader = FontLoader(AppTheme.fontFamily);
-  for (final f in ['Regular', 'Bold']) {
-    final bytes = File('assets/fonts/LiberationSans-$f.ttf').readAsBytesSync();
+  for (final f in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    final bytes = File('assets/fonts/InterTight-$f.ttf').readAsBytesSync();
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await loader.load();

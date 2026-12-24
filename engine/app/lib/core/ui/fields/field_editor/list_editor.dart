@@ -205,7 +205,7 @@ class _AccountListEditorState extends State<_AccountListEditor>
                   icon: Icons.more_horiz,
                   onPressed: () => unawaited(_pick()),
                 ),
-        ).copyWith(filled: widget.readOnly),
+        ).readOnly(context, when: widget.readOnly),
         // Enter commits and moves to the next field.
         textInputAction: TextInputAction.next,
         onChanged: _onChanged,

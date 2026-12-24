@@ -15,14 +15,14 @@ export 'treasury.dart';
 /// them all.
 abstract final class DsThemes {
   /// «virno», the default, follows the identity of the product: a fir menu,
-  /// a light page, fir buttons and links, a violet focus, big rounded corners,
-  /// Inter Tight in the headings.
+  /// white sheets on a light page, fir buttons and links, a violet focus, big
+  /// rounded corners.
   static const virno = VirnoTheme.spec;
 
   /// «Скарбниця»: a banking ledger, a navy menu, ruled grids.
   static const treasury = TreasuryTheme.spec;
 
-  /// «Вечірня», the dark one (the colours of Monokai).
+  /// «Вечірня», the dark one: the identity of the product at night.
   static const evening = EveningTheme.spec;
 
   /// «Каламар», the ledger book: ivory paper, blue-grey rules, two inks.

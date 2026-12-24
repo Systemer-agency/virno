@@ -146,6 +146,78 @@ abstract final class DsButtonStyle {
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
   );
 
+  /// The light on a filled button: its top is [sheen] lighter than its bottom,
+  /// whatever its colour (the primary one, a tonal one, the red of a destructive
+  /// action). `null` for a flat button; nothing on a disabled one.
+  static ButtonLayerBuilder? sheen(double sheen) => sheen <= 0
+      ? null
+      : (context, states, child) =>
+            states.contains(WidgetState.disabled) || child == null
+            ? child ?? const SizedBox.shrink()
+            : DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: sheen),
+                      Colors.white.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+                child: child,
+              );
+
+  /// The shadow of a filled button in a theme with shadows ([raised]): a hint
+  /// of it at rest, more under the mouse, none under a press, as if the button
+  /// went down.
+  static WidgetStateProperty<double> lift({required bool raised}) =>
+      WidgetStateProperty.resolveWith((states) {
+        if (!raised ||
+            states.contains(WidgetState.disabled) ||
+            states.contains(WidgetState.pressed)) {
+          return 0;
+        }
+        return states.contains(WidgetState.hovered) ? 4 : 1;
+      });
+
+  /// The edge of a neutral control on the page (an outlined button, a switch of
+  /// segments): between the hairline of a card and the outline of a field.
+  static Color hairline(ColorScheme scheme) =>
+      Color.lerp(scheme.outlineVariant, scheme.outline, 0.45)!;
+
+  /// An outlined button, the neutral action of a toolbar: a white sheet with a
+  /// hairline, the text of the page and a muted icon. The accent stays with
+  /// the one filled button beside it.
+  static ButtonStyle outlined(ColorScheme scheme) {
+    final line = hairline(scheme);
+    Color fade(Color c, Set<WidgetState> states) =>
+        states.contains(WidgetState.disabled)
+        ? scheme.onSurface.withValues(alpha: DsOpacity.disabled)
+        : c;
+    return ButtonStyle(
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) => fade(scheme.onSurface, states),
+      ),
+      iconColor: WidgetStateProperty.resolveWith(
+        (states) => fade(scheme.onSurfaceVariant, states),
+      ),
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? Colors.transparent
+            : scheme.surfaceContainerLowest,
+      ),
+      side: WidgetStateProperty.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.disabled)
+              ? scheme.outlineVariant
+              : line,
+        ),
+      ),
+      overlayColor: DsHover.overlay(scheme.onSurface),
+    );
+  }
+
   /// Icon buttons of the theme: a [DsSize.button] square, a
   /// [DsSize.iconMd] glyph.
   static const ButtonStyle icon = ButtonStyle(
@@ -185,7 +257,10 @@ abstract final class DsButtonStyle {
           foregroundColor: scheme.onError,
         ),
         DsButtonKind.outlined =>
-          OutlinedButton.styleFrom(foregroundColor: scheme.error).copyWith(
+          OutlinedButton.styleFrom(
+            foregroundColor: scheme.error,
+            iconColor: scheme.error,
+          ).copyWith(
             overlayColor: DsHover.overlay(scheme.error),
             side: WidgetStateProperty.resolveWith(
               (states) => BorderSide(
