@@ -1,0 +1,8 @@
+# What the image is built from is the source only (deploy/Dockerfile).
+.git
+/target
+/print-samples
+/docs
+engine/app/build
+**/.dart_tool
+deploy/.env

@@ -3,7 +3,7 @@
 //! setting (`OBLIK_BUG_RELAY_URL`, compiled in with `option_env!` by the release script
 //! `build.sh`); the same variable at run time overrides it (a test against a fake backend). A build
 //! that names no address and has no repositories set at start ([`super::github`]) takes no reports:
-//! the program sends the user to the public issues page.
+//! the program sends the user to the support page.
 //!
 //! What is sent: the text the user wrote, the contact they gave, the versions of the program and
 //! the system, the screen, the technical journal (`client` and `server` of the report, as the user
