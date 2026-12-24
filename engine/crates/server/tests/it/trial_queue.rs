@@ -720,24 +720,26 @@ async fn a_computation_behind_a_computation_keeps_its_patience_for_the_writes() 
 async fn a_computation_under_writes_gives_way_after_its_patience() {
     let (c, dir, _, file) = with_stubs("oblik-trial-computation-patience-", "demo_trade").await;
     let t = trade_of(&c, dir.path(), &file);
+    // The computation takes a second: a short one could end between two writes of a slow machine.
+    let (n, _) = long_rows(&c).await;
     let stop = AtomicBool::new(false);
     let writers = join_all((0..2).map(|w| {
         let (c, stop, posted) = (&c, &stop, &t.posted);
         async move {
-            let mut n = 0usize;
+            let mut done = 0usize;
             while !stop.load(Ordering::SeqCst) {
-                let doc = &posted[(w + 2 * n) % posted.len()];
+                let doc = &posted[(w + 2 * done) % posted.len()];
                 let (v, _) = timed(c, "doc.post", json!({"id": doc})).await;
                 assert!(v.get("error").is_none(), "doc.post: {v:#}");
-                n += 1;
+                done += 1;
             }
-            n
+            done
         }
     }));
     let asked = async {
         tokio::time::sleep(Duration::from_millis(500)).await;
         let began = std::time::Instant::now();
-        let (v, _) = timed(&c, "trialstub.count", json!({"n": 1000})).await;
+        let (v, _) = timed(&c, "trialstub.count", json!({"n": n})).await;
         let took = began.elapsed();
         stop.store(true, Ordering::SeqCst);
         (v, took)
