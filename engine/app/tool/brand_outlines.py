@@ -1,8 +1,9 @@
 """The outlines of the logo of virno for the client.
 
-Reads the path and the view box of assets/brand/logo.svg (made by tool/brand_marks.py) and writes
-lib/core/ui/ds/brand/brand_outlines.dart: the path in absolute coordinates, exact in decimals, one
-segment on a line. Run from engine/app after the logo changes, then `dart format lib`:
+Reads the two paths (the letters, the check mark) and the view box of assets/brand/logo.svg (made by
+tool/brand_marks.py) and writes lib/core/ui/ds/brand/brand_outlines.dart: the paths in absolute
+coordinates, exact in decimals, one segment on a line. Run from engine/app after the logo changes,
+then `dart format lib`:
 
     python3 tool/brand_outlines.py lib/core/ui/ds/brand/brand_outlines.dart
 
@@ -10,6 +11,7 @@ test/core/ui/ds/brand/brand_outlines_test.dart reads the SVG files and compares.
 """
 import re, sys
 from decimal import Decimal as D
+from brand_marks import bounds, segments
 def paths(fn):
     s=open(fn).read()
     return [m[1] for m in re.finditer(r'<path [^>]*d="([^"]*)"',s)]
@@ -47,20 +49,24 @@ def dart(segs):
         nums=[str(code[c])]+[format(v.normalize(),'f') if v!=0 else '0' for v in a]
         lines.append('    '+', '.join(nums)+',')
     return '\n'.join(lines)
-logo=absolute(paths('assets/brand/logo.svg')[0])
+letters,tick=(absolute(p) for p in paths('assets/brand/logo.svg'))
+# the box of the drawn check mark, not of the handles of its curves (what `Path.getBounds` gives)
+box=', '.join(f'{round(v,1)+0:g}' for v in bounds(segments(paths('assets/brand/logo.svg')[1])))
 width,height=re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"',open('assets/brand/logo.svg').read()).groups()
 open(sys.argv[1],'w').write(f"""import 'package:material_ui/material_ui.dart';
 
 /// The logo of virno as vector outlines, from `assets/brand/logo.svg`: the
-/// word «virno» on one line, the mark of the program and the name of the theme
-/// «virno» in the list of themes (the letter «v» on a square is only for the
-/// icons). `tool/brand_marks.py` makes the file from the outlines of the font
-/// Inter Tight; the outlines here are its path in absolute coordinates
-/// (`brand_outlines_test.dart` reads the file and compares). `BrandLogo` and
-/// `BrandWordmark` paint them at any size: there is no image to load, the logo
-/// appears in the first frame, and no number is parsed at run time.
-/// `tool/brand_outlines.py` generates this file: change the SVG file, not
-/// these numbers.
+/// word «virno» on one line with a small check mark in place of the letter «v»
+/// («checked»), the mark of the program and the name of the theme «virno» in
+/// the list of themes. The check mark is an outline of its own: it has its own
+/// colour, and alone it marks the narrow menu and the icons.
+/// `tool/brand_marks.py` makes the file from the master of the brand book
+/// (`docs/brand/logos/halochka-mala`); the outlines here are its paths in
+/// absolute coordinates (`brand_outlines_test.dart` reads the file and
+/// compares). `BrandLogo` and `BrandWordmark` paint them at any size: there is
+/// no image to load, the logo appears in the first frame, and no number is
+/// parsed at run time. `tool/brand_outlines.py` generates this file: change the
+/// SVG file, not these numbers.
 ///
 /// An outline is a flat list of segments: [move] x y, [line] x y, [cubic] x1 y1
 /// x2 y2 x y, [close].
@@ -74,13 +80,22 @@ abstract final class BrandOutlines {{
   /// The view box of the logo.
   static const logoSize = Size({width}, {height});
 
+  /// The box of the check mark in it.
+  static const tickBox = Rect.fromLTRB({box});
+
   // The numbers of the outlines stay as generated: a segment code and its
   // coordinates on a line, not one number on a line.
   // dart format off
 
-  /// The letters of the logo (`logo.svg`).
-  static const logo = <double>[
-{dart(logo)}
+  /// The letters of the logo after the check mark (the first path of
+  /// `logo.svg`).
+  static const letters = <double>[
+{dart(letters)}
+  ];
+
+  /// The check mark, the «v» of the logo (the second path of `logo.svg`).
+  static const tick = <double>[
+{dart(tick)}
   ];
   // dart format on
 

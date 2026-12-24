@@ -1057,7 +1057,7 @@ class _Frame extends ConsumerWidget {
     // Where a problem cannot be reported before login, the card says to report
     // it after signing in.
     final reports = _reportsHere(ref);
-    // The page of the theme under the card (the light warm grey of «virno»).
+    // The page of the theme under the card (the misty grey of «virno»).
     return ColoredBox(
       color: DsColors.of(context).page,
       child: Center(
@@ -1072,8 +1072,9 @@ class _Frame extends ConsumerWidget {
               mark: BrandWordmark(
                 key: const Key('login-logo'),
                 label: BrandLogo.name,
-                height: 28,
+                height: 24,
                 color: BrandLogo.colorOnSurface(context),
+                tickColor: BrandLogo.tickOnSurface(context),
               ),
               // Where the server accepts it, a problem can be reported before
               // the login too.

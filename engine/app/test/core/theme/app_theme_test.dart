@@ -53,55 +53,59 @@ void main() {
       final s = AppTheme.of().colorScheme;
       expect(s, DsThemes.virno.scheme);
       expect(s.brightness, Brightness.light);
-      expect(s.primary, const Color(0xFF7D1A2E));
+      expect(s.primary, const Color(0xFF1B5546));
       expect(s.onPrimary, const Color(0xFFFFFFFF));
-      expect(s.primaryContainer, const Color(0xFFF7E6E8));
-      expect(s.secondary, const Color(0xFFA8520F));
-      expect(s.error, const Color(0xFFB0183C));
+      expect(s.primaryContainer, const Color(0xFFEAE4FB));
+      expect(s.secondary, const Color(0xFF4F665D));
+      expect(s.error, const Color(0xFFB3261E));
       expect(s.surface, const Color(0xFFFFFFFF));
-      expect(s.onSurface, const Color(0xFF2B1D20));
-      expect(s.surfaceContainerLow, const Color(0xFFF8F6F5));
-      expect(s.surfaceContainerHigh, const Color(0xFFF3EEEC));
-      expect(s.onSurfaceVariant, const Color(0xFF625457));
-      expect(s.outline, const Color(0xFF8F807D));
-      expect(s.outlineVariant, const Color(0xFFECE4E1));
-      expect(s.inverseSurface, const Color(0xFF3A2328));
-      expect(s.inversePrimary, const Color(0xFFFE8A3D));
+      expect(s.onSurface, const Color(0xFF17201D));
+      expect(s.surfaceContainerLow, const Color(0xFFF5F8F5));
+      expect(s.surfaceContainerHigh, const Color(0xFFECF1ED));
+      expect(s.onSurfaceVariant, const Color(0xFF4F5C57));
+      expect(s.outline, const Color(0xFF78867F));
+      expect(s.outlineVariant, const Color(0xFFD9DFD9));
+      expect(s.inverseSurface, const Color(0xFF12382F));
+      expect(s.inversePrimary, const Color(0xFFC8B6F6));
     });
 
     test('the roles beyond the scheme', () {
       final theme = AppTheme.of();
       final c = theme.extension<DsColors>()!;
       expect(c, same(DsColors.virno));
-      expect(c.page, const Color(0xFFF8F6F5));
-      // A light warm grey menu, one plane with the page: not a yellow one
-      // (not as in 1С).
-      expect(c.navBackground, const Color(0xFFF5F2F1));
-      expect(c.navForeground, const Color(0xFF4A3A3D));
-      expect(c.navSelectedBackground, isNull);
-      expect(c.navSelectedTint, 0.14);
-      expect(c.navSelectedBar, isNull);
-      expect(c.navBrand, const Color(0xFF6C1021));
+      expect(c.page, const Color(0xFFF5F8F5));
+      // The fir menu of the identity: not a yellow one (not as in 1С).
+      expect(c.navBackground, const Color(0xFF12382F));
+      expect(c.navForeground, const Color(0xFFDDE5E0));
+      // The selected section is a crocus pill, the same in every section.
+      expect(c.navSelectedBackground, const Color(0xFFC8B6F6));
+      expect(c.navSelectedBar, const Color(0xFF5A3FBF));
+      // The logo: white and crocus on the fir, fir and violet on a sheet.
+      expect(c.navBrand, const Color(0xFFFFFFFF));
+      expect(c.navBrandTick, const Color(0xFFC8B6F6));
+      expect(c.surfaceBrand, const Color(0xFF12382F));
+      expect(c.surfaceBrandTick, const Color(0xFF5A3FBF));
       expect(c.topBarBackground, const Color(0xFFFFFFFF));
-      expect(c.focusRing, const Color(0xFFD9452A));
-      expect(c.debit, const Color(0xFF1F6A73));
-      expect(c.credit, const Color(0xFFA2441C));
-      expect(c.grandTotal, const Color(0xFF7D1A2E));
-      expect(c.gridStripe, const Color(0xFFFAF8F7));
-      expect(c.aiMark, const Color(0xFF9C1F8F));
+      expect(c.focusRing, const Color(0xFF5A3FBF));
+      expect(c.debit, const Color(0xFF1F5C94));
+      expect(c.credit, const Color(0xFF8A4B08));
+      expect(c.grandTotal, const Color(0xFF1B5546));
+      expect(c.gridStripe, const Color(0xFFF7FAF8));
+      expect(c.aiMark, const Color(0xFFA6257F));
       expect(c.pageAccent, isNull);
-      expect(c.pageAccents, isEmpty);
+      // A dark menu takes lighter accents than a white page.
+      expect(c.pageAccents, hasLength(AccountingArea.values.length));
       expect(c.accents, hasLength(AccountingArea.values.length));
-      expect(theme.scaffoldBackgroundColor, const Color(0xFFF8F6F5));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F8F5));
     });
 
     test('the tones', () {
       final theme = AppTheme.of();
       final t = theme.extension<DsTones>()!;
       expect(t, same(DsThemes.virno.tones));
-      expect(t.success, const Color(0xFF28744A));
-      expect(t.warning, const Color(0xFF9A5A00));
-      expect(t.favourite, const Color(0xFFB86412));
+      expect(t.success, const Color(0xFF1E7347));
+      expect(t.warning, const Color(0xFF8A5A00));
+      expect(t.favourite, const Color(0xFF9A7400));
       final s = theme.colorScheme;
       expect(s.toneColor(StatusTone.success), t.success);
       expect(s.toneContainer(StatusTone.warning), t.warningContainer);
@@ -258,8 +262,8 @@ void main() {
       expect(c.debit, isNot(c.credit));
     });
 
-    test('the navigation panel is light and its text reads', () {
-      expect(_luminance(c.navBackground), greaterThan(0.85));
+    test('the navigation panel is dark and its text reads', () {
+      expect(_luminance(c.navBackground), lessThan(0.05));
       expect(c.navForeground, _contrastAtLeast(4.5, c.navBackground));
       expect(c.navBrand, _contrastAtLeast(4.5, c.navBackground));
       for (final area in _areas) {
@@ -274,10 +278,12 @@ void main() {
     test('every area has an accent seen on the panel and on a page', () {
       for (final area in _areas) {
         final accent = c.accentOf(area);
+        final onPage = c.pageAccentOf(area);
         expect(accent, isNotNull, reason: '$area');
+        expect(onPage, isNotNull, reason: '$area');
         // Icons and a 2 px bar: non-text contrast (WCAG 1.4.11) ≥ 3.
         expect(accent, _contrastAtLeast(3, c.navBackground), reason: '$area');
-        expect(accent, _contrastAtLeast(3, s.surface), reason: '$area');
+        expect(onPage, _contrastAtLeast(3, s.surface), reason: '$area');
       }
     });
 
@@ -291,12 +297,15 @@ void main() {
         'accent': 'SPACE_TRAVEL',
       });
       expect(unknown.accent, isNull);
-      const service = Color(0xFF85695F);
+      const service = Color(0xFFBCC9C2);
       expect(c.accentOf(unknown.accent), service);
       expect(c.accentOf(null), c.accentOf(AccountingArea.service));
       expect(c.navIcon(unknown, selected: false), service);
       final page = DsColors.withPageAccent(theme, unknown);
-      expect(page.extension<DsColors>()!.pageAccent, service);
+      expect(
+        page.extension<DsColors>()!.pageAccent,
+        c.pageAccentOf(AccountingArea.service),
+      );
     });
 
     test('the theme of a page with the same accent is the same theme: the '

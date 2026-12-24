@@ -90,29 +90,34 @@ void main() {
     });
   }
 
-  testWidgets('the panel of icons shows the logo smaller in its middle, '
-      'the panel with labels the logo at the left', (tester) async {
-    final rail = await pumpApp(
-      tester,
-      standardRpc(),
-      window: const Size(1024, 768),
-    );
-    var nav = rail.shell.sideNavigation;
-    expect(nav.logo.size.height, BrandLogo.compactHeight);
-    expect(nav.logo.size.width, lessThan(nav.rect.width - 16));
-    expect(nav.logo.center.dx, closeTo(nav.rect.center.dx, 0.01));
-    expect(nav.logo.center.dy, closeTo(nav.brandBand.center.dy, 0.01));
+  testWidgets(
+    'the panel of icons shows the check mark of the logo in its middle, '
+    'the panel with labels the logo at the left',
+    (tester) async {
+      final rail = await pumpApp(
+        tester,
+        standardRpc(),
+        window: const Size(1024, 768),
+      );
+      var nav = rail.shell.sideNavigation;
+      expect(nav.logo.markOnly, isTrue);
+      expect(nav.logo.size.height, BrandLogo.compactHeight);
+      expect(nav.logo.size.width, lessThan(nav.rect.width - 16));
+      expect(nav.logo.center.dx, closeTo(nav.rect.center.dx, 0.01));
+      expect(nav.logo.center.dy, closeTo(nav.brandBand.center.dy, 0.01));
 
-    final wide = await pumpApp(
-      tester,
-      standardRpc(),
-      window: const Size(1440, 900),
-    );
-    nav = wide.shell.sideNavigation;
-    expect(nav.logo.size.height, BrandLogo.minHeight);
-    expect(nav.logo.rect.left - nav.rect.left, 20);
-    expect(nav.logo.center.dy, closeTo(nav.brandBand.center.dy, 0.01));
-  });
+      final wide = await pumpApp(
+        tester,
+        standardRpc(),
+        window: const Size(1440, 900),
+      );
+      nav = wide.shell.sideNavigation;
+      expect(nav.logo.markOnly, isFalse);
+      expect(nav.logo.size.height, BrandLogo.minHeight);
+      expect(nav.logo.rect.left - nav.rect.left, 20);
+      expect(nav.logo.center.dy, closeTo(nav.brandBand.center.dy, 0.01));
+    },
+  );
 
   testWidgets('a finger (no digits of Alt): the same boxes', (tester) async {
     final app = await pumpApp(tester, standardRpc(), window: WindowSize.tablet);

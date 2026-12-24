@@ -1,6 +1,7 @@
-// The logo outline is the SVG file `assets/brand/logo.svg`
-// (`tool/brand_marks.py`). This test reads the path from the file and compares
-// it, segment by segment, with the outline the client paints.
+// The outlines of the logo are the SVG file `assets/brand/logo.svg`
+// (`tool/brand_marks.py`). This test reads the two paths from the file, the
+// letters and the check mark, and compares them, segment by segment, with the
+// outlines the client paints.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -71,6 +72,20 @@ List<double> _outlineOf(String d) {
   ];
 }
 
+/// The box of the drawn [outline], point by point along it: `Path.getBounds`
+/// counts the handles of the curves as well.
+Rect _drawn(List<double> outline) {
+  Rect? box;
+  for (final contour in BrandOutlines.pathOf(outline).computeMetrics()) {
+    for (var at = 0.0; at <= contour.length; at += 0.25) {
+      final p = contour.getTangentForOffset(at)!.position;
+      final dot = Rect.fromPoints(p, p);
+      box = box?.expandToInclude(dot) ?? dot;
+    }
+  }
+  return box!;
+}
+
 /// [actual] is [expected] to a thousandth.
 void _same(List<double> actual, List<double> expected, String what) {
   expect(actual, hasLength(expected.length), reason: what);
@@ -82,17 +97,30 @@ void _same(List<double> actual, List<double> expected, String what) {
 void main() {
   test('the logo is logo.svg', () {
     final paths = _paths('$_assets/logo.svg');
-    expect(paths, hasLength(1));
-    _same(BrandOutlines.logo, _outlineOf(paths.single), 'logo');
-    expect(_viewBox('$_assets/logo.svg'), '0 0 430.7 150');
-    expect(BrandOutlines.logoSize, const Size(430.7, 150));
+    expect(paths, hasLength(2));
+    _same(BrandOutlines.letters, _outlineOf(paths.first), 'letters');
+    _same(BrandOutlines.tick, _outlineOf(paths.last), 'tick');
+    expect(_viewBox('$_assets/logo.svg'), '0 0 592.9 150');
+    expect(BrandOutlines.logoSize, const Size(592.9, 150));
   });
 
-  test('the outline fills its view box', () {
-    final logo = BrandOutlines.pathOf(BrandOutlines.logo).getBounds();
+  test('the outlines fill the view box: the check mark at the left, on the '
+      'line of the letters and as tall as they are', () {
+    final letters = _drawn(BrandOutlines.letters);
+    final tick = _drawn(BrandOutlines.tick);
+    final logo = letters.expandToInclude(tick);
     expect(logo.left, closeTo(0, 0.5));
     expect(logo.top, closeTo(0, 0.5));
-    expect(logo.right, closeTo(430.7, 0.5));
+    expect(logo.right, closeTo(592.9, 0.5));
     expect(logo.bottom, closeTo(150, 0.5));
+    expect(tick.right, lessThan(letters.left));
+    const box = BrandOutlines.tickBox;
+    expect(box.left, closeTo(tick.left, 0.5));
+    expect(box.top, closeTo(tick.top, 0.5));
+    expect(box.right, closeTo(tick.right, 0.5));
+    expect(box.bottom, closeTo(tick.bottom, 0.5));
+    // The round letters stand out of the line a little, the mark does not.
+    expect(tick.top, closeTo(letters.top, 5));
+    expect(tick.bottom, closeTo(letters.bottom, 5));
   });
 }

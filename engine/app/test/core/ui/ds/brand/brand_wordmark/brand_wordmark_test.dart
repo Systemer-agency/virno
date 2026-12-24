@@ -1,6 +1,6 @@
 // Tests `BrandWordmark`, the word «virno» of the logo in a line of text: its
 // proportions at any height, the colour of the surrounding text or the given
-// one, and the name a screen reader hears.
+// ones, and the name a screen reader hears.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
@@ -23,10 +23,10 @@ void main() {
     );
     final line = screen.byKey(BrandWordmarkHarness.kind, const Key('line'));
     final big = screen.byKey(BrandWordmarkHarness.kind, const Key('big'));
-    // The view box of logo.svg: 430,7 × 150.
+    // The view box of logo.svg: 592,9 × 150.
     expect(line.size.height, BrandWordmark.lineHeight);
-    expect(line.size.width, closeTo(16 * 430.7 / 150, 0.01));
-    expect(big.size.width, closeTo(40 * 430.7 / 150, 0.01));
+    expect(line.size.width, closeTo(12 * 592.9 / 150, 0.01));
+    expect(big.size.width, closeTo(40 * 592.9 / 150, 0.01));
     expect(line.semanticsLabel, 'virno');
   });
 
@@ -47,16 +47,23 @@ void main() {
             label: 'virno',
             color: Color(0xFF654321),
           ),
+          BrandWordmark(
+            key: Key('two'),
+            label: 'virno',
+            color: Color(0xFF654321),
+            tickColor: Color(0xFF5A3FBF),
+          ),
         ],
       ),
     );
-    expect(
-      screen.byKey(BrandWordmarkHarness.kind, const Key('text')).color,
-      const Color(0xFF123456),
-    );
-    expect(
-      screen.byKey(BrandWordmarkHarness.kind, const Key('given')).color,
-      const Color(0xFF654321),
-    );
+    (Color, Color) painted(String key) {
+      final word = screen.byKey(BrandWordmarkHarness.kind, Key(key));
+      return (word.color, word.tickColor);
+    }
+
+    const text = Color(0xFF123456), given = Color(0xFF654321);
+    expect(painted('text'), (text, text));
+    expect(painted('given'), (given, given));
+    expect(painted('two'), (given, const Color(0xFF5A3FBF)));
   });
 }

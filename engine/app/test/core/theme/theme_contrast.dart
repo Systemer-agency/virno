@@ -155,6 +155,14 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
     text('onAiMark / aiMark (позначка ШІ)', c.onAiMark, c.aiMark),
     text('navForeground / navBackground', c.navForeground, c.navBackground),
     text('navBrand / navBackground', c.navBrand, c.navBackground),
+    // The check mark of the logo is its first letter, so it is held to the
+    // text threshold.
+    if (c.navBrandTick case final tick?)
+      text('navBrandTick / navBackground', tick, c.navBackground),
+    if (c.surfaceBrand case final brand?)
+      text('surfaceBrand / surface', brand, s.surface),
+    if (c.surfaceBrandTick case final tick?)
+      text('surfaceBrandTick / surface', tick, s.surface),
     for (final a in AccountingArea.values)
       text(
         'navSelectedForeground / вибраний пункт: ${areaNames[a]}',

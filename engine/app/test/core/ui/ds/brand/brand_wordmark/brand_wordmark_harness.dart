@@ -16,12 +16,15 @@ class BrandWordmarkHarness extends Harness {
 
   static bool _isWordmark(Widget w) => w is BrandWordmark;
 
-  BrandWordmarkPainter get _painter =>
+  BrandLogoPainter get _painter =>
       tester.widget<CustomPaint>(inside(find.byType(CustomPaint))).painter!
-          as BrandWordmarkPainter;
+          as BrandLogoPainter;
 
   /// The colour the letters are painted in.
   Color get color => _painter.color;
+
+  /// The colour the check mark is painted in.
+  Color get tickColor => _painter.tickColor;
 
   /// The name the wordmark spells (what it gives a screen reader).
   String get label => widgetAs<BrandWordmark>().label;

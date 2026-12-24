@@ -1,100 +1,107 @@
-"""The marks of virno as SVG files: the word and the letter of the icons.
+"""The marks of virno as SVG files of the client, from the master files of the brand book.
 
-Draws the word «virno» and the letter «v» with the outlines of Inter Tight Bold, the font of the
-headings (assets/fonts/InterTight-Bold.ttf, OFL 1.1), and writes
+The logo is the word «virno» with a small check mark in place of the letter «v»
+(docs/brand/logos/halochka-mala). Reads its master files and writes
 
-    assets/brand/logo.svg     the word: the menu, the login, «Про програму»
-    assets/brand/icon.svg     the letter on the burgundy rounded square: the icons of the program
-    web/favicon.svg           the same picture for the browser tab
+    assets/brand/logo.svg         the word, two paths (the letters, then the check mark), cut to its
+                                  outline: the menu, the login, «Про програму»
+    assets/brand/icon.svg         the check mark on the fir rounded square: the icons of the program
+    assets/brand/icon-small.svg   the same with a bigger mark, for 32 px and less
+    web/favicon.svg               the small picture for the browser tab
 
-Run from engine/app (needs fonttools), then tool/brand_outlines.py and tool/brand_icons.js:
+Run from engine/app, then tool/brand_outlines.py and tool/brand_icons.js:
 
     python3 tool/brand_marks.py
 """
-from fontTools.pens.basePen import BasePen
-from fontTools.pens.boundsPen import BoundsPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.ttLib import TTFont
+import re
 
-FONT = 'assets/fonts/InterTight-Bold.ttf'
-BURGUNDY = '#6C1021'
-ORANGE = '#FE8A3D'
-# The letters of the word stand closer than in running text, in units of the font per em.
-TRACKING = -0.02
+MASTER = '../../docs/brand/logos/halochka-mala'
+FIR = '#12382F'
+CROCUS = '#C8B6F6'
+# The height of the logo in its own units.
+HEIGHT = 150
 
 
-class Path(BasePen):
-    """The outline as an SVG path of the commands M, L, C and Z in absolute coordinates: the ones
-    brand_outlines.py and its test read. The curves of TrueType become cubic."""
-
-    def __init__(self, glyphs, to):
-        super().__init__(glyphs)
-        self.to = to
-        self.out = []
-
-    def _put(self, command, *points):
-        self.out.append(command + ' '.join(f'{v:g}' for p in points for v in self.to(p)))
-
-    def _moveTo(self, p):
-        self._put('M', p)
-
-    def _lineTo(self, p):
-        self._put('L', p)
-
-    def _curveToOne(self, a, b, c):
-        self._put('C', a, b, c)
-
-    def _closePath(self):
-        self.out.append('Z')
+def segments(d):
+    """The segments of a path of the absolute commands M, L, C and Z: (command, points)."""
+    out = []
+    for command, numbers in re.findall(r'([A-Za-z])([^A-Za-z]*)', d):
+        if command not in 'MLCZ':
+            raise SystemExit(f'a command the marks do not use: {command}')
+        n = [float(v) for v in re.findall(r'-?\d+\.?\d*', numbers)]
+        out.append((command, list(zip(n[::2], n[1::2]))))
+    return out
 
 
-def word(font, text, height=None, box=None):
-    """The path of [text] and its size: [height] units high, or inside the square [box] = (side,
-    the share of the side the letters take), in its middle."""
-    glyphs = font.getGlyphSet()
-    names = [font.getBestCmap()[ord(c)] for c in text]
-    tracking = TRACKING * font['head'].unitsPerEm
-
-    def draw(pen):
-        x = 0
-        for name in names:
-            glyphs[name].draw(TransformPen(pen, (1, 0, 0, 1, x, 0)))
-            x += glyphs[name].width + tracking
-
-    bounds = BoundsPen(glyphs)
-    draw(bounds)
-    left, bottom, right, top = bounds.bounds
-    wide, high = right - left, top - bottom
-    if box is None:
-        scale, dx, dy = height / high, 0, 0
-        size = (round(wide * scale, 1), height)
-    else:
-        side, share = box
-        scale = side * share / max(wide, high)
-        dx, dy = (side - wide * scale) / 2, (side - high * scale) / 2
-        size = (side, side)
-    path = Path(glyphs, lambda p: (
-        round((p[0] - left) * scale + dx, 1), round((top - p[1]) * scale + dy, 1)))
-    draw(path)
-    return ''.join(path.out), size
+def bounds(path):
+    """The box of the drawn outline (the ends and the extremes of the curves, not their handles)."""
+    xs, ys, at = [], [], None
+    for command, points in path:
+        if command == 'C':
+            for axis, seen in ((0, xs), (1, ys)):
+                a, b, c, e = (p[axis] for p in [at, *points])
+                value = lambda t: ((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b
+                                   + 3 * (1 - t) * t * t * c + t ** 3 * e)
+                # The derivative is a quadratic: its roots inside the curve are the extremes.
+                q, r, s = -a + 3 * b - 3 * c + e, 2 * (a - 2 * b + c), b - a
+                if abs(q) < 1e-9:
+                    roots = [-s / r] if r else []
+                else:
+                    disc = r * r - 4 * q * s
+                    roots = [(-r + k * disc ** 0.5) / (2 * q) for k in (1, -1)] if disc >= 0 else []
+                seen += [value(t) for t in roots if 0 < t < 1]
+        if points:
+            at = points[-1]
+            xs.append(at[0])
+            ys.append(at[1])
+    return min(xs), min(ys), max(xs), max(ys)
 
 
-def svg(size, body):
-    w, h = (f'{v:g}' for v in size)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">'
+def drawn(path, scale, dx, dy):
+    """The path moved by [dx], [dy] and scaled, one decimal."""
+    def number(v):
+        return f'{round(v, 1) + 0:g}'
+    return ''.join(
+        command + ' '.join(f'{number((x + dx) * scale)} {number((y + dy) * scale)}' for x, y in points)
+        for command, points in path)
+
+
+def paths(name):
+    with open(f'{MASTER}/{name}.svg', encoding='utf-8') as f:
+        return [segments(d) for d in re.findall(r'<path [^>]*?d="([^"]*)"', f.read())]
+
+
+def svg(w, h, body):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}">'
             f'<title>virno</title>{body}</svg>\n')
 
 
+def icon(mark, share):
+    """The check mark on the rounded square; its larger side takes [share] of the square."""
+    left, top, right, bottom = bounds(mark)
+    scale = 512 * share / max(right - left, bottom - top)
+    dx = (512 / scale - (left + right)) / 2
+    dy = (512 / scale - (top + bottom)) / 2
+    return svg(512, 512, f'<rect width="512" height="512" rx="116" fill="{FIR}"/>'
+                         f'<path fill="{CROCUS}" d="{drawn(mark, scale, dx, dy)}"/>')
+
+
 def main():
-    font = TTFont(FONT)
-    logo, size = word(font, 'virno', height=150)
-    letter, square = word(font, 'v', box=(512, 0.56))
-    icon = svg(square, f'<rect width="512" height="512" rx="116" fill="{BURGUNDY}"/>'
-                       f'<path fill="{ORANGE}" d="{letter}"/>')
+    letters, mark = paths('logo')
+    boxes = [bounds(letters), bounds(mark)]
+    left, top = (min(b[i] for b in boxes) for i in (0, 1))
+    right, bottom = (max(b[i] for b in boxes) for i in (2, 3))
+    scale = HEIGHT / (bottom - top)
+    ink = re.findall(r'<path fill="(#\w+)"', open(f'{MASTER}/logo.svg', encoding='utf-8').read())
+    logo = svg(round((right - left) * scale, 1), HEIGHT, ''.join(
+        f'<path fill="{fill}" d="{drawn(p, scale, -left, -top)}"/>'
+        for fill, p in zip(ink, (letters, mark))))
+    small = icon(mark, 0.7)
     files = {
-        'assets/brand/logo.svg': svg(size, f'<path fill="{BURGUNDY}" d="{logo}"/>'),
-        'assets/brand/icon.svg': icon,
-        'web/favicon.svg': icon,
+        'assets/brand/logo.svg': logo,
+        'assets/brand/icon.svg': icon(mark, 0.56),
+        'assets/brand/icon-small.svg': small,
+        'web/favicon.svg': small,
     }
     for name, text in files.items():
         with open(name, 'w', encoding='utf-8') as f:
