@@ -283,7 +283,9 @@ void main() {
     expect(bar.navMenu, isNotShown);
     expect(app.shell.sideMenuBesidePage, isTrue);
     expect(bar.baseButton, showsText('База: demo.db'));
-    expect(bar.paletteButton, showsText('Пошук і команди Ctrl+K'));
+    expect(bar.paletteButton, showsText('Пошук і команди'));
+    // The keys stand apart, as a key cap at the end of the button.
+    expect(bar.paletteButton.first(KeyCapHarness.kind).label, 'Ctrl+K');
     final menu = await app.shell.openAppMenu();
     expect(
       menu.labels,

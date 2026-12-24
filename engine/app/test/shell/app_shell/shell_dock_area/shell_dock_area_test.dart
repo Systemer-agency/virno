@@ -401,7 +401,7 @@ void main() {
         // edge of the panel, all of them as high as the window.
         expect(app.shell.sideNavigation.rect.left, 0);
         expect(app.shell.sideNavigation.rect.height, size.height);
-        expect(bar.left, app.shell.sideNavigation.rect.right + 1);
+        expect(bar.left, app.shell.sideNavigation.rect.right);
       });
     }
 
