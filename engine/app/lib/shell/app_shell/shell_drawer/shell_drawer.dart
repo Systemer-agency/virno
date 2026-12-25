@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/actions/page_back_keys/page_back_keys.dart';
 import '../../../core/ui/ds/ds.dart';
 
-/// The side menu of a phone over the page (the «☰» drawer): the shell's own
+/// The side menu over the page: the «☰» drawer of a phone, and on a wider
+/// window the menu slid out from the panel of icons. It is the shell's own
 /// drawer, built on the motion tokens, instead of the standard
 /// `Scaffold.drawer`, whose 246 ms and curve are Flutter's own.
 ///
@@ -29,8 +30,8 @@ import '../../../core/ui/ds/ds.dart';
 ///   by a screen reader.
 ///
 /// The shell builds it at every width, so the page keeps its place in the tree
-/// when the window changes; without [drawer] (a window that is not a phone's)
-/// nothing is over the page, and an open drawer disappears immediately.
+/// when the window changes; without [drawer] (the panel is pinned beside the
+/// page) nothing is over the page, and an open drawer disappears immediately.
 class ShellDrawer extends StatefulWidget {
   const ShellDrawer({
     super.key,

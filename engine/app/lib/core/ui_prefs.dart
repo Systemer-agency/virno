@@ -142,6 +142,7 @@ class InterfacePrefs {
     this.showTechCodes = false,
     this.notifyOthers = true,
     this.stayAfterPost = false,
+    this.navCollapsed = false,
   });
 
   /// Shows the sections the organization does not use (greyed out).
@@ -160,16 +161,22 @@ class InterfacePrefs {
   /// of «⋮».
   final bool stayAfterPost;
 
+  /// The side panel of a wide window is unpinned: it stands as the strip of
+  /// icons, and its logo opens it over the page.
+  final bool navCollapsed;
+
   InterfacePrefs copyWith({
     bool? showAllSections,
     bool? showTechCodes,
     bool? notifyOthers,
     bool? stayAfterPost,
+    bool? navCollapsed,
   }) => InterfacePrefs(
     showAllSections: showAllSections ?? this.showAllSections,
     showTechCodes: showTechCodes ?? this.showTechCodes,
     notifyOthers: notifyOthers ?? this.notifyOthers,
     stayAfterPost: stayAfterPost ?? this.stayAfterPost,
+    navCollapsed: navCollapsed ?? this.navCollapsed,
   );
 }
 
@@ -183,6 +190,7 @@ class InterfacePrefsNotifier extends Notifier<InterfacePrefs> {
   static const _codesKey = 'ui.showTechCodes';
   static const _notifyKey = 'ui.notifyOthers';
   static const _stayKey = 'ui.stayAfterPost';
+  static const _navKey = 'ui.navCollapsed';
 
   @override
   InterfacePrefs build() {
@@ -192,7 +200,14 @@ class InterfacePrefsNotifier extends Notifier<InterfacePrefs> {
       showTechCodes: store.getString(_codesKey) == 'true',
       notifyOthers: store.getString(_notifyKey) != 'false',
       stayAfterPost: store.getString(_stayKey) == 'true',
+      navCollapsed: store.getString(_navKey) == 'true',
     );
+  }
+
+  Future<void> setNavCollapsed(bool value) async {
+    state = state.copyWith(navCollapsed: value);
+    await ref.read(keyValueStoreProvider).setString(_navKey, '$value');
+    unawaited(ref.read(uiPrefsApiProvider).set(UiPrefKeys.navCollapsed, value));
   }
 
   Future<void> setStayAfterPost(bool value) async {
@@ -236,6 +251,7 @@ class InterfacePrefsNotifier extends Notifier<InterfacePrefs> {
       showTechCodes: r.boolOr(UiPrefKeys.showTechCodes, state.showTechCodes),
       notifyOthers: r.boolOr(UiPrefKeys.notifyOthers, state.notifyOthers),
       stayAfterPost: r.boolOr(UiPrefKeys.stayAfterPost, state.stayAfterPost),
+      navCollapsed: r.boolOr(UiPrefKeys.navCollapsed, state.navCollapsed),
     );
   }
 }
