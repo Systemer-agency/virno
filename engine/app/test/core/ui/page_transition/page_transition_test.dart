@@ -1,7 +1,7 @@
-// Tests the app's only page transition: the page of an object slides in,
-// opaque, over the page that opened it; the page below moves left under a scrim
-// and never shows through; going back mirrors this; a menu section appears
-// immediately; with system animations off, every page is in place immediately.
+// Tests the app's only page transition: the page of an object is uncovered,
+// opaque, from left to right over the page that opened it, and neither page
+// moves; going back mirrors this; a menu section appears immediately; with
+// system animations off, every page is in place immediately.
 // The pages in these tests are made up, and the app test opens a document and a
 // card of the made-up proof module.
 import 'dart:async';
@@ -165,23 +165,23 @@ final _closeHalf = DsDuration.pageClose ~/ 2;
 const _frame = Duration(microseconds: 16667);
 
 void main() {
-  test('the theme of every variant slides pages on every platform', () {
+  test('the theme of every variant wipes pages on every platform', () {
     for (final variant in AppThemeVariant.values) {
       final builders = AppTheme.of(variant).pageTransitionsTheme.builders;
       for (final platform in TargetPlatform.values) {
         expect(
           builders[platform],
-          isA<PageSlideTransitionsBuilder>(),
+          isA<PageWipeTransitionsBuilder>(),
           reason: '$variant on $platform',
         );
       }
     }
-    const builder = PageSlideTransitionsBuilder();
+    const builder = PageWipeTransitionsBuilder();
     // Short: every opening of a document waits for it.
-    expect(builder.transitionDuration, const Duration(milliseconds: 280));
+    expect(builder.transitionDuration, const Duration(milliseconds: 200));
     expect(
       builder.reverseTransitionDuration,
-      const Duration(milliseconds: 220),
+      const Duration(milliseconds: 150),
     );
   });
 
@@ -189,26 +189,23 @@ void main() {
       'jump in the first frame, most of the way by the middle', (tester) async {
     final router = await _pumpPages(tester);
     final card = _page(tester, _card('1'));
-    final width = _page(tester, _list).rect.width;
 
     unawaited(router.push('/list/1'));
     await tester.pump();
     await tester.pump(_frame);
-    // One frame in: the page has come less than a twentieth of the way.
-    final first = width - (card.backdropRect.left - 40);
-    expect(first, inExclusiveRange(0, width / 20));
+    // One frame in: less than a twentieth of the page.
+    expect(card.shown, inExclusiveRange(0, 0.05));
 
     await tester.pump(_openHalf - _frame);
-    // The middle: the page has come most of the way and slows down.
-    final half = width - (card.backdropRect.left - 40);
-    expect(half / width, inExclusiveRange(0.8, 0.95));
+    // The middle: most of the page is there, and its edge slows down.
+    expect(card.shown, inExclusiveRange(0.8, 0.95));
     await tester.pumpAndSettle();
+    expect(card.shown, 1);
   });
 
-  testWidgets('going back starts gently too: the page has left little after '
-      'one frame (it goes in less time than it came)', (tester) async {
+  testWidgets('going back starts gently too: most of the page is still there '
+      'after one frame', (tester) async {
     final router = await _pumpPages(tester);
-    final width = _page(tester, _list).rect.width;
     unawaited(router.push('/list/1'));
     await tester.pumpAndSettle();
     final card = _page(tester, _card('1'));
@@ -216,64 +213,55 @@ void main() {
     router.pop();
     await tester.pump();
     await tester.pump(_frame);
-    expect(card.backdropRect.left - 40, inExclusiveRange(0, width / 10));
+    expect(card.shown, inExclusiveRange(0.9, 1));
     await tester.pumpAndSettle();
     expect(card.exists, isFalse);
   });
 
-  testWidgets('the page of an object comes in opaque over the list: the list '
-      'moves left under a scrim and is not seen through the page', (
-    tester,
-  ) async {
+  testWidgets('the page of an object is uncovered opaque over the list, and '
+      'neither of them moves', (tester) async {
     final router = await _pumpPages(tester);
     final list = _page(tester, _list);
     final card = _page(tester, _card('1'));
-    final width = list.rect.width;
+    final place = list.rect;
 
     unawaited(router.push('/list/1'));
     await tester.pump();
     await tester.pump(_openHalf);
 
-    // Midway: both pages are drawn, the card is on its way from the right.
+    // Midway: both pages are drawn, the right part of the list is still seen.
     expect(card.onStage, isTrue);
     expect(list.onStage, isTrue);
     expect(card.durations, (DsDuration.pageOpen, DsDuration.pageClose));
+    expect(card.shown, inExclusiveRange(0, 1));
     // Nothing above the card makes it see-through, and it stands on the page
     // colour from the first frame.
     expect(card.opacity, 1);
     expect(card.backdrop, AppTheme.of().scaffoldBackgroundColor);
     expect(card.backdrop!.a, 1);
-    final at = card.backdropRect;
-    expect(at.left, inExclusiveRange(list.rect.left, width));
-    expect(at.width, closeTo(width, 0.5));
-    // The card lies on top of the list wherever they overlap.
+    // The uncovered part of the card lies on top of the list.
     expect(card.covers(list), isTrue);
-    // The list moves left and darkens, but stays opaque itself.
-    expect(list.rect.left, lessThan(0));
-    expect(list.rect.left, greaterThan(-width * DsMotion.pageUnderShift));
-    expect(list.shade, inExclusiveRange(0, DsMotion.pageUnderShade));
+    // What the eye reads stays where it is.
+    expect(card.rect, place);
+    expect(list.rect, place);
     expect(list.opacity, 1);
-    // No gap between them: the right edge of the list is under the card.
-    expect(list.rect.right, greaterThanOrEqualTo(at.left));
 
     await tester.pumpAndSettle();
-    expect(card.rect.left, closeTo(40, 0.01));
-    expect(card.shade, 0);
+    expect(card.rect, place);
+    expect(card.shown, 1);
     // The list is offstage: none of it is drawn under the card.
     expect(list.onStage, isFalse);
   });
 
   testWidgets('the list under a card is not built anew when the card comes '
-      'in and when it goes back: only its place and its scrim change', (
-    tester,
-  ) async {
+      'in and when it goes back', (tester) async {
     final router = await _pumpPages(tester);
     final before = _listBuilds;
     unawaited(router.push('/list/1'));
     await tester.pump();
     await tester.pump(_openHalf);
-    // Midway the already built list is drawn, moved and darkened.
-    expect(_page(tester, _list).rect.left, lessThan(40));
+    // Midway the already built list is drawn.
+    expect(_page(tester, _list).onStage, isTrue);
     await tester.pumpAndSettle();
     router.pop();
     await tester.pump();
@@ -402,13 +390,14 @@ void main() {
     expect(_page(tester, _list).rect.left, closeTo(0, 0.01));
   });
 
-  testWidgets('going back is the mirror: the card leaves to the right, the '
-      'list comes back from the left and lightens', (tester) async {
+  testWidgets('going back is the mirror: the card is covered again from its '
+      'right edge, and the list is in its place', (tester) async {
     final router = await _pumpPages(tester);
     unawaited(router.push('/list/1'));
     await tester.pumpAndSettle();
     final list = _page(tester, _list);
     final card = _page(tester, _card('1'));
+    final place = card.rect;
 
     router.pop();
     await tester.pump();
@@ -417,19 +406,16 @@ void main() {
     expect(card.onStage, isTrue);
     expect(list.onStage, isTrue);
     expect(card.opacity, 1);
-    final at = card.backdropRect;
-    expect(at.left, greaterThan(40));
-    expect(list.rect.left, lessThan(40));
-    expect(list.shade, inExclusiveRange(0, DsMotion.pageUnderShade));
-    expect(list.rect.right, greaterThanOrEqualTo(at.left));
+    expect(card.shown, inExclusiveRange(0, 1));
+    expect(card.rect, place);
+    expect(list.rect, place);
 
     await tester.pumpAndSettle();
     expect(card.exists, isFalse);
-    expect(list.rect.left, closeTo(40, 0.01));
-    expect(list.shade, 0);
+    expect(list.rect, place);
   });
 
-  testWidgets('a card opened from a card moves the first card the same way', (
+  testWidgets('a card opened from a card covers the first one the same way', (
     tester,
   ) async {
     final router = await _pumpPages(tester);
@@ -442,17 +428,18 @@ void main() {
     final first = _page(tester, _card('1'));
     final second = _page(tester, _card('2'));
     expect(second.opacity, 1);
+    expect(second.shown, inExclusiveRange(0, 1));
     expect(second.covers(first), isTrue);
-    expect(first.rect.left, lessThan(40));
-    expect(first.shade, greaterThan(0));
+    expect(first.shown, 1);
+    expect(first.rect, second.rect);
 
     await tester.pumpAndSettle();
     expect(first.onStage, isFalse);
-    expect(second.rect.left, closeTo(40, 0.01));
+    expect(second.shown, 1);
   });
 
   testWidgets('a new object at its own address after the first save does not '
-      'slide in again', (tester) async {
+      'open again', (tester) async {
     final router = await _pumpPages(tester);
     unawaited(router.push('/list/new'));
     await tester.pumpAndSettle();
@@ -463,6 +450,7 @@ void main() {
 
     final saved = _page(tester, _card('7'));
     expect(saved.rect.left, closeTo(40, 0.01));
+    expect(saved.shown, 1);
     expect(_page(tester, _card('new')).exists, isFalse);
     expect(_page(tester, _list).onStage, isFalse);
   });
@@ -475,7 +463,7 @@ void main() {
 
     final section = _page(tester, _section);
     expect(section.rect.left, closeTo(40, 0.01));
-    expect(section.shade, 0);
+    expect(section.shown, 1);
     expect(_page(tester, _list).exists, isFalse);
   });
 
@@ -491,20 +479,19 @@ void main() {
     unawaited(router.push('/list/1'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1));
-    expect(card.backdropRect.left, closeTo(40, 0.01));
+    expect(card.shown, 1);
+    expect(card.rect.left, closeTo(40, 0.01));
     expect(card.covers(list), isTrue);
     expect(list.rect.left, closeTo(40, 0.01));
-    expect(list.shade, 0);
 
     await tester.pumpAndSettle();
     router.pop();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1));
     // The card is still on its way out for the navigator, but out of
-    // sight already; the list is back in its place, not darkened.
-    expect(card.backdropRect.left, greaterThanOrEqualTo(list.rect.right));
+    // sight already; the list is in its place.
+    expect(card.shown, 0);
     expect(list.rect.left, closeTo(40, 0.01));
-    expect(list.shade, 0);
   });
 
   testWidgets('the program after the sign-in comes at once, without motion', (
@@ -546,13 +533,13 @@ void main() {
       expect(app.location, contains('/new/$tastingType'));
       expect(form.opacity, 1);
       expect(form.backdrop!.a, 1);
+      expect(form.shown, inExclusiveRange(0, 1));
       expect(form.covers(journal), isTrue);
-      expect(journal.shade, greaterThan(0));
 
       await tester.pumpAndSettle();
       HarnessSettle.reset();
       expect(journal.onStage, isFalse);
-      expect(form.shade, 0);
+      expect(form.shown, 1);
 
       // «Назад» (Esc in the form) brings the journal back from under it.
       HarnessSettle.oneFrame();
@@ -560,15 +547,16 @@ void main() {
       await tester.pump(_closeHalf);
       expect(journal.onStage, isTrue);
       expect(form.opacity, 1);
-      expect(journal.rect.right, greaterThanOrEqualTo(form.backdropRect.left));
+      expect(form.shown, inExclusiveRange(0, 1));
       await tester.pumpAndSettle();
       HarnessSettle.reset();
       expect(app.location, isNot(contains('/new/')));
-      expect(journal.shade, 0);
+      expect(journal.shown, 1);
     });
 
-    testWidgets('a card of a catalog opened from its list slides in the same '
-        'way', (tester) async {
+    testWidgets('a card of a catalog opens from its list the same way', (
+      tester,
+    ) async {
       final app = await pumpApp(
         tester,
         proofRpc(),
@@ -582,8 +570,8 @@ void main() {
       await tester.pump(_openHalf);
       final card = PageTransitionHarness.of(app.catalogItem);
       expect(card.opacity, 1);
+      expect(card.shown, inExclusiveRange(0, 1));
       expect(card.covers(list), isTrue);
-      expect(list.shade, greaterThan(0));
 
       await tester.pumpAndSettle();
       HarnessSettle.reset();

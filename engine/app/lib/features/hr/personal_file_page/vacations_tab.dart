@@ -69,7 +69,7 @@ class PersonalFileVacationsTab extends ConsumerWidget {
         AppAction(
           id: 'newVacation',
           label: 'Оформити відпустку',
-          icon: Icons.beach_access_outlined,
+          icon: DsIcons.umbrella,
           primary: true,
           enabled: create.isAllowed,
           disabledReason: create.reason,

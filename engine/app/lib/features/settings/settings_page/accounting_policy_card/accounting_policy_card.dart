@@ -431,7 +431,7 @@ class _AccountingPolicyCardState extends ConsumerState<AccountingPolicyCard> {
       AppAction(
         id: 'printOrder',
         label: 'Друк наказу',
-        icon: Icons.print_outlined,
+        icon: DsIcons.print,
         shortcut: AppCommands.print,
         enabled: !_dirty && !empty,
         disabledReason: _dirty

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../actions/back_menu_anchor/back_menu_anchor.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
@@ -81,8 +82,8 @@ class SplitButton extends StatelessWidget {
     final arrowEnabled = !busy && menuEnabled;
     final side = BorderSide(
       color: mainEnabled || arrowEnabled
-          ? DsButtonStyle.hairline(scheme)
-          : scheme.onSurface.withValues(alpha: 0.12),
+          ? scheme.onSurface
+          : scheme.outlineVariant,
     );
     Widget tip(String? message, Widget child) =>
         message == null ? child : Tooltip(message: message, child: child);
@@ -147,9 +148,9 @@ class SplitButton extends StatelessWidget {
       mainSemanticsId ?? actionIdOf(mainKey),
       tip(tooltip, mainButton),
     );
-    const arrowSize = Size(DsSize.fieldButton, DsSize.button);
+    final arrowSize = Size(DsSize.fieldButton, DsButtonStyle.heightOf(context));
     const arrowPadding = EdgeInsets.symmetric(horizontal: DsSpace.xxs);
-    const arrowIcon = Icon(Icons.arrow_drop_down, size: DsSize.dropdownIcon);
+    const arrowIcon = Icon(DsIcons.caretDown, size: DsSize.dropdownIcon);
     final menu = BackMenuAnchor(
       menuChildren: menuChildren,
       builder: (context, controller, _) {

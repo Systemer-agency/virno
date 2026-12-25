@@ -16,6 +16,7 @@ import 'package:oblik/core/providers.dart';
 import 'package:oblik/core/storage/key_value_store.dart';
 import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/dense_table/dense_table.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/input_mode/input_mode.dart';
 
 import '../../../harness_core/harness.dart';
@@ -68,10 +69,8 @@ List<GridColumn<_Doc>> _journal() => [
     title: 'Стан',
     value: (d) => d.state,
     essential: true,
-    builder: (_, d) => Icon(
-      d.state == 'Проведено' ? Icons.check_circle : Icons.edit_note,
-      size: 16,
-    ),
+    builder: (_, d) =>
+        Icon(d.state == 'Проведено' ? DsIcons.check : DsIcons.write, size: 16),
   ),
   GridColumn(
     id: 'date',

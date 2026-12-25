@@ -4,12 +4,20 @@ import '../../tokens/ds_tone.dart';
 import '../status_style.dart';
 
 /// A status as a coloured dot with a tooltip: the connection indicator of
-/// the top bar.
+/// the side panel.
 class StatusDot extends StatelessWidget {
-  const StatusDot({super.key, required this.tone, required this.tooltip});
+  const StatusDot({
+    super.key,
+    required this.tone,
+    required this.tooltip,
+    this.color,
+  });
 
   final StatusTone tone;
   final String tooltip;
+
+  /// The colour instead of that of the [tone] (on the ink of the side panel).
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Tooltip(
@@ -18,7 +26,7 @@ class StatusDot extends StatelessWidget {
       width: DsStatus.dot,
       height: DsStatus.dot,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.toneColor(tone),
+        color: color ?? Theme.of(context).colorScheme.toneColor(tone),
         shape: BoxShape.circle,
       ),
     ),

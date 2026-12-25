@@ -5,7 +5,6 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:oblik/core/models/sections.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 
 /// Thresholds of WCAG 2.2 AA.
@@ -31,23 +30,6 @@ double contrast(Color a, Color b) {
 /// One pair: [what] on [on], at least [min].
 typedef ContrastPair = ({String name, Color what, Color on, double min});
 
-/// A section of the area [area], for the roles that depend on it.
-SectionInfo _section(AccountingArea area) =>
-    SectionInfo(code: area.name, label: area.name, order: 0, accent: area);
-
-/// Ukrainian names of the areas in the table.
-const areaNames = {
-  AccountingArea.general: 'загальне',
-  AccountingArea.money: 'гроші',
-  AccountingArea.sales: 'продаж',
-  AccountingArea.purchases: 'закупівля',
-  AccountingArea.stock: 'майно й запаси',
-  AccountingArea.people: 'люди',
-  AccountingArea.taxes: 'податки',
-  AccountingArea.reporting: 'звітність',
-  AccountingArea.service: 'службові',
-};
-
 /// Names of the series of a chart (`DsColors.chartSeries`).
 const _seriesNames = [
   'загальне',
@@ -68,13 +50,6 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
   // The background of a dialog and of a card of the cascade (`DsDialog.surface`):
   // the label, the message and the border of a field sit on it.
   final dialog = c.overlay;
-  // The side menu goes from navBackground down to navBackgroundEnd and is lit in
-  // its lower corner: its text reads at both ends and on the light.
-  final navEnd = c.navBackgroundEnd;
-  final navLit = switch (c.navGlow) {
-    final glow? => Color.alphaBlend(glow, navEnd ?? c.navBackground),
-    null => null,
-  };
   ContrastPair text(String name, Color what, Color on) =>
       (name: name, what: what, on: on, min: textContrast);
   ContrastPair control(String name, Color what, Color on) =>
@@ -82,7 +57,6 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
   return [
     text('onSurface / surface', s.onSurface, s.surface),
     text('onSurface / page', s.onSurface, c.page),
-    text('onSurface / gridStripe', s.onSurface, c.gridStripe),
     text('onSurface / gridHeader', s.onSurface, gridHeader),
     text(
       'onSurface / surfaceContainerHighest',
@@ -91,7 +65,6 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
     ),
     text('onSurfaceVariant / surface', s.onSurfaceVariant, s.surface),
     text('onSurfaceVariant / page', s.onSurfaceVariant, c.page),
-    text('onSurfaceVariant / gridStripe', s.onSurfaceVariant, c.gridStripe),
     text('onSurfaceVariant / gridHeader', s.onSurfaceVariant, gridHeader),
     text('onSurface / selection (primaryContainer)', s.onSurface, selection),
     text('fieldHint (підказка в полі) / surface', c.fieldHint, s.surface),
@@ -120,21 +93,18 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
       s.tertiary,
     ),
     text('error / surface (від\'ємне, помилка поля)', s.error, s.surface),
-    text('error / gridStripe', s.error, c.gridStripe),
     text(
       'onErrorContainer / errorContainer',
       s.onErrorContainer,
       s.errorContainer,
     ),
     text('success / surface (проведено)', t.success, s.surface),
-    text('success / gridStripe', t.success, c.gridStripe),
     text(
       'onSuccessContainer / successContainer',
       t.onSuccessContainer,
       t.successContainer,
     ),
     text('warning / surface (увага)', t.warning, s.surface),
-    text('warning / gridStripe', t.warning, c.gridStripe),
     text(
       'onWarningContainer / warningContainer',
       t.onWarningContainer,
@@ -143,12 +113,9 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
     text('tertiary / surface (очікує)', s.tertiary, s.surface),
     text('debit / surface', c.debit, s.surface),
     text('credit / surface', c.credit, s.surface),
-    text('debit / gridStripe', c.debit, c.gridStripe),
-    text('credit / gridStripe', c.credit, c.gridStripe),
     text('debit / selection', c.debit, selection),
     text('credit / selection', c.credit, selection),
     text('deletedRowText / surface', c.deletedRowText, s.surface),
-    text('deletedRowText / gridStripe', c.deletedRowText, c.gridStripe),
     text(
       'onInverseSurface / inverseSurface (снекбар)',
       s.onInverseSurface,
@@ -160,22 +127,25 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
     text('onAiMark / aiMark (позначка ШІ)', c.onAiMark, c.aiMark),
     text('navForeground / navBackground', c.navForeground, c.navBackground),
     text('navBrand / navBackground', c.navBrand, c.navBackground),
-    if (navEnd != null) ...[
-      text('navForeground / navBackgroundEnd', c.navForeground, navEnd),
-      text('navBrand / navBackgroundEnd', c.navBrand, navEnd),
-    ],
-    if (navLit != null) ...[
-      text('navForeground / navGlow (світло меню)', c.navForeground, navLit),
-      text('navBrand / navGlow (світло меню)', c.navBrand, navLit),
-    ],
-    if (c.surfaceBrand case final brand?)
-      text('surfaceBrand / surface', brand, s.surface),
-    for (final a in AccountingArea.values)
-      text(
-        'navSelectedForeground / вибраний пункт: ${areaNames[a]}',
-        c.navSelectedForeground,
-        c.navSelectedFill(_section(a)),
-      ),
+    text('navMuted / navBackground', c.navMuted, c.navBackground),
+    text(
+      'navForeground / navField (місяць, пошук)',
+      c.navForeground,
+      c.navField,
+    ),
+    text('navMuted / navField (пошук)', c.navMuted, c.navField),
+    text('navForeground / topBar', c.navForeground, c.topBarBackground),
+    text('navMuted / topBar', c.navMuted, c.topBarBackground),
+    text(
+      'navSelectedForeground / navSelectedBackground (вибраний розділ)',
+      c.navSelectedForeground,
+      c.navSelectedBackground,
+    ),
+    text(
+      'onBrandGround / brandGround (зелена смуга)',
+      c.onBrandGround,
+      c.brandGround,
+    ),
     text('onSurface / fieldReadOnlyFill', s.onSurface, c.fieldReadOnlyFill),
     text('onSurface / overlay (список під полем)', s.onSurface, c.overlay),
     text('onSurfaceVariant / overlay', s.onSurfaceVariant, c.overlay),
@@ -189,17 +159,16 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
     text('tertiary / dialog (попередження під полем)', s.tertiary, dialog),
     text('success / dialog', t.success, dialog),
     text('warning / dialog', t.warning, dialog),
+    // The check mark is a graphic; a word always stands beside it.
+    control('check («звірено») / surface', c.check, s.surface),
+    control('check («звірено») / page', c.check, c.page),
+    control('check («звірено») / selection', c.check, selection),
+    control('navCheck (логотип) / navBackground', c.navCheck, c.navBackground),
     control(
-      'navMuted / navBackground (розділ не використовується)',
-      c.navMuted,
-      c.navBackground,
+      'brandGroundCheck / brandGround (зелена смуга)',
+      c.brandGroundCheck,
+      c.brandGround,
     ),
-    if (navEnd != null)
-      control(
-        'navMuted / navBackgroundEnd (розділ не використовується)',
-        c.navMuted,
-        navEnd,
-      ),
     control('outline / surface (рамка поля)', s.outline, s.surface),
     control('outline / page', s.outline, c.page),
     control('outline / dialog (рамка поля в діалозі)', s.outline, dialog),
@@ -219,28 +188,17 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
     control('fieldRequiredEmpty / surface', c.fieldRequiredEmpty, s.surface),
     control('error / surface (рамка помилки)', s.error, s.surface),
     control('favourite (зірка) / surface', t.favourite, s.surface),
-    for (final a in AccountingArea.values) ...[
-      control(
-        'accent ${areaNames[a]} / navBackground',
-        c.accentOf(a)!,
-        c.navBackground,
-      ),
-      control(
-        'pageAccent ${areaNames[a]} / topBar',
-        c.pageAccentOf(a)!,
-        c.topBarBackground,
-      ),
-    ],
-    if (c.navSelectedBar != null)
-      for (final a in AccountingArea.values)
-        control(
-          'navSelectedBar / вибраний пункт: ${areaNames[a]}',
-          c.navSelectedBarOf(_section(a))!,
-          c.navSelectedFill(_section(a)),
-        ),
     for (final (i, series) in c.chartSeries.indexed)
       control('chartSeries ${_seriesNames[i]} / surface', series, s.surface),
-    control('aiMark / topBar (кнопка ШІ)', c.aiMark, c.topBarBackground),
+    // On the bar the square of the mark may be as dark as the bar: then its icon
+    // is what is seen.
+    control(
+      'позначка ШІ / topBar',
+      contrast(c.aiMark, c.topBarBackground) >= controlContrast
+          ? c.aiMark
+          : c.onAiMark,
+      c.topBarBackground,
+    ),
     control(
       'aiMark / surface (позначка в заголовку панелі)',
       c.aiMark,

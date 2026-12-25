@@ -178,7 +178,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
         location: s.code == 'main'
             ? AppRoutes.dashboard
             : AppRoutes.section(s.code),
-        icon: sectionIcon(s).$1,
+        icon: sectionIcon(s),
       ),
     for (final s in ref.watch(visibleSectionsProvider))
       for (final i in s.items)
@@ -197,7 +197,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
               label: 'Обробка: ${i.label}',
               category: s.label,
               location: location,
-              icon: Icons.play_circle_outline,
+              icon: DsIcons.run,
               keywords: '${i.code} ${i.hint ?? ''}',
             ),
     // «Опис API» reads only the description of the build: it is offered
@@ -206,7 +206,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
       label: 'Опис API',
       category: 'Адміністрування',
       location: AppRoutes.apiDocs,
-      icon: Icons.api_outlined,
+      icon: DsIcons.plug,
       keywords:
           'API JSON-RPC OpenRPC openrpc методи інтеграція ШІ агент '
           'рецепти схема модель',
@@ -215,7 +215,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
       label: 'Тема оформлення',
       category: 'Налаштування',
       location: AppRoutes.interfaceSettings,
-      icon: Icons.palette_outlined,
+      icon: DsIcons.theme,
       // The names of the themes, the former ones too: «скарбниця» and
       // «вечорниці» (the former name of «Вечірня») find the switch.
       keywords: [
@@ -228,7 +228,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
       label: 'Дата заборони змін',
       category: 'Налаштування',
       location: AppRoutes.accountingSettings,
-      icon: Icons.lock_clock_outlined,
+      icon: DsIcons.lockTime,
       keywords: 'заборона змін закритий період блокування облікова політика',
     ),
     // Exchange rates have a separate screen, so this command finds them
@@ -239,7 +239,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
       label: 'Курси валют',
       category: 'Банк і каса',
       location: AppRoutes.exchangeRates,
-      icon: Icons.currency_exchange,
+      icon: DsIcons.exchange,
       keywords: 'курс курси валюта валюти НБУ долар євро USD EUR',
     ),
     for (final d in docs) ...[
@@ -248,7 +248,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
           label: 'Створити: ${d.label}',
           category: 'Документ',
           location: AppRoutes.newDocument(d.code),
-          icon: Icons.note_add_outlined,
+          icon: DsIcons.docAdd,
           keywords: 'новий ${d.code} ${_prefixOf(d)}',
           aliases: [?_aliasOf(d)],
           ref: '${SearchItemKind.documentType.wire}:${d.code}',
@@ -259,7 +259,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
         label: 'Журнал: ${d.labelPlural}',
         category: 'Документи',
         location: AppRoutes.documentJournal(type: d.code),
-        icon: Icons.list_alt_outlined,
+        icon: DsIcons.journal,
         keywords: '${d.code} ${_prefixOf(d)}',
         aliases: [?_aliasOf(d), d.label],
         ref: '${SearchItemKind.documentType.wire}:${d.code}',
@@ -270,7 +270,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
         label: 'Довідник: ${c.labelPlural}',
         category: 'Довідник',
         location: AppRoutes.catalog(c.code),
-        icon: Icons.menu_book_outlined,
+        icon: DsIcons.book,
         keywords: c.code,
         aliases: [c.label],
         ref: '${SearchItemKind.catalogType.wire}:${c.code}',
@@ -284,7 +284,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
             label: 'Дія: ${a.label}',
             category: c.labelPlural,
             location: AppRoutes.catalog(c.code),
-            icon: Icons.bolt_outlined,
+            icon: DsIcons.bolt,
             keywords: '${c.label} ${a.hint ?? ''}',
           ),
     ],
@@ -293,7 +293,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
         label: 'Звіт: ${r.label}',
         category: 'Звіт',
         location: AppRoutes.report(r.code),
-        icon: Icons.table_chart_outlined,
+        icon: DsIcons.report,
         keywords: r.code,
         ref: '${SearchItemKind.report.wire}:${r.code}',
       ),
@@ -302,7 +302,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
         label: 'Довідка: ${p.title}',
         category: 'Довідка',
         location: AppRoutes.help(p.id),
-        icon: Icons.help_outline,
+        icon: DsIcons.help,
         keywords: 'можливості ${p.keywords.join(' ')}',
       ),
       for (final h in p.headings)
@@ -311,7 +311,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
             label: 'Довідка: ${h.text}',
             category: 'Довідка',
             location: AppRoutes.help(p.id, anchor: h.anchor),
-            icon: Icons.help_outline,
+            icon: DsIcons.help,
           ),
     ],
   ];
@@ -400,7 +400,7 @@ class PaletteHit {
         _ => 'Налаштування',
       },
       location: openTargetLocation(screen),
-      icon: Icons.tune,
+      icon: DsIcons.sliders,
       ref: commandRef,
     );
   }
@@ -626,7 +626,7 @@ class _CommandPaletteDialogState extends ConsumerState<CommandPaletteDialog> {
           Flexible(
             child: items.isEmpty
                 ? const EmptyState(
-                    icon: Icons.search_off,
+                    icon: DsIcons.searchOff,
                     message: 'Нічого не знайдено',
                   )
                 : ListView.builder(

@@ -28,9 +28,8 @@ abstract final class AppTheme {
   static ThemeData of([AppThemeVariant variant = AppThemeVariant.byDefault]) =>
       build(variant.spec);
 
-  /// The `ThemeData` of the theme [spec]: every colour, radius, shadow and
-  /// heading weight comes from [spec]; sizes, paddings and the font are tokens
-  /// shared by all themes.
+  /// The `ThemeData` of the theme [spec]: every colour and radius comes from
+  /// [spec]; sizes, paddings, lines and the font are tokens shared by all themes.
   static ThemeData build(DsThemeSpec spec) {
     final scheme = spec.scheme;
     final colors = spec.colors;
@@ -42,11 +41,15 @@ abstract final class AppTheme {
       fontFamilyFallback: const [DsFont.fallback],
       colorScheme: scheme,
       brightness: scheme.brightness,
+      // No layer has a shadow: an outline of ink stands in for it.
+      shadowColor: scheme.shadow,
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       // Hover and press feedback is minimal (DsHover): no Material ripple
       // anywhere, a press changes the fill immediately, and the hover fill of
-      // an InkWell is barely visible. The focus colour stays Material's.
+      // an InkWell is barely visible. What has the keyboard is filled as the
+      // selected row of a grid.
+      focusColor: scheme.primaryContainer,
       splashFactory: NoSplash.splashFactory,
       splashColor: Colors.transparent,
       hoverColor: scheme.onSurface.withValues(alpha: DsHover.opacity),
@@ -68,70 +71,53 @@ abstract final class AppTheme {
       bodyMedium: text.bodyMedium?.copyWith(fontSize: DsFontSize.body),
       bodySmall: text.bodySmall?.copyWith(fontSize: DsFontSize.caption),
       labelLarge: text.labelLarge?.copyWith(fontSize: DsFontSize.body),
-      // Section, page and dialog titles: the weight of the theme, the
-      // strong one or a thinner one (DsShape.headingWeight).
-      titleMedium: text.titleMedium?.copyWith(
-        fontSize: DsFontSize.title,
-        fontWeight: shape.headingWeight,
-      ),
+      // Block, page and dialog titles.
+      titleMedium: text.titleMedium?.copyWith(fontSize: DsFontSize.title),
       titleLarge: text.titleLarge?.copyWith(
         fontSize: DsFontSize.headline,
-        fontWeight: shape.headingWeight,
         letterSpacing: DsFont.tight,
       ),
     );
     return base.copyWith(
       textTheme: textTheme,
       extensions: [colors, spec.tones, shape],
-      // White cards and the title bar sit on the page background.
+      // White sheets lie on the page background.
       scaffoldBackgroundColor: colors.page,
-      // The same page transition on every platform: an object's page slides in
-      // opaque, so nothing shows through it.
-      pageTransitionsTheme: PageSlideTransitionsBuilder.theme,
+      // The same page transition on every platform: an object's page is
+      // uncovered from left to right, opaque, so nothing shows through it.
+      pageTransitionsTheme: PageWipeTransitionsBuilder.theme,
       dividerTheme: DividerThemeData(
         color: scheme.outlineVariant,
         space: 1,
         thickness: 1,
       ),
       inputDecorationTheme: DsFieldStyle.theme(scheme, colors, shape),
-      // A card is a sheet: the surface colour, a hairline and, in a theme with
-      // shadows, a hint of a shadow. Material's own card has the colour of the
-      // page (surfaceContainerLow) and would melt into it.
+      // A card is a sheet of a register: white, with a line of ink above its
+      // start and an even line around it.
       cardTheme: CardThemeData(
         color: scheme.surface,
-        elevation: shape.elevationSurface,
+        elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(shape.radiusCard),
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
+        shape: DsBlockBorder.of(scheme, radius: shape.radiusCard),
       ),
       // Buttons («Кнопки»): one height (DsSize.button, the height of a field)
       // for filled, outlined, text, icon and segmented buttons, so a toolbar
       // forms one even line, and one icon size (DsSize.iconMd); screens never
       // size a button icon.
       filledButtonTheme: FilledButtonThemeData(
-        style:
-            DsButtonStyle.base(
-              padding: DsButtonStyle.padding,
-              radius: shape.radiusControl,
-            ).copyWith(
-              elevation: DsButtonStyle.lift(raised: shape.elevationSurface > 0),
-              backgroundBuilder: DsButtonStyle.sheen(shape.buttonSheen),
-              textStyle: WidgetStatePropertyAll(
-                text.labelLarge?.copyWith(
-                  fontSize: DsFontSize.body,
-                  fontWeight: DsFontWeight.strong,
-                ),
-              ),
-            ),
+        style: DsButtonStyle.filled(scheme).merge(
+          DsButtonStyle.base(
+            padding: DsButtonStyle.padding,
+            radius: shape.radiusControl,
+          ),
+        ),
       ),
       // Outlined, text and icon buttons get the light DsHover fill on hover
       // (Material's 8 % is stronger). A filled button keeps Material's, because
       // its tonal variant has content of a different colour than the filled
       // one.
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: DsButtonStyle.outlined(scheme).merge(
+        style: DsButtonStyle.outlined(scheme, colors).merge(
           DsButtonStyle.base(
             padding: DsButtonStyle.padding,
             radius: shape.radiusControl,
@@ -139,10 +125,12 @@ abstract final class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: DsButtonStyle.base(
-          padding: DsButtonStyle.textPadding,
-          radius: shape.radiusControl,
-        ).copyWith(overlayColor: DsHover.overlay(scheme.primary)),
+        style: DsButtonStyle.text(scheme, colors).merge(
+          DsButtonStyle.base(
+            padding: DsButtonStyle.textPadding,
+            radius: shape.radiusControl,
+          ),
+        ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: DsButtonStyle.icon.copyWith(
@@ -174,14 +162,11 @@ abstract final class AppTheme {
               borderRadius: BorderRadius.circular(shape.radiusControl),
             ),
           ),
-          side: WidgetStatePropertyAll(
-            BorderSide(color: DsButtonStyle.hairline(scheme)),
-          ),
-          // The chosen segment in the accent, not the pale secondary
-          // container.
+          side: WidgetStatePropertyAll(BorderSide(color: scheme.onSurface)),
+          // The chosen segment is a block of ink, like the one filled button.
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
-                ? scheme.primaryContainer
+                ? scheme.primary
                 : states.contains(WidgetState.disabled)
                 ? null
                 : scheme.surface,
@@ -190,7 +175,7 @@ abstract final class AppTheme {
             (states) => states.contains(WidgetState.disabled)
                 ? null
                 : states.contains(WidgetState.selected)
-                ? scheme.onPrimaryContainer
+                ? scheme.onPrimary
                 : scheme.onSurface,
           ),
         ),
@@ -199,7 +184,7 @@ abstract final class AppTheme {
       // `⋮`, the user menu): the corners of a card of the theme.
       popupMenuTheme: PopupMenuThemeData(
         color: colors.overlay,
-        elevation: shape.elevationMenu,
+        elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(shape.radiusCard),
           side: shape.overlaySide(scheme),
@@ -223,9 +208,9 @@ abstract final class AppTheme {
         barrierColor: scheme.scrim.withValues(alpha: DsOpacity.dialogScrim),
         titleTextStyle: text.titleMedium?.copyWith(
           fontSize: DsFontSize.title,
-          fontWeight: shape.headingWeight,
+          fontWeight: DsFontWeight.heading,
         ),
-        elevation: shape.elevationDialog,
+        elevation: 0,
         contentTextStyle: text.bodyMedium?.copyWith(fontSize: DsFontSize.body),
         actionsPadding: const EdgeInsets.fromLTRB(
           DsSpace.xxl,
@@ -243,7 +228,7 @@ abstract final class AppTheme {
         constraints: const BoxConstraints(maxWidth: DsSize.tooltipMaxWidth),
         decoration: BoxDecoration(
           color: colors.tooltip,
-          borderRadius: BorderRadius.circular(shape.radiusTooltip),
+          borderRadius: BorderRadius.circular(shape.radiusMark),
         ),
         // Material's own tooltip text (the body text of the localized theme at
         // the platform size, `Tooltip`), in the colour of the theme: Material's
@@ -281,10 +266,10 @@ abstract final class AppTheme {
       checkboxTheme: CheckboxThemeData(overlayColor: DsHover.none),
       radioTheme: RadioThemeData(overlayColor: DsHover.none),
       switchTheme: SwitchThemeData(overlayColor: DsHover.none),
-      // A scrollbar is a thin rounded thumb that darkens under the mouse; the
+      // A scrollbar is a thin even thumb that darkens under the mouse; the
       // width of its track stays Material's (the gutter of a grid).
       scrollbarTheme: ScrollbarThemeData(
-        radius: const Radius.circular(DsRadius.control),
+        radius: const Radius.circular(DsRadius.bar),
         thumbColor: WidgetStateProperty.resolveWith(
           (states) => scheme.onSurface.withValues(
             alpha: states.contains(WidgetState.dragged)
@@ -302,30 +287,36 @@ abstract final class AppTheme {
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         width: 520,
+        elevation: 0,
       ),
     );
   }
 
-  /// [theme] without the tracking of Material: Inter Tight is spaced for the
-  /// screen as it is, and wider letters cost a dense table its columns.
+  /// [theme] without the tracking of Material (the font is spaced for the screen
+  /// as it is, and wider letters cost a dense table its columns) and in the three
+  /// weights of the brand book: headings are bold, labels semibold, text regular.
   static TextTheme _untracked(TextTheme theme) {
-    TextStyle? flat(TextStyle? style) => style?.copyWith(letterSpacing: 0);
+    TextStyle? of(TextStyle? style, FontWeight weight) =>
+        style?.copyWith(letterSpacing: 0, fontWeight: weight);
+    TextStyle? heading(TextStyle? style) => of(style, DsFontWeight.heading);
+    TextStyle? label(TextStyle? style) => of(style, DsFontWeight.strong);
+    TextStyle? body(TextStyle? style) => of(style, DsFontWeight.regular);
     return TextTheme(
-      displayLarge: flat(theme.displayLarge),
-      displayMedium: flat(theme.displayMedium),
-      displaySmall: flat(theme.displaySmall),
-      headlineLarge: flat(theme.headlineLarge),
-      headlineMedium: flat(theme.headlineMedium),
-      headlineSmall: flat(theme.headlineSmall),
-      titleLarge: flat(theme.titleLarge),
-      titleMedium: flat(theme.titleMedium),
-      titleSmall: flat(theme.titleSmall),
-      bodyLarge: flat(theme.bodyLarge),
-      bodyMedium: flat(theme.bodyMedium),
-      bodySmall: flat(theme.bodySmall),
-      labelLarge: flat(theme.labelLarge),
-      labelMedium: flat(theme.labelMedium),
-      labelSmall: flat(theme.labelSmall),
+      displayLarge: heading(theme.displayLarge),
+      displayMedium: heading(theme.displayMedium),
+      displaySmall: heading(theme.displaySmall),
+      headlineLarge: heading(theme.headlineLarge),
+      headlineMedium: heading(theme.headlineMedium),
+      headlineSmall: heading(theme.headlineSmall),
+      titleLarge: heading(theme.titleLarge),
+      titleMedium: heading(theme.titleMedium),
+      titleSmall: label(theme.titleSmall),
+      bodyLarge: body(theme.bodyLarge),
+      bodyMedium: body(theme.bodyMedium),
+      bodySmall: body(theme.bodySmall),
+      labelLarge: label(theme.labelLarge),
+      labelMedium: label(theme.labelMedium),
+      labelSmall: label(theme.labelSmall),
     );
   }
 
@@ -352,6 +343,5 @@ extension AccountingColors on ColorScheme {
   Color get warning => toneColor(StatusTone.warning);
 
   Color get gridHeader => surfaceContainerHigh;
-  Color get gridStripe => surfaceContainerLow;
   Color get gridSelection => primaryContainer;
 }

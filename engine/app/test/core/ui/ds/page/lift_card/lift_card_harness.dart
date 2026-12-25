@@ -23,9 +23,6 @@ class LiftCardHarness extends Harness {
   /// Whether the card is risen now (the mouse is over it).
   bool get isRaised => stateAs<LiftCardState>().isRaised;
 
-  /// The depth of the card.
-  double get elevation => _card.elevation!;
-
   /// The edge of the card.
   Color get edge => _side.color;
   double get edgeWidth => _side.width;

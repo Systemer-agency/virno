@@ -171,7 +171,7 @@ class _JournalFilterBarState extends State<JournalFilterBar> {
               child: OutlinedButton.icon(
                 key: JournalFilterBar.toggleKey,
                 onPressed: () => setState(() => _open = !_open),
-                icon: Icon(_open ? Icons.expand_less : Icons.filter_list),
+                icon: Icon(_open ? DsIcons.chevronUp : DsIcons.filter),
                 label: const Text('Відбір'),
               ),
             ),
@@ -317,8 +317,8 @@ class _JournalFilterBarState extends State<JournalFilterBar> {
 
   Widget _modeSwitch() => Tooltip(
     message:
-        '«Робочий період» — відбір за періодом верхньої '
-        'панелі; «Довільний» — свої дати, їх не змінює '
+        '«Робочий період» — відбір за робочим періодом '
+        'програми; «Довільний» — свої дати, їх не змінює '
         'перемикання періоду',
     child: AppSegmented<JournalDateMode>(
       key: const Key('journal-date-mode'),
@@ -372,7 +372,7 @@ class JournalOutsideStrip extends StatelessWidget {
   Widget build(BuildContext context) => NoticeBanner(
     key: const Key('journal-outside-strip'),
     tone: StatusTone.info,
-    icon: Icons.filter_alt_off_outlined,
+    icon: DsIcons.filterOff,
     text: text,
     actions: [
       TextButton(

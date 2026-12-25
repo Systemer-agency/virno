@@ -676,7 +676,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               const NoticeBanner(
                 key: Key('login-demo-hint'),
                 tone: StatusTone.info,
-                icon: Icons.key_outlined,
+                icon: DsIcons.key,
                 text: demoPasswordHint,
               ),
             ],
@@ -736,7 +736,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   const SizedBox(height: DsSpace.md),
                   TextButton.icon(
                     key: const Key('login-new-base'),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(DsIcons.add),
                     label: const Text('Створити базу…'),
                     onPressed: () => _show(_View.newBase),
                   ),
@@ -776,7 +776,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   'action:login-bases',
                   TextButton.icon(
                     key: const Key('login-bases'),
-                    icon: const Icon(Icons.storage_outlined),
+                    icon: const Icon(DsIcons.database),
                     label: const Text('Керування базами…'),
                     onPressed: () => unawaited(_manageBases()),
                   ),
@@ -882,8 +882,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           selected: u.id == selected.id,
                           leading: Icon(
                             u.id == selected.id
-                                ? Icons.radio_button_checked
-                                : Icons.radio_button_unchecked,
+                                ? DsIcons.circleOn
+                                : DsIcons.circle,
                             size: DsSize.iconMd,
                           ),
                           title: Text(u.display),
@@ -891,7 +891,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ? const Tooltip(
                                   message: 'Вхід з паролем',
                                   child: Icon(
-                                    Icons.lock_outline,
+                                    DsIcons.lock,
                                     size: DsSize.iconSm,
                                   ),
                                 )
@@ -926,7 +926,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             const NoticeBanner(
               key: Key('login-set-password'),
               tone: StatusTone.info,
-              icon: Icons.lock_reset,
+              icon: DsIcons.key,
               text:
                   'У вас ще немає пароля. Задайте пароль, щоб увійти: '
                   'надалі вхід — лише з ним.',
@@ -937,7 +937,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             const NoticeBanner(
               key: Key('login-change-password'),
               tone: StatusTone.info,
-              icon: Icons.lock_reset,
+              icon: DsIcons.key,
               text: changePasswordText,
             ),
             const SizedBox(height: DsSpace.md),
@@ -949,7 +949,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             const NoticeBanner(
               key: Key('login-admin-sets-password'),
               tone: StatusTone.warning,
-              icon: Icons.admin_panel_settings_outlined,
+              icon: DsIcons.shield,
               text: adminSetsPasswordText,
             )
           else ...[
@@ -1055,7 +1055,7 @@ class _Frame extends ConsumerWidget {
     // Where a problem cannot be reported before login, the card says to report
     // it after signing in.
     final reports = _reportsHere(ref);
-    // The page of the theme under the card (the misty grey of «virno»).
+    // The page of the theme under the card.
     final sheet = Material(
       color: DsColors.of(context).page,
       child: Center(
@@ -1065,13 +1065,12 @@ class _Frame extends ConsumerWidget {
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: TitledCard(
               title: 'virno',
-              // The one-line logo of the program heads the card («virno» as
-              // a graphic).
-              mark: BrandWordmark(
-                key: const Key('login-logo'),
+              // The logo of the program heads the card.
+              mark: const BrandWordmark(
+                key: Key('login-logo'),
                 label: BrandLogo.name,
-                height: 30,
-                color: BrandLogo.colorOnSurface(context),
+                height: 48,
+                writes: true,
               ),
               // Where the server accepts it, a problem can be reported before
               // the login too.
@@ -1097,23 +1096,12 @@ class _Frame extends ConsumerWidget {
       ),
     );
     if (MediaQuery.sizeOf(context).width < _sideFrom) return sheet;
-    return DecoratedBox(
-      decoration: DsColors.of(context).navSurface,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Expanded(flex: _sideShare, child: _About()),
-          Expanded(
-            flex: _cardShare,
-            child: ClipRRect(
-              borderRadius: BorderRadius.horizontal(
-                left: Radius.circular(DsShape.of(context).radiusDialog),
-              ),
-              child: sheet,
-            ),
-          ),
-        ],
-      ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Expanded(flex: _sideShare, child: _About()),
+        Expanded(flex: _cardShare, child: sheet),
+      ],
     );
   }
 }
@@ -1125,24 +1113,15 @@ class _About extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const BrandPanel(
     key: Key('login-about'),
-    title: 'Українська бухгалтерія',
+    title: 'Біля кожної суми видно, чи її звірено',
     text:
         'Бухгалтерський і податковий облік за законодавством України: від '
         'первинного документа до декларації та фінансової звітності.',
     points: [
-      (
-        Icons.account_tree_outlined,
-        'Проводки видно в кожному документі, а кожне число звіту '
-            'розшифровується до документа.',
-      ),
-      (
-        Icons.keyboard_outlined,
-        'Документ можна ввести з клавіатури, не торкаючись миші.',
-      ),
-      (
-        Icons.storage_outlined,
-        'База — один файл на вашому комп\'ютері чи сервері.',
-      ),
+      'Проводки видно в кожному документі, а кожне число звіту '
+          'розшифровується до документа.',
+      'Документ можна ввести з клавіатури, не торкаючись миші.',
+      'База — один файл на вашому комп\'ютері чи сервері.',
     ],
   );
 }
@@ -1169,7 +1148,7 @@ class _ReportButton extends ConsumerWidget {
               'Повідомити про проблему',
               BugReportScope.activator,
             ),
-            icon: Icons.bug_report_outlined,
+            icon: DsIcons.bug,
             onPressed: () => unawaited(openBugReport(context, ref)),
           ),
         )
@@ -1188,8 +1167,7 @@ class FirstUserPage extends StatelessWidget {
   Widget build(BuildContext context) => LoginPage(baseId: baseId, from: from);
 }
 
-/// The space around the card of the first start: the surface of the identity;
-/// in a phone window the card is the window, on the page.
+/// The space around the card of the first start: the page of the theme.
 class _FirstRunSpace extends StatelessWidget {
   const _FirstRunSpace({required this.child});
 
@@ -1197,7 +1175,5 @@ class _FirstRunSpace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      DsBreakpoint.isCompactWindow(MediaQuery.sizeOf(context))
-      ? Material(color: DsColors.of(context).page, child: child)
-      : BrandBackdrop(child: child);
+      Material(color: DsColors.of(context).page, child: child);
 }

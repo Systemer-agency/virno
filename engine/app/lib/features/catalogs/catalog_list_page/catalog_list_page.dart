@@ -273,7 +273,7 @@ class _CatalogListViewState extends ConsumerState<CatalogListView> {
       AppAction(
         id: createId,
         label: create?.label ?? 'Створити',
-        icon: Icons.add,
+        icon: DsIcons.add,
         shortcut: AppCommands.create,
         primary: true,
         enabled: canCreate,
@@ -284,7 +284,7 @@ class _CatalogListViewState extends ConsumerState<CatalogListView> {
         AppAction(
           id: 'createGroup',
           label: 'Група',
-          icon: Icons.create_new_folder_outlined,
+          icon: DsIcons.folderAdd,
           enabled: canCreate,
           disabledReason: list.reasonOf(createId),
           run: () => _create(group: true),
@@ -299,7 +299,7 @@ class _CatalogListViewState extends ConsumerState<CatalogListView> {
       AppAction(
         id: 'copy',
         label: 'Скопіювати',
-        icon: Icons.copy_outlined,
+        icon: DsIcons.copy,
         shortcut: AppCommands.copy,
         // This is the client's «Створити» with the values of the row (a catalog
         // has no separate `copy` command).
@@ -438,10 +438,8 @@ class _CatalogListViewState extends ConsumerState<CatalogListView> {
                     sortable: false,
                     builder: (context, item) => Icon(
                       item.deletionMark
-                          ? Icons.delete_outline
-                          : (item.isGroup
-                                ? Icons.folder_outlined
-                                : Icons.article_outlined),
+                          ? DsIcons.delete
+                          : (item.isGroup ? DsIcons.folder : DsIcons.doc),
                       size: 16,
                       color: item.deletionMark
                           ? scheme.error
@@ -491,11 +489,11 @@ class _CatalogListViewState extends ConsumerState<CatalogListView> {
       children: [
         TextButton.icon(
           onPressed: () => _openGroup(0),
-          icon: const Icon(Icons.folder_open),
+          icon: const Icon(DsIcons.folderOpen),
           label: Text(widget.title ?? meta.labelPlural),
         ),
         for (var i = 0; i < _groups.length; i++) ...[
-          const Icon(Icons.chevron_right, size: 18),
+          const Icon(DsIcons.chevronRight, size: 18),
           TextButton(
             onPressed: () => _openGroup(i + 1),
             child: Text(_groups[i].display),

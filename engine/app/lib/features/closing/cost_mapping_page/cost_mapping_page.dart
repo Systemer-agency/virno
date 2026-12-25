@@ -83,7 +83,7 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
       AppAction(
         id: 'create',
         label: 'Додати рядок',
-        icon: Icons.add,
+        icon: DsIcons.add,
         primary: true,
         shortcut: AppCommands.create,
         enabled: org != null,
@@ -94,7 +94,7 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
       AppAction(
         id: 'open',
         label: 'Змінити з дати',
-        icon: Icons.edit_calendar_outlined,
+        icon: DsIcons.calendarEdit,
         shortcut: AppCommands.open,
         enabled: org != null && row != null,
         disabledReason: row == null ? noRow : null,
@@ -104,7 +104,7 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
       AppAction(
         id: 'markDeletion',
         label: 'Припинити дію з дати',
-        icon: Icons.event_busy_outlined,
+        icon: DsIcons.calendarOff,
         shortcut: AppCommands.markDeletion,
         destructive: true,
         enabled: org != null && row != null && !row.ended,
@@ -119,7 +119,7 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
       AppAction(
         id: 'refresh',
         label: 'Оновити',
-        icon: Icons.refresh,
+        icon: DsIcons.refresh,
         shortcut: AppCommands.refresh,
         run: () async {
           _reload();

@@ -498,7 +498,7 @@ class _TreeCell<T> extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: onToggle,
               child: Icon(
-                row.open ? Icons.expand_more : Icons.chevron_right,
+                row.open ? DsIcons.chevronDown : DsIcons.chevronRight,
                 size: DsSchema.toggle,
                 color: scheme.onSurfaceVariant,
               ),

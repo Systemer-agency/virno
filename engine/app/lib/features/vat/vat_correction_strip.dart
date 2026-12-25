@@ -61,7 +61,7 @@ class VatCorrectionStrip extends StatelessWidget {
       tone: under > Decimal.zero || chain
           ? StatusTone.warning
           : StatusTone.info,
-      icon: Icons.fact_check_outlined,
+      icon: DsIcons.stamp,
       strip: true,
       text: parts.join(' · '),
       details: [
@@ -84,7 +84,7 @@ class VatCorrectionStrip extends StatelessWidget {
             child: TextButton.icon(
               key: const Key('vat-correction-create-next'),
               onPressed: () => onCreate(affected.first.toString()),
-              icon: const Icon(Icons.add),
+              icon: const Icon(DsIcons.add),
               label: const Text('Створити'),
             ),
           ),

@@ -18,7 +18,7 @@ import '../ui/ds/gallery_harness.dart';
 
 final _paper = {
   DsPaper.sheet,
-  DsPaper.shadow,
+  DsPaper.edge,
   DsPaper.ink,
   DsPaper.inkMuted,
   DsPaper.rule,

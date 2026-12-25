@@ -1,10 +1,44 @@
-// Harness for the top bar of the shell (`TopBar`): the database and its menu,
-// the organization, the period, the wait for a busy database, the live status
-// and the buttons at its right edge.
+// Harness for the parts of the shell every page has at hand: the database and
+// its menu, the organization, the period, the search, the wait for a busy
+// database, the live status and the buttons of the shell. On a phone and in a
+// narrow window they stand on the bar (`TopBar`); in a wide one the side panel
+// holds the first of them (`SidePanelHead`, `SidePanelFoot`) and the line of
+// the page's title the buttons (`PageTools`). A test asks for a part without
+// saying where the window has it.
 import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
+import 'package:oblik/shell/app_shell/page_tools/page_tools.dart';
+import 'package:oblik/shell/app_shell/top_bar/bar_parts.dart';
 import 'package:oblik/shell/app_shell/top_bar/top_bar.dart';
 
 import '../../../harness_core/harness.dart';
+
+/// The notice of a waiting call: a `StatusPill` on the bar, a `PanelNote` (the
+/// words in full, on their own lines) over the foot of the side panel.
+class WaitingNoticeHarness extends Harness {
+  WaitingNoticeHarness(super.tester, super.root, super.description);
+
+  static const kind = HarnessKind<WaitingNoticeHarness>(
+    'повідомлення про очікування',
+    _isNotice,
+    WaitingNoticeHarness.new,
+  );
+
+  static bool _isNotice(Widget w) => w is StatusPill || w is PanelNote;
+
+  String get label => switch (widgetAs<Widget>()) {
+    final StatusPill w => w.label,
+    final PanelNote w => w.text,
+    _ => '',
+  };
+
+  /// What becomes of the call that waits.
+  String? get tooltip => switch (widgetAs<Widget>()) {
+    final StatusPill w => w.tooltip,
+    final PanelNote w => w.tooltip,
+    _ => null,
+  };
+}
 
 class TopBarHarness extends Harness {
   TopBarHarness(super.tester, super.root, super.description);
@@ -15,13 +49,28 @@ class TopBarHarness extends Harness {
     TopBarHarness.new,
   );
 
-  static bool _isTopBar(Widget w) => w is TopBar;
+  static bool _isTopBar(Widget w) => w is TopBar || (w is PageTools && w.shown);
+
+  /// Whether the window is wide: no bar over the page, its parts stand in the
+  /// side panel and on the line of the page's title.
+  bool get isInPanel => widgetAs<Widget>() is PageTools;
+
+  /// The bar, or the line of the page's title that the buttons lie on.
+  @override
+  Rect get rect {
+    final box = super.rect;
+    return isInPanel
+        ? Rect.fromLTWH(box.left, box.top, box.width, DsPage.titleBarHeight)
+        : box;
+  }
+
+  Harness get _parts => exists && isInPanel ? screen : this;
 
   /// The widget with [key] itself (its own box, for layout checks).
-  WidgetHarness part(Key key) => byKey(WidgetHarness.kind, key);
+  WidgetHarness part(Key key) => _parts.byKey(WidgetHarness.kind, key);
 
   /// The bar button with [key]: its label and tooltip.
-  ButtonHarness button(Key key) => byKey(ButtonHarness.kind, key);
+  ButtonHarness button(Key key) => _parts.byKey(ButtonHarness.kind, key);
 
   /// «База: demo.db» (`base-button`); an icon in a narrow window.
   ButtonHarness get baseButton => button(const Key('base-button'));
@@ -42,18 +91,18 @@ class TopBarHarness extends Harness {
 
   /// The live connection dot (`live-status`).
   StatusDotHarness get liveStatus =>
-      byKey(StatusDotHarness.kind, const Key('live-status'));
+      _parts.byKey(StatusDotHarness.kind, const Key('live-status'));
 
   /// «Чекаємо на завершення операції іншого користувача…» (`waiting-others`): a
   /// call is waiting for the busy database.
-  StatusPillHarness get waitingNotice =>
-      byKey(StatusPillHarness.kind, const Key('waiting-others'));
+  WaitingNoticeHarness get waitingNotice =>
+      _parts.byKey(WaitingNoticeHarness.kind, const Key('waiting-others'));
 
   /// «База оновлюється після оновлення програми…» (`waiting-upgrade`): a call
   /// is waiting for its database, which is being upgraded after a program
   /// update.
-  StatusPillHarness get upgradeNotice =>
-      byKey(StatusPillHarness.kind, const Key('waiting-upgrade'));
+  WaitingNoticeHarness get upgradeNotice =>
+      _parts.byKey(WaitingNoticeHarness.kind, const Key('waiting-upgrade'));
 
   /// «☰»: the side menu of a phone (`nav-menu`).
   ButtonHarness get navMenu => button(const Key('nav-menu'));
@@ -63,7 +112,9 @@ class TopBarHarness extends Harness {
   /// The tooltips (or labels) of the bar buttons, in order: what is on the bar
   /// rather than in `⋮`.
   List<String> get buttonNames => [
-    for (final b in all(ButtonHarness.kind))
+    for (final b in (isInPanel ? part(PageTools.toolsKey) : this).all(
+      ButtonHarness.kind,
+    ))
       b.label.isEmpty ? (b.tooltip ?? '') : b.label,
   ];
 

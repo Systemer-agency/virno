@@ -167,7 +167,7 @@ extension _DocumentActions on _DocumentFormPageState {
         AppAction(
           id: c.id,
           label: c.label,
-          icon: Icons.playlist_add,
+          icon: DsIcons.listAdd,
           shortcut: i == 0 ? commandShortcut : null,
           hint: c.hint,
           // A read-only form (a closed period, a service document) is not
@@ -230,7 +230,7 @@ extension _DocumentActions on _DocumentFormPageState {
         AppAction(
           id: _Ids.basedOn,
           label: 'Ввести на підставі',
-          icon: Icons.call_split,
+          icon: DsIcons.basedOn,
           shortcut: basedOnShortcut,
           enabled: !form.doc.isNew,
           disabledReason: form.doc.isNew ? _basedOnUnsaved : null,
@@ -485,7 +485,7 @@ extension _DocumentActions on _DocumentFormPageState {
               key: _basedOnButton,
               id: 'doc-based-on-button',
               label: 'На підставі',
-              icon: Icons.call_split,
+              icon: DsIcons.basedOn,
               entries: entries,
               tooltip: tooltip,
               disabledReason: action.enabled ? null : action.disabledReason,

@@ -73,7 +73,7 @@ class _ConfirmByNameDialogState extends State<ConfirmByNameDialog> {
       child: AppDialog(
         key: const Key('confirm-by-name-dialog'),
         title: widget.title,
-        icon: Icons.warning_amber_rounded,
+        icon: DsIcons.warning,
         iconTone: StatusTone.error,
         primary: DialogPrimary.dangerous(
           order: 2,

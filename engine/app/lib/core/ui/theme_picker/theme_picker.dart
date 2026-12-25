@@ -117,7 +117,7 @@ class _ThemeMiniature extends StatelessWidget {
       child: SizedBox(
         height: _height,
         child: DecoratedBox(
-          decoration: colors.navSurface,
+          decoration: BoxDecoration(color: colors.navBackground),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -135,9 +135,7 @@ class _ThemeMiniature extends StatelessWidget {
                       _bar(colors.navBrand, 20),
                       const SizedBox(height: DsSpace.xs),
                       _bar(
-                        colors.navSelectedBackground ??
-                            colors.navSelectedBar ??
-                            colors.navForeground,
+                        colors.navSelectedBackground,
                         _menu,
                         height: _line * 2,
                       ),
@@ -150,13 +148,7 @@ class _ThemeMiniature extends StatelessWidget {
               ),
               Expanded(
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.page,
-                    borderRadius: BorderRadiusDirectional.only(
-                      topStart: Radius.circular(corner),
-                      bottomStart: Radius.circular(corner),
-                    ),
-                  ),
+                  decoration: BoxDecoration(color: colors.page),
                   child: Padding(
                     padding: const EdgeInsets.all(DsSpace.lg),
                     child: Column(
@@ -177,10 +169,9 @@ class _ThemeMiniature extends StatelessWidget {
                         ),
                         Expanded(
                           child: DecoratedBox(
-                            decoration: BoxDecoration(
+                            decoration: ShapeDecoration(
                               color: scheme.surface,
-                              border: Border.all(color: scheme.outlineVariant),
-                              borderRadius: BorderRadius.circular(corner),
+                              shape: DsBlockBorder.of(scheme, radius: corner),
                             ),
                             child: Padding(
                               padding: const EdgeInsets.all(DsSpace.md),
@@ -275,8 +266,7 @@ class _ThemeList extends ConsumerWidget {
 }
 
 /// A list entry: the name, with a check on the current one. A name that is the
-/// word of the logo («virno») is drawn as the logo in one line, in the text
-/// colour of the entry.
+/// word of the logo («virno») is drawn as the logo.
 class _ThemeLine extends StatelessWidget {
   const _ThemeLine({required this.variant, required this.current});
 
@@ -300,7 +290,7 @@ class _ThemeLine extends StatelessWidget {
       if (current) ...[
         const SizedBox(width: DsSpace.md),
         Icon(
-          Icons.check,
+          DsIcons.tick,
           size: DsSize.iconMd,
           color: Theme.of(context).colorScheme.primary,
         ),

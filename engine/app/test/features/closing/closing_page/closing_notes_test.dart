@@ -3,14 +3,13 @@
 // перезакриття» says what changed (a norm, the accountant's own version of a
 // norm, or the data after the closing) instead of «Є зміни після закриття» for
 // every one, and a month the program left open says why.
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/json.dart';
-import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/ds/ds.dart' show StatusTone;
 
+import '../../../support/app_fonts.dart';
 import '../../../harness_core/harness.dart';
 import '../../../support/test_app.dart';
 import '../closing_fixtures.dart';
@@ -61,19 +60,8 @@ JsonMap _status() => {
   ],
 };
 
-/// The widths of the tiles are the point: the real font of the app, not the
-/// square glyphs of the test font.
-Future<void> _loadAppFont() async {
-  final loader = FontLoader(AppTheme.fontFamily);
-  for (final f in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    final bytes = File('assets/fonts/InterTight-$f.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(bytes)));
-  }
-  await loader.load();
-}
-
 void main() {
-  setUpAll(_loadAppFont);
+  setUpAll(loadAppFonts);
   for (final window in const [Size(1100, 700), Size(1280, 700)]) {
     testWidgets('${window.width.toInt()}×${window.height.toInt()}: the tiles '
         'show their whole state and what changed', (tester) async {

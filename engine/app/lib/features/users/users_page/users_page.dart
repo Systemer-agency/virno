@@ -300,7 +300,7 @@ class _UsersViewState extends ConsumerState<UsersView> {
       AppAction(
         id: 'create',
         label: 'Створити',
-        icon: Icons.person_add_alt,
+        icon: DsIcons.personAdd,
         shortcut: AppCommands.create,
         primary: true,
         run: () => _dialog(_create),
@@ -323,7 +323,7 @@ class _UsersViewState extends ConsumerState<UsersView> {
       AppAction(
         id: 'rights',
         label: 'Права користувача…',
-        icon: Icons.verified_user_outlined,
+        icon: DsIcons.shieldOk,
         enabled: editable,
         disabledReason: u == null ? null : system,
         run: () => _dialog(() => _rights(u!)),

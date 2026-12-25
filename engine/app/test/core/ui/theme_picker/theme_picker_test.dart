@@ -29,23 +29,22 @@ void main() {
     expect(app.screen.first(AppSheetHarness.kind).title, 'Тема');
     expect(list.labels, _labels);
     expect(list.checked, ['virno']);
-    // «virno» is the logo word in one line, in the text colour of its entry
-    // (for the current one, the selection accent); the other names are plain
-    // text.
+    // «virno» is the logo word in one line, in the colours of the logo on a
+    // sheet; the other names are plain text.
     expect(list.wordmarks, ['virno']);
     expect(
-      list.wordmarkOf('virno').color,
-      AppThemeVariant.virno.spec.scheme.primary,
+      list.wordmarkOf('virno').logo.letters,
+      AppThemeVariant.virno.spec.scheme.onSurface,
     );
     expect(list.spokenOf('virno'), 'virno');
 
-    await list.choose('Каламар');
+    await list.choose('Контраст');
     expect(list.isOpen, isFalse);
     expect(app.store.getString('ui.theme'), 'inkwell');
     expect(app.screen.has(AppSheetHarness.kind), isFalse);
     // Opened again: on the new current theme.
     final again = await shell.openThemes();
-    expect(again.checked, ['Каламар']);
+    expect(again.checked, ['Контраст']);
   });
 
   testWidgets('the keyboard: the list opens on the current theme, ↓ and '
@@ -81,8 +80,8 @@ void main() {
     // The cards stand in one line, one size.
     expect({for (final c in picker.cards) c.rect.top}, hasLength(1));
     expect({for (final c in picker.cards) c.size}, hasLength(1));
-    await picker.select('Каламар');
-    expect(picker.selectedLabel, 'Каламар');
+    await picker.select('Контраст');
+    expect(picker.selectedLabel, 'Контраст');
     expect(picker.accent, AppThemeVariant.inkwell.spec.scheme.primary);
     expect(app.store.getString('ui.theme'), 'inkwell');
   });
@@ -145,7 +144,7 @@ void main() {
     expect(app.screen.first(AppSheetHarness.kind).title, 'Тема');
     expect(list.labels, _labels);
     expect(list.checked, ['virno']);
-    await list.choose('Каламар');
+    await list.choose('Контраст');
     expect(app.screen.has(AppSheetHarness.kind), isFalse);
     expect(app.store.getString('ui.theme'), 'inkwell');
   });

@@ -6,7 +6,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oblik/core/models/sections.dart';
 import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 
@@ -50,49 +49,42 @@ void main() {
         expect(AppThemeVariant.parse(spec.code), v);
       });
 
-      test('has an accent for every area and six series of a chart', () {
-        for (final a in AccountingArea.values) {
-          expect(spec.colors.accentOf(a), isNotNull, reason: '$a');
-          expect(spec.colors.pageAccentOf(a), isNotNull, reason: '$a');
-        }
+      test('has six series of a chart', () {
         expect(spec.colors.chartSeries, hasLength(6));
       });
 
       test('keeps the form a theme may change', () {
         final f = spec.shape;
-        // A heading is the same weight or thinner, never heavier: a thinner
-        // text is narrower and does not overflow its line.
-        expect(
-          f.headingWeight.value,
-          lessThanOrEqualTo(DsFontWeight.strong.value),
-        );
-        // A radius takes no room (the layout test). The limit of 20 is the
-        // radius of the dialog of «virno», the roundest theme.
-        for (final r in [
-          f.radiusControl,
-          f.radiusCard,
-          f.radiusDialog,
-          f.radiusNavItem,
-        ]) {
-          expect(r, inInclusiveRange(0, 20));
+        // A radius takes no room (the layout test). The form of virno is a sheet
+        // with even lines: no theme is rounder than the brand book.
+        for (final r in [f.radiusControl, f.radiusCard, f.radiusDialog]) {
+          expect(r, inInclusiveRange(0, DsRadius.control));
         }
+        expect(f.radiusMark, inInclusiveRange(0, DsRadius.mark));
+      });
+
+      test('has no shadow anywhere: a layer has an outline of ink', () {
+        final theme = AppTheme.of(v);
+        expect(theme.shadowColor.a, 0);
+        expect(spec.scheme.shadow.a, 0);
         for (final e in [
-          f.elevationSurface,
-          f.elevationMenu,
-          f.elevationCard,
-          f.elevationDialog,
+          theme.cardTheme.elevation,
+          theme.dialogTheme.elevation,
+          theme.popupMenuTheme.elevation,
         ]) {
-          expect(e, greaterThanOrEqualTo(0));
+          expect(e, 0);
         }
-        // The tint of a selected menu entry is a fraction.
-        expect(spec.colors.navSelectedTint, inInclusiveRange(0, 1));
+        expect(
+          spec.shape.overlaySide(spec.scheme).color,
+          spec.scheme.onSurface,
+        );
       });
     });
   }
 
   test('the whole interface is one font in every theme, with Liberation Sans '
       'behind it for a character it lacks', () {
-    expect(AppTheme.fontFamily, 'Inter Tight');
+    expect(AppTheme.fontFamily, 'Virno Sans');
     expect(DsFont.fallback, 'Liberation Sans');
     for (final v in AppThemeVariant.values) {
       final t = AppTheme.of(v).textTheme;

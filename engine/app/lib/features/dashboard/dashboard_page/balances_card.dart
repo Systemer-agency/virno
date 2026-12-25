@@ -9,7 +9,6 @@ import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/async_view/async_view.dart';
 import '../../../shell/routes.dart';
 import '../dashboard_data.dart';
-import '../equal_height_row.dart';
 
 // --- key balances --------------------------------------------------------------
 
@@ -32,7 +31,7 @@ class DashboardBalancesCard extends ConsumerStatefulWidget {
 
 class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
   /// The height kept for the tiles while the figures load.
-  static const double _tileHeight = 128;
+  static const double _tileHeight = 220;
 
   DashboardKey get dashKey => widget.dashKey;
   bool get fop => widget.fop;
@@ -80,11 +79,18 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
       key: const Key('dash-balances'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // The tiles are cards of their own: the title stands over them.
         Padding(
-          padding: const EdgeInsets.only(bottom: DsSpace.md),
-          child: SectionTitle(
-            'Ключові залишки на ${Fmt.date(dashKey.period.toIso)}',
+          padding: TitledCard.titlePadding,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: TitledCard.titleMinHeight,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SectionTitle(
+                'Ключові залишки на ${Fmt.date(dashKey.period.toIso)}',
+              ),
+            ),
           ),
         ),
         CompactAsync<KeyBalances>(
@@ -96,8 +102,7 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
               _BalanceTile(
                 key: const Key('balance-money'),
                 title: 'Грошові кошти',
-                icon: Icons.account_balance_wallet_outlined,
-                accent: true,
+                main: true,
                 amount: b.money,
                 lines: [
                   _BalanceLine(
@@ -115,7 +120,6 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
               _BalanceTile(
                 key: const Key('balance-receivables'),
                 title: _label('Заборгованість покупців', KeyAccounts.customers),
-                icon: Icons.south_west,
                 amount: b[KeyAccounts.customers]?.debit,
                 onTap: () => _drill(
                   context,
@@ -140,7 +144,6 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
                   'Заборгованість постачальникам',
                   KeyAccounts.suppliers,
                 ),
-                icon: Icons.north_east,
                 amount: b[KeyAccounts.suppliers]?.credit,
                 onTap: () => _drill(
                   context,
@@ -160,21 +163,22 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
                 ],
               ),
             ];
-            return LayoutBuilder(
-              builder: (context, c) => c.maxWidth < 700
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final t in tiles)
-                          Padding(
-                            padding: EdgeInsets.only(
-                              bottom: t == tiles.last ? 0 : DsPage.gap,
-                            ),
-                            child: t,
-                          ),
-                      ],
-                    )
-                  : EqualHeightRow(gap: DsPage.gap, children: tiles),
+            return Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, t) in tiles.indexed) ...[
+                    if (i > 0)
+                      const Divider(
+                        height: DsLine.rule,
+                        thickness: DsLine.rule,
+                      ),
+                    t,
+                  ],
+                ],
+              ),
             );
           },
         ),
@@ -193,126 +197,106 @@ class _BalanceLine {
   final VoidCallback onTap;
 }
 
-/// A figure of the books as a card: what it is, the amount in large figures and,
-/// under a hairline, the lines it is explained by. The money ([accent]) is the
-/// one card of the dashboard that stands out.
+/// A figure of the books as an entry of a ledger: what it is and the amount at the
+/// end of the line, and under them the lines it is explained by, with their
+/// amounts in the same column. The money ([main]) is set in the largest figures
+/// of the page.
 class _BalanceTile extends StatelessWidget {
   const _BalanceTile({
     super.key,
     required this.title,
-    required this.icon,
     required this.amount,
     required this.lines,
-    this.accent = false,
+    this.main = false,
     this.onTap,
   });
 
   final String title;
-  final IconData icon;
 
   /// A decimal from the server; `null` if not given.
   final String? amount;
   final List<_BalanceLine> lines;
-  final bool accent;
+  final bool main;
   final VoidCallback? onTap;
 
-  static const _padding = EdgeInsets.fromLTRB(
-    DsSpace.xl,
-    DsSpace.lg,
-    DsSpace.xl,
-    DsSpace.lg,
-  );
+  static const _sides = EdgeInsets.symmetric(horizontal: DsSpace.xl);
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final ink = accent ? AccentCard.figureOf(context) : scheme.onSurface;
-    final muted = accent
-        ? AccentCard.foregroundOf(context)
-        : scheme.onSurfaceVariant;
     final value = amount;
-    final main = FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
-      child: Text(
-        value == null ? '—' : '${Fmt.amount(value)} грн',
-        key: const Key('balance-amount'),
-        maxLines: 1,
-        style: DsText.display(context).copyWith(color: ink),
+    final figure = Text(
+      value == null ? '—' : '${Fmt.amount(value)} грн',
+      key: const Key('balance-amount'),
+      maxLines: 1,
+      style: main
+          ? DsText.display(context)
+          : DsText.title(context).copyWith(fontFeatures: DsFont.tabularFigures),
+    );
+    Widget head = Padding(
+      padding: _sides.add(const EdgeInsets.symmetric(vertical: DsSpace.xs)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Expanded(
+            flex: main ? 2 : 3,
+            child: Text(title, style: DsText.strong(context)),
+          ),
+          const SizedBox(width: DsSpace.lg),
+          Expanded(
+            flex: main ? 3 : 2,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: figure,
+            ),
+          ),
+        ],
       ),
     );
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
+    if (onTap case final open?) {
+      head = Tooltip(
+        message: 'Розшифрувати в оборотно-сальдовій відомості',
+        child: InkCell(onTap: open, child: head),
+      );
+    }
+    return Material(
+      type: MaterialType.transparency,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            if (accent)
-              Icon(icon, size: DsSize.iconMd, color: muted)
-            else
-              IconMark(icon),
-            const SizedBox(width: DsSpace.md),
-            Expanded(
-              child: Text(title, style: TextStyle(color: muted)),
-            ),
+            head,
+            for (final l in lines)
+              InkCell(
+                onTap: l.onTap,
+                child: Padding(
+                  padding: _sides.add(
+                    const EdgeInsets.symmetric(vertical: DsSpace.xs),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(l.label, style: DsText.muted(context)),
+                      ),
+                      Text(
+                        l.amount == null ? '—' : Fmt.amount(l.amount),
+                        style: DsText.body(context).tabular.copyWith(
+                          decoration: TextDecoration.underline,
+                          decorationColor: Theme.of(context)
+                              .colorScheme
+                              .outline,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
-        const SizedBox(height: DsSpace.md),
-        if (onTap == null)
-          main
-        else
-          Tooltip(
-            message: 'Розшифрувати в оборотно-сальдовій відомості',
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(DsRadius.keyCap),
-              child: main,
-            ),
-          ),
-        const SizedBox(height: DsSpace.md),
-        for (final l in lines)
-          InkWell(
-            onTap: l.onTap,
-            borderRadius: BorderRadius.circular(DsRadius.keyCap),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: DsSpace.xs),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l.label,
-                      style: DsText.caption(context).copyWith(color: muted),
-                    ),
-                  ),
-                  Text(
-                    l.amount == null ? '—' : Fmt.amount(l.amount),
-                    style: DsText.caption(context).copyWith(
-                      color: accent ? ink : scheme.primary,
-                      fontWeight: DsFontWeight.medium,
-                      fontFeatures: DsFont.tabularFigures,
-                    ),
-                  ),
-                  const SizedBox(width: DsSpace.xs),
-                  Icon(Icons.chevron_right, size: DsSize.iconSm, color: muted),
-                ],
-              ),
-            ),
-          ),
-      ],
+      ),
     );
-    return accent
-        // The ink of a press shows on the card, not under its paint.
-        ? AccentCard(
-            padding: EdgeInsets.zero,
-            child: Material(
-              type: MaterialType.transparency,
-              child: Padding(padding: _padding, child: content),
-            ),
-          )
-        : Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: Padding(padding: _padding, child: content),
-          );
   }
 }

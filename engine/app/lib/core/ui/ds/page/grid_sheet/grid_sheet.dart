@@ -3,10 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../tokens/ds_tokens.dart';
 import '../page_style.dart';
 
-/// The sheet of a table that fills the body of a page: a white card with
-/// rounded corners in the [margin] of the page, the same on every list. In a
-/// phone window the width is dear, so the rows go from edge to edge and there
-/// is no card.
+/// The sheet of a table that fills the body of a page: white, with a line of ink
+/// above its start, in the [margin] of the page, the same on every list. In a
+/// phone window the width is dear, so the rows go from edge to edge.
 class GridSheet extends StatelessWidget {
   const GridSheet({super.key, required this.child, this.margin = DsPage.body});
 

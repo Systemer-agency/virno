@@ -472,7 +472,7 @@ class _ExchangeRatesViewState extends ConsumerState<ExchangeRatesView> {
         data: (list) {
           if (list.isEmpty) {
             return const EmptyState(
-              icon: Icons.currency_exchange,
+              icon: DsIcons.exchange,
               message: 'У довіднику валют немає іноземних валют.',
             );
           }
@@ -498,7 +498,7 @@ class _ExchangeRatesViewState extends ConsumerState<ExchangeRatesView> {
                 AppAction(
                   id: 'setRate',
                   label: 'Встановити курс',
-                  icon: Icons.add,
+                  icon: DsIcons.add,
                   shortcut: AppCommands.submit,
                   primary: true,
                   run: () => _save(code, today),
@@ -506,7 +506,7 @@ class _ExchangeRatesViewState extends ConsumerState<ExchangeRatesView> {
                 AppAction(
                   id: 'importRates',
                   label: 'Завантажити з файлу НБУ',
-                  icon: Icons.file_upload_outlined,
+                  icon: DsIcons.upload,
                   run: _import,
                 ),
               ],

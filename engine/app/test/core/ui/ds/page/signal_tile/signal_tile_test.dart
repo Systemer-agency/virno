@@ -27,7 +27,7 @@ void main() {
       expect(tile, showsText('Непроведені документи'));
       expect(tile.number, '3');
       expect(tile.sentence, 'чернетки за листопад 2026');
-      expect(tile.height, DsWorkspace.signalTileHeight);
+      expect(tile.height, greaterThanOrEqualTo(DsWorkspace.signalLineHeight));
       expect(
         tile.semanticLabel,
         'Непроведені документи: 3. чернетки за листопад 2026',

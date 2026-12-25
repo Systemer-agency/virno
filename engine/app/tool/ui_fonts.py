@@ -1,35 +1,41 @@
 #!/usr/bin/env python3
-"""Cuts the static weights of the interface font out of the variable Inter Tight.
+"""Cuts the interface font «Virno Sans» out of IBM Plex Sans, the font of the brand book.
 
-    pip install fonttools
-    curl -LO "https://raw.githubusercontent.com/google/fonts/main/ofl/intertight/InterTight%5Bwght%5D.ttf"
-    python3 tool/ui_fonts.py "InterTight[wght].ttf"      (from engine/app)
+    pip install fonttools brotli
+    npm pack @ibm/plex-sans && tar xzf ibm-plex-sans-*.tgz      (in an empty folder)
+    python3 tool/ui_fonts.py <folder>/package                   (from engine/app)
 
-What it changes in the font (a Modified Version under the OFL; the font has no Reserved
-Font Name):
+IBM Plex Sans is under the SIL Open Font License 1.1 with the Reserved Font Name «Plex», so a
+changed version must have another name: here it is «Virno Sans». What is changed:
 
-* the weights 400, 500, 600 and 700 as static files (`DsFontWeight`);
+* the weights 400, 600 and 700 (`DsFontWeight`), as TrueType files;
 * the subset of `CHARACTERS`: Latin, Cyrillic, punctuation, currency, arrows, mathematics;
 * the line metrics of Liberation Sans, so a line of text keeps the height the rows of the
   grids and the fields were measured for;
-* tabular figures (`tnum`) of the advance `FIGURE_ADVANCE`, narrower than the font's own: an
-  amount is not wider than in Liberation Sans, for which the columns were measured.
+* the advance of the figures, `FIGURE_ADVANCE` (they are of one width in the font already): an
+  amount is hardly wider than in Liberation Sans, for which the columns were measured;
+* the signs of the keys ⌘ ⌥ ⇧ ⌃ ↵ and the marks ⋮ ⋯ ▾, which the font lacks (`SIGNS`).
 """
 import sys
 from pathlib import Path
 
+import pathops
 from fontTools import subset
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.svgLib.path import parse_path
 from fontTools.ttLib import TTFont
-from fontTools.varLib import instancer
 
 FONTS = Path(__file__).resolve().parent.parent / "assets" / "fonts"
-WEIGHTS = {400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold"}
+FAMILY = "Virno Sans"
+WEIGHTS = {400: "Regular", 600: "SemiBold", 700: "Bold"}
 
-# Liberation Sans 2.1.5, 2048 units per em
-ASCENT, DESCENT, LINE_GAP = 1854, -434, 67
-# «1 234 567,89» in a regular weight is as wide as in Liberation Sans with the tracking
-# Material gave it; a heavier figure needs a little more, or its neighbours touch
-FIGURE_ADVANCE = {400: 1196, 500: 1206, 600: 1222, 700: 1244}
+# Liberation Sans 2.1.5 in units of 1000 per em
+ASCENT, DESCENT, LINE_GAP = 905, -212, 33
+FIGURE_ADVANCE = {400: 584, 600: 594, 700: 600}
+# the line of a drawn sign in every weight
+SIGN_LINE = {400: 80, 600: 110, 700: 130}
 
 CHARACTERS = [
     *range(0x20, 0x7F), *range(0xA0, 0x370), *range(0x400, 0x530), 0x1E9E,
@@ -37,21 +43,21 @@ CHARACTERS = [
     *range(0x2460, 0x2500), *range(0x25A0, 0x2600),
 ]
 
-
-def tabular(font: TTFont) -> set[str]:
-    """The glyphs of the figures of the feature `tnum`."""
-    gsub, cmap = font["GSUB"].table, font.getBestCmap()
-    digits = {cmap[c] for c in range(0x30, 0x3A)}
-    found: set[str] = set()
-    for record in gsub.FeatureList.FeatureRecord:
-        if record.FeatureTag != "tnum":
-            continue
-        for index in record.Feature.LookupListIndex:
-            for table in gsub.LookupList.Lookup[index].SubTable:
-                table = getattr(table, "ExtSubTable", table)
-                mapping = getattr(table, "mapping", {})
-                found |= {mapping[d] for d in digits if d in mapping}
-    return found
+# character: (advance, lines, filled shapes) in the units of the font, y goes up
+SIGNS = {
+    0x2318: (820, [
+        "M270 210H550V490H270Z",
+        "M270 210V110A95 95 0 1 0 175 210Z", "M550 210H645A95 95 0 1 0 550 110Z",
+        "M270 490H175A95 95 0 1 0 270 590Z", "M550 490V590A95 95 0 1 0 645 490Z",
+    ], []),
+    0x2325: (840, ["M80 620H290L550 80H760", "M500 620H760"], []),
+    0x21E7: (760, ["M380 660L90 350H250V60H510V350H670Z"], []),
+    0x2303: (620, ["M110 380L310 610L510 380"], []),
+    0x21B5: (820, ["M720 620V300H140", "M330 500L130 300L330 100"], []),
+    0x22EE: (300, [], ["M95 90h110v110h-110Z", "M95 295h110v110h-110Z", "M95 500h110v110h-110Z"]),
+    0x22EF: (900, [], ["M95 295h110v110h-110Z", "M395 295h110v110h-110Z", "M695 295h110v110h-110Z"]),
+    0x25BE: (560, [], ["M80 430H480L280 200Z"]),
+}
 
 
 def shift(font: TTFont, name: str, advance: int) -> None:
@@ -69,9 +75,37 @@ def shift(font: TTFont, name: str, advance: int) -> None:
     hmtx[name] = (advance, getattr(glyph, "xMin", 0))
 
 
-def cut(source: str, weight: int, style: str) -> None:
-    font = TTFont(source)
-    font = instancer.instantiateVariableFont(font, {"wght": weight}, updateFontNames=False)
+def draw(font: TTFont, weight: int) -> None:
+    """Adds [SIGNS] to the font."""
+    order = font.getGlyphOrder()
+    for code, (advance, lines, shapes) in SIGNS.items():
+        whole = pathops.Path()
+        for data in lines:
+            path = pathops.Path()
+            parse_path(data, path.getPen())
+            path.stroke(SIGN_LINE[weight], pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 4)
+            path.convertConicsToQuads()
+            whole.addPath(path)
+        for data in shapes:
+            parse_path(data, whole.getPen())
+        whole.simplify(fix_winding=True, keep_starting_points=False)
+        pen = TTGlyphPen(None)
+        whole.draw(TransformPen(Cu2QuPen(pen, 1, reverse_direction=True), (1, 0, 0, 1, 0, 0)))
+        name = f"uni{code:04X}"
+        order.append(name)
+        glyph = pen.glyph()
+        font["glyf"][name] = glyph
+        glyph.recalcBounds(font["glyf"])
+        font["hmtx"][name] = (advance, glyph.xMin)
+        for table in font["cmap"].tables:
+            if table.isUnicode():
+                table.cmap[code] = name
+    font.setGlyphOrder(order)
+
+
+def cut(package: Path, weight: int, style: str) -> None:
+    font = TTFont(package / "fonts" / "complete" / "woff2" / f"IBMPlexSans-{style}.woff2")
+    font.flavor = None
     options = subset.Options()
     options.layout_features = ["*"]
     options.name_IDs = ["*"]
@@ -80,29 +114,34 @@ def cut(source: str, weight: int, style: str) -> None:
     cutter = subset.Subsetter(options)
     cutter.populate(unicodes=CHARACTERS)
     cutter.subset(font)
-    figures = tabular(font)
-    if len(figures) != 10:
-        raise SystemExit(f"tnum: 10 figures expected, {len(figures)} found")
-    for name in sorted(figures):
+    cmap = font.getBestCmap()
+    figures = [cmap[c] for c in range(0x30, 0x3A)]
+    if len({font["hmtx"][name][0] for name in figures}) != 1:
+        raise SystemExit("the figures of the font are not of one width")
+    for name in figures:
         shift(font, name, FIGURE_ADVANCE[weight])
+    draw(font, weight)
 
     hhea, os2 = font["hhea"], font["OS/2"]
     hhea.ascent, hhea.descent, hhea.lineGap = ASCENT, DESCENT, LINE_GAP
     os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = ASCENT, DESCENT, LINE_GAP
+    os2.usWinAscent, os2.usWinDescent = ASCENT, -DESCENT
     os2.usWeightClass = weight
     # without USE_TYPO_METRICS: every platform takes the same numbers
-    os2.fsSelection = (os2.fsSelection & ~0b1100001) | (0x20 if weight == 700 else 0x40)
+    os2.fsSelection = (os2.fsSelection & ~0b11100001) | (0x20 if weight == 700 else 0x40)
     font["head"].macStyle = 1 if weight == 700 else 0
-    for record in list(font["name"].names):
+    names = font["name"]
+    file = f"{FAMILY.replace(' ', '')}-{style}"
+    for record in list(names.names):
         text = {
-            1: "Inter Tight", 2: style, 3: f"3.004;RSMS;InterTight-{style}",
-            4: f"Inter Tight {style}", 6: f"InterTight-{style}",
+            1: FAMILY, 2: style, 3: f"1.0;virno;{file}", 4: f"{FAMILY} {style}", 6: file,
+            10: "A modified version of the font by IBM Corp.: a subset with the line metrics of Liberation Sans.",
         }.get(record.nameID)
         if text is not None:
             record.string = text
-        elif record.nameID in (16, 17, 25):
-            font["name"].names.remove(record)
-    path = FONTS / f"InterTight-{style}.ttf"
+        elif record.nameID not in (0, 5, 9, 13, 14):
+            names.names.remove(record)
+    path = FONTS / f"{file}.ttf"
     font.save(path)
     print(path.name, path.stat().st_size, "bytes,", len(font.getBestCmap()), "characters")
 
@@ -111,4 +150,6 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     for value, name in WEIGHTS.items():
-        cut(sys.argv[1], value, name)
+        cut(Path(sys.argv[1]), value, name)
+    text = (Path(sys.argv[1]) / "LICENSE.txt").read_text(encoding="utf8")
+    (FONTS / "LICENSE-OFL-VirnoSans.txt").write_text(text, encoding="utf8")

@@ -170,7 +170,7 @@ class _BaseResetCardState extends ConsumerState<BaseResetCard> {
         AppAction(
           id: 'resetBase',
           label: 'Скинути базу…',
-          icon: Icons.restart_alt,
+          icon: DsIcons.reset,
           destructive: true,
           enabled: !registry.isLoading,
           run: () => _reset(name, base),
@@ -341,7 +341,7 @@ class _ResetBaseDialogState extends State<ResetBaseDialog> {
       child: AppDialog(
         key: const Key('reset-base-dialog'),
         title: 'Скинути базу «${widget.name}»?',
-        icon: Icons.warning_amber_rounded,
+        icon: DsIcons.warning,
         iconTone: StatusTone.error,
         primary: DialogPrimary.dangerous(
           order: 2,

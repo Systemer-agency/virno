@@ -108,13 +108,13 @@ class RetailPage extends ConsumerWidget {
             onRetry: () => ref.invalidate(organizationsProvider),
             data: (o) => o?.id == null
                 ? const EmptyState(
-                    icon: Icons.domain_disabled_outlined,
+                    icon: DsIcons.companyOff,
                     message: 'Немає організацій. Створіть організацію.',
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AppTabBar(
+                      AppTabBar.page(
                         tabs: [
                           for (final t in RetailTab.values)
                             AppTab(t.label, key: Key('retail-tab-${t.name}')),
@@ -250,7 +250,7 @@ class _ZImportViewState extends ConsumerState<ZImportView>
       data: (list) {
         if (list.isEmpty) {
           return EmptyState(
-            icon: Icons.storefront_outlined,
+            icon: DsIcons.tag,
             message:
                 'Немає жодного магазину. Створіть магазин (торгову точку) з '
                 'фіскальним номером ПРРО, щоб імпортувати його Z-звіти.',
@@ -263,7 +263,7 @@ class _ZImportViewState extends ConsumerState<ZImportView>
                         AppRoutes.newCatalogItem(RetailCodes.store),
                       )
                     : null,
-                icon: const Icon(Icons.add),
+                icon: const Icon(DsIcons.add),
                 label: const Text('Створити магазин'),
               ),
             ),
@@ -283,14 +283,14 @@ class _ZImportViewState extends ConsumerState<ZImportView>
             AppAction(
               id: 'pickFile',
               label: 'Вибрати файл…',
-              icon: Icons.file_open_outlined,
+              icon: DsIcons.docOpen,
               shortcut: const PrimaryActivator(LogicalKeyboardKey.keyO),
               run: _pick,
             ),
             AppAction(
               id: 'import',
               label: 'Імпортувати',
-              icon: Icons.download_done,
+              icon: DsIcons.downloaded,
               primary: true,
               shortcut: AppCommands.submit,
               enabled: preview?.value?.importsAny ?? false,
@@ -359,7 +359,7 @@ class _ZImportViewState extends ConsumerState<ZImportView>
                   onPressed: busy
                       ? null
                       : () => setState(() => _pasting = !_pasting),
-                  icon: const Icon(Icons.content_paste),
+                  icon: const Icon(DsIcons.paste),
                   label: const Text('Вставити текст JSON'),
                 ),
               ),
@@ -592,7 +592,7 @@ class _ResultCard extends StatelessWidget {
               key: Key('z-skipped-${s.index}'),
               dense: true,
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.skip_next_outlined),
+              leading: const Icon(DsIcons.skip),
               title: Text(
                 'Z-звіт № ${s.index + 1} файлу (Z ${s.zFiscalNumber}, ПРРО '
                 '${s.prroFiscalNumber}) пропущено',

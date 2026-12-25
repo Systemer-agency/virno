@@ -251,7 +251,7 @@ void _openWith(PlaceActionContext<Object> ctx, JsonMap json) {
 final testRefusalAction = PlaceAction<RefusalPlace>(
   id: 'explain',
   label: 'Пояснити відмову (тест)',
-  icon: Icons.help_outline,
+  icon: DsIcons.help,
   mark: ShellMark((context, size) => _TestMark(size: size)),
   run: (ctx) => _openWith(ctx, ctx.place.toJson()),
 );
@@ -261,7 +261,7 @@ final testRefusalAction = PlaceAction<RefusalPlace>(
 final testPostAction = PlaceAction<PostPlace>(
   id: 'review',
   label: 'Перевірити перед проведенням (тест)',
-  icon: Icons.fact_check_outlined,
+  icon: DsIcons.docPosted,
   mark: ShellMark((context, size) => _TestMark(size: size)),
   shown: (place) => !place.posted,
   run: (ctx) => _openWith(ctx, ctx.place.toJson()),
@@ -280,7 +280,7 @@ ClientModule testPanelModule({
   contributes: [
     shellDock.add(dock ?? testPanel),
     shellTopBarAction.add(
-      TopBarAction.openDock(dock ?? testPanel, icon: Icons.widgets_outlined),
+      TopBarAction.openDock(dock ?? testPanel, icon: DsIcons.module),
     ),
     if (places) ...[
       refusalPlace.add(testRefusalAction),

@@ -186,7 +186,9 @@ extension TextMetrics on Harness {
     for (final e in [element, ...descendantsOf(element)])
       if (e.widget is RichText && e.renderObject is RenderParagraph)
         if ((e.renderObject! as RenderParagraph).text.style?.fontFamily !=
-            'MaterialIcons')
+                'MaterialIcons' &&
+            (e.renderObject! as RenderParagraph).text.style?.fontFamily !=
+                'VirnoIcons')
           e.renderObject! as RenderParagraph,
   ];
 

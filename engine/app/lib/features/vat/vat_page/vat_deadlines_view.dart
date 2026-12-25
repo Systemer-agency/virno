@@ -107,7 +107,7 @@ class _VatDeadlinesViewState extends ConsumerState<VatDeadlinesView> {
               AppAction(
                 id: 'refresh',
                 label: 'Оновити',
-                icon: Icons.refresh,
+                icon: DsIcons.refresh,
                 shortcut: AppCommands.refresh,
                 run: () async {
                   _refresh();

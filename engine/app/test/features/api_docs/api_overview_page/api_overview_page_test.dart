@@ -62,8 +62,8 @@ void main() {
       'Код',
       'Назва',
       'Що в ньому',
-      'Модуль',
       'Методів',
+      'Модуль',
     ]);
     expect(page.places.rowCount, 48);
     // A module: its name, and apart what it does (by the column: a table

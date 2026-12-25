@@ -156,7 +156,7 @@ class _Module extends StatelessWidget {
               NoticeBanner(
                 key: const Key('api-module-unavailable'),
                 tone: StatusTone.warning,
-                icon: Icons.lock_outline,
+                icon: DsIcons.lock,
                 strip: true,
                 text: unavailableText(reason),
               ),
@@ -344,7 +344,7 @@ class _MethodsState extends ConsumerState<_Methods> {
           NoticeBanner(
             key: const Key('api-module-refused'),
             tone: StatusTone.info,
-            icon: Icons.lock_outline,
+            icon: DsIcons.lock,
             strip: true,
             dense: true,
             text:

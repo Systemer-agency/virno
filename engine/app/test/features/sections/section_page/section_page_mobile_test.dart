@@ -373,7 +373,7 @@ void main() {
       });
     }
 
-    testWidgets('held upright: «Створити» at the top, three tiles in a row, '
+    testWidgets('held upright: «Створити» at the top, two signals in a row, '
         '«Нещодавні» on the rest of the screen, the index a grid of groups '
         'under them; no floating button', (tester) async {
       final (_, page) = await _open(tester, WindowSize.tablet);
@@ -388,7 +388,7 @@ void main() {
       // fewer than two cells.
       expect(page.actions.isCells || page.actions.isGrid, isTrue);
       expect(page.actions.rowCount, lessThanOrEqualTo(DsWorkspace.actionRows));
-      expect(page.attention.firstRowCount, 3);
+      expect(page.attention.firstRowCount, 2);
       expect(page.recent.showsCards, isFalse);
       expect(page.index.rect.top, greaterThan(page.recentBlock.rect.bottom));
       expect(page.index.isAccordion, isFalse);
@@ -421,12 +421,11 @@ void main() {
       expect(page.legend.exists, isFalse);
     });
 
-    testWidgets('held on its side: the desktop layout, the index beside', (
-      tester,
-    ) async {
+    testWidgets('held on its side: the desktop layout, the contents at the '
+        'start of the page', (tester) async {
       final (_, page) = await _open(tester, WindowSize.tabletLandscape);
       expect(page.has(FloatingActionHarness.kind), isFalse);
-      expect(page.index.rect.left, greaterThan(page.recentBlock.rect.right));
+      expect(page.index.rect.right, lessThan(page.recentBlock.rect.left));
       // A grid of at most two rows, or the grid of a phone when a row holds
       // fewer than two cells.
       expect(page.actions.isCells || page.actions.isGrid, isTrue);

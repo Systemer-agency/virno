@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/shell/app_shell/shell_slots.dart';
 import 'package:oblik/shell/target_opener.dart';
 
@@ -50,7 +51,7 @@ void _once(TestApp app, String typed) => expect(
 final _prepared = shellTopBarAction.add(
   TopBarAction(
     id: 'test_prepared',
-    icon: Icons.note_add_outlined,
+    icon: DsIcons.docAdd,
     tooltip: 'Підготовлена накладна',
     activator: const SingleActivator(
       LogicalKeyboardKey.f12,

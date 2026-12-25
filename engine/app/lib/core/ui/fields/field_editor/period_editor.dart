@@ -191,7 +191,7 @@ class _PeriodEditorState extends State<_PeriodEditor> with PausableEditor {
                             shortcut: const SingleActivator(
                               LogicalKeyboardKey.f4,
                             ),
-                            icon: Icons.date_range_outlined,
+                            icon: DsIcons.calendarRange,
                             onPressed: _pick,
                           ),
                   )

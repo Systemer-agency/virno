@@ -145,7 +145,7 @@ class _AgentConnectDialogState extends ConsumerState<AgentConnectDialog> {
     fields: _fields,
     initial: {'access': TokenAccess.read.wire},
     saveLabel: 'Підключити',
-    saveIcon: Icons.link,
+    saveIcon: DsIcons.link,
     save: _connect,
     header: Text(
       key: const Key('agent-connect-intro'),
@@ -182,7 +182,7 @@ class _AgentConnectDialogState extends ConsumerState<AgentConnectDialog> {
               kind: DsButtonKind.text,
               busy: false,
               onPressed: scope.busy ? null : _showReadMethods,
-              icon: Icons.menu_book_outlined,
+              icon: DsIcons.book,
               label: const Text('Що може агент з таким токеном'),
             ),
           ),
@@ -336,7 +336,7 @@ class _AgentConnectDialogState extends ConsumerState<AgentConnectDialog> {
             child: _copyButton(
               id: 'copy-token',
               label: 'Скопіювати токен',
-              icon: Icons.key,
+              icon: DsIcons.key,
               text: token,
               what: 'Токен',
               autofocus: focus == 'token',
@@ -358,7 +358,7 @@ class _AgentConnectDialogState extends ConsumerState<AgentConnectDialog> {
               child: _copyButton(
                 id: 'copy-rpc-url',
                 label: 'Скопіювати адресу API',
-                icon: Icons.link,
+                icon: DsIcons.link,
                 text: apiUrl,
                 what: 'Адресу API',
               ),
@@ -391,7 +391,7 @@ class _AgentConnectDialogState extends ConsumerState<AgentConnectDialog> {
               child: _copyButton(
                 id: 'copy-prompt',
                 label: 'Скопіювати промпт',
-                icon: Icons.content_paste_go_outlined,
+                icon: DsIcons.pasteInto,
                 text: promptText,
                 what: 'Промпт',
                 autofocus: focus == 'prompt',

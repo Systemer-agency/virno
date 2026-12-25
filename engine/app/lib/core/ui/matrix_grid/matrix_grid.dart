@@ -1793,7 +1793,7 @@ class MatrixGridState extends ConsumerState<MatrixGrid> {
           return Container(
             key: ValueKey('matrix-row-${r.value}'),
             decoration: style.rowBackground(
-              color: style.rowColor(p, selected: selected, focused: focused),
+              color: style.rowColor(selected: selected, focused: focused),
               columns: _edges,
             ),
             foregroundDecoration: style.rowForeground(

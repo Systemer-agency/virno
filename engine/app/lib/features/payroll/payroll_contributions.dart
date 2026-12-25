@@ -1,8 +1,7 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../../core/models/models.dart';
 import '../../core/modules/slot.dart';
 import '../../core/ui/actions/app_action.dart';
+import '../../core/ui/ds/ds.dart';
 import '../documents/document_extensions.dart';
 import '../documents/document_slots.dart';
 import '../setup/setup_slots.dart';
@@ -41,7 +40,7 @@ List<AppAction> bankRegisterActionsOf(
     AppAction(
       id: 'bankRegister',
       label: 'Реєстр для банку…',
-      icon: Icons.account_balance_outlined,
+      icon: DsIcons.bank,
       hint: 'Файл реєстру зарплатного проєкту (CSV) для клієнт-банку',
       enabled: available.isEnabled('print'),
       disabledReason: available.reasonOf('print'),

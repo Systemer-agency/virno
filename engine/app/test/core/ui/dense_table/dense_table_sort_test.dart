@@ -7,6 +7,7 @@ import 'package:oblik/core/providers.dart';
 import 'package:oblik/core/storage/key_value_store.dart';
 import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/dense_table/dense_table.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/grid_sort.dart';
 
 import '../../../harness_core/harness.dart';
@@ -59,7 +60,7 @@ List<GridColumn<Row3>> _columns({bool withKeys = false}) => [
     role: ColumnRole.mark,
     label: '',
     value: (_) => '',
-    builder: (_, _) => const Icon(Icons.check, size: 14),
+    builder: (_, _) => const Icon(DsIcons.tick, size: 14),
   ),
 ];
 
@@ -226,16 +227,16 @@ void main() {
         'Іриска',
         'Їжак',
       ]);
-      expect(_arrows(tester, Icons.arrow_upward), 1);
+      expect(_arrows(tester, DsIcons.arrowUp), 1);
 
       await _tapHeader(tester, 'Назва');
       expect(_shownNames(tester).first, 'Їжак');
-      expect(_arrows(tester, Icons.arrow_downward), 1);
+      expect(_arrows(tester, DsIcons.arrowDown), 1);
 
       await _tapHeader(tester, 'Назва');
       expect(_shownNames(tester), original);
-      expect(_arrows(tester, Icons.arrow_upward), 0);
-      expect(_arrows(tester, Icons.arrow_downward), 0);
+      expect(_arrows(tester, DsIcons.arrowUp), 0);
+      expect(_arrows(tester, DsIcons.arrowDown), 0);
     });
 
     // As successive sorts in a spreadsheet
@@ -262,7 +263,7 @@ void main() {
       expect(table.sortRank('Назва'), 2);
       expect(table.sortRank('Дата'), isNull);
       // Two arrows in the headers (cards have none).
-      if (!table.showsCards) expect(_arrows(tester, Icons.arrow_upward), 2);
+      if (!table.showsCards) expect(_arrows(tester, DsIcons.arrowUp), 2);
 
       // The first key is reversed and then dropped; the names stay.
       await _tapHeader(tester, 'Сума');
@@ -548,7 +549,7 @@ void main() {
         },
       );
       expect(_shownNames(tester).first, 'Иней');
-      expect(_arrows(tester, Icons.arrow_downward), 1);
+      expect(_arrows(tester, DsIcons.arrowDown), 1);
     });
 
     testWidgets('Ctrl+F6 opens «Сортувати за…»', (tester) async {
@@ -759,7 +760,7 @@ void main() {
         rows = [..._rows]..sort((a, b) => compareUk(b.name, a.name));
       });
       await tester.pump();
-      expect(_arrows(tester, Icons.arrow_upward), 1);
+      expect(_arrows(tester, DsIcons.arrowUp), 1);
       expect(_table(tester).selectedText('Назва'), 'Гвинт');
       expect(_table(tester).selectedIndex, rows.indexOf(_rows[1]));
     });

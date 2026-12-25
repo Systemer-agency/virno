@@ -39,7 +39,7 @@ void main() {
                     value: (r) => 'Зареєстровано',
                     builder: (_, r) => const StatusPill(
                       tone: StatusTone.success,
-                      icon: Icons.verified_outlined,
+                      icon: DsIcons.stamp,
                       label: 'Зареєстровано',
                     ),
                   ),

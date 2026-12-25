@@ -123,7 +123,7 @@ Widget _screen() {
                 selected: r == 0,
                 error: r == 2,
                 status: r == 2
-                    ? Icon(Icons.error_outline, color: scheme.error)
+                    ? Icon(DsIcons.error, color: scheme.error)
                     : null,
               ),
             Padding(
@@ -135,10 +135,10 @@ Widget _screen() {
                 expanded: true,
                 actions: [
                   for (final (id, tip, icon) in const [
-                    ('row-copy', 'Копіювати (F9)', Icons.copy_outlined),
-                    ('row-up', 'Вгору (Ctrl+↑)', Icons.arrow_upward),
-                    ('row-down', 'Вниз (Ctrl+↓)', Icons.arrow_downward),
-                    ('row-delete', 'Видалити (Del)', Icons.delete_outline),
+                    ('row-copy', 'Копіювати (F9)', DsIcons.copy),
+                    ('row-up', 'Вгору (Ctrl+↑)', DsIcons.arrowUp),
+                    ('row-down', 'Вниз (Ctrl+↓)', DsIcons.arrowDown),
+                    ('row-delete', 'Видалити (Del)', DsIcons.delete),
                   ])
                     RowCardAction(
                       id: id,
@@ -169,7 +169,7 @@ Widget _screen() {
                 valueOf: (i) => _journalRows[r][i],
                 position: r,
                 status: Icon(
-                  r == 0 ? Icons.check_circle_outline : Icons.delete_outline,
+                  r == 0 ? DsIcons.check : DsIcons.delete,
                   color: scheme.onSurfaceVariant,
                 ),
                 textStyle: r == 1 ? grid.deletedRowText : null,

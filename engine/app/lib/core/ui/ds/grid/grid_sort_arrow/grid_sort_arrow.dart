@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../icons/ds_icons.dart';
 import '../../tokens/ds_tokens.dart';
 import '../grid_style.dart';
 
@@ -34,7 +35,7 @@ class GridSortArrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = Icon(
-      ascending ? Icons.arrow_upward : Icons.arrow_downward,
+      ascending ? DsIcons.arrowUp : DsIcons.arrowDown,
       size: DsGrid.sortArrowSize,
     );
     final rank = this.rank;

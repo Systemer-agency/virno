@@ -364,7 +364,7 @@ class _ReferenceDataViewState extends ConsumerState<ReferenceDataView> {
           AppAction(
             id: 'applyReference',
             label: 'Оновити в цій базі',
-            icon: Icons.sync,
+            icon: DsIcons.sync,
             shortcut: AppCommands.submit,
             primary: true,
             enabled: data.pending,
@@ -374,13 +374,13 @@ class _ReferenceDataViewState extends ConsumerState<ReferenceDataView> {
           AppAction(
             id: 'applyReferenceAll',
             label: 'Застосувати до всіх баз',
-            icon: Icons.dynamic_feed_outlined,
+            icon: DsIcons.copy,
             run: _applyAll,
           ),
           AppAction(
             id: 'uploadReferencePack',
             label: 'Завантажити пакет з файлу',
-            icon: Icons.file_upload_outlined,
+            icon: DsIcons.upload,
             run: _upload,
           ),
         ],
@@ -441,7 +441,7 @@ class _ReferenceDataViewState extends ConsumerState<ReferenceDataView> {
                       tooltip: (p) => p.reason ?? '',
                       builder: (context, p) => StatusBadge(
                         tone: packStateTone(p),
-                        icon: Icons.circle,
+                        icon: DsIcons.disc,
                         label: packStateLabel(p),
                         tooltip: p.reason,
                       ),
@@ -502,7 +502,7 @@ class _ReferenceDataViewState extends ConsumerState<ReferenceDataView> {
                     tooltip: (s) => s.refused ?? '',
                     builder: (context, s) => StatusBadge(
                       tone: setStateTone(s),
-                      icon: Icons.circle,
+                      icon: DsIcons.disc,
                       label: setStateLabel(s),
                       tooltip: s.refused,
                     ),

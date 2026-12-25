@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/actions/page_back_keys/page_back_keys.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
+import 'package:oblik/shell/app_shell/app_shell.dart';
 
 import '../../../harness_core/harness.dart';
 import '../../../support/fixtures.dart';
@@ -92,6 +93,9 @@ Future<TestApp> _phone(WidgetTester tester, {String location = '/'}) {
   );
 }
 
+/// The drawer is as wide as the menu with labels of a large window.
+const _width = SideNavigation.wideWidth;
+
 void main() {
   testWidgets('it slides in through the frames with its scrim; the keyboard '
       'is in the menu at once', (tester) async {
@@ -106,12 +110,12 @@ void main() {
     await tester.pump(DsDuration.drawerOpen ~/ 2);
     expect(drawer.isMoving, isTrue);
     expect(drawer.position, inExclusiveRange(0.2, 1));
-    expect(drawer.panel.rect.left, inExclusiveRange(-200, 0));
+    expect(drawer.panel.rect.left, inExclusiveRange(-_width, 0));
 
     await tester.pumpAndSettle();
     expect(drawer.position, 1);
     expect(drawer.panel.rect.left, 0);
-    expect(drawer.panel.rect.width, 200);
+    expect(drawer.panel.rect.width, _width);
     expect(drawer.scrim, isShown);
   });
 
@@ -167,7 +171,7 @@ void main() {
     await app.shell.navMenuButton.touch();
 
     // Past the half: it closes from 0.4, never jumping back in.
-    final out = await drawer.swipeFrames(const Offset(-120, 0));
+    final out = await drawer.swipeFrames(const Offset(-0.6 * _width, 0));
     expect(out.first, closeTo(0.4, 0.02));
     for (var i = 1; i < out.length; i++) {
       expect(out[i], lessThanOrEqualTo(out[i - 1]), reason: 'frame $i: $out');
@@ -176,7 +180,7 @@ void main() {
 
     // Not past halfway: it slides back in from 0.8, never jumping ahead.
     await app.shell.navMenuButton.touch();
-    final back = await drawer.swipeFrames(const Offset(-40, 0));
+    final back = await drawer.swipeFrames(const Offset(-0.2 * _width, 0));
     expect(back.first, closeTo(0.8, 0.02));
     expect(back[1] - back[0], lessThan(0.1), reason: 'the first frame: $back');
     for (var i = 1; i < back.length; i++) {

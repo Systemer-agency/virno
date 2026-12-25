@@ -1,33 +1,29 @@
-import 'dart:ui' show lerpDouble;
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ds/ds.dart';
 
-/// How the selected entry of the side menu is marked: its [fill], the [bar] in
-/// it (`null` for none) and the corner [radius].
+/// How the selected entry of the side menu is marked: its [fill] and the
+/// [radius] of its corners at the start. The end is straight: it goes into the
+/// page.
 @immutable
 class NavMark {
-  const NavMark({required this.fill, this.bar, required this.radius});
+  const NavMark({required this.fill, required this.radius});
 
   final Color fill;
-  final Color? bar;
   final double radius;
 
   @override
   bool operator ==(Object other) =>
-      other is NavMark &&
-      other.fill == fill &&
-      other.bar == bar &&
-      other.radius == radius;
+      other is NavMark && other.fill == fill && other.radius == radius;
 
   @override
-  int get hashCode => Object.hash(fill, bar, radius);
+  int get hashCode => Object.hash(fill, radius);
 }
 
-/// The entries of the side menu one under another with one mark under them: a
-/// rounded block behind the [selected] entry. When another section opens, the
+/// The entries of the side menu one under another with one mark under them: the
+/// tab of a folder behind the [selected] entry, which goes into the page. When another section opens, the
 /// mark slides from the old entry to the new one ([DsDuration.navSelect],
 /// [DsMotion.standard]), so the eye follows where the user went. It is painted,
 /// not laid out: nothing moves in the menu, and the entries take the press from
@@ -38,6 +34,7 @@ class NavHighlight extends StatefulWidget {
     required this.selected,
     required this.mark,
     required this.inset,
+    this.leads = const [],
     required this.children,
   });
 
@@ -47,12 +44,11 @@ class NavHighlight extends StatefulWidget {
 
   /// The margin of the mark inside the box of an entry.
   final EdgeInsets inset;
-  final List<Widget> children;
 
-  /// The bar inside the mark: a short rounded stroke at its left edge.
-  static const double barWidth = 3;
-  static const double barInset = 5;
-  static const double barShare = 0.46;
+  /// The room each entry has over itself (the line before a part of the menu),
+  /// which the mark leaves out; an entry past the end of the list has none.
+  final List<double> leads;
+  final List<Widget> children;
 
   @override
   State<NavHighlight> createState() => NavHighlightState();
@@ -99,6 +95,7 @@ class NavHighlightState extends State<NavHighlight>
     selected: widget.selected,
     mark: widget.mark,
     inset: widget.inset,
+    leads: widget.leads,
     motion: _curve,
     children: widget.children,
   );
@@ -109,6 +106,7 @@ class _NavColumn extends Column {
     required this.selected,
     required this.mark,
     required this.inset,
+    required this.leads,
     required this.motion,
     super.children,
   }) : super(
@@ -119,6 +117,7 @@ class _NavColumn extends Column {
   final int? selected;
   final NavMark? mark;
   final EdgeInsets inset;
+  final List<double> leads;
   final Animation<double> motion;
 
   @override
@@ -126,6 +125,7 @@ class _NavColumn extends Column {
     selected: selected,
     mark: mark,
     inset: inset,
+    leads: leads,
     motion: motion,
     textDirection: getEffectiveTextDirection(context),
   );
@@ -138,6 +138,7 @@ class _NavColumn extends Column {
     super.updateRenderObject(context, renderObject);
     renderObject
       ..inset = inset
+      ..leads = leads
       ..motion = motion
       ..mark = mark
       ..selected = selected;
@@ -151,6 +152,7 @@ class RenderNavColumn extends RenderFlex {
     required this._selected,
     required this._mark,
     required this._inset,
+    required this._leads,
     required this._motion,
     super.textDirection,
   }) : super(
@@ -183,6 +185,13 @@ class RenderNavColumn extends RenderFlex {
   set inset(EdgeInsets value) {
     if (value == _inset) return;
     _inset = value;
+    markNeedsPaint();
+  }
+
+  List<double> _leads;
+  set leads(List<double> value) {
+    if (listEquals(value, _leads)) return;
+    _leads = value;
     markNeedsPaint();
   }
 
@@ -223,7 +232,14 @@ class RenderNavColumn extends RenderFlex {
     for (var i = 0; child != null; i++) {
       if (i == index) {
         final at = (child.parentData! as FlexParentData).offset;
-        return _inset.deflateRect(at & child.size);
+        final rect = _inset.deflateRect(at & child.size);
+        final lead = i < _leads.length ? _leads[i] : 0.0;
+        return Rect.fromLTRB(
+          rect.left,
+          rect.top + lead,
+          rect.right,
+          rect.bottom,
+        );
       }
       child = childAfter(child);
     }
@@ -246,30 +262,16 @@ class RenderNavColumn extends RenderFlex {
           ? mark.fill
           : Color.lerp(before.fill, mark.fill, t)!;
       _drawnRect = rect;
-      _drawnMark = NavMark(fill: fill, bar: mark.bar, radius: mark.radius);
+      _drawnMark = NavMark(fill: fill, radius: mark.radius);
       final canvas = context.canvas;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(
+        RRect.fromRectAndCorners(
           rect.shift(offset),
-          Radius.circular(mark.radius),
+          topLeft: Radius.circular(mark.radius),
+          bottomLeft: Radius.circular(mark.radius),
         ),
         Paint()..color = fill,
       );
-      if (mark.bar case final bar?) {
-        final height = lerpDouble(0, rect.height, NavHighlight.barShare)!;
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(
-              rect.left + NavHighlight.barInset,
-              rect.center.dy - height / 2,
-              NavHighlight.barWidth,
-              height,
-            ).shift(offset),
-            const Radius.circular(DsRadius.bar),
-          ),
-          Paint()..color = bar,
-        );
-      }
     }
     super.paint(context, offset);
   }

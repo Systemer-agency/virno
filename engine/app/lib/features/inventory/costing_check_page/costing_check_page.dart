@@ -141,7 +141,7 @@ class _CostingCheckPageState extends ConsumerState<CostingCheckPage> {
           AppAction(
             id: 'recalculate',
             label: 'Перерахувати собівартість',
-            icon: Icons.calculate_outlined,
+            icon: DsIcons.calculator,
             enabled: !checking,
             disabledReason: busyReason,
             run: () => _recalculate(org!),
@@ -149,7 +149,7 @@ class _CostingCheckPageState extends ConsumerState<CostingCheckPage> {
           AppAction(
             id: 'recheck',
             label: 'Перевірити ще раз',
-            icon: Icons.refresh,
+            icon: DsIcons.refresh,
             shortcut: AppCommands.refresh,
             enabled: !checking,
             disabledReason: busyReason,
@@ -195,7 +195,7 @@ class _CostingCheckPageState extends ConsumerState<CostingCheckPage> {
               Expanded(
                 child: org == null || value == null
                     ? const EmptyState(
-                        icon: Icons.domain_disabled_outlined,
+                        icon: DsIcons.companyOff,
                         message: 'Немає організацій. Створіть організацію.',
                       )
                     : AsyncView(
@@ -240,7 +240,7 @@ class _CheckResult extends StatelessWidget {
             key: const Key('costing-ok'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.check_circle, color: scheme.primary),
+              const CheckMark(size: DsSize.iconLg),
               const SizedBox(width: DsSpace.md),
               const Expanded(
                 child: Text(

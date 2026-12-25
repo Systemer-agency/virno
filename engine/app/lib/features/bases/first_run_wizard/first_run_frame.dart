@@ -86,11 +86,11 @@ class FirstRunFrame extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(side, DsSpace.xl, side, 0),
           child: Row(
             children: [
-              BrandWordmark(
-                key: const Key('first-run-logo'),
+              const BrandWordmark(
+                key: Key('first-run-logo'),
                 label: BrandLogo.name,
-                height: 28,
-                color: BrandLogo.colorOnSurface(context),
+                height: 40,
+                writes: true,
               ),
               const SizedBox(width: DsSpace.lg),
               Expanded(

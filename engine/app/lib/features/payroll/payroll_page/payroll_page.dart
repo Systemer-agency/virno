@@ -176,7 +176,7 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
           AppAction(
             id: 'calculate',
             label: 'Розрахувати за ${period.label.toLowerCase()}',
-            icon: Icons.calculate_outlined,
+            icon: DsIcons.calculator,
             shortcut: AppCommands.submit,
             primary: true,
             enabled: orgId != null,
@@ -194,7 +194,7 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
               onRetry: () => ref.invalidate(organizationsProvider),
               data: (o) => o?.id == null
                   ? const EmptyState(
-                      icon: Icons.domain_disabled_outlined,
+                      icon: DsIcons.companyOff,
                       message: 'Немає організацій. Створіть організацію в довідниках.',
                     )
                   : _body(context, o!.id!, period),
@@ -211,7 +211,7 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
       children: [
         const _ActionBusyBar(),
         _AccrualsStrip(org: org, period: period),
-        AppTabBar(
+        AppTabBar.page(
           tabs: [
             for (final t in PayrollTab.values)
               AppTab(t.label, key: Key('payroll-tab-${t.name}')),
@@ -371,7 +371,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsView> {
         data: (list) {
           if (list.isEmpty) {
             return const EmptyState(
-              icon: Icons.badge_outlined,
+              icon: DsIcons.badge,
               message: 'У цьому місяці працівників немає',
             );
           }

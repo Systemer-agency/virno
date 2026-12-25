@@ -73,7 +73,7 @@ class EntryMenuButtonState extends State<EntryMenuButton> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(widget.label),
-        const Icon(Icons.arrow_drop_down, size: DsSize.dropdownIcon),
+        const Icon(DsIcons.caretDown, size: DsSize.dropdownIcon),
       ],
     );
     final icon = widget.icon;

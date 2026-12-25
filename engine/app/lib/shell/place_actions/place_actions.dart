@@ -199,7 +199,7 @@ class PlaceActions extends StatelessWidget {
     final key = Key(a.id);
     final label = AppCommands.withKey(context, a.label, a.shortcut);
     final onPressed = host.busy ? null : () => unawaited(host.run(a.id));
-    final icon = a.icon ?? Icons.extension_outlined;
+    final icon = a.icon ?? DsIcons.module;
     return switch (look) {
       PlaceLook.icon => ToolbarIconButton(
         key: key,

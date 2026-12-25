@@ -196,7 +196,7 @@ class _HrJournalPageState extends ConsumerState<HrJournalPage> {
               'Оновити',
               AppCommands.refresh,
             ),
-            icon: Icons.refresh,
+            icon: DsIcons.refresh,
             onPressed: _refresh,
           ),
         ],

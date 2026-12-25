@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/modules/client_module.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/reports/report_slots.dart';
 import 'package:oblik/modules.dart';
 
@@ -29,7 +30,7 @@ final _module = ClientModule(
           ReportViewerButton(
             id: 'test-phone-send',
             tooltip: 'Надіслати звіт',
-            icon: Icons.send_outlined,
+            icon: DsIcons.send,
             shortcut: const SingleActivator(LogicalKeyboardKey.f8),
             run: () => _pressed++,
           ),

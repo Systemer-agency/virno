@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/format/period.dart';
 import '../../core/models/models.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/ui/ds/ds.dart';
 import '../../shell/routes.dart';
 
@@ -41,10 +40,10 @@ String linkLabel(DrillTarget link) => switch (link) {
 };
 
 IconData linkIcon(DrillTarget link) => switch (link) {
-  DocumentDrill() => Icons.description_outlined,
-  ReportDrill() => Icons.table_chart_outlined,
-  CatalogDrill() => Icons.menu_book_outlined,
-  PolicyDrill() => Icons.policy_outlined,
+  DocumentDrill() => DsIcons.doc,
+  ReportDrill() => DsIcons.report,
+  CatalogDrill() => DsIcons.book,
+  PolicyDrill() => DsIcons.scales,
 };
 
 /// Opens [link] on top of the current page (Esc / back returns here).
@@ -70,9 +69,9 @@ String diagnosticTableId(String code) {
 }
 
 IconData severityIcon(DiagnosticSeverity s) => switch (s) {
-  DiagnosticSeverity.error => Icons.error,
-  DiagnosticSeverity.warning => Icons.warning_amber_rounded,
-  DiagnosticSeverity.info => Icons.info_outline,
+  DiagnosticSeverity.error => DsIcons.error,
+  DiagnosticSeverity.warning => DsIcons.warning,
+  DiagnosticSeverity.info => DsIcons.info,
 };
 
 StatusTone severityTone(DiagnosticSeverity s) => switch (s) {
@@ -324,9 +323,9 @@ class DiagnosticList extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (checked)
-              Icon(Icons.check_circle_outline, color: scheme.posted, size: 18)
+              const CheckMark(size: 18)
             else
-              Icon(Icons.schedule, color: scheme.onSurfaceVariant, size: 18),
+              Icon(DsIcons.clock, color: scheme.onSurfaceVariant, size: 18),
             const SizedBox(width: 8),
             Text(emptyText, style: TextStyle(color: scheme.onSurfaceVariant)),
           ],

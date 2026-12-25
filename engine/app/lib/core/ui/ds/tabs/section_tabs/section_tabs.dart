@@ -28,7 +28,7 @@ class SectionTabs extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppTabBar(tabs: tabs, trailing: trailing),
+        AppTabBar.page(tabs: tabs, trailing: trailing),
         Expanded(child: AppTabView(children: children)),
       ],
     ),

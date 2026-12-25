@@ -85,15 +85,24 @@ Future<TestApp> _open(WidgetTester tester, int rows, Size window) async {
 
 void main() {
   testWidgets('a phone: thirty bottles as cards in the one scroll of the '
-      'card, all of them built, the box as tall as the cards', (tester) async {
+      'card, built a window ahead, the box as tall as the cards', (
+    tester,
+  ) async {
     final app = await _open(tester, 30, WindowSize.phone);
     final grid = app.catalogItem.tables.grid;
     expect(grid.showsCards, isTrue);
     expect(grid.rowCount, 30);
     // Every row card is in the scroll of the catalog card, none in a separate
-    // box.
-    for (var r = 0; r < 30; r++) {
+    // box: it lies where its number puts it, below the window too.
+    final first = grid.row(0).rect.top;
+    final ahead = first + WindowSize.phone.height;
+    for (
+      var (r, top) = (0, first);
+      top + RowCard.collapsedHeight <= ahead;
+      r++, top += RowCard.collapsedHeight
+    ) {
       expect(grid.row(r).exists, isTrue, reason: 'картка ${r + 1}');
+      expect(grid.row(r).rect.top, top, reason: 'картка ${r + 1}');
     }
     final body = app.catalogItem.first(FormBodyHarness.kind);
     expect(

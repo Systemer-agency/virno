@@ -31,13 +31,13 @@ void main() {
             TitledCard(
               key: const Key('card'),
               title: 'Організація',
-              icon: Icons.business_outlined,
+              icon: DsIcons.company,
               actions: [
                 ToolbarIconButton(
                   key: const Key('card-open'),
                   tooltip: 'Відкрити',
                   dense: true,
-                  icon: Icons.open_in_new,
+                  icon: DsIcons.open,
                   onPressed: () => opened++,
                 ),
               ],
@@ -69,7 +69,7 @@ void main() {
       expect(styleOf('Форми'), DsText.title(context));
       expect(styleOf('Баланс'), DsText.title(context));
       expect(styleOf('Таблиця'), DsText.strong(context));
-      expect(screen.first(IconMarkHarness.kind).icon, Icons.business_outlined);
+      expect(screen.first(IconMarkHarness.kind).icon, DsIcons.company);
 
       // The body sits under the title in the card padding.
       final body = screen.box(const Key('card-body')).rect;
@@ -106,7 +106,7 @@ void main() {
                 key: const Key('card-report'),
                 tooltip: 'Повідомити про проблему',
                 dense: true,
-                icon: Icons.bug_report_outlined,
+                icon: DsIcons.bug,
                 onPressed: () {},
               ),
             ],
@@ -120,8 +120,7 @@ void main() {
     final logo = card.heading.first(BrandLogoHarness.kind);
     expect(logo.size.height, 40);
     expect(card, hidesText('virno'));
-    // The card's semantics node reads the title first, then the body.
-    expect(logo.semanticsLabel, startsWith('virno\n'));
+    expect(logo.semanticsLabel, 'virno');
     final report = card.heading.byKey(
       ToolbarIconButtonHarness.kind,
       const Key('card-report'),
@@ -151,7 +150,7 @@ void main() {
               TitledCard(
                 key: Key('card'),
                 title: title,
-                icon: Icons.description_outlined,
+                icon: DsIcons.doc,
                 child: Text('Тіло'),
               ),
               TitledCard.expandable(

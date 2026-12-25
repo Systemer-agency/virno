@@ -189,7 +189,7 @@ class _StaffingPageState extends ConsumerState<StaffingPage> {
       AppAction(
         id: 'refresh',
         label: 'Оновити',
-        icon: Icons.refresh,
+        icon: DsIcons.refresh,
         shortcut: AppCommands.refresh,
         run: () async {
           _refresh();
@@ -215,7 +215,7 @@ class _StaffingPageState extends ConsumerState<StaffingPage> {
       AppAction(
         id: 'hr.hire',
         label: 'Прийняти на вакансію',
-        icon: Icons.person_add_alt,
+        icon: DsIcons.personAdd,
         shortcut: AppCommands.create,
         primary: true,
         enabled: hire.isAllowed && selected?.row.hireRate != null,
@@ -313,7 +313,7 @@ class _StaffingPageState extends ConsumerState<StaffingPage> {
                   'Оновити',
                   AppCommands.refresh,
                 ),
-                icon: Icons.refresh,
+                icon: DsIcons.refresh,
                 onPressed: _refresh,
               ),
             ),

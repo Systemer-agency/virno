@@ -16,7 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/bootstrap.dart';
 import 'package:oblik/core/modules/client_module.dart';
-import 'package:oblik/core/ui/ds/semantics_id.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/typed_ahead.dart' show keepTypedKey;
 import 'package:oblik/modules.dart';
 import 'package:oblik/shell/app_shell/shell_slots.dart';
@@ -75,7 +75,7 @@ final _testDockModule = ClientModule(
   label: 'Нотатка тесту',
   contributes: [
     shellDock.add(_dock),
-    shellTopBarAction.add(TopBarAction.openDock(_dock, icon: Icons.edit_note)),
+    shellTopBarAction.add(TopBarAction.openDock(_dock, icon: DsIcons.note)),
   ],
 );
 

@@ -195,7 +195,7 @@ class _ObjectPresenceState extends ConsumerState<ObjectPresence> {
       return NoticeBanner(
         key: const Key('presence-conflict'),
         tone: StatusTone.warning,
-        icon: Icons.group_outlined,
+        icon: DsIcons.people,
         strip: true,
         dense: true,
         text:
@@ -217,7 +217,7 @@ class _ObjectPresenceState extends ConsumerState<ObjectPresence> {
     return NoticeBanner(
       key: const Key('presence-others'),
       tone: StatusTone.info,
-      icon: Icons.group_outlined,
+      icon: DsIcons.people,
       strip: true,
       dense: true,
       text: 'Також відкрито: ${presenceNames(others)}',

@@ -139,7 +139,7 @@ final _module = ClientModule(
           DocumentMenuEntry(
             id: 'test-phone-track',
             label: 'Відстежити посилку',
-            icon: Icons.local_shipping_outlined,
+            icon: DsIcons.box,
             onPressed: () => _pressed.add('track'),
           ),
         ],

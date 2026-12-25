@@ -444,12 +444,12 @@ class WaybillNormPanel extends StatelessWidget {
     final children = <Widget>[
       SectionTitle(
         'Розрахунок норми',
-        icon: Icons.local_gas_station_outlined,
+        icon: DsIcons.fuel,
         trailing: [
           if (calc.busy) const DsSpinner(),
           ToolbarIconButton(
             key: const Key('waybill-norm-collapse'),
-            icon: Icons.chevron_right,
+            icon: DsIcons.chevronRight,
             tooltip: AppCommands.withKey(
               context,
               'Згорнути розрахунок норми',
@@ -569,7 +569,7 @@ class _CollapsedNorm extends StatelessWidget {
           children: [
             ToolbarIconButton(
               key: const Key('waybill-norm-expand'),
-              icon: Icons.local_gas_station_outlined,
+              icon: DsIcons.fuel,
               tooltip: onExpand == null
                   ? _emptyText
                   : AppCommands.withKey(
@@ -587,7 +587,7 @@ class _CollapsedNorm extends StatelessWidget {
                 key: const Key('waybill-norm-over-mark'),
                 message: 'Перевитрата ${Fmt.litres(summary.over)} л',
                 child: Icon(
-                  Icons.warning_amber_rounded,
+                  DsIcons.warning,
                   size: DsSize.fieldIcon,
                   color: scheme.toneColor(StatusTone.warning),
                 ),
@@ -618,7 +618,7 @@ class _Totals extends StatelessWidget {
           StatusBadge(
             key: const Key('waybill-over-norm'),
             tone: StatusTone.warning,
-            icon: Icons.warning_amber_rounded,
+            icon: DsIcons.warning,
             label: 'Перевитрата ${l(summary.over)}',
             emphasis: true,
           )
@@ -628,7 +628,7 @@ class _Totals extends StatelessWidget {
           StatusBadge(
             key: const Key('waybill-economy'),
             tone: StatusTone.success,
-            icon: Icons.check_circle_outline,
+            icon: DsIcons.check,
             label: 'Економія ${l(summary.economy)}',
           )
         else

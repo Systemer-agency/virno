@@ -52,7 +52,7 @@ class ApiOverviewPage extends ConsumerWidget {
         AppAction(
           id: 'saveOpenRpc',
           label: 'Зберегти $fileName',
-          icon: Icons.download,
+          icon: DsIcons.download,
           shortcut: AppCommands.save,
           hint:
               'Повний документ OpenRPC цієї збірки (rpc.discover): усі '
@@ -147,7 +147,7 @@ class _System extends StatelessWidget {
       children: [
         TitledCard(
           title: '${s.name} ${s.version}',
-          icon: Icons.api,
+          icon: DsIcons.plug,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -173,7 +173,7 @@ class _System extends StatelessWidget {
         if (o.start.isNotEmpty)
           TitledCard(
             title: 'З чого почати',
-            icon: Icons.flag_outlined,
+            icon: DsIcons.flag,
             child: SimpleTable(
               selectable: true,
               columns: const [SimpleColumn('')],
@@ -185,7 +185,7 @@ class _System extends StatelessWidget {
         if (o.concepts.isNotEmpty)
           TitledCard(
             title: 'Поняття',
-            icon: Icons.school_outlined,
+            icon: DsIcons.school,
             child: SimpleTable(
               selectable: true,
               columns: const [
@@ -201,7 +201,7 @@ class _System extends StatelessWidget {
         if (o.conventions.isNotEmpty)
           TitledCard(
             title: 'Домовленості',
-            icon: Icons.rule,
+            icon: DsIcons.checks,
             child: SimpleTable(
               selectable: true,
               columns: const [
@@ -320,16 +320,18 @@ class _Places extends StatelessWidget {
         // a «Простір методів» (a namespace ends with `.*`), as does the «Модулі
         // й простори» tab, so its 117 px go to «Що в ньому».
         GridColumn(
-          id: 'module',
-          role: ColumnRole.code,
-          label: 'Модуль',
-          value: (p) => p.module,
-        ),
-        GridColumn(
           id: 'methods',
           role: ColumnRole.amount,
           label: 'Методів',
           value: (p) => '${p.methods}',
+        ),
+        // The last one: a namespace names its module in its code too, so on a
+        // laptop (1440) this column alone lies past the edge.
+        GridColumn(
+          id: 'module',
+          role: ColumnRole.code,
+          label: 'Модуль',
+          value: (p) => p.module,
         ),
       ],
     );
@@ -460,7 +462,7 @@ class _Access extends StatelessWidget {
     return TitledCard(
       key: const Key('api-access'),
       title: 'Ваш доступ',
-      icon: Icons.lock_person_outlined,
+      icon: DsIcons.shield,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

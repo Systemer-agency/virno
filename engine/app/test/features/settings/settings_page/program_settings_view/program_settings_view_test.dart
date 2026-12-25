@@ -286,6 +286,15 @@ void main() {
       expect(view.changedBadge(_horizon).label, 'Змінено для бази');
     });
 
+    testWidgets('a phone held on its side: the panel stands beside the list, '
+        'which keeps the height of the screen', (tester) async {
+      final (_, view) = await _open(tester, programSettingsRpc());
+      tester.view.physicalSize = WindowSize.phoneLandscape;
+      await tester.pumpAndSettle();
+      expect(view.panel.rect.left, greaterThanOrEqualTo(view.table.rect.right));
+      expect(view.list.rect.height, view.rect.height);
+    });
+
     testWidgets('the list and the panel fill the window and follow a live '
         'resize: 1280×700 … 2560×1440', (tester) async {
       final (_, view) = await _open(tester, programSettingsRpc());

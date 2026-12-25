@@ -166,7 +166,7 @@ class _VatDataTableViewState extends ConsumerState<VatDataTableView> {
     AppAction(
       id: 'add',
       label: 'Додати',
-      icon: Icons.add,
+      icon: DsIcons.add,
       hint: AppCommands.byInput(
         context,
         keys: 'Додати код у таблицю (Enter у полі «Код»)',
@@ -182,7 +182,7 @@ class _VatDataTableViewState extends ConsumerState<VatDataTableView> {
     AppAction(
       id: 'save',
       label: 'Записати',
-      icon: Icons.save_outlined,
+      icon: DsIcons.save,
       shortcut: AppCommands.save,
       primary: true,
       enabled: _write.isAllowed && _dirty,
@@ -406,7 +406,7 @@ class _VatDataTableViewState extends ConsumerState<VatDataTableView> {
                                     onPressed: busy || !_write.isAllowed
                                         ? null
                                         : () => _remove(codes.indexOf(c)),
-                                    icon: Icons.close,
+                                    icon: DsIcons.close,
                                   ),
                                 ),
                               ],

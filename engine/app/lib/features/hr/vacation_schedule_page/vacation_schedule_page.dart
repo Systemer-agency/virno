@@ -314,7 +314,7 @@ class _VacationSchedulePageState extends ConsumerState<VacationSchedulePage> {
       AppAction(
         id: 'refresh',
         label: 'Оновити',
-        icon: Icons.refresh,
+        icon: DsIcons.refresh,
         shortcut: AppCommands.refresh,
         run: () async {
           _refresh();
@@ -325,7 +325,7 @@ class _VacationSchedulePageState extends ConsumerState<VacationSchedulePage> {
         AppAction(
           id: 'create',
           label: 'Створити графік на $year рік',
-          icon: Icons.add,
+          icon: DsIcons.add,
           primary: true,
           enabled: newSchedule.isAllowed,
           disabledReason: newSchedule.reason,
@@ -344,7 +344,7 @@ class _VacationSchedulePageState extends ConsumerState<VacationSchedulePage> {
         AppAction(
           id: 'vacation',
           label: 'Оформити відпустку',
-          icon: Icons.beach_access_outlined,
+          icon: DsIcons.umbrella,
           shortcut: AppCommands.create,
           primary: true,
           enabled: newVacation.isAllowed && selected != null,
@@ -354,7 +354,7 @@ class _VacationSchedulePageState extends ConsumerState<VacationSchedulePage> {
         AppAction(
           id: 'print',
           label: 'Друк графіка',
-          icon: Icons.print_outlined,
+          icon: DsIcons.print,
           shortcut: AppCommands.print,
           run: () => _print(DocumentPrint(doc)),
         ),
@@ -460,7 +460,7 @@ class _VacationSchedulePageState extends ConsumerState<VacationSchedulePage> {
                   'Оновити',
                   AppCommands.refresh,
                 ),
-                icon: Icons.refresh,
+                icon: DsIcons.refresh,
                 onPressed: _refresh,
               ),
             ),
@@ -475,7 +475,7 @@ class _VacationSchedulePageState extends ConsumerState<VacationSchedulePage> {
             onRetry: _refresh,
             data: (d) => d.docs.isEmpty
                 ? EmptyState(
-                    icon: Icons.event_busy_outlined,
+                    icon: DsIcons.calendarOff,
                     message:
                         'Графік відпусток на $year рік не складено. «Створити '
                         'графік» заповнить його працівниками з невикористаним '

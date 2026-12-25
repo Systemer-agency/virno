@@ -3,10 +3,10 @@ import 'package:oblik/core/ui/page_transition/page_transition.dart';
 
 import '../../../harness_core/core.dart';
 
-/// A page during a route transition (`PageSlideTransitionsBuilder`): what the
-/// eye sees of it while the page of an object slides in or back, that is, where
-/// it is, what it stands on, what lies over it and whether another page covers
-/// it.
+/// A page during a route transition (`PageWipeTransitionsBuilder`): what the
+/// eye sees of it while the page of an object opens or goes back, that is, how
+/// much of it is uncovered, what it stands on and whether it covers another
+/// page.
 ///
 /// Its root is the page itself: a screen harness ([PageTransitionHarness.of])
 /// or a widget of a test page ([kind] by key). The reads stop at the
@@ -80,36 +80,28 @@ class PageTransitionHarness extends Harness {
     _ => null,
   };
 
-  /// Where the fill under the page is on the screen (moved with it).
-  Rect get backdropRect {
-    final b = _backdrop;
-    if (b == null) return Rect.zero;
-    return _onScreen(b.renderObject! as RenderBox);
-  }
-
-  /// How dark the scrim over the page is: the opacity of every
-  /// `PageScrimPainter` painted in front of it; 0 means no scrim.
-  double get shade {
-    var s = 0.0;
+  /// How much of the page is uncovered, from its left edge: 0 is none of it, 1
+  /// is all of it (a page at rest, a page of a section).
+  double get shown {
+    var shown = 1.0;
     for (final a in _ancestors) {
-      if (a.widget case CustomPaint(
-        foregroundPainter: PageScrimPainter(:final color?),
-      )) {
-        s = 1 - (1 - s) * (1 - color.a);
-      }
+      if (a.widget case ClipRect(clipper: PageWipe(shown: final w))) shown *= w;
     }
-    return s;
+    return shown;
   }
 
-  /// Whether this page covers [under] on screen: at every probe point where
-  /// this page's fill and [under] overlap, a touch reaches this page and not
-  /// [under], so this page is on top there.
+  /// The part of the page the eye sees now.
+  Rect get shownRect =>
+      Rect.fromLTWH(rect.left, rect.top, rect.width * shown, rect.height);
+
+  /// Whether the uncovered part of this page covers [under]: at every probe
+  /// point of it a touch reaches this page and not [under].
   bool covers(PageTransitionHarness under) {
     final b = _backdrop;
     if (b == null) return false;
     final top = b.renderObject!;
     final bottom = under.element.renderObject!;
-    final overlap = backdropRect.intersect(under.rect);
+    final overlap = shownRect.intersect(under.rect);
     if (overlap.isEmpty) return true;
     final probe = overlap.deflate(1);
     for (var i = 0; i <= 4; i++) {
@@ -131,9 +123,4 @@ class PageTransitionHarness extends Harness {
     final route = ModalRoute.of(element)! as TransitionRoute<Object?>;
     return (route.transitionDuration, route.reverseTransitionDuration);
   }
-
-  static Rect _onScreen(RenderBox box) => MatrixUtils.transformRect(
-    box.getTransformTo(null),
-    Offset.zero & box.size,
-  );
 }

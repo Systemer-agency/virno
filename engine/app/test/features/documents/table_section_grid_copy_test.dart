@@ -9,9 +9,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
+import 'package:oblik/core/ui/form_grid/form_body.dart';
 import 'package:oblik/core/ui/table_selection/table_selection.dart';
 import 'package:oblik/shell/routes.dart';
 
+import '../../core/ui/form_grid/form_grid_harness.dart';
 import '../../core/ui/table_selection/table_selection_harness.dart';
 import '../../harness_core/harness.dart';
 import '../../proof/proof_fixtures.dart';
@@ -289,6 +291,10 @@ void main() {
       location: AppRoutes.document(actId),
       window: WindowSize.phone,
     );
+    // On a phone the table lies in the scroll of the form, under the fields.
+    await app.documentForm
+        .first(FormBodyHarness.kind)
+        .scrollToBox(FormBody.restKey);
     final marks = app.documentForm.table('marks');
     expect(marks.showsCards, isTrue);
     final expanded = marks.expandedRow;

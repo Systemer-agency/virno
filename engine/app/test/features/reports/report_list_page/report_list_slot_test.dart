@@ -6,10 +6,10 @@
 // tested in the package of the Enterprise edition.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/modules/client_module.dart';
 import 'package:oblik/core/ui/actions/app_action.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/reports/report_slots.dart';
 
 import '../../../harness_core/harness.dart';
@@ -44,7 +44,7 @@ ClientModule _module(String code) => ClientModule(
               group: code,
               code: '$code-before',
               location: '/reports/$code-before',
-              icon: Icons.star,
+              icon: DsIcons.starred,
               editLocation: '/reports/$code-edit',
             ),
           ],
@@ -54,7 +54,7 @@ ClientModule _module(String code) => ClientModule(
               group: code,
               code: '$code-after',
               location: '/reports/$code-after',
-              icon: Icons.star,
+              icon: DsIcons.starred,
             ),
           ],
         ),

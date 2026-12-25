@@ -281,7 +281,7 @@ class _ReportPrintPreviewState extends State<ReportPrintPreview> {
         AppAction(
           id: 'landscape',
           label: _doc.landscape ? 'Книжкова орієнтація' : 'Альбомна орієнтація',
-          icon: _doc.landscape ? Icons.crop_portrait : Icons.crop_landscape,
+          icon: _doc.landscape ? DsIcons.docPortrait : DsIcons.docLandscape,
           run: () async {
             setState(() => _doc = _doc.copyWith(landscape: !_doc.landscape));
             return null;
@@ -290,7 +290,7 @@ class _ReportPrintPreviewState extends State<ReportPrintPreview> {
       AppAction(
         id: 'saveHtml',
         label: 'Зберегти HTML',
-        icon: Icons.download,
+        icon: DsIcons.download,
         run: () => saveTextFile(
           widget.fileName,
           reportToHtml(_doc),
@@ -300,7 +300,7 @@ class _ReportPrintPreviewState extends State<ReportPrintPreview> {
       AppAction(
         id: 'print',
         label: 'Друкувати',
-        icon: Icons.print,
+        icon: DsIcons.print,
         shortcut: AppCommands.print,
         primary: true,
         run: () => printHtml(reportToHtml(_doc)),
@@ -319,7 +319,7 @@ class _ReportPrintPreviewState extends State<ReportPrintPreview> {
                 'Закрити',
                 const SingleActivator(LogicalKeyboardKey.escape),
               ),
-              icon: Icons.close,
+              icon: DsIcons.close,
               onPressed: () => Navigator.of(context).pop(),
             ),
             title: Text(
@@ -356,11 +356,9 @@ class _ReportPrintPreviewState extends State<ReportPrintPreview> {
                   key: const Key('print-page'),
                   width: width,
                   margin: const EdgeInsets.symmetric(vertical: 16),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: DsPaper.sheet,
-                    boxShadow: [
-                      BoxShadow(blurRadius: 6, color: DsPaper.shadow),
-                    ],
+                    border: Border.all(color: DsPaper.edge),
                   ),
                   child: _PaperContent(doc: _doc),
                 ),

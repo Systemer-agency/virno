@@ -790,7 +790,7 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
               builder: (context) => ToolbarIconButton(
                 tooltip: withHostKey(context, 'Оновити', AppCommands.refresh),
                 onPressed: () => unawaited(_host.currentState?.run('refresh')),
-                icon: Icons.refresh,
+                icon: DsIcons.refresh,
               ),
             ),
           ),

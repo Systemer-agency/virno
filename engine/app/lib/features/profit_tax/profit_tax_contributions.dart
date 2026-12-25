@@ -35,7 +35,7 @@ List<Widget> _regimeButton(ClosingMonthContext ctx) => [
             year: ctx.period.year,
           ),
         ),
-        icon: const Icon(Icons.account_balance_outlined),
+        icon: const Icon(DsIcons.bank),
         label: Text('Податок на прибуток: режим ${ctx.period.year}'),
       ),
     ),

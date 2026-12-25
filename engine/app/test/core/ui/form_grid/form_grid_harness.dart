@@ -180,6 +180,20 @@ class FormBodyHarness extends Harness {
     return fieldsPane.rect.bottom - lowest;
   }
 
+  /// The height of the tallest unit of the fields, shown or not.
+  double get tallestUnit => _tallest.size!.height;
+
+  /// Scrolls the pane of the fields until its tallest unit is in the middle.
+  Future<void> scrollToTallestUnit() async {
+    await Scrollable.ensureVisible(_tallest, alignment: 0.5);
+    await settle();
+  }
+
+  Element get _tallest =>
+      inside(find.byType(FormUnit, skipOffstage: false))
+          .evaluate()
+          .reduce((a, b) => a.size!.height > b.size!.height ? a : b);
+
   /// The units shown partly in the pane of the fields: the edge cuts them.
   List<Rect> get cutUnits {
     final pane = fieldsPane.rect;

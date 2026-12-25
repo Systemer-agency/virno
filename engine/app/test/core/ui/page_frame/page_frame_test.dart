@@ -50,7 +50,7 @@ void main() {
       final toolbar = screen.box(const Key('toolbar')).rect;
       expect(body.dx, DsPage.gutter);
       expect(toolbar.left, DsPage.gutter);
-      expect(body.dy, toolbar.bottom + DsPage.gutter);
+      expect(body.dy, toolbar.bottom + DsPage.toolbar.bottom + DsPage.body.top);
 
       await _pump(tester, page(busy: true));
       expect(screen.count(BusyBarHarness.kind), 1);
@@ -337,7 +337,7 @@ void main() {
         title: 'Продаж',
         // «ⓘ» and «?» under a finger: squares of DsSize.touchTarget
         actions: [
-          for (final icon in [Icons.info_outline, Icons.help_outline])
+          for (final icon in [DsIcons.info, DsIcons.help])
             SizedBox.square(
               dimension: DsSize.touchTarget,
               child: IconButton(icon: Icon(icon), onPressed: () {}),

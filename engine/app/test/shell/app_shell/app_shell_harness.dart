@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/shell/app_shell/app_shell.dart';
-import 'package:oblik/shell/app_shell/top_bar/top_bar.dart';
 
 import '../../core/ui/theme_picker/theme_picker_harness.dart';
 import '../../harness_core/harness.dart';
@@ -242,7 +241,7 @@ class AppShellHarness extends Harness {
   /// element inside it is clicked.
   List<SemanticsNode> get focusableShellNodes {
     final menu = tester.getRect(find.byType(SideNavigation).first);
-    final page = tester.getRect(find.byType(TopBar).first);
+    final page = topBar.rect;
     final found = <SemanticsNode>[];
     void visit(SemanticsNode node, Matrix4 toWindow) {
       final transform = node.transform == null

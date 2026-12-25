@@ -42,7 +42,7 @@ class KeyCap extends StatelessWidget {
         border: Border.all(
           color: ink.withValues(alpha: DsWorkspace.keyCapEdge),
         ),
-        borderRadius: BorderRadius.circular(DsRadius.keyCap),
+        borderRadius: BorderRadius.circular(DsRadius.bar),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: DsWorkspace.keyCap),

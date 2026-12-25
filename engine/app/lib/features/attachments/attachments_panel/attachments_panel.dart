@@ -158,7 +158,7 @@ class _AttachmentsPanelState extends ConsumerState<AttachmentsPanel> {
       AppAction(
         id: AttachmentActionIds.add,
         label: widget.owner == null ? 'Записати й додати файл' : 'Додати файл',
-        icon: Icons.attach_file,
+        icon: DsIcons.attach,
         shortcut: AppCommands.create,
         enabled: canAdd,
         disabledReason: canAdd ? null : addReason,
@@ -171,7 +171,7 @@ class _AttachmentsPanelState extends ConsumerState<AttachmentsPanel> {
       AppAction(
         id: AttachmentActionIds.open,
         label: 'Відкрити',
-        icon: Icons.visibility_outlined,
+        icon: DsIcons.show,
         shortcut: AppCommands.open,
         enabled: current != null,
         disabledReason: 'Файлів немає',
@@ -180,7 +180,7 @@ class _AttachmentsPanelState extends ConsumerState<AttachmentsPanel> {
       AppAction(
         id: AttachmentActionIds.save,
         label: 'Зберегти на диск',
-        icon: Icons.download,
+        icon: DsIcons.download,
         enabled: current != null,
         disabledReason: 'Файлів немає',
         run: () => saveAttachment(ref, current!),
@@ -190,7 +190,7 @@ class _AttachmentsPanelState extends ConsumerState<AttachmentsPanel> {
         label: current?.deletionMark ?? false
             ? 'Зняти позначку'
             : 'Позначити на вилучення',
-        icon: Icons.delete_outline,
+        icon: DsIcons.delete,
         shortcut: AppCommands.markDeletion,
         destructive: !(current?.deletionMark ?? false),
         enabled: current != null && inherited == null && !widget.readOnly,
@@ -219,10 +219,10 @@ class _AttachmentsPanelState extends ConsumerState<AttachmentsPanel> {
         children: [
           Icon(
             f.isPdf
-                ? Icons.picture_as_pdf_outlined
+                ? DsIcons.docDown
                 : f.isImage
-                ? Icons.image_outlined
-                : Icons.insert_drive_file_outlined,
+                ? DsIcons.image
+                : DsIcons.docBlank,
             size: DsSize.iconSm,
           ),
           const SizedBox(width: DsSpace.xs),

@@ -6,7 +6,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/rpc/rpc_exception.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
@@ -112,7 +111,9 @@ void main() {
   group('blocks', () {
     testWidgets('one title bar — the icon of the section, its name, the line '
         'of the area, the search —; «Створити», «Потребує уваги», '
-        '«Нещодавні»; the index beside', (tester) async {
+        '«Нещодавні»; «Усе в розділі» at the start of the page', (
+      tester,
+    ) async {
       final (_, page) = await _open(tester, _rpc(docs: [_doc]));
       expect(page.frame.title, 'Продаж');
       expect(page.sectionMark, isShown);
@@ -128,10 +129,10 @@ void main() {
       );
       expect(page.search.hint, 'Знайти в розділі «Продаж»');
       expect(page.blockTitles, [
+        'Усе в розділі',
         'Створити',
         'Потребує уваги',
         'Нещодавні',
-        'Усе в розділі',
       ]);
       // The names of the actions come from the metadata.
       expect(page.actions.labels, [
@@ -175,9 +176,11 @@ void main() {
       );
       expect(page.recentBlock.caption.text, 'Останні в розділі');
       expect(page.recent.cell(0, 'Внутрішній №').text, 'РН-000042');
-      // «Створити» spans the page; the index is beside the blocks under it.
-      expect(page.index.rect.left, greaterThan(page.attention.rect.right));
-      expect(page.index.rect.top, greaterThan(page.actions.rect.bottom));
+      // The contents of the section stand at the start of the page over its
+      // whole height, the blocks beside them.
+      expect(page.index.rect.right, lessThan(page.attention.rect.left));
+      expect(page.index.rect.right, lessThan(page.actions.rect.left));
+      expect(page.index.rect.top, lessThan(page.actions.rect.bottom));
       expect(page.legend.text, contains('1–5 — створити'));
       // The zeros: one quiet line under the tiles, not tiles.
       expect(page.attention.zeroLine.text, contains('Борги покупців'));
@@ -187,7 +190,7 @@ void main() {
       expect(sizes, hasLength(1));
       expect(
         sizes.single.height,
-        greaterThanOrEqualTo(DsWorkspace.signalTileHeight),
+        greaterThanOrEqualTo(DsWorkspace.signalLineHeight),
       );
       expect(page.textsCutAcross, isEmpty);
     });
@@ -209,42 +212,45 @@ void main() {
       expect(page.index.create('trade.sales_invoice'), isShown);
     });
 
-    testWidgets('1280×700: the buttons, the tiles and the beginning of '
-        '«Нещодавні» on the first screen; the index beside; «Нещодавні» keep '
-        'five rows', (tester) async {
-      final (_, page) = await _open(
-        tester,
-        _rpc(docs: [for (var i = 0; i < 12; i++) _doc]),
-        window: const Size(1280, 700),
-      );
-      expect(page.attention.firstRowCount, 3);
-      expect(page.index.rect.left, greaterThan(page.attention.rect.right));
-      expect(page.recentTitle.rect.bottom, lessThan(700));
-      expect(
-        page.recentBlock.rect.height,
-        greaterThanOrEqualTo(DsWorkspace.recentMinRows * DsSize.gridRow),
-      );
-    });
+    testWidgets(
+      '1280×700: the buttons, what needs attention in two columns and '
+      'the beginning of «Нещодавні» on the first screen; the index beside; '
+      '«Нещодавні» keep five rows',
+      (tester) async {
+        final (_, page) = await _open(
+          tester,
+          _rpc(docs: [for (var i = 0; i < 12; i++) _doc]),
+          window: const Size(1280, 700),
+        );
+        expect(page.attention.firstRowCount, 2);
+        expect(page.index.rect.right, lessThan(page.attention.rect.left));
+        expect(page.recentTitle.rect.bottom, lessThan(700));
+        expect(
+          page.recentBlock.rect.height,
+          greaterThanOrEqualTo(DsWorkspace.recentMinRows * DsSize.gridRow),
+        );
+      },
+    );
 
     testWidgets('the columns of «Усе в розділі» follow the width alone, never '
         'the number of the entries', (tester) async {
       // A long index («Склад» has 30 entries or more) and a short one get the
-      // same columns at the same width.
+      // same columns at the same width: under the blocks as many as fit, at the
+      // start of the page one, as contents.
+      const widths = [900.0, 1280.0, 1440.0, 1920.0, 2560.0];
       final long = {
-        for (final w in const [1280.0, 1440.0, 1920.0, 2560.0])
-          w: await _indexColumns(tester, 'inventory', w),
+        for (final w in widths) w: await _indexColumns(tester, 'inventory', w),
       };
       final short = {
-        for (final w in const [1280.0, 1440.0, 1920.0, 2560.0])
-          w: await _indexColumns(tester, 'sales', w),
+        for (final w in widths) w: await _indexColumns(tester, 'sales', w),
       };
       expect(long, short);
-      expect(long, {1280.0: 1, 1440.0: 1, 1920.0: 2, 2560.0: 2});
+      expect(long.remove(900.0), greaterThan(1));
+      expect(long.values, everyElement(1));
     });
 
-    testWidgets('2560×1440: more tiles in a row, the index in two columns', (
-      tester,
-    ) async {
+    testWidgets('2560×1440: what needs attention in more columns, the contents '
+        'whole without scrolling', (tester) async {
       final rpc = _rpc(
         signals: {
           ..._salesSignals(),
@@ -263,7 +269,7 @@ void main() {
         window: const Size(2560, 1440),
       );
       expect(page.attention.firstRowCount, 4);
-      expect(page.index.columns, 2);
+      expect(page.index.rect.bottom, lessThanOrEqualTo(1440));
     });
 
     testWidgets('a narrow window: the index goes under the main column', (
@@ -463,7 +469,7 @@ void main() {
       expect(page.attention.tiles, isEmpty);
       expect(
         page.attention.firstCount.rect.height,
-        DsWorkspace.signalTileHeight,
+        DsWorkspace.signalLineHeight,
       );
       expect(
         page.attention.countingLine.text,
@@ -731,7 +737,7 @@ void main() {
       tester,
     ) async {
       final (_, page) = await _open(tester, _rpc());
-      expect(page.blockTitles.first, 'Створити');
+      expect(page.blockTitles, contains('Створити'));
       expect(
         page.actions.card('trade.sales_invoice').semanticLabel,
         startsWith('Створити: '),
@@ -794,19 +800,19 @@ void main() {
         );
 
         final star = section.star('trial_balance');
-        expect(star.icon, Icons.star_outline);
+        expect(star.icon, DsIcons.star);
         await star.tap();
-        expect(section.star('trial_balance').icon, Icons.star);
+        expect(section.star('trial_balance').icon, DsIcons.starred);
         expect(prefs['favoriteReports'], ['trial_balance']);
 
         // Ctrl+D on the row of another report
         await section.item('report', 'account_card').focus();
         await app.screen.keys.ctrl(LogicalKeyboardKey.keyD);
-        expect(section.star('account_card').icon, Icons.star);
+        expect(section.star('account_card').icon, DsIcons.starred);
         expect(prefs['favoriteReports'], ['trial_balance', 'account_card']);
         // Ctrl+D again removes it from the favourites.
         await app.screen.keys.ctrl(LogicalKeyboardKey.keyD);
-        expect(section.star('account_card').icon, Icons.star_outline);
+        expect(section.star('account_card').icon, DsIcons.star);
         expect(prefs['favoriteReports'], ['trial_balance']);
 
         await section.openItem('processor', 'reporting.allReports');

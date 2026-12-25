@@ -462,7 +462,7 @@ class _PartTitle extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                folded ? Icons.chevron_right : Icons.expand_more,
+                folded ? DsIcons.chevronRight : DsIcons.chevronDown,
                 size: DsSize.fieldIcon,
               ),
               const SizedBox(width: DsSpace.xs),
@@ -512,7 +512,7 @@ class HelpTocEntry extends StatelessWidget {
     final scheme = theme.colorScheme;
     final style = small
         ? theme.textTheme.bodySmall?.copyWith(
-            fontWeight: selected ? DsFontWeight.medium : null,
+            fontWeight: selected ? DsFontWeight.strong : null,
           )
         : TextStyle(
             fontWeight: selected ? DsFontWeight.strong : null,

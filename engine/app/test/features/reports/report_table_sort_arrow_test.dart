@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/models/models.dart';
 import 'package:oblik/core/theme/app_theme.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/grid_sort.dart';
 import 'package:oblik/features/reports/report_table.dart';
 
@@ -78,7 +79,7 @@ void main() {
     final arrowHarness = table.sortArrow('closeDr');
     expect(arrowHarness, isShown);
     final arrow = arrowHarness.rect;
-    expect(table.sortArrowIcon('closeDr'), Icons.arrow_downward);
+    expect(table.sortArrowIcon('closeDr'), DsIcons.arrowDown);
     // The arrow is inside its own cell, at the right (after «Дт»), far from the
     // neighbouring «Обороти, Кт».
     expect(arrow.left, greaterThan(cell.center.dx));
@@ -95,7 +96,7 @@ void main() {
   ) async {
     final table = await _pump(tester, _osv(), const GridSort('account'));
     final cell = table.header('account').rect;
-    expect(table.sortArrowIcon('account'), Icons.arrow_upward);
+    expect(table.sortArrowIcon('account'), DsIcons.arrowUp);
     final arrow = table.sortArrow('account').rect;
     expect(arrow.left, greaterThan(cell.left + 8));
     expect(arrow.right, lessThan(cell.right));

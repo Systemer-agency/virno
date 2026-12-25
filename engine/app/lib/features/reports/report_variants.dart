@@ -194,9 +194,7 @@ class _ManageVariantsDialog extends ConsumerWidget {
                             tooltip: v.isDefault
                                 ? 'Не використовувати як типовий'
                                 : 'Використовувати як типовий',
-                            icon: v.isDefault
-                                ? Icons.push_pin
-                                : Icons.push_pin_outlined,
+                            icon: v.isDefault ? DsIcons.pinned : DsIcons.pin,
                             onPressed: () => _guard(
                               context,
                               () => actions.setDefault(v.isDefault ? null : v),
@@ -206,7 +204,7 @@ class _ManageVariantsDialog extends ConsumerWidget {
                           ToolbarIconButton(
                             key: Key('variant-history-${v.name}'),
                             tooltip: 'Історія змін',
-                            icon: Icons.history,
+                            icon: DsIcons.history,
                             onPressed: () => _guard(
                               context,
                               () => showVariantHistoryDialog(
@@ -223,7 +221,7 @@ class _ManageVariantsDialog extends ConsumerWidget {
                               : 'Вилучити варіант',
                           onPressed: () =>
                               _guard(context, () => actions.delete(v)),
-                          icon: Icons.delete_outline,
+                          icon: DsIcons.delete,
                         ),
                       ],
                     ),

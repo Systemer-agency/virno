@@ -12,23 +12,36 @@ abstract final class DsPage {
   /// settings and reports use the same one.
   static const double gutter = DsSpace.xl;
 
-  /// Padding of a page body ([gutter] on every side): `PageFrame(padded:
-  /// true)`, or `ListView(padding: DsPage.body)` for a scrolling body.
-  static const EdgeInsets body = EdgeInsets.all(gutter);
+  /// Padding of a page body: the [gutter] at the sides and below, and a small gap
+  /// under the title, whose line has room of its own. `PageFrame(padded: true)`,
+  /// or `ListView(padding: DsPage.body)` for a scrolling body.
+  static const EdgeInsets body = EdgeInsets.fromLTRB(
+    gutter,
+    DsSpace.xs,
+    gutter,
+    gutter,
+  );
 
   /// Gap between the cards, panels and blocks of a page body.
   static const double gap = DsSpace.lg;
 
+  /// Gap between two sheets with titles of their own: the title belongs to the
+  /// sheet under it, not to the one over it.
+  static const double blockGap = DsSpace.xl;
+
   /// Padding of a toolbar row (filters, search) under the title bar.
   static const EdgeInsets toolbar = EdgeInsets.fromLTRB(
     gutter,
-    DsSpace.md,
+    DsSpace.xs,
     gutter,
     0,
   );
 
+  /// Padding of a toolbar row inside a sheet, over the list of the sheet.
+  static const EdgeInsets sheetToolbar = EdgeInsets.all(DsSpace.lg);
+
   /// Height of the title bar of a page.
-  static const double titleBarHeight = 48;
+  static const double titleBarHeight = 56;
 
   /// Padding of the title bar of a page.
   static const EdgeInsets titleBarPadding = EdgeInsets.symmetric(
@@ -52,10 +65,10 @@ abstract final class DsWorkspace {
   static const double actionHeight = 44;
 
   /// The minimum width of a «Створити» cell. The grid has as many equal-width
-  /// columns as fit (`auto-fill`, as [signalTileMinWidth]), and fewer when a
+  /// columns as fit (`auto-fill`, as [signalLineMinWidth]), and fewer when a
   /// displayed name would not fit whole in [actionGridLines] lines (in
   /// [actionRowLines] if all the cells then stand in one row).
-  static const double actionTileMinWidth = 200;
+  static const double actionTileMinWidth = 168;
 
   /// Rows of «Створити» cells in a wider window; what does not fit goes behind
   /// «Ще N ▾» in the last cell.
@@ -87,68 +100,56 @@ abstract final class DsWorkspace {
 
   // --- «Потребує уваги» ---------------------------------------------------
 
-  /// The minimum width of a tile: the grid has as many columns as fit
-  /// (`auto-fill`), with all tiles equally wide and high.
-  static const double signalTileMinWidth = 216;
+  /// The minimum width of a line: the sheet has as many columns of lines as fit,
+  /// all equally wide.
+  static const double signalLineMinWidth = 340;
 
-  /// The minimum height of a tile: the number, a name of one or two lines and a
-  /// sentence of two. A longer name or sentence makes the tile taller, and a
-  /// grid row makes all its tiles as high as the tallest.
-  static const double signalTileHeight = 88;
+  /// The minimum height of a line: the number, the name and a sentence under it.
+  /// A longer name or sentence makes the line taller.
+  static const double signalLineHeight = 48;
 
-  /// Lines the name of a tile takes before «…» (it is whole in the label read
+  /// Lines the name of a line takes before «…» (it is whole in the label read
   /// aloud and in «що рахує»).
   static const int signalLabelLines = 2;
 
-  /// Lines the sentence of a tile takes before «…» (it is whole in its
-  /// tooltip).
-  static const int signalTextLines = 3;
+  /// Lines the sentence takes before «…» (it is whole in its tooltip).
+  static const int signalTextLines = 2;
 
-  /// Rows of tiles shown before «Ще N».
+  /// Rows of the sheet shown before «Ще N».
   static const int signalRows = 2;
 
   /// Rows of a phone shown before «Ще N».
   static const int signalsPhone = 4;
 
-  /// Side of the square with the number of a row of a phone.
-  static const double signalBadge = 40;
-
-  /// The font size of the number of a tile (tabular figures).
-  static const double signalNumberSize = 22;
-
-  /// The minimum width of the number of a tile, so that names start at the same
-  /// position in tiles with one-digit and two-digit numbers.
+  /// The least width of the block of the tone with the number, so that names start
+  /// at the same position beside one-digit and three-digit numbers.
   static const double signalNumberMin = 24;
 
-  /// The height of the block of the tone behind the number of a tile: the tone
-  /// is a small block, not a fill of the whole tile.
-  static const double signalNumberBlock = 36;
+  /// The height of that block: the tone is a small block, not a fill of the line.
+  static const double signalNumberBlock = 28;
 
   // --- the title bar ------------------------------------------------------
 
-  /// Side of the square that holds the section icon before the section name.
-  static const double sectionBadge = 32;
-
-  /// How strong the accent of the section is in the fill of its square.
-  static const double sectionBadgeTint = 0.14;
+  /// Side of the section icon before the section name.
+  static const double sectionBadge = 26;
 
   /// Width of the section search field in the title bar.
   static const double searchWidth = 340;
 
   // --- «Усе в розділі» ----------------------------------------------------
 
-  /// The page body width from which the index sits beside the main column; in a
-  /// narrower body it goes below.
+  /// The page body width from which the index stands at the start of the page, as
+  /// the contents of the section; in a narrower body it goes below.
   static const double sideFrom = 900;
 
-  /// The index beside the main column takes this fraction of the body …
-  static const double sideFraction = 1 / 3;
+  /// The contents take this fraction of the body …
+  static const double sideFraction = 1 / 4;
 
   /// … but never narrower …
-  static const double sideMinWidth = 300;
+  static const double sideMinWidth = 256;
 
   /// … nor wider.
-  static const double sideMaxWidth = 600;
+  static const double sideMaxWidth = 340;
 
   /// The least width of a column of groups of the index: the columns
   /// follow the width alone, never the number of the entries («"Усе

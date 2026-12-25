@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../../core/modules/slot.dart';
 import '../../core/ui/actions/app_action.dart';
+import '../../core/ui/ds/ds.dart';
 import '../catalogs/catalog_extensions.dart';
 import '../catalogs/catalog_slots.dart';
 import 'tax_object_from_asset.dart';
@@ -19,7 +18,7 @@ final localTaxContributions = <Contribution>[
           AppAction(
             id: 'localtax.taxObjectFromAsset',
             label: 'Об\'єкт оподаткування…',
-            icon: Icons.account_balance_wallet_outlined,
+            icon: DsIcons.wallet,
             run: () => createTaxObject(ctx.context, ctx.ref, asset),
           ),
       ],

@@ -203,7 +203,7 @@ class RecentBlock extends ConsumerWidget {
       TextButton.icon(
         key: const Key('ws-recent-all'),
         onPressed: onAll,
-        icon: const Icon(Icons.arrow_forward),
+        icon: const Icon(DsIcons.arrowRight),
         iconAlignment: IconAlignment.end,
         label: const Text('Усі документи розділу'),
       ),

@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/rpc/rpc_exception.dart';
 import 'package:oblik/core/session.dart';
 import 'package:oblik/core/storage/key_value_store.dart';
-import 'package:oblik/core/models/sections.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/sections/sections_provider.dart';
 import 'package:oblik/modules.dart';
@@ -446,8 +445,10 @@ void main() {
     expect(nav.paintedSelectedKey, 'nav-sales');
   });
 
-  testWidgets('«virno» paints a section in the colour of its accounting '
-      'area; an area the client does not know is neutral', (tester) async {
+  testWidgets('the icons of the menu have the ink of the menu whatever the '
+      'accounting area of the section, also one the client does not know', (
+    tester,
+  ) async {
     Map<String, Object?> section(String code, int order, String accent) => {
       'code': code,
       'label': code,
@@ -470,14 +471,9 @@ void main() {
       store: {'session.period': '2026-03', 'ui.theme': 'virno'},
     );
     final SideNavigationHarness nav = app.shell.sideNavigation;
-    expect(
-      nav.iconColorOf('sales'),
-      DsColors.virno.accents[AccountingArea.sales],
-    );
-    expect(
-      nav.iconColorOf('space'),
-      DsColors.virno.accents[AccountingArea.service],
-    );
+    // The brand book: an icon has the colour of the ink.
+    expect(nav.iconColorOf('sales'), DsColors.virno.navForeground);
+    expect(nav.iconColorOf('space'), DsColors.virno.navForeground);
 
     await app.shell.openSection('space');
     expect(app.location, '/section/space');

@@ -205,7 +205,7 @@ class RowCard extends StatelessWidget {
     final base = DefaultTextStyle.of(context).style
         .merge(DsText.body(context))
         .merge(textStyle);
-    final titleStyle = base.copyWith(fontWeight: DsFontWeight.medium);
+    final titleStyle = base.copyWith(fontWeight: DsFontWeight.strong);
     final detailStyle = DsText.captionMuted(context).merge(textStyle);
     final amountStyle = base.merge(
       style.cellText(numeric: true, emphasis: true),
@@ -338,11 +338,7 @@ class RowCard extends StatelessWidget {
         height: collapsedHeight,
         child: DecoratedBox(
           decoration: style.rowBackground(
-            color: style.rowColor(
-              position,
-              selected: selected,
-              focused: focused,
-            ),
+            color: style.rowColor(selected: selected, focused: focused),
           ),
           // This decoration is painted over the card and takes no room in the
           // layout: the line between two cards (in every theme, since cards

@@ -3,15 +3,13 @@
 // the closed period at 1280×700. A type with a long command from its module has
 // at most one line of buttons under the title, and a wide screen always has one
 // line.
-import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/modules/client_module.dart';
-import 'package:oblik/core/theme/app_theme.dart';
 
+import '../../../support/app_fonts.dart';
 import '../../../harness_core/harness.dart';
 import '../../../shell/place_actions/place_actions_harness.dart';
 import '../../../support/fixtures.dart';
@@ -76,19 +74,8 @@ Future<PageFrameHarness> _open(
   return app.documentForm.page;
 }
 
-/// The widths of the bar are the point: the real font of the app, not the
-/// square glyphs of the test font.
-Future<void> _loadAppFont() async {
-  final loader = FontLoader(AppTheme.fontFamily);
-  for (final f in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    final bytes = File('assets/fonts/InterTight-$f.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(bytes)));
-  }
-  await loader.load();
-}
-
 void main() {
-  setUpAll(_loadAppFont);
+  setUpAll(loadAppFonts);
   const narrow = Size(1280, 700);
   const wide = Size(1920, 1080);
 

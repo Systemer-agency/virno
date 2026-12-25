@@ -91,7 +91,7 @@ class ApiGuidePage extends ConsumerWidget {
         NoticeBanner(
           key: const Key('api-guide-unavailable'),
           tone: StatusTone.warning,
-          icon: Icons.lock_outline,
+          icon: DsIcons.lock,
           strip: true,
           text: unavailableText(reason),
         ),
@@ -268,23 +268,27 @@ class _About extends StatelessWidget {
         if (g.summary.isNotEmpty)
           SelectableText(g.summary, semanticsLabel: g.summary),
         if (g.norms.isNotEmpty)
-          TitledCard(title: 'Норми', icon: Icons.gavel, child: _list(g.norms)),
+          TitledCard(
+            title: 'Норми',
+            icon: DsIcons.scales,
+            child: _list(g.norms),
+          ),
         if (g.notes.isNotEmpty)
           TitledCard(
             title: 'Примітки',
-            icon: Icons.sticky_note_2_outlined,
+            icon: DsIcons.note,
             child: _list(g.notes),
           ),
         if (g.templates.isNotEmpty)
           TitledCard(
             title: 'Як читати шаблони параметрів',
-            icon: Icons.data_object,
+            icon: DsIcons.braces,
             child: SelectableText(g.templates, semanticsLabel: g.templates),
           ),
         if (g.demo case final demo?)
           TitledCard(
             title: 'Демо-база',
-            icon: Icons.verified_outlined,
+            icon: DsIcons.stamp,
             subtitle: 'Рецепт виконується на демо-базі «$demo»',
             child: SelectableText(demo, semanticsLabel: demo),
           ),

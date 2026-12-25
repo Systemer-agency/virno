@@ -196,7 +196,7 @@ class _ProgramSettingsViewState extends ConsumerState<ProgramSettingsView> {
       AppAction(
         id: 'open',
         label: 'Змінити',
-        icon: Icons.edit_outlined,
+        icon: DsIcons.edit,
         shortcut: AppCommands.open,
         primary: true,
         enabled: s != null && access.granted,
@@ -207,7 +207,7 @@ class _ProgramSettingsViewState extends ConsumerState<ProgramSettingsView> {
       AppAction(
         id: 'reset',
         label: 'Повернути типове',
-        icon: Icons.settings_backup_restore,
+        icon: DsIcons.restore,
         shortcut: AppCommands.markDeletion,
         enabled: s != null && s.changed && access.granted,
         disabledReason: s == null
@@ -251,161 +251,176 @@ class _ProgramSettingsViewState extends ConsumerState<ProgramSettingsView> {
     final selected = rows.value?.where((s) => s.code == _selected).firstOrNull;
     final theme = Theme.of(context);
     return LayoutBuilder(
-      builder: (context, constraints) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: ListBuilder<ProgramSetting>(
-              id: 'settings.program',
-              value: rows,
-              focusNode: _table,
-              onRetry: () => ref.invalidate(programSettingsProvider),
-              rowKey: (s) => s.code,
-              onKey: _typeToSearch,
-              actions: (s) => _actions(s, access),
-              emptyText: _search.text.trim().isEmpty
-                  ? 'Налаштувань немає'
-                  : 'Налаштувань не знайдено',
-              rowTextStyle: (context, s) => s.changed
-                  ? const TextStyle(fontWeight: DsFontWeight.strong)
-                  : null,
-              filters: Wrap(
-                spacing: DsSpace.md,
-                runSpacing: DsSpace.md,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  SizedBox(
-                    width: 280,
-                    child: DsSearchField(
-                      key: const Key('program-settings-search'),
-                      controller: _search,
-                      list: _table,
-                      hint: 'Пошук за назвою чи кодом',
-                      onChanged: (_) => setState(() {}),
-                      onClear: _search.text.isEmpty
-                          ? null
-                          : () => setState(_search.clear),
+      builder: (context, constraints) {
+        // A phone held on its side: the panel stands beside the list, not under
+        // it, where it would leave the list no row.
+        final beside =
+            constraints.maxHeight < _lowBody &&
+            constraints.maxWidth > constraints.maxHeight * 2;
+        return Flex(
+          direction: beside ? Axis.horizontal : Axis.vertical,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ListBuilder<ProgramSetting>(
+                id: 'settings.program',
+                value: rows,
+                focusNode: _table,
+                onRetry: () => ref.invalidate(programSettingsProvider),
+                rowKey: (s) => s.code,
+                onKey: _typeToSearch,
+                actions: (s) => _actions(s, access),
+                emptyText: _search.text.trim().isEmpty
+                    ? 'Налаштувань немає'
+                    : 'Налаштувань не знайдено',
+                rowTextStyle: (context, s) => s.changed
+                    ? const TextStyle(fontWeight: DsFontWeight.strong)
+                    : null,
+                filters: Wrap(
+                  spacing: DsSpace.md,
+                  runSpacing: DsSpace.md,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 280,
+                      child: DsSearchField(
+                        key: const Key('program-settings-search'),
+                        controller: _search,
+                        list: _table,
+                        hint: 'Пошук за назвою чи кодом',
+                        onChanged: (_) => setState(() {}),
+                        onClear: _search.text.isEmpty
+                            ? null
+                            : () => setState(_search.clear),
+                      ),
                     ),
+                    SizedBox(
+                      width: 300,
+                      child: DsDropdownField<String?>(
+                        key: const Key('program-settings-module'),
+                        value: present.containsKey(_module) ? _module : null,
+                        label: 'Модуль',
+                        items: [
+                          const DropdownMenuItem(
+                            value: null,
+                            child: Text('Усі модулі'),
+                          ),
+                          for (final e
+                              in present.entries.toList()
+                                ..sort((a, b) => a.value.compareTo(b.value)))
+                            DropdownMenuItem(
+                              value: e.key,
+                              child: Text(
+                                e.value,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (m) => setState(() => _module = m),
+                      ),
+                    ),
+                    if (!access.granted)
+                      StatusBadge(
+                        key: const Key('program-settings-read-only'),
+                        tone: StatusTone.info,
+                        icon: DsIcons.lock,
+                        label: 'Лише перегляд',
+                        tooltip: access.reason,
+                      ),
+                  ],
+                ),
+                columns: [
+                  GridColumn(
+                    id: 'module',
+                    label: 'Модуль',
+                    value: moduleLabel,
+                    flex: 2,
                   ),
-                  SizedBox(
-                    width: 300,
-                    child: DsDropdownField<String?>(
-                      key: const Key('program-settings-module'),
-                      value: present.containsKey(_module) ? _module : null,
-                      label: 'Модуль',
-                      items: [
-                        const DropdownMenuItem(
-                          value: null,
-                          child: Text('Усі модулі'),
-                        ),
-                        for (final e
-                            in present.entries.toList()
-                              ..sort((a, b) => a.value.compareTo(b.value)))
-                          DropdownMenuItem(
-                            value: e.key,
-                            child: Text(
-                              e.value,
-                              overflow: TextOverflow.ellipsis,
+                  GridColumn(
+                    id: 'label',
+                    label: 'Налаштування',
+                    // The description is shown in the panel under the list: a
+                    // tooltip would also become the first line of the cell for a
+                    // screen reader and an agent.
+                    value: (s) => s.label,
+                    flex: 5,
+                  ),
+                  GridColumn(
+                    role: ColumnRole.code,
+                    id: 'value',
+                    label: 'Значення',
+                    value: (s) => s.valueText,
+                  ),
+                  GridColumn(
+                    role: ColumnRole.code,
+                    id: 'default',
+                    label: 'Типове',
+                    value: (s) => s.defaultText,
+                  ),
+                  GridColumn(
+                    id: 'bounds',
+                    label: 'Межі',
+                    value: (s) => s.boundsText,
+                  ),
+                  GridColumn(
+                    role: ColumnRole.status,
+                    id: 'state',
+                    label: 'Стан',
+                    value: (s) => s.changed ? s.originLabel : 'Типове',
+                    builder: (context, s) => s.changed
+                        ? StatusBadge(
+                            tone: StatusTone.warning,
+                            icon: DsIcons.write,
+                            label: s.originLabel,
+                            tooltip: changedText(s),
+                          )
+                        : Text(
+                            'Типове',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
-                      ],
-                      onChanged: (m) => setState(() => _module = m),
-                    ),
                   ),
-                  if (!access.granted)
-                    StatusBadge(
-                      key: const Key('program-settings-read-only'),
-                      tone: StatusTone.info,
-                      icon: Icons.lock_outline,
-                      label: 'Лише перегляд',
-                      tooltip: access.reason,
+                  if (showCodes)
+                    GridColumn(
+                      id: 'code',
+                      label: 'Код',
+                      value: (s) => s.code,
+                      flex: 3,
                     ),
                 ],
               ),
-              columns: [
-                GridColumn(
-                  id: 'module',
-                  label: 'Модуль',
-                  value: moduleLabel,
-                  flex: 2,
-                ),
-                GridColumn(
-                  id: 'label',
-                  label: 'Налаштування',
-                  // The description is shown in the panel under the list: a
-                  // tooltip would also become the first line of the cell for a
-                  // screen reader and an agent.
-                  value: (s) => s.label,
-                  flex: 5,
-                ),
-                GridColumn(
-                  role: ColumnRole.code,
-                  id: 'value',
-                  label: 'Значення',
-                  value: (s) => s.valueText,
-                ),
-                GridColumn(
-                  role: ColumnRole.code,
-                  id: 'default',
-                  label: 'Типове',
-                  value: (s) => s.defaultText,
-                ),
-                GridColumn(
-                  id: 'bounds',
-                  label: 'Межі',
-                  value: (s) => s.boundsText,
-                ),
-                GridColumn(
-                  role: ColumnRole.status,
-                  id: 'state',
-                  label: 'Стан',
-                  value: (s) => s.changed ? s.originLabel : 'Типове',
-                  builder: (context, s) => s.changed
-                      ? StatusBadge(
-                          tone: StatusTone.warning,
-                          icon: Icons.edit_note,
-                          label: s.originLabel,
-                          tooltip: changedText(s),
-                        )
-                      : Text(
-                          'Типове',
-                          style: TextStyle(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                ),
-                if (showCodes)
-                  GridColumn(
-                    id: 'code',
-                    label: 'Код',
-                    value: (s) => s.code,
-                    flex: 3,
-                  ),
-              ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              DsPage.gutter,
-              DsSpace.md,
-              DsPage.gutter,
-              DsPage.gutter,
-            ),
-            // A short window (a phone in landscape): the panel scrolls in
-            // its share of the height, the list keeps the rest.
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: constraints.maxHeight * _panelShare,
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                beside ? 0 : DsPage.gutter,
+                DsSpace.md,
+                DsPage.gutter,
+                DsPage.gutter,
               ),
-              child: SingleChildScrollView(child: _Panel(setting: selected)),
+              // The panel scrolls in its share of the body, the list keeps the
+              // rest.
+              child: ConstrainedBox(
+                constraints: beside
+                    ? BoxConstraints(
+                        maxWidth: constraints.maxWidth * _panelShare,
+                      )
+                    : BoxConstraints(
+                        maxHeight: constraints.maxHeight * _panelShare,
+                      ),
+                child: SingleChildScrollView(child: _Panel(setting: selected)),
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 
-  /// The largest share of the height that the panel under the list takes.
+  /// Below this height of the body the panel stands beside the list.
+  static const double _lowBody = 300;
+
+  /// The largest share of the body that the panel takes.
   static const _panelShare = 0.4;
 }
 

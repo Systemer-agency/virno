@@ -50,7 +50,7 @@ class CapitalTaxPage extends ConsumerWidget {
           AppAction(
             id: 'create',
             label: 'Нова операція',
-            icon: Icons.add,
+            icon: DsIcons.add,
             shortcut: AppCommands.create,
             primary: true,
             enabled: create.isAllowed,
@@ -63,7 +63,7 @@ class CapitalTaxPage extends ConsumerWidget {
           AppAction(
             id: 'journal',
             label: 'Журнал операцій',
-            icon: Icons.list_alt_outlined,
+            icon: DsIcons.journal,
             run: () async {
               context.go(capitalWithdrawalJournal);
               return null;
@@ -82,7 +82,7 @@ class CapitalTaxPage extends ConsumerWidget {
             onRetry: () => ref.invalidate(organizationsProvider),
             data: (o) => o?.id == null
                 ? const EmptyState(
-                    icon: Icons.domain_disabled_outlined,
+                    icon: DsIcons.companyOff,
                     message: 'Немає організацій. Створіть організацію.',
                   )
                 : _CapitalTaxBody(org: o!.id!, year: period.year),

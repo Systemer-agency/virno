@@ -356,7 +356,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
       AppAction(
         id: 'generate',
         label: 'Сформувати ПН за період',
-        icon: Icons.auto_awesome_outlined,
+        icon: DsIcons.magic,
         shortcut: AppCommands.create,
         primary: true,
         enabled: generate.isAllowed,
@@ -366,7 +366,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
       AppAction(
         id: 'medocExport',
         label: 'ZIP для M.E.Doc',
-        icon: Icons.folder_zip_outlined,
+        icon: DsIcons.archive,
         shortcut: const PrimaryActivator(LogicalKeyboardKey.keyE, shift: true),
         hint:
             'ПН і РК періоду одним ZIP для імпорту в M.E.Doc: файли за '
@@ -379,7 +379,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
         AppAction(
           id: 'record',
           label: 'Стан у ЄРПН (M.E.Doc)',
-          icon: Icons.fact_check_outlined,
+          icon: DsIcons.stamp,
           shortcut: const SingleActivator(LogicalKeyboardKey.f7),
           hint:
               'Реєстраційний номер і дату з квитанції M.E.Doc, або '
@@ -396,7 +396,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
         AppAction(
           id: 'submit',
           label: 'Надіслати в ЄРПН',
-          icon: Icons.send_outlined,
+          icon: DsIcons.send,
           shortcut: const SingleActivator(LogicalKeyboardKey.f7),
           enabled: submit.isAllowed && (current?.status.canSubmit ?? false),
           disabledReason:
@@ -417,7 +417,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
         AppAction(
           id: 'explain',
           label: 'Пояснення',
-          icon: Icons.chat_outlined,
+          icon: DsIcons.chat,
           shortcut: const SingleActivator(LogicalKeyboardKey.f8),
           enabled:
               explain.isAllowed && current?.status == VatErpnStatus.suspended,
@@ -431,7 +431,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
         AppAction(
           id: 'buyerRegister',
           label: 'Зареєстровано покупцем (симуляція)',
-          icon: Icons.how_to_reg_outlined,
+          icon: DsIcons.personOk,
           // F9 of the registry: the buyer's registration, not a copy.
           shortcut: AppCommands.copy,
           enabled:
@@ -449,7 +449,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
       AppAction(
         id: 'history',
         label: 'Історія квитанцій',
-        icon: Icons.history,
+        icon: DsIcons.history,
         enabled: current != null,
         disabledReason: noRow,
         run: () => _history(current!),
@@ -457,7 +457,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
       AppAction(
         id: 'refresh',
         label: 'Оновити',
-        icon: Icons.refresh,
+        icon: DsIcons.refresh,
         shortcut: AppCommands.refresh,
         run: () async {
           _refresh();
@@ -769,8 +769,8 @@ class DeadlineCell extends StatelessWidget {
     final c = classifyDeadline(deadline: d, status: status, today: today);
     final tone = deadlineTone(c.state);
     final icon = switch (c.state) {
-      DeadlineState.overdue => Icons.error_outline,
-      DeadlineState.dueToday || DeadlineState.dueSoon => Icons.schedule,
+      DeadlineState.overdue => DsIcons.error,
+      DeadlineState.dueToday || DeadlineState.dueSoon => DsIcons.clock,
       DeadlineState.done || DeadlineState.pending => null,
     };
     final color = tone == null ? null : scheme.toneColor(tone);

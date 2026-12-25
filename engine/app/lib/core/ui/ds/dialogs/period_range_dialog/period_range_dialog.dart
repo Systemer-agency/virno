@@ -7,6 +7,7 @@ import '../../../../format/period_range.dart';
 import '../../../app_dialog/app_dialog.dart';
 import '../../buttons/toolbar_icon_button/toolbar_icon_button.dart';
 import '../../grid/grid_style.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
@@ -113,8 +114,9 @@ class _PeriodRangeDialogState extends State<PeriodRangeDialog> {
   /// by side; if narrower, one month under the presets.
   static const _twoMonthsFrom = 2 * _monthWidth + _presetsWidth + _gap * 2;
 
-  /// A day cell: as high as a field, with a gap around it.
-  static const _day = DsSize.control + DsSpace.xs;
+  /// A day cell, the gap around it included: two months of them stand beside the
+  /// presets in a [DialogSize.wide] window.
+  static const _day = DsSize.control - DsSpace.xs;
   static const _monthWidth = 7 * _day;
 
   /// The presets column: names only, with room to spare.
@@ -394,7 +396,7 @@ class _PeriodRangeDialogState extends State<PeriodRangeDialog> {
                   child: ToolbarIconButton(
                     key: const Key('period-month-previous'),
                     tooltip: 'Попередній місяць (PageUp)',
-                    icon: Icons.chevron_left,
+                    icon: DsIcons.chevronLeft,
                     onPressed: () => _showMonth(_month.previous()),
                   ),
                 ),
@@ -413,7 +415,7 @@ class _PeriodRangeDialogState extends State<PeriodRangeDialog> {
                   child: ToolbarIconButton(
                     key: const Key('period-month-next'),
                     tooltip: 'Наступний місяць (PageDown)',
-                    icon: Icons.chevron_right,
+                    icon: DsIcons.chevronRight,
                     onPressed: () => _showMonth(_month.next()),
                   ),
                 ),

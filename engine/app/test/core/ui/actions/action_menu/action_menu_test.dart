@@ -9,6 +9,7 @@ import 'package:oblik/core/ui/actions/action_menu/action_menu.dart';
 import 'package:oblik/core/ui/actions/action_target/action_target.dart';
 import 'package:oblik/core/ui/actions/app_action.dart';
 import 'package:oblik/core/ui/actions/app_commands.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/input_mode/input_mode.dart';
 
 import '../../../../harness_core/harness.dart';
@@ -83,7 +84,7 @@ Future<ScreenHarness> _pump(
                 child: IconButton(
                   tooltip: 'Оновити',
                   onPressed: () => log.add('refresh'),
-                  icon: const Icon(Icons.refresh),
+                  icon: const Icon(DsIcons.refresh),
                 ),
               ),
             ],

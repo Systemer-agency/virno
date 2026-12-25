@@ -14,6 +14,7 @@ import 'package:oblik/bootstrap.dart';
 import 'package:oblik/core/modules/active_modules.dart';
 import 'package:oblik/core/modules/client_module.dart';
 import 'package:oblik/core/modules/slot.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/auth/auth_controller.dart';
 import 'package:oblik/modules.dart';
 import 'package:oblik/shell/app_shell/shell_keys.dart';
@@ -294,7 +295,7 @@ void main() {
         shellTopBarAction.add(
           TopBarAction(
             id: 'test_action',
-            icon: Icons.bolt_outlined,
+            icon: DsIcons.bolt,
             tooltip: 'Тестова дія',
             activator: _ctrlShift,
             onPressed: (_) {},
@@ -340,7 +341,7 @@ void main() {
     expect(
       () => _of([
         shellTopBarAction.add(
-          TopBarAction.openDock(lost, icon: Icons.widgets_outlined),
+          TopBarAction.openDock(lost, icon: DsIcons.module),
         ),
       ]),
       throwsA(isA<StateError>()),

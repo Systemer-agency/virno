@@ -110,44 +110,57 @@ class VatDeclarationView extends ConsumerWidget {
                     key: const Key('decl-period'),
                     style: DsText.strong(context),
                   ),
-                  _Total(
-                    key: const Key('decl-payable'),
-                    label: 'До сплати',
-                    amount: d.payable,
-                    highlight: true,
-                  ),
-                  _Total(
-                    key: const Key('decl-refundable'),
-                    label: 'До відшкодування / зарахування',
-                    amount: d.refundable,
-                  ),
-                  // «Регламентована звітність» produces the file for the DPS
-                  // (J0200126 per the XSD, with the journal of submissions);
-                  // the rows here are for checking.
-                  FilledButton.icon(
-                    key: const Key('decl-regforms'),
-                    onPressed: () => context.go(
-                      AppRoutes.regformsPage(
-                        module: 'vat',
-                        form: d.dpsForm ?? 'J0200126',
-                        period: d.reportPeriod,
+                  // The sums and the buttons keep together: where they do not
+                  // fit beside the period, they all stand under it.
+                  Wrap(
+                    spacing: DsSpace.md,
+                    runSpacing: DsSpace.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      _Total(
+                        key: const Key('decl-payable'),
+                        label: 'До сплати',
+                        amount: d.payable,
+                        highlight: true,
                       ),
-                    ),
-                    icon: const Icon(Icons.upload_file),
-                    label: const Text('XML для ДПС'),
-                  ),
-                  OutlinedButton.icon(
-                    key: const Key('decl-xml'),
-                    onPressed: () => _openXml(context, d),
-                    icon: const Icon(Icons.code),
-                    label: Text(
-                      AppCommands.withKey(context, 'Перегляд рядків', _rowsKey),
-                    ),
-                  ),
-                  ToolbarIconButton(
-                    tooltip: 'Оновити',
-                    icon: Icons.refresh,
-                    onPressed: () => _reload(ref),
+                      _Total(
+                        key: const Key('decl-refundable'),
+                        label: 'До відшкодування / зарахування',
+                        amount: d.refundable,
+                      ),
+                      // «Регламентована звітність» produces the file for the DPS
+                      // (J0200126 per the XSD, with the journal of submissions);
+                      // the rows here are for checking.
+                      FilledButton.icon(
+                        key: const Key('decl-regforms'),
+                        onPressed: () => context.go(
+                          AppRoutes.regformsPage(
+                            module: 'vat',
+                            form: d.dpsForm ?? 'J0200126',
+                            period: d.reportPeriod,
+                          ),
+                        ),
+                        icon: const Icon(DsIcons.upload),
+                        label: const Text('XML для ДПС'),
+                      ),
+                      OutlinedButton.icon(
+                        key: const Key('decl-xml'),
+                        onPressed: () => _openXml(context, d),
+                        icon: const Icon(DsIcons.code),
+                        label: KeyLabel(
+                          AppCommands.withKey(
+                            context,
+                            'Перегляд рядків',
+                            _rowsKey,
+                          ),
+                        ),
+                      ),
+                      ToolbarIconButton(
+                        tooltip: 'Оновити',
+                        icon: DsIcons.refresh,
+                        onPressed: () => _reload(ref),
+                      ),
+                    ],
                   ),
                 ],
               ),

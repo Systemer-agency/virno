@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../buttons/button_style.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../lift_card/lift_card.dart';
 import '../section_title/section_title.dart';
 
-/// A card with a title row: dashboard panels, settings blocks, the result of an
-/// import, a group of a section. The title row is a [SectionTitle] with an
-/// optional icon and commands; the [child] sits below it with the card padding.
+/// A sheet with a title over it: dashboard panels, settings blocks, the result of
+/// an import, a group of a section. The title row is a [SectionTitle] with an
+/// optional icon and commands. As the heading of a page of a register, it stands
+/// on the paper, over the line of ink that starts the sheet; the [child] lies on
+/// the sheet with the [padding].
 ///
 /// [expandable] lets the card collapse to its title (a form of the financial
 /// statements): the title row then toggles it, by click or by Enter / Space on
@@ -68,18 +71,21 @@ class TitledCard extends StatelessWidget {
   /// target.
   final VoidCallback? onTap;
 
-  /// Padding of the title row.
-  static const EdgeInsets titlePadding = EdgeInsets.fromLTRB(
+  /// The room between the title and the sheet under it.
+  static const EdgeInsets titlePadding = EdgeInsets.only(bottom: DsSpace.xs);
+
+  /// Padding of the title inside a sheet that is one press ([onTap]).
+  static const EdgeInsets insideTitlePadding = EdgeInsets.fromLTRB(
     DsSpace.xl,
     DsSpace.lg,
     DsSpace.md,
-    DsSpace.xs,
+    0,
   );
 
-  /// Padding of the body under the title.
+  /// Padding of the body on the sheet.
   static const EdgeInsets bodyPadding = EdgeInsets.fromLTRB(
     DsSpace.xl,
-    DsSpace.xs,
+    DsSpace.lg,
     DsSpace.xl,
     DsSpace.xl,
   );
@@ -89,11 +95,9 @@ class TitledCard extends StatelessWidget {
   static const double titleMinHeight = DsSize.iconButtonDense;
 
   Widget _title(BuildContext context) {
-    final heading = SectionTitle(
-      title,
-      icon: icon,
-      trailing: actions,
-      mark: mark,
+    final heading = DsButtonStyle.inTitle(
+      context,
+      SectionTitle(title, icon: icon, trailing: actions, mark: mark),
     );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: titleMinHeight),
@@ -112,9 +116,9 @@ class TitledCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget content;
+    final Widget block;
     if (expandable) {
-      content = Theme(
+      final content = Theme(
         // The card provides the frame, so the tile draws no borders itself.
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
@@ -129,19 +133,37 @@ class TitledCard extends StatelessWidget {
           children: [child],
         ),
       );
+      block = Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: content,
+      );
+    } else if (onTap != null) {
+      block = LiftCard(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(padding: insideTitlePadding, child: _title(context)),
+            Padding(padding: padding, child: child),
+          ],
+        ),
+      );
     } else {
-      content = Column(
+      block = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(padding: titlePadding, child: _title(context)),
-          Padding(padding: padding, child: child),
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Padding(padding: padding, child: child),
+          ),
         ],
       );
     }
-    final card = onTap == null
-        ? Card(clipBehavior: Clip.antiAlias, child: content)
-        : LiftCard(onTap: onTap, child: content);
-    return width == null ? card : SizedBox(width: width, child: card);
+    return width == null ? block : SizedBox(width: width, child: block);
   }
 }

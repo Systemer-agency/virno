@@ -549,7 +549,7 @@ class _RefEditorState extends ConsumerState<_RefEditor> with PausableEditor {
               control: true,
               shift: true,
             ),
-      icon: Icons.open_in_new,
+      icon: DsIcons.open,
       onPressed: refused != null ? null : () => unawaited(_openItem()),
     );
     if (widget.readOnly) {
@@ -608,14 +608,14 @@ class _RefEditorState extends ConsumerState<_RefEditor> with PausableEditor {
                       LogicalKeyboardKey.f4,
                       shift: true,
                     ),
-                    icon: Icons.close,
+                    icon: DsIcons.close,
                     onPressed: _clear,
                   ),
                 DsFieldButton(
                   id: e.buttonIdIn(context, 'pick'),
                   tooltip: 'Вибрати',
                   shortcut: const SingleActivator(LogicalKeyboardKey.f4),
-                  icon: Icons.more_horiz,
+                  icon: DsIcons.more,
                   onPressed: () => unawaited(_open()),
                 ),
               ],

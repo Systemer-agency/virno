@@ -202,7 +202,7 @@ class _AccountListEditorState extends State<_AccountListEditor>
                   id: e.buttonIdIn(context, 'add'),
                   tooltip: 'Додати рахунок',
                   shortcut: const SingleActivator(LogicalKeyboardKey.f4),
-                  icon: Icons.more_horiz,
+                  icon: DsIcons.more,
                   onPressed: () => unawaited(_pick()),
                 ),
         ).readOnly(context, when: widget.readOnly),

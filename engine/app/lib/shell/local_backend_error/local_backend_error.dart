@@ -80,7 +80,7 @@ class _LocalBackendErrorState extends State<LocalBackendError> {
                           busy: _busy,
                           autofocus: true,
                           onPressed: () => unawaited(_retry()),
-                          icon: Icons.refresh,
+                          icon: DsIcons.refresh,
                           label: const Text('Спробувати знову'),
                         ),
                       ],

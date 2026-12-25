@@ -5,9 +5,8 @@ import '../../tokens/ds_tokens.dart';
 /// How a dialog appears and disappears («Рух» and «Діалоги»).
 enum DialogMotionKind {
   /// A window over the page (a desktop, a tablet, a short question on a phone):
-  /// it appears, growing slightly from [DsMotion.dialogScale]
-  /// ([DsDuration.dialogOpen], [DsMotion.enter]), and fades away, shrinking
-  /// back to it ([DsDuration.dialogClose], [DsMotion.exitReverse]).
+  /// it appears in its place ([DsDuration.dialogOpen], [DsMotion.enter]) and
+  /// fades away ([DsDuration.dialogClose], [DsMotion.exitReverse]).
   pop(
     open: DsDuration.dialogOpen,
     close: DsDuration.dialogClose,
@@ -94,23 +93,14 @@ class DialogMotionScope extends InheritedWidget {
 /// seam (a test that pumps the container on a page, a route whose content moves
 /// itself) it shows [child] as it is.
 ///
-/// The widget tree is the same for both kinds (a fade, a scale and a slide, the
-/// unused ones at rest), so the content keeps its state when rotating a phone
-/// switches a dialog between a window and a page.
+/// The widget tree is the same for both kinds (a fade and a slide, the unused one
+/// at rest), so the content keeps its state when rotating a phone switches a
+/// dialog between a window and a page.
 class DialogTransition extends StatefulWidget {
-  const DialogTransition({
-    super.key,
-    required this.kind,
-    required this.child,
-    this.origin = Alignment.center,
-  });
+  const DialogTransition({super.key, required this.kind, required this.child});
 
   final DialogMotionKind kind;
   final Widget child;
-
-  /// Where in the area of the route the window grows from: its middle
-  /// (`AppCard` of the cascade, a frame under the top edge).
-  final Alignment origin;
 
   @override
   State<DialogTransition> createState() => _DialogTransitionState();
@@ -178,17 +168,11 @@ class _DialogTransitionState extends State<DialogTransition> {
     final pop = widget.kind == DialogMotionKind.pop;
     return FadeTransition(
       opacity: pop ? shown : kAlwaysCompleteAnimation,
-      child: ScaleTransition(
-        alignment: widget.origin,
-        scale: pop
-            ? shown.drive(Tween(begin: DsMotion.dialogScale, end: 1.0))
-            : kAlwaysCompleteAnimation,
-        child: SlideTransition(
-          position: pop
-              ? const AlwaysStoppedAnimation(Offset.zero)
-              : shown.drive(Tween(begin: const Offset(0, 1), end: Offset.zero)),
-          child: child,
-        ),
+      child: SlideTransition(
+        position: pop
+            ? const AlwaysStoppedAnimation(Offset.zero)
+            : shown.drive(Tween(begin: const Offset(0, 1), end: Offset.zero)),
+        child: child,
       ),
     );
   }

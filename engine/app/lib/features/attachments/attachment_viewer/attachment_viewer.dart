@@ -101,8 +101,8 @@ class AttachmentViewer extends ConsumerWidget {
           child: OutlinedButton.icon(
             key: const Key('attachment-viewer-save'),
             onPressed: () => unawaited(save()),
-            icon: const Icon(Icons.download, size: DsSize.iconSm),
-            label: Text(
+            icon: const Icon(DsIcons.download, size: DsSize.iconSm),
+            label: KeyLabel(
               AppCommands.withKey(context, 'Зберегти', AppCommands.save),
             ),
           ),

@@ -5,9 +5,10 @@ import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../../tokens/ds_tone.dart';
+import '../status_glyph/status_glyph.dart';
 import '../status_style.dart';
 
-/// A status, a count or a mark in a filled pill of its [tone]: ЄРПН state
+/// A status, a count or a mark in a small label filled with its [tone]: ЄРПН state
 /// in a grid, the state of a submission, «Прострочено: 2», the readiness of
 /// a help page. Fits a grid row. [icon] is optional.
 class StatusPill extends StatelessWidget {
@@ -40,7 +41,7 @@ class StatusPill extends StatelessWidget {
     final pill = DecoratedBox(
       decoration: ShapeDecoration(
         color: scheme.toneContainer(tone),
-        shape: DsShape.of(context).pillShape,
+        shape: DsShape.of(context).markShape,
       ),
       child: Padding(
         padding: DsStatus.pillPadding,
@@ -48,7 +49,7 @@ class StatusPill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon case final i?) ...[
-              Icon(i, size: DsStatus.pillIcon, color: fg),
+              StatusGlyph(i, size: DsStatus.pillIcon, color: fg),
               const SizedBox(width: DsSpace.xs),
             ],
             Flexible(

@@ -107,7 +107,7 @@ class PeriodReportView extends ConsumerWidget {
                     run: true,
                   ),
                 ),
-                icon: const Icon(Icons.open_in_new),
+                icon: const Icon(DsIcons.open),
                 label: const Text('Відкрити у звітах (параметри, PDF)'),
               ),
             ),

@@ -21,13 +21,12 @@ import '../regforms_filing.dart';
 import '../regforms_filing_strip/regforms_filing_strip.dart';
 
 IconData _stateIcon(RegformCalendarState state) => switch (state) {
-  RegformCalendarState.filed ||
-  RegformCalendarState.paid => Icons.check_circle_outline,
-  RegformCalendarState.overdue => Icons.error_outline,
-  RegformCalendarState.notFiled => Icons.remove_circle_outline,
-  RegformCalendarState.exported => Icons.upload_file_outlined,
+  RegformCalendarState.filed || RegformCalendarState.paid => DsIcons.check,
+  RegformCalendarState.overdue => DsIcons.error,
+  RegformCalendarState.notFiled => DsIcons.block,
+  RegformCalendarState.exported => DsIcons.upload,
   RegformCalendarState.notExported ||
-  RegformCalendarState.expected => Icons.schedule,
+  RegformCalendarState.expected => DsIcons.clock,
 };
 
 /// The screen that Enter opens on a line: the report's package in
@@ -63,7 +62,7 @@ class RegformsCalendarPage extends ConsumerWidget {
           onRetry: () => ref.invalidate(organizationsProvider),
           data: (o) => o?.id == null
               ? const EmptyState(
-                  icon: Icons.domain_disabled_outlined,
+                  icon: DsIcons.companyOff,
                   message: 'Немає організацій. Створіть організацію.',
                 )
               : _CalendarBody(org: o!.id!),
@@ -102,7 +101,7 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
       AppAction(
         id: 'calendar-filed',
         label: marked ? 'Зняти позначку «подано»' : 'Позначити поданим',
-        icon: marked ? Icons.undo : Icons.task_alt,
+        icon: marked ? DsIcons.undo : DsIcons.check,
         shortcut: AppCommands.submit,
         primary: true,
         enabled:
@@ -143,7 +142,7 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
         label: l?.state == RegformCalendarState.notFiled
             ? 'Подаємо цю форму'
             : 'Не подаємо цю форму',
-        icon: Icons.block,
+        icon: DsIcons.block,
         enabled: report && l.switchable,
         disabledReason: report
             ? 'Форму ДПС організація подає за своїм профілем'
@@ -164,7 +163,7 @@ class _CalendarBodyState extends ConsumerState<_CalendarBody> {
       AppAction(
         id: 'refresh',
         label: 'Оновити',
-        icon: Icons.refresh,
+        icon: DsIcons.refresh,
         shortcut: AppCommands.refresh,
         run: () async {
           _refresh();

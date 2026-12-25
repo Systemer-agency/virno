@@ -29,7 +29,8 @@ class DashboardUnpostedCard extends ConsumerWidget {
       title: total == null || total == 0
           ? 'Непроведені документи'
           : 'Непроведені документи ($total)',
-      icon: Icons.pending_actions_outlined,
+      icon: DsIcons.pending,
+      padding: EdgeInsets.zero,
       actions: [
         keyedAction(
           TextButton(
@@ -41,11 +42,13 @@ class DashboardUnpostedCard extends ConsumerWidget {
       ],
       child: CompactAsync<Paged<DocListItem>>(
         value: docs,
+        padding: TitledCard.bodyPadding,
         onRetry: () => ref.invalidate(unpostedDocsProvider(dashKey)),
         data: (page) {
           if (page.items.isEmpty) {
-            return const DashboardAllGood(
-              text: 'Усі документи періоду проведено',
+            return const Padding(
+              padding: TitledCard.bodyPadding,
+              child: DashboardAllGood(text: 'Усі документи періоду проведено'),
             );
           }
           final rows = page.items;
@@ -100,7 +103,7 @@ class DashboardUnpostedCard extends ConsumerWidget {
               ),
               if (page.total > rows.length)
                 Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: keyedAction(
                     TextButton(
                       key: const Key('dash-unposted-all'),

@@ -227,7 +227,7 @@ class _ObjectEntriesPanelState extends ConsumerState<ObjectEntriesPanel> {
     PopupMenuButton<VoidCallback>(
       key: const Key('object-entries-menu'),
       tooltip: 'Звіти й вивантаження',
-      icon: const Icon(Icons.more_vert),
+      icon: const Icon(DsIcons.moreVertical),
       onSelected: (run) => run(),
       // The keyboard walks the menu opened by a click too.
       itemBuilder: (context) {
@@ -259,14 +259,14 @@ class _ObjectEntriesPanelState extends ConsumerState<ObjectEntriesPanel> {
                 entry(
                   'object-report-${entries.report.code}',
                   'Відкрити у звітах',
-                  Icons.open_in_new,
+                  DsIcons.open,
                   () => open(entries),
                 ),
               for (final r in others)
                 entry(
                   'object-report-${r.report.code}',
                   r.link.label,
-                  Icons.assessment_outlined,
+                  DsIcons.report,
                   () => open(r),
                 ),
               if (entries != null) ...[
@@ -274,7 +274,7 @@ class _ObjectEntriesPanelState extends ConsumerState<ObjectEntriesPanel> {
                 entry(
                   'object-entries-csv',
                   'Зберегти CSV',
-                  Icons.download,
+                  DsIcons.download,
                   save,
                 ),
               ],
@@ -318,10 +318,10 @@ class _ObjectEntriesPanelState extends ConsumerState<ObjectEntriesPanel> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.assessment_outlined, size: DsSize.iconMd),
+          const Icon(DsIcons.report, size: DsSize.iconMd),
           const SizedBox(width: DsSpace.xs),
           Text('Інші звіти (${others.length})'),
-          const Icon(Icons.arrow_drop_down, size: DsSize.iconMd),
+          const Icon(DsIcons.caretDown, size: DsSize.iconMd),
         ],
       ),
     ),
@@ -495,7 +495,7 @@ class _ObjectEntriesPanelState extends ConsumerState<ObjectEntriesPanel> {
               TextButton.icon(
                 key: Key('object-report-${entries.report.code}'),
                 onPressed: () => open(entries),
-                icon: const Icon(Icons.open_in_new),
+                icon: const Icon(DsIcons.open),
                 label: const Text('Відкрити у звітах'),
               ),
             ),

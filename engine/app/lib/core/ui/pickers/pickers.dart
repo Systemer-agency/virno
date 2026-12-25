@@ -915,7 +915,7 @@ class _PickerScaffoldState<T> extends State<PickerScaffold<T>> {
                     onPressed: widget.editRefused == null
                         ? () => unawaited(_edit())
                         : null,
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(DsIcons.edit),
                     label: const Text('Змінити'),
                   ),
                 ),
@@ -930,8 +930,8 @@ class _PickerScaffoldState<T> extends State<PickerScaffold<T>> {
                     onPressed: _createRefused == null
                         ? () => unawaited(_create())
                         : null,
-                    icon: const Icon(Icons.add),
-                    label: Text(
+                    icon: const Icon(DsIcons.add),
+                    label: KeyLabel(
                       AppCommands.withKey(
                         context,
                         widget.createLabel,
@@ -1052,8 +1052,8 @@ class _EmptyCreate extends StatelessWidget {
           FilledButton.icon(
             key: const Key('picker-create-empty'),
             onPressed: onCreate,
-            icon: const Icon(Icons.add),
-            label: Text(
+            icon: const Icon(DsIcons.add),
+            label: KeyLabel(
               AppCommands.withKey(context, label, AppCommands.create),
             ),
           ),
@@ -1104,7 +1104,7 @@ class _ChoiceChips extends StatelessWidget {
               visualDensity: VisualDensity.compact,
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               avatar: Icon(
-                a.strict ? Icons.lock_outline : Icons.filter_alt_outlined,
+                a.strict ? DsIcons.lock : DsIcons.filter,
                 // The size of a chip's avatar box.
                 size: DsSize.iconSm,
               ),

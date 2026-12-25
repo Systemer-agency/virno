@@ -104,7 +104,7 @@ class _ClosingImpactPanelState extends ConsumerState<ClosingImpactPanel> {
             _focusReport = _run.hasFocus;
             ref.read(closingImpactProvider(key).notifier).run();
           },
-          icon: Icons.calculate_outlined,
+          icon: DsIcons.calculator,
           label: const Text('Порахувати'),
           kind: inDialog ? DsButtonKind.outlined : DsButtonKind.filled,
         ),

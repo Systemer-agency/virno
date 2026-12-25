@@ -26,9 +26,9 @@ StatusTone localTaxTone(LocalTaxObligationStatus? status) => switch (status) {
 };
 
 IconData _statusIcon(LocalTaxObligationStatus? status) => switch (status) {
-  LocalTaxObligationStatus.done => Icons.check_circle_outline,
-  LocalTaxObligationStatus.overdue => Icons.error_outline,
-  LocalTaxObligationStatus.due || null => Icons.schedule,
+  LocalTaxObligationStatus.done => DsIcons.check,
+  LocalTaxObligationStatus.overdue => DsIcons.error,
+  LocalTaxObligationStatus.due || null => DsIcons.clock,
 };
 
 /// Month name of a deadline month `2026-03` («березень 2026»).
@@ -67,7 +67,7 @@ class LocalTaxCalendarPage extends ConsumerWidget {
           onRetry: () => ref.invalidate(organizationsProvider),
           data: (o) => o?.id == null
               ? const EmptyState(
-                  icon: Icons.domain_disabled_outlined,
+                  icon: DsIcons.companyOff,
                   message: 'Немає організацій. Створіть організацію.',
                 )
               : _CalendarBody(org: o!.id!, year: period.year),

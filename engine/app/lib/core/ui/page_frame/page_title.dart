@@ -42,14 +42,14 @@ class _PageTitle extends StatelessWidget {
       ActionMenuEntry(
         id: PageFrame.copyTitleId,
         label: PageFrame.copyTitleLabel,
-        icon: Icons.content_copy,
+        icon: DsIcons.copy,
         onPressed: () => unawaited(PageFrame.copy(context, title)),
       ),
       if (sub != null && sub.isNotEmpty && copySubtitle)
         ActionMenuEntry(
           id: PageFrame.copySubtitleId,
           label: subtitleCopyLabel ?? PageFrame.copyLabelOf(sub),
-          icon: Icons.content_copy,
+          icon: DsIcons.copy,
           onPressed: () => unawaited(PageFrame.copy(context, sub)),
         ),
     ];

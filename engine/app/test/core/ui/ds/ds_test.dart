@@ -95,13 +95,13 @@ void main() {
               key: const Key('busy'),
               busy: true,
               onPressed: () {},
-              icon: Icons.print,
+              icon: DsIcons.print,
               label: const Text('Друк'),
             ),
             ToolbarIconButton(
               key: const Key('icon'),
               tooltip: 'Оновити (F5)',
-              icon: Icons.refresh,
+              icon: DsIcons.refresh,
               dense: true,
               onPressed: () => pressed.add('icon'),
             ),
@@ -111,7 +111,7 @@ void main() {
             ),
             GenerateButton(key: const Key('run'), onPressed: () {}),
             SplitButton(
-              icon: Icons.print,
+              icon: DsIcons.print,
               label: const Text('Друк'),
               onPressed: () => pressed.add('print'),
               menuEnabled: true,
@@ -130,7 +130,7 @@ void main() {
       expect(filled.label, 'Провести (Ctrl+Enter)');
       expect(filled.look, ButtonLook.filled);
       expect(filled.isEnabled, isTrue);
-      expect(filled.buttonSize.height, DsSize.button);
+      expect(filled.buttonSize.height, DsSize.barButton);
       await filled.tap();
       expect(
         screen.byKey(ButtonHarness.kind, const Key('off')).isEnabled,
@@ -337,7 +337,7 @@ void main() {
                   actions: [
                     DsFieldButton(
                       id: 'test-1',
-                      icon: Icons.more_horiz,
+                      icon: DsIcons.more,
                       tooltip: 'Вибрати',
                       onPressed: () => chosen++,
                     ),
@@ -391,7 +391,7 @@ void main() {
       expect(value.text, 'Товари');
       expect(value.isReadOnly, isFalse);
       final button = value.button('Вибрати');
-      expect(button.icon, Icons.more_horiz);
+      expect(button.icon, DsIcons.more);
       expect(button.buttonSize, const Size.square(DsSize.fieldButton));
       expect(button.isWrappedInExcludeFocus, isFalse);
       await button.tap();
@@ -729,14 +729,14 @@ void main() {
           busy: true,
           leading: ToolbarIconButton(
             tooltip: 'Закрити (Esc)',
-            icon: Icons.arrow_back,
+            icon: DsIcons.arrowLeft,
             onPressed: () => back++,
           ),
           actions: [
             CreateButton(onPressed: () {}),
             ToolbarIconButton(
               tooltip: 'Оновити',
-              icon: Icons.refresh,
+              icon: DsIcons.refresh,
               onPressed: () {},
             ),
           ],
@@ -877,7 +877,7 @@ void main() {
             ),
             const StatusBadge(
               tone: StatusTone.success,
-              icon: Icons.check,
+              icon: DsIcons.tick,
               label: 'Діє',
             ),
             const DocStatusBadge(status: DocStatus.posted),

@@ -64,12 +64,17 @@ class CompactAsync<T> extends StatelessWidget {
     required this.data,
     this.onRetry,
     this.minHeight = CompactLoading.defaultHeight,
+    this.padding = EdgeInsets.zero,
   });
 
   final AsyncValue<T> value;
   final Widget Function(T data) data;
   final VoidCallback? onRetry;
   final double minHeight;
+
+  /// The room around the error: on a sheet whose data (a table) reaches its
+  /// edges.
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +83,10 @@ class CompactAsync<T> extends StatelessWidget {
       data: (d) => (AsyncState.data, data(d)),
       error: (e, _) => (
         AsyncState.error,
-        ErrorPanel(error: e, onRetry: onRetry, compact: true),
+        Padding(
+          padding: padding,
+          child: ErrorPanel(error: e, onRetry: onRetry, compact: true),
+        ),
       ),
       loading: () => (AsyncState.loading, CompactLoading(height: minHeight)),
     );
@@ -170,7 +178,7 @@ class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
     required this.message,
-    this.icon = Icons.inbox_outlined,
+    this.icon = DsIcons.inbox,
     this.action,
     this.dense = false,
   });

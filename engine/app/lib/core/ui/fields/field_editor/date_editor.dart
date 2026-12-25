@@ -306,25 +306,25 @@ class _DateEditorState extends State<_DateEditor> with PausableEditor {
       context: button,
       position: RelativeRect.fromRect(at, Offset.zero & overlay.size),
       items: [
-        item('date-today', 'Сьогодні', Icons.today_outlined, () => _apply('т')),
+        item('date-today', 'Сьогодні', DsIcons.calendarDay, () => _apply('т')),
         if (whole) ...[
           item(
             'date-next',
             'Наступний день',
-            Icons.chevron_right,
+            DsIcons.chevronRight,
             () => _apply('+'),
           ),
           item(
             'date-previous',
             'Попередній день',
-            Icons.chevron_left,
+            DsIcons.chevronLeft,
             () => _apply('-'),
           ),
         ],
         item(
           'date-calendar',
           'Календар…',
-          Icons.calendar_month_outlined,
+          DsIcons.calendarMonth,
           () => unawaited(_pick()),
         ),
       ],
@@ -397,7 +397,7 @@ class _DateEditorState extends State<_DateEditor> with PausableEditor {
                               builder: (button) => DsFieldButton(
                                 id: e.buttonIdIn(context, 'calendar'),
                                 tooltip: 'Вибрати дату',
-                                icon: Icons.calendar_month_outlined,
+                                icon: DsIcons.calendarMonth,
                                 onPressed: () => unawaited(_menu(button)),
                               ),
                             )
@@ -408,7 +408,7 @@ class _DateEditorState extends State<_DateEditor> with PausableEditor {
                               shortcut: const SingleActivator(
                                 LogicalKeyboardKey.f4,
                               ),
-                              icon: Icons.calendar_month_outlined,
+                              icon: DsIcons.calendarMonth,
                               onPressed: _pick,
                             ),
                     )

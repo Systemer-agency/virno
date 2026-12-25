@@ -21,7 +21,6 @@ import '../../sections/sections_provider.dart';
 import '../../bases/first_run_wizard/first_run_wizard.dart';
 import '../dashboard_data.dart';
 import '../dashboard_slots.dart';
-import '../equal_height_row.dart';
 import 'org_card.dart';
 import 'period_card.dart';
 import 'opening_imbalance_banner.dart';
@@ -130,7 +129,7 @@ class _Dashboard extends ConsumerWidget {
         AppAction(
           id: 'refresh',
           label: 'Оновити',
-          icon: Icons.refresh,
+          icon: DsIcons.refresh,
           shortcut: AppCommands.refresh,
           run: () async {
             _refreshAll(ref, panels);
@@ -212,7 +211,7 @@ class _Dashboard extends ConsumerWidget {
       closing: closingShown,
     );
     final closing = closingShown
-        ? DashboardClosingCard(org: _orgId, period: period)
+        ? DashboardClosingCard(dashKey: _key, documents: journalShown)
         : null;
     // A ФОП keeps no chart of accounts (the setup wizard says so), so the key
     // balances are labelled without account numbers.
@@ -221,43 +220,57 @@ class _Dashboard extends ConsumerWidget {
         : null;
     final unposted = journalShown ? DashboardUnpostedCard(dashKey: _key) : null;
     const favourites = DashboardFavouritesCard();
-    final wide = width >= oneColumnBelow;
-    final beside = [?unposted, ...besideUnposted];
-    final state = [current, ?closing, favourites];
-    // What needs an answer today comes first (the tax of a ФОП, the money and
-    // the debts, the documents not posted), then the state of the period, and
-    // the details of the organization, which seldom change, last. A narrow
-    // window keeps the order, one panel under another.
-    final rows = [
-      ...overBalances,
-      ?balances,
-      if (wide && beside.length > 1)
-        EqualHeightRow(
-          gap: DsPage.gap,
-          flex: [if (unposted != null) 3, for (final _ in besideUnposted) 2],
-          children: beside,
-        )
-      else
-        ...beside,
-      if (wide)
-        EqualHeightRow(
-          key: const Key('dash-state-row'),
-          gap: DsPage.gap,
-          children: state,
-        )
-      else
-        ...state,
-      overview,
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    // The working month comes first, in one sentence, with its year. Below, the
+    // page is an open register: on its left page the figures and the period, on
+    // its right one what waits for the accountant and, last, the details of the
+    // organization, which seldom change. A narrow window reads the same blocks one
+    // under another, what waits right after the figures.
+    final head = [?closing, ...overBalances];
+    if (width < oneColumnBelow) {
+      return _column([
         hint,
-        for (final (i, row) in rows.indexed) ...[
-          if (i > 0) const SizedBox(height: DsPage.gap),
-          DsEnter(index: i, child: row),
-        ],
-      ],
-    );
+        ..._apart([
+          ...head,
+          ?balances,
+          ?unposted,
+          ...besideUnposted,
+          current,
+          favourites,
+          overview,
+        ]),
+      ]);
+    }
+    return _column([
+      hint,
+      ..._apart([
+        ...head,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 2, child: _column(_apart([?balances, current]))),
+            const SizedBox(width: DsPage.gutter),
+            Expanded(
+              flex: 3,
+              child: _column(
+                _apart([?unposted, ...besideUnposted, favourites, overview]),
+              ),
+            ),
+          ],
+        ),
+      ]),
+    ]);
   }
+
+  static Widget _column(List<Widget> children) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: children,
+  );
+
+  /// [blocks] with the room between two of them.
+  static List<Widget> _apart(List<Widget> blocks) => [
+    for (final (i, block) in blocks.indexed) ...[
+      if (i > 0) const SizedBox(height: DsPage.blockGap),
+      DsEnter(child: block),
+    ],
+  ];
 }

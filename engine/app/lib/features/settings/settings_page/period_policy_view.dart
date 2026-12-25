@@ -38,7 +38,7 @@ class PeriodPolicyView extends ConsumerWidget {
         final id = o?.id;
         if (id == null) {
           return const EmptyState(
-            icon: Icons.domain_disabled_outlined,
+            icon: DsIcons.companyOff,
             message: 'Немає організацій. Створіть організацію в довідниках.',
           );
         }

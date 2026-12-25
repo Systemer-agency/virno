@@ -186,11 +186,11 @@ class _AppSheetState extends State<AppSheet>
     final sheet = Material(
       key: _sheet,
       color: DsDialog.surface(context),
-      elevation: shape.elevationDialog,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(shape.radiusDialog),
         ),
+        side: shape.overlaySide(Theme.of(context).colorScheme),
       ),
       clipBehavior: Clip.antiAlias,
       child: DsDialog.covered(

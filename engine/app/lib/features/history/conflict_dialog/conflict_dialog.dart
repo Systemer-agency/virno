@@ -81,7 +81,7 @@ class ConflictDialog extends StatelessWidget {
       title: catalog
           ? 'Елемент змінив інший користувач'
           : 'Документ змінив інший користувач',
-      icon: Icons.sync_problem,
+      icon: DsIcons.syncProblem,
       iconTone: StatusTone.warning,
       dismissLabel: AppCommands.withKey(
         context,

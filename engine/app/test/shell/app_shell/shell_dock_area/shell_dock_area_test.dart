@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/modules/active_modules.dart';
 import 'package:oblik/core/modules/slot.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/modules.dart';
 import 'package:oblik/core/ui/fields/field_editor/field_editor.dart'
     show refKeepsTypedKeys;
@@ -709,7 +710,7 @@ void main() {
       var runs = 0;
       final action = TopBarAction(
         id: 'test_action',
-        icon: Icons.bolt_outlined,
+        icon: DsIcons.bolt,
         tooltip: 'Тестова дія',
         activator: const SingleActivator(
           LogicalKeyboardKey.f12,
@@ -736,7 +737,7 @@ void main() {
     ) async {
       final action = TopBarAction(
         id: 'test_action',
-        icon: Icons.bolt_outlined,
+        icon: DsIcons.bolt,
         tooltip: 'Тестова дія',
         onPressed: (ctx) => ctx.toggleDock('test_panel'),
       );

@@ -127,8 +127,7 @@ class SimpleTable extends StatelessWidget {
           ),
         for (var r = 0; r < rows.length; r++)
           TableRow(
-            // Opaque, so the stripes look the same on a card as on a page.
-            decoration: BoxDecoration(color: style.rowColor(r)),
+            decoration: style.rowBackground(color: style.rowColor()),
             children: [
               for (var i = 0; i < columns.length; i++)
                 identified(

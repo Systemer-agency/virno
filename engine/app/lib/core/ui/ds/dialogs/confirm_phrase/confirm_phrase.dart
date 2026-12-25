@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../feedback/snack/snack.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
@@ -91,7 +92,7 @@ class _DsConfirmPhraseState extends State<DsConfirmPhrase> {
             TextButton.icon(
               key: const Key('confirm-phrase-copy'),
               onPressed: () => unawaited(_copy()),
-              icon: const Icon(Icons.copy),
+              icon: const Icon(DsIcons.copy),
               label: const Text('Копіювати'),
             ),
           ),

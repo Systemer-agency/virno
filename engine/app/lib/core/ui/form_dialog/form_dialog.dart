@@ -175,7 +175,7 @@ class FormDialog<T> extends StatefulWidget {
     this.result,
     this.onEdited,
     this.icon,
-    this.saveIcon = Icons.check,
+    this.saveIcon = DsIcons.tick,
     this.autofocus,
     this.dismiss = DialogDismiss.cancel,
   });
@@ -481,7 +481,7 @@ class _FormDialogState<T> extends State<FormDialog<T>> {
                           (ModalRoute.of(context)?.isCurrent ?? true),
                       onPressed: () => unawaited(_submit(save)),
                       icon: widget.saveIcon,
-                      label: Text(
+                      label: KeyLabel(
                         AppCommands.withKey(
                           context,
                           widget.saveLabel,
@@ -598,8 +598,10 @@ class _FormDialogState<T> extends State<FormDialog<T>> {
         key: Key('$id-done'),
         autofocus: step.focusDone,
         onPressed: () => Navigator.of(context).pop(value),
-        icon: Icons.check,
-        label: Text(AppCommands.withKey(context, 'Готово', AppCommands.submit)),
+        icon: DsIcons.tick,
+        label: KeyLabel(
+          AppCommands.withKey(context, 'Готово', AppCommands.submit),
+        ),
       ),
       child: step.build(context, value),
     );

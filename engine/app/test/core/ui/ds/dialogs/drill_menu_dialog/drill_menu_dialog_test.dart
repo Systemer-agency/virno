@@ -98,7 +98,7 @@ void main() {
       expect(heading.color, Theme.of(heading.element).colorScheme.primary);
       final checks = screen
           .all(WidgetHarness.ofType<Icon>())
-          .where((i) => i.widgetAs<Icon>().icon == Icons.check);
+          .where((i) => i.widgetAs<Icon>().icon == DsIcons.tick);
       expect(checks, hasLength(1));
       expect(screen.drillMenu.selectedLabel, 'Контрагент');
       await HarnessKeyboard(tester).enter();

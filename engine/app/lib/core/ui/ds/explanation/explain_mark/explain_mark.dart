@@ -5,6 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../actions/app_commands.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_tokens.dart';
 import '../../trace/trace_style.dart';
@@ -117,7 +118,7 @@ class ExplainButton extends StatelessWidget {
             AppCommands.explain,
           ),
           onPressed: onPressed,
-          icon: const Icon(Icons.question_mark),
+          icon: const Icon(DsIcons.question),
           iconSize: inField ? DsSize.fieldIcon : DsSize.iconSm,
           padding: EdgeInsets.zero,
           visualDensity: inField

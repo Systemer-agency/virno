@@ -4,6 +4,7 @@ import '../../semantics_id.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../../tokens/ds_tone.dart';
+import '../status_glyph/status_glyph.dart';
 import '../status_style.dart';
 
 /// A status as an icon and a label in the colour of its [tone] on a plain
@@ -56,7 +57,7 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.toneColor(tone);
-    final glyph = Icon(
+    final glyph = StatusGlyph(
       icon,
       size: DsStatus.icon,
       color: color,

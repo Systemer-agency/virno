@@ -170,7 +170,7 @@ Future<void> showMedocExportResultDialog(
               await onSave();
               if (context.mounted) Navigator.of(context).pop();
             },
-            icon: Icons.download_outlined,
+            icon: DsIcons.download,
             label: Text('Зберегти ${result.fileName}'),
           ),
     child: Column(
@@ -354,7 +354,7 @@ class _IncomingCheckDialogState extends State<IncomingCheckDialog> {
           AppAction(
             id: 'import',
             label: 'Імпортувати',
-            icon: Icons.download_done_outlined,
+            icon: DsIcons.downloaded,
             shortcut: AppCommands.submit,
             primary: true,
             run: _import,
@@ -386,8 +386,8 @@ class _IncomingCheckDialogState extends State<IncomingCheckDialog> {
                         onPressed: busy
                             ? null
                             : () => unawaited(host.run('import')),
-                        icon: Icons.download_done_outlined,
-                        label: Text(
+                        icon: DsIcons.downloaded,
+                        label: KeyLabel(
                           AppCommands.withKey(
                             context,
                             'Імпортувати',

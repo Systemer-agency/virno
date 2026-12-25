@@ -15,11 +15,11 @@ const workspaceActionKeys = 5;
 /// The icon of a «Створити» action, chosen by what it opens: a button, a row of
 /// a phone's sheet.
 IconData workspaceActionIcon(Target target) => switch (target) {
-  NewDocumentTarget() => Icons.note_add_outlined,
-  ReportTarget() => Icons.table_chart_outlined,
-  ProcessorTarget() => Icons.play_circle_outline,
-  CatalogTarget() => Icons.menu_book_outlined,
-  _ => Icons.open_in_new,
+  NewDocumentTarget() => DsIcons.docAdd,
+  ReportTarget() => DsIcons.report,
+  ProcessorTarget() => DsIcons.run,
+  CatalogTarget() => DsIcons.book,
+  _ => DsIcons.open,
 };
 
 /// What the block of [actions] does, as its title says: «Створити», or
@@ -129,7 +129,6 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
             ),
         ];
         _focus.keep(cells.length);
-        final cell = _cellWidth(width, columns);
         return Focus(
           canRequestFocus: false,
           skipTraversal: true,
@@ -145,27 +144,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
             children: [
               SectionTitle(_verb, key: const Key('ws-actions-title')),
               const SizedBox(height: DsWorkspace.titleGap),
-              // Grid rows: the cells in a row are as tall as its tallest one
-              // (with larger text), and all cells are equally wide; in an
-              // incomplete row the cells stay in their columns.
-              for (var r = 0; r * columns < cells.length; r++) ...[
-                if (r > 0) const SizedBox(height: _gap),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (
-                        var i = r * columns;
-                        i < cells.length && i < (r + 1) * columns;
-                        i++
-                      ) ...[
-                        if (i > r * columns) const SizedBox(width: _gap),
-                        SizedBox(width: cell, child: cells[i]),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+              CellSheet(columns: columns, children: cells),
             ],
           ),
         );
@@ -226,22 +205,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
         children: [
           SectionTitle(_verb, key: const Key('ws-actions-title')),
           const SizedBox(height: DsWorkspace.titleGap),
-          for (var r = 0; r * columns < cells.length; r++) ...[
-            if (r > 0) const SizedBox(height: _gap),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var c = 0; c < columns; c++) ...[
-                  if (c > 0) const SizedBox(width: _gap),
-                  Expanded(
-                    child: r * columns + c < cells.length
-                        ? cells[r * columns + c]
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ],
-            ),
-          ],
+          CellSheet(columns: columns, children: cells),
         ],
       ),
     );
@@ -269,15 +233,9 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
     onPressed: () => widget.onRun(a),
   );
 
-  static const double _gap = DsSpace.md;
-
   String get _verb => workspaceActionsVerb(widget.actions);
 
   String? _keyOf(int i) => i < workspaceActionKeys ? '${i + 1}' : null;
-
-  /// The width of one cell when [width] is split into [columns] columns.
-  static double _cellWidth(double width, int columns) =>
-      (width - _gap * (columns - 1)) / columns;
 
   /// The columns of a grid [width] wide and the most lines of a name in them:
   /// as many columns as hold cells of [DsWorkspace.actionTileMinWidth], fewer
@@ -292,8 +250,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
     double width, {
     required bool touch,
   }) {
-    final most = ((width + _gap) / (DsWorkspace.actionTileMinWidth + _gap))
-        .floor();
+    final most = CellGrid.fitting(width, DsWorkspace.actionTileMinWidth);
     final actions = widget.actions;
     const usual = DsWorkspace.actionGridLines;
     if (most < 2 || actions.isEmpty) {
@@ -338,7 +295,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
       for (var c = most; c >= 2; c--) {
         final capacity = c * DsWorkspace.actionRows;
         final shown = actions.length > capacity ? capacity - 1 : actions.length;
-        final cell = _cellWidth(width, c);
+        final cell = CellGrid.cellWidth(width, c);
         var all = true;
         for (var i = 0; i < shown && all; i++) {
           all = fits(i, cell, lines);

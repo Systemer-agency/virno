@@ -4,8 +4,7 @@ import '../../tokens/ds_tokens.dart';
 import '../grid_style.dart';
 
 /// The totals line pinned under the rows of a grid («Разом: …»): the header
-/// colour, a line above (painted thick or double if the theme says so,
-/// `DsShape.gridFooterRule`) and the totals text style.
+/// colour, a line of ink above and the totals text style.
 ///
 /// [GridFooter.new] lays [children] out right-aligned with a gap between them;
 /// [GridFooter.cells] takes a ready row of cells aligned with the columns (the
@@ -27,7 +26,7 @@ class GridFooter extends StatelessWidget {
     return Container(
       height: DsGrid.footerHeight,
       decoration: style.footerDecoration,
-      // The thick or doubled rule of the theme over the thin line above.
+      // The line of ink over the thin line above.
       foregroundDecoration: style.footerForeground(),
       padding: items == null ? null : DsGrid.cellPadding,
       alignment: Alignment.centerRight,

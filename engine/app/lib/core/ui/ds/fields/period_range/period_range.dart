@@ -9,6 +9,7 @@ import '../../../../models/meta.dart';
 import '../../../fields/field_editor/field_editor.dart';
 import '../../buttons/arrow_menu/arrow_menu.dart';
 import '../../dialogs/period_range_dialog/period_range_dialog.dart';
+import '../../icons/ds_icons.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../field_button/field_button.dart';
@@ -309,7 +310,7 @@ class _DsPeriodRangeFieldState extends State<DsPeriodRangeField> {
                     LogicalKeyboardKey.arrowDown,
                     alt: true,
                   ),
-                  icon: Icons.arrow_drop_down,
+                  icon: DsIcons.caretDown,
                   onPressed: () => unawaited(_presets()),
                 ),
                 DsFieldButton(
@@ -317,7 +318,7 @@ class _DsPeriodRangeFieldState extends State<DsPeriodRangeField> {
                   key: DsPeriodRangeField.calendarKey,
                   tooltip: 'Календар',
                   shortcut: const SingleActivator(LogicalKeyboardKey.f4),
-                  icon: Icons.date_range_outlined,
+                  icon: DsIcons.calendarRange,
                   onPressed: () => unawaited(_pick()),
                 ),
               ],

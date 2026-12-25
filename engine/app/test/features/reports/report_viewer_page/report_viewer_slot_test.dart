@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/models/report.dart';
 import 'package:oblik/core/modules/client_module.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/reports/report_slots.dart';
 
 import '../../../harness_core/harness.dart';
@@ -70,7 +71,7 @@ ClientModule _module(String code, {String? only, bool shown = true}) =>
               ReportViewerButton(
                 id: code,
                 tooltip: 'Кнопка $code',
-                icon: Icons.star,
+                icon: DsIcons.starred,
                 shortcut: shown
                     ? null
                     : const SingleActivator(LogicalKeyboardKey.f8),
@@ -82,7 +83,7 @@ ClientModule _module(String code, {String? only, bool shown = true}) =>
               ReportCellOption(
                 id: code,
                 label: 'Пункт $code',
-                icon: Icons.star,
+                icon: DsIcons.starred,
                 open: () async =>
                     const ReportDrill(code: 'account_card', params: {}),
               ),
@@ -97,7 +98,7 @@ ClientModule _module(String code, {String? only, bool shown = true}) =>
                 ReportViewerButton(
                   id: '$code-$only',
                   tooltip: 'Кнопка $code для $only',
-                  icon: Icons.star,
+                  icon: DsIcons.starred,
                   run: () {},
                 ),
               ],

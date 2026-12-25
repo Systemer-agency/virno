@@ -10,6 +10,7 @@
 import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
+import 'package:oblik/core/ui/form_grid/form_body.dart';
 import 'package:oblik/shell/routes.dart';
 
 import '../../../../../harness_core/harness.dart';
@@ -17,6 +18,7 @@ import '../../../../../proof/proof_fixtures.dart';
 import '../../../../../support/fake_rpc.dart';
 import '../../../../../support/fixtures.dart';
 import '../../../../../support/test_app.dart';
+import '../../../form_grid/form_grid_harness.dart';
 
 final _acts = [
   for (final (i, (number, total)) in [
@@ -138,6 +140,10 @@ void main() {
         window: window,
       );
       final form = app.documentForm;
+      // On a phone the section lies in the scroll of the form, under the fields.
+      if (phone) {
+        await form.first(FormBodyHarness.kind).scrollToBox(FormBody.restKey);
+      }
       final marks = form.table('marks');
       expect(marks.showsCards, phone, reason: name);
       for (final cards in [!phone, phone]) {

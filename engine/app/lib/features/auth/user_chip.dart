@@ -12,22 +12,15 @@ import 'auth_controller.dart';
 import 'auth_models.dart';
 import 'password_dialog/password_dialog.dart';
 
-/// «Олег Петренко ▾» in the top bar, with «Змінити пароль…», «Хто працює»,
-/// «Журнал моїх змін» and «Вийти». Shows nothing without a session (a server
-/// without users). A narrow window has no room for the chip next to the
-/// organization, the period and the search (1280 px), so the same items then
-/// appear at the top of the `⋮` menu ([userMenuItems]).
+/// «Олег Петренко» at the foot of the side panel, with «Змінити пароль…», «Хто
+/// працює», «Журнал моїх змін» and «Вийти». Shows nothing without a session (a
+/// server without users). A window without the panel has the same items at the
+/// top of the `⋮` menu ([userMenuItems]).
 class UserChip extends ConsumerWidget {
   const UserChip({super.key});
 
-  /// Window width below which the user items move into the menu `⋮`.
-  static const compactBelow = 1440.0;
-
-  static bool isCompact(BuildContext context) =>
-      MediaQuery.sizeOf(context).width < compactBelow;
-
   /// The items of the user menu; [header] adds the name on top (the menu
-  /// `⋮` of a narrow window).
+  /// `⋮` of a window without the side panel).
   static List<PopupMenuEntry<String>> userMenuItems(
     SessionUser user, {
     bool header = false,
@@ -103,8 +96,8 @@ class UserChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
-    if (user == null || isCompact(context)) return const SizedBox.shrink();
-    final scheme = Theme.of(context).colorScheme;
+    if (user == null) return const SizedBox.shrink();
+    final colors = DsColors.of(context);
     return PopupMenuButton<String>(
       key: const Key('user-chip'),
       tooltip: 'Користувач: ${user.name}',
@@ -113,24 +106,28 @@ class UserChip extends ConsumerWidget {
       itemBuilder: (_) => [ArrowMenu(entries: userMenuItems(user))],
       borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: DsSpace.sm,
-          vertical: DsSpace.xs,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: DsSpace.xs),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             _Initials(user.name),
             const SizedBox(width: DsSpace.md),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 160),
-              child: Text(user.name, overflow: TextOverflow.ellipsis),
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
+                child: Text(
+                  user.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: colors.navForeground),
+                ),
+              ),
             ),
             const SizedBox(width: DsSpace.xxs),
             Icon(
-              Icons.expand_more,
-              size: DsSize.iconMd,
-              color: scheme.onSurfaceVariant,
+              DsIcons.chevronUp,
+              size: DsSize.iconSm,
+              color: colors.navMuted,
             ),
           ],
         ),
@@ -139,8 +136,8 @@ class UserChip extends ConsumerWidget {
   }
 }
 
-/// The initials of the user in a circle of the accent («ОП»), read aloud by
-/// nobody: the name stands beside them.
+/// The initials of the user on a small square («ОП»), read aloud by nobody: the
+/// name stands beside them.
 class _Initials extends StatelessWidget {
   const _Initials(this.name);
 
@@ -154,12 +151,12 @@ class _Initials extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final colors = DsColors.of(context);
     return ExcludeSemantics(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: scheme.primaryContainer,
-          shape: BoxShape.circle,
+          color: colors.navField,
+          borderRadius: BorderRadius.circular(DsShape.of(context).radiusMark),
         ),
         child: SizedBox.square(
           dimension: DsSize.fieldButton,
@@ -169,7 +166,7 @@ class _Initials extends StatelessWidget {
               maxLines: 1,
               textScaler: TextScaler.noScaling,
               style: DsText.badge(context)
-                  .copyWith(color: scheme.onPrimaryContainer),
+                  .copyWith(color: colors.navForeground),
             ),
           ),
         ),

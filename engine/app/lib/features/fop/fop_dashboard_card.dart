@@ -35,7 +35,7 @@ class FopDashboardCard extends ConsumerWidget {
     return TitledCard(
       key: const Key('dashboard-fop'),
       title: 'Єдиний податок',
-      icon: Icons.person_outline,
+      icon: DsIcons.person,
       actions: [
         // `action:dashboard-fop-open`: a script reads and presses the button by
         // its address, not from a screenshot. The server's label is long

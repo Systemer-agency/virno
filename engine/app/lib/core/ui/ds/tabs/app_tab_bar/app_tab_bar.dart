@@ -5,9 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../actions/app_commands.dart';
 import '../../buttons/arrow_menu/arrow_menu.dart';
+import '../../icons/ds_icons.dart';
+import '../../page/page_style.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_hover.dart';
-import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
 import '../section_tabs/section_tabs.dart';
 
@@ -307,7 +308,21 @@ class AppTabBar extends StatefulWidget {
     this.leading,
     this.dense = false,
     this.focusNode,
+    this.inset = 0,
   });
+
+  /// The strip of a page, from edge to edge of it: the label of its first tab
+  /// starts where the content of the page does ([DsPage.gutter]).
+  const AppTabBar.page({
+    super.key,
+    required this.tabs,
+    this.selected,
+    this.onSelected,
+    this.trailing = const [],
+    this.focusNode,
+  }) : leading = null,
+       dense = false,
+       inset = DsPage.gutter - _TabLabel.padding;
 
   final List<AppTab> tabs;
   final int? selected;
@@ -319,14 +334,14 @@ class AppTabBar extends StatefulWidget {
   final bool dense;
   final FocusNode? focusNode;
 
+  /// The room before the first tab.
+  final double inset;
+
   /// Height of a page or section strip (`DsSize.tab`).
   static const double height = DsSize.tab;
 
   /// Height of a strip in a panel header: the height of a control.
-  static const double denseHeight = DsSize.control;
-
-  /// Thickness of the indicator under the current tab.
-  static const double indicatorWeight = DsSpace.xxs;
+  static const double denseHeight = DsSize.barButton;
 
   /// Key of the «Усі вкладки» button, shown while the tabs do not fit.
   static const moreKey = Key('tab-bar-more');
@@ -384,7 +399,7 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
         keys: AppTabBar.moreTooltip,
         touch: AppTabBar.moreLabel,
       ),
-      icon: const Icon(Icons.more_horiz, size: DsSize.iconSm),
+      icon: const Icon(DsIcons.more, size: DsSize.iconSm),
       padding: EdgeInsets.zero,
       style: const ButtonStyle(visualDensity: VisualDensity.compact),
       onSelected: (i) => _tap(context, i),
@@ -557,19 +572,6 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
     );
   }
 
-  /// The underline of the current tab, as wide as its label: the default of a
-  /// Material 3 `TabBar`, which since material_ui 1.11 is at least 24 px wide,
-  /// so under a short label («Усі») it would stick out on both sides.
-  static Decoration _underline(Color color) => UnderlineTabIndicator(
-    borderRadius: const BorderRadius.vertical(
-      top: Radius.circular(_underlineWeight),
-    ),
-    borderSide: BorderSide(width: _underlineWeight, color: color),
-  );
-
-  /// The thickness Material 3 gives the underline of a label.
-  static const double _underlineWeight = 3;
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -580,30 +582,30 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
         ? null
         : (_controlled ? _index : _controller(context).index);
     final barHeight = widget.dense ? AppTabBar.denseHeight : AppTabBar.height;
-    final tabHeight = barHeight - AppTabBar.indicatorWeight;
+    final tabHeight = barHeight;
     final bar = TabBar(
       controller: _controller(context),
       isScrollable: true,
       tabAlignment: TabAlignment.start,
-      indicatorWeight: AppTabBar.indicatorWeight,
+      indicatorWeight: 0,
+      indicatorPadding: EdgeInsets.zero,
       dividerHeight: 0,
       labelPadding: const EdgeInsets.symmetric(horizontal: _TabLabel.padding),
       labelColor: none ? scheme.onSurfaceVariant : null,
-      indicatorColor: none ? Colors.transparent : null,
-      indicatorSize: _focused ? TabBarIndicatorSize.tab : null,
-      // A focused strip tints its current tab: the only focus ring of a strip
-      // that is a single Tab stop.
-      indicator: _focused && !none
-          ? BoxDecoration(
-              color: scheme.primary.withValues(alpha: 0.12),
-              border: Border(
-                bottom: BorderSide(
-                  color: scheme.primary,
-                  width: AppTabBar.indicatorWeight,
-                ),
-              ),
-            )
-          : _underline(none ? Colors.transparent : scheme.primary),
+      // The current tab is a sheet lying over the line of the strip. It slides
+      // to the tab chosen, evenly, without stretching on its way.
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicatorAnimation: TabIndicatorAnimation.linear,
+      indicator: none
+          ? const BoxDecoration()
+          : IndexTabDecoration(
+              sheet: scheme.surface,
+              ink: scheme.onSurface,
+              line: scheme.outlineVariant,
+              // The focused strip rings its current tab: the only focus ring of
+              // a strip that is a single Tab stop.
+              focused: _focused,
+            ),
       onTap: (i) => _tap(context, i),
       onHover: (on, i) {
         final to = on ? i : (_hovered == i ? null : _hovered);
@@ -626,8 +628,8 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
           ),
       ],
     );
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
+    final strip = DecoratedBox(
+      // Behind the tabs: the current one covers the line under it.
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
       ),
@@ -636,6 +638,7 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
         child: Row(
           children: [
             ?widget.leading,
+            if (widget.inset > 0) SizedBox(width: widget.inset),
             Expanded(
               child: Focus(
                 focusNode: _focus,
@@ -664,6 +667,86 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
         ),
       ),
     );
+    if (widget.inset == 0) return strip;
+    // The strip of a page: what is under it starts with some room.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DsSpace.md),
+      child: strip,
+    );
+  }
+}
+
+/// The current tab of a strip, as the index tab of a register: a sheet lying
+/// over the line of the strip, open at its foot, with an even line at its sides
+/// and a line of ink on top. With the keyboard on the strip ([focused]) the line
+/// of ink goes all the way round.
+class IndexTabDecoration extends Decoration {
+  const IndexTabDecoration({
+    required this.sheet,
+    required this.ink,
+    required this.line,
+    this.focused = false,
+  });
+
+  final Color sheet;
+  final Color ink;
+  final Color line;
+  final bool focused;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _IndexTabPainter(this);
+
+  @override
+  bool operator ==(Object other) =>
+      other is IndexTabDecoration &&
+      other.sheet == sheet &&
+      other.ink == ink &&
+      other.line == line &&
+      other.focused == focused;
+
+  @override
+  int get hashCode => Object.hash(sheet, ink, line, focused);
+}
+
+class _IndexTabPainter extends BoxPainter {
+  _IndexTabPainter(this.look);
+
+  final IndexTabDecoration look;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final rect = offset & configuration.size!;
+    canvas.drawRect(rect, Paint()..color = look.sheet);
+    if (look.focused) {
+      canvas.drawRect(
+        rect.deflate(DsLine.block / 2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = DsLine.block
+          ..color = look.ink,
+      );
+      return;
+    }
+    final side = Paint()..color = look.line;
+    canvas
+      ..drawRect(
+        Rect.fromLTWH(rect.left, rect.top, DsLine.rule, rect.height),
+        side,
+      )
+      ..drawRect(
+        Rect.fromLTWH(
+          rect.right - DsLine.rule,
+          rect.top,
+          DsLine.rule,
+          rect.height,
+        ),
+        side,
+      )
+      ..drawRect(
+        Rect.fromLTWH(rect.left, rect.top, rect.width, DsLine.block),
+        Paint()..color = look.ink,
+      );
   }
 }
 
@@ -733,9 +816,6 @@ class _TabLabel extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.onSurface
                     .withValues(alpha: DsHover.opacity),
-                borderRadius: BorderRadius.circular(
-                  DsShape.of(context).radiusControl,
-                ),
               ),
             ),
           ),
@@ -746,19 +826,13 @@ class _TabLabel extends StatelessWidget {
   }
 }
 
-/// The content of the shown tab, switched with the shared tab motion
-/// ([DsDuration.tab], [DsMotion.standard]): the old content disappears
-/// immediately and the new one slides in [DsMotion.tabShift] px from the side
-/// where its tab lies relative to the old one (a later tab from the right),
-/// opaque from its first frame. There is no fade: the first frame of a fade is
-/// an empty page (the old content gone, the new one not yet visible), so the
-/// content would blink on a tab switch. The new content is there immediately:
-/// the keys, the focus and a field being typed into do not wait for the motion.
-/// With system animations off the content changes immediately.
+/// The content of the shown tab. It changes at once: only the index tab of the
+/// strip moves ([DsDuration.tab]), the content neither slides nor fades, so the
+/// eye reads it from the first frame, and the keys, the focus and a field being
+/// typed into wait for nothing.
 ///
 /// [AppTabView] uses it; a page with a controlled strip ([AppTabBar.selected])
-/// wraps its shown content in it: `AppTabSwitch(index: selected, child: …)`. A
-/// new [child] with the same [index] is not a switch and does not animate.
+/// wraps its shown content in it: `AppTabSwitch(index: selected, child: …)`.
 ///
 /// A tab switched while the keyboard was in the content of the old one
 /// (Ctrl+PgDn / Alt+PgDn from a table) takes the keyboard with it: the focus
@@ -777,15 +851,9 @@ class AppTabSwitch extends StatefulWidget {
 
 class _AppTabSwitchState extends State<AppTabSwitch>
     with SingleTickerProviderStateMixin {
-  late final _motion = AnimationController(vsync: this, value: 1);
-  late final _curve = CurvedAnimation(
-    parent: _motion,
-    curve: DsMotion.standard,
-  );
-
-  /// `1` if the new tab comes from the right (a later tab), `-1` if from the
-  /// left.
-  double _side = 1;
+  /// The time a content that loads has to show its first stop, for the keyboard
+  /// that follows the tab.
+  late final _wait = AnimationController(vsync: this, value: 1);
 
   /// The content: whether the keyboard is in it when the tab switches.
   final _area = FocusNode(
@@ -809,10 +877,8 @@ class _AppTabSwitchState extends State<AppTabSwitch>
       );
     }
     if (from == null || to == null) return;
-    _side = to > from ? 1 : -1;
-    _motion.duration = DsMotion.of(context, DsDuration.tab);
-    _motion.forward(from: 0).then((_) {
-      // A content that loads has its first stop by the end of the motion.
+    _wait.duration = DsMotion.of(context, DsDuration.tab);
+    _wait.forward(from: 0).then((_) {
       if (_follow) _enter(last: true);
     });
   }
@@ -827,46 +893,32 @@ class _AppTabSwitchState extends State<AppTabSwitch>
       return;
     }
     final stop = _area.traversalDescendants.firstOrNull;
-    if (stop != null || last || !_motion.isAnimating) _follow = false;
+    if (stop != null || last || !_wait.isAnimating) _follow = false;
     stop?.requestFocus();
   }
 
   @override
   void dispose() {
     _area.dispose();
-    _curve.dispose();
-    _motion.dispose();
+    _wait.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
-    final side = rtl ? -_side : _side;
-    return AnimatedBuilder(
-      animation: _curve,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(side * DsMotion.tabShift * (1 - _curve.value), 0),
-        child: child,
-      ),
-      child: Focus(
-        focusNode: _area,
-        child: KeyedSubtree(key: ValueKey(widget.index), child: widget.child),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Focus(
+    focusNode: _area,
+    child: KeyedSubtree(key: ValueKey(widget.index), child: widget.child),
+  );
 }
 
 /// The content of the tabs of an [AppTabController]: the current tab's entry in
-/// [children], switched in an [AppTabSwitch]. It uses the tab motion and no
-/// swiping: a desktop program switches tabs by click and keys, and a swipe
+/// [children], switched in an [AppTabSwitch]. There is no swiping: a desktop program switches tabs by click and keys, and a swipe
 /// would steal the horizontal drag of a grid. Ctrl+PgUp / Ctrl+PgDn (Alt+PgUp /
 /// Alt+PgDn) inside the content switch tabs ([TabKeys]).
 ///
 /// A tab switched while the keyboard is in the content of the previous tab
 /// takes the keyboard with it: in the next frame the focus goes to the first
-/// field of the shown tab (or to the content itself, for a tab without fields),
-/// without waiting for the motion. Otherwise the focused field would keep its
+/// field of the shown tab (or to the content itself, for a tab without fields). Otherwise the focused field would keep its
 /// tab alive off screen, so Ins would add a row to the hidden tab and Tab would
 /// continue from there.
 class AppTabView extends StatefulWidget {

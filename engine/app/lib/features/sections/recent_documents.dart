@@ -219,7 +219,7 @@ class RecentDocumentsTable extends ConsumerWidget {
             ActionMenuEntry(
               id: 'recent-open',
               label: 'Відкрити',
-              icon: Icons.open_in_new,
+              icon: DsIcons.open,
               onPressed: () => unawaited(_open(context, ref, d)),
             ),
             for (final (i, e) in copy.indexed)

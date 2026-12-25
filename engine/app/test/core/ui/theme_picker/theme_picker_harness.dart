@@ -1,6 +1,7 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/theme_picker/theme_picker.dart';
 
 import '../../../harness_core/harness.dart';
@@ -32,7 +33,7 @@ class ThemePickerHarness extends Harness {
   /// edge of the accent.
   List<String> get chosen => [
     for (final c in cards)
-      if (c.hasIcon(Icons.check) && c.edge == accent) _nameOf(c),
+      if (c.hasIcon(DsIcons.tick) && c.edge == accent) _nameOf(c),
   ];
 
   /// The name of the current theme.
@@ -87,7 +88,7 @@ class ThemeListHarness extends Harness {
   /// The names of the entries that have the current-theme check mark.
   List<String> get checked => [
     for (final e in entries)
-      if (e.hasIcon(Icons.check)) _nameOf(e),
+      if (e.hasIcon(DsIcons.tick)) _nameOf(e),
   ];
 
   /// The names of the themes drawn as the logo in one line.

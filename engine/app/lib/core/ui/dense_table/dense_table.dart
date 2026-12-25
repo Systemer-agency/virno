@@ -2090,18 +2090,31 @@ class DenseTableState<T> extends State<DenseTable<T>>
           // it, because a header half hidden under the button looks cut off.
           // The thumb has its own space under the rows; otherwise, on a table
           // only as tall as its rows, it would cover the last one.
-          table = Padding(
-            padding: EdgeInsetsDirectional.only(end: gutter),
-            child: Scrollbar(
-              controller: _hScroll,
-              thumbVisibility: true,
-              child: SingleChildScrollView(
-                controller: _hScroll,
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(bottom: DsGrid.thumbPlace),
-                child: table,
+          table = Stack(
+            fit: StackFit.passthrough,
+            children: [
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: gutter),
+                child: Scrollbar(
+                  controller: _hScroll,
+                  thumbVisibility: true,
+                  child: SingleChildScrollView(
+                    controller: _hScroll,
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.only(bottom: DsGrid.thumbPlace),
+                    child: table,
+                  ),
+                ),
               ),
-            ),
+              if (gutter > 0)
+                PositionedDirectional(
+                  top: 0,
+                  bottom: 0,
+                  end: 0,
+                  width: gutter,
+                  child: style.margin,
+                ),
+            ],
           );
         }
         // The footer (a totals line, «Показати ще») spans the visible width,
@@ -2281,9 +2294,9 @@ class DenseTableState<T> extends State<DenseTable<T>>
                     key: cardsSortKey,
                     onPressed: () => unawaited(_openSortMenu()),
                     icon: Icon(switch (current) {
-                      null => Icons.sort,
-                      final s when s.ascending => Icons.arrow_upward,
-                      _ => Icons.arrow_downward,
+                      null => DsIcons.sort,
+                      final s when s.ascending => DsIcons.arrowUp,
+                      _ => DsIcons.arrowDown,
                     }, size: DsSize.iconSm),
                     label: Text(
                       by == null ? 'Сортувати' : 'За «${by.displayName}»',
@@ -2745,14 +2758,14 @@ class DenseTableState<T> extends State<DenseTable<T>>
           ActionMenuEntry(
             id: columnsEntryId,
             label: 'Колонки…',
-            icon: Icons.view_column_outlined,
+            icon: DsIcons.columns,
             onPressed: () => unawaited(openColumns()),
             dividerBefore: dividerBefore,
           ),
           ActionMenuEntry(
             id: columnsDefaultsEntryId,
             label: 'Типові налаштування',
-            icon: Icons.settings_backup_restore,
+            icon: DsIcons.restore,
             onPressed: resetColumns,
           ),
         ];
@@ -2768,7 +2781,7 @@ class DenseTableState<T> extends State<DenseTable<T>>
         ActionMenuEntry(
           id: sortEntryId,
           label: 'Сортувати за…',
-          icon: Icons.sort,
+          icon: DsIcons.sort,
           keys: sortKeys.isEmpty ? null : sortKeys,
           onPressed: () => unawaited(_openSortMenu()),
         ),
@@ -2988,7 +3001,7 @@ class DenseTableState<T> extends State<DenseTable<T>>
           final i = order == null ? p : order[p];
           final row = widget.rows[i];
           final isSelected = i == selectedIndex;
-          final bg = style.rowColor(p, selected: isSelected, focused: focused);
+          final bg = style.rowColor(selected: isSelected, focused: focused);
           final mark = style.rowForeground(
             selected: isSelected,
             focused: focused,

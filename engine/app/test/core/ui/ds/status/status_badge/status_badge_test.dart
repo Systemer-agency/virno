@@ -27,7 +27,7 @@ Future<void> _pump(WidgetTester tester, Widget child, {ThemeData? theme}) {
 
 void main() {
   group('StatusBadge', () {
-    testWidgets('a badge is an icon and a label, or the icon alone', (
+    testWidgets('a badge is a picture and a label, or the picture alone', (
       tester,
     ) async {
       await _pump(
@@ -37,13 +37,13 @@ void main() {
             StatusBadge(
               key: Key('full'),
               tone: StatusTone.success,
-              icon: Icons.check_circle,
+              icon: DsIcons.check,
               label: 'Проведено',
             ),
             StatusBadge(
               key: Key('icon'),
               tone: StatusTone.success,
-              icon: Icons.check_circle,
+              icon: DsIcons.check,
               label: 'Проведено',
               iconOnly: true,
             ),
@@ -57,10 +57,11 @@ void main() {
       final success = scheme.toneColor(StatusTone.success);
       expect(screen.ownStyleOf('Проведено')?.color, success);
       expect(screen, showsText('Проведено'), reason: 'one label');
-      final icon = iconOnly.singleIcon;
-      expect(icon.color, success);
-      expect(icon.size, DsStatus.icon);
-      expect(icon.semanticLabel, 'Проведено');
+      // «Проведено» is the check mark, in its own green.
+      final mark = iconOnly.glyph.check!;
+      expect(mark.color, DsColors.virno.check);
+      expect(mark.size, const Size.square(DsStatus.icon));
+      expect(mark.widgetAs<CheckMark>().semanticLabel, 'Проведено');
       expect(iconOnly.countOfType<Tooltip>(), 1);
     });
 
@@ -76,7 +77,7 @@ void main() {
               child: StatusBadge(
                 key: Key('one'),
                 tone: StatusTone.warning,
-                icon: Icons.sync_problem_outlined,
+                icon: DsIcons.syncProblem,
                 label: 'Потребує перезакриття',
               ),
             ),
@@ -85,7 +86,7 @@ void main() {
               child: StatusBadge(
                 key: Key('two'),
                 tone: StatusTone.warning,
-                icon: Icons.sync_problem_outlined,
+                icon: DsIcons.syncProblem,
                 label: 'Потребує перезакриття',
                 maxLines: 2,
               ),
@@ -124,11 +125,8 @@ void main() {
       StatusBadgeHarness badge(Key key) =>
           screen.byKey(StatusBadgeHarness.kind, key);
       final scheme = badge(const Key('draft')).colorScheme;
-      Color? iconColor(Key key) => badge(key).singleIcon.color;
-      expect(
-        iconColor(const Key('posted')),
-        scheme.toneColor(StatusTone.success),
-      );
+      Color? iconColor(Key key) => badge(key).color;
+      expect(iconColor(const Key('posted')), DsColors.virno.check);
       expect(
         iconColor(const Key('draft')),
         scheme.toneColor(StatusTone.neutral),

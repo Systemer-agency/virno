@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../typed_ahead.dart';
+import '../../icons/ds_icons.dart';
 import '../../tokens/ds_tokens.dart';
 import '../field_button/field_button.dart';
 import '../field_style.dart';
@@ -38,7 +39,7 @@ class DsSearchField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
-  /// Shows a clear button at the end.
+  /// Shows a clear button at the end while there is a text in the field.
   final VoidCallback? onClear;
 
   /// The focus of the list the field searches: ↓ and Enter (after
@@ -97,20 +98,45 @@ class DsSearchField extends StatelessWidget {
               top: (DsSize.touchTarget - DsLineHeight.body) / 2,
               bottom: (DsSize.touchTarget - DsLineHeight.body) / 2,
             )
+          : label == null
+          // Without a label inside, the field is as tall as the others.
+          ? DsFieldStyle.barePadding
           : null,
       labelText: label,
       hintText: hint,
-      prefixIcon: const Icon(Icons.search, size: DsSize.fieldIcon),
+      prefixIcon: const Icon(DsIcons.search, size: DsSize.fieldIcon),
       suffixIcon: onClear == null
           ? null
-          : DsFieldButton(
-              id: 'search-clear',
-              icon: Icons.close,
-              tooltip: 'Очистити',
-              onPressed: onClear,
-            ),
+          : _ClearButton(controller: controller, onClear: onClear),
     ),
   );
+}
+
+/// «Очистити» of the field, there while the field has something to clear; its
+/// place stays, so the text of the field does not move.
+class _ClearButton extends StatelessWidget {
+  const _ClearButton({required this.controller, required this.onClear});
+
+  final TextEditingController? controller;
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = DsFieldButton(
+      id: 'search-clear',
+      icon: DsIcons.close,
+      tooltip: 'Очистити',
+      onPressed: onClear,
+    );
+    final text = controller;
+    if (text == null) return button;
+    return ValueListenableBuilder(
+      valueListenable: text,
+      builder: (context, value, _) => value.text.isEmpty
+          ? const SizedBox(width: DsSize.fieldButton)
+          : button,
+    );
+  }
 }
 
 /// Ctrl+F anywhere in [child] moves the keyboard to the screen's search field

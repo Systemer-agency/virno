@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/modules/active_modules.dart';
 import '../core/ui/actions/page_back_keys/menu_route_layers.dart';
 import '../core/ui/async_view/async_view.dart';
+import '../core/ui/ds/ds.dart';
 import '../core/ui/page_frame/page_frame.dart';
 import '../core/ui/pages_focus_scope/pages_focus_scope.dart';
 import '../features/accounts/accounts_routes.dart';
@@ -125,7 +126,7 @@ GoRouter createRouter({
       body: PageFrame(
         title: 'Сторінку не знайдено',
         child: EmptyState(
-          icon: Icons.search_off,
+          icon: DsIcons.searchOff,
           message: 'Адреса «${state.uri}» не існує.',
           action: FilledButton(
             onPressed: () => context.go(AppRoutes.dashboard),

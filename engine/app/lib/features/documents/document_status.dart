@@ -39,20 +39,16 @@ String deletionMarkQuestion({required bool posted, String? name}) {
 /// is [StatusTone.error].
 StatusLook docStatusLook(DocStatus status, {bool deletionMark = false}) =>
     deletionMark
-    ? const StatusLook(
-        StatusTone.error,
-        Icons.delete_outline,
-        deletionMarkLabel,
-      )
+    ? const StatusLook(StatusTone.error, DsIcons.delete, deletionMarkLabel)
     : switch (status) {
         DocStatus.posted => StatusLook(
           StatusTone.success,
-          Icons.check_circle,
+          DsIcons.check,
           status.label,
         ),
         DocStatus.draft => StatusLook(
           StatusTone.neutral,
-          Icons.edit_note,
+          DsIcons.write,
           status.label,
         ),
       };
@@ -74,9 +70,8 @@ class DocStatusBadge extends StatelessWidget {
   final bool deletionMark;
   final bool iconOnly;
 
-  /// The status in the document title bar: a filled pill in the status tone if
-  /// the theme has `DsShape.statusPills` («virno»), so «Проведено» and
-  /// «Чернетка» are visible at a glance; a coloured label otherwise.
+  /// The status in the document title bar: a filled label in the status tone, so
+  /// «Проведено» and «Чернетка» are visible at a glance.
   final bool prominent;
 
   /// `false` where the surrounding place has its own tooltip (such as a grid
@@ -86,7 +81,7 @@ class DocStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = docStatusLook(status, deletionMark: deletionMark);
-    if (prominent && !iconOnly && DsShape.of(context).statusPills) {
+    if (prominent && !iconOnly) {
       return StatusPill.of(look);
     }
     return StatusBadge.of(

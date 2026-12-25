@@ -288,7 +288,7 @@ class PostingsHeader extends ConsumerWidget {
             end: DsSpace.xs,
           ),
           child: Icon(
-            Icons.account_balance_outlined,
+            DsIcons.bank,
             size: DsSize.iconSm,
             color: scheme.onSurfaceVariant,
           ),
@@ -324,7 +324,7 @@ class PostingsHeader extends ConsumerWidget {
                   run: true,
                 ),
               ),
-              icon: Icons.open_in_new,
+              icon: DsIcons.open,
             ),
           ToolbarIconButton(
             key: const Key('postings-toggle'),
@@ -335,7 +335,7 @@ class PostingsHeader extends ConsumerWidget {
             ),
             dense: true,
             onPressed: onToggleCollapsed,
-            icon: collapsed ? Icons.expand_less : Icons.expand_more,
+            icon: collapsed ? DsIcons.chevronUp : DsIcons.chevronDown,
           ),
         ],
       ),
@@ -404,8 +404,7 @@ class DocumentPanels extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final movements = _movements(ref, doc);
     final current = effectivePanelTab(tab, movements?.value, files: doc.files);
-    // The tab's position on the [PostingsHeader] strip: the content slides in
-    // from that side, with the same motion as for every tab (AppTabSwitch).
+    // The tab's position on the [PostingsHeader] strip.
     final place = panelTabs(
       movements?.value,
       files: doc.files,
@@ -512,7 +511,9 @@ class DocumentPanels extends ConsumerWidget {
             : TextButton(
                 key: const Key('panel-post'),
                 onPressed: onPost,
-                child: Text(AppCommands.withKey(context, 'Провести', postKey)),
+                child: KeyLabel(
+                  AppCommands.withKey(context, 'Провести', postKey),
+                ),
               ),
       );
     }
@@ -783,7 +784,7 @@ class _GlEntriesTableState extends State<GlEntriesTable> {
               ),
               _ => Center(
                 child: Icon(
-                  Icons.question_mark,
+                  DsIcons.question,
                   size: DsSize.iconSm,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -1858,7 +1859,7 @@ class _RelatedViewState extends ConsumerState<RelatedView> {
                   key: const Key('related-based-on'),
                   id: 'related-based-on',
                   label: RelatedView.basedOnLabel,
-                  icon: Icons.call_split,
+                  icon: DsIcons.basedOn,
                   entries: entries,
                   focusNode: _basedOnFocus,
                 ),

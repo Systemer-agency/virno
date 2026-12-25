@@ -63,7 +63,7 @@ class DashboardOrgCard extends ConsumerWidget {
     return TitledCard(
       key: const Key('dash-org'),
       title: 'Організація',
-      icon: Icons.business_outlined,
+      icon: DsIcons.company,
       actions: [
         if (opens)
           keyedAction(
@@ -87,7 +87,7 @@ class DashboardOrgCard extends ConsumerWidget {
 
   /// The width from which the details stand side by side, so the card is a
   /// strip under the panels and not a tall column of short lines.
-  static const double _stripFrom = 700;
+  static const double _stripFrom = 560;
 
   (FieldMeta, String)? _first(List<String> names, Map<String, FieldMeta> meta) {
     for (final n in names) {

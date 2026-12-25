@@ -56,7 +56,7 @@ class DepreciationPreviewPage extends ConsumerWidget {
           AppAction(
             id: 'refresh',
             label: 'Оновити',
-            icon: Icons.refresh,
+            icon: DsIcons.refresh,
             shortcut: AppCommands.refresh,
             enabled: id != null,
             run: () async {
@@ -81,7 +81,7 @@ class DepreciationPreviewPage extends ConsumerWidget {
             onRetry: () => ref.invalidate(organizationsProvider),
             data: (_) => id == null || value == null
                 ? const EmptyState(
-                    icon: Icons.domain_disabled_outlined,
+                    icon: DsIcons.companyOff,
                     message: 'Немає організацій. Створіть організацію.',
                   )
                 : _PreviewBody(preview: keyOf(id, month), value: value),

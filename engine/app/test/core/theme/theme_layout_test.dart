@@ -1,5 +1,5 @@
-// The layout is the same in every theme: a theme changes colors, radii, shadows
-// and painted lines, never a size, a padding or a border that takes room. Six
+// The layout is the same in every theme: a theme changes colors, radii and
+// painted lines, never a size, a padding or a border that takes room. Six
 // key screens (a journal, a document form with its table and entries, a report,
 // a card of the cascade over a form, the interface settings and the shell with
 // its menu) are laid out at 1280×700 and 1920×1080 in each theme, and the
@@ -50,9 +50,7 @@ bool _same(Rect a, Rect b) =>
     (a.height - b.height).abs() < 0.01;
 
 /// «virno» with every token of form that takes no room, and many colors,
-/// changed: another radius, shadow, heading weight, stripes, bar and palette.
-/// It must lay out like «virno». (A status shown as a label instead of a
-/// pill, `DsShape.statusPills`, does take room: see «the test itself».)
+/// changed: other radii, vertical rules and palette. It must lay out like «virno».
 ThemeData _everyTokenChanged() {
   final m = DsThemes.virno;
   return AppTheme.build(
@@ -70,24 +68,14 @@ ThemeData _everyTokenChanged() {
         page: const Color(0xFFEEF2EA),
         navBackground: const Color(0xFF14243D),
         navSelectedBackground: const Color(0xFF25406A),
-        navSelectedBar: const Color(0xFFD9A441),
         focusRing: const Color(0xFF8A3A14),
       ),
       shape: m.shape.copyWith(
         radiusControl: 0,
         radiusCard: 12,
         radiusDialog: 2,
-        radiusNavItem: 0,
-        elevationMenu: 0,
-        elevationCard: 0,
-        elevationDialog: 0,
-        flatOverlays: true,
-        gridStripes: false,
+        radiusMark: 0,
         gridColumnRules: true,
-        gridRowRules: true,
-        gridFooterRule: GridFooterRule.doubled,
-        gridSelectionBar: false,
-        headingWeight: DsFontWeight.regular,
       ),
     ),
   );
@@ -174,26 +162,6 @@ void main() {
       final thick = await box(3);
       expect(thin.keys, containsAll(["[<'box'>]", "[<'inside'>]"]));
       expect(_differences(thin, thick), isNotEmpty);
-    });
-
-    testWidgets('a status as a label instead of a pill moves the title bar, '
-        'so every theme keeps the pill', (tester) async {
-      final screen = themeScreens[1];
-      const window = Size(1280, 700);
-      final base = AppTheme.of(AppThemeVariant.virno);
-      final before = await _layoutOf(tester, screen, window, base);
-      final labels = base.copyWith(
-        extensions: [
-          for (final e in base.extensions.values)
-            if (e is! DsShape) e,
-          DsShape.virno.copyWith(statusPills: false),
-        ],
-      );
-      final after = await _layoutOf(tester, screen, window, labels);
-      expect(_differences(before, after), isNotEmpty);
-      for (final v in AppThemeVariant.values) {
-        expect(v.spec.shape.statusPills, isTrue, reason: v.name);
-      }
     });
 
     test('a layout differs from itself in nothing', () {

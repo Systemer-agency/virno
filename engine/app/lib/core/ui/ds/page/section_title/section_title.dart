@@ -34,8 +34,7 @@ class SectionTitle extends StatelessWidget {
 
   final String text;
 
-  /// A pictogram before the title: on a small block of the accent, or, in a
-  /// [SectionTitle.minor], alone in the primary colour.
+  /// A pictogram of ink before the title.
   final IconData? icon;
 
   /// Commands at the right end of the title row (dense icon buttons).
@@ -75,14 +74,7 @@ class SectionTitle extends StatelessWidget {
     return Row(
       children: [
         if (icon case final i?) ...[
-          if (minor)
-            Icon(
-              i,
-              size: DsSize.iconMd,
-              color: Theme.of(context).colorScheme.primary,
-            )
-          else
-            IconMark(i),
+          IconMark(i, size: DsSize.iconMd),
           const SizedBox(width: DsSpace.md),
         ],
         Expanded(child: label),

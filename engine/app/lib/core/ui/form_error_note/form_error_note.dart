@@ -128,9 +128,9 @@ class _FormErrorNoteState extends State<FormErrorNote> {
               child: TextButton.icon(
                 key: FormErrorNote.nextButtonKey,
                 onPressed: next,
-                icon: const Icon(Icons.arrow_downward),
+                icon: const Icon(DsIcons.arrowDown),
                 // The key in the label, as the buttons of the title bar.
-                label: Text(
+                label: KeyLabel(
                   AppCommands.withKey(
                     context,
                     'Наступна помилка',

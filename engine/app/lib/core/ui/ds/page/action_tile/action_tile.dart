@@ -2,24 +2,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../input_mode/input_mode.dart';
 import '../../buttons/key_cap/key_cap.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
-import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../page_style.dart';
 
-/// A «Створити» cell of the workplace of a section («Робоче місце розділу»): an
-/// icon, the name of what it creates on up to [lines] lines and, for mouse and keyboard users, the key that does the same (1…5) as
-/// a small key cap at its end. It fills the width of its grid cell and is at
-/// least [DsWorkspace.actionHeight] high (squarer than a toolbar button, but
-/// not one of the «величезні» cards). The line under the name («видаткова
+/// A «Створити» cell of the workplace of a section («Робоче місце розділу»): the
+/// name of what it creates on up to [lines] lines and, for mouse and keyboard
+/// users, the key that does the same (1…5) as a small key cap at its end. The
+/// cells stand side by side on one sheet, parted by its lines
+/// (`WorkspaceActions`), so a cell has no edge of its own; it is at least
+/// [DsWorkspace.actionHeight] high. The line under the name («видаткова
 /// накладна, акт») is its tooltip.
 ///
-/// [primary] marks the first action of the area, drawn as a tonal button; the
-/// others are quiet outlined ones. A click, Enter or Space runs it. The grid
-/// picks a width that holds every name whole. A cell narrower than its name
-/// ends it with «…» after the last line, and the whole name is in the tooltip
-/// and in the label read aloud.
+/// [primary] marks the first action of the area: a block of ink with its icon. A
+/// click, Enter or Space runs it. The grid picks a width that holds every name
+/// whole. A cell narrower than its name ends it with «…» after the last line, and
+/// the whole name is in the tooltip and in the label read aloud.
 ///
 /// A finger has no keys, so in touch mode the key is not shown and the semantic
 /// label does not name it.
@@ -30,7 +30,7 @@ class ActionTile extends StatelessWidget {
     required this.onPressed,
     this.hint,
     this.shortcut,
-    this.icon = Icons.note_add_outlined,
+    this.icon = DsIcons.docAdd,
     this.primary = false,
     this.showIcon = true,
     this.lines = DsWorkspace.actionGridLines,
@@ -53,7 +53,7 @@ class ActionTile extends StatelessWidget {
   }) : label = count > 0 ? 'Ще $count' : 'Ще',
        hint = null,
        shortcut = null,
-       icon = Icons.expand_more,
+       icon = DsIcons.chevronDown,
        primary = false,
        showIcon = false,
        lines = DsWorkspace.actionGridLines,
@@ -75,7 +75,7 @@ class ActionTile extends StatelessWidget {
   final String? shortcut;
   final IconData icon;
 
-  /// The main action of the area: a tonal button.
+  /// The main action of the area: the block of ink.
   final bool primary;
 
   /// The icon before the name; the grid keeps it on its main cell alone,
@@ -115,11 +115,10 @@ class ActionTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final touch = InputModeScope.of(context) == InputMode.touch;
     final key = touch ? null : shortcut;
-    final radius = BorderRadius.circular(DsShape.of(context).radiusControl);
     final height = tall ? DsSize.touchTarget : DsWorkspace.actionHeight;
     // The cell fills its column, so the key caps of a column line up one under
     // the other.
-    final foreground = primary ? scheme.onPrimaryContainer : scheme.onSurface;
+    final foreground = primary ? scheme.onPrimary : scheme.onSurface;
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(0, height)),
       // A two-line name in larger text makes the cell taller.
@@ -134,20 +133,15 @@ class ActionTile extends StatelessWidget {
           bottom: DsSpace.xs,
         ),
       ),
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: radius),
-      ),
+      // The corners are those of the sheet.
+      shape: const WidgetStatePropertyAll(RoundedRectangleBorder()),
       foregroundColor: WidgetStatePropertyAll(foreground),
       textStyle: WidgetStatePropertyAll(DsText.strong(context)),
     );
     final content = Row(
       children: [
         if (showIcon) ...[
-          Icon(
-            icon,
-            size: DsSize.iconMd,
-            color: primary ? scheme.onPrimaryContainer : scheme.primary,
-          ),
+          Icon(icon, size: DsSize.iconMd, color: foreground),
           const SizedBox(width: DsSpace.md),
         ],
         Expanded(
@@ -155,40 +149,35 @@ class ActionTile extends StatelessWidget {
         ),
         if (more) ...[
           const SizedBox(width: DsSpace.xs),
-          Icon(Icons.expand_more, size: DsSize.iconMd, color: scheme.primary),
+          Icon(DsIcons.chevronDown, size: DsSize.iconMd, color: foreground),
         ] else if (key != null) ...[
           const SizedBox(width: DsSpace.md),
-          KeyCap(key, color: primary ? scheme.onPrimaryContainer : null),
+          KeyCap(key, color: primary ? scheme.onPrimary : null),
         ] else
           const SizedBox(width: DsSpace.sm),
       ],
     );
-    // The keyboard sees where it is: a ring of the accent around the focused
-    // button (the overlay alone is too quiet on a tonal fill).
+    // The keyboard sees where it is: a thick line inside the edge of the focused
+    // cell.
     final side = WidgetStateProperty.resolveWith<BorderSide?>(
       (states) => states.contains(WidgetState.focused)
-          ? BorderSide(color: scheme.primary, width: DsWorkspace.focusRing)
-          : primary
-          ? BorderSide.none
-          : BorderSide(color: scheme.outlineVariant),
+          ? BorderSide(
+              color: primary ? scheme.outline : scheme.onSurface,
+              width: DsLine.focus,
+            )
+          : BorderSide.none,
     );
     final Widget button = primary
-        ? FilledButton.tonal(
+        ? FilledButton(
             focusNode: focusNode,
             onPressed: onPressed,
-            style: style.copyWith(
-              backgroundColor: WidgetStatePropertyAll(scheme.primaryContainer),
-              side: side,
-            ),
+            style: style.copyWith(side: side),
             child: content,
           )
-        : OutlinedButton(
+        : TextButton(
             focusNode: focusNode,
             onPressed: onPressed,
-            style: style.copyWith(
-              side: side,
-              backgroundColor: WidgetStatePropertyAll(scheme.surface),
-            ),
+            style: style.copyWith(side: side),
             child: content,
           );
     final tip = hint;

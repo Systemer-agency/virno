@@ -230,10 +230,13 @@ void main() {
     await goods.keys.escape();
     await goods.keys.escape();
 
-    // The smallest window the program is checked at; rows down to its
-    // bottom: Ins puts the cursor on «Номенклатура» of the new row.
+    // The smallest window the program is checked at, the postings collapsed;
+    // rows down to its bottom: Ins puts the cursor on «Номенклатура» of the new
+    // row.
     tester.view.physicalSize = const Size(1280, 700);
     await tester.pumpAndSettle();
+    await app.documentForm.panels.toggle();
+    await goods.select(0, 'Номенклатура');
     for (var i = 0; i < 30; i++) {
       await goods.insertRow();
     }

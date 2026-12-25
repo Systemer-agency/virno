@@ -76,7 +76,7 @@ final _module = ClientModule(
           DocumentMenuEntry(
             id: _entryId,
             label: 'Ставки модуля',
-            icon: Icons.percent,
+            icon: DsIcons.percentDoc,
             onPressed: () => showAppDialog<void>(
               ctx.context,
               builder: (_) => const _RatesDialog(),

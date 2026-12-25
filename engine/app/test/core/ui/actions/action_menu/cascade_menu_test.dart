@@ -12,6 +12,7 @@ import 'package:oblik/core/ui/actions/action_host/action_host.dart';
 import 'package:oblik/core/ui/actions/action_menu/action_menu.dart';
 import 'package:oblik/core/ui/actions/app_action.dart';
 import 'package:oblik/core/ui/actions/app_commands.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/input_mode/input_mode.dart';
 
 import '../../../../harness_core/harness.dart';
@@ -60,7 +61,7 @@ Widget _form(List<String> log) => InputModeScope(
               ActionMenuEntry(
                 id: 'test-kinds',
                 label: 'Ввести інше',
-                icon: Icons.call_split,
+                icon: DsIcons.basedOn,
                 dividerBefore: true,
                 children: [
                   ActionMenuEntry(

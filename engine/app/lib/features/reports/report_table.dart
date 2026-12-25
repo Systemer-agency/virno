@@ -353,7 +353,7 @@ class _ReportTableState extends State<ReportTable> {
                           null => null,
                         }
                       : null,
-                  icon: asc ? Icons.arrow_upward : Icons.arrow_downward,
+                  icon: asc ? DsIcons.arrowUp : DsIcons.arrowDown,
                   selected: current?.keyOf(c.key)?.ascending == asc,
                 ),
           ],
@@ -1527,7 +1527,7 @@ class _ReportTableState extends State<ReportTable> {
     final bg = switch (style) {
       ReportRowStyle.group => grid.groupRowColor,
       ReportRowStyle.total => grid.totalRowColor,
-      ReportRowStyle.normal => grid.rowColor(i),
+      ReportRowStyle.normal => grid.rowColor(),
     };
     final level = rowLevel(v);
     return withSemanticsId(
@@ -1723,9 +1723,7 @@ class _ReportTableState extends State<ReportTable> {
                 widget.onToggle(v.path);
               },
               child: Icon(
-                collapsed
-                    ? Icons.add_box_outlined
-                    : Icons.indeterminate_check_box_outlined,
+                collapsed ? DsIcons.docAdd : DsIcons.boxPart,
                 size: DsGrid.treeToggleSize,
               ),
             )

@@ -7,7 +7,9 @@ import '../../../input_mode/finger_long_press/finger_long_press.dart';
 import '../../../input_mode/input_mode.dart';
 import '../../../overflow_text/overflow_text.dart';
 import '../../grid/grid_style.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
+import '../../tokens/ds_colors.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
 import '../field_style.dart';
@@ -256,7 +258,7 @@ class _DsDropdownFieldState<T> extends State<DsDropdownField<T>> {
   /// The width of the longest variant text in the style of the list.
   double _widestItem(BuildContext context) {
     final style = DsFieldStyle.textOf(context)
-        .copyWith(fontWeight: DsFontWeight.medium);
+        .copyWith(fontWeight: DsFontWeight.strong);
     var widest = 0.0;
     for (final item in _items) {
       final child = item.child;
@@ -545,7 +547,7 @@ class _DsDropdownFieldState<T> extends State<DsDropdownField<T>> {
         // A list that cannot be changed still says its value: it looks like any
         // other read-only field (grey, in full ink), only its arrow is pale.
         suffixIcon: Icon(
-          _open ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+          _open ? DsIcons.caretUp : DsIcons.caretDown,
           size: DsSize.dropdownIcon,
           color: _enabled
               ? scheme.onSurfaceVariant
@@ -689,8 +691,8 @@ class _DsDropdownFieldState<T> extends State<DsDropdownField<T>> {
               width: _menuWidth,
               height: _menuHeight,
               child: Material(
-                elevation: DsShape.of(context).elevationMenu,
-                color: scheme.surfaceContainer,
+                // The ground of every menu; the cursor stands out from it.
+                color: DsColors.of(context).overlay,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(
                     DsShape.of(context).radiusControl,
@@ -775,7 +777,7 @@ class _DsDropdownFieldState<T> extends State<DsDropdownField<T>> {
                                               ? scheme.onPrimaryContainer
                                               : null,
                                           fontWeight: chosen
-                                              ? DsFontWeight.medium
+                                              ? DsFontWeight.strong
                                               : null,
                                         )
                                       : style.copyWith(

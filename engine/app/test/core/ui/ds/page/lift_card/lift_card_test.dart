@@ -6,8 +6,8 @@ import '../../../../../harness_core/harness.dart';
 import '../../gallery_harness.dart';
 
 void main() {
-  testWidgets('a card that opens something rises under the mouse; it is '
-      'pressed anywhere', (tester) async {
+  testWidgets('the edge of a card that opens something turns to ink under '
+      'the mouse; it is pressed anywhere', (tester) async {
     var opened = 0;
     final screen = await pumpComponent(
       tester,
@@ -24,12 +24,12 @@ void main() {
       ),
     );
     final card = screen.first(LiftCardHarness.kind);
-    final rest = (card.elevation, card.edge);
+    final scheme = card.colorScheme;
+    expect(card.edge, scheme.outlineVariant);
     expect(card.isRaised, isFalse);
     await card.hover();
     expect(card.isRaised, isTrue);
-    expect(card.elevation, greaterThanOrEqualTo(rest.$1));
-    expect(card.edge, isNot(rest.$2));
+    expect(card.edge, scheme.onSurface);
     await card.tap();
     expect(opened, 1);
   });
@@ -44,7 +44,7 @@ void main() {
     expect(card.isRaised, isFalse);
   });
 
-  testWidgets('the chosen card has an edge of the accent, twice as wide', (
+  testWidgets('the chosen card has an edge of ink, twice as wide', (
     tester,
   ) async {
     final screen = await pumpComponent(
@@ -60,7 +60,7 @@ void main() {
       ),
     );
     final [chosen, other] = screen.all(LiftCardHarness.kind);
-    expect(chosen.edge, chosen.colorScheme.primary);
+    expect(chosen.edge, chosen.colorScheme.onSurface);
     expect(chosen.edgeWidth, 2 * other.edgeWidth);
   });
 }

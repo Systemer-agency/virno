@@ -347,7 +347,7 @@ class _ActionButtonsState extends State<ActionButtons> {
 
   Widget _button(ActionHostState host, AppAction action) {
     final key = Key('action-${action.id}');
-    final label = Text(
+    final label = KeyLabel(
       action.keyInLabel ? AppCommands.labelOf(context, action) : action.label,
     );
     final icon = action.icon;
@@ -363,7 +363,7 @@ class _ActionButtonsState extends State<ActionButtons> {
         onPressed: onPressed,
         // Never drawn: a busy button shows its spinner in place of the
         // icon.
-        icon: icon ?? Icons.hourglass_empty,
+        icon: icon ?? DsIcons.hourglass,
         label: label,
         kind: action.primary ? DsButtonKind.filled : DsButtonKind.outlined,
         focusNode: node,

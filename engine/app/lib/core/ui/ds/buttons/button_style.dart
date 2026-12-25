@@ -17,7 +17,9 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../input_mode/input_mode.dart';
 import '../semantics_id.dart';
+import '../tokens/ds_colors.dart';
 import '../tokens/ds_hover.dart';
 import '../tokens/ds_tokens.dart';
 
@@ -146,77 +148,230 @@ abstract final class DsButtonStyle {
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
   );
 
-  /// The light on a filled button: its top is [sheen] lighter than its bottom,
-  /// whatever its colour (the primary one, a tonal one, the red of a destructive
-  /// action). `null` for a flat button; nothing on a disabled one.
-  static ButtonLayerBuilder? sheen(double sheen) => sheen <= 0
-      ? null
-      : (context, states, child) =>
-            states.contains(WidgetState.disabled) || child == null
-            ? child ?? const SizedBox.shrink()
-            : DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withValues(alpha: sheen),
-                      Colors.white.withValues(alpha: 0),
-                    ],
-                  ),
+  /// The label of a button.
+  static const _label = TextStyle(
+    fontFamily: DsFont.text,
+    fontFamilyFallback: [DsFont.fallback],
+    fontSize: DsFontSize.body,
+    fontWeight: DsFontWeight.strong,
+  );
+
+  /// The one thing to do on a screen: a block of ink with the letters of the
+  /// paper. Under the mouse the ink is a step lighter; a button that does not
+  /// answer now is a pale block with muted letters. With the keyboard it gets a
+  /// ring lighter than the ink.
+  static ButtonStyle filled(ColorScheme scheme) => ButtonStyle(
+    elevation: const WidgetStatePropertyAll(0),
+    textStyle: const WidgetStatePropertyAll(_label),
+    overlayColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.pressed)
+          ? Colors.transparent
+          : states.contains(WidgetState.hovered)
+          ? scheme.onPrimary.withValues(alpha: DsHover.onInk)
+          : null,
+    ),
+    side: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.focused)
+          ? BorderSide(color: scheme.outline, width: DsLine.focus)
+          : BorderSide.none,
+    ),
+  );
+
+  /// An outlined button, the other actions of a screen: a white sheet with an
+  /// outline and letters of ink.
+  static ButtonStyle outlined(ColorScheme scheme, DsColors colors) =>
+      ButtonStyle(
+        textStyle: const WidgetStatePropertyAll(_label),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => _ink(scheme.onSurface, scheme, states),
+        ),
+        iconColor: WidgetStateProperty.resolveWith(
+          (states) => _ink(scheme.onSurface, scheme, states),
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? Colors.transparent
+              : scheme.surface,
+        ),
+        side: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? BorderSide(color: scheme.outlineVariant)
+              : states.contains(WidgetState.focused)
+              ? BorderSide(color: colors.focusRing, width: DsLine.focus)
+              : BorderSide(color: scheme.onSurface),
+        ),
+        overlayColor: DsHover.overlay(scheme.onSurface),
+      );
+
+  /// A button of the side panel or of the bar: a field to press on their ground,
+  /// [filled] or bare, whose content has its own colours. With the keyboard it
+  /// gets a ring in the colour of their letters.
+  static ButtonStyle panel(
+    DsColors colors, {
+    required double radius,
+    required double height,
+    required EdgeInsetsGeometry padding,
+    bool filled = true,
+  }) => ButtonStyle(
+    textStyle: WidgetStatePropertyAll(
+      _label.copyWith(fontWeight: DsFontWeight.regular),
+    ),
+    foregroundColor: WidgetStatePropertyAll(colors.navForeground),
+    iconColor: WidgetStatePropertyAll(colors.navForeground),
+    backgroundColor: WidgetStatePropertyAll(
+      filled ? colors.navField : Colors.transparent,
+    ),
+    padding: WidgetStatePropertyAll(padding),
+    minimumSize: WidgetStatePropertyAll(Size(0, height)),
+    maximumSize: WidgetStatePropertyAll(Size(double.infinity, height)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
+    ),
+    side: _panelRing(colors.navForeground),
+    overlayColor: DsHover.overlay(colors.navForeground),
+  );
+
+  /// A text button, a small action or a way out («Скасувати»): underlined ink,
+  /// as a link of the brand book.
+  static ButtonStyle text(ColorScheme scheme, DsColors colors) => ButtonStyle(
+    textStyle: WidgetStatePropertyAll(
+      _label.copyWith(
+        decoration: TextDecoration.underline,
+        decorationColor: scheme.onSurfaceVariant,
+      ),
+    ),
+    side: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.focused)
+          ? BorderSide(color: colors.focusRing, width: DsLine.focus)
+          : BorderSide.none,
+    ),
+    overlayColor: DsHover.overlay(scheme.onSurface),
+  );
+
+  /// The text buttons inside [child] on the ground of the side panel or of the
+  /// bar: their words and icons in its ink, no line under them. In the panel they
+  /// stand at the start of its lines ([atStart]).
+  static Widget onNav({required Widget child, bool atStart = false}) => Builder(
+    builder: (context) {
+      final ink = DsColors.of(context).navForeground;
+      return TextButtonTheme(
+        data: TextButtonThemeData(
+          style: ButtonStyle(
+            textStyle: const WidgetStatePropertyAll(_label),
+            foregroundColor: WidgetStatePropertyAll(ink),
+            iconColor: WidgetStatePropertyAll(ink),
+            overlayColor: DsHover.overlay(ink),
+            side: _panelRing(ink),
+            alignment: atStart ? AlignmentDirectional.centerStart : null,
+            padding: atStart
+                ? const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: DsSpace.xs),
+                  )
+                : null,
+          ).merge(TextButtonTheme.of(context).style),
+        ),
+        child: child,
+      );
+    },
+  );
+
+  /// The ring of a focused button on the ground of the side panel or of the bar.
+  static WidgetStateProperty<BorderSide> _panelRing(Color ink) =>
+      WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.focused)
+            ? BorderSide(color: ink, width: DsLine.focus)
+            : BorderSide.none,
+      );
+
+  /// The buttons of a row of commands inside [child]: [DsSize.barButton] high and,
+  /// all but the filled one, with the edge of a field ([ColorScheme.outline]). In
+  /// touch mode a button keeps its full height.
+  static Widget inBar(BuildContext context, Widget child) {
+    final scheme = Theme.of(context).colorScheme;
+    final height = InputModeScope.of(context) == InputMode.touch
+        ? DsSize.button
+        : DsSize.barButton;
+    final size = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(DsSize.buttonMinWidth, height)),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: DsSpace.lg),
+      ),
+    );
+    final outlined = OutlinedButtonTheme.of(context).style;
+    final side = outlined?.side;
+    return FilledButtonTheme(
+      data: FilledButtonThemeData(
+        style: size.merge(FilledButtonTheme.of(context).style),
+      ),
+      child: OutlinedButtonTheme(
+        data: OutlinedButtonThemeData(
+          style: size
+              .copyWith(
+                side: WidgetStateProperty.resolveWith(
+                  (states) =>
+                      states.contains(WidgetState.focused) ||
+                          states.contains(WidgetState.disabled)
+                      ? side?.resolve(states)
+                      : BorderSide(color: scheme.outline),
                 ),
-                child: child,
-              );
-
-  /// The shadow of a filled button in a theme with shadows ([raised]): a hint
-  /// of it at rest, more under the mouse, none under a press, as if the button
-  /// went down.
-  static WidgetStateProperty<double> lift({required bool raised}) =>
-      WidgetStateProperty.resolveWith((states) {
-        if (!raised ||
-            states.contains(WidgetState.disabled) ||
-            states.contains(WidgetState.pressed)) {
-          return 0;
-        }
-        return states.contains(WidgetState.hovered) ? 4 : 1;
-      });
-
-  /// The edge of a neutral control on the page (an outlined button, a switch of
-  /// segments): between the hairline of a card and the outline of a field.
-  static Color hairline(ColorScheme scheme) =>
-      Color.lerp(scheme.outlineVariant, scheme.outline, 0.45)!;
-
-  /// An outlined button, the neutral action of a toolbar: a white sheet with a
-  /// hairline, the text of the page and a muted icon. The accent stays with
-  /// the one filled button beside it.
-  static ButtonStyle outlined(ColorScheme scheme) {
-    final line = hairline(scheme);
-    Color fade(Color c, Set<WidgetState> states) =>
-        states.contains(WidgetState.disabled)
-        ? scheme.onSurface.withValues(alpha: DsOpacity.disabled)
-        : c;
-    return ButtonStyle(
-      foregroundColor: WidgetStateProperty.resolveWith(
-        (states) => fade(scheme.onSurface, states),
-      ),
-      iconColor: WidgetStateProperty.resolveWith(
-        (states) => fade(scheme.onSurfaceVariant, states),
-      ),
-      backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.disabled)
-            ? Colors.transparent
-            : scheme.surfaceContainerLowest,
-      ),
-      side: WidgetStateProperty.resolveWith(
-        (states) => BorderSide(
-          color: states.contains(WidgetState.disabled)
-              ? scheme.outlineVariant
-              : line,
+              )
+              .merge(outlined),
+        ),
+        child: TextButtonTheme(
+          data: TextButtonThemeData(
+            style: size.merge(TextButtonTheme.of(context).style),
+          ),
+          child: IconButtonTheme(
+            data: IconButtonThemeData(
+              style: ButtonStyle(
+                minimumSize: WidgetStatePropertyAll(Size.square(height)),
+              ).merge(IconButtonTheme.of(context).style),
+            ),
+            child: SegmentedButtonTheme(
+              data: SegmentedButtonThemeData(
+                style: ButtonStyle(
+                  // A SegmentedButton takes its height from the density alone.
+                  visualDensity: VisualDensity(vertical: (height - 40) / 4),
+                ).merge(SegmentedButtonTheme.of(context).style),
+              ),
+              child: child,
+            ),
+          ),
         ),
       ),
-      overlayColor: DsHover.overlay(scheme.onSurface),
     );
   }
+
+  /// The links of the title of a sheet inside [child]: as low as the title, so
+  /// sheets side by side start on one line, and with little room at the sides, so
+  /// a link ends at the edge of the sheet. A finger gets the full button.
+  static Widget inTitle(BuildContext context, Widget child) {
+    if (InputModeScope.of(context) == InputMode.touch) return child;
+    return TextButtonTheme(
+      data: TextButtonThemeData(
+        style: const ButtonStyle(
+          minimumSize: WidgetStatePropertyAll(Size(0, DsSize.iconButtonDense)),
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: DsSpace.xs),
+          ),
+        ).merge(TextButtonTheme.of(context).style),
+      ),
+      child: child,
+    );
+  }
+
+  /// The height of the buttons around [context]: that of a row of commands
+  /// inside one ([inBar]), of a form elsewhere.
+  static double heightOf(BuildContext context) =>
+      FilledButtonTheme.of(context).style?.minimumSize
+          ?.resolve(const {})
+          ?.height ??
+      DsSize.button;
+
+  static Color _ink(Color color, ColorScheme scheme, Set<WidgetState> states) =>
+      states.contains(WidgetState.disabled)
+      ? scheme.onSurface.withValues(alpha: DsOpacity.disabled)
+      : color;
 
   /// Icon buttons of the theme: a [DsSize.button] square, a
   /// [DsSize.iconMd] glyph.

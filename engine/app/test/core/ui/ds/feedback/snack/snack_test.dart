@@ -72,7 +72,7 @@ void main() {
         expect(
           [
             for (final i in bar.icons)
-              if (i.icon != Icons.close) i,
+              if (i.icon != DsIcons.close) i,
           ],
           hasLength(tone == StatusTone.info ? 0 : 1),
           reason: tone.name,

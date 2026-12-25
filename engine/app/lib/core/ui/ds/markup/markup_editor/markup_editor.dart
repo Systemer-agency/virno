@@ -5,7 +5,9 @@ import '../../../actions/app_commands.dart';
 import '../../../app_dialog/app_dialog.dart';
 import '../../buttons/action_bar/action_bar.dart';
 import '../../buttons/danger_button/danger_button.dart';
+import '../../buttons/key_label/key_label.dart';
 import '../../dialogs/app_dialog/app_dialog.dart';
+import '../../icons/ds_icons.dart';
 import '../../tabs/app_segmented/app_segmented.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
@@ -146,8 +148,8 @@ class _MarkupEditorState extends State<MarkupEditor> {
             TextButton.icon(
               key: const Key('markup-undo'),
               onPressed: _history.isEmpty ? null : _undo,
-              icon: const Icon(Icons.undo),
-              label: Text(
+              icon: const Icon(DsIcons.undo),
+              label: KeyLabel(
                 AppCommands.withKey(
                   context,
                   'Скасувати',
@@ -158,7 +160,7 @@ class _MarkupEditorState extends State<MarkupEditor> {
             DangerButton.text(
               key: const Key('markup-clear'),
               onPressed: _marks.isEmpty ? null : _clear,
-              icon: Icons.layers_clear_outlined,
+              icon: DsIcons.delete,
               label: const Text('Очистити'),
             ),
           ],
@@ -207,7 +209,7 @@ Future<List<ScreenshotMark>> showMarkupEditor(
         semanticsId: 'markup',
         size: DialogSize.full,
         title: 'Позначити на знімку екрана',
-        icon: Icons.draw_outlined,
+        icon: DsIcons.sign,
         closeButton: true,
         dismiss: DialogDismiss.none,
         footer: legend.isEmpty
@@ -216,8 +218,8 @@ Future<List<ScreenshotMark>> showMarkupEditor(
         primary: DialogPrimary.button(
           key: const Key('markup-done'),
           onPressed: done,
-          icon: Icons.check,
-          label: Text(
+          icon: DsIcons.tick,
+          label: KeyLabel(
             AppCommands.withKey(context, 'Готово', AppCommands.submit),
           ),
         ),

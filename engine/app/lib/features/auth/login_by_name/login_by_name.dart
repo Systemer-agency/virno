@@ -326,7 +326,7 @@ class _LoginByNameState extends ConsumerState<LoginByName> {
                   'action:login-bases',
                   TextButton.icon(
                     key: const Key('login-bases'),
-                    icon: const Icon(Icons.storage_outlined),
+                    icon: const Icon(DsIcons.database),
                     label: const Text('Керування базами…'),
                     onPressed: manage,
                   ),
@@ -362,7 +362,7 @@ class _LoginByNameState extends ConsumerState<LoginByName> {
       const NoticeBanner(
         key: Key('login-change-password'),
         tone: StatusTone.info,
-        icon: Icons.lock_reset,
+        icon: DsIcons.key,
         text: changePasswordText,
       ),
       const SizedBox(height: DsSpace.md),

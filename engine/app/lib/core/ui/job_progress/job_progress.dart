@@ -62,7 +62,7 @@ class JobProgressView extends StatelessWidget {
             busy: false,
             autofocus: autofocus,
             onPressed: control.cancel,
-            icon: Icons.close,
+            icon: DsIcons.close,
             label: const Text('Скасувати'),
             kind: DsButtonKind.outlined,
           ),

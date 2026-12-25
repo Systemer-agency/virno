@@ -409,7 +409,7 @@ class _EntryBody extends StatelessWidget {
         Flexible(child: text),
         if (more) ...[
           const SizedBox(width: DsSpace.md),
-          const Icon(Icons.chevron_right, size: DsSize.dropdownIcon),
+          const Icon(DsIcons.chevronRight, size: DsSize.dropdownIcon),
         ],
       ],
     );
@@ -542,7 +542,7 @@ class _ActionMoreButtonState extends State<ActionMoreButton> {
     return ToolbarIconButton(
       key: const Key('more-actions'),
       tooltip: 'Інші дії',
-      icon: Icons.more_vert,
+      icon: DsIcons.moreVertical,
       onPressed: host.busy ? null : () => unawaited(_open(host)),
     );
   }
@@ -623,7 +623,7 @@ class _CascadeMenu extends StatelessWidget {
       builder: (context, controller, _) => ToolbarIconButton(
         key: const Key('more-actions'),
         tooltip: 'Інші дії',
-        icon: Icons.more_vert,
+        icon: DsIcons.moreVertical,
         onPressed: host.busy
             ? null
             : () => controller.isOpen ? controller.close() : controller.open(),

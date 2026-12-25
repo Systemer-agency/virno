@@ -181,7 +181,7 @@ void main() {
               if (window.width > 600) {
                 expect(
                   t.height,
-                  greaterThanOrEqualTo(DsWorkspace.signalTileHeight),
+                  greaterThanOrEqualTo(DsWorkspace.signalLineHeight),
                 );
               }
             }
