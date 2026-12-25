@@ -112,7 +112,12 @@ impl Report {
                 OffsiteState::Late
             }
             OffsiteState::Running if now - self.attempt_at > LONGEST_RUN => OffsiteState::Late,
-            state => state,
+            state @ (OffsiteState::Off
+            | OffsiteState::Ok
+            | OffsiteState::Running
+            | OffsiteState::Late
+            | OffsiteState::Failed
+            | OffsiteState::Unknown) => state,
         }
     }
 }
