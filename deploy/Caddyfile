@@ -8,6 +8,19 @@
 	}
 }
 
+# The program. While an update replaces its container (compose.yml), nothing answers for a few
+# seconds: Caddy holds a request and tries again instead of answering 502. It repeats only what the
+# program has not received (no connection) or a plain GET, so no document is saved twice.
+(program_waits) {
+	lb_try_duration 45s
+	lb_try_interval 250ms
+}
+(program) {
+	reverse_proxy virno:8080 {
+		import program_waits
+	}
+}
+
 # VIRNO_WEBSITE=off: the program alone, its login is the first page.
 (pages_off) {
 	# The access links of the first versions: the login is on the first page now.
@@ -16,7 +29,7 @@
 	}
 
 	handle {
-		reverse_proxy virno:8080
+		import program
 	}
 }
 
@@ -34,12 +47,12 @@
 
 	handle /login {
 		rewrite * /
-		reverse_proxy virno:8080
+		import program
 	}
 
 	@interface path /rpc /health /help/*
 	handle @interface {
-		reverse_proxy virno:8080
+		import program
 	}
 
 	@website file {
@@ -63,6 +76,7 @@
 
 	handle {
 		reverse_proxy virno:8080 {
+			import program_waits
 			@missing status 404
 			handle_response @missing {
 				import website_headers
