@@ -45,6 +45,8 @@ members = [
     # the Community edition: the list of its modules and the `ledgerd` binary (the engine knows no
     # module)
     "edition",
+    # the server where a visitor of the website tries the program (not part of `ledgerd`)
+    "hosting/demo",
     "engine/xtask",
 ]
 

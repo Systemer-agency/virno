@@ -1,4 +1,5 @@
-# HTTPS, the support page, the program and, with VIRNO_WEBSITE=on, the website. The program is open to the internet, so it runs with
+# HTTPS, the support page, the program and, with VIRNO_WEBSITE=on, the website; with the profile
+# `demo`, the try-out on an address of its own. The program is open to the internet, so it runs with
 # `OBLIK_LOGIN_BY_NAME=on` (compose.yml): before the login it names no base and no user.
 {
 	servers {
@@ -55,6 +56,13 @@
 		import program
 	}
 
+	# The buttons of the website that open the try-out (../site/public/demo is its first page, for
+	# its own address).
+	@try path /demo /demo/*
+	handle @try {
+		import try_{$VIRNO_DEMO:off}
+	}
+
 	@website file {
 		root /srv/site
 		try_files {path} {path}/index.html
@@ -99,13 +107,71 @@
 	}
 }
 
+# Without the profile `demo`: no try-out, its buttons lead to the ways to start.
+(try_off) {
+	redir * /pochaty/ 302
+}
+(host_off) {
+}
+
+# With it: the server of the try-out (../hosting/demo) on its own address. Its first page is a page
+# of the website, the program opens at /login. Nothing here reaches the bases of the clients.
+(try_demo) {
+	redir * https://{$VIRNO_DEMO_HOST}/?{query} 302
+}
+(host_demo) {
+	@demo host {$VIRNO_DEMO_HOST}
+	handle @demo {
+		header X-Robots-Tag noindex
+		# bank statements and attachments of a trial; nobody restores a base here
+		request_body {
+			max_size 10MB
+		}
+
+		handle / {
+			import website_headers
+			# the check that a visitor is a person (Turnstile), when the server has its keys
+			header Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+			header Cache-Control "no-cache"
+			root * /srv/site
+			rewrite * /demo/index.html
+			file_server
+		}
+
+		handle /login {
+			rewrite * /
+			reverse_proxy demo:8080 {
+				import program_waits
+			}
+		}
+
+		@styles path /css/* /js/* /fonts/* /img/*
+		handle @styles {
+			header Cache-Control "public, max-age=604800"
+			root * /srv/site
+			file_server
+		}
+
+		handle {
+			reverse_proxy demo:8080 {
+				import program_waits
+			}
+		}
+	}
+}
+
 {$VIRNO_SITE} {
 	encode zstd gzip
 
-	# The bug button of the program opens this address (`PUBLIC_ISSUES_URL`).
-	handle /support {
-		redir {$VIRNO_SUPPORT_URL} 302
-	}
+	# in this order: the address of the try-out before the paths of the main one
+	route {
+		import host_{$VIRNO_DEMO:off}
 
-	import pages_{$VIRNO_WEBSITE:off}
+		# The bug button of the program opens this address (`PUBLIC_ISSUES_URL`).
+		handle /support {
+			redir * {$VIRNO_SUPPORT_URL} 302
+		}
+
+		import pages_{$VIRNO_WEBSITE:off}
+	}
 }

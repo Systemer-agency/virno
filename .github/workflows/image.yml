@@ -48,6 +48,17 @@ jobs:
           done
           docker logs virno
           exit 1
+      - name: The try-out starts and answers
+        run: |
+          docker run -d --name demo --read-only --tmpfs /tmp --entrypoint /usr/bin/virno-demo \
+            -e OBLIK_LOGIN_BY_NAME=on -e OBLIK_DATA_PACKS=/usr/share/virno-demo \
+            -e OBLIK_ALLOW_UNSIGNED_PACKS=1 "$IMAGE:$MARK" serve
+          for _ in $(seq 1 30); do
+            if docker exec demo /usr/bin/ledgerd health; then exit 0; fi
+            sleep 1
+          done
+          docker logs demo
+          exit 1
       - name: Publish
         env:
           TOKEN: ${{ github.token }}

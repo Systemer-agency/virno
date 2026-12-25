@@ -987,3 +987,13 @@ main{display:block}
 .kx .ln,.trz-r .wt,.v .chk li,.mp tr.in .ar i::after,.stm .ok .tk{animation:none!important}
 .trz-r .beam,.trz-r .pan,.pln-g i,.rdy-l .tk,.flow *,.pk-g *,.blg-g *{transition:none!important}
 }
+.pk-demo{padding:0;border-top:1px solid var(--line)}
+.pk-h{display:grid;gap:16px;padding-top:var(--space-9);padding-bottom:var(--space-7)}
+.pk-h .v-lead{max-width:760px}
+.v .pk-n{padding:24px 0 var(--space-8)}
+.pk-demo .pk-g ul,#vybir .pk-g ul{margin-top:26px}
+.top--demo{min-height:min(46svh,420px)}
+#vybir>.v-wrap{display:flow-root}
+#vybir .v-wrap>.d-say,#vybir .d-back{margin:32px 0}
+.d-say[hidden],.d-back[hidden]{display:none}
+.d-check:not(:empty){margin:32px 0}

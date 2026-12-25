@@ -1,5 +1,6 @@
 # virno behind the nginx of the server (deploy/README.md, «Якщо порти 80 і 443 зайняті»).
 # First the certificate, then this file: nginx does not start with a missing certificate file.
+# With the try-out (README, «Демо»), both blocks say `server_name virno.com.ua demo.virno.com.ua;`.
 server {
     listen 80;
     server_name virno.com.ua;

@@ -1,4 +1,5 @@
-# The server of virno: one binary, ledgerd, with the web client and the help inside it.
+# The server of virno: one binary, ledgerd, with the web client and the help inside it. Beside it
+# virno-demo, the server of the website's try-out (hosting/demo), which compose.yml starts apart.
 #
 #   docker build -f deploy/Dockerfile .        (from the root of the repository)
 #
@@ -27,7 +28,9 @@ COPY . .
 ARG VIRNO_BUILD=docker
 RUN flutter config --no-analytics >/dev/null \
  && OBLIK_BUILD="$VIRNO_BUILD" make build BUILD_MARK="$VIRNO_BUILD" \
+ && OBLIK_BUILD="$VIRNO_BUILD" make build-demo \
  && install -D target/release/ledgerd /out/ledgerd \
+ && install -D target/release/virno-demo /out/virno-demo \
  && mkdir /out/data
 
 # No shell and no package manager: `ledgerd health` is the health check, `ledgerd migrate` and
@@ -36,6 +39,8 @@ FROM gcr.io/distroless/cc-debian13:nonroot
 LABEL org.opencontainers.image.source=https://github.com/Systemer-agency/virno \
       org.opencontainers.image.licenses=AGPL-3.0-only
 COPY --from=build /out/ledgerd /usr/bin/ledgerd
+COPY --from=build /out/virno-demo /usr/bin/virno-demo
+COPY engine/crates/engine/testdata/ua-classifiers-test.oblikdata /usr/share/virno-demo/
 COPY --from=build --chown=nonroot:nonroot /out/data /data
 ENV OBLIK_DATA_DIR=/data OBLIK_ADDR=0.0.0.0:8080 OBLIK_LOG_FORMAT=json
 VOLUME /data

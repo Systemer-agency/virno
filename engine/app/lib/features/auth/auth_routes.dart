@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/ui/unload_guard.dart';
 
 import '../../shell/routes.dart';
+import 'entry_page/entry_page.dart';
 import 'login_page/login_page.dart';
 import '../../core/ui/page_transition/page_transition.dart';
 
@@ -17,10 +18,12 @@ final authRoutes = <RouteBase>[
     onExit: LeaveGuards.onExit,
     pageBuilder: (context, state) => MenuPage(
       key: state.pageKey,
-      child: LoginPage(
-        baseId: state.uri.queryParameters['base'],
-        from: state.uri.queryParameters['from'],
-        bases: state.uri.queryParameters['bases'] == '1',
+      child: EntryPageOr(
+        child: LoginPage(
+          baseId: state.uri.queryParameters['base'],
+          from: state.uri.queryParameters['from'],
+          bases: state.uri.queryParameters['bases'] == '1',
+        ),
       ),
     ),
     routes: [

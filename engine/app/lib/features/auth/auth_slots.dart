@@ -89,10 +89,16 @@ const authEntry = Slot<AuthEntry>('auth.entry');
 
 /// The entry of the compiled [modules] that serves the server of [status]
 /// (whether a module is shown now does not matter, because login comes before
-/// it); `null` if there is none, which means the login screen.
-AuthEntry? entryOf(List<ClientModule> modules, AuthStatus status) {
+/// it), otherwise [page] if it does (the entry page of the server,
+/// `entry_page/entry_page.dart`); `null` if there is none, which means the
+/// login screen.
+AuthEntry? entryOf(
+  List<ClientModule> modules,
+  AuthStatus status, {
+  AuthEntry? page,
+}) {
   for (final e in ActiveModules(modules).of(authEntry)) {
     if (e.serves(status)) return e;
   }
-  return null;
+  return page != null && page.serves(status) ? page : null;
 }

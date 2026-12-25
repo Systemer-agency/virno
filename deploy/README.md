@@ -115,6 +115,28 @@ sudo certbot certonly --webroot -w /var/www/virno-acme -d virno.com.ua --deploy-
 
 Повернути все, як було: `VIRNO_WEBSITE=off` і `docker compose up -d`.
 
+## Демо
+
+На сайті є кнопки «Відкрити демо»: людина без пароля потрапляє у власну копію бази з вигаданими даними — торгівля, ФОП або IT-компанія — за адресою `demo.<домен>`. Що їй дозволено й де межі — [hosting/demo/README.md](../hosting/demo/README.md). Демо працює окремим контейнером: до баз клієнтів воно не має доступу, а пам'ять і процесор йому обмежено (1 ГБ, одне ядро).
+
+Доки в `.env` немає `COMPOSE_PROFILES=demo`, контейнера немає, а кнопки сайту ведуть на сторінку «Почати облік». Увімкнути один раз:
+
+1. DNS: запис `demo.virno.com.ua` на адресу цього сервера. Перевірте: `getent hosts demo.virno.com.ua`.
+2. Якщо перед virno стоїть nginx ([вище](#якщо-порти-80-і-443-зайняті)): додайте друге ім'я в обидва блоки `server_name` і в сертифікат. `<файл>` — той, де блоки virno:
+
+```sh
+sudo sed -i.bak 's/server_name virno.com.ua;/server_name virno.com.ua demo.virno.com.ua;/' <файл>
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certonly --webroot -w /var/www/virno-acme --cert-name virno.com.ua -d virno.com.ua -d demo.virno.com.ua --deploy-hook 'systemctl reload nginx'
+```
+
+3. Допишіть у `.env` рядок `COMPOSE_PROFILES=demo` і виконайте `docker compose up -d`. Образ має бути вже з демо (новіший за цей розділ).
+4. Відкрийте `virno.com.ua/#demo` і будь-який приклад. Перші секунди після запуску демо готує приклади.
+
+Без додаткових ключів демо захищають лише межі на копії, документи й адресу відвідувача. Щоб відсіювати ботів, створіть у Cloudflare віджет Turnstile для `demo.virno.com.ua` (безкоштовно, домен може бути й не в Cloudflare) і впишіть обидва ключі у `VIRNO_DEMO_TURNSTILE_SITEKEY` і `VIRNO_DEMO_TURNSTILE_SECRET`.
+
+Вимкнути: прибрати рядок `COMPOSE_PROFILES`, `docker compose up -d --remove-orphans` і `docker compose --profile demo rm -sf demo`.
+
 ## Зібрати образ самому
 
 Потрібно близько 8 ГБ пам'яті, 15 ГБ диска і від пів години:
