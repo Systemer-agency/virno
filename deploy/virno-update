@@ -36,6 +36,22 @@ if ! git diff --quiet "$before" HEAD -- Caddyfile; then
   docker compose up -d --wait --no-deps --force-recreate caddy
 fi
 docker compose ps
+
+# The new version works: of the older images of virno the two newest stay, for a way back
+# (VIRNO_TAG), the rest leave the disk (`--all`: an image whose tag went to a newer one is hidden
+# otherwise). Only images with the label of this repository, never those
+# of other programs of the server; an image of a container is never removed. A failure here is not
+# a failure of the update.
+label=org.opencontainers.image.source=https://github.com/Systemer-agency/virno
+docker image ls --all --quiet --no-trunc --filter "label=$label" | awk '!seen[$0]++' | tail -n +4 |
+  while read -r image; do
+    # by its tags first: an image with several tags is not removed by its id
+    tags="$(docker image inspect --format '{{range .RepoTags}}{{println .}}{{end}}' "$image")"
+    # shellcheck disable=SC2086
+    if docker image rm ${tags:-$image} > /dev/null; then
+      echo "virno-update: removed the old image ${tags:-$image}"
+    fi
+  done || true
 if grep -qE '^VIRNO_TAG=.+' .env && ! grep -qE '^VIRNO_TAG=latest[[:space:]]*$' .env; then
   echo "virno-update: warning: VIRNO_TAG in deploy/.env keeps an older image"
 fi

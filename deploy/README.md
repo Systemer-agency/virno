@@ -40,6 +40,10 @@ docker compose pull && docker compose up -d
 
 Якщо змінився `Caddyfile`, після цього ще `docker compose up -d --force-recreate caddy` (кнопка робить це сама).
 
+Доки контейнер програми замінюється, Caddy притримує запити до 45 секунд і передає їх новій версії: замість помилки сторінка трохи чекає. Зміну, яку сервер саме виконував у мить зупинки, Caddy не повторює, щоб документ не записався двічі, — людина побачить помилку й перевірить сама. Сайт на першій сторінці працює весь час.
+
+Кнопка лишає на диску три найновіші образи virno, старіші видаляє; повернутися до будь-якої давнішої версії однаково можна — Docker завантажить її знову.
+
 Бази нова версія оновлює сама, з резервною копією перед тим. Повернутися до попередньої: запишіть у `.env` `VIRNO_TAG=<короткий коміт>` і повторіть `docker compose up -d`. Базу, яку вже оновила новіша версія, стара не відкриє — відновіть копію, зроблену перед оновленням.
 
 ## Кнопка Deploy
@@ -63,6 +67,8 @@ chmod 600 /root/.ssh/authorized_keys
 - **Deployment branches and tags** → Selected branches → `main`;
 - **Environment secrets:** `DEPLOY_SSH_KEY` — увесь вивід `cat /root/virno-deploy-key`; `DEPLOY_KNOWN_HOSTS` — вивід `echo "virno.com.ua $(cat /etc/ssh/ssh_host_ed25519_key.pub)"`;
 - **Environment variables:** `DEPLOY_HOST` — `virno.com.ua`; якщо SSH слухає не порт 22, ще `DEPLOY_PORT` (тоді в `DEPLOY_KNOWN_HOSTS` замість назви — `[virno.com.ua]:порт`).
+
+Якщо в `main` змінився сам `deploy/virno-update`, повторіть на сервері команду `install` — кнопка виконує встановлену копію.
 
 Після цього видаліть приватний ключ із сервера: `rm /root/virno-deploy-key`. Нікуди більше його не копіюйте.
 
