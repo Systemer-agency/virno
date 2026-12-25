@@ -75,6 +75,18 @@ void main() {
     },
   );
 
+  testWidgets('another section chosen in the side menu starts closed', (
+    tester,
+  ) async {
+    final (app, section) = await _open(tester);
+    await section.openIndex();
+    await app.shell.openSection('inventory');
+    final next = app.harness(SectionPageHarness.kind);
+    expect(app.location, '/section/inventory');
+    expect(next.bar.isOpen, isFalse);
+    expect(next.index.exists, isFalse);
+  });
+
   testWidgets('the search closes the list', (tester) async {
     final (app, section) = await _open(tester);
     await section.openIndex();
