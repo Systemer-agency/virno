@@ -62,6 +62,15 @@ class AppShellHarness extends Harness {
   ButtonHarness get navMenuButton =>
       byKey(ButtonHarness.kind, const Key('nav-menu'));
 
+  /// The pin beside the logo of the side menu: of the pinned panel or of the
+  /// one slid out over the page (`nav-pin`).
+  ButtonHarness get pinMenuButton =>
+      byKey(ButtonHarness.kind, const Key('nav-pin'));
+
+  /// The logo of the strip of icons, which slides the menu out (`nav-expand`).
+  ButtonHarness get expandMenuButton =>
+      byKey(ButtonHarness.kind, const Key('nav-expand'));
+
   /// The «☰» drawer with the side menu (`nav-drawer`).
   WidgetHarness get navDrawer =>
       byKey(WidgetHarness.kind, const Key('nav-drawer'));

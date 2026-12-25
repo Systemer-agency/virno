@@ -16,12 +16,6 @@ import '../../support/test_app.dart';
 
 const _wide = Size(1440, 900);
 
-extension on TestApp {
-  WidgetHarness id(Key key) => screen.byKey(WidgetHarness.kind, key);
-  WidgetHarness get pinButton => id(const Key('nav-pin'));
-  WidgetHarness get expandButton => id(const Key('nav-expand'));
-}
-
 List<Object?> _saved(FakeRpc rpc) => [
   for (final p in rpc.paramsOf('ui.prefs.set'))
     if ((p['values'] as JsonMap?)?.containsKey(UiPrefKeys.navCollapsed) ??
@@ -36,18 +30,18 @@ void main() {
     final app = await pumpApp(tester, rpc, window: _wide);
     final shell = app.shell;
     expect(shell.sideNavigation.width, SideNavigation.wideWidth);
-    expect(app.expandButton.exists, isFalse);
+    expect(app.shell.expandMenuButton.exists, isFalse);
 
-    await app.pinButton.tap();
+    await app.shell.pinMenuButton.tap();
     expect(shell.sideNavigation.width, SideNavigation.railWidth);
     expect(shell.topBar, isShown);
     expect(_saved(rpc), [true]);
 
-    await app.expandButton.tap();
+    await app.shell.expandMenuButton.tap();
     expect(app.shell.drawer.isOpen, isTrue);
     expect(app.shell.drawer.panel.rect.width, SideNavigation.wideWidth);
 
-    await app.pinButton.tap();
+    await app.shell.pinMenuButton.tap();
     expect(app.shell.drawer.panel.exists, isFalse);
     expect(shell.sideNavigation.width, SideNavigation.wideWidth);
     expect(_saved(rpc), [true, false]);
@@ -57,26 +51,19 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester, standardRpc(), window: _wide);
-    await app.pinButton.tap();
+    await app.shell.pinMenuButton.tap();
 
-    await app.expandButton.tap();
+    await app.shell.expandMenuButton.tap();
     await app.shell.drawer.tapScrim();
     expect(app.shell.drawer.isOpen, isFalse);
 
-    await app.expandButton.tap();
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
+    await app.shell.expandMenuButton.tap();
+    await app.shell.press(LogicalKeyboardKey.escape);
     expect(app.shell.drawer.isOpen, isFalse);
 
-    await app.expandButton.tap();
+    await app.shell.expandMenuButton.tap();
     final code = app.shell.sections[1];
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const Key('nav-drawer')),
-        matching: find.byKey(Key('nav-$code')),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await app.shell.navDrawer.byKey(WidgetHarness.kind, Key('nav-$code')).tap();
     expect(app.shell.drawer.isOpen, isFalse);
     expect(app.location, '/section/$code');
     expect(app.shell.sideNavigation.width, SideNavigation.railWidth);
@@ -86,17 +73,13 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester, standardRpc(), window: _wide);
-    await app.pinButton.tap();
-    await app.expandButton.tap();
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const Key('nav-drawer')),
-        matching: find.byKey(const Key('base-button')),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Ця база'));
-    await tester.pumpAndSettle();
+    await app.shell.pinMenuButton.tap();
+    await app.shell.expandMenuButton.tap();
+    await app.shell.navDrawer
+        .byKey(ButtonHarness.kind, const Key('base-button'))
+        .tap();
+    final menu = app.screen.first(ActionMenuHarness.kind);
+    await menu.chooseExtra('base-menu-admin');
     expect(app.location, '/admin/base');
     expect(app.shell.drawer.isOpen, isFalse);
   });
@@ -109,17 +92,17 @@ void main() {
         standardRpc(),
         window: const Size(1000, 700),
       );
-      await app.expandButton.tap();
+      await app.shell.expandMenuButton.tap();
       expect(app.shell.drawer.isOpen, isTrue);
-      expect(app.pinButton.exists, isFalse);
+      expect(app.shell.pinMenuButton.exists, isFalse);
     },
   );
 
   testWidgets('a phone has its «☰» only', (tester) async {
     final app = await pumpApp(tester, standardRpc(), window: WindowSize.phone);
     await app.shell.navMenuButton.touch();
-    expect(app.pinButton.exists, isFalse);
-    expect(app.expandButton.exists, isFalse);
+    expect(app.shell.pinMenuButton.exists, isFalse);
+    expect(app.shell.expandMenuButton.exists, isFalse);
   });
 
   testWidgets('the database keeps the choice', (tester) async {
@@ -132,6 +115,6 @@ void main() {
       );
     final app = await pumpApp(tester, rpc, window: _wide);
     expect(app.shell.sideNavigation.width, SideNavigation.railWidth);
-    expect(app.expandButton.exists, isTrue);
+    expect(app.shell.expandMenuButton.exists, isTrue);
   });
 }
