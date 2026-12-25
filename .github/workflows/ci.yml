@@ -9,6 +9,7 @@
 #             of the module clients)
 #   build     make build (the web client embedded in a release ledgerd), then make smoke
 #   audit     make audit (cargo deny: no known vulnerability, yanked or unmaintained crate)
+#   site      make site-check (the website: links, generated pages)
 #   licenses  make licenses (cargo deny: every Rust dependency is permissive; reuse lint)
 #
 # Rules for every workflow file here:
@@ -297,6 +298,18 @@ jobs:
       # the RustSec advisory DB is fetched fresh on every run: a new advisory turns this job red
       # without a change of the code
       - run: make audit
+
+  site:
+    name: site (links, generated pages)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make site-check
 
   licenses:
     name: licenses (cargo deny, reuse lint)
