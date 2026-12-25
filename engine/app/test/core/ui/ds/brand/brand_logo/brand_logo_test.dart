@@ -9,7 +9,7 @@ import '../../../../../harness_core/harness.dart';
 import '../../gallery_harness.dart';
 
 void main() {
-  testWidgets('keeps the proportions of the logo, 24 px high by default', (
+  testWidgets('keeps the proportions of the logo, 30 px high by default', (
     tester,
   ) async {
     final screen = await pumpComponent(
@@ -24,10 +24,10 @@ void main() {
     );
     final small = screen.byKey(BrandLogoHarness.kind, const Key('default'));
     final big = screen.byKey(BrandLogoHarness.kind, const Key('big'));
-    // The view box of logo.svg: 485,9 × 150.
+    // The view box of logo.svg: 372,9 × 150.
     expect(small.size.height, BrandLogo.minHeight);
-    expect(small.size.width, closeTo(24 * 485.9 / 150, 0.01));
-    expect(big.size.width, closeTo(60 * 485.9 / 150, 0.01));
+    expect(small.size.width, closeTo(30 * 372.9 / 150, 0.01));
+    expect(big.size.width, closeTo(60 * 372.9 / 150, 0.01));
     // The brand book: a logo narrower than 72 px does not read.
     expect(small.size.width, greaterThanOrEqualTo(72));
     expect(small.markOnly, isFalse);
@@ -51,31 +51,44 @@ void main() {
 
   testWidgets('is painted in the brand colour of the theme, the text colour '
       'where that would not read, or the colour given', (tester) async {
-    Future<Color> colorIn(AppThemeVariant variant) async {
+    // The letters and the check mark.
+    Future<(Color, Color)> colorsIn(AppThemeVariant variant) async {
       final screen = await pumpComponent(
         tester,
         const BrandLogo(),
         theme: AppTheme.of(variant),
       );
-      return screen.first(BrandLogoHarness.kind).color;
+      final logo = screen.first(BrandLogoHarness.kind);
+      return (logo.color, logo.tickColor);
     }
 
-    // The identity: the white logo of the menu is fir on a sheet.
-    expect(await colorIn(AppThemeVariant.virno), const Color(0xFF12382F));
-    expect(
-      await colorIn(AppThemeVariant.inkwell),
-      DsThemes.inkwell.colors.navBrand,
-    );
+    // The identity: ink letters, a green check mark.
+    expect(await colorsIn(AppThemeVariant.virno), (
+      const Color(0xFF17201A),
+      const Color(0xFF00A046),
+    ));
+    // The other themes paint the logo in one colour.
+    final inkwell = DsThemes.inkwell.colors.navBrand;
+    expect(await colorsIn(AppThemeVariant.inkwell), (inkwell, inkwell));
     // The white mark of the navy menu would vanish on a white card.
-    expect(
-      await colorIn(AppThemeVariant.treasury),
-      DsThemes.treasury.scheme.onSurface,
-    );
-    final screen = await pumpComponent(
+    final text = DsThemes.treasury.scheme.onSurface;
+    expect(await colorsIn(AppThemeVariant.treasury), (text, text));
+    // A given colour is that of the whole logo, unless the mark has its own.
+    var screen = await pumpComponent(
       tester,
       const BrandLogo(color: Colors.white),
     );
     expect(screen.first(BrandLogoHarness.kind).color, Colors.white);
+    expect(screen.first(BrandLogoHarness.kind).tickColor, Colors.white);
+    screen = await pumpComponent(
+      tester,
+      const BrandLogo(color: Colors.white, tickColor: Color(0xFF46DB7F)),
+    );
+    expect(screen.first(BrandLogoHarness.kind).color, Colors.white);
+    expect(
+      screen.first(BrandLogoHarness.kind).tickColor,
+      const Color(0xFF46DB7F),
+    );
   });
 
   testWidgets('a screen reader hears «virno»', (tester) async {

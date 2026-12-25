@@ -1063,8 +1063,9 @@ class _Frame extends ConsumerWidget {
               mark: BrandWordmark(
                 key: const Key('login-logo'),
                 label: BrandLogo.name,
-                height: 30,
+                height: 38,
                 color: BrandLogo.colorOnSurface(context),
+                tickColor: BrandLogo.tickOnSurface(context),
               ),
               // Where the server accepts it, a problem can be reported before
               // the login too.

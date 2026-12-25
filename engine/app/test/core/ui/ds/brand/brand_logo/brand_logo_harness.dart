@@ -20,8 +20,11 @@ class BrandLogoHarness extends Harness {
       tester.widget<CustomPaint>(inside(find.byType(CustomPaint))).painter!
           as BrandLogoPainter;
 
-  /// The colour the logo is painted in.
+  /// The colour the letters are painted in.
   Color get color => _painter.color;
+
+  /// The colour the check mark is painted in.
+  Color get tickColor => _painter.tickColor;
 
   /// Whether only the check mark is drawn, without the letters.
   bool get markOnly => _painter.markOnly;

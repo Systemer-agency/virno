@@ -14,9 +14,9 @@ export 'treasury.dart';
 /// `AppThemeVariant` names each of them, in this order; the theme switch shows
 /// them all.
 abstract final class DsThemes {
-  /// «virno», the default, follows the identity of the product: a fir menu,
-  /// a light page, fir buttons and links, a violet focus, big rounded corners,
-  /// Inter Tight in the headings.
+  /// «virno», the default, follows the identity of the product: an ink menu,
+  /// white sheets on a paper page, ink buttons, links and focus, big rounded
+  /// corners, Inter Tight in the headings.
   static const virno = VirnoTheme.spec;
 
   /// «Скарбниця»: a banking ledger, a navy menu, ruled grids.

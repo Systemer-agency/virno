@@ -189,8 +189,9 @@ class AboutProgramDialog extends ConsumerWidget {
           BrandWordmark(
             key: const Key('about-logo'),
             label: BrandLogo.name,
-            height: 28,
+            height: 34,
             color: BrandLogo.colorOnSurface(context),
+            tickColor: BrandLogo.tickOnSurface(context),
           ),
           const SizedBox(height: DsSpace.lg),
           const Text(

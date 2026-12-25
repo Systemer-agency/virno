@@ -53,56 +53,58 @@ void main() {
       final s = AppTheme.of().colorScheme;
       expect(s, DsThemes.virno.scheme);
       expect(s.brightness, Brightness.light);
-      expect(s.primary, const Color(0xFF1B5546));
+      expect(s.primary, const Color(0xFF17201A));
       expect(s.onPrimary, const Color(0xFFFFFFFF));
-      expect(s.primaryContainer, const Color(0xFFEAE4FB));
-      expect(s.secondary, const Color(0xFF4F665D));
-      expect(s.error, const Color(0xFFB3261E));
+      expect(s.primaryContainer, const Color(0xFFE2EAD2));
+      expect(s.secondary, const Color(0xFF535D52));
+      expect(s.error, const Color(0xFF8C1D18));
       expect(s.surface, const Color(0xFFFFFFFF));
-      expect(s.onSurface, const Color(0xFF17201D));
-      expect(s.surfaceContainerLow, const Color(0xFFF5F8F5));
-      expect(s.surfaceContainerHigh, const Color(0xFFECF1ED));
-      expect(s.onSurfaceVariant, const Color(0xFF4F5C57));
-      expect(s.outline, const Color(0xFF78867F));
-      expect(s.outlineVariant, const Color(0xFFD9DFD9));
-      expect(s.inverseSurface, const Color(0xFF12382F));
-      expect(s.inversePrimary, const Color(0xFFC8B6F6));
+      expect(s.onSurface, const Color(0xFF17201A));
+      expect(s.surfaceContainerLow, const Color(0xFFFFFFFF));
+      expect(s.surfaceContainerHigh, const Color(0xFFF3F6EC));
+      expect(s.onSurfaceVariant, const Color(0xFF535D52));
+      expect(s.outline, const Color(0xFF77826F));
+      expect(s.outlineVariant, const Color(0xFFCBD6BC));
+      expect(s.inverseSurface, const Color(0xFF17201A));
+      expect(s.inversePrimary, const Color(0xFFCBD6BC));
     });
 
     test('the roles beyond the scheme', () {
       final theme = AppTheme.of();
       final c = theme.extension<DsColors>()!;
       expect(c, same(DsColors.virno));
-      expect(c.page, const Color(0xFFF5F8F5));
-      // The fir menu of the identity: not a yellow one (not as in 1С).
-      expect(c.navBackground, const Color(0xFF12382F));
-      expect(c.navForeground, const Color(0xFFDDE5E0));
-      // The selected section is a crocus pill, the same in every section.
-      expect(c.navSelectedBackground, const Color(0xFFC8B6F6));
-      expect(c.navSelectedBar, const Color(0xFF5A3FBF));
-      // The logo: white on the fir, fir on a sheet.
+      expect(c.page, const Color(0xFFF3F6EC));
+      // The ink menu of the identity: not a yellow one (not as in 1С).
+      expect(c.navBackground, const Color(0xFF17201A));
+      expect(c.navForeground, const Color(0xFFE3E7DD));
+      // The selected section is a paper pill, the same in every section.
+      expect(c.navSelectedBackground, const Color(0xFFF3F6EC));
+      expect(c.navSelectedBar, const Color(0xFF17201A));
+      // The logo: white on the ink, ink on a sheet, the check mark green.
       expect(c.navBrand, const Color(0xFFFFFFFF));
-      expect(c.surfaceBrand, const Color(0xFF12382F));
+      expect(c.navBrandTick, const Color(0xFF46DB7F));
+      expect(c.surfaceBrand, const Color(0xFF17201A));
+      expect(c.surfaceBrandTick, const Color(0xFF00A046));
       expect(c.topBarBackground, const Color(0xFFFFFFFF));
-      expect(c.focusRing, const Color(0xFF5A3FBF));
+      expect(c.focusRing, const Color(0xFF17201A));
       expect(c.debit, const Color(0xFF1F5C94));
       expect(c.credit, const Color(0xFF8A4B08));
-      expect(c.grandTotal, const Color(0xFF1B5546));
-      expect(c.gridStripe, const Color(0xFFF7FAF8));
+      expect(c.grandTotal, const Color(0xFF17201A));
+      expect(c.gridStripe, const Color(0xFFF9FAF5));
       expect(c.aiMark, const Color(0xFFA6257F));
       expect(c.pageAccent, isNull);
       // A dark menu takes lighter accents than a white page.
       expect(c.pageAccents, hasLength(AccountingArea.values.length));
       expect(c.accents, hasLength(AccountingArea.values.length));
-      expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F8F5));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFF3F6EC));
     });
 
     test('the tones', () {
       final theme = AppTheme.of();
       final t = theme.extension<DsTones>()!;
       expect(t, same(DsThemes.virno.tones));
-      expect(t.success, const Color(0xFF1E7347));
-      expect(t.warning, const Color(0xFF8A5A00));
+      expect(t.success, const Color(0xFF14532D));
+      expect(t.warning, const Color(0xFF6B4300));
       expect(t.favourite, const Color(0xFF9A7400));
       final s = theme.colorScheme;
       expect(s.toneColor(StatusTone.success), t.success);
