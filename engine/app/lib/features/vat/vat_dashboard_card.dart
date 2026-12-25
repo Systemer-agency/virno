@@ -177,9 +177,10 @@ class DashboardVatCard extends ConsumerWidget {
                 columns: [
                   GridColumn(
                     id: 'number',
+                    // What the invoice is told by: never cut.
+                    role: ColumnRole.code,
                     label: 'ПН',
                     value: (d) => d.number,
-                    flex: 3,
                   ),
                   GridColumn(
                     id: 'deadline',
