@@ -61,7 +61,7 @@ echo "restrict,command=\"/usr/local/sbin/virno-update\" $(cat /root/virno-deploy
 chmod 600 /root/.ssh/authorized_keys
 ```
 
-**На GitHub:** Settings → Environments → **New environment** `production`:
+**На GitHub:** Settings → Environments → **New environment** `main`:
 
 - **Required reviewers** — хто підтверджує кожне оновлення;
 - **Deployment branches and tags** → Selected branches → `main`;

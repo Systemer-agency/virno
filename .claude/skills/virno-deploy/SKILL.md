@@ -51,7 +51,7 @@ description: Build the virno Docker image, deploy or update the server virno.com
 | домен відкриває інший сайт | у nginx немає блоків для домену: `deploy/nginx.conf.example`, `nginx -t` |
 | сторінка не відкривається | `docker compose ps`, `docker compose logs --tail 100 virno caddy` |
 | чи живий Caddy за nginx | `curl -sI http://127.0.0.1:8088/support` — переспрямування на підтримку |
-| Deploy: «production is not set up» | одноразове налаштування: README, «Кнопка Deploy» |
+| Deploy: «the environment «main» lacks: …» | у Settings → Environments → `main` немає названих секретів чи змінної: README, «Кнопка Deploy» |
 | Deploy не з'єднується | SSH: порт, `PermitRootLogin`, брандмауер, `DEPLOY_KNOWN_HOSTS` |
 | після оновлення стара сторінка | перезавантажити без кешу (Ctrl+F5) |
 | сертифікат | чи увімкнене автопоновлення certbot: `certbot renew --dry-run` |

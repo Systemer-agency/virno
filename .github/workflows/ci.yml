@@ -21,7 +21,7 @@
 #     GitHub itself (`actions/*`): the repository allows no others;
 #   - no secrets: CI of a public repository runs code from forks. The one
 #     exception is deploy.yml: a person starts it, and its job takes the
-#     environment `production`;
+#     environment `main`;
 #   - triggers `pull_request` and `push` to `main` only, and `workflow_dispatch` for a
 #     workflow that publishes or deploys (image.yml, deploy.yml: a person starts
 #     it); never
@@ -109,8 +109,8 @@ jobs:
                 echo "::error file=$f::only workflow_dispatch may start the deployment"
                 fail=1
               fi
-              if ! grep -qE '^    environment: production$' "$f"; then
-                echo "::error file=$f::the job of the deployment takes the environment «production»"
+              if ! grep -qE '^    environment: main$' "$f"; then
+                echo "::error file=$f::the job of the deployment takes the environment «main»"
                 fail=1
               fi
             elif grep -nE "^[^#]*\b$secrets_ref" "$f"; then
