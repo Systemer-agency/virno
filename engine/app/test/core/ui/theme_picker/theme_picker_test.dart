@@ -29,23 +29,22 @@ void main() {
     expect(app.screen.first(AppSheetHarness.kind).title, 'Тема');
     expect(list.labels, _labels);
     expect(list.checked, ['virno']);
-    // «virno» is the logo word in one line, in the text colour of its entry
-    // (for the current one, the selection accent); the other names are plain
-    // text.
+    // «virno» is the logo word in one line, in the colours of the logo on a
+    // sheet; the other names are plain text.
     expect(list.wordmarks, ['virno']);
     expect(
-      list.wordmarkOf('virno').color,
-      AppThemeVariant.virno.spec.scheme.primary,
+      list.wordmarkOf('virno').logo.letters,
+      AppThemeVariant.virno.spec.scheme.onSurface,
     );
     expect(list.spokenOf('virno'), 'virno');
 
-    await list.choose('Каламар');
+    await list.choose('Контраст');
     expect(list.isOpen, isFalse);
     expect(app.store.getString('ui.theme'), 'inkwell');
     expect(app.screen.has(AppSheetHarness.kind), isFalse);
     // Opened again: on the new current theme.
     final again = await shell.openThemes();
-    expect(again.checked, ['Каламар']);
+    expect(again.checked, ['Контраст']);
   });
 
   testWidgets('the keyboard: the list opens on the current theme, ↓ and '
@@ -64,37 +63,68 @@ void main() {
     expect(app.store.getString('ui.theme'), AppThemeVariant.values[1].name);
   });
 
-  testWidgets('the field of «Налаштування → Інтерфейс» from the keyboard: '
-      'Enter opens the list on the current theme, ↓ and Enter choose the next '
-      'one, Esc closes without a change', (tester) async {
+  testWidgets('the cards of «Налаштування → Інтерфейс»: every theme by name, '
+      'the current one marked; a click applies and keeps it', (tester) async {
     final app = await pumpApp(
       tester,
       standardRpc(),
       store: _store,
       location: AppRoutes.interfaceSettings,
     );
-    final ThemePickerHarness field = app.screen.byKey(
+    final picker = app.screen.byKey(
       ThemePickerHarness.kind,
       const Key('pref-theme'),
     );
-    expect(field.selectedLabel, 'virno');
-    await field.focus();
-    await field.press(LogicalKeyboardKey.enter);
-    final list = ThemeListHarness(tester);
-    expect(list.checked, ['virno']);
-    expect(list.wordmarks, ['virno']);
-    expect(list.spokenOf('virno'), 'virno');
-    await field.press(LogicalKeyboardKey.escape);
-    expect(list.isOpen, isFalse);
-    expect(app.store.getString('ui.theme'), 'virno');
+    expect(picker.labels, _labels);
+    expect(picker.selectedLabel, 'virno');
+    // The cards stand in one line, one size.
+    expect({for (final c in picker.cards) c.rect.top}, hasLength(1));
+    expect({for (final c in picker.cards) c.size}, hasLength(1));
+    await picker.select('Контраст');
+    expect(picker.selectedLabel, 'Контраст');
+    expect(picker.accent, AppThemeVariant.inkwell.spec.scheme.primary);
+    expect(app.store.getString('ui.theme'), 'inkwell');
+  });
 
-    await field.focus();
-    await field.press(LogicalKeyboardKey.enter);
-    await field.press(LogicalKeyboardKey.arrowDown);
-    await field.press(LogicalKeyboardKey.enter);
-    expect(list.isOpen, isFalse);
+  testWidgets('the cards from the keyboard: ← and → move between them, Enter '
+      'chooses', (tester) async {
+    final app = await pumpApp(
+      tester,
+      standardRpc(),
+      store: _store,
+      location: AppRoutes.interfaceSettings,
+    );
+    final picker = app.screen.byKey(
+      ThemePickerHarness.kind,
+      const Key('pref-theme'),
+    );
+    await picker.card('virno').focus();
+    await picker.press(LogicalKeyboardKey.arrowRight);
+    await picker.press(LogicalKeyboardKey.arrowRight);
+    expect(picker.focusedLabel, _labels[2]);
+    await picker.press(LogicalKeyboardKey.arrowLeft);
+    expect(picker.focusedLabel, _labels[1]);
+    expect(picker.selectedLabel, 'virno');
+    await picker.press(LogicalKeyboardKey.enter);
+    expect(picker.selectedLabel, _labels[1]);
     expect(app.store.getString('ui.theme'), AppThemeVariant.values[1].name);
-    expect(field.accent, AppThemeVariant.values[1].spec.scheme.primary);
+    expect(picker.accent, AppThemeVariant.values[1].spec.scheme.primary);
+  });
+
+  testWidgets('on a phone the cards stand two in a line', (tester) async {
+    final app = await pumpApp(
+      tester,
+      standardRpc(),
+      store: _store,
+      location: AppRoutes.interfaceSettings,
+      window: WindowSize.phone,
+    );
+    final cards = app.screen
+        .byKey(ThemePickerHarness.kind, const Key('pref-theme'))
+        .cards;
+    expect(cards[1].rect.top, cards[0].rect.top);
+    expect(cards[2].rect.top, greaterThan(cards[0].rect.bottom));
+    expect(cards[3].rect.top, cards[2].rect.top);
   });
 
   testWidgets('a phone: «Тема» of «⋮» opens the same list as a bottom sheet; '
@@ -114,7 +144,7 @@ void main() {
     expect(app.screen.first(AppSheetHarness.kind).title, 'Тема');
     expect(list.labels, _labels);
     expect(list.checked, ['virno']);
-    await list.choose('Каламар');
+    await list.choose('Контраст');
     expect(app.screen.has(AppSheetHarness.kind), isFalse);
     expect(app.store.getString('ui.theme'), 'inkwell');
   });

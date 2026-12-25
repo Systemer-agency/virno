@@ -119,7 +119,7 @@ class _MatrixCellDialogState extends State<MatrixCellDialog> {
           : DialogPrimary.button(
               key: const Key('matrix-cell-ok'),
               onPressed: _submit,
-              label: Text(
+              label: KeyLabel(
                 AppCommands.withKey(context, 'Готово', AppCommands.submit),
               ),
             ),

@@ -191,7 +191,7 @@ class CatalogItemPageFrame extends StatelessWidget {
                 historyShortcut,
               ),
               onPressed: history,
-              icon: Icons.history,
+              icon: DsIcons.history,
             ),
           ActionButtons(only: actions),
         ],

@@ -90,10 +90,9 @@ class HelpFindBar extends StatelessWidget {
     return Material(
       key: const Key('help-find'),
       color: theme.colorScheme.surfaceContainerHigh,
-      elevation: shape.elevationDialog,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(shape.radiusControl),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
+        side: shape.overlaySide(theme.colorScheme),
       ),
       child: Padding(
         padding: const EdgeInsets.all(DsSpace.xs),
@@ -120,7 +119,7 @@ class HelpFindBar extends StatelessWidget {
             ),
             ToolbarIconButton(
               key: const Key('help-find-previous'),
-              icon: Icons.keyboard_arrow_up,
+              icon: DsIcons.chevronUp,
               tooltip: AppCommands.withKey(
                 context,
                 'Попередній збіг',
@@ -131,7 +130,7 @@ class HelpFindBar extends StatelessWidget {
             ),
             ToolbarIconButton(
               key: const Key('help-find-next'),
-              icon: Icons.keyboard_arrow_down,
+              icon: DsIcons.chevronDown,
               tooltip: AppCommands.withKey(
                 context,
                 'Наступний збіг',
@@ -142,7 +141,7 @@ class HelpFindBar extends StatelessWidget {
             ),
             ToolbarIconButton(
               key: const Key('help-find-close'),
-              icon: Icons.close,
+              icon: DsIcons.close,
               tooltip: AppCommands.withKey(
                 context,
                 'Закрити пошук',

@@ -248,7 +248,7 @@ class ProcessorPage extends ConsumerWidget {
           return PageFrame(
             title: 'Обробка',
             child: EmptyState(
-              icon: Icons.play_disabled_outlined,
+              icon: DsIcons.block,
               message: 'Обробку «$code» не знайдено в розділі.',
               action: FilledButton(
                 onPressed: () => context.go(AppRoutes.section(section)),
@@ -448,14 +448,14 @@ class _ProcessorFormState extends ConsumerState<_ProcessorForm> {
         ? AppAction(
             id: 'run',
             label: 'Виконати',
-            icon: Icons.play_arrow,
+            icon: DsIcons.play,
             shortcut: AppCommands.submit,
             primary: true,
             run: _run,
           )
         : AppAction.fromCommand(
             command,
-            icon: Icons.play_arrow,
+            icon: DsIcons.play,
             shortcut: AppCommands.submit,
             primary: true,
             run: _run,

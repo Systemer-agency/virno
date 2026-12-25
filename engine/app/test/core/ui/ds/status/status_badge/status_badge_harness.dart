@@ -33,11 +33,10 @@ class StatusBadgeHarness extends Harness {
   );
   IconData get icon => _badge.icon;
 
-  /// The colour of its icon (the tone's colour).
-  Color? get color {
-    for (final d in descendantsOf(element)) {
-      if (d.widget is Icon) return (d.widget as Icon).color;
-    }
-    return null;
-  }
+  /// Its picture: the check mark or the icon of the state.
+  StatusGlyphHarness get glyph => first(StatusGlyphHarness.kind);
+
+  /// The colour of its picture: that of the tone, the green of the check mark
+  /// for «done».
+  Color? get color => glyph.check?.color ?? glyph.icon?.color;
 }

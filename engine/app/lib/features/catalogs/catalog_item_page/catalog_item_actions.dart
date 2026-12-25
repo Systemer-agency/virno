@@ -6,6 +6,7 @@ import '../../../core/models/models.dart';
 import '../../../core/ui/actions/app_action.dart';
 import '../../../core/ui/actions/app_commands.dart';
 import '../../../core/ui/app_dialog/app_dialog.dart';
+import '../../../core/ui/ds/ds.dart';
 import '../../history/catalog_history_dialog/catalog_history_dialog.dart';
 import '../../history/conflict_dialog/conflict_dialog.dart';
 import '../../history/history_api.dart';
@@ -114,7 +115,7 @@ List<AppAction> catalogItemActions({
         AppAction(
           id: mark.id,
           label: 'Зняти позначку',
-          icon: Icons.restore_from_trash_outlined,
+          icon: DsIcons.restore,
           enabled: available.isEnabled(mark.id),
           disabledReason: available.reasonOf(mark.id),
           confirm: '«${item.display}»: зняти позначку на вилучення?',
@@ -124,7 +125,7 @@ List<AppAction> catalogItemActions({
         AppAction(
           id: mark.id,
           label: mark.label,
-          icon: Icons.delete_outline,
+          icon: DsIcons.delete,
           enabled: available.isEnabled(mark.id),
           disabledReason: available.reasonOf(mark.id),
           destructive: mark.destructive,

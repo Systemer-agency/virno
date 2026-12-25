@@ -26,7 +26,7 @@ class NoRolesBanner extends ConsumerWidget {
             key: Key('no-roles-banner'),
             tone: StatusTone.warning,
             strip: true,
-            icon: Icons.lock_outline,
+            icon: DsIcons.lock,
             text: text,
           )
         : null,

@@ -16,8 +16,8 @@ import 'grid_footer/grid_footer.dart';
 /// («Таблиці»).
 ///
 /// Each engine keeps its own behaviour (keys, sorting, editing), while sizes,
-/// colours, text styles and the lines a theme paints (vertical rules, lined
-/// rows, the selection bar, the rule above the totals:
+/// colours, text styles and the painted lines (the line under a row, vertical
+/// rules, the selection bar, the line above the totals:
 /// `GridStyle.rowBackground` and related) come from here, so a header, a row, a
 /// selection or a totals line looks the same in every grid.
 abstract final class DsGrid {
@@ -47,7 +47,7 @@ abstract final class DsGrid {
 
   /// Width of a mark column (`ColumnRole.mark`): one control plus the cell
   /// padding. It is also the minimum width a dragged column edge leaves.
-  static const double markColumnWidth = DsSize.control + 2 * cellPaddingX;
+  static const double markColumnWidth = 48;
 
   /// Upper tier of a two-tier header: the group label over its columns.
   static const double groupHeaderHeight = DsSize.gridRow - DsSpace.sm;
@@ -71,7 +71,7 @@ abstract final class DsGrid {
   );
 
   /// Column of row numbers («№») of a document table.
-  static const double rowNumberWidth = DsSize.control + DsSpace.lg;
+  static const double rowNumberWidth = 44;
 
   /// Width of the frame around the current cell.
   static const double cursorWidth = 1.5;
@@ -80,18 +80,13 @@ abstract final class DsGrid {
   /// (`GridStyle.rowForeground`). It is painted over the row and takes no room.
   static const double selectionBarWidth = 3;
 
-  /// Width of a painted rule of a theme: a vertical rule between columns
-  /// (`DsShape.gridColumnRules`), the line under a row
-  /// (`DsShape.gridRowRules`), each line of a doubled footer rule.
-  static const double ruleWidth = 1;
+  /// Width of a painted rule: the line under a row, a vertical rule between
+  /// columns (`DsShape.gridColumnRules`).
+  static const double ruleWidth = DsLine.rule;
 
-  /// Width of the thick rule above a totals footer
-  /// (`GridFooterRule.thick`), painted over the footer's own line.
-  static const double footerRuleThick = 2;
-
-  /// Gap between the two lines of a doubled rule above a totals footer
-  /// (`GridFooterRule.doubled`).
-  static const double footerRuleGap = 2;
+  /// Width of the line of ink above a totals footer, painted over the footer's
+  /// own line.
+  static const double footerRule = DsLine.block;
 
   /// The ↑ / ↓ of the sorted column.
   static const double sortArrowSize = DsSize.iconSm - DsSpace.xxs;
@@ -141,13 +136,17 @@ abstract final class DsGrid {
 
   /// The opacity of the fill over a selected cell range
   /// (`GridStyle.rangeColor`, `core/ui/table_selection/`). It is see-through,
-  /// so stripes, report row colours and the cursor frame stay visible under it,
+  /// so report row colours and the cursor frame stay visible under it,
   /// as in a spreadsheet.
   static const double rangeOpacity = 0.16;
 
   /// The same fill while the table does not have the keyboard: paler, because
   /// the range is kept but inactive.
   static const double rangeOpacityUnfocused = 0.08;
+
+  /// How strong the fill of the selected row is while the grid does not have the
+  /// keyboard, against the fill of a grid that has it.
+  static const double selectionUnfocused = 0.55;
 
   /// Space under the rows of a grid wider than its window for the horizontal
   /// scroll thumb, so that it covers no row.
@@ -184,7 +183,7 @@ class GridStyle {
   /// Roles of the theme beyond the scheme (`DsColors`).
   final DsColors colors;
 
-  /// The shape settings of the theme: stripes, the selection bar (`DsShape`).
+  /// The shape settings of the theme: the vertical rules (`DsShape`).
   final DsShape shape;
 
   /// Background of the header row and of the totals footer.
@@ -199,10 +198,26 @@ class GridStyle {
     border: Border(bottom: divider),
   );
 
+  /// Key of the [margin] of a table.
+  static const marginKey = Key('grid-margin');
+
+  /// The margin right of a table wider than its place, under the button in the
+  /// corner of the header: a line where the columns are cut, as the margin of a
+  /// register, so the rows do not end in the middle of the sheet.
+  Widget get margin => IgnorePointer(
+    key: marginKey,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: headerColor,
+        border: BorderDirectional(start: divider),
+      ),
+    ),
+  );
+
   /// Text of a header cell; the sorted column is bolder.
   TextStyle headerText({bool sorted = false}) => TextStyle(
     fontSize: DsFontSize.caption,
-    fontWeight: sorted ? FontWeight.w800 : FontWeight.w600,
+    fontWeight: sorted ? DsFontWeight.heading : DsFontWeight.strong,
     color: colors.gridHeaderText,
   );
 
@@ -219,14 +234,11 @@ class GridStyle {
   /// Account of the credit side (Кт) of an entry.
   TextStyle get creditText => TextStyle(color: colors.credit);
 
-  /// The background of a row: the selection, else a stripe on odd rows (in a
-  /// theme with stripes, `DsShape.gridStripes`). [position] is the displayed
-  /// position, so stripes follow the screen, not the data. [focused] tells
-  /// whether the grid has keyboard focus.
-  Color? rowColor(int position, {bool selected = false, bool focused = true}) =>
-      selected
-      ? selectionColor(focused: focused)
-      : (position.isOdd && shape.gridStripes ? colors.gridStripe : null);
+  /// The background of a row: the selection, else the sheet: a row is paper on
+  /// whatever page the grid lies, and even lines tell the rows apart. [focused]
+  /// tells whether the grid has keyboard focus.
+  Color rowColor({bool selected = false, bool focused = true}) =>
+      selected ? selectionColor(focused: focused) : scheme.surface;
 
   /// The x of the edges between the columns of [widths] laid out from 0:
   /// where a grid paints its vertical rules ([rowBackground],
@@ -246,7 +258,7 @@ class GridStyle {
   /// `Container`, taking no room in the layout): its fill [color] (from
   /// [rowColor], or a group or totals colour of a report), the theme's vertical
   /// rules at [columns] (x positions in the row, `DsShape.gridColumnRules`) and
-  /// the line under the row (`DsShape.gridRowRules`). Painting under the cells
+  /// the line under the row. Painting under the cells
   /// puts the frame of the current cell over a rule and lets a cell with its
   /// own fill cover it, as in a spreadsheet.
   ///
@@ -259,7 +271,7 @@ class GridStyle {
         fill: color,
         rules: shape.gridColumnRules ? columns : const [],
         ruleColor: _ruleColor,
-        underline: shape.gridRowRules ? _ruleColor : null,
+        underline: _ruleColor,
       );
 
   /// What is painted over a row (`foregroundDecoration`, taking no room in the
@@ -271,11 +283,7 @@ class GridStyle {
   /// the state of its cells in the middle of a click (a double click, an inline
   /// list).
   Decoration rowForeground({bool selected = false, bool focused = true}) =>
-      GridPaint(
-        bar: selected && focused && shape.gridSelectionBar
-            ? colors.focusRing
-            : null,
-      );
+      GridPaint(bar: selected && focused ? colors.focusRing : null);
 
   /// What is painted over a header (`foregroundDecoration`): the theme's
   /// vertical rules at [columns] (x positions in the header). They go over the
@@ -292,25 +300,28 @@ class GridStyle {
   Decoration cellForeground({bool rule = true}) =>
       headerForeground(columns: rule ? const [0] : const []);
 
-  /// What is painted over a totals footer (`foregroundDecoration`): the theme's
-  /// rule above it (`DsShape.gridFooterRule`), which is a thick or double
-  /// `primary` line over the footer's own thin line (a `single` rule is that
-  /// line alone), and the theme's vertical rules at [columns].
+  /// What is painted over a totals footer (`foregroundDecoration`): a line of ink
+  /// above it, as above a block of the page, and the theme's vertical rules at
+  /// [columns].
   Decoration footerForeground({List<double> columns = const []}) => GridPaint(
     rules: shape.gridColumnRules ? columns : const [],
     ruleColor: _ruleColor,
-    overline: shape.gridFooterRule,
-    overlineColor: scheme.primary,
+    overline: scheme.onSurface,
   );
 
   /// The colour of the painted rules, the same as the grid's own lines.
   Color get _ruleColor => scheme.outlineVariant;
 
   /// The single selection colour of all grids: the selected row of a list or
-  /// document table, the current cell of a report. Muted when the grid does not
-  /// have the focus.
-  Color selectionColor({required bool focused}) =>
-      focused ? scheme.gridSelection : scheme.surfaceContainerHighest;
+  /// document table, the current cell of a report. Paler when the grid does not
+  /// have the focus, still the same hue, so the row stays the row the user
+  /// left.
+  Color selectionColor({required bool focused}) => focused
+      ? scheme.gridSelection
+      : Color.alphaBlend(
+          scheme.gridSelection.withValues(alpha: DsGrid.selectionUnfocused),
+          scheme.surface,
+        );
 
   /// The «just changed» mark of a row at [level] (1 at its peak, 0 gone): the
   /// theme accent ([DsGrid.markOpacity]). A row that was saved, posted or
@@ -321,7 +332,7 @@ class GridStyle {
   );
 
   /// The fill of a row under the «just changed» mark at [level]: the mark laid
-  /// over the row's own [fill] (the selection, a stripe or none), so the cell
+  /// over the row's own [fill] (the selection or the sheet), so the cell
   /// text stays above it.
   Color? markedRowColor(Color? fill, double level) {
     if (level <= 0) return fill;
@@ -361,7 +372,7 @@ class GridStyle {
 
   /// Text of a totals footer and of totals rows.
   TextStyle get totalText => const TextStyle(
-    fontWeight: FontWeight.w600,
+    fontWeight: DsFontWeight.strong,
     fontFeatures: AppTheme.tabularFigures,
   );
 
@@ -372,7 +383,7 @@ class GridStyle {
   /// Text of a body cell.
   TextStyle cellText({bool numeric = false, bool emphasis = false}) =>
       TextStyle(
-        fontWeight: emphasis ? FontWeight.w600 : null,
+        fontWeight: emphasis ? DsFontWeight.strong : null,
         fontFeatures: numeric ? AppTheme.tabularFigures : null,
       );
 
@@ -387,7 +398,7 @@ class GridStyle {
       color: scheme.toneColor(StatusTone.warning),
     ),
     GridCellLook.muted => TextStyle(color: scheme.onSurfaceVariant),
-    GridCellLook.bold => const TextStyle(fontWeight: FontWeight.w600),
+    GridCellLook.bold => const TextStyle(fontWeight: DsFontWeight.strong),
     GridCellLook.highlight => TextStyle(
       color: scheme.onToneContainer(StatusTone.warning),
     ),
@@ -572,7 +583,6 @@ class GridPaint extends Decoration {
     this.underline,
     this.bar,
     this.overline,
-    this.overlineColor,
   });
 
   /// The fill colour of the whole part, or `null` for none.
@@ -590,11 +600,9 @@ class GridPaint extends Decoration {
   /// `null` for none.
   final Color? bar;
 
-  /// The rule along the top edge, drawn in [overlineColor]. Nothing is drawn
-  /// for `null` or [GridFooterRule.single] (the footer's own line already is
-  /// that rule).
-  final GridFooterRule? overline;
-  final Color? overlineColor;
+  /// The colour of a [DsGrid.footerRule] line along the top edge, or `null` for
+  /// none.
+  final Color? overline;
 
   /// The lines painted on a part of [size], in painting order: the vertical
   /// rules, the line under it, the rule above it, the bar. A rule outside the
@@ -614,25 +622,8 @@ class GridPaint extends Decoration {
         ),
         c,
       ),
-    if (overlineColor case final c?)
-      ...switch (overline) {
-        null || GridFooterRule.single => const <(Rect, Color)>[],
-        GridFooterRule.thick => [
-          (Rect.fromLTWH(0, 0, size.width, DsGrid.footerRuleThick), c),
-        ],
-        GridFooterRule.doubled => [
-          (Rect.fromLTWH(0, 0, size.width, DsGrid.ruleWidth), c),
-          (
-            Rect.fromLTWH(
-              0,
-              DsGrid.ruleWidth + DsGrid.footerRuleGap,
-              size.width,
-              DsGrid.ruleWidth,
-            ),
-            c,
-          ),
-        ],
-      },
+    if (overline case final c?)
+      (Rect.fromLTWH(0, 0, size.width, DsGrid.footerRule), c),
     if (bar case final c?)
       (Rect.fromLTWH(0, 0, DsGrid.selectionBarWidth, size.height), c),
   ];
@@ -649,8 +640,7 @@ class GridPaint extends Decoration {
       other.ruleColor == ruleColor &&
       other.underline == underline &&
       other.bar == bar &&
-      other.overline == overline &&
-      other.overlineColor == overlineColor;
+      other.overline == overline;
 
   @override
   int get hashCode => Object.hash(
@@ -660,7 +650,6 @@ class GridPaint extends Decoration {
     underline,
     bar,
     overline,
-    overlineColor,
   );
 }
 

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models/models.dart';
 import '../../core/session.dart';
 import '../../core/ui/actions/app_action.dart';
+import '../../core/ui/ds/ds.dart';
 import '../../core/validation/validation_errors.dart';
 import '../../shell/routes.dart';
 import 'catalog_item_page/counterparty_contracts_panel.dart';
@@ -232,7 +233,7 @@ final coreCatalogExtensions = <String, CatalogExtension>{
       AppAction(
         id: 'currency.rates',
         label: 'Курси валют',
-        icon: Icons.currency_exchange,
+        icon: DsIcons.exchange,
         hint: 'Курси НБУ за датами',
         enabled:
             ctx.item.code.isNotEmpty &&

@@ -33,6 +33,7 @@ void main() {
     double? iconTop;
     for (final code in shell.sections) {
       if (finger) {
+        await shell.revealSection(code);
         await shell.section(code).touch();
       } else {
         await shell.openSection(code);
@@ -56,12 +57,14 @@ void main() {
           'first one, $first',
         );
       }
-      if ((fill.center.dx - rail.center.dx).abs() > 0.01) {
-        faults.add('«$code»: the fill $fill is not centred in the panel $rail');
+      // The fill of the open section goes into the page, as the tab of a folder:
+      // it reaches the edge of the panel.
+      if (fill.right != rail.right || fill.left <= rail.left) {
+        faults.add('«$code»: the fill $fill does not reach the page, $rail');
       }
-      if ((icon.center.dx - fill.center.dx).abs() > 0.01) {
+      if ((icon.center.dx - rail.center.dx).abs() > 0.01) {
         faults.add(
-          '«$code»: the icon $icon is not on the middle of its fill $fill',
+          '«$code»: the icon $icon is not on the middle of the panel $rail',
         );
       }
       if (nav.labelCutOf(code)) {
@@ -101,7 +104,7 @@ void main() {
       );
       var nav = rail.shell.sideNavigation;
       expect(nav.logo.markOnly, isTrue);
-      expect(nav.logo.size.height, BrandLogo.compactHeight);
+      expect(nav.logo.size.height, BrandLogo.markHeight);
       expect(nav.logo.size.width, lessThan(nav.rect.width - 16));
       expect(nav.logo.center.dx, closeTo(nav.rect.center.dx, 0.01));
       expect(nav.logo.center.dy, closeTo(nav.brandBand.center.dy, 0.01));
@@ -113,8 +116,10 @@ void main() {
       );
       nav = wide.shell.sideNavigation;
       expect(nav.logo.markOnly, isFalse);
-      expect(nav.logo.size.height, BrandLogo.minHeight);
-      expect(nav.logo.rect.left - nav.rect.left, 20);
+      expect(nav.logo.size.height, BrandLogo.panelHeight);
+      // On one line with the icons of the sections.
+      final first = wide.shell.sections.first;
+      expect(nav.logo.rect.left, nav.iconRectOf(first).left);
       expect(nav.logo.center.dy, closeTo(nav.brandBand.center.dy, 0.01));
     },
   );

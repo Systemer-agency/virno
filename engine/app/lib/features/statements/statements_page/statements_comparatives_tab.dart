@@ -267,7 +267,7 @@ class _ComparativesTabState extends ConsumerState<_ComparativesTab> {
             AppAction(
               id: 'import',
               label: 'Імпорт XML J09…',
-              icon: Icons.upload_file_outlined,
+              icon: DsIcons.upload,
               enabled: import.isAllowed,
               disabledReason: import.reason,
               run: _import,

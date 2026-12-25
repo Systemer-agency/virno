@@ -88,7 +88,7 @@ class _FirstRunPathCardState extends State<FirstRunPathCard> {
                   ),
                   const SizedBox(width: DsSpace.lg),
                   Icon(
-                    Icons.arrow_forward,
+                    DsIcons.arrowRight,
                     size: DsSize.iconLg,
                     color: scheme.primary,
                   ),

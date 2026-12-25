@@ -1,15 +1,16 @@
 """The marks of virno as SVG files of the client, from the master files of the brand book.
 
-The logo is the word «virno» whose letter «v» is a green check mark
-(docs/brand/logos/halochka-litera). Reads its master files and writes
+The logo is the lowercase word «virno» whose first letter is the check mark: green on a light
+ground, light green on ink (docs/brand/logos/virno). Reads its master files and writes
 
     assets/brand/logo.svg         the word, two paths (the letters, then the check mark), cut to its
-                                  outline: the menu, the login, «Про програму»
-    assets/brand/icon.svg         the white check mark on the green rounded square: the icons of the program
-    assets/brand/icon-small.svg   the same with a heavier mark (symbol-small.svg), for 48 px and less
+                                  outline: the side panel, the login, «Про програму»
+    assets/brand/check.svg        the check mark for small sizes: the mark «звірено»
+    assets/brand/icon.svg         the white check mark on the green rounded square: the icons of
+                                  the program
+    assets/brand/icon-small.svg   the same with a heavier mark, for 32 px and less
     web/favicon.svg               the small picture for the browser tab
-    web/index.html                the logo of the start screen: the letters in the colour of its text,
-                                  the check mark in the colour of its class `tick`
+    web/index.html                the logo of the start screen
 
 Run from engine/app, then tool/brand_outlines.py and tool/brand_icons.js:
 
@@ -17,11 +18,7 @@ Run from engine/app, then tool/brand_outlines.py and tool/brand_icons.js:
 """
 import re
 
-MASTER = '../../docs/brand/logos/halochka-litera'
-GREEN = '#00A046'
-WHITE = '#FFFFFF'
-# The shift of the mark on the square to the right, a share of its width.
-LEAN = 0.03
+MASTER = '../../docs/brand/logos/virno'
 # The height of the logo in its own units.
 HEIGHT = 150
 # The logo inside the start screen of web/index.html.
@@ -82,40 +79,30 @@ def svg(w, h, body):
             f'<title>virno</title>{body}</svg>\n')
 
 
-def icon(mark, share):
-    """The check mark on the rounded square; its larger side takes [share] of the square. The long
-    arm is light and the foot is heavy, so the mark stands [LEAN] to the right of the middle."""
-    left, top, right, bottom = bounds(mark)
-    scale = 512 * share / max(right - left, bottom - top)
-    dx = (512 / scale - (left + right)) / 2 + LEAN * (right - left)
-    dy = (512 / scale - (top + bottom)) / 2
-    return svg(512, 512, f'<rect width="512" height="512" rx="115" fill="{GREEN}"/>'
-                         f'<path fill="{WHITE}" d="{drawn(mark, scale, dx, dy)}"/>')
-
-
 def main():
-    letters, mark = paths('logo')
+    letters, mark = paths('virno-logo')
     boxes = [bounds(letters), bounds(mark)]
     left, top = (min(b[i] for b in boxes) for i in (0, 1))
     right, bottom = (max(b[i] for b in boxes) for i in (2, 3))
     scale = HEIGHT / (bottom - top)
-    ink = re.findall(r'<path fill="(#\w+)"', open(f'{MASTER}/logo.svg', encoding='utf-8').read())
-    logo = svg(round((right - left) * scale, 1), HEIGHT, ''.join(
+    width = round((right - left) * scale, 1)
+    ink = re.findall(r'<path fill="(#\w+)"', open(f'{MASTER}/virno-logo.svg', encoding='utf-8').read())
+    logo = svg(width, HEIGHT, ''.join(
         f'<path fill="{fill}" d="{drawn(p, scale, -left, -top)}"/>'
         for fill, p in zip(ink, (letters, mark))))
-    heavy, = paths('symbol-small')
-    small = icon(heavy, 0.68)
+    copy = lambda name: open(f'{MASTER}/{name}.svg', encoding='utf-8').read().replace(' role="img"', '')
     files = {
         'assets/brand/logo.svg': logo,
-        'assets/brand/icon.svg': icon(mark, 0.61),
-        'assets/brand/icon-small.svg': small,
-        'web/favicon.svg': small,
+        'assets/brand/check.svg': copy('halochka-dribna'),
+        'assets/brand/icon.svg': copy('ikonka'),
+        'assets/brand/icon-small.svg': copy('favicon'),
+        'web/favicon.svg': copy('favicon'),
     }
     page, count = re.subn(
         r'(?<=<div id="start")([^>]*>\s*)<svg.*?</svg>',
-        lambda m: m[1] + START.format(width=round((right - left) * scale, 1), height=HEIGHT, paths=''.join(
-            f'\n      <path {paint} d="{drawn(p, scale, -left, -top)}"/>'
-            for paint, p in (('fill="currentColor"', letters), ('class="tick"', mark)))),
+        lambda m: m[1] + START.format(width=width, height=HEIGHT, paths=''.join(
+            f'\n      <path class="{part}" d="{drawn(p, scale, -left, -top)}"/>'
+            for part, p in (('letters', letters), ('check', mark)))),
         open('web/index.html', encoding='utf-8').read(), flags=re.S)
     if count != 1:
         raise SystemExit('web/index.html: no start screen with the logo')

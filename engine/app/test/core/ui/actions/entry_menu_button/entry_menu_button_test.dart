@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/actions/action_menu/action_menu.dart';
 import 'package:oblik/core/ui/actions/entry_menu_button/entry_menu_button.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 
 import '../../../../harness_core/harness.dart';
 
@@ -23,7 +24,7 @@ Future<EntryMenuButtonHarness> _pump(
           child: EntryMenuButton(
             id: 'based-on',
             label: 'На підставі',
-            icon: Icons.call_split,
+            icon: DsIcons.basedOn,
             tooltip: 'Ввести на підставі (Alt+B)',
             disabledReason: disabledReason,
             entries: entries,

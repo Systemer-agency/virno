@@ -203,7 +203,7 @@ class RecentBlock extends ConsumerWidget {
       TextButton.icon(
         key: const Key('ws-recent-all'),
         onPressed: onAll,
-        icon: const Icon(Icons.arrow_forward),
+        icon: const Icon(DsIcons.arrowRight),
         iconAlignment: IconAlignment.end,
         label: const Text('Усі документи розділу'),
       ),
@@ -258,7 +258,16 @@ class RecentBlock extends ConsumerWidget {
               child: Wrap(
                 spacing: DsSpace.md,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                children: [title, ...notes],
+                children: [
+                  title,
+                  for (final (i, n) in notes.indexed) ...[
+                    if (i > 0)
+                      ExcludeSemantics(
+                        child: Text('·', style: DsText.captionMuted(context)),
+                      ),
+                    n,
+                  ],
+                ],
               ),
             ),
             toggle,

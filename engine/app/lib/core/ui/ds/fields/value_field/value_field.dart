@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../tokens/ds_shape.dart';
+import '../field_style.dart';
 import '../field_button/field_button.dart';
 import '../field_text/field_text.dart';
 
@@ -42,9 +43,8 @@ class DsValueField extends StatelessWidget {
         labelText: label,
         hintText: hint,
         errorText: errorText,
-        filled: readOnly,
         suffixIcon: actions.isEmpty ? null : DsFieldActions(children: actions),
-      ),
+      ).readOnly(context, when: readOnly),
       child: DsFieldText(text, textAlign: textAlign),
     );
     if (onTap == null) return field;

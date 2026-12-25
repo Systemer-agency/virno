@@ -92,7 +92,7 @@ class _ExplainDialogState extends State<_ExplainDialog> {
       primary: DialogPrimary.button(
         key: const Key('explain-send'),
         onPressed: _submit,
-        label: Text(
+        label: KeyLabel(
           AppCommands.withKey(context, 'Надіслати', AppCommands.submit),
         ),
       ),
@@ -423,7 +423,7 @@ Future<Document?> showGenerateResultDialog(
             ListTile(
               key: Key('generated-${d.id}'),
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.receipt_long_outlined, size: 18),
+              leading: const Icon(DsIcons.receipt, size: 18),
               title: Text(
                 '${d.number ?? 'Без номера'} від ${Fmt.date(d.date)}',
               ),

@@ -98,7 +98,7 @@ class CounterpartyContractsPanel extends ConsumerWidget {
         AppAction(
           id: 'createContract',
           label: 'Створити договір',
-          icon: Icons.add,
+          icon: DsIcons.add,
           shortcut: AppCommands.create,
           enabled: list.isEnabled(createId),
           disabledReason: list.reasonOf(createId),

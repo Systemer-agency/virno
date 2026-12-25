@@ -28,7 +28,7 @@ class PrintButton extends StatelessWidget {
     required this.forms,
     required this.onPrint,
     this.label = 'Друк',
-    this.icon = Icons.print_outlined,
+    this.icon = DsIcons.print,
     this.enabled = true,
     this.disabledReason,
     this.busy = false,
@@ -108,7 +108,7 @@ class PrintButton extends StatelessWidget {
                   ? '$idPrefix-form-${f.code}'
                   : '$idPrefix-form-${f.code}-${f.language}',
             ),
-            leadingIcon: const Icon(Icons.picture_as_pdf_outlined),
+            leadingIcon: const Icon(DsIcons.docDown),
             shortcut: keys && identical(f, defaultForm) ? shortcut : null,
             onPressed: active ? () => onPrint(f) : null,
             child: Text(
@@ -122,7 +122,7 @@ class PrintButton extends StatelessWidget {
           const Divider(),
           MenuItemButton(
             key: Key('$idPrefix-save'),
-            leadingIcon: const Icon(Icons.download_outlined),
+            leadingIcon: const Icon(DsIcons.download),
             // Writes the key the way the rest of the program does (the menu's
             // own label would be «Alt+Ctrl+P»).
             trailingIcon: keys

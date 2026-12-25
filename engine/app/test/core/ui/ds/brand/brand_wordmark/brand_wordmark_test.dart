@@ -1,6 +1,6 @@
 // Tests `BrandWordmark`, the word «virno» of the logo in a line of text: its
-// proportions at any height, the colour of the surrounding text or the given
-// ones, and the name a screen reader hears.
+// proportions at any height, never narrower than the brand book allows, the
+// check mark written when asked, and the name a screen reader hears.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
@@ -23,47 +23,24 @@ void main() {
     );
     final line = screen.byKey(BrandWordmarkHarness.kind, const Key('line'));
     final big = screen.byKey(BrandWordmarkHarness.kind, const Key('big'));
-    // The view box of logo.svg: 372,9 × 150.
     expect(line.size.height, BrandWordmark.lineHeight);
-    expect(line.size.width, closeTo(20 * 372.9 / 150, 0.01));
-    expect(big.size.width, closeTo(40 * 372.9 / 150, 0.01));
+    expect(line.size.width, closeTo(BrandWordmark.widthOf(29), 0.01));
+    expect(big.size.width, closeTo(BrandWordmark.widthOf(40), 0.01));
+    // The brand book: a logo narrower than 72 px does not read.
+    expect(line.size.width, greaterThanOrEqualTo(72));
     expect(line.semanticsLabel, 'virno');
+    expect(line.logo.written, 1);
   });
 
-  testWidgets('takes the colour of the text around it, or the one given', (
-    tester,
-  ) async {
+  testWidgets('writes the check mark when asked', (tester) async {
     final screen = await pumpComponent(
       tester,
-      const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DefaultTextStyle(
-            style: TextStyle(color: Color(0xFF123456)),
-            child: BrandWordmark(key: Key('text'), label: 'virno'),
-          ),
-          BrandWordmark(
-            key: Key('given'),
-            label: 'virno',
-            color: Color(0xFF654321),
-          ),
-          BrandWordmark(
-            key: Key('two'),
-            label: 'virno',
-            color: Color(0xFF654321),
-            tickColor: Color(0xFF00A046),
-          ),
-        ],
-      ),
+      const BrandWordmark(label: 'virno', writes: true),
+      settle: false,
     );
-    (Color, Color) painted(String key) {
-      final word = screen.byKey(BrandWordmarkHarness.kind, Key(key));
-      return (word.color, word.tickColor);
-    }
-
-    const text = Color(0xFF123456), given = Color(0xFF654321);
-    expect(painted('text'), (text, text));
-    expect(painted('given'), (given, given));
-    expect(painted('two'), (given, const Color(0xFF00A046)));
+    final word = screen.first(BrandWordmarkHarness.kind);
+    expect(word.logo.written, 0);
+    await tester.pumpAndSettle();
+    expect(word.logo.written, 1);
   });
 }

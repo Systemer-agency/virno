@@ -286,6 +286,15 @@ void main() {
       expect(view.changedBadge(_horizon).label, 'Змінено для бази');
     });
 
+    testWidgets('a phone held on its side: the panel stands beside the list, '
+        'which keeps the height of the screen', (tester) async {
+      final (_, view) = await _open(tester, programSettingsRpc());
+      tester.view.physicalSize = WindowSize.phoneLandscape;
+      await tester.pumpAndSettle();
+      expect(view.panel.rect.left, greaterThanOrEqualTo(view.table.rect.right));
+      expect(view.list.rect.height, view.rect.height);
+    });
+
     testWidgets('the list and the panel fill the window and follow a live '
         'resize: 1280×700 … 2560×1440', (tester) async {
       final (_, view) = await _open(tester, programSettingsRpc());
@@ -303,9 +312,10 @@ void main() {
         final area = view.rect;
         final table = view.table.rect;
         final panel = view.panel.rect;
-        // The table edge to edge, the panel under it to the bottom gutter.
-        expect(table.left, area.left, reason: '$size');
-        expect(table.right, area.right, reason: '$size');
+        // The table on its sheet between the gutters of the page, the panel
+        // under it to the bottom one.
+        expect(table.left - area.left, DsPage.gutter, reason: '$size');
+        expect(area.right - table.right, DsPage.gutter, reason: '$size');
         expect(panel.top, greaterThanOrEqualTo(table.bottom), reason: '$size');
         expect(area.bottom - panel.bottom, DsPage.gutter, reason: '$size');
         expect(area.right - panel.right, DsPage.gutter, reason: '$size');

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,9 @@ import '../../features/help/help_source.dart';
 import '../../features/sections/sections_provider.dart';
 import 'client_update_banner/client_update_banner.dart';
 import 'demo_fill_banner/demo_fill_banner.dart';
+import 'nav_highlight/nav_highlight.dart';
+import 'page_tools/page_tools.dart';
+import 'side_panel/side_panel.dart';
 import 'command_palette/command_palette.dart';
 import 'no_roles_banner/no_roles_banner.dart';
 import '../routes.dart';
@@ -38,11 +42,19 @@ import 'shell_keys.dart';
 import 'shell_slots.dart';
 import 'top_bar/top_bar.dart';
 
-/// The application frame: the 15 business sections of `meta.sections` on the
-/// left, the top bar and the global shortcuts: Ctrl+K for the command palette,
-/// Alt+1…9 for the first nine visible sections, F1 for «Можливості програми»
-/// about the current place. Databases are chosen on the login screen: the
-/// database button in the top bar offers «Вийти й обрати іншу базу».
+/// The application frame: the business sections of `meta.sections` on the left
+/// and the global shortcuts: Ctrl+K for the command palette, Alt+1…9 for the
+/// first nine visible sections, F1 for «Можливості програми» about the current
+/// place. Databases are chosen on the login screen: the database button offers
+/// «Вийти й обрати іншу базу».
+///
+/// A wide window ([SideNavigation.wideFrom]) has no bar over the page. What the
+/// whole program works with (the organization, its database, the working period,
+/// the search) heads the side panel ([SidePanelHead]), who works and the link
+/// with the server are at its bottom ([SidePanelFoot]), and the few buttons of
+/// the shell lie on the line of the page's title ([PageTools]). In a narrower one
+/// the panel holds the sections alone, under their icons, and the rest is on the
+/// [TopBar].
 ///
 /// In a phone-sized window ([CompactWindow]) the side menu is a drawer opened
 /// by «☰» in the top bar ([ShellDrawer], using the motion tokens): the same
@@ -57,7 +69,7 @@ import 'top_bar/top_bar.dart';
 /// Alt+2»), and while Alt alone is held ([AltHold]) the Alt+1…9 digits appear
 /// beside the entries.
 ///
-/// The banners over the top bar appear and disappear smoothly ([DsAppear]:
+/// The banners over the page appear and disappear smoothly ([DsAppear]:
 /// «Оновити програму», no roles, the demo data).
 ///
 /// The modules add docks at the right edge ([ShellDockArea], slot `shell.dock`)
@@ -439,12 +451,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     // A phone: the side menu is the drawer of «☰».
     final compact = CompactWindow.of(context);
     final drawer = compact && !bare;
-    Widget nav({bool? wide}) => SideNavigation(
+    Widget nav({bool? wide, bool whole = false}) => SideNavigation(
       sections: sections,
       visible: visible,
       selected: code,
       onSelect: _goSection,
       wide: wide,
+      head: whole
+          ? SidePanelHead(onOpenPalette: () => unawaited(_openPalette()))
+          : null,
+      foot: whole ? const SidePanelFoot() : null,
       keyTips: _altHold,
       // Without a menu (none came, none was saved): empty while it loads,
       // then the error with «Повторити».
@@ -452,45 +468,54 @@ class _AppShellState extends ConsumerState<AppShell> {
       onRetry: () => ref.invalidate(sectionsProvider),
     );
     final modules = ShellContributions.of(ref.watch(activeModulesProvider));
-    final page = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const ClientUpdateBanner(),
-        const NoRolesBanner(),
-        const DemoFillBanner(),
-        // The modules' banners (`shell.banner`), with what each says now.
-        for (final b in modules.banners)
-          KeyedSubtree(
-            key: ValueKey('shell-banner-${b.id}'),
-            child: Builder(builder: b.build),
-          ),
-        TopBar(
-          onOpenPalette: () => unawaited(_openPalette()),
-          onHelp: _openHelp,
-          onOpenMenu: drawer ? () => _drawer.currentState?.open() : null,
-        ),
-        // The accent of the page's section (`PageFrame` draws it under the
-        // title) in «virno»: the area of the menu section; none for a
-        // section missing from the menu (not loaded yet, or hidden).
-        Expanded(
-          child: Theme(
-            data: DsColors.withPageAccent(
-              Theme.of(context),
-              bare ? null : sections.where((s) => s.code == code).firstOrNull,
+    // The window is measured inside the area of the docks: a dock beside the page
+    // leaves the shell less room.
+    final body = Builder(
+      builder: (context) {
+        final beside = !bare && !compact;
+        final whole =
+            beside &&
+            MediaQuery.sizeOf(context).width >= SideNavigation.wideFrom;
+        final page = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const ClientUpdateBanner(),
+            const NoRolesBanner(),
+            const DemoFillBanner(),
+            // The modules' banners (`shell.banner`), with what each says now.
+            for (final b in modules.banners)
+              KeyedSubtree(
+                key: ValueKey('shell-banner-${b.id}'),
+                child: Builder(builder: b.build),
+              ),
+            if (!whole)
+              TopBar(
+                onOpenPalette: () => unawaited(_openPalette()),
+                onHelp: _openHelp,
+                onOpenMenu: drawer ? () => _drawer.currentState?.open() : null,
+              ),
+            Expanded(
+              key: const ValueKey('shell-page'),
+              child: PageTools(
+                shown: whole,
+                onHelp: _openHelp,
+                child: widget.child,
+              ),
             ),
-            child: widget.child,
-          ),
-        ),
-      ],
-    );
-    final body = Row(
-      children: [
-        if (!bare && !compact) ...[
-          nav(),
-          VerticalDivider(width: 1, color: DsColors.of(context).navDivider),
-        ],
-        Expanded(child: page),
-      ],
+          ],
+        );
+        return Row(
+          children: [
+            if (beside) nav(whole: whole),
+            Expanded(
+              key: const ValueKey('shell-beside'),
+              // A surface, not a coloured box: the entries of a page draw their
+              // hover and focus on it.
+              child: Material(color: DsColors.of(context).page, child: page),
+            ),
+          ],
+        );
+      },
     );
     // Built at every width, so the page keeps its place in the tree when the
     // window is resized.
@@ -555,6 +580,8 @@ class SideNavigation extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     this.wide,
+    this.head,
+    this.foot,
     this.keyTips,
     this.loadError,
     this.onRetry,
@@ -569,6 +596,11 @@ class SideNavigation extends StatelessWidget {
   /// window width: labels from [wideFrom].
   final bool? wide;
 
+  /// What stands between the logo and the sections, and under the sections, of
+  /// the panel with labels ([SidePanelHead], [SidePanelFoot]).
+  final Widget? head;
+  final Widget? foot;
+
   /// Whether Alt alone is held ([AltHold]): entries with a key (Alt+1…9) then
   /// show its digit in a small badge over the entry without moving anything; a
   /// touch user sees none. Otherwise the key is only in the entry's tooltip
@@ -579,7 +611,7 @@ class SideNavigation extends StatelessWidget {
   static const double wideFrom = 1100;
 
   /// The width of the panel with labels (and of a phone's drawer).
-  static const double wideWidth = 200;
+  static const double wideWidth = 224;
 
   /// The width of the panel of icons.
   static const double railWidth = 76;
@@ -618,58 +650,123 @@ class SideNavigation extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The program's mark: the logo «virno» in the menu's brand colours;
-          // in the panel of icons its check mark alone.
+          // The logo; in the panel of icons its check mark alone.
           SizedBox(
             key: const Key('nav-brand'),
-            height: 48,
-            child: Row(
-              mainAxisAlignment: wide
-                  ? MainAxisAlignment.start
-                  : MainAxisAlignment.center,
-              children: [
-                if (wide) ...[
-                  const SizedBox(width: 20),
-                  BrandLogo(
-                    color: colors.navBrand,
-                    tickColor: colors.navBrandTick,
-                  ),
-                ] else
-                  BrandLogo.mark(
-                    color: colors.navBrand,
-                    tickColor: colors.navBrandTick,
-                  ),
-              ],
+            height: wide ? 60 : DsSize.topBar,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: wide ? DsSpace.xl : 0),
+              child: Align(
+                alignment: wide
+                    ? AlignmentDirectional.centerStart
+                    : Alignment.center,
+                child: wide
+                    ? const BrandLogo(onPanel: true, writes: true)
+                    : const BrandLogo.mark(onPanel: true),
+              ),
             ),
           ),
-          Divider(color: colors.navDivider),
-          const SizedBox(height: 4),
+          ?head,
           Expanded(
             child: sections.isEmpty
                 ? _NavStatus(wide: wide, error: loadError, onRetry: onRetry)
-                : ListView(
-                    children: [
-                      for (final s in sections)
-                        _NavItem(
-                          section: s,
-                          selected: s.code == selected,
+                : LayoutBuilder(
+                    builder: (context, box) => ListView(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: _listMargin,
+                      ),
+                      children: [
+                        _entries(
+                          context,
                           wide: wide,
-                          keyTips: keyTips,
-                          shortcut: switch (visible.indexOf(s)) {
-                            final i when i >= 0 && i < ShellKeys.sectionKeys =>
-                              ShellKeys.section(i),
-                            _ => null,
-                          },
-                          onTap: () => onSelect(s),
+                          height: _entryHeight(context, box.maxHeight),
                         ),
-                    ],
+                      ],
+                    ),
                   ),
           ),
+          ?foot,
         ],
       ),
     );
   }
+
+  /// The height of an entry with a label in a panel whose list is [room] high:
+  /// in a low window (1280×700) the entries draw together, so that the whole menu
+  /// is in sight without scrolling. A finger keeps its full target, and enlarged
+  /// text its line.
+  double _entryHeight(BuildContext context, double room) {
+    if (InputModeScope.of(context) == InputMode.touch) return _NavItem.height;
+    final lines = Iterable<int>.generate(sections.length).where(_startsGroup);
+    final free = room - 2 * _listMargin - lines.length * _groupGap;
+    final least = MediaQuery.textScalerOf(context).scale(_NavItem.leastHeight);
+    return (free / sections.length - _NavItem.gap).floorToDouble().clamp(
+      math.min(least, _NavItem.height),
+      _NavItem.height,
+    );
+  }
+
+  /// Whether the section [i] starts a part of the menu, with a line over it.
+  bool _startsGroup(int i) =>
+      i > 0 && _groupOf(sections[i]) != _groupOf(sections[i - 1]);
+
+  /// The entries over the mark of the selected one, which slides to the entry of
+  /// the section that opens.
+  Widget _entries(
+    BuildContext context, {
+    required bool wide,
+    required double height,
+  }) {
+    final colors = DsColors.of(context);
+    final at = sections.indexWhere((s) => s.code == selected);
+    final current = at < 0 ? null : sections[at];
+    return NavHighlight(
+      selected: current == null ? null : at,
+      mark: current == null
+          ? null
+          : NavMark(
+              fill: colors.navSelectedBackground,
+              radius: DsShape.of(context).radiusControl,
+            ),
+      inset: _NavItem.insetOf(wide: wide),
+      leads: [
+        for (final i in Iterable<int>.generate(sections.length))
+          _startsGroup(i) ? _groupGap : 0,
+      ],
+      children: [
+        for (final (i, s) in sections.indexed)
+          _NavItem(
+            section: s,
+            startsGroup: _startsGroup(i),
+            selected: s.code == selected,
+            wide: wide,
+            entryHeight: height,
+            keyTips: keyTips,
+            shortcut: switch (visible.indexOf(s)) {
+              final i when i >= 0 && i < ShellKeys.sectionKeys =>
+                ShellKeys.section(i),
+              _ => null,
+            },
+            onTap: () => onSelect(s),
+          ),
+      ],
+    );
+  }
 }
+
+/// The part of the menu a section belongs to: the start, the daily work, the
+/// taxes and reports, the service part. A line parts one from another.
+int _groupOf(SectionInfo s) => switch (s.accent) {
+  AccountingArea.general => 0,
+  AccountingArea.money ||
+  AccountingArea.sales ||
+  AccountingArea.purchases ||
+  AccountingArea.stock ||
+  AccountingArea.people => 1,
+  AccountingArea.taxes || AccountingArea.reporting => 2,
+  AccountingArea.service => 3,
+  null => 1,
+};
 
 /// The panel without sections: the menu loads (empty), or it could not be
 /// loaded (the message and «Повторити»).
@@ -691,17 +788,20 @@ class _NavStatus extends StatelessWidget {
     final retry = withSemanticsId(
       'action:sections-retry',
       wide
-          ? TextButton.icon(
-              key: const Key('sections-retry'),
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Повторити'),
+          ? DsButtonStyle.onNav(
+              child: TextButton.icon(
+                key: const Key('sections-retry'),
+                onPressed: onRetry,
+                icon: const Icon(DsIcons.refresh),
+                label: const Text('Повторити'),
+              ),
             )
           : ToolbarIconButton(
               key: const Key('sections-retry'),
               tooltip: '$message. Повторити',
               onPressed: onRetry,
-              icon: Icons.refresh,
+              icon: DsIcons.refresh,
+              color: colors.navForeground,
             ),
     );
     return withSemanticsId(
@@ -711,7 +811,7 @@ class _NavStatus extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.cloud_off_outlined, color: colors.navMuted),
+            Icon(DsIcons.offline, color: colors.navMuted),
             if (wide) ...[
               const SizedBox(height: 8),
               Text(
@@ -729,12 +829,15 @@ class _NavStatus extends StatelessWidget {
   }
 }
 
-/// The width of the selected bar at the left edge of an entry.
-const double _barWidth = 3;
-
 /// The margin between an entry of the panel of icons and the panel edges: the
 /// fill is the panel width minus 4 px on each side.
 const double _railMargin = DsSpace.xs;
+
+/// The room over an entry that starts a part of the menu, with a line in it.
+const double _groupGap = 9;
+
+/// The room over the first entry and under the last one.
+const double _listMargin = DsSpace.xs;
 
 /// The space above the icon of an entry of the panel of icons.
 const double _railIconTop = 4;
@@ -797,48 +900,14 @@ class _RailLabel extends StatelessWidget {
   );
 }
 
-/// The fill of an entry of the side menu: it fades in at the entry that becomes
-/// [selected] and out at the previous one ([DsDuration.navSelect]), so the eye
-/// follows the choice. The content does not move.
-class _NavFill extends StatelessWidget {
-  const _NavFill({
-    required this.color,
-    required this.selected,
-    required this.radius,
-    required this.child,
-  });
-
-  final Color color;
-  final bool selected;
-  final BorderRadius radius;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: selected ? 1 : 0),
-    duration: DsMotion.of(context, DsDuration.navSelect),
-    curve: DsMotion.standard,
-    builder: (context, shown, child) => Material(
-      color: shown == 0
-          ? Colors.transparent
-          : color.withValues(alpha: color.a * shown),
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide.none,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: child,
-    ),
-    child: child,
-  );
-}
-
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.section,
     required this.selected,
     required this.wide,
     required this.onTap,
+    this.entryHeight = height,
+    this.startsGroup = false,
     this.keyTips,
     this.shortcut,
   });
@@ -847,64 +916,63 @@ class _NavItem extends StatelessWidget {
   final bool selected;
   final bool wide;
 
+  /// The height of an entry with a label, and the least one a low window gives
+  /// it ([SideNavigation._entryHeight]): its icon and its line of text still fit.
+  static const double height = 32;
+  static const double leastHeight = 26;
+
+  /// The room between two entries.
+  static const double gap = 2;
+
+  final double entryHeight;
+
+  /// Whether a line stands over the entry ([_groupOf]).
+  final bool startsGroup;
+
   /// Alt alone held: the digit of [shortcut] in a badge over the entry
   /// (not under a finger).
   final ValueListenable<bool>? keyTips;
   final SingleActivator? shortcut;
   final VoidCallback onTap;
 
+  /// The margin between an entry and the panel, which is also the margin of the
+  /// mark under it. At the end there is none: the mark of the open section goes
+  /// into the page, as the tab of a folder.
+  static EdgeInsets insetOf({required bool wide}) => EdgeInsets.only(
+    left: wide ? DsSpace.md : _railMargin,
+    top: gap / 2,
+    bottom: gap / 2,
+  );
+
   @override
   Widget build(BuildContext context) {
     final colors = DsColors.of(context);
-    final (icon, selectedIcon) = sectionIcon(section);
+    final icon = sectionIcon(section);
     final fg = !section.visible
         ? colors.navMuted
         : selected
         ? colors.navSelectedForeground
         : colors.navForeground;
-    // The icon takes the accent of the accounting area; the selected entry is
-    // filled (with the theme's fill or a tint of the accent) and marked with a
-    // bar (the theme's or the accent).
-    final iconColor = section.visible
-        ? colors.navIcon(section, selected: selected)
-        : fg;
-    final bar = colors.navSelectedBarOf(section);
-    final shape = DsShape.of(context);
     final touch = InputModeScope.of(context) == InputMode.touch;
-    // The selection bar at the left edge of the fill. In the panel with labels
-    // every entry reserves its 3 px, so the selected one does not shift. In the
-    // panel of icons it is painted over the fill and takes no width, so the
-    // icon and the label stay centred in the panel (laid out, the bar would
-    // push them 1.5 px off centre).
-    final barEdge = bar == null
-        ? null
-        : BoxDecoration(
-            border: Border(
-              left: BorderSide(
-                color: selected ? bar : Colors.transparent,
-                width: _barWidth,
-              ),
-            ),
-          );
     // The item is always as wide as the panel, whatever the parents give. The
     // tooltip around the entry lays it out loosely, so an icon entry would be
     // only as wide as its label: the fill of the selected «Склад» or «ПДВ»
     // would be narrower than the others and left-aligned, and the icons would
     // be out of line.
+    final radius = BorderRadius.horizontal(
+      left: Radius.circular(DsShape.of(context).radiusControl),
+    );
     final item = SizedBox(
       width: double.infinity,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: wide ? 8 : _railMargin,
-          vertical: 1,
-        ),
-        child: _NavFill(
-          color: colors.navSelectedFill(section),
-          selected: selected,
-          radius: BorderRadius.circular(shape.radiusNavItem),
+        padding: insetOf(wide: wide),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: Key('nav-${section.code}'),
-            borderRadius: BorderRadius.circular(shape.radiusNavItem),
+            borderRadius: radius,
             // A finger's long press is not a tap, even when a busy page
             // delivers its press and release late and together
             // (InputModeScope.heldLong): it shows the entry's tooltip and opens
@@ -923,22 +991,19 @@ class _NavItem extends StatelessWidget {
             ),
             hoverDuration: DsHover.fade,
             child: Container(
-              decoration: wide ? barEdge : null,
-              foregroundDecoration: wide ? null : barEdge,
               // The panel of icons: two lines of a label under the icon fit
               // its 48 px; a larger text of the system makes it taller.
-              height: wide ? 34 : null,
+              height: wide ? entryHeight : null,
               constraints: wide ? null : const BoxConstraints(minHeight: 48),
+              padding: wide
+                  ? null
+                  : const EdgeInsetsDirectional.only(end: _railMargin),
               child: wide
                   ? Row(
                       children: [
-                        const SizedBox(width: 10),
-                        Icon(
-                          selected ? selectedIcon : icon,
-                          size: 20,
-                          color: iconColor,
-                        ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: DsSpace.md),
+                        Icon(icon, size: 20, color: fg),
+                        const SizedBox(width: DsSpace.lg),
                         Expanded(
                           child: Text(
                             section.label,
@@ -955,15 +1020,12 @@ class _NavItem extends StatelessWidget {
                       ],
                     )
                   // The icon at the same height in every entry, whether its
-                  // label takes one line or two.
+                  // label takes one line or two, and on the middle of the panel,
+                  // under the check mark of the logo.
                   : Column(
                       children: [
                         const SizedBox(height: _railIconTop),
-                        Icon(
-                          selected ? selectedIcon : icon,
-                          size: 20,
-                          color: iconColor,
-                        ),
+                        Icon(icon, size: 20, color: fg),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 1),
                           child: _RailLabel(
@@ -996,7 +1058,7 @@ class _NavItem extends StatelessWidget {
     ].join(' ');
     final tips = keyTips;
     final digit = shortcut?.trigger.keyLabel;
-    return withSemanticsId(
+    final entry = withSemanticsId(
       'section:${section.code}',
       Tooltip(
         message: tip,
@@ -1018,6 +1080,24 @@ class _NavItem extends StatelessWidget {
                 ],
               ),
       ),
+    );
+    if (!startsGroup) return entry;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: _groupGap,
+          child: Center(
+            child: Container(
+              height: DsLine.rule,
+              margin: const EdgeInsets.symmetric(horizontal: DsSpace.xl),
+              color: colors.navDivider,
+            ),
+          ),
+        ),
+        entry,
+      ],
     );
   }
 }

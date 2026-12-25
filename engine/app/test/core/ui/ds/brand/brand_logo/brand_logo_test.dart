@@ -1,5 +1,6 @@
-// Tests `BrandLogo`, the logo «virno»: its proportions at any height, the theme
-// colour or the given one, and the name a screen reader hears.
+// Tests `BrandLogo`, the logo «virno»: its proportions at any height, its two
+// colours on a sheet and on the side panel, the check mark that is written once,
+// and the name a screen reader hears.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/theme/app_theme.dart';
@@ -9,7 +10,7 @@ import '../../../../../harness_core/harness.dart';
 import '../../gallery_harness.dart';
 
 void main() {
-  testWidgets('keeps the proportions of the logo, 30 px high by default', (
+  testWidgets('keeps the proportions of the logo at any height', (
     tester,
   ) async {
     final screen = await pumpComponent(
@@ -24,13 +25,17 @@ void main() {
     );
     final small = screen.byKey(BrandLogoHarness.kind, const Key('default'));
     final big = screen.byKey(BrandLogoHarness.kind, const Key('big'));
-    // The view box of logo.svg: 372,9 × 150.
-    expect(small.size.height, BrandLogo.minHeight);
-    expect(small.size.width, closeTo(30 * 372.9 / 150, 0.01));
-    expect(big.size.width, closeTo(60 * 372.9 / 150, 0.01));
+    const size = BrandOutlines.logoSize;
+    expect(small.size.height, BrandLogo.panelHeight);
+    for (final logo in [small, big]) {
+      expect(
+        logo.size.width,
+        closeTo(logo.size.height * size.width / size.height, 0.01),
+      );
+      expect(logo.markOnly, isFalse);
+    }
     // The brand book: a logo narrower than 72 px does not read.
     expect(small.size.width, greaterThanOrEqualTo(72));
-    expect(small.markOnly, isFalse);
   });
 
   testWidgets('the mark is the check mark alone, in its own proportions; a '
@@ -40,55 +45,73 @@ void main() {
     final mark = screen.first(BrandLogoHarness.kind);
     const box = BrandOutlines.tickBox;
     expect(mark.markOnly, isTrue);
-    expect(mark.size.height, BrandLogo.compactHeight);
+    expect(mark.size.height, BrandLogo.markHeight);
     expect(
       mark.size.width,
-      closeTo(BrandLogo.compactHeight * box.width / box.height, 0.01),
+      closeTo(BrandLogo.markHeight * box.width / box.height, 0.01),
     );
     expect(mark.semanticsLabel, 'virno');
     handle.dispose();
   });
 
-  testWidgets('is painted in the brand colour of the theme, the text colour '
-      'where that would not read, or the colour given', (tester) async {
-    // The letters and the check mark.
-    Future<(Color, Color)> colorsIn(AppThemeVariant variant) async {
+  testWidgets('green check mark and ink letters on a sheet, the colours of '
+      'the panel on the panel', (tester) async {
+    for (final variant in AppThemeVariant.values) {
       final screen = await pumpComponent(
         tester,
-        const BrandLogo(),
+        const Column(
+          children: [
+            BrandLogo(key: Key('sheet')),
+            BrandLogo(key: Key('panel'), onPanel: true),
+          ],
+        ),
         theme: AppTheme.of(variant),
       );
-      final logo = screen.first(BrandLogoHarness.kind);
-      return (logo.color, logo.tickColor);
+      final sheet = screen.byKey(BrandLogoHarness.kind, const Key('sheet'));
+      final panel = screen.byKey(BrandLogoHarness.kind, const Key('panel'));
+      final spec = variant.spec;
+      expect(sheet.letters, spec.scheme.onSurface, reason: variant.name);
+      expect(sheet.check, spec.colors.check, reason: variant.name);
+      expect(panel.letters, spec.colors.navBrand, reason: variant.name);
+      expect(panel.check, spec.colors.navCheck, reason: variant.name);
     }
+  });
 
-    // The identity: ink letters, a green check mark.
-    expect(await colorsIn(AppThemeVariant.virno), (
-      const Color(0xFF17201A),
-      const Color(0xFF00A046),
-    ));
-    // The other themes paint the logo in one colour.
-    final inkwell = DsThemes.inkwell.colors.navBrand;
-    expect(await colorsIn(AppThemeVariant.inkwell), (inkwell, inkwell));
-    // The white mark of the navy menu would vanish on a white card.
-    final text = DsThemes.treasury.scheme.onSurface;
-    expect(await colorsIn(AppThemeVariant.treasury), (text, text));
-    // A given colour is that of the whole logo, unless the mark has its own.
-    var screen = await pumpComponent(
+  testWidgets('the check mark is written once, after the letters are there', (
+    tester,
+  ) async {
+    final screen = await pumpComponent(
       tester,
-      const BrandLogo(color: Colors.white),
+      const BrandLogo(writes: true),
+      settle: false,
     );
-    expect(screen.first(BrandLogoHarness.kind).color, Colors.white);
-    expect(screen.first(BrandLogoHarness.kind).tickColor, Colors.white);
-    screen = await pumpComponent(
+    final logo = screen.first(BrandLogoHarness.kind);
+    expect(logo.written, 0);
+    await tester.pump(DsDuration.check ~/ 4);
+    expect(logo.written, inExclusiveRange(0, 1));
+    await tester.pump(DsDuration.check);
+    expect(logo.written, 1);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('with system animations off, and without being asked to write, '
+      'the logo is whole at once', (tester) async {
+    final screen = await pumpComponent(
       tester,
-      const BrandLogo(color: Colors.white, tickColor: Color(0xFF46DB7F)),
+      const Column(
+        children: [
+          BrandLogo(key: Key('plain')),
+          MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: BrandLogo(key: Key('still'), writes: true),
+          ),
+        ],
+      ),
+      settle: false,
     );
-    expect(screen.first(BrandLogoHarness.kind).color, Colors.white);
-    expect(
-      screen.first(BrandLogoHarness.kind).tickColor,
-      const Color(0xFF46DB7F),
-    );
+    for (final key in ['plain', 'still']) {
+      expect(screen.byKey(BrandLogoHarness.kind, Key(key)).written, 1);
+    }
   });
 
   testWidgets('a screen reader hears «virno»', (tester) async {

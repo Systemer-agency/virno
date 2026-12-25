@@ -14,6 +14,7 @@ import 'package:oblik/core/diagnostics/client_diagnostics.dart';
 import 'package:oblik/core/modules/client_module.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/core/ui/app_dialog/app_dialog.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/users/agent_tokens_api.dart';
 import 'package:oblik/features/users/users_page/agent_token_dialog/agent_token_dialog.dart';
 import 'package:oblik/features/users/users_slots.dart';
@@ -67,7 +68,7 @@ final _channelModule = ClientModule(
             c.copyButton(
               id: 'copy-test-channel',
               label: 'Скопіювати канал',
-              icon: Icons.link,
+              icon: DsIcons.link,
               text: '${c.url} ${c.token} ${c.access.wire}',
               what: 'Канал',
             ),

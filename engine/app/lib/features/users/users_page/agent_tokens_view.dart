@@ -62,7 +62,7 @@ AppAction connectAiAgentAction(BuildContext context, WidgetRef ref) =>
     AppAction(
       id: 'connectAgent',
       label: 'Підключити ШІ-агента…',
-      icon: Icons.smart_toy_outlined,
+      icon: DsIcons.robot,
       run: () async {
         await connectAiAgent(context, ref);
         return null;
@@ -98,7 +98,7 @@ class _AgentTokensViewState extends ConsumerState<AgentTokensView> {
       AppAction(
         id: 'create',
         label: 'Видати токен',
-        icon: Icons.key,
+        icon: DsIcons.key,
         shortcut: AppCommands.create,
         primary: true,
         run: () async {

@@ -146,7 +146,7 @@ Widget _basTab(SetupPartContext ctx) {
             OutlinedButton.icon(
               key: const Key('setup-bas-template'),
               onPressed: () => unawaited(_basTemplate(ctx)),
-              icon: const Icon(Icons.download_outlined),
+              icon: const Icon(DsIcons.download),
               label: const Text('Шаблон XLSX'),
             ),
           ),
@@ -155,7 +155,7 @@ Widget _basTab(SetupPartContext ctx) {
               key: const Key('setup-bas-structure'),
               onPressed: () =>
                   context.go(AppRoutes.help('migration', anchor: 'files')),
-              icon: const Icon(Icons.help_outline),
+              icon: const Icon(DsIcons.help),
               label: const Text('Структура файлів'),
             ),
           ),

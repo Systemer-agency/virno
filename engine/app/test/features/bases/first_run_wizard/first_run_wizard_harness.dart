@@ -72,7 +72,7 @@ class FirstRunWizardHarness extends Harness {
   NoticeBannerHarness get refusal =>
       byKey(NoticeBannerHarness.kind, const Key('first-run-refusal'));
 
-  /// «Що вміє програма» under the cards: the help before the login.
+  /// «Що вміє програма» in the foot of the cards: the help before the login.
   ButtonHarness get helpButton => button(const Key('first-run-help'));
 
   /// Where the databases are stored.

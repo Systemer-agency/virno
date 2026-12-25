@@ -34,6 +34,13 @@ class DsDropdownHarness extends Harness with DecoratedField {
   /// The variant shown (`''` when none).
   String get value => _semantics?.properties.value ?? '';
 
+  /// The colour the shown variant is drawn in.
+  Color? get valueInk => tester
+      .renderObject<RenderParagraph>(inside(find.text(value)).first)
+      .text
+      .style
+      ?.color;
+
   @override
   String get text => value;
 

@@ -36,7 +36,7 @@ List<Widget> _gallery() => [
   FilledButton.icon(
     key: const Key('filled-icon'),
     onPressed: () {},
-    icon: const Icon(Icons.check),
+    icon: const Icon(DsIcons.tick),
     label: const Text('Провести'),
   ),
   FilledButton.tonal(
@@ -52,7 +52,7 @@ List<Widget> _gallery() => [
   OutlinedButton.icon(
     key: const Key('outlined-icon'),
     onPressed: () {},
-    icon: const Icon(Icons.copy),
+    icon: const Icon(DsIcons.copy),
     label: const Text('Копіювати'),
   ),
   TextButton(
@@ -63,12 +63,12 @@ List<Widget> _gallery() => [
   TextButton.icon(
     key: const Key('text-icon'),
     onPressed: () {},
-    icon: const Icon(Icons.close),
+    icon: const Icon(DsIcons.close),
     label: const Text('Закрити'),
   ),
   ToolbarIconButton(
     key: const Key('icon'),
-    icon: Icons.refresh,
+    icon: DsIcons.refresh,
     tooltip: 'Оновити (F5)',
     onPressed: () {},
   ),
@@ -80,7 +80,7 @@ List<Widget> _gallery() => [
   DangerButton.outlined(
     key: const Key('danger-outlined'),
     onPressed: () {},
-    icon: Icons.delete_outline,
+    icon: DsIcons.delete,
     label: const Text('Видалити…'),
   ),
   DangerButton.text(
@@ -92,14 +92,14 @@ List<Widget> _gallery() => [
     key: const Key('busy-idle'),
     busy: false,
     onPressed: () {},
-    icon: Icons.rule,
+    icon: DsIcons.checks,
     label: const Text('Перевірити'),
   ),
   BusyButton(
     key: const Key('busy'),
     busy: true,
     onPressed: () {},
-    icon: Icons.rule,
+    icon: DsIcons.checks,
     label: const Text('Перевірити'),
     kind: DsButtonKind.outlined,
   ),
@@ -113,7 +113,11 @@ List<Widget> _gallery() => [
     key: const Key('segmented'),
     segments: const [
       ButtonSegment(value: 0, label: Text('Пакети')),
-      ButtonSegment(value: 1, label: Text('Журнал'), icon: Icon(Icons.list)),
+      ButtonSegment(
+        value: 1,
+        label: Text('Журнал'),
+        icon: Icon(DsIcons.journal),
+      ),
     ],
     selected: const {0},
     onSelectionChanged: (_) {},
@@ -158,21 +162,36 @@ void main() {
   for (final (name, theme) in [
     for (final v in AppThemeVariant.values) (v.name, AppTheme.of(v)),
   ]) {
-    testWidgets('every button kind has the height of a field ($name)', (
+    testWidgets('every button kind has the height of a field; in a bar of '
+        'commands they are all a little lower, on one line ($name)', (
       tester,
     ) async {
-      await _pump(tester, ActionBar(children: _gallery()), theme: theme);
-      final heights = {
+      Map<String, double> heights() => {
         for (final k in _buttonKeys) k: _keyed(tester, k).size.height,
       };
-      expect(heights.values.toSet(), {
+      // In a form: as high as the field beside them.
+      await _pump(
+        tester,
+        Wrap(spacing: DsSpace.md, runSpacing: DsSpace.md, children: _gallery()),
+        theme: theme,
+      );
+      expect(heights().values.toSet(), {
         DsSize.button,
-      }, reason: 'button heights: $heights');
-      // The buttons are as high as a field of the same toolbar.
+      }, reason: 'button heights: ${heights()}');
       expect(_keyed(tester, 'field').size.height, DsSize.button);
-      // All on one line: the bar does not stagger buttons vertically.
-      final tops = {for (final k in _buttonKeys) _keyed(tester, k).rect.top};
-      expect(tops, hasLength(1), reason: 'tops: $tops');
+      // In a bar.
+      await _pump(tester, ActionBar(children: _gallery()), theme: theme);
+      expect(heights().values.toSet(), {
+        DsSize.barButton,
+      }, reason: 'button heights in a bar: ${heights()}');
+      expect(_keyed(tester, 'field').size.height, DsSize.button);
+      // All on one line, the middle of the field included: the bar does not
+      // stagger what stands on it.
+      final middles = {
+        for (final k in [..._buttonKeys, 'field'])
+          _keyed(tester, k).rect.center.dy,
+      };
+      expect(middles, hasLength(1), reason: 'middles: $middles');
     });
   }
 

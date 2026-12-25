@@ -68,6 +68,32 @@ void main() {
     expect(deleted.textStyle?.decoration, TextDecoration.lineThrough);
   });
 
+  testWidgets('the filters of a wide window stand in one line over the whole '
+      'width of the table', (tester) async {
+    final app = await pumpApp(
+      tester,
+      _rpc(),
+      location: '/documents',
+      // The letters of the test font are twice as wide as the real ones, with
+      // which 1440 px are enough.
+      window: const Size(1920, 1080),
+    );
+    final journal = app.journal;
+    final filters = [
+      journal.typeFilter.rect,
+      journal.period.rect,
+      journal.dateMode.rect,
+      journal.statusFilter.rect,
+      journal.searchField.rect,
+    ];
+    for (final (i, r) in filters.indexed.skip(1)) {
+      expect(r.left, greaterThan(filters[i - 1].right), reason: '$i');
+      expect(r.center.dy, closeTo(filters.first.center.dy, 1), reason: '$i');
+    }
+    expect(filters.first.left, closeTo(journal.table.rect.left, 1));
+    expect(filters.last.right, closeTo(journal.table.rect.right, 1));
+  });
+
   testWidgets('the journal of one kind does not repeat it in every row; the '
       'journal of all documents names it', (tester) async {
     final one = await pumpApp(

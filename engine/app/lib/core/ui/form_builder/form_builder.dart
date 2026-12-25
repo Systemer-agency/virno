@@ -478,7 +478,7 @@ class FormBuilderState extends State<FormBuilder> {
                     key: FormBuilder.allFieldsKey,
                     focusNode: _toggleFocus,
                     onPressed: _toggle,
-                    icon: Icon(quick ? Icons.unfold_more : Icons.unfold_less),
+                    icon: Icon(quick ? DsIcons.expandAll : DsIcons.collapseAll),
                     label: Text(
                       quick ? 'Усі реквізити (ще $left)' : 'Лише основні',
                     ),

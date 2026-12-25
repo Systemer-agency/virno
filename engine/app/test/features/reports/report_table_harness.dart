@@ -124,6 +124,12 @@ class ReportTableHarness extends Harness {
           .evaluate()
           .isNotEmpty;
 
+  /// Whether a text of the totals row is cut (its first cell says «Разом»).
+  bool get areTotalsCut => find
+      .descendant(of: totals.root, matching: find.byType(RichText))
+      .evaluate()
+      .any((e) => (e.renderObject! as RenderParagraph).didExceedMaxLines);
+
   /// The totals row (`report-totals`).
   WidgetHarness get totals =>
       byKey(WidgetHarness.kind, const Key('report-totals'));

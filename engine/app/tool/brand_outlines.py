@@ -1,7 +1,7 @@
 """The outlines of the logo of virno for the client.
 
-Reads the two paths (the letters, the check mark) and the view box of assets/brand/logo.svg (made by
-tool/brand_marks.py) and writes lib/core/ui/ds/brand/brand_outlines.dart: the paths in absolute
+Reads the two paths (the letters, the check mark) and the view box of assets/brand/logo.svg and the
+path of assets/brand/check.svg (made by tool/brand_marks.py) and writes lib/core/ui/ds/brand/brand_outlines.dart: the paths in absolute
 coordinates, exact in decimals, one segment on a line. Run from engine/app after the logo changes,
 then `dart format lib`:
 
@@ -50,20 +50,24 @@ def dart(segs):
         lines.append('    '+', '.join(nums)+',')
     return '\n'.join(lines)
 letters,tick=(absolute(p) for p in paths('assets/brand/logo.svg'))
+small,=(absolute(p) for p in paths('assets/brand/check.svg'))
+smallWidth,smallHeight=re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"',open('assets/brand/check.svg').read()).groups()
 # the box of the drawn check mark, not of the handles of its curves (what `Path.getBounds` gives)
 box=', '.join(f'{round(v,1)+0:g}' for v in bounds(segments(paths('assets/brand/logo.svg')[1])))
 width,height=re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"',open('assets/brand/logo.svg').read()).groups()
 open(sys.argv[1],'w').write(f"""import 'package:material_ui/material_ui.dart';
 
 /// The logo of virno as vector outlines, from `assets/brand/logo.svg`: the
-/// word «virno» whose letter «v» is a check mark («checked»), the mark of the
-/// program and the name of the theme «virno» in the list of themes. The check mark is an outline of its own: alone it marks
-/// the narrow menu and the icons.
-/// `tool/brand_marks.py` makes the file from the master of the brand book
-/// (`docs/brand/logos/halochka-litera`); the outlines here are its paths in
-/// absolute coordinates (`brand_outlines_test.dart` reads the file and
-/// compares). `BrandLogo` and `BrandWordmark` paint them at any size: there is
-/// no image to load, the logo appears in the first frame, and no number is
+/// lowercase word «virno» whose first letter is the check mark. The check mark
+/// is an outline of its own, because it has a colour of its own, and it appears
+/// after the letters. [small] is the check mark for small sizes
+/// (`assets/brand/check.svg`), a little heavier: the mark «звірено» of a grid,
+/// a step, a month.
+/// `tool/brand_marks.py` makes the files from the master of the brand book
+/// (`docs/brand/logos/virno`); the outlines here are their paths in absolute
+/// coordinates (`brand_outlines_test.dart` reads the files and compares).
+/// `BrandLogo`, `BrandWordmark` and `CheckMark` paint them at any size: there
+/// is no image to load, the logo appears in the first frame, and no number is
 /// parsed at run time. `tool/brand_outlines.py` generates this file: change the
 /// SVG file, not these numbers.
 ///
@@ -82,6 +86,9 @@ abstract final class BrandOutlines {{
   /// The box of the check mark in it.
   static const tickBox = Rect.fromLTRB({box});
 
+  /// The view box of the check mark for small sizes.
+  static const smallSize = Size({smallWidth}, {smallHeight});
+
   // The numbers of the outlines stay as generated: a segment code and its
   // coordinates on a line, not one number on a line.
   // dart format off
@@ -95,6 +102,11 @@ abstract final class BrandOutlines {{
   /// The check mark, the «v» of the logo (the second path of `logo.svg`).
   static const tick = <double>[
 {dart(tick)}
+  ];
+
+  /// The check mark for small sizes (`check.svg`).
+  static const small = <double>[
+{dart(small)}
   ];
   // dart format on
 

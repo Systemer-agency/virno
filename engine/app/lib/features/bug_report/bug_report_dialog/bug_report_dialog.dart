@@ -288,7 +288,7 @@ class _BugReportDialogState extends ConsumerState<BugReportDialog> {
   Widget build(BuildContext context) => FormDialog<BugReportResult>(
     id: 'bug-report',
     title: 'Повідомити про проблему',
-    icon: Icons.bug_report_outlined,
+    icon: DsIcons.bug,
     fields: _fields,
     initial: {
       'screenshot': widget.screenshot != null,
@@ -298,7 +298,7 @@ class _BugReportDialogState extends ConsumerState<BugReportDialog> {
       'data': !widget.relay,
     },
     saveLabel: 'Надіслати',
-    saveIcon: Icons.send_outlined,
+    saveIcon: DsIcons.send,
     save: _send,
     actions: [
       if (widget.relay)
@@ -338,14 +338,14 @@ class _BugReportDialogState extends ConsumerState<BugReportDialog> {
             key: const Key('bug-report-open'),
             onPressed: () =>
                 unawaited(ref.read(bugReportLinkOpenerProvider)(url)),
-            icon: const Icon(Icons.open_in_new),
+            icon: const Icon(DsIcons.open),
             label: const Text('Відкрити повідомлення'),
           ),
         if (widget.relay && r.queued)
           TextButton.icon(
             key: const Key('bug-report-file'),
             onPressed: () => unawaited(_saveQueued(context)),
-            icon: const Icon(Icons.download_outlined),
+            icon: const Icon(DsIcons.download),
             label: const Text('Зберегти повідомлення у файл'),
           ),
       ],
@@ -506,7 +506,7 @@ class _Preview extends StatelessWidget {
           OutlinedButton.icon(
             key: const Key('bug-report-markup'),
             onPressed: onEdit,
-            icon: const Icon(Icons.draw_outlined),
+            icon: const Icon(DsIcons.sign),
             label: Text(
               marks.isEmpty
                   ? 'Позначити на знімку'

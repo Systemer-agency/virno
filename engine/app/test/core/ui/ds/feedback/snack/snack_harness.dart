@@ -41,7 +41,12 @@ class SnackHarness extends Harness {
   /// The message (the text of its content).
   String get message {
     final content = find.byWidget(_content).evaluate();
-    return content.isEmpty ? '' : textsUnder(content.first).join(' ');
+    if (content.isEmpty) return '';
+    final action = isOnTop ? null : actionLabel;
+    return [
+      for (final t in textsUnder(content.first))
+        if (t != action) t,
+    ].join(' ');
   }
 
   /// What the snack bar says in the semantics tree: the labels of its nodes,
@@ -68,8 +73,13 @@ class SnackHarness extends Harness {
       isOnTop ? (_content as Snack).duration : _snack.duration;
 
   /// The label of its action, if any.
-  String? get actionLabel =>
-      isOnTop ? (_content as Snack).actionLabel : _snack.action?.label;
+  String? get actionLabel {
+    if (isOnTop) return (_content as Snack).actionLabel;
+    final action = inside(find.byType(SnackBarAction)).evaluate();
+    return action.isEmpty
+        ? null
+        : (action.first.widget as SnackBarAction).label;
+  }
 
   /// Clicks the action of the snack bar.
   Future<void> tapAction() async {
@@ -83,11 +93,8 @@ class SnackHarness extends Harness {
     await settle();
   }
 
-  /// «×», which closes the message immediately: the button of the strip on a
-  /// phone, the close icon of a snack bar elsewhere.
-  ButtonHarness get closeButton => isOnTop
-      ? byKey(ButtonHarness.kind, Snack.closeKey)
-      : where(ButtonHarness.kind, (b) => b.hasIcon(Icons.close), what: 'з «×»');
+  /// «×», which closes the message immediately.
+  ButtonHarness get closeButton => byKey(ButtonHarness.kind, Snack.closeKey);
 }
 
 /// Esc of the snack bars at the root of the app ([SnackEscape]).

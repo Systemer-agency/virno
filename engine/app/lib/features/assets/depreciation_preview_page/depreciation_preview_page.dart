@@ -56,7 +56,7 @@ class DepreciationPreviewPage extends ConsumerWidget {
           AppAction(
             id: 'refresh',
             label: 'Оновити',
-            icon: Icons.refresh,
+            icon: DsIcons.refresh,
             shortcut: AppCommands.refresh,
             enabled: id != null,
             run: () async {
@@ -81,7 +81,7 @@ class DepreciationPreviewPage extends ConsumerWidget {
             onRetry: () => ref.invalidate(organizationsProvider),
             data: (_) => id == null || value == null
                 ? const EmptyState(
-                    icon: Icons.domain_disabled_outlined,
+                    icon: DsIcons.companyOff,
                     message: 'Немає організацій. Створіть організацію.',
                   )
                 : _PreviewBody(preview: keyOf(id, month), value: value),
@@ -151,66 +151,69 @@ class _PreviewBody extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: DenseTable<DepreciationLine>(
-            key: const Key('depreciation-preview-rows'),
-            rows: p.rows,
-            autofocus: true,
-            sortPrefsId: 'assets.depreciationPreview',
-            onActivate: (_, row) => _openAsset(context, ref, row),
-            emptyText: 'Активів для нарахування амортизації немає',
-            columns: [
-              GridColumn(
-                id: 'inventoryNumber',
-                role: ColumnRole.code,
-                label: 'Інв. №',
-                value: (r) => r.inventoryNumber,
-              ),
-              GridColumn(
-                id: 'asset',
-                label: 'Актив',
-                value: (r) => r.asset,
-                flex: 3,
-                essential: true,
-              ),
-              GridColumn(
-                id: 'method',
-                label: 'Метод',
-                value: (r) => r.method,
-                flex: 2,
-              ),
-              GridColumn(
-                id: 'expenseAccount',
-                role: ColumnRole.code,
-                label: 'Рахунок витрат',
-                value: (r) => r.expenseAccount,
-              ),
-              GridColumn(
-                id: 'cost',
-                role: ColumnRole.amount,
-                label: 'Вартість',
-                value: (r) => Fmt.amount(r.cost),
-              ),
-              GridColumn(
-                id: 'accumulatedBefore',
-                role: ColumnRole.amount,
-                label: 'Знос на початок',
-                value: (r) => Fmt.amount(r.accumulatedBefore),
-              ),
-              GridColumn(
-                id: 'accounting',
-                role: ColumnRole.amount,
-                label: 'Амортизація (БО)',
-                value: (r) => Fmt.amount(r.accounting),
-                essential: true,
-              ),
-              GridColumn(
-                id: 'tax',
-                role: ColumnRole.amount,
-                label: 'Амортизація (ПО)',
-                value: (r) => Fmt.amount(r.tax),
-                essential: true,
-              ),
-            ],
+          child: GridSheet(
+            margin: GridSheet.underToolbar,
+            child: DenseTable<DepreciationLine>(
+              key: const Key('depreciation-preview-rows'),
+              rows: p.rows,
+              autofocus: true,
+              sortPrefsId: 'assets.depreciationPreview',
+              onActivate: (_, row) => _openAsset(context, ref, row),
+              emptyText: 'Активів для нарахування амортизації немає',
+              columns: [
+                GridColumn(
+                  id: 'inventoryNumber',
+                  role: ColumnRole.code,
+                  label: 'Інв. №',
+                  value: (r) => r.inventoryNumber,
+                ),
+                GridColumn(
+                  id: 'asset',
+                  label: 'Актив',
+                  value: (r) => r.asset,
+                  flex: 3,
+                  essential: true,
+                ),
+                GridColumn(
+                  id: 'method',
+                  label: 'Метод',
+                  value: (r) => r.method,
+                  flex: 2,
+                ),
+                GridColumn(
+                  id: 'expenseAccount',
+                  role: ColumnRole.code,
+                  label: 'Рахунок витрат',
+                  value: (r) => r.expenseAccount,
+                ),
+                GridColumn(
+                  id: 'cost',
+                  role: ColumnRole.amount,
+                  label: 'Вартість',
+                  value: (r) => Fmt.amount(r.cost),
+                ),
+                GridColumn(
+                  id: 'accumulatedBefore',
+                  role: ColumnRole.amount,
+                  label: 'Знос на початок',
+                  value: (r) => Fmt.amount(r.accumulatedBefore),
+                ),
+                GridColumn(
+                  id: 'accounting',
+                  role: ColumnRole.amount,
+                  label: 'Амортизація (БО)',
+                  value: (r) => Fmt.amount(r.accounting),
+                  essential: true,
+                ),
+                GridColumn(
+                  id: 'tax',
+                  role: ColumnRole.amount,
+                  label: 'Амортизація (ПО)',
+                  value: (r) => Fmt.amount(r.tax),
+                  essential: true,
+                ),
+              ],
+            ),
           ),
         ),
         Padding(

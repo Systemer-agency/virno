@@ -12,21 +12,16 @@ import '../ui/ds/themes/ds_themes.dart';
 /// [name] is the code stored on this computer (`ui.theme`) and the code of the
 /// theme ([DsThemeSpec.code]).
 enum AppThemeVariant {
-  /// The product identity and the default theme: an ink menu, white sheets on a
-  /// paper page, ink buttons, links and focus, large rounded corners, Inter
-  /// Tight headings.
+  /// The brand book and the default theme: paper, white sheets, ink.
   virno(DsThemes.virno),
 
-  /// A banking ledger: a navy menu with a brass mark, a white working
-  /// area, ruled grids, square corners.
+  /// «Біла»: a white page and a light side panel.
   treasury(DsThemes.treasury),
 
-  /// A dark evening interface in Monokai colours: a warm graphite background,
-  /// light text, a blue accent and yellow marks, soft corners without shadows.
+  /// «Темна»: the brand book on ink.
   evening(DsThemes.evening),
 
-  /// The ledger book: almost white paper with green rules, blue and red
-  /// ink, ruled rows, a double rule above the totals.
+  /// «Контраст»: black on white with dark lines, for poor sight.
   inkwell(DsThemes.inkwell);
 
   const AppThemeVariant(this.spec);

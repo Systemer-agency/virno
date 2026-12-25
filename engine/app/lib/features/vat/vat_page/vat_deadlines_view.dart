@@ -92,7 +92,7 @@ class _VatDeadlinesViewState extends ConsumerState<VatDeadlinesView> {
     final today = ref.watch(businessTodayProvider);
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: DsPage.body,
       child: AsyncView<List<VatDeadline>>(
         value: value,
         onRetry: _refresh,
@@ -107,7 +107,7 @@ class _VatDeadlinesViewState extends ConsumerState<VatDeadlinesView> {
               AppAction(
                 id: 'refresh',
                 label: 'Оновити',
-                icon: Icons.refresh,
+                icon: DsIcons.refresh,
                 shortcut: AppCommands.refresh,
                 run: () async {
                   _refresh();
@@ -193,7 +193,8 @@ class _VatDeadlinesViewState extends ConsumerState<VatDeadlinesView> {
                     ),
                     GridColumn(
                       id: 'deadline',
-                      role: ColumnRole.code,
+                      role: ColumnRole.status,
+                      strong: true,
                       label: 'Граничний строк',
                       value: (r) => Fmt.date(r.item.deadline),
                       builder: (context, r) => DeadlineCell(
@@ -213,6 +214,7 @@ class _VatDeadlinesViewState extends ConsumerState<VatDeadlinesView> {
                     ),
                     GridColumn(
                       id: 'status',
+                      role: ColumnRole.status,
                       label: 'Стан ЄРПН',
                       value: (r) => r.item.status.labelOr(r.item.rawStatus),
                       builder: (context, r) => ErpnStatusChip(

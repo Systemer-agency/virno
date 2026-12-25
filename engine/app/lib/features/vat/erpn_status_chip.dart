@@ -15,11 +15,11 @@ StatusTone erpnStatusTone(VatErpnStatus? status) => switch (status) {
 
 /// The icon of an ЄРПН status; `null` means a status from a newer server.
 IconData erpnStatusIcon(VatErpnStatus? status) => switch (status) {
-  VatErpnStatus.registered => Icons.verified_outlined,
-  VatErpnStatus.suspended => Icons.pause_circle_outline,
-  VatErpnStatus.rejected => Icons.block,
-  VatErpnStatus.awaitingBuyer => Icons.hourglass_top,
-  VatErpnStatus.notSubmitted || null => Icons.outbox_outlined,
+  VatErpnStatus.registered => DsIcons.stamp,
+  VatErpnStatus.suspended => DsIcons.pause,
+  VatErpnStatus.rejected => DsIcons.block,
+  VatErpnStatus.awaitingBuyer => DsIcons.hourglass,
+  VatErpnStatus.notSubmitted || null => DsIcons.outbox,
 };
 
 /// Dense status pill for tables (fits a 28 px row).

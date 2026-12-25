@@ -20,8 +20,8 @@ void main() {
     );
     final up = screen.byKey(GridSortArrowHarness.kind, const Key('up'));
     final down = screen.byKey(GridSortArrowHarness.kind, const Key('down'));
-    expect((up.ascending, up.icon), (true, Icons.arrow_upward));
-    expect((down.ascending, down.icon), (false, Icons.arrow_downward));
+    expect((up.ascending, up.icon), (true, DsIcons.arrowUp));
+    expect((down.ascending, down.icon), (false, DsIcons.arrowDown));
     expect(up.iconSize, DsGrid.sortArrowSize);
     expect(down.iconSize, DsGrid.sortArrowSize);
   });

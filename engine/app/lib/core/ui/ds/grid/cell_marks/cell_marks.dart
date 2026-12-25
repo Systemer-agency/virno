@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../explanation/explain_mark/explain_mark.dart';
+import '../../icons/ds_icons.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../../feedback/changed_mark/changed_mark.dart';
@@ -89,7 +90,7 @@ class GridCellMarks {
   /// row itself; `null` if there is nothing to report.
   static Widget? rowStatus(BuildContext context, {required bool error}) => error
       ? Icon(
-          Icons.error_outline,
+          DsIcons.error,
           key: rowErrorKey,
           size: DsSize.iconSm,
           color: Theme.of(context).colorScheme.error,

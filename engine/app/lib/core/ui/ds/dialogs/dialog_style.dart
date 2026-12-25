@@ -105,8 +105,12 @@ abstract final class DsDialog {
   /// Veil over the body of a card that has another card above it: only the
   /// header of a parent card stays readable in the cascade — its fields do
   /// not show from under a narrower card above.
-  static Color coveredBodyVeil(BuildContext context) =>
-      Theme.of(context).colorScheme.surfaceContainerHigh;
+  static Color coveredBodyVeil(BuildContext context) => surface(context);
+
+  /// The fill of a dialog, a card of the cascade and a sheet: the layer over the
+  /// page (`DsColors.overlay`, installed as `DialogThemeData.backgroundColor`).
+  static Color surface(BuildContext context) =>
+      DialogTheme.of(context).backgroundColor ?? DsColors.of(context).overlay;
 
   /// [child] (the box of a dialog) under [coveredVeil] while another
   /// dialog of the seam is open above it. The tree keeps its shape, so the

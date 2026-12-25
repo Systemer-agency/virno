@@ -104,6 +104,22 @@ void main() {
     expect(BrandOutlines.logoSize, const Size(372.9, 150));
   });
 
+  test('the check mark of small sizes is check.svg', () {
+    final paths = _paths('$_assets/check.svg');
+    expect(paths, hasLength(1));
+    _same(BrandOutlines.small, _outlineOf(paths.single), 'small');
+    const size = BrandOutlines.smallSize;
+    expect(
+      _viewBox('$_assets/check.svg'),
+      '0 0 ${size.width} ${size.height.toInt()}',
+    );
+    final mark = _drawn(BrandOutlines.small);
+    expect(mark.left, closeTo(0, 0.5));
+    expect(mark.top, closeTo(0, 0.5));
+    expect(mark.right, closeTo(size.width, 0.5));
+    expect(mark.bottom, closeTo(size.height, 0.5));
+  });
+
   test('the outlines fill the view box: the check mark at the left, on the '
       'line of the letters and rising above them', () {
     final letters = _drawn(BrandOutlines.letters);
@@ -113,7 +129,8 @@ void main() {
     expect(logo.top, closeTo(0, 0.5));
     expect(logo.right, closeTo(372.9, 0.5));
     expect(logo.bottom, closeTo(150, 0.5));
-    // The long arm of the check mark leans over the «i».
+    // Its end reaches over the first letter without touching it.
+    expect(tick.left, lessThan(letters.left));
     expect(tick.right, greaterThan(letters.left));
     const box = BrandOutlines.tickBox;
     expect(box.left, closeTo(tick.left, 0.5));

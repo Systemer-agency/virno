@@ -197,7 +197,7 @@ class _About extends ConsumerWidget {
           NoticeBanner(
             key: const Key('api-method-unavailable'),
             tone: StatusTone.warning,
-            icon: Icons.lock_outline,
+            icon: DsIcons.lock,
             text: unavailableText(reason),
           ),
         if (doc.summary.isNotEmpty)
@@ -394,7 +394,7 @@ class _ExamplesState extends State<_Examples> {
     final examples = widget.examples;
     if (examples.isEmpty) {
       return const EmptyState(
-        icon: Icons.data_object,
+        icon: DsIcons.braces,
         message:
             'Прикладів викликів немає: жоден YAML-випадок не викликає '
             'цей метод.',

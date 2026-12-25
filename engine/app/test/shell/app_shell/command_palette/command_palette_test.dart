@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/format/search_text.dart';
 import 'package:oblik/core/json.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/modules.dart';
 import 'package:oblik/shell/app_shell/command_palette/command_palette.dart';
 
@@ -299,7 +299,7 @@ void main() {
       label: 'Створити: Прийняття на роботу',
       category: 'Документ',
       location: '/documents/new/hr.hire',
-      icon: Icons.note_add_outlined,
+      icon: DsIcons.docAdd,
       keywords: 'новий hire ПР',
     );
     expect(hire.matches('Прийом'), isFalse, reason: 'without the synonyms');
@@ -309,7 +309,7 @@ void main() {
       label: 'Журнал: Видаткові касові ордери',
       category: 'Документи',
       location: '/documents?type=cash_payment',
-      icon: Icons.list_alt_outlined,
+      icon: DsIcons.journal,
       keywords: 'cash_payment ВКО',
     );
     expect(order.matches('вко'), isTrue);
@@ -324,28 +324,28 @@ void main() {
       label: 'Обробка: Нове підприємство (майстер)',
       category: 'Головне',
       location: '/setup',
-      icon: Icons.play_circle_outline,
+      icon: DsIcons.run,
       keywords: 'main.setup Організація, облікова політика, рахунки й залишки',
     );
     const policy = PaletteCommand(
       label: 'Обробка: Облікова політика',
       category: 'Головне',
       location: '/settings?tab=accounting',
-      icon: Icons.play_circle_outline,
+      icon: DsIcons.run,
       keywords: 'main.policy',
     );
     const lock = PaletteCommand(
       label: 'Дата заборони змін',
       category: 'Налаштування',
       location: '/settings?tab=accounting',
-      icon: Icons.lock_clock_outlined,
+      icon: DsIcons.lockTime,
       keywords: 'заборона змін закритий період облікова політика',
     );
     const help = PaletteCommand(
       label: 'Довідка: Облікова політика підприємства',
       category: 'Довідка',
       location: '/help/policy',
-      icon: Icons.help_outline,
+      icon: DsIcons.help,
     );
     const all = [wizard, lock, help, policy];
     expect(searchPalette(all, 'облікова політика'), [
@@ -385,7 +385,7 @@ void main() {
       label: 'Створити: Звіт служби доставки',
       category: 'Документ',
       location: '/documents/new/retail.delivery_report',
-      icon: Icons.note_add_outlined,
+      icon: DsIcons.docAdd,
       keywords: 'новий retail.delivery_report ЗСД',
       aliases: ['ЗСД'],
     );
@@ -393,14 +393,14 @@ void main() {
       label: 'Звіт: Оборотно-сальдова відомість',
       category: 'Звіт',
       location: '/reports/trial_balance',
-      icon: Icons.table_chart_outlined,
+      icon: DsIcons.report,
       keywords: 'trial_balance',
     );
     const receipt = PaletteCommand(
       label: 'Створити: Прибутковий касовий ордер',
       category: 'Документ',
       location: '/documents/new/cash_receipt',
-      icon: Icons.note_add_outlined,
+      icon: DsIcons.docAdd,
       keywords: 'новий cash_receipt ПКО',
       aliases: ['ПКО'],
     );
@@ -408,13 +408,13 @@ void main() {
       label: 'Обробка: Перерахунок курсових оцінок',
       category: 'Банк і каса',
       location: '/processor/bank/revaluation',
-      icon: Icons.play_circle_outline,
+      icon: DsIcons.run,
     );
     const reports = PaletteCommand(
       label: 'Розділ: Звіти',
       category: 'Розділ',
       location: '/section/reporting',
-      icon: Icons.table_chart_outlined,
+      icon: DsIcons.report,
     );
     const all = [reports, course, receipt, trial, delivery];
 
@@ -439,7 +439,7 @@ void main() {
         label: 'Обробка: Закриття місяця',
         category: 'Закриття періоду',
         location: '/processor/closing',
-        icon: Icons.play_circle_outline,
+        icon: DsIcons.run,
         keywords: 'звіт оборотно-сальдова перевірка',
       );
       final found = searchPaletteMatches([closing, ...all], 'звіт оборотно');
@@ -505,7 +505,7 @@ void main() {
             label: r.requireString('label'),
             category: r.requireString('category'),
             location: '/${r.requireString('label')}',
-            icon: Icons.circle_outlined,
+            icon: DsIcons.circle,
             keywords: r.stringOr('keywords', ''),
             aliases: r.stringList('aliases'),
             ref: r.optString('ref'),

@@ -192,21 +192,16 @@ class _BaseCardState extends ConsumerState<_BaseCard> {
     AppAction(
       id: 'rename',
       label: 'Перейменувати…',
-      icon: Icons.edit_outlined,
+      icon: DsIcons.edit,
       // F2 is the «змінити» key.
       shortcut: AppCommands.open,
       run: _rename,
     ),
-    AppAction(
-      id: 'copy',
-      label: 'Копія…',
-      icon: Icons.copy_outlined,
-      run: _copy,
-    ),
+    AppAction(id: 'copy', label: 'Копія…', icon: DsIcons.copy, run: _copy),
     AppAction(
       id: 'backups',
       label: 'Резервні копії…',
-      icon: Icons.history,
+      icon: DsIcons.history,
       run: _backups,
     ),
     // The folder opens on the computer of the server: only there.
@@ -214,14 +209,14 @@ class _BaseCardState extends ConsumerState<_BaseCard> {
       AppAction(
         id: 'reveal',
         label: 'Відкрити теку',
-        icon: Icons.folder_open_outlined,
+        icon: DsIcons.folderOpen,
         run: _reveal,
       ),
     if (_base.seedingUnfinished)
       AppAction(
         id: 'demoExtend',
         label: 'Дозаповнити демо-дані',
-        icon: Icons.playlist_add,
+        icon: DsIcons.listAdd,
         hint: 'Заповнити місяці демо-даних, яких бракує, до вчорашнього дня',
         run: _resumeSeeding,
       ),
@@ -229,7 +224,7 @@ class _BaseCardState extends ConsumerState<_BaseCard> {
       AppAction(
         id: 'leave',
         label: 'Вийти й обрати іншу базу',
-        icon: Icons.logout,
+        icon: DsIcons.logOut,
         run: () async {
           await leaveToOtherBase(context, ref);
           return null;
@@ -256,7 +251,7 @@ class _BaseCardState extends ConsumerState<_BaseCard> {
         autofocus: true,
         child: TitledCard(
           key: const Key('base-card'),
-          icon: Icons.storage_outlined,
+          icon: DsIcons.database,
           title: 'Відкрита база',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,7 +368,7 @@ class _BackupsDialog extends ConsumerWidget {
         AppAction(
           id: 'backupNow',
           label: 'Створити копію зараз',
-          icon: Icons.save_outlined,
+          icon: DsIcons.save,
           run: () async {
             await ref.read(basesApiProvider).backup(base.id);
             if (context.mounted) ref.invalidate(_backupsProvider(base.id));
@@ -401,7 +396,7 @@ class _BackupsDialog extends ConsumerWidget {
           data: (list) {
             if (list.isEmpty) {
               return const EmptyState(
-                icon: Icons.history,
+                icon: DsIcons.history,
                 message:
                     'Копій ще немає. Програма створює їх автоматично щодня, '
                     'а також перед скиданням, відновленням і оновленням.',

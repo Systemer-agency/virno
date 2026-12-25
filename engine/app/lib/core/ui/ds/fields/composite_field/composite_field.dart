@@ -11,6 +11,7 @@ import '../../../data_display.dart';
 import '../../../form_dialog/form_dialog.dart';
 import '../../../typed_ahead.dart';
 import '../../dialogs/app_dialog/app_dialog.dart';
+import '../../icons/ds_icons.dart';
 import '../../tokens/ds_tokens.dart';
 import '../field_button/field_button.dart';
 import '../field_style.dart';
@@ -421,7 +422,6 @@ class _DsCompositeFieldState extends State<DsCompositeField> {
       helperText: widget.helperText,
       hintText: _meta.hint,
       errorText: widget.errorText,
-      filled: readOnly,
       suffixIcon: DsFieldActions(
         children: [
           if (!readOnly && !_empty)
@@ -432,19 +432,19 @@ class _DsCompositeFieldState extends State<DsCompositeField> {
                 LogicalKeyboardKey.f4,
                 shift: true,
               ),
-              icon: Icons.close,
+              icon: DsIcons.close,
               onPressed: _clear,
             ),
           DsFieldButton(
             id: '${_meta.name}-fill',
             tooltip: readOnly ? 'Переглянути' : 'Заповнити',
             shortcut: const SingleActivator(LogicalKeyboardKey.f4),
-            icon: Icons.more_horiz,
+            icon: DsIcons.more,
             onPressed: _tap,
           ),
         ],
       ),
-    );
+    ).readOnly(context, when: readOnly);
     // An empty required field is marked before a save asks for it.
     if (_meta.required && empty && !readOnly) {
       decoration = DsFieldStyle.requiredEmpty(context, decoration);

@@ -148,7 +148,7 @@ class _AssistedNote extends StatelessWidget {
   Widget build(BuildContext context) => NoticeBanner(
     key: const Key('assisted-note'),
     tone: StatusTone.info,
-    icon: Icons.edit_note,
+    icon: DsIcons.write,
     strip: true,
     dense: true,
     text: text,
@@ -156,8 +156,8 @@ class _AssistedNote extends StatelessWidget {
       TextButton.icon(
         key: const Key('assisted-undo'),
         onPressed: onUndo,
-        icon: const Icon(Icons.undo),
-        label: Text(
+        icon: const Icon(DsIcons.undo),
+        label: KeyLabel(
           AppCommands.withKey(context, 'Повернути, як було', undoKey),
         ),
       ),
@@ -272,7 +272,7 @@ class _LockedNote extends StatelessWidget {
   Widget build(BuildContext context) => NoticeBanner(
     key: const Key('locked-period-note'),
     tone: StatusTone.info,
-    icon: Icons.lock_clock_outlined,
+    icon: DsIcons.lockTime,
     strip: true,
     text: text,
   );
@@ -291,7 +291,7 @@ class _NoRightNote extends StatelessWidget {
   Widget build(BuildContext context) => NoticeBanner(
     key: const Key('no-right-note'),
     tone: StatusTone.info,
-    icon: Icons.lock_person_outlined,
+    icon: DsIcons.shield,
     strip: true,
     text: text,
   );
@@ -329,7 +329,7 @@ class _StaleNote extends StatelessWidget {
     return NoticeBanner(
       key: const Key('doc-stale-note'),
       tone: StatusTone.error,
-      icon: Icons.sync_problem,
+      icon: DsIcons.syncProblem,
       strip: true,
       // The server's 1005 message already says what to do.
       text: dirty && !(e is RpcException && e.isConflict)
@@ -346,7 +346,7 @@ class _StaleNote extends StatelessWidget {
         FilledButton.tonalIcon(
           key: const Key('doc-reload'),
           onPressed: onReload,
-          icon: const Icon(Icons.refresh),
+          icon: const Icon(DsIcons.refresh),
           label: const Text('Оновити'),
         ),
       ],
@@ -362,7 +362,7 @@ class _SystemDocumentNote extends StatelessWidget {
   Widget build(BuildContext context) => const NoticeBanner(
     key: Key('system-document-note'),
     tone: StatusTone.info,
-    icon: Icons.lock_outline,
+    icon: DsIcons.lock,
     strip: true,
     text:
         'Службовий документ: його формує програма (наприклад, під час '
@@ -383,9 +383,7 @@ class _BusinessStateStrip extends StatelessWidget {
   Widget build(BuildContext context) => NoticeBanner(
     key: const Key('business-state-strip'),
     tone: toneOfOutcome(state.outcome),
-    icon: state.outcome == ValueOutcome.done
-        ? Icons.verified_outlined
-        : Icons.info_outline,
+    icon: state.outcome == ValueOutcome.done ? DsIcons.stamp : DsIcons.info,
     strip: true,
     text: [state.label, ?state.hint].join('. '),
   );
@@ -406,7 +404,7 @@ class _AccessLostNote extends StatelessWidget {
     key: const Key('access-lost'),
     tone: StatusTone.error,
     strip: true,
-    icon: Icons.lock_outline,
+    icon: DsIcons.lock,
     text: dirty
         ? 'Немає доступу. $message\nЗапис буде відхилено: набране лишається '
               'у формі, але не збережене.'

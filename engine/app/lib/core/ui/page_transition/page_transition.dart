@@ -1,4 +1,3 @@
-import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../ds/tokens/ds_tokens.dart';
@@ -7,34 +6,30 @@ import '../ds/tokens/ds_tokens.dart';
 /// й вкладки» → «Перехід сторінок»).
 ///
 /// An object page (a document, a catalog card: a route with `builder:`, so a
-/// `MaterialPage`) comes in over the page that opened it. It is opaque from the
-/// first frame and slides in from the right ([DsDuration.pageOpen],
-/// [DsMotion.pageCurve]: short and soft) with a shadow along its left edge.
-/// The page under it moves a quarter of its width to the left and darkens under
-/// a scrim; it never shows through the new one. Going back mirrors this
-/// ([DsDuration.pageClose], [DsMotion.pageReverseCurve]). Only offsets move:
-/// nothing over a page's content is see-through.
+/// `MaterialPage`) opens over the page it was opened from: it is uncovered from
+/// its left edge to its right one ([DsDuration.pageOpen], [DsMotion.pageCurve]),
+/// the way the check mark of the product is written, with an even line at the
+/// moving edge. It is opaque from the first frame, and neither its content nor
+/// the page under it moves, so the eye can read both. Going back mirrors this
+/// ([DsDuration.pageClose], [DsMotion.pageReverseCurve]).
 ///
-/// The page under may be any route. An object page slides by its own secondary
-/// animation, and so does a menu section page ([MenuPage]: it comes without a
-/// transition and moves only under a page above). Any other kind of page gets
-/// the same motion through [delegatedTransition].
+/// The page of a menu section ([MenuPage]) comes without a transition.
 ///
 /// With system animations off ([DsMotion.reduced]), a page appears and
 /// disappears instantly.
-class PageSlideTransitionsBuilder extends PageTransitionsBuilder {
-  const PageSlideTransitionsBuilder();
+class PageWipeTransitionsBuilder extends PageTransitionsBuilder {
+  const PageWipeTransitionsBuilder();
 
   /// The theme's page transitions: this builder on every platform
   /// (`AppTheme.build`).
   static const theme = PageTransitionsTheme(
     builders: {
-      TargetPlatform.android: PageSlideTransitionsBuilder(),
-      TargetPlatform.fuchsia: PageSlideTransitionsBuilder(),
-      TargetPlatform.iOS: PageSlideTransitionsBuilder(),
-      TargetPlatform.linux: PageSlideTransitionsBuilder(),
-      TargetPlatform.macOS: PageSlideTransitionsBuilder(),
-      TargetPlatform.windows: PageSlideTransitionsBuilder(),
+      TargetPlatform.android: PageWipeTransitionsBuilder(),
+      TargetPlatform.fuchsia: PageWipeTransitionsBuilder(),
+      TargetPlatform.iOS: PageWipeTransitionsBuilder(),
+      TargetPlatform.linux: PageWipeTransitionsBuilder(),
+      TargetPlatform.macOS: PageWipeTransitionsBuilder(),
+      TargetPlatform.windows: PageWipeTransitionsBuilder(),
     },
   );
 
@@ -45,57 +40,29 @@ class PageSlideTransitionsBuilder extends PageTransitionsBuilder {
   Duration get reverseTransitionDuration => DsDuration.pageClose;
 
   @override
-  DelegatedTransitionBuilder? get delegatedTransition => _under;
-
-  /// Moves a page of another kind under an incoming one: it is already in place
-  /// ([kAlwaysCompleteAnimation]) and moves only with the page above
-  /// ([secondaryAnimation]). It stays on the shell as at rest: a separate fill
-  /// just for the transition would move the ink of its tiles off the shell's
-  /// material midway.
-  static Widget? _under(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    bool allowSnapshotting,
-    Widget? child,
-  ) => _PageSlide(
-    animation: kAlwaysCompleteAnimation,
-    secondaryAnimation: secondaryAnimation,
-    backdrop: false,
-    child: child ?? const SizedBox.shrink(),
-  );
-
-  @override
   Widget buildTransitions<T>(
     PageRoute<T> route,
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _PageSlide(
-    animation: animation,
-    secondaryAnimation: secondaryAnimation,
-    child: child,
-  );
+  ) => _PageWipe(animation: animation, child: child);
 }
 
 /// The page of a menu section (`pageBuilder:` of its route: a journal, a
 /// catalog list, a report, the shell itself). It appears instantly, without a
-/// transition, and moves under an object page that comes in over it, as
-/// described in [PageSlideTransitionsBuilder].
+/// transition, and stays in its place under an object page that opens over it.
 ///
-/// go_router's `NoTransitionPage` does not work here. Under an incoming page it
-/// gets its motion from that page
-/// ([PageSlideTransitionsBuilder.delegatedTransition]), and Flutter wraps the
-/// transitions of the page under in it only while the page above moves
+/// go_router's `NoTransitionPage` does not work here. While a page opens over
+/// it, Flutter wraps its transitions in those the page above delegates
 /// (`ModalRoute._buildFlexibleTransitions`). So the tree of the page under
 /// changes at the start and end of every transition: its global key moves the
 /// page to a new place in the tree, and every widget in it that reads an
 /// inherited widget (the theme, the screen size) is rebuilt. The first frame of
 /// opening a document over a journal of documents then took 45–60 ms, against a
-/// frame of 16. Here the page under has the same tree at rest and in motion:
-/// only its offset and scrim change. `test/architecture/menu_page_test.dart`
-/// keeps `NoTransitionPage` out of `lib/`.
+/// frame of 16. Here the page under has the same tree at rest and under a
+/// moving page. `test/architecture/menu_page_test.dart` keeps
+/// `NoTransitionPage` out of `lib/`.
 class MenuPage<T> extends Page<T> {
   const MenuPage({
     required this.child,
@@ -188,15 +155,19 @@ class _SectionRoute<T> extends PageRoute<T> {
     _applyStale();
   }
 
-  /// This route draws its own motion under a page above ([buildTransitions])
-  /// and never takes what that page delegates, so its tree does not change when
-  /// a page comes in or goes.
+  /// This route never takes what the page above delegates, so its tree does not
+  /// change when a page opens or goes.
   @override
   DelegatedTransitionBuilder? get receivedTransition => null;
 
   @override
   set receivedTransition(DelegatedTransitionBuilder? _) {}
 
+  /// The page has its own material, transparent over the shell: the ink of its
+  /// tiles is drawn with the page itself. On the material of the shell it would
+  /// be drawn also while the page lies out of sight under another one, and with
+  /// a page of an object opened by its address, before the page under it was
+  /// ever laid out.
   @override
   Widget buildPage(
     BuildContext context,
@@ -205,7 +176,7 @@ class _SectionRoute<T> extends PageRoute<T> {
   ) => Semantics(
     scopesRoute: true,
     explicitChildNodes: true,
-    child: _page.child,
+    child: Material(type: MaterialType.transparency, child: _page.child),
   );
 
   @override
@@ -214,41 +185,24 @@ class _SectionRoute<T> extends PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _PageSlide(
-    animation: kAlwaysCompleteAnimation,
-    secondaryAnimation: secondaryAnimation,
-    backdrop: false,
-    child: child,
-  );
+  ) => child;
 }
 
-/// A page in motion: [animation] brings it in from the right, and
-/// [secondaryAnimation] (a page coming in above) moves it left and darkens it.
-/// The tree is the same at rest and in motion, so the page's state survives the
-/// start and end of a transition.
-class _PageSlide extends StatefulWidget {
-  const _PageSlide({
-    required this.animation,
-    required this.secondaryAnimation,
-    required this.child,
-    this.backdrop = true,
-  });
+/// A page being uncovered from its left edge as [animation] runs. The tree is
+/// the same at rest and in motion, so the page's state survives the start and
+/// end of a transition.
+class _PageWipe extends StatefulWidget {
+  const _PageWipe({required this.animation, required this.child});
 
   final Animation<double> animation;
-  final Animation<double> secondaryAnimation;
   final Widget child;
 
-  /// Whether the page has its own material in the page colour: an object page
-  /// does, at rest too.
-  final bool backdrop;
-
   @override
-  State<_PageSlide> createState() => _PageSlideState();
+  State<_PageWipe> createState() => _PageWipeState();
 }
 
-class _PageSlideState extends State<_PageSlide> {
-  late CurvedAnimation _enter;
-  late CurvedAnimation _under;
+class _PageWipeState extends State<_PageWipe> {
+  late CurvedAnimation _shown;
 
   static CurvedAnimation _curved(Animation<double> parent) => CurvedAnimation(
     parent: parent,
@@ -259,27 +213,20 @@ class _PageSlideState extends State<_PageSlide> {
   @override
   void initState() {
     super.initState();
-    _enter = _curved(widget.animation);
-    _under = _curved(widget.secondaryAnimation);
+    _shown = _curved(widget.animation);
   }
 
   @override
-  void didUpdateWidget(_PageSlide old) {
+  void didUpdateWidget(_PageWipe old) {
     super.didUpdateWidget(old);
-    if (old.animation != widget.animation) {
-      _enter.dispose();
-      _enter = _curved(widget.animation);
-    }
-    if (old.secondaryAnimation != widget.secondaryAnimation) {
-      _under.dispose();
-      _under = _curved(widget.secondaryAnimation);
-    }
+    if (old.animation == widget.animation) return;
+    _shown.dispose();
+    _shown = _curved(widget.animation);
   }
 
   @override
   void dispose() {
-    _enter.dispose();
-    _under.dispose();
+    _shown.dispose();
     super.dispose();
   }
 
@@ -287,49 +234,32 @@ class _PageSlideState extends State<_PageSlide> {
   Widget build(BuildContext context) {
     final still = DsMotion.reduced(context);
     final theme = Theme.of(context);
-    final scrim = theme.colorScheme.scrim;
+    final edge = theme.colorScheme.outlineVariant;
     return AnimatedBuilder(
-      animation: Listenable.merge([_enter, _under]),
+      animation: _shown,
       // An object page has the page colour behind it from the first frame,
       // since the screens themselves are transparent over the shell. It is a
       // material rather than a plain fill because the ink and hover of its
       // tiles are painted on it (a fill would hide them).
-      child: widget.backdrop
-          ? Material(color: theme.scaffoldBackgroundColor, child: widget.child)
-          : widget.child,
+      child: Material(
+        color: theme.scaffoldBackgroundColor,
+        child: widget.child,
+      ),
       builder: (context, page) {
-        // Without animations: in place, or gone once it goes back.
-        final enter = still
+        // Without animations: there, or gone once it goes back.
+        final shown = still
             ? switch (widget.animation.status) {
                 AnimationStatus.reverse || AnimationStatus.dismissed => 0.0,
                 _ => 1.0,
               }
-            : _enter.value;
-        final under = still ? 0.0 : _under.value;
-        final moving = enter < 1 || under > 0;
+            : _shown.value;
         return ClipRect(
-          // While moving, nothing leaves the page area (the side menu stays
-          // clean); at rest there is no clip, so it costs no layer.
-          clipBehavior: moving ? Clip.hardEdge : Clip.none,
-          child: _PageOffset(
-            translation: Offset(1 - enter - DsMotion.pageUnderShift * under, 0),
-            child: CustomPaint(
-              painter: _EdgeShadow(
-                enter < 1 && !still
-                    ? scrim.withValues(alpha: DsMotion.pageEdgeShade)
-                    : null,
-              ),
-              // The scrim is painted rather than added as a decoration: a
-              // coloured `DecoratedBox` between a `ListTile` and its material
-              // trips Flutter's check for hidden tile ink (the ink is not
-              // hidden: the scrim lies in front of the page).
-              foregroundPainter: PageScrimPainter(
-                under > 0
-                    ? scrim.withValues(alpha: DsMotion.pageUnderShade * under)
-                    : null,
-              ),
-              child: page,
-            ),
+          clipper: PageWipe(shown),
+          // At rest there is no clip, so it costs no layer.
+          clipBehavior: shown < 1 ? Clip.hardEdge : Clip.none,
+          child: CustomPaint(
+            foregroundPainter: _WipeEdge(shown, edge),
+            child: page,
           ),
         );
       },
@@ -337,87 +267,43 @@ class _PageSlideState extends State<_PageSlide> {
   }
 }
 
-/// The offset ([FractionalTranslation]) of a moving page that may never have
-/// been laid out. A page that is under an opaque one from the start (a section
-/// page under a document or report opened by its address) is offstage and has
-/// no size. The ink of its tiles lies on the shell's material, which asks for
-/// each tile's transform whenever it paints (`InkFeature`). A plain
-/// [FractionalTranslation] throws there, and then none of the shell is painted
-/// in that frame. This one does not paint the ink of a page never laid out,
-/// just as nothing else of an offstage page is painted.
-class _PageOffset extends SingleChildRenderObjectWidget {
-  const _PageOffset({required this.translation, super.child});
+/// The part of a page that is uncovered: its left [shown] (0…1).
+class PageWipe extends CustomClipper<Rect> {
+  const PageWipe(this.shown);
 
-  final Offset translation;
+  final double shown;
 
   @override
-  RenderFractionalTranslation createRenderObject(BuildContext context) =>
-      _RenderPageOffset(translation: translation);
+  Rect getClip(Size size) =>
+      Rect.fromLTWH(0, 0, size.width * shown, size.height);
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderFractionalTranslation renderObject,
-  ) => renderObject.translation = translation;
+  bool shouldReclip(PageWipe old) => old.shown != shown;
 }
 
-class _RenderPageOffset extends RenderFractionalTranslation {
-  _RenderPageOffset({required super.translation});
+/// The even line at the moving edge of a page being uncovered; nothing at rest.
+class _WipeEdge extends CustomPainter {
+  const _WipeEdge(this.shown, this.color);
 
-  @override
-  bool paintsChild(RenderBox child) => hasSize && super.paintsChild(child);
-
-  @override
-  void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    if (hasSize) super.applyPaintTransform(child, transform);
-  }
-}
-
-/// The shadow an incoming page casts to its left, on the page under it;
-/// none at rest ([color] `null`).
-class _EdgeShadow extends CustomPainter {
-  const _EdgeShadow(this.color);
-
-  final Color? color;
+  final double shown;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = color;
-    if (c == null) return;
-    final rect = Rect.fromLTWH(
-      -DsMotion.pageEdgeShadow,
-      0,
-      DsMotion.pageEdgeShadow,
-      size.height,
-    );
+    if (shown <= 0 || shown >= 1) return;
     canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(colors: [c.withValues(alpha: 0), c])
-            .createShader(rect),
+      Rect.fromLTWH(
+        size.width * shown - DsLine.rule,
+        0,
+        DsLine.rule,
+        size.height,
+      ),
+      Paint()..color = color,
     );
   }
 
   @override
-  bool shouldRepaint(_EdgeShadow old) => old.color != color;
-}
-
-/// The scrim over a page under an incoming one ([DsMotion.pageUnderShade]
-/// at most); nothing at rest ([color] `null`).
-class PageScrimPainter extends CustomPainter {
-  const PageScrimPainter(this.color);
-
-  final Color? color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = color;
-    if (c == null) return;
-    canvas.drawRect(Offset.zero & size, Paint()..color = c);
-  }
-
-  @override
-  bool shouldRepaint(PageScrimPainter old) => old.color != color;
+  bool shouldRepaint(_WipeEdge old) => old.shown != shown || old.color != color;
 }
 
 /// Tells a [State] whether its page has come in: [pageEntered] turns true when

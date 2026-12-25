@@ -1,7 +1,7 @@
-// Tests `DsEnter`: a block of a page becomes visible and rises into its place
-// when it is first shown, the blocks one after another; it takes taps from the
-// first frame and moves only once. A block on a route that is itself coming in
-// does not move a second time, and with system animations off nothing moves.
+// Tests `DsEnter`: the content of a page becomes visible in its place when it is
+// first shown (nothing flies in); it takes taps from the first frame and does so
+// only once. Content on a route that is itself coming in does not fade a second
+// time, and with system animations off nothing moves.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/theme/app_theme.dart';
@@ -36,13 +36,13 @@ void main() {
     await tester.pumpWidget(page('перший'));
     final block = _blocks(tester).single;
     expect(block.presence, 0);
-    expect(block.rise, DsMotion.blockRise);
+    expect(block.rise, 0);
     await block.tapWithoutSettle();
     expect(taps, 1);
 
     await tester.pump(DsDuration.blockIn ~/ 4);
     expect(block.presence, inExclusiveRange(0, 1));
-    expect(block.rise, inExclusiveRange(0, DsMotion.blockRise));
+    expect(block.rise, 0);
     expect(block.isComposited, isTrue);
 
     await tester.pump(DsDuration.blockIn);
@@ -57,33 +57,6 @@ void main() {
     await tester.pump();
     expect(block.isMoving, isFalse);
     expect(block.presence, 1);
-  });
-
-  testWidgets('the blocks of a page start one after another, and the whole '
-      'page is in within the time of a page', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        Column(
-          children: [
-            for (var i = 0; i < 9; i++)
-              DsEnter(index: i, child: const SizedBox(height: 10, width: 10)),
-          ],
-        ),
-      ),
-    );
-    await tester.pump(DsDuration.blockIn - DsDuration.blockStep);
-    final blocks = _blocks(tester);
-    for (var i = 1; i <= DsMotion.blockSteps; i++) {
-      expect(
-        blocks[i].presence,
-        lessThan(blocks[i - 1].presence),
-        reason: '$i',
-      );
-    }
-    // The blocks far down the page start together with the last step.
-    expect(blocks.last.presence, blocks[DsMotion.blockSteps].presence);
-    await tester.pump(DsDuration.blockStep * (DsMotion.blockSteps + 1));
-    expect(blocks.every((b) => b.presence == 1), isTrue);
   });
 
   testWidgets('with system animations off a block is simply there', (

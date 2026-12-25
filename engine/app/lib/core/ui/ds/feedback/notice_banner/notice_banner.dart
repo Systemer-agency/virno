@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../diagnostics/client_diagnostics.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_shape.dart';
@@ -33,9 +34,8 @@ abstract final class DsNotice {
   static const double gap = DsSpace.md;
 
   /// The inset of a bar ([NoticeBanner.bar]) from each of its edges and between
-  /// its actions: with one line of content, the bar is as high as the program's
-  /// top bar ([DsSize.topBar]).
-  static const double barInset = (DsSize.topBar - lineHeight) / 2;
+  /// its actions.
+  static const double barInset = DsSpace.md;
 
   /// Padding of a bar: [barInset] on every side.
   static const barPadding = EdgeInsets.all(barInset);
@@ -51,11 +51,11 @@ abstract final class DsNotice {
 
 /// Default icon of a banner of [tone].
 IconData noticeIconOf(StatusTone tone) => switch (tone) {
-  StatusTone.success => Icons.check_circle_outline,
-  StatusTone.warning => Icons.warning_amber_outlined,
-  StatusTone.error => Icons.error_outline,
-  StatusTone.info || StatusTone.neutral => Icons.info_outline,
-  StatusTone.pending => Icons.schedule,
+  StatusTone.success => DsIcons.check,
+  StatusTone.warning => DsIcons.warning,
+  StatusTone.error => DsIcons.error,
+  StatusTone.info || StatusTone.neutral => DsIcons.info,
+  StatusTone.pending => DsIcons.clock,
 };
 
 /// [details] without repeats: each line once, none that only repeats
@@ -99,10 +99,9 @@ List<String> distinctDetails(String text, Iterable<String> details) {
 /// [strip] is a banner across the whole width of a form or panel, flush with
 /// its edges (no corner radius); otherwise it is a rounded box inside a page,
 /// card or dialog. [dense] is the compact variant for panels and dialogs:
-/// caption text, a smaller icon, less padding. [bar] is a strip above the
-/// program's top bar and as high as it ([DsSize.topBar]): its icon, text and
-/// actions (a field and a button) are [DsNotice.barInset] from every edge and
-/// from each other.
+/// caption text, a smaller icon, less padding. [bar] is a strip over
+/// the whole window: its icon, text and actions (a field and a button) are
+/// [DsNotice.barInset] from every edge and from each other.
 ///
 /// The [key] is on the banner itself; keys of [actions] stay on the buttons.
 /// Semantics: the message of a banner with a text key is `status:<key>`; an
@@ -145,7 +144,7 @@ class NoticeBanner extends StatelessWidget {
   final bool strip;
   final bool dense;
 
-  /// A strip as high as the top bar, its parts [DsNotice.barInset] apart.
+  /// A strip over the window, its parts [DsNotice.barInset] apart.
   final bool bar;
 
   /// A part of [text] shown bold.
@@ -196,7 +195,7 @@ class NoticeBanner extends StatelessWidget {
             key: closeKey,
             tooltip: 'Закрити',
             onPressed: onClose,
-            icon: Icon(Icons.close, color: fg),
+            icon: Icon(DsIcons.close, color: fg),
           ),
         ),
     ];

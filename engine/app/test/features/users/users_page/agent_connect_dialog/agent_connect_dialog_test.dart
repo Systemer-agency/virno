@@ -20,6 +20,7 @@ import 'package:oblik/core/json.dart';
 import 'package:oblik/core/modules/client_module.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/core/ui/app_dialog/app_dialog.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/bug_report/bug_report_scope.dart';
 import 'package:oblik/features/users/agent_tokens_api.dart';
 import 'package:oblik/features/users/users_page/agent_connect_dialog/agent_connect_dialog.dart';
@@ -115,7 +116,7 @@ final _channelModule = ClientModule(
               c.copyButton(
                 id: 'copy-test-channel',
                 label: 'Скопіювати канал',
-                icon: Icons.link,
+                icon: DsIcons.link,
                 text: '$url ${c.token}',
                 what: 'Канал',
                 autofocus: c.autofocus,

@@ -424,6 +424,7 @@ class TreeTableState<T> extends State<TreeTable<T>> {
     return GridColumn<TreeRow<T>>(
       role: c.role,
       sample: c.sample,
+      strong: c.strong,
       label: c.label,
       value: (r) => c.value(r.node),
       builder: tree
@@ -497,7 +498,7 @@ class _TreeCell<T> extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: onToggle,
               child: Icon(
-                row.open ? Icons.expand_more : Icons.chevron_right,
+                row.open ? DsIcons.chevronDown : DsIcons.chevronRight,
                 size: DsSchema.toggle,
                 color: scheme.onSurfaceVariant,
               ),

@@ -63,7 +63,7 @@ void _bannerOver(TestApp app) => unawaited(
 /// A catalog card over the page (a phone page): [_title].
 final _cardAction = TopBarAction(
   id: 'test_card',
-  icon: Icons.badge_outlined,
+  icon: DsIcons.badge,
   tooltip: 'Відкрити картку',
   activator: const SingleActivator(
     LogicalKeyboardKey.f11,
@@ -84,7 +84,7 @@ final _cardAction = TopBarAction(
 /// with its «Закрити».
 final _fullAction = TopBarAction(
   id: 'test_full',
-  icon: Icons.fullscreen,
+  icon: DsIcons.open,
   tooltip: 'Відкрити повне вікно',
   activator: const SingleActivator(
     LogicalKeyboardKey.f10,
@@ -113,7 +113,7 @@ final _dialogText = TextEditingController();
 /// A separate action (Ctrl+Shift+F12) that opens [_title].
 final _dialogAction = TopBarAction(
   id: 'test_dialog',
-  icon: Icons.open_in_new,
+  icon: DsIcons.open,
   tooltip: 'Відкрити вікно',
   activator: const SingleActivator(
     LogicalKeyboardKey.f12,
@@ -216,7 +216,7 @@ void main() {
         extra: [
           shellDock.add(plain),
           shellTopBarAction.add(
-            TopBarAction.openDock(plain, icon: Icons.widgets_outlined),
+            TopBarAction.openDock(plain, icon: DsIcons.module),
           ),
         ],
       );
@@ -408,7 +408,7 @@ void main() {
         extra: [
           shellDock.add(asking),
           shellTopBarAction.add(
-            TopBarAction.openDock(asking, icon: Icons.help_outline),
+            TopBarAction.openDock(asking, icon: DsIcons.help),
           ),
         ],
       );

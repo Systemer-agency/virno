@@ -139,7 +139,7 @@ class _SpecState extends State<_Spec> {
         AppAction(
           id: 'copySpec',
           label: 'Копіювати',
-          icon: Icons.copy,
+          icon: DsIcons.copy,
           shortcut: copyShortcut,
           primary: true,
           hint: 'Увесь текст відповіді',

@@ -1,6 +1,8 @@
-// The top bar spans the whole window width and lays out again immediately when
-// the window is resized; the search, bug report and menu buttons stay at its
-// right edge (at 1440 and 1920 they must not stop near x≈1290–1370).
+// What every page has at hand: the organization, its database, the month, the
+// search and the buttons of the shell. A wide window has the first four at the
+// head of the side panel, one under another, and the buttons on the line of the
+// page's title, at the right edge of the window at every width; a narrow one has
+// all of them on one bar.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
@@ -14,35 +16,39 @@ import '../../../support/fixtures_auth.dart';
 import '../../../support/test_app.dart';
 
 void main() {
-  testWidgets('the top bar fills the window width at every size', (
-    tester,
-  ) async {
-    final app = await pumpApp(tester, standardRpc());
-    final topBar = app.screen.topBar;
-    // One window resized live through the sizes of the checks.
-    for (final size in const [
-      Size(1280, 700),
-      Size(1440, 900),
-      Size(1920, 1080),
-      Size(2560, 1440),
-      Size(1440, 900),
-    ]) {
-      tester.view.physicalSize = size;
-      await tester.pumpAndSettle();
-      final bar = topBar.rect;
-      expect(bar.right, size.width, reason: '$size');
-      // The bar's horizontal padding is 12 px.
-      final menu = topBar.appMenu.rect;
-      expect(menu.right, closeTo(size.width - 12, 1), reason: '$size');
-      final search = topBar.paletteButton.rect;
-      // «Повідомити про проблему» sits between the search and «⋮»: «Тема»
-      // and «Можливості програми» are items of «⋮»
-      final bug = topBar.bugReportButton.rect;
-      expect(bug.left - search.right, lessThan(16), reason: '$size');
-      expect(bug.right, lessThanOrEqualTo(menu.left + 1), reason: '$size');
-      expect(menu.left - bug.right, lessThan(8), reason: '$size');
-    }
-  });
+  testWidgets(
+    'the buttons of the shell stay at the right edge of the window at '
+    'every size, on the line of the title of the page',
+    (tester) async {
+      final app = await pumpApp(tester, standardRpc());
+      final topBar = app.screen.topBar;
+      // One window resized live through the sizes of the checks.
+      for (final size in const [
+        Size(1280, 700),
+        Size(1440, 900),
+        Size(1920, 1080),
+        Size(2560, 1440),
+        Size(1440, 900),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        final bar = topBar.rect;
+        expect(bar.right, size.width, reason: '$size');
+        final menu = topBar.appMenu.rect;
+        expect(
+          menu.right,
+          closeTo(size.width - DsSpace.md, 1),
+          reason: '$size',
+        );
+        expect(menu.center.dy, closeTo(bar.center.dy, 1), reason: '$size');
+        // «Повідомити про проблему» is beside «⋮»: «Тема» and «Можливості
+        // програми» are items of «⋮».
+        final bug = topBar.bugReportButton.rect;
+        expect(bug.right, lessThanOrEqualTo(menu.left + 1), reason: '$size');
+        expect(menu.left - bug.right, lessThan(8), reason: '$size');
+      }
+    },
+  );
 
   testWidgets(
     '«Тема» and «Можливості програми» are the first items of «⋮» at any width, not buttons of the bar',
@@ -76,18 +82,50 @@ void main() {
     },
   );
 
-  testWidgets('the top bar shows the base, organization, period and status', (
+  testWidgets('a wide window has no bar: the organization, its base, the month '
+      'and the search stand at the head of the side panel, over the sections', (
     tester,
   ) async {
     final app = await pumpApp(tester, standardRpc());
     final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
+    expect(bar.isInPanel, isTrue);
     expect(bar.baseButton, showsText('База: demo.db'));
     expect(bar.organization, showsText('ТОВ «Приклад Трейд»'));
     expect(bar.period, showsText('Березень 2026'));
     expect(bar.liveStatus, isShown);
-    // Bar order: the database, organization and period on the left.
-    expect(bar.baseButton.rect.left, lessThan(bar.organization.rect.left));
+    final panel = app.shell.sideNavigation.rect;
+    final parts = [
+      bar.organization.rect,
+      bar.baseButton.rect,
+      bar.period.rect,
+      bar.paletteButton.rect,
+      app.shell.navEntry(app.shell.sections.first).rect,
+      bar.liveStatus.rect,
+    ];
+    for (final (i, part) in parts.indexed) {
+      expect(part.left, greaterThanOrEqualTo(panel.left), reason: '$i');
+      expect(part.right, lessThanOrEqualTo(panel.right), reason: '$i');
+      if (i > 0) {
+        expect(part.top, greaterThanOrEqualTo(parts[i - 1].bottom - 1));
+      }
+    }
+  });
+
+  testWidgets('a narrow window has them on one bar over the page', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      standardRpc(),
+      window: const Size(1040, 800),
+    );
+    final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
+    expect(bar.isInPanel, isFalse);
+    expect(bar.organization, showsText('ТОВ «Приклад Трейд»'));
+    expect(bar.period, showsText('Березень 2026'));
+    expect(bar.liveStatus, isShown);
     expect(bar.organization.rect.left, lessThan(bar.period.rect.left));
+    expect(bar.period.rect.right, lessThan(bar.appMenu.rect.left));
   });
 
   group('«Чекаємо на завершення операції іншого користувача…»', () {
@@ -128,7 +166,17 @@ void main() {
         bar.waitingNotice.label,
         'Чекаємо на завершення операції іншого користувача…',
       );
-      expect(bar.waitingNotice.tone, StatusTone.pending);
+      expect(
+        bar.waitingNotice.tooltip,
+        contains('щойно база звільниться: програма повторює його сама'),
+      );
+      // A narrow window says the same on its bar.
+      tester.view.physicalSize = const Size(1000, 800);
+      await tester.pumpAndSettle();
+      expect(bar.isInPanel, isFalse);
+      expect(bar.waitingNotice, isShown);
+      tester.view.physicalSize = const Size(1280, 700);
+      await tester.pumpAndSettle();
 
       rpc.tellRetry(done('r1', 'doc.post'));
       await tester.pumpAndSettle();

@@ -50,7 +50,7 @@ class CommunityLinksLine extends ConsumerWidget {
               key: const Key('community-github'),
               onPressed: () =>
                   unawaited(_open(context, ref, communityGithubUrl)),
-              icon: const Icon(Icons.open_in_new),
+              icon: const Icon(DsIcons.open),
               label: const Text('GitHub'),
             ),
             Text(githubHint, style: muted),

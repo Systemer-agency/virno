@@ -1,7 +1,8 @@
-// The program's fonts in a test (pubspec.yaml `fonts:`): Liberation Sans for
-// the text, Liberation Mono for `DsFont.mono` and the Material icons. Without
-// them a test draws every glyph as a square of the font size («FlutterTest»),
-// so text is twice as wide as the accountant sees it. A check of what a screen
+// The program's fonts in a test (pubspec.yaml `fonts:`): Virno Sans for the
+// text (`DsFont.text`) with Liberation Sans behind it (`DsFont.fallback`),
+// Liberation Mono for `DsFont.mono`, the icons of virno and those of the
+// widgets of Flutter. Without them a test draws every glyph as a square of the
+// font size («FlutterTest»), so text is twice as wide as the accountant sees it. A check of what a screen
 // cuts off (`test/harness_core/clipping.dart`, the run of the screens) has to
 // measure the program's text.
 import 'package:flutter/services.dart';
@@ -18,6 +19,12 @@ Future<void> loadAppFonts() async {
     await loader.load();
   }
 
+  await family('Virno Sans', const [
+    'VirnoSans-Regular.ttf',
+    'VirnoSans-SemiBold.ttf',
+    'VirnoSans-Bold.ttf',
+  ]);
+  await family('VirnoIcons', const ['VirnoIcons.ttf']);
   await family('Liberation Sans', const [
     'LiberationSans-Regular.ttf',
     'LiberationSans-Bold.ttf',
@@ -28,8 +35,8 @@ Future<void> loadAppFonts() async {
     'LiberationMono-Regular.ttf',
     'LiberationMono-Bold.ttf',
   ]);
-  // The glyphs of the icons (`uses-material-design`): without them an icon is
-  // drawn in a fallback font taller than its box.
+  // The glyphs of the widgets of Flutter (`uses-material-design`): without them
+  // an icon is drawn in a fallback font taller than its box.
   final icons = FontLoader('MaterialIcons')
     ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
   await icons.load();

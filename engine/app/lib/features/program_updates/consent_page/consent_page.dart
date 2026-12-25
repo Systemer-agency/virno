@@ -113,7 +113,11 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
               constraints: const BoxConstraints(maxWidth: _width),
               child: TitledCard(
                 title: ConsentPage.title,
-                mark: const BrandLogo(key: Key('consent-logo'), height: 38),
+                mark: const BrandLogo(
+                  key: Key('consent-logo'),
+                  height: 48,
+                  writes: true,
+                ),
                 child: ActionHost(
                   actions: [
                     AppAction(

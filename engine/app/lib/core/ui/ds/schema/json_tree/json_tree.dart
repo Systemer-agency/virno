@@ -11,6 +11,7 @@ import '../../../typed_ahead.dart';
 import '../../buttons/toolbar_icon_button/toolbar_icon_button.dart';
 import '../../fields/search_field/search_field.dart';
 import '../../grid/grid_style.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_syntax.dart';
 import '../../tokens/ds_text.dart';
@@ -602,7 +603,6 @@ class JsonTreeState extends State<JsonTree> {
                           query: _hitIds.contains(row.id) ? _query : '',
                           syntax: syntax,
                           color: style.rowColor(
-                            position,
                             selected: row.id == _cursorId,
                             focused: focused,
                           ),
@@ -736,7 +736,7 @@ class _SearchBar extends StatelessWidget {
                       shift: true,
                     ),
                   ),
-                  icon: Icons.keyboard_arrow_up,
+                  icon: DsIcons.chevronUp,
                   inTabOrder: false,
                   onPressed: hits == 0 ? null : onPrevious,
                 ),
@@ -747,7 +747,7 @@ class _SearchBar extends StatelessWidget {
                     'Наступний збіг',
                     const SingleActivator(LogicalKeyboardKey.enter),
                   ),
-                  icon: Icons.keyboard_arrow_down,
+                  icon: DsIcons.chevronDown,
                   inTabOrder: false,
                   onPressed: hits == 0 ? null : onNext,
                 ),
@@ -757,14 +757,14 @@ class _SearchBar extends StatelessWidget {
           ToolbarIconButton(
             key: const Key('json-tree-expand'),
             tooltip: 'Розгорнути все',
-            icon: Icons.unfold_more,
+            icon: DsIcons.expandAll,
             inTabOrder: false,
             onPressed: onExpandAll,
           ),
           ToolbarIconButton(
             key: const Key('json-tree-collapse'),
             tooltip: 'Згорнути все',
-            icon: Icons.unfold_less,
+            icon: DsIcons.collapseAll,
             inTabOrder: false,
             onPressed: onCollapseAll,
           ),
@@ -886,7 +886,7 @@ class _RowView extends StatelessWidget {
                         behavior: HitTestBehavior.opaque,
                         onTap: onToggle,
                         child: Icon(
-                          open ? Icons.expand_more : Icons.chevron_right,
+                          open ? DsIcons.chevronDown : DsIcons.chevronRight,
                           size: DsSchema.toggle,
                           color: scheme.onSurfaceVariant,
                         ),

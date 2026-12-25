@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,93 +8,218 @@ import '../../theme/theme_variant.dart';
 import '../app_dialog/app_dialog.dart';
 import '../ds/ds.dart';
 
-/// The client's theme picker («Вибір теми»), a drop-down. The same list
-/// everywhere: every theme in the registry ([AppThemeVariant.values]) by name,
-/// with a check on the current one. No colour samples: a theme shows itself as
-/// soon as it is chosen.
+/// The client's theme picker («Вибір теми»). The same choice everywhere: every
+/// theme in the registry ([AppThemeVariant.values]) by name, with a check on the
+/// current one.
 ///
-/// * [ThemePicker.field]: the field of «Налаштування інтерфейсу», the name of
-///   the current theme with a drop-down arrow;
-/// * [showThemeSheet]: the same list in a window (a bottom sheet on a phone),
-///   from the «Тема» item of `⋮` in the top bar at any width.
+/// * [ThemePicker.cards]: the cards of «Налаштування інтерфейсу», each with the
+///   program in miniature in the colours of its theme;
+/// * [showThemeSheet]: the names in a window (a bottom sheet on a phone), from
+///   the «Тема» item of `⋮` in the top bar at any width.
 ///
-/// The list opens on the current theme. Keyboard: Tab to the field, Enter
-/// opens, ↓ / ↑ move, Enter chooses, Esc closes ([ArrowMenu]). A choice applies
-/// immediately and is kept where the theme is kept ([themeVariantProvider],
-/// `ui.theme` of this computer).
+/// Keyboard: Tab to the cards, the arrows move between them, Enter chooses. A choice
+/// applies immediately and is kept where the theme is kept
+/// ([themeVariantProvider], `ui.theme` of this computer).
 class ThemePicker extends ConsumerWidget {
-  /// The field in the settings.
-  const ThemePicker.field({super.key});
+  /// The cards in the settings.
+  const ThemePicker.cards({super.key});
 
-  /// The tooltip and the name of the choice.
+  /// The name of the choice.
   static const label = 'Тема';
 
   /// The key of [variant]'s entry in the list.
   static Key optionKey(AppThemeVariant variant) =>
       Key('theme-option-${variant.name}');
 
+  static const double _cardWidth = 176;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(themeVariantProvider);
-    void choose(AppThemeVariant v) =>
-        unawaited(ref.read(themeVariantProvider.notifier).set(v));
-    List<PopupMenuEntry<AppThemeVariant>> items(BuildContext _) => [
-      ArrowMenu<AppThemeVariant>(
-        initialValue: current,
-        entries: [
-          for (final v in AppThemeVariant.values)
-            PopupMenuItem<AppThemeVariant>(
-              key: optionKey(v),
-              value: v,
-              child: withSemanticsId(
-                'option:theme-${v.name}',
-                _ThemeLine(variant: v, current: v == current),
-              ),
-            ),
-        ],
-      ),
-    ];
-    // `action:pref-theme`: the driver and a screen reader find the choice
-    // by its key.
-    final id = actionIdOf(key);
-    final scheme = Theme.of(context).colorScheme;
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: withSemanticsId(
-        id,
-        PopupMenuButton<AppThemeVariant>(
-          tooltip: label,
-          position: PopupMenuPosition.under,
-          onSelected: choose,
-          itemBuilder: items,
-          child: Container(
-            height: DsSize.control,
-            padding: const EdgeInsets.symmetric(horizontal: DsSpace.md),
-            decoration: ShapeDecoration(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(DsShape.of(context).radiusControl),
+    // `action:pref-theme`: the driver and a screen reader find the choice by
+    // its key.
+    return withSemanticsId(
+      actionIdOf(key),
+      ArrowFocus(
+        order: ArrowFocusOrder.reading,
+        child: LayoutBuilder(
+          builder: (context, box) => Wrap(
+            spacing: DsSpace.lg,
+            runSpacing: DsSpace.lg,
+            children: [
+              for (final v in AppThemeVariant.values)
+                withSemanticsId(
+                  'option:theme-${v.name}',
+                  SizedBox(
+                    key: optionKey(v),
+                    // At least two in a line, also on a phone.
+                    width: math.min(
+                      _cardWidth,
+                      (box.maxWidth - DsSpace.lg) / 2,
+                    ),
+                    child: Semantics(
+                      inMutuallyExclusiveGroup: true,
+                      checked: v == current,
+                      child: LiftCard(
+                        isSelected: v == current,
+                        onTap: () => unawaited(
+                          ref.read(themeVariantProvider.notifier).set(v),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _ThemeMiniature(v.spec),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: DsSpace.lg,
+                              ),
+                              child: SizedBox(
+                                height: DsSize.control,
+                                child: _ThemeLine(
+                                  variant: v,
+                                  current: v == current,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                side: BorderSide(color: scheme.outline),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(current.label),
-                const SizedBox(width: DsSpace.xs),
-                Icon(
-                  Icons.arrow_drop_down,
-                  size: DsSize.dropdownIcon,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// The program in a theme, a few strokes of it: the menu with its selected
+/// entry, the page with a title, the main button and a sheet of rows. Drawn in
+/// the colours of [spec], not of the current theme.
+class _ThemeMiniature extends StatelessWidget {
+  const _ThemeMiniature(this.spec);
+
+  final DsThemeSpec spec;
+
+  static const double _height = 104;
+  static const double _menu = 44;
+  static const double _line = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = spec.colors;
+    final scheme = spec.scheme;
+    final corner = spec.shape.radiusCard / 2;
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: _height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: colors.navBackground),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: _menu,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: DsSpace.md,
+                    vertical: DsSpace.lg,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: DsSpace.md,
+                    children: [
+                      _bar(colors.navBrand, 20),
+                      const SizedBox(height: DsSpace.xs),
+                      _bar(
+                        colors.navSelectedBackground,
+                        _menu,
+                        height: _line * 2,
+                      ),
+                      _bar(colors.navMuted, 22),
+                      _bar(colors.navMuted, 18),
+                      _bar(colors.navMuted, 24),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: colors.page),
+                  child: Padding(
+                    padding: const EdgeInsets.all(DsSpace.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: DsSpace.md,
+                      children: [
+                        Row(
+                          children: [
+                            _bar(scheme.onSurface, 34),
+                            const Spacer(),
+                            _bar(
+                              scheme.primary,
+                              26,
+                              height: _line * 2,
+                              radius: spec.shape.radiusControl / 2,
+                            ),
+                          ],
+                        ),
+                        Expanded(
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: scheme.surface,
+                              shape: DsBlockBorder.of(scheme, radius: corner),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(DsSpace.md),
+                              child: Column(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  for (final (width, color) in [
+                                    (30.0, scheme.onSurfaceVariant),
+                                    (44.0, colors.debit),
+                                    (24.0, colors.credit),
+                                  ])
+                                    Row(
+                                      children: [
+                                        _bar(scheme.outlineVariant, width),
+                                        const Spacer(),
+                                        _bar(color, 16),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static Widget _bar(
+    Color color,
+    double width, {
+    double height = _line,
+    double radius = DsRadius.bar,
+  }) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+    child: SizedBox(width: width, height: height),
+  );
 }
 
 /// Shows the theme choice as a bottom sheet on a phone (a window on a tablet or
@@ -140,8 +266,7 @@ class _ThemeList extends ConsumerWidget {
 }
 
 /// A list entry: the name, with a check on the current one. A name that is the
-/// word of the logo («virno») is drawn as the logo in one line, in the text
-/// colour of the entry.
+/// word of the logo («virno») is drawn as the logo.
 class _ThemeLine extends StatelessWidget {
   const _ThemeLine({required this.variant, required this.current});
 
@@ -165,7 +290,7 @@ class _ThemeLine extends StatelessWidget {
       if (current) ...[
         const SizedBox(width: DsSpace.md),
         Icon(
-          Icons.check,
+          DsIcons.tick,
           size: DsSize.iconMd,
           color: Theme.of(context).colorScheme.primary,
         ),

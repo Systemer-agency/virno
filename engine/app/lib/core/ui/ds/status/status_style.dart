@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/ds_tokens.dart';
@@ -17,6 +19,13 @@ abstract final class DsStatus {
   static const pillPadding = EdgeInsets.symmetric(
     horizontal: DsSpace.sm,
     vertical: DsSpace.xxs,
+  );
+
+  /// The width a badge or a pill takes beside its text: the icon, the gap and
+  /// the padding of the wider of the two (`ColumnRole.status`).
+  static final double aroundLabel = math.max(
+    icon + DsSpace.xs,
+    pillPadding.horizontal + pillIcon + DsSpace.xs,
   );
 
   /// Diameter of a status dot (the connection indicator of the top bar).

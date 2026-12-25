@@ -1,8 +1,8 @@
 <div align="center">
 
 <h1><picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/brand/logos/halochka-litera/logo-inverse.svg">
-<img src="docs/brand/logos/halochka-litera/logo.svg" alt="virno" width="230">
+<source media="(prefers-color-scheme: dark)" srcset="docs/brand/logos/halochka-dovha/logo-inverse.svg">
+<img src="docs/brand/logos/halochka-dovha/logo.svg" alt="virno" width="260">
 </picture></h1>
 
 **Українська бухгалтерія**
@@ -89,7 +89,7 @@
 <td><img src="docs/img/print-form.png" alt="Друкована форма видаткової накладної"><br><sub><b>Видаткова накладна</b> — друкована форма в PDF</sub></td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/img/dashboard.png" alt="Робочий стіл"><br><sub><b>Робочий стіл</b> — стан періоду, закриття року, ключові залишки, непроведені документи, реєстрація податкових накладних</sub></td>
+<td colspan="2"><img src="docs/img/dashboard.png" alt="Робочий стіл"><br><sub><b>Робочий стіл</b> — ключові залишки, непроведені документи, реєстрація податкових накладних, стан періоду, закриття року</sub></td>
 </tr>
 </table>
 

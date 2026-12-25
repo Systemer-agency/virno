@@ -65,7 +65,7 @@ class ErpnStrip extends StatelessWidget {
               StatusTone.neutral => StatusTone.warning,
               final tone => tone,
             },
-      icon: info.isRegistered ? Icons.verified_outlined : Icons.schedule,
+      icon: info.isRegistered ? DsIcons.stamp : DsIcons.clock,
       strip: true,
       text: [
         parts.join(' · '),
@@ -75,7 +75,7 @@ class ErpnStrip extends StatelessWidget {
         TextButton.icon(
           key: const Key('erpn-receipts'),
           onPressed: onReceipts,
-          icon: const Icon(Icons.receipt_outlined),
+          icon: const Icon(DsIcons.receipt),
           label: const Text('Квитанції'),
         ),
       ],

@@ -11,6 +11,7 @@ import '../../../actions/app_commands.dart';
 import '../../../app_dialog/app_dialog.dart'
     show CardPlacement, DialogHost, FillsWindow;
 import '../../../dialog_size.dart';
+import '../../icons/ds_icons.dart';
 import '../app_dialog/app_dialog.dart' show DialogPrimary;
 import '../../buttons/toolbar_icon_button/toolbar_icon_button.dart';
 import '../../page/page_style.dart';
@@ -213,10 +214,9 @@ class _AppCardState extends State<AppCard> {
         key: w._key,
         alignment: Alignment.topLeft,
         insetPadding: EdgeInsets.only(left: box.left, top: box.top),
-        elevation: DsShape.of(context).elevationCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DsShape.of(context).radiusDialog),
-          side: BorderSide(color: scheme.outlineVariant),
+          side: DsShape.of(context).overlaySide(scheme),
         ),
         clipBehavior: Clip.antiAlias,
         child: fills
@@ -235,8 +235,6 @@ class _AppCardState extends State<AppCard> {
       fills: page,
       child: DialogTransition(
         kind: page ? DialogMotionKind.sheet : DialogMotionKind.pop,
-        // A window of the cascade grows from the middle of its top edge.
-        origin: page ? Alignment.center : _originOf(window, placement),
         child: dialog,
       ),
     );
@@ -257,17 +255,6 @@ class _AppCardState extends State<AppCard> {
       container: true,
       explicitChildNodes: true,
       child: keyed,
-    );
-  }
-
-  /// The middle of the top edge of the cascade window, within the area of the
-  /// route ([window]).
-  Alignment _originOf(Size window, CardPlacement placement) {
-    if (window.width <= 0 || window.height <= 0) return Alignment.topCenter;
-    final box = AppCard.boxOf(window, placement, w.size);
-    return Alignment(
-      (box.left + box.width / 2) / window.width * 2 - 1,
-      box.top / window.height * 2 - 1,
     );
   }
 
@@ -330,7 +317,7 @@ class _AppCardState extends State<AppCard> {
             const SizedBox(width: DsSpace.md),
             ToolbarIconButton(
               key: const Key('card-close'),
-              icon: Icons.close,
+              icon: DsIcons.close,
               tooltip: AppCard.closeTooltip(context),
               dense: true,
               inTabOrder: false,
@@ -404,7 +391,7 @@ class _AppCardState extends State<AppCard> {
               IconButton(
                 key: w.cancelKey ?? DsDialog.backKey,
                 tooltip: w.closeLabel,
-                icon: const Icon(Icons.arrow_back),
+                icon: const Icon(DsIcons.arrowLeft),
                 onPressed: w.onClose,
               ),
             ),

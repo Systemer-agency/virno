@@ -82,11 +82,11 @@ void main() {
     await tester.pumpWidget(app(AppThemeVariant.virno));
     expect(fake.colors, [_topBar(AppThemeVariant.virno)]);
 
-    await tester.pumpWidget(app(AppThemeVariant.evening));
+    await tester.pumpWidget(app(AppThemeVariant.treasury));
     await tester.pumpAndSettle();
-    expect(fake.colors.last, _topBar(AppThemeVariant.evening));
+    expect(fake.colors.last, _topBar(AppThemeVariant.treasury));
     expect(
-      _topBar(AppThemeVariant.evening),
+      _topBar(AppThemeVariant.treasury),
       isNot(_topBar(AppThemeVariant.virno)),
     );
   });

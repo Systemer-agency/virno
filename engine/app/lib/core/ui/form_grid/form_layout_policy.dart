@@ -121,9 +121,10 @@ abstract final class FormLayoutPolicy {
   static const mainTitle = 'Основне';
 
   /// A single group flows into several columns only if every column gets at
-  /// least this many rows: with two rows per column the eye reads across, not
-  /// down.
-  static const _minRowsOfSplit = 3;
+  /// least this many rows: a shorter group is read across, line by line, and
+  /// takes fewer lines, so the parameters of a report leave the room to its
+  /// table.
+  static const _minRowsOfSplit = 5;
 
   // ---- groups -----------------------------------------------------------
 
@@ -260,13 +261,43 @@ abstract final class FormLayoutPolicy {
     return n * (checkbox ? DsForm.checkboxChar : DsForm.labelChar);
   }
 
+  /// The buttons a field shows inside itself beside the label: a calendar, the
+  /// arrow of a list; «Відкрити», «Очистити» and «Вибрати» of a reference.
+  static int _buttonsOf(FieldMeta f) => switch (f.kind) {
+    FieldKind.date || FieldKind.period || FieldKind.enum_ => 1,
+    FieldKind.ref || FieldKind.account => 3,
+    FieldKind.string => f.codeOf == null ? 0 : 3,
+    FieldKind.text ||
+    FieldKind.int_ ||
+    FieldKind.decimal ||
+    FieldKind.amount ||
+    FieldKind.qty ||
+    FieldKind.price ||
+    FieldKind.rate ||
+    FieldKind.bool_ ||
+    FieldKind.composite ||
+    FieldKind.analytics ||
+    FieldKind.costAddress ||
+    FieldKind.analyticsSplit => 0,
+  };
+
+  /// The part of the field [f] a label cannot use: the paddings and the
+  /// buttons ([_buttonsOf]).
+  static double _labelChrome(FieldMeta f) {
+    final buttons = _buttonsOf(f);
+    if (buttons == 0) return DsForm.labelChrome;
+    return DsForm.labelChrome +
+        DsForm.labelButton +
+        (buttons - 1) * DsForm.labelNextButton;
+  }
+
   /// Width the label of [f] needs in its field: the text as drawn («Назва
   /// *» of a required one) and the part of the field a label cannot use.
   static double _labelNeeds(FieldMeta f, LabelWidth label) =>
       f.kind == FieldKind.bool_
       ? label(f.label, checkbox: true) + DsForm.checkboxChrome
       : label(f.required ? '${f.label} *' : f.label, checkbox: false) +
-            DsForm.labelChrome;
+            _labelChrome(f);
 
   /// The cell of [field] in a column of [tracks] tracks: the span by kind,
   /// widened until the label is readable; never wider than the column.

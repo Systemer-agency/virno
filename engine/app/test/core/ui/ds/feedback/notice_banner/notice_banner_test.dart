@@ -222,9 +222,7 @@ void main() {
     // bar, which would leave its field and button nearly touching its edges. A
     // bar is as high as the top bar, and its field and button keep the same
     // inset from every edge and from each other.
-    testWidgets('a bar is as high as the top bar, its parts equally apart', (
-      tester,
-    ) async {
+    testWidgets('the parts of a bar are equally apart', (tester) async {
       await _pump(
         tester,
         NoticeBanner(
@@ -233,7 +231,13 @@ void main() {
           bar: true,
           text: 'Це демо',
           actions: [
-            const SizedBox(width: 240, child: TextField(key: Key('bar-field'))),
+            SizedBox(
+              width: 240,
+              child: TextField(
+                key: const Key('bar-field'),
+                decoration: DsFieldStyle.bareDecoration(),
+              ),
+            ),
             OutlinedButton(
               key: const Key('bar-button'),
               onPressed: () {},
@@ -246,7 +250,7 @@ void main() {
       final bar = _banner(tester, const Key('bar'));
       expect(bar.isBar, isTrue);
       expect(bar.actionsUnderMessage, isFalse);
-      expect(bar.size.height, DsSize.topBar);
+      expect(bar.size.height, DsSize.control + DsNotice.barInset * 2);
       expect(bar.borderRadius, BorderRadius.zero);
       final fieldRect = screen
           .byKey(TextFieldHarness.kind, const Key('bar-field'))

@@ -192,7 +192,7 @@ class _HelpSearchResultsState extends ConsumerState<HelpSearchResults> {
           if (features.hasError) _featuresFailed(features.error!),
           ...bookState,
           EmptyState(
-            icon: Icons.search_off,
+            icon: DsIcons.searchOff,
             message: canSearch
                 ? 'За запитом «${_short(query)}» нічого не знайдено. Перевірте '
                       'написання або введіть початок слова: «накладн», '

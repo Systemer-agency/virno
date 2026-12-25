@@ -104,7 +104,7 @@ class SchemaTreeHarness extends Harness {
       find.byWidgetPredicate(
         (w) =>
             w is Icon &&
-            (w.icon == Icons.chevron_right || w.icon == Icons.expand_more),
+            (w.icon == DsIcons.chevronRight || w.icon == DsIcons.chevronDown),
       ),
     );
     if (arrow.evaluate().isEmpty) {

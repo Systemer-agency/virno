@@ -203,7 +203,7 @@ class KeyValueLine extends StatelessWidget {
   /// columns (letters are not affected).
   static TextStyle _valueStyle(Color? color, bool emphasis) => TextStyle(
     color: color,
-    fontWeight: emphasis ? FontWeight.w700 : FontWeight.w500,
+    fontWeight: emphasis ? DsFontWeight.heading : DsFontWeight.regular,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
@@ -219,7 +219,7 @@ class KeyValueLine extends StatelessWidget {
           style: valueStyle,
         );
     final labelStyle = emphasis
-        ? _labelStyle(context).copyWith(fontWeight: FontWeight.w700)
+        ? _labelStyle(context).copyWith(fontWeight: DsFontWeight.heading)
         : _labelStyle(context);
     final id = semanticsId;
     final labelWidget = figureCaption(id, Text(label, style: labelStyle));
@@ -276,7 +276,7 @@ class _StackedPair extends StatelessWidget {
           key: item.key,
           style: TextStyle(
             color: item.color,
-            fontWeight: item.emphasis ? FontWeight.w700 : null,
+            fontWeight: item.emphasis ? DsFontWeight.heading : null,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),

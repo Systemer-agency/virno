@@ -129,20 +129,20 @@ class _EmbeddedReportState extends State<EmbeddedReport> {
         ToolbarIconButton(
           key: Key('${widget.code}-expand-all'),
           tooltip: 'Розгорнути все',
-          icon: Icons.unfold_more,
+          icon: DsIcons.expandAll,
           onPressed: () => setState(() => _collapsed = {}),
         ),
         ToolbarIconButton(
           key: Key('${widget.code}-collapse-all'),
           tooltip: 'Згорнути все',
-          icon: Icons.unfold_less,
+          icon: DsIcons.collapseAll,
           onPressed: () => setState(() => _collapsed = expandablePaths(r.rows)),
         ),
       ],
       OutlinedButton.icon(
         key: Key('${widget.code}-csv'),
         onPressed: () => unawaited(_exportCsv()),
-        icon: const Icon(Icons.download),
+        icon: const Icon(DsIcons.download),
         label: Text(FileFormat.csv.label),
       ),
     ];

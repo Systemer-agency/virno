@@ -128,8 +128,6 @@ extension _DocumentTables on _DocumentFormPageState {
             trailing: toolbar,
           );
     final body = Card(clipBehavior: Clip.antiAlias, child: grid);
-    // Tabs: the table part shown slides in with the same motion as every tab
-    // (AppTabSwitch); the keys do not wait for it.
     final keyed = tables.length == 1
         ? body
         : TabKeys.controlled(
@@ -194,35 +192,35 @@ extension _DocumentTables on _DocumentFormPageState {
         action(
           'Додати рядок',
           AppCommands.create,
-          Icons.add,
+          DsIcons.add,
           (g) => g.addRow(),
           key: const Key('row-add'),
         ),
         action(
           'Скопіювати рядок',
           AppCommands.copy,
-          Icons.content_copy_outlined,
+          DsIcons.copy,
           (g) => g.copyRow(),
           key: const Key('row-copy'),
         ),
         action(
           'Видалити рядок',
           AppCommands.markDeletion,
-          Icons.remove,
+          DsIcons.remove,
           (g) => g.removeRow(),
           key: const Key('row-remove'),
         ),
         action(
           'Перемістити вгору',
           AppCommands.moveRowUp,
-          Icons.arrow_upward,
+          DsIcons.arrowUp,
           (g) => g.moveRow(-1),
           key: const Key('row-up'),
         ),
         action(
           'Перемістити вниз',
           AppCommands.moveRowDown,
-          Icons.arrow_downward,
+          DsIcons.arrowDown,
           (g) => g.moveRow(1),
           key: const Key('row-down'),
         ),

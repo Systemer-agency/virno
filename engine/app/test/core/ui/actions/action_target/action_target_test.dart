@@ -8,11 +8,12 @@ import 'package:oblik/core/ui/actions/action_menu/action_menu.dart';
 import 'package:oblik/core/ui/actions/action_target/action_target.dart';
 import 'package:oblik/core/ui/actions/app_action.dart';
 import 'package:oblik/core/ui/actions/app_commands.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 
 import '../../../../harness_core/harness.dart';
 
 Future<ScreenHarness> _pump(WidgetTester tester, {required bool target}) async {
-  const print = Icon(Icons.print);
+  const print = Icon(DsIcons.print);
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.of(),

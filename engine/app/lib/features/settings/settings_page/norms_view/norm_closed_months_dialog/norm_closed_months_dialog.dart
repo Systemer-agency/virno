@@ -45,7 +45,7 @@ class NormClosedMonthsDialog extends StatelessWidget {
       key: const Key('norm-closed-months-dialog'),
       semanticsId: 'norm-closed-months',
       title: title,
-      icon: touches ? Icons.warning_amber_rounded : null,
+      icon: touches ? DsIcons.warning : null,
       iconTone: StatusTone.warning,
       dismissResult: false,
       dismissAutofocus: danger || !allowed,

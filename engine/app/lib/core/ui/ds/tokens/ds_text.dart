@@ -50,10 +50,18 @@ abstract final class DsText {
       _theme(context).titleMedium ??
       const TextStyle(fontSize: DsFontSize.title);
 
-  /// Page title (18 px).
+  /// Page title (20 px).
   static TextStyle headline(BuildContext context) =>
       _theme(context).titleLarge ??
       const TextStyle(fontSize: DsFontSize.headline);
+
+  /// The one figure a card is about (24 px): strong tabular figures.
+  static TextStyle display(BuildContext context) => headline(context).copyWith(
+    fontSize: DsFontSize.display,
+    fontWeight: DsFontWeight.strong,
+    height: 1.2,
+    fontFeatures: DsFont.tabularFigures,
+  );
 }
 
 /// Modifiers of a text role.

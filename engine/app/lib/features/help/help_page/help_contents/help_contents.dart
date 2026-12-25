@@ -258,7 +258,7 @@ class _HelpContentsState extends ConsumerState<HelpContents> {
             focusNode: focusFor('page-${p.id}', p.id == current),
             label: p.title,
             selected: p.id == current,
-            muted: !(p.orgKinds.isEmpty || p.orgKinds.contains(kind.wire)),
+            muted: !p.concerns(kind),
             trailing: StatusPill(
               tone: switch (p.status) {
                 PageStatus.ready => StatusTone.success,
@@ -462,7 +462,7 @@ class _PartTitle extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                folded ? Icons.chevron_right : Icons.expand_more,
+                folded ? DsIcons.chevronRight : DsIcons.chevronDown,
                 size: DsSize.fieldIcon,
               ),
               const SizedBox(width: DsSpace.xs),
@@ -512,11 +512,11 @@ class HelpTocEntry extends StatelessWidget {
     final scheme = theme.colorScheme;
     final style = small
         ? theme.textTheme.bodySmall?.copyWith(
-            fontWeight: selected ? DsFontWeight.medium : null,
+            fontWeight: selected ? DsFontWeight.strong : null,
           )
         : TextStyle(
             fontWeight: selected ? DsFontWeight.strong : null,
-            color: muted ? scheme.outline : null,
+            color: muted && !selected ? scheme.onSurfaceVariant : null,
           );
     final id = page;
     return withSemanticsId(

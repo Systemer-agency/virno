@@ -24,7 +24,7 @@ void main() {
           actions: [
             DsFieldButton(
               id: 'test-1',
-              icon: Icons.more_horiz,
+              icon: DsIcons.more,
               tooltip: 'Вибрати',
               onPressed: () => chosen++,
             ),

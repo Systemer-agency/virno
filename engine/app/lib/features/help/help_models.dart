@@ -103,6 +103,12 @@ class HelpPageMeta {
   final List<String> modules;
   final List<HelpHeading> headings;
 
+  /// Whether the page concerns an organization of [kind]. The front matter names
+  /// the kinds as the code does (`legal`, `fop`), not as the API ([OrgKind.wire],
+  /// `LEGAL`).
+  bool concerns(OrgKind kind) =>
+      orgKinds.isEmpty || orgKinds.contains(kind.name);
+
   HelpPageMeta merge(HelpPageMeta other) => HelpPageMeta(
     id: id,
     title: title.isNotEmpty ? title : other.title,

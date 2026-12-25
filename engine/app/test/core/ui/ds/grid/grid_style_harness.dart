@@ -17,18 +17,18 @@ typedef GridLook = ({
   FontWeight? headerWeight,
   bool headerColoured,
   bool firstRowSelected,
-  bool secondRowStriped,
+  bool secondRowPlain,
 });
 
-/// What a theme paints on a grid (`GridPaint`, taking no room in the layout):
-/// the vertical rules between columns (of the header, the rows and the footer),
-/// the lines under rows, the bars of a selected row and the rules above a
-/// footer other than its own thin line.
+/// What is painted on a grid (`GridPaint`, taking no room in the layout): the
+/// vertical rules between columns (of the header, the rows and the footer), the
+/// lines under rows, the bars of a selected row and the colours of the lines
+/// above a footer.
 typedef GridLines = ({
   int columnRules,
   int rowRules,
   int selectionBars,
-  Set<GridFooterRule> footerRules,
+  Set<Color> footerRules,
 });
 
 /// Measures a grid engine (`DenseTable`, `ReportTable`, `TableSectionGrid`,
@@ -81,7 +81,7 @@ class GridLookHarness extends Harness {
   /// counted.
   GridLines get lines {
     var columnRules = 0, rowRules = 0, bars = 0;
-    final footer = <GridFooterRule>{};
+    final footer = <Color>{};
     for (final e in descendantsOf(element)) {
       final w = e.widget;
       if (w is! DecoratedBox) continue;
@@ -90,9 +90,7 @@ class GridLookHarness extends Harness {
       if (d.ruleColor != null) columnRules += d.rules.length;
       if (d.underline != null) rowRules++;
       if (d.bar != null) bars++;
-      if (d.overline case final o? when o != GridFooterRule.single) {
-        footer.add(o);
-      }
+      if (d.overline case final o?) footer.add(o);
     }
     return (
       columnRules: columnRules,
@@ -104,9 +102,9 @@ class GridLookHarness extends Harness {
 
   /// Measures the grid: [header] is a header label, [row0] / [row1] texts
   /// of the first two rows (vertically centred in their rows). The colours
-  /// expected behind the header and the selection come from [scheme], the
-  /// stripe from the roles of the theme the grid is drawn in
-  /// (`DsColors.gridStripe`).
+  /// expected behind the header, the selection and a row that is not selected
+  /// (the sheet itself: even lines tell the rows apart, not stripes) come from
+  /// [scheme].
   GridLook look({
     required String header,
     required String row0,
@@ -128,8 +126,7 @@ class GridLookHarness extends Harness {
       headerWeight: style?.fontWeight,
       headerColoured: coloursAround(h).contains(scheme.gridHeader),
       firstRowSelected: coloursAround(r0).contains(scheme.gridSelection),
-      secondRowStriped: coloursAround(r1)
-          .contains(DsColors.of(element).gridStripe),
+      secondRowPlain: coloursAround(r1).contains(scheme.surface),
     );
   }
 }

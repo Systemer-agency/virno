@@ -1,230 +1,125 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../models/sections.dart';
 import '../tokens/ds_colors.dart';
 import '../tokens/ds_shape.dart';
-import '../tokens/ds_tokens.dart';
 import '../tokens/ds_tone.dart';
 import 'ds_theme_spec.dart';
 
-/// «Вечірня» (`AppThemeVariant.evening`), the dark theme, uses the colours of
-/// Monokai, the dark theme of VS Code. It is a warm graphite, not black: the
-/// tables, the fields and the top bar have the colour of the Monokai editor,
-/// the menu that of its side bar (#1E1F1C), the headers, cards and lists its
-/// lighter shades (#49483E); the text is its warm white #F8F8F2. The accents
-/// are the colours of its code: blue #66D9EF (the accent, Дт), yellow #E6DB74
-/// (Кт, the name of the program, the star), orange #FD971F (attention, an empty
-/// required field), green #A6E22E (done), pink #F92672 (errors, made lighter so
-/// that it reads) and purple #AE81FF (pending). They are muted wherever they
-/// fill a large area (the selected row, the containers of the states).
-///
-/// The code stays `evening`, so a previously chosen theme (`ui.theme`) is kept;
-/// the former name «Вечорниці» still finds it in Ctrl+K
-/// (`DsThemeSpec.formerLabels`).
-///
-/// Its shape: soft corners; no shadows (a shadow is not seen on a dark
-/// background, so depth comes from a lighter surface and a line of
-/// `outlineVariant`); a light veil over a covered dialog; page and dialog
-/// titles of regular weight (light text on a dark background looks bolder);
-/// accents of the areas from the Monokai palette, light enough to read on the
-/// dark menu.
-///
-/// Print, the sheet of the print preview and the marks on a screenshot do not
-/// follow a theme (`DsPaper`, `DsMarkup`): the sheet stays white paper.
+/// «Темна» (`AppThemeVariant.evening`): the brand book on ink. The sheets are ink on
+/// a page a step darker, letters and buttons are the paper of the day, and the
+/// check mark is the light green the book keeps for ink.
 abstract final class EveningTheme {
-  // Graphite of Monokai: the page, the surface, the menu and their
-  // lighter steps.
-  static const _page = Color(0xFF22231E); // page, between menu and editor
-  static const _editor = Color(0xFF272822); // surface, top bar: the editor
-  static const _sideBar = Color(0xFF1E1F1C); // menu: the side bar
-  static const _container = Color(0xFF2F302A);
-  static const _lineHighlight = Color(0xFF3E3D32); // grid header, cards
-  static const _selection = Color(0xFF49483E); // the highest step
-  static const _stripe = Color(0xFF2C2D27);
+  static const _night = Color(0xFF101612); // the page
+  static const _ink = Color(0xFF17201A); // a sheet
+  static const _inkLight = Color(0xFF2C3A31);
+  static const _snow = Color(0xFFF3F6EC); // letters, figures, buttons
+  static const _white = Color(0xFFFFFFFF);
+  static const _line = Color(0xFF3D4A41); // the lines of a sheet
+  static const _field = Color(0xFF8B9888); // the outline of a field
+  static const _muted = Color(0xFFB7C3B5); // text that steps back
+  static const _done = Color(0xFF46DB7F); // the check mark on ink
 
-  // Text: the warm white of Monokai; the secondary text and the hints are
-  // its comment colour #75715E made lighter, so that they read.
-  static const _text = Color(0xFFF8F8F2);
-  static const _textVariant = Color(0xFFCFCBB8);
-  static const _comment = Color(0xFFB0AA92);
-
-  // The syntax colours of Monokai.
-  static const _blue = Color(0xFF66D9EF); // the accent
-  static const _yellow = Color(0xFFE6DB74); // the mark
-  static const _orange = Color(0xFFFD971F);
-  static const _green = Color(0xFFA6E22E);
-  static const _pink = Color(0xFFFF80A2); // #F92672, light enough to read
-  static const _purple = Color(0xFFBE9BFF); // #AE81FF, light enough to read
-
-  static const _outline = Color(0xFF908C78);
-  static const _outlineVariant = Color(0xFF49483E);
-
-  /// Colour scheme, role by role. Roles that the palette does not set follow
-  /// the default «virno»: the lowest container is the surface, the low one
-  /// the page, the high one the header of a grid.
+  /// The colour scheme, role by role.
   static const scheme = ColorScheme(
     brightness: Brightness.dark,
-    primary: _blue,
-    onPrimary: _sideBar,
-    // The selected row and the cursor of a list: the blue, muted for a large
-    // area, yet a step lighter than a list (surfaceContainer).
-    primaryContainer: Color(0xFF2E5862),
-    onPrimaryContainer: Color(0xFFD9F6FC),
-    secondary: Color(0xFFBDB8A4),
-    onSecondary: _editor,
-    // The total row and the days of a period in the calendar: a step lighter
-    // than the background of a dialog, so they are seen.
-    secondaryContainer: _selection,
-    onSecondaryContainer: _text,
-    tertiary: _purple,
-    onTertiary: _sideBar,
-    tertiaryContainer: Color(0xFF3B3352),
-    onTertiaryContainer: Color(0xFFE8DEFF),
-    error: _pink,
-    onError: _sideBar,
-    errorContainer: Color(0xFF4F1F2D),
-    onErrorContainer: Color(0xFFFFD9E3),
-    surface: _editor,
-    onSurface: _text,
-    surfaceDim: _page,
-    surfaceBright: _selection,
-    surfaceContainerLowest: _editor,
-    surfaceContainerLow: _page,
-    surfaceContainer: _container,
-    surfaceContainerHigh: _lineHighlight,
-    surfaceContainerHighest: _selection,
-    onSurfaceVariant: _textVariant,
-    outline: _outline,
-    outlineVariant: _outlineVariant,
-    // No shadows in this theme (DsShape: elevations 0, flat overlays).
-    shadow: Color(0xFF000000),
-    scrim: Color(0xFF000000),
-    // The snack bar is inverted: light with dark text.
-    inverseSurface: _text,
-    onInverseSurface: _editor,
-    inversePrimary: Color(0xFF1C7A8C),
-    surfaceTint: _blue,
+    primary: _snow,
+    onPrimary: _ink,
+    primaryContainer: Color(0xFF3D4F44),
+    onPrimaryContainer: _snow,
+    secondary: _muted,
+    onSecondary: _ink,
+    secondaryContainer: _inkLight,
+    onSecondaryContainer: _snow,
+    tertiary: Color(0xFFFFD27A),
+    onTertiary: _ink,
+    tertiaryContainer: Color(0xFF47360F),
+    onTertiaryContainer: Color(0xFFFFE3A8),
+    error: Color(0xFFFFB3AB),
+    onError: _ink,
+    errorContainer: Color(0xFF5A211C),
+    onErrorContainer: Color(0xFFFFDAD5),
+    surface: _ink,
+    onSurface: _snow,
+    surfaceDim: _night,
+    surfaceBright: _inkLight,
+    surfaceContainerLowest: _ink,
+    surfaceContainerLow: _night,
+    surfaceContainer: Color(0xFF1C2620),
+    surfaceContainerHigh: Color(0xFF1C2620),
+    surfaceContainerHighest: _inkLight,
+    onSurfaceVariant: _muted,
+    outline: _field,
+    outlineVariant: _line,
+    shadow: Color(0x00000000),
+    scrim: Color(0xFF050806),
+    inverseSurface: _snow,
+    onInverseSurface: _ink,
+    inversePrimary: _ink,
+    surfaceTint: _snow,
   );
 
-  /// Green «done», orange «attention», the yellow star of a favourite
-  /// report.
+  /// The colours of a state; a state always stands together with its word.
   static const tones = DsTones(
-    success: _green,
-    successContainer: Color(0xFF323D17),
-    onSuccessContainer: Color(0xFFE3F5B8),
-    warning: _orange,
-    warningContainer: Color(0xFF4A3316),
-    onWarningContainer: Color(0xFFFFE2BF),
-    favourite: _yellow,
+    success: Color(0xFF8FE3B0),
+    successContainer: Color(0xFF1D4630),
+    onSuccessContainer: Color(0xFFC9F5DA),
+    warning: Color(0xFFFFD27A),
+    warningContainer: Color(0xFF47360F),
+    onWarningContainer: Color(0xFFFFE3A8),
+    favourite: _snow,
   );
-
-  // Accents of the accounting areas: the colours of Monokai (with the
-  // cyan and the gold of its terminal palette), light enough to read on
-  // the dark menu.
-  static const _accentGeneral = _blue; // «Головне»
-  static const _accentMoney = Color(0xFFF4BF75); // банк і каса: gold
-  static const _accentSales = _green; // продаж
-  static const _accentPurchases = _orange; // закупівля
-  static const _accentStock = _yellow; // склад
-  static const _accentPeople = Color(0xFFAE81FF); // кадри, зарплата
-  static const _accentTaxes = Color(0xFFFF6188); // ПДВ, податки
-  static const _accentReporting = Color(0xFFA1EFE4); // звітність: cyan
-  static const _accentService = Color(0xFFB8B3A0); // довідники
 
   /// The roles beyond the scheme.
   static const colors = DsColors(
-    page: _page,
-    navBackground: _sideBar,
-    navForeground: Color(0xFFD6D3C4),
-    navMuted: Color(0xFF8F8A75),
-    navSelectedForeground: Color(0xFFFFFFFF),
-    // The selected entry: a tint of the accent of its section (24 %, since a
-    // dark menu needs more than a light one) and a bar in that accent.
-    navSelectedBackground: null,
-    navSelectedTint: 0.24,
-    navSelectedBar: null,
-    // The name of the program, in the yellow of Monokai strings.
-    navBrand: _yellow,
-    navDivider: _lineHighlight,
-    topBarBackground: _editor,
-    accents: {
-      AccountingArea.general: _accentGeneral,
-      AccountingArea.money: _accentMoney,
-      AccountingArea.sales: _accentSales,
-      AccountingArea.purchases: _accentPurchases,
-      AccountingArea.stock: _accentStock,
-      AccountingArea.people: _accentPeople,
-      AccountingArea.taxes: _accentTaxes,
-      AccountingArea.reporting: _accentReporting,
-      AccountingArea.service: _accentService,
-    },
-    pageAccents: {},
-    pageAccent: null,
-    // Дт is blue and Кт yellow: both are readable on the selected row, and
-    // orange stays the colour of attention
-    debit: _blue,
-    credit: _yellow,
-    grandTotal: _blue,
-    // The comment colour of Monokai: a row marked for deletion.
-    deletedRowText: Color(0xFFA59F85),
-    gridHeaderText: Color(0xFFD6D3C4),
-    // Stripes barely seen.
-    gridStripe: _stripe,
-    fieldReadOnlyFill: _container,
-    // Orange border of an empty required field.
-    fieldRequiredEmpty: _orange,
-    fieldHint: _comment,
-    focusRing: _blue,
-    // White 6 %: a black veil is not seen on a dark background.
-    coveredVeil: Color(0x0FFFFFFF),
-    // With no shadows, the list under a field is as light as a card, so that it
-    // stands apart from the rows of the page under it.
-    overlay: _lineHighlight,
-    // The tooltip is inverted, as the snack bar.
-    tooltip: _text,
-    onTooltip: _editor,
+    page: _night,
+    navBackground: _ink,
+    navForeground: _snow,
+    navMuted: _muted,
+    navSelectedForeground: _snow,
+    navSelectedBackground: _night,
+    navField: _inkLight,
+    navBrand: _white,
+    navCheck: _done,
+    navDivider: _line,
+    topBarBackground: _ink,
+    check: _done,
+    brandGround: Color(0xFF00A046),
+    onBrandGround: _ink,
+    brandGroundCheck: _white,
+    debit: _snow,
+    credit: _muted,
+    grandTotal: _snow,
+    deletedRowText: Color(0xFF9AA697),
+    gridHeaderText: _muted,
+    fieldReadOnlyFill: Color(0xFF222D26),
+    fieldRequiredEmpty: Color(0xFFFFD27A),
+    fieldHint: Color(0xFF9AA697),
+    focusRing: _snow,
+    coveredVeil: Color(0x66050806),
+    overlay: Color(0xFF1C2620),
+    tooltip: _snow,
+    onTooltip: _ink,
     chartSeries: [
-      _accentGeneral,
-      _accentMoney,
-      _accentPurchases,
-      _accentPeople,
-      _accentTaxes,
-      _accentStock,
+      _snow,
+      Color(0xFFE2A45E),
+      Color(0xFF8FB0CC),
+      Color(0xFFFF9C92),
+      Color(0xFF9DAA8E),
+      Color(0xFFC3A3D8),
     ],
-    // The mark of AI: a light fuchsia with the graphite of the surface on
-    // it, as light on the dark bar.
-    aiMark: Color(0xFFF0ABFC),
-    onAiMark: _editor,
+    aiMark: _snow,
+    onAiMark: _ink,
   );
 
-  /// Soft corners, no shadows, regular titles.
-  static const shape = DsShape(
-    radiusControl: 6,
-    radiusCard: 10,
-    radiusDialog: 12,
-    radiusNavItem: 8,
-    pillRadius: null,
-    elevationMenu: 0,
-    elevationCard: 0,
-    elevationDialog: 0,
-    flatOverlays: true,
-    gridStripes: true,
-    gridColumnRules: false,
-    gridRowRules: false,
-    gridFooterRule: GridFooterRule.single,
-    gridSelectionBar: true,
-    headingWeight: DsFontWeight.regular,
-    statusPills: true,
-  );
+  static const shape = DsShape.virno;
 
   static const spec = DsThemeSpec(
     code: 'evening',
-    label: 'Вечірня',
-    formerLabels: ['Вечорниці'],
+    label: 'Темна',
+    formerLabels: ['Вечірня', 'Вечорниці'],
     description:
-        'Темна вечірня тема в кольорах Monokai: тепле графітове тло, '
-        'світлий текст, блакитний акцент і жовті позначки, м\'які кути без '
-        'тіней.',
+        'Той самий вигляд на чорнилі: темні аркуші, світлі літери й '
+        'кнопки, ясно-зелена галочка. Для роботи ввечері.',
     scheme: scheme,
     tones: tones,
     colors: colors,

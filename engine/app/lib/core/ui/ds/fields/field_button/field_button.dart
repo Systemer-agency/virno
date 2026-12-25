@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../actions/app_commands.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_tokens.dart';
 
@@ -107,7 +108,7 @@ class _DsFieldInfoButtonState extends State<DsFieldInfoButton> {
           button: true,
           child: IconButton(
             onPressed: _show,
-            icon: const Icon(Icons.info_outline),
+            icon: const Icon(DsIcons.info),
             iconSize: DsSize.fieldIcon,
             padding: EdgeInsets.zero,
             visualDensity: VisualDensity.standard,

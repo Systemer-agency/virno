@@ -5,7 +5,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../actions/app_commands.dart';
+import '../../icons/ds_icons.dart';
 import '../button_style.dart';
+import '../key_label/key_label.dart';
 
 /// The «Створити (Ins)» button of a journal or list, with the same look
 /// everywhere: filled, «+». [label] names a particular object where several are
@@ -38,7 +40,7 @@ class CreateButton extends StatelessWidget {
     kind: kind,
     key: _key,
     onPressed: onPressed,
-    icon: const Icon(Icons.add),
-    label: Text(AppCommands.withKey(context, label, shortcut)),
+    icon: const Icon(DsIcons.add),
+    label: KeyLabel(AppCommands.withKey(context, label, shortcut)),
   );
 }

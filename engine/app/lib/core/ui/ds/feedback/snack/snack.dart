@@ -1,11 +1,10 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../diagnostics/client_diagnostics.dart';
-import '../../tokens/ds_shape.dart';
+import '../../icons/ds_icons.dart';
 import '../../tokens/ds_tokens.dart';
 import '../../tokens/ds_tone.dart';
 import '../notice_banner/notice_banner.dart';
@@ -54,10 +53,11 @@ final class SnackAction {
 /// time and has «×»: a `SnackBar` with an action persists by default
 /// (`persist ?? action != null` of `material_ui`: «If not provided, but the
 /// snackbar action is not null, the snackbar will persist as well»), so [show]
-/// sets `persist: false` and `showCloseIcon: true`. Esc closes the message
-/// shown if nothing under the focus took the key ([SnackEscape]).
+/// sets `persist: false`; its «×» is a button of the message itself, with the
+/// icon of virno. Esc closes the message shown if nothing under the focus took
+/// the key ([SnackEscape]).
 final class SnackHost {
-  SnackHost._(this._messenger, this._scheme, this._shape, this._phone);
+  SnackHost._(this._messenger, this._scheme, this._phone);
 
   /// `null` when [context] has no `ScaffoldMessenger` (a test without one).
   static SnackHost? of(BuildContext context) {
@@ -67,14 +67,12 @@ final class SnackHost {
     return SnackHost._(
       messenger,
       Theme.of(context).colorScheme,
-      DsShape.of(context),
       window != null && DsBreakpoint.isCompactWindow(window),
     );
   }
 
   final ScaffoldMessengerState _messenger;
   final ColorScheme _scheme;
-  final DsShape _shape;
   final bool _phone;
 
   /// The space for «☰» at the start of the program's top bar, which the strip
@@ -182,24 +180,36 @@ final class SnackHost {
         duration: duration,
         // Disappears by itself after [duration], with or without an action.
         persist: false,
-        showCloseIcon: true,
-        closeIconColor: foreground,
-        content: icon != null
-            ? Row(
-                children: [
-                  icon,
-                  const SizedBox(width: DsNotice.gap),
-                  Expanded(child: text),
-                ],
-              )
-            : text,
-        action: action == null
-            ? null
-            : SnackBarAction(
+        padding: const EdgeInsetsDirectional.only(
+          start: DsSpace.xl,
+          end: DsSpace.xs,
+        ),
+        content: Row(
+          children: [
+            if (icon != null) ...[icon, const SizedBox(width: DsNotice.gap)],
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: DsSpace.lg),
+                child: text,
+              ),
+            ),
+            if (action != null) ...[
+              const SizedBox(width: DsNotice.gap),
+              SnackBarAction(
                 label: action.label,
                 textColor: foreground,
                 onPressed: action.onPressed,
               ),
+            ],
+            IconButton(
+              key: Snack.closeKey,
+              tooltip: 'Закрити',
+              color: foreground ?? _scheme.onInverseSurface,
+              icon: const Icon(DsIcons.close, size: DsSize.iconMd),
+              onPressed: _messenger.hideCurrentSnackBar,
+            ),
+          ],
+        ),
       ),
     );
     _track(_snacks, _messenger, controller.closed);
@@ -226,9 +236,10 @@ final class SnackHost {
     final controller = _messenger.showMaterialBanner(
       MaterialBanner(
         backgroundColor: background,
-        // Over the page: a banner without an elevation pushes the page down;
-        // the shadow of the menus, which a theme may have none of.
-        elevation: math.max(_shape.elevationMenu, 1),
+        // Over the page: a banner without an elevation pushes the page down.
+        // Its shadow is not drawn.
+        elevation: 1,
+        shadowColor: Colors.transparent,
         margin: const EdgeInsetsDirectional.only(start: _menuPlace),
         // A one-line message is as tall as the bar it covers.
         minActionBarHeight: DsSize.topBar - DsSpace.xs,
@@ -259,7 +270,7 @@ final class SnackHost {
             key: Snack.closeKey,
             tooltip: 'Закрити',
             color: foreground,
-            icon: const Icon(Icons.close, size: DsSize.iconMd),
+            icon: const Icon(DsIcons.close, size: DsSize.iconMd),
             onPressed: messenger.hideCurrentMaterialBanner,
           ),
         ],

@@ -2,6 +2,7 @@ import 'dart:ui' show Size;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/models/models.dart';
 import 'package:oblik/features/print/print_actions.dart';
@@ -312,9 +313,8 @@ void main() {
     );
   });
 
-  // On a phone, «На дату» at the end of the strip would leave the tabs only a
-  // third of it, with the rest behind «⋯». So the date is above the tabs there,
-  // and in the strip on wider screens.
+  // «На дату» is a field with a label on its frame: it does not fit the height
+  // of the tab strip, and at its end it takes the room of the tabs.
   testWidgets('on a phone «На дату» stands above the tabs and keeps working', (
     tester,
   ) async {
@@ -341,8 +341,8 @@ void main() {
   });
 
   for (final window in [WindowSize.tablet, const Size(1280, 700)]) {
-    testWidgets('on ${window.width.toInt()} px «На дату» stays in the strip '
-        'of the tabs', (tester) async {
+    testWidgets('on ${window.width.toInt()} px «На дату» stands whole above '
+        'the tabs', (tester) async {
       final app = await pumpApp(
         tester,
         hrRpc(),
@@ -352,9 +352,9 @@ void main() {
       final file = app.harness(PersonalFilePageHarness.kind);
       final date = file.dateField.rect;
       final general = file.tab('general').rect;
-      expect(date.left, greaterThan(general.right));
-      expect(date.top, lessThan(general.bottom));
-      expect(date.bottom, greaterThan(general.top));
+      expect(date.height, greaterThanOrEqualTo(DsSize.control));
+      expect(date.bottom, lessThanOrEqualTo(general.top));
+      expect(date.left, greaterThan(file.employees.rect.right));
     });
   }
 }

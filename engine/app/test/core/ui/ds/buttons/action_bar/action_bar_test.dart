@@ -16,7 +16,7 @@ void main() {
       ActionBar(
         trailing: [
           ToolbarIconButton(
-            icon: Icons.refresh,
+            icon: DsIcons.refresh,
             tooltip: 'Оновити (F5)',
             onPressed: () {},
           ),

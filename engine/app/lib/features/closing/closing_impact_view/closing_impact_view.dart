@@ -364,7 +364,7 @@ class _ClosingImpactViewState extends State<ClosingImpactView> {
           key: const Key('closing-impact-repost-run'),
           busy: _repostBusy,
           onPressed: _runRepost,
-          icon: Icons.fact_check_outlined,
+          icon: DsIcons.checks,
           label: const Text('Перевірити документи'),
           kind: DsButtonKind.outlined,
         ),

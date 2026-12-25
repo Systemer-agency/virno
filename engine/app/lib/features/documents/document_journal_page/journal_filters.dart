@@ -171,7 +171,7 @@ class _JournalFilterBarState extends State<JournalFilterBar> {
               child: OutlinedButton.icon(
                 key: JournalFilterBar.toggleKey,
                 onPressed: () => setState(() => _open = !_open),
-                icon: Icon(_open ? Icons.expand_less : Icons.filter_list),
+                icon: Icon(_open ? DsIcons.chevronUp : DsIcons.filter),
                 label: const Text('Відбір'),
               ),
             ),
@@ -198,101 +198,155 @@ class _JournalFilterBarState extends State<JournalFilterBar> {
     );
   }
 
-  /// Builds the filters. With [fill], the type and the search take the whole
-  /// line (a phone).
+  /// The filters. With [fill] (a phone) the type, the period and the search take
+  /// the whole line each; in a window with room for one line ([_oneLineFrom])
+  /// the type and the search share what the rest leaves; between the two they
+  /// wrap.
   Widget _filters(BuildContext context, {required bool fill}) {
-    final type = widget.type;
-    final types = widget.types;
-    return Wrap(
-      spacing: 12,
-      runSpacing: 8,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        SizedBox(
-          width: fill ? double.infinity : 320,
-          child: DsDropdownField<String?>(
-            key: const Key('type-filter'),
-            value: type,
-            label: 'Вид документа',
-            items: [
-              DropdownMenuItem<String?>(
-                value: null,
-                child: Text(widget.allTypes),
-              ),
-              for (final t in types)
-                DropdownMenuItem<String?>(
-                  value: t.code,
-                  // The whole name in a tooltip only when it is cut.
-                  child: OverflowText(t.labelPlural),
-                ),
-              // Metadata not loaded yet (or unknown type in the URL): no
-              // code on the screen («fop_declaration»).
-              if (type != null && !types.any((t) => t.code == type))
-                DropdownMenuItem<String?>(
-                  value: type,
-                  child: Text(types.isEmpty ? 'Завантаження…' : 'Інший вид'),
-                ),
-            ],
-            onChanged: widget.onType,
-          ),
-        ),
-        // «Період» works as in the parameters of a report: both dates in one
-        // frame, short forms «03.2026», «1кв2026», F4 for the period window,
-        // Alt+↓ for the ready periods. The ends keep `field:from` and
-        // `field:to`.
-        SizedBox(
-          width: fill ? double.infinity : JournalFilterBar.periodWidth,
-          child: DsPeriodRangeField(
-            key: const ValueKey('journal-period'),
-            from: const FieldMeta(
-              name: 'from',
-              label: 'З',
-              kind: FieldKind.date,
+    if (fill) {
+      return _wrapped([
+        SizedBox(width: double.infinity, child: _typeField()),
+        SizedBox(width: double.infinity, child: _periodField()),
+        _modeSwitch(),
+        _statusSwitch(),
+        SizedBox(width: double.infinity, child: _searchField()),
+      ]);
+    }
+    final period = SizedBox(
+      width: JournalFilterBar.periodWidth,
+      child: _periodField(),
+    );
+    final oneLineFrom = _oneLineFrom(context);
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth < oneLineFrom
+          ? _wrapped([
+              SizedBox(width: 320, child: _typeField()),
+              period,
+              _modeSwitch(),
+              _statusSwitch(),
+              SizedBox(width: 260, child: _searchField()),
+            ])
+          : Row(
+              spacing: DsSpace.lg,
+              children: [
+                Expanded(child: _typeField()),
+                period,
+                _modeSwitch(),
+                _statusSwitch(),
+                Expanded(child: _searchField()),
+              ],
             ),
-            to: const FieldMeta(name: 'to', label: 'По', kind: FieldKind.date),
-            fromValue: widget.from,
-            toValue: widget.to,
-            onChanged: _onPeriod,
-          ),
-        ),
-        Tooltip(
-          message:
-              '«Робочий період» — відбір за періодом верхньої '
-              'панелі; «Довільний» — свої дати, їх не змінює '
-              'перемикання періоду',
-          child: AppSegmented<JournalDateMode>(
-            key: const Key('journal-date-mode'),
-            segments: [
-              for (final m in JournalDateMode.values)
-                AppSegment(m, m.label, key: Key('journal-mode-${m.name}')),
-            ],
-            selected: widget.mode,
-            onChanged: widget.onMode,
-          ),
-        ),
-        AppSegmented<DocStatus?>(
-          segments: const [
-            AppSegment(null, 'Усі'),
-            AppSegment(DocStatus.draft, 'Чернетки'),
-            AppSegment(DocStatus.posted, 'Проведені'),
-          ],
-          selected: widget.status,
-          onChanged: widget.onStatus,
-        ),
-        SizedBox(
-          width: fill ? double.infinity : 260,
-          child: DsSearchField(
-            key: const Key('journal-search'),
-            controller: widget.search,
-            onChanged: widget.onSearch,
-            list: widget.searchList,
-            label: 'Пошук',
-            hint: 'Номер, контрагент, коментар',
-          ),
-        ),
-      ],
     );
   }
+
+  /// The width that holds every filter in one line, with the type and the
+  /// search still wide enough to read. The switches are as wide as their words,
+  /// so larger text needs a wider window.
+  static double _oneLineFrom(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: [
+          for (final m in JournalDateMode.values) m.label,
+          for (final (_, label) in _statuses) label,
+        ].join(),
+        style: Theme.of(context).textTheme.labelLarge,
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final words = painter.width;
+    painter.dispose();
+    return words + _besideWords;
+  }
+
+  /// What the line takes beside the words of its switches: «Період», the least
+  /// type and search, the paddings and the gaps.
+  static const _besideWords = 880.0;
+
+  static const _statuses = [
+    (null, 'Усі'),
+    (DocStatus.draft, 'Чернетки'),
+    (DocStatus.posted, 'Проведені'),
+  ];
+
+  Widget _wrapped(List<Widget> filters) => Wrap(
+    spacing: DsSpace.lg,
+    runSpacing: DsSpace.md,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: filters,
+  );
+
+  Widget _typeField() {
+    final type = widget.type;
+    final types = widget.types;
+    return DsDropdownField<String?>(
+      key: const Key('type-filter'),
+      value: type,
+      label: 'Вид документа',
+      items: [
+        DropdownMenuItem<String?>(value: null, child: Text(widget.allTypes)),
+        for (final t in types)
+          DropdownMenuItem<String?>(
+            value: t.code,
+            // The whole name in a tooltip only when it is cut.
+            child: OverflowText(t.labelPlural),
+          ),
+        // Metadata not loaded yet (or unknown type in the URL): no
+        // code on the screen («fop_declaration»).
+        if (type != null && !types.any((t) => t.code == type))
+          DropdownMenuItem<String?>(
+            value: type,
+            child: Text(types.isEmpty ? 'Завантаження…' : 'Інший вид'),
+          ),
+      ],
+      onChanged: widget.onType,
+    );
+  }
+
+  /// «Період» works as in the parameters of a report: both dates in one frame,
+  /// short forms «03.2026», «1кв2026», F4 for the period window, Alt+↓ for the
+  /// ready periods. The ends keep `field:from` and `field:to`.
+  Widget _periodField() => DsPeriodRangeField(
+    key: const ValueKey('journal-period'),
+    from: const FieldMeta(name: 'from', label: 'З', kind: FieldKind.date),
+    to: const FieldMeta(name: 'to', label: 'По', kind: FieldKind.date),
+    fromValue: widget.from,
+    toValue: widget.to,
+    onChanged: _onPeriod,
+  );
+
+  Widget _modeSwitch() => Tooltip(
+    message:
+        '«Робочий період» — відбір за робочим періодом '
+        'програми; «Довільний» — свої дати, їх не змінює '
+        'перемикання періоду',
+    child: AppSegmented<JournalDateMode>(
+      key: const Key('journal-date-mode'),
+      segments: [
+        for (final m in JournalDateMode.values)
+          AppSegment(m, m.label, key: Key('journal-mode-${m.name}')),
+      ],
+      selected: widget.mode,
+      onChanged: widget.onMode,
+    ),
+  );
+
+  Widget _statusSwitch() => AppSegmented<DocStatus?>(
+    segments: [
+      for (final (status, label) in _statuses) AppSegment(status, label),
+    ],
+    selected: widget.status,
+    onChanged: widget.onStatus,
+  );
+
+  Widget _searchField() => DsSearchField(
+    key: const Key('journal-search'),
+    controller: widget.search,
+    onChanged: widget.onSearch,
+    list: widget.searchList,
+    label: 'Пошук',
+    hint: 'Номер, контрагент, коментар',
+  );
 }
 
 /// «Записаний документ … не входить у відбір …» with the actions.
@@ -318,7 +372,7 @@ class JournalOutsideStrip extends StatelessWidget {
   Widget build(BuildContext context) => NoticeBanner(
     key: const Key('journal-outside-strip'),
     tone: StatusTone.info,
-    icon: Icons.filter_alt_off_outlined,
+    icon: DsIcons.filterOff,
     text: text,
     actions: [
       TextButton(

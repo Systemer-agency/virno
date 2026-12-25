@@ -30,10 +30,11 @@ final _half = Duration(milliseconds: DsDuration.dockOpen.inMilliseconds ~/ 2);
 void main() {
   setUp(testPanelText.clear);
 
-  test('as long as a page, the way back shorter; the '
-      'curve takes a fifth of the time to half of the way, not its first '
+  test('a panel travels, so it takes a little longer than a page, the way back '
+      'shorter; the curve takes a fifth of the time to half of the way, not its first '
       'frames', () {
-    expect(DsDuration.dockOpen, DsDuration.pageOpen);
+    expect(DsDuration.dockOpen, greaterThan(DsDuration.pageOpen));
+    expect(DsDuration.dockOpen, lessThan(DsDuration.pageOpen * 1.5));
     expect(DsDuration.dockClose, lessThan(DsDuration.dockOpen));
     final curve = DsMotion.dockCurve;
     // Where the panel is at a quarter, a half and three quarters of the

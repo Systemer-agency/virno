@@ -29,6 +29,11 @@ fn straight_line_starts_next_month_and_stops_at_the_end_of_life() {
     assert_eq!(f.closing_tax("2026-02", asset), a("600.00"));
     let e = &f.t.entries(f.closing_id("2026-02").unwrap())[0];
     assert_eq!(e.source, "assets.depreciation");
+    // The entry says who wrote it in the words of the closing step, not by its code.
+    assert_eq!(
+        f.t.app.document_source_label(&e.source),
+        "Нарахування амортизації"
+    );
     assert_eq!(
         e.entry.cr_sub[0].as_deref(),
         Some(asset.to_string().as_str())

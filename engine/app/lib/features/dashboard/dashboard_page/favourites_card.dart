@@ -28,7 +28,7 @@ class DashboardFavouritesCard extends ConsumerWidget {
     return TitledCard(
       key: const Key('dash-favourites'),
       title: 'Обрані звіти',
-      icon: Icons.star_outline,
+      icon: DsIcons.star,
       actions: [
         keyedAction(
           TextButton(
@@ -53,10 +53,7 @@ class DashboardFavouritesCard extends ConsumerWidget {
                 for (final code in favourites)
                   ActionChip(
                     key: Key('fav-report-$code'),
-                    avatar: const Icon(
-                      Icons.table_chart_outlined,
-                      size: DsSize.iconSm,
-                    ),
+                    avatar: const Icon(DsIcons.report, size: DsSize.iconSm),
                     label: Text(byCode[code]?.label ?? code),
                     onPressed: () => context.go(AppRoutes.report(code)),
                   ),

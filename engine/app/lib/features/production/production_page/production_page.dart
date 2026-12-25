@@ -95,13 +95,13 @@ class ProductionPage extends ConsumerWidget {
             onRetry: () => ref.invalidate(organizationsProvider),
             data: (o) => o?.id == null
                 ? const EmptyState(
-                    icon: Icons.domain_disabled_outlined,
+                    icon: DsIcons.companyOff,
                     message: 'Немає організацій. Створіть організацію.',
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AppTabBar(
+                      AppTabBar.page(
                         tabs: [
                           for (final t in ProductionTab.values)
                             AppTab(
@@ -159,7 +159,12 @@ class _CostingViewState extends State<_CostingView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          padding: const EdgeInsets.fromLTRB(
+            DsPage.gutter,
+            DsPage.gutter,
+            DsPage.gutter,
+            0,
+          ),
           child: Wrap(
             spacing: 12,
             runSpacing: 8,
@@ -288,7 +293,7 @@ class _PlannedCostViewState extends ConsumerState<PlannedCostView> {
       data: (list) {
         if (list.isEmpty) {
           return EmptyState(
-            icon: Icons.account_tree_outlined,
+            icon: DsIcons.tree,
             message:
                 'Немає специфікацій (норм витрат). Планова собівартість '
                 'матеріалів пропонується за специфікацією продукту.',
@@ -301,7 +306,7 @@ class _PlannedCostViewState extends ConsumerState<PlannedCostView> {
                         AppRoutes.newCatalogItem(ProductionCodes.bom),
                       )
                     : null,
-                icon: const Icon(Icons.add),
+                icon: const Icon(DsIcons.add),
                 label: const Text('Створити специфікацію'),
               ),
             ),
@@ -313,7 +318,7 @@ class _PlannedCostViewState extends ConsumerState<PlannedCostView> {
               AppAction(
                 id: 'createPlanned',
                 label: 'Створити «Встановлення планової собівартості»',
-                icon: Icons.note_add_outlined,
+                icon: DsIcons.docAdd,
                 primary: true,
                 enabled: newPlanned.isAllowed && p.rows.isNotEmpty,
                 disabledReason:
@@ -497,7 +502,7 @@ class _CostArticlesViewState extends ConsumerState<CostArticlesView> {
               label: _changes.isEmpty
                   ? 'Записати'
                   : 'Записати зміни: ${_changes.length}',
-              icon: Icons.save_outlined,
+              icon: DsIcons.save,
               primary: true,
               shortcut: AppCommands.save,
               enabled: write.isAllowed && _changes.isNotEmpty,
@@ -692,7 +697,7 @@ class _DivisionsView extends ConsumerWidget {
                             ),
                           )
                         : null,
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(DsIcons.add),
                     label: const Text('Змінити налаштування'),
                   ),
                 ),

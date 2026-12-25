@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/features/users/users_page/users_page.dart';
+import 'package:oblik/shell/app_shell/app_shell.dart';
 import 'package:oblik/shell/routes.dart';
 
 import '../../../harness_core/harness.dart';
@@ -683,6 +684,7 @@ void main() {
       app.router.go(location);
       await tester.pumpAndSettle();
       for (final size in const [
+        Size(1000, 700),
         Size(1280, 700),
         Size(1440, 900),
         Size(1920, 1080),
@@ -691,15 +693,16 @@ void main() {
         tester.view.physicalSize = size;
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '$location $size');
-        // A narrow window moves the user items into the menu `⋮`.
+        // The side panel shows who works here; a window without the panel has
+        // the user items in the menu `⋮`.
         expect(
           app.screen.byKey(WidgetHarness.kind, const Key('user-chip')),
-          size.width >= 1440 ? isShown : isNotShown,
+          size.width >= SideNavigation.wideFrom ? isShown : isNotShown,
           reason: '$location $size',
         );
       }
     }
-    tester.view.physicalSize = const Size(1280, 700);
+    tester.view.physicalSize = const Size(1000, 700);
     await tester.pumpAndSettle();
     final menu = await app.shell.openAppMenu();
     expect(menu.item(const Key('user-menu-header')), isShown);

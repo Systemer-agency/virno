@@ -56,11 +56,7 @@ void main() {
           child: Column(
             children: [
               SectionTitle(long, key: Key('plain')),
-              SectionTitle(
-                long,
-                key: Key('icon'),
-                icon: Icons.description_outlined,
-              ),
+              SectionTitle(long, key: Key('icon'), icon: DsIcons.doc),
             ],
           ),
         ),

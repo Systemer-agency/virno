@@ -132,7 +132,8 @@ class DashboardVatCard extends ConsumerWidget {
     return TitledCard(
       key: const Key('dash-vat'),
       title: 'Реєстрація податкових накладних',
-      icon: Icons.receipt_long_outlined,
+      icon: DsIcons.receipt,
+      padding: EdgeInsets.zero,
       actions: [
         keyedAction(
           TextButton(
@@ -144,11 +145,15 @@ class DashboardVatCard extends ConsumerWidget {
       ],
       child: CompactAsync<List<VatDashDeadline>>(
         value: deadlines,
+        padding: TitledCard.bodyPadding,
         onRetry: () => ref.invalidate(vatDashDeadlinesProvider(dashKey)),
         data: (list) {
           if (list.isEmpty) {
-            return const DashboardAllGood(
-              text: 'Незареєстрованих податкових накладних немає',
+            return const Padding(
+              padding: TitledCard.bodyPadding,
+              child: DashboardAllGood(
+                text: 'Незареєстрованих податкових накладних немає',
+              ),
             );
           }
           final overdue = list
@@ -157,16 +162,21 @@ class DashboardVatCard extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Очікують реєстрації: ${list.length}'
-                '${overdue > 0 ? ', з них прострочено: $overdue' : ''}',
-                key: const Key('vat-summary'),
-                style: TextStyle(
-                  color: overdue > 0 ? scheme.error : null,
-                  fontWeight: DsFontWeight.strong,
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: DsSpace.xl,
+                  vertical: DsSpace.lg,
+                ),
+                child: Text(
+                  'Очікують реєстрації: ${list.length}'
+                  '${overdue > 0 ? ', з них прострочено: $overdue' : ''}',
+                  key: const Key('vat-summary'),
+                  style: TextStyle(
+                    color: overdue > 0 ? scheme.error : null,
+                    fontWeight: DsFontWeight.strong,
+                  ),
                 ),
               ),
-              const SizedBox(height: 6),
               DenseTable<VatDashDeadline>(
                 semanticsId: 'dashboard.vatDeadlines',
                 key: const Key('vat-table'),
@@ -177,9 +187,10 @@ class DashboardVatCard extends ConsumerWidget {
                 columns: [
                   GridColumn(
                     id: 'number',
+                    // What the invoice is told by: never cut.
+                    role: ColumnRole.code,
                     label: 'ПН',
                     value: (d) => d.number,
-                    flex: 2,
                   ),
                   GridColumn(
                     id: 'deadline',
@@ -189,6 +200,9 @@ class DashboardVatCard extends ConsumerWidget {
                   ),
                   GridColumn(
                     id: 'daysLeft',
+                    // The delay is what the row is read for: never cut.
+                    role: ColumnRole.code,
+                    strong: true,
                     label: 'Залишилось',
                     value: (d) => deadlineText(d.daysLeft(today)),
                     builder: (context, d) {
@@ -211,13 +225,12 @@ class DashboardVatCard extends ConsumerWidget {
                         ),
                       );
                     },
-                    flex: 2,
                   ),
                   GridColumn(
                     id: 'status',
                     label: 'Стан ЄРПН',
                     value: (d) => vatStatusLabel(d.status),
-                    flex: 2,
+                    flex: 3,
                   ),
                 ],
               ),

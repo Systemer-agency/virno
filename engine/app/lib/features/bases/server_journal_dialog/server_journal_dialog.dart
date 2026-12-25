@@ -158,7 +158,7 @@ class _ServerJournalDialogState extends ConsumerState<ServerJournalDialog> {
         AppAction(
           id: 'serverJournalRefresh',
           label: 'Оновити',
-          icon: Icons.refresh,
+          icon: DsIcons.refresh,
           shortcut: AppCommands.refresh,
           run: () async {
             ref.invalidate(provider);
@@ -168,7 +168,7 @@ class _ServerJournalDialogState extends ConsumerState<ServerJournalDialog> {
         AppAction(
           id: 'serverJournalOlder',
           label: 'Старіші',
-          icon: Icons.expand_more,
+          icon: DsIcons.chevronDown,
           enabled: journal.value?.nextBefore != null,
           disabledReason: 'Показано весь журнал',
           run: () async {
@@ -180,7 +180,7 @@ class _ServerJournalDialogState extends ConsumerState<ServerJournalDialog> {
       child: AppDialog(
         key: const Key('server-journal-dialog'),
         title: 'Журнал серверних дій',
-        icon: Icons.dns_outlined,
+        icon: DsIcons.server,
         size: DialogSize.large,
         dismiss: DialogDismiss.close,
         // ↑ ↓ move between rows immediately; Esc closes.

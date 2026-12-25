@@ -306,25 +306,25 @@ class _DateEditorState extends State<_DateEditor> with PausableEditor {
       context: button,
       position: RelativeRect.fromRect(at, Offset.zero & overlay.size),
       items: [
-        item('date-today', 'Сьогодні', Icons.today_outlined, () => _apply('т')),
+        item('date-today', 'Сьогодні', DsIcons.calendarDay, () => _apply('т')),
         if (whole) ...[
           item(
             'date-next',
             'Наступний день',
-            Icons.chevron_right,
+            DsIcons.chevronRight,
             () => _apply('+'),
           ),
           item(
             'date-previous',
             'Попередній день',
-            Icons.chevron_left,
+            DsIcons.chevronLeft,
             () => _apply('-'),
           ),
         ],
         item(
           'date-calendar',
           'Календар…',
-          Icons.calendar_month_outlined,
+          DsIcons.calendarMonth,
           () => unawaited(_pick()),
         ),
       ],
@@ -386,36 +386,37 @@ class _DateEditorState extends State<_DateEditor> with PausableEditor {
                   hint: widget.readOnly ? null : dateInputHint,
                 )
               : _decoration(
-                  context,
-                  e,
-                  readOnly: widget.readOnly,
-                  error: _localError,
-                  suffix: widget.readOnly
-                      ? null
-                      : touch
-                      ? Builder(
-                          builder: (button) => DsFieldButton(
-                            id: e.buttonIdIn(context, 'calendar'),
-                            tooltip: 'Вибрати дату',
-                            icon: Icons.calendar_month_outlined,
-                            onPressed: () => unawaited(_menu(button)),
-                          ),
-                        )
-                      // Not a Tab / Enter stop: F4 opens it from the keyboard.
-                      : DsFieldButton(
-                          id: e.buttonIdIn(context, 'calendar'),
-                          tooltip: 'Календар',
-                          shortcut: const SingleActivator(
-                            LogicalKeyboardKey.f4,
-                          ),
-                          icon: Icons.calendar_month_outlined,
-                          onPressed: _pick,
-                        ),
-                ).copyWith(
-                  // A read-only field shows no input format.
-                  hintText: widget.readOnly ? e.meta.hint : dateInputHint,
-                  filled: widget.readOnly,
-                ),
+                      context,
+                      e,
+                      readOnly: widget.readOnly,
+                      error: _localError,
+                      suffix: widget.readOnly
+                          ? null
+                          : touch
+                          ? Builder(
+                              builder: (button) => DsFieldButton(
+                                id: e.buttonIdIn(context, 'calendar'),
+                                tooltip: 'Вибрати дату',
+                                icon: DsIcons.calendarMonth,
+                                onPressed: () => unawaited(_menu(button)),
+                              ),
+                            )
+                          // Not a Tab / Enter stop: F4 opens it from the keyboard.
+                          : DsFieldButton(
+                              id: e.buttonIdIn(context, 'calendar'),
+                              tooltip: 'Календар',
+                              shortcut: const SingleActivator(
+                                LogicalKeyboardKey.f4,
+                              ),
+                              icon: DsIcons.calendarMonth,
+                              onPressed: _pick,
+                            ),
+                    )
+                    .copyWith(
+                      // A read-only field shows no input format.
+                      hintText: widget.readOnly ? e.meta.hint : dateInputHint,
+                    )
+                    .readOnly(context, when: widget.readOnly),
           textInputAction: TextInputAction.next,
           onChanged: _onChanged,
           // Enter commits, then moves on after the answer to the edit

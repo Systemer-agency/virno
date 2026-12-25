@@ -243,13 +243,17 @@ class _BugReportTokensViewState extends ConsumerState<BugReportTokensView> {
     if (!program.hasValue && !program.hasError) return const SizedBox.shrink();
     final info = program.value;
     if (info != null && (!info.bugReports || info.bugReportsRelay)) {
-      return Padding(
-        padding: DsPage.body,
-        child: Text(
-          info.bugReports
-              ? reportsRelaySettingsText
-              : reportsOffSettingsText(info.issuesUrl),
-          key: const Key('bug-tokens-off'),
+      return Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: DsPage.body,
+          child: NoticeBanner(
+            key: const Key('bug-tokens-off'),
+            tone: StatusTone.info,
+            text: info.bugReports
+                ? reportsRelaySettingsText
+                : reportsOffSettingsText(info.issuesUrl),
+          ),
         ),
       );
     }
@@ -283,7 +287,7 @@ class _BugReportTokensViewState extends ConsumerState<BugReportTokensView> {
               AppAction(
                 id: 'bug-tokens-check',
                 label: 'Перевірити',
-                icon: Icons.verified_outlined,
+                icon: DsIcons.stamp,
                 enabled: s.canChange,
                 disabledReason: reason,
                 hint:
@@ -303,7 +307,7 @@ class _BugReportTokensViewState extends ConsumerState<BugReportTokensView> {
               AppAction(
                 id: 'bug-tokens-reset',
                 label: 'Скинути до вбудованих',
-                icon: Icons.restart_alt,
+                icon: DsIcons.reset,
                 destructive: true,
                 enabled: s.canChange && configured,
                 disabledReason: s.canChange
@@ -333,7 +337,7 @@ class _BugReportTokensViewState extends ConsumerState<BugReportTokensView> {
       children: [
         TitledCard(
           title: 'Повідомлення про проблему',
-          icon: Icons.bug_report_outlined,
+          icon: DsIcons.bug,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -353,7 +357,7 @@ class _BugReportTokensViewState extends ConsumerState<BugReportTokensView> {
                   key: Key('bug-tokens-readonly'),
                   tone: StatusTone.info,
                   dense: true,
-                  icon: Icons.lock_outline,
+                  icon: DsIcons.lock,
                   text:
                       'Змінюється лише на комп\'ютері, де запущено '
                       'програму.',
@@ -407,7 +411,7 @@ class _BugReportTokensViewState extends ConsumerState<BugReportTokensView> {
             key: ValueKey('howto-$_howtoOpen-$_step'),
             initiallyExpanded: _howtoOpen,
             title: 'Як створити токен',
-            icon: Icons.help_outline,
+            icon: DsIcons.help,
             subtitle: 'Покроково: для того, хто має акаунт GitHub',
             child: _Howto(state: s, highlight: _step),
           ),
@@ -587,7 +591,7 @@ class _Howto extends StatelessWidget {
             onPressed: () => context.go(
               AppRoutes.help(bugTokenHelpPage, anchor: bugTokenHelpAnchor),
             ),
-            icon: const Icon(Icons.menu_book_outlined),
+            icon: const Icon(DsIcons.book),
             label: const Text('Ця сама інструкція в «Можливостях програми»'),
           ),
         ),

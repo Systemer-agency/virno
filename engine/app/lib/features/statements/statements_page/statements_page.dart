@@ -219,13 +219,13 @@ class _StatementsPageState extends ConsumerState<StatementsPage> {
               data: (o) {
                 if (o?.id == null) {
                   return const EmptyState(
-                    icon: Icons.domain_disabled_outlined,
+                    icon: DsIcons.companyOff,
                     message: 'Немає організацій. Створіть організацію.',
                   );
                 }
                 if (OrgProfile.of(o).isFop) {
                   return const EmptyState(
-                    icon: Icons.info_outline,
+                    icon: DsIcons.info,
                     message:
                         'Фізична особа — підприємець фінансової звітності не '
                         'складає (Закон № 996-XIV, ст. 2).',
@@ -290,10 +290,10 @@ class _PeriodPicker extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.date_range_outlined, size: 18),
+            const Icon(DsIcons.calendarRange, size: 18),
             const SizedBox(width: 4),
             Text('Період: ${statementPeriodLabel(value)}'),
-            const Icon(Icons.arrow_drop_down, size: 18),
+            const Icon(DsIcons.caretDown, size: 18),
           ],
         ),
       ),
@@ -327,7 +327,7 @@ class _StatementsBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppTabBar(
+          AppTabBar.page(
             tabs: [
               for (final t in StatementsTab.values)
                 AppTab(t.label, key: Key('statements-tab-${t.name}')),

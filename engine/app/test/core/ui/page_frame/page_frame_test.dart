@@ -50,7 +50,7 @@ void main() {
       final toolbar = screen.box(const Key('toolbar')).rect;
       expect(body.dx, DsPage.gutter);
       expect(toolbar.left, DsPage.gutter);
-      expect(body.dy, toolbar.bottom + DsPage.gutter);
+      expect(body.dy, toolbar.bottom + DsPage.toolbar.bottom + DsPage.body.top);
 
       await _pump(tester, page(busy: true));
       expect(screen.count(BusyBarHarness.kind), 1);
@@ -323,7 +323,8 @@ void main() {
       // The title keeps its line, readable.
       expect(title.width, greaterThan(PageFrame.titleMinWidth / 2));
       expect(bar.top, greaterThanOrEqualTo(title.bottom));
-      expect(bar.right, closeTo(800 - DsPage.titleBarPadding.right, 0.5));
+      // From the edge of the page, where its title and its fields start.
+      expect(bar.left, closeTo(DsPage.titleBarPadding.left, 0.5));
     });
   });
 
@@ -337,7 +338,7 @@ void main() {
         title: 'Продаж',
         // «ⓘ» and «?» under a finger: squares of DsSize.touchTarget
         actions: [
-          for (final icon in [Icons.info_outline, Icons.help_outline])
+          for (final icon in [DsIcons.info, DsIcons.help])
             SizedBox.square(
               dimension: DsSize.touchTarget,
               child: IconButton(icon: Icon(icon), onPressed: () {}),

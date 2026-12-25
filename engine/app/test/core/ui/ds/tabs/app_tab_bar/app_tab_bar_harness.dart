@@ -67,8 +67,11 @@ class AppTabBarHarness extends Harness {
   /// The tab [label] (with or without its count: «Товари» or «Товари (3)»).
   WidgetHarness tab(String label) => tabAt(_indexOf(label));
 
-  /// Clicks the tab [label].
-  Future<void> select(String label) => tab(label).tap();
+  /// Clicks the tab [label]; a strip wider than its place is scrolled to it.
+  Future<void> select(String label) async {
+    await tab(label).ensureVisible();
+    await tab(label).tap();
+  }
 
   /// The colour the label of the tab [label] is drawn in now (the strip passes
   /// it through the tab's default text style).
@@ -218,14 +221,6 @@ class AppTabSwitchHarness extends Harness {
     });
     return opacity;
   }
-
-  /// How far, in px, the content is from its place now (`+` to the right; `0`
-  /// at rest).
-  double get slide => tester
-      .widget<Transform>(inside(find.byType(Transform)).first)
-      .transform
-      .getTranslation()
-      .x;
 
   /// The tab it shows.
   int? get index => widgetAs<AppTabSwitch>().index;

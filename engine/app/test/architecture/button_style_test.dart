@@ -274,7 +274,7 @@ void main() {
       expect(
         messages(
           'OutlinedButton.icon(style: myStyle, onPressed: f, '
-          "icon: const Icon(Icons.add), label: const Text('Додати'));",
+          "icon: const Icon(DsIcons.add), label: const Text('Додати'));",
         ),
         [contains('OutlinedButton.icon(style')],
       );
@@ -284,15 +284,15 @@ void main() {
       expect(
         messages('''
           FilledButton.icon(onPressed: f,
-            icon: const Icon(Icons.add, size: 18),
+            icon: const Icon(DsIcons.add, size: 18),
             label: const Text('Додати'));
           MenuItemButton(
-            leadingIcon: Icon(Icons.info_outline, size: 18, color: c),
+            leadingIcon: Icon(DsIcons.info, size: 18, color: c),
             child: t);
-          ButtonSegment(value: 1, icon: Icon(Icons.list, size: 16));
-          Row(children: [Icon(Icons.warning, size: 18)]);
+          ButtonSegment(value: 1, icon: Icon(DsIcons.journal, size: 16));
+          Row(children: [Icon(DsIcons.warning, size: 18)]);
           TextButton.icon(onPressed: f,
-            icon: const Icon(Icons.add, size: DsSize.iconSm), label: l);'''),
+            icon: const Icon(DsIcons.add, size: DsSize.iconSm), label: l);'''),
         [
           contains('FilledButton.icon(icon'),
           contains('MenuItemButton(leadingIcon'),
@@ -316,7 +316,7 @@ void main() {
       expect(
         messages(
           "IconButton(tooltip: 'Закрити', onPressed: f, "
-          'icon: const Icon(Icons.close));',
+          'icon: const Icon(DsIcons.close));',
         ),
         isEmpty,
       );
@@ -326,7 +326,7 @@ void main() {
       expect(
         messages('''
           FilledButton(onPressed: f, child: const Text('Видалити'));
-          OutlinedButton.icon(onPressed: f, icon: const Icon(Icons.delete),
+          OutlinedButton.icon(onPressed: f, icon: const Icon(DsIcons.delete),
             label: const Text('Скинути базу…'));
           TextButton(onPressed: f,
             child: Text(mark ? 'Позначити на вилучення' : 'Зняти'));

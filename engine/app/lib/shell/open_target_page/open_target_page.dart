@@ -190,7 +190,7 @@ class _OpenTargetPageState extends ConsumerState<OpenTargetPage> {
           data: (plan) => switch (plan) {
             TargetStop(:final reason) => EmptyState(
               key: const Key('open-target-refusal'),
-              icon: Icons.link_off,
+              icon: DsIcons.linkOff,
               message: reason,
               action: FilledButton(
                 key: const Key('open-target-home'),

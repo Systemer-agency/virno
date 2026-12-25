@@ -85,7 +85,7 @@ class _NormsViewState extends ConsumerState<NormsView> {
     AppAction(
       id: 'open',
       label: 'Відкрити картку',
-      icon: Icons.open_in_new,
+      icon: DsIcons.open,
       shortcut: AppCommands.open,
       enabled: selected != null,
       run: () => _openCard(selected!),
@@ -93,7 +93,7 @@ class _NormsViewState extends ConsumerState<NormsView> {
     AppAction(
       id: 'create',
       label: 'Нова версія',
-      icon: Icons.add,
+      icon: DsIcons.add,
       shortcut: AppCommands.create,
       primary: true,
       enabled: selected != null && selected.canSet,
@@ -178,7 +178,7 @@ class _NormsViewState extends ConsumerState<NormsView> {
           ),
           ToolbarIconButton(
             tooltip: 'Оновити',
-            icon: Icons.refresh,
+            icon: DsIcons.refresh,
             onPressed: () => ref.invalidate(normsProvider(date)),
           ),
         ],
@@ -235,7 +235,7 @@ class _NormsViewState extends ConsumerState<NormsView> {
           builder: (context, n) => n.hasOwnVersion
               ? const StatusBadge(
                   tone: StatusTone.info,
-                  icon: Icons.person_outline,
+                  icon: DsIcons.person,
                   label: 'ваша версія',
                   tooltip:
                       'Є версія, яку ви записали: вона діє замість вбудованої '

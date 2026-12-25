@@ -54,7 +54,7 @@ class FopPage extends ConsumerWidget {
           onRetry: () => ref.invalidate(organizationsProvider),
           data: (o) => o?.id == null
               ? const EmptyState(
-                  icon: Icons.domain_disabled_outlined,
+                  icon: DsIcons.companyOff,
                   message: 'Немає організацій. Створіть організацію.',
                 )
               : _FopBody(org: o!.id!, period: period),
@@ -177,7 +177,7 @@ class _StatusCard extends ConsumerWidget {
       width: width,
       key: const Key('fop-status'),
       title: 'Податковий статус',
-      icon: Icons.verified_user_outlined,
+      icon: DsIcons.shieldOk,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -281,7 +281,7 @@ class _LimitCard extends StatelessWidget {
       width: width,
       key: const Key('fop-limit'),
       title: 'Ліміт доходу${l.group == null ? '' : ' групи ${l.group}'}',
-      icon: Icons.speed_outlined,
+      icon: DsIcons.gauge,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -357,7 +357,7 @@ class _NextCard extends StatelessWidget {
       width: width,
       key: const Key('fop-next'),
       title: 'Найближчі платежі й звіти',
-      icon: Icons.event_outlined,
+      icon: DsIcons.calendar,
       child: AsyncView<List<FopObligation>>(
         value: calendar,
         compact: true,
@@ -424,45 +424,45 @@ class _QuickLinks extends ConsumerWidget {
       children: [
         link(
           'income-book',
-          Icons.menu_book_outlined,
+          DsIcons.book,
           'Книга обліку доходів',
           AppRoutes.report(FopCodes.incomeBook, run: true),
         ),
         link(
           'income-entry',
-          Icons.edit_note,
+          DsIcons.write,
           'Запис книги доходів вручну',
           AppRoutes.newDocument(FopCodes.incomeEntry),
           permit: createDocumentPermit(ref, FopCodes.incomeEntry),
         ),
         link(
           'declarations',
-          Icons.description_outlined,
+          DsIcons.doc,
           'Декларації платника ЄП',
           AppRoutes.documentJournal(type: FopCodes.declaration),
         ),
         link(
           'regforms',
-          Icons.code,
+          DsIcons.code,
           'XML для ДПС',
           AppRoutes.regformsPage(module: 'fop'),
         ),
         link(
           'settlements',
-          Icons.account_balance_outlined,
+          DsIcons.bank,
           'Розрахунки з бюджетом',
           AppRoutes.report(FopCodes.budgetSettlements, run: true),
         ),
         if (holiday)
           link(
             'holiday',
-            Icons.beach_access_outlined,
+            DsIcons.umbrella,
             'Звільнення від сплати ЄП',
             AppRoutes.documentJournal(type: FopCodes.taxHoliday),
           ),
         link(
           'esv-base',
-          Icons.savings_outlined,
+          DsIcons.coins,
           'База ЄСВ за себе',
           AppRoutes.documentJournal(type: FopCodes.esvBase),
         ),

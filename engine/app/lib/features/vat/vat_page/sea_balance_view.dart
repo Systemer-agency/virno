@@ -66,7 +66,7 @@ class _SeaBalanceViewState extends ConsumerState<SeaBalanceView> {
             const SizedBox(width: 8),
             ToolbarIconButton(
               tooltip: 'Оновити',
-              icon: Icons.refresh,
+              icon: DsIcons.refresh,
               onPressed: () => ref.invalidate(seaBalanceProvider(_key)),
             ),
           ],

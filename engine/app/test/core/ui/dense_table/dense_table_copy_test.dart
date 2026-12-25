@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/actions/action_menu/action_menu.dart';
 import 'package:oblik/core/ui/dense_table/dense_table.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/input_mode/input_mode.dart';
 import 'package:oblik/core/ui/table_selection/table_selection.dart';
 
@@ -64,7 +65,7 @@ Future<DenseTableHarness> _pump(
               role: ColumnRole.mark,
               label: '',
               value: (_) => '',
-              builder: (_, _) => const Icon(Icons.check, size: 16),
+              builder: (_, _) => const Icon(DsIcons.tick, size: 16),
             ),
             if (withDate)
               GridColumn(

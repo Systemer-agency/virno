@@ -1750,7 +1750,6 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
 
   Widget _panel(ShellDock dock, bool overlay, {required bool covers}) {
     final scheme = Theme.of(context).colorScheme;
-    final elevation = overlay ? DsShape.of(context).elevationCard : 0.0;
     return FocusScope(
       node: _scope,
       onKeyEvent: _onKey,
@@ -1762,7 +1761,10 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
             child: Material(
               key: ValueKey('shell-dock-${dock.id}'),
               color: scheme.surface,
-              elevation: elevation,
+              // Over the page: a line of ink on the edge, as on every overlay.
+              shape: overlay
+                  ? Border(left: DsShape.of(context).overlaySide(scheme))
+                  : null,
               child: TabOrder.group(
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1883,7 +1885,7 @@ class _DockHeader extends StatelessWidget {
       // On a phone «←» also closes the panel, and its label says so, because
       // the content may have its own «←» under it.
       tooltip: AppCommands.withKey(context, 'Закрити панель', dock.activator),
-      icon: back ? Icons.arrow_back : Icons.close,
+      icon: back ? DsIcons.arrowLeft : DsIcons.close,
       onPressed: onClose,
     );
     return Container(
@@ -1893,7 +1895,7 @@ class _DockHeader extends StatelessWidget {
         right: DsSpace.xs,
       ),
       decoration: BoxDecoration(
-        color: DsColors.of(context).topBarBackground,
+        color: scheme.surface,
         border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
       ),
       child: Row(
@@ -2031,7 +2033,9 @@ class _DockOverDialogState extends State<_DockOverDialog> {
     Widget panel = Material(
       key: ValueKey('shell-dock-over-dialog-${widget.dock.id}'),
       color: Theme.of(context).colorScheme.surface,
-      elevation: DsShape.of(context).elevationCard,
+      shape: Border(
+        left: DsShape.of(context).overlaySide(Theme.of(context).colorScheme),
+      ),
       child: TabOrder.group(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

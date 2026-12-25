@@ -321,7 +321,7 @@ class _RegPackagePanelState extends ConsumerState<RegPackagePanel> {
       AppAction(
         id: 'build',
         label: 'Сформувати',
-        icon: Icons.play_arrow,
+        icon: DsIcons.play,
         shortcut: AppCommands.submit,
         primary: true,
         enabled: request != null,
@@ -331,7 +331,7 @@ class _RegPackagePanelState extends ConsumerState<RegPackagePanel> {
       AppAction(
         id: 'check',
         label: 'Перевірити',
-        icon: Icons.rule,
+        icon: DsIcons.checks,
         enabled: request != null,
         disabledReason: missing,
         run: () => _check(request!),
@@ -341,7 +341,7 @@ class _RegPackagePanelState extends ConsumerState<RegPackagePanel> {
         label: (b?.files.length ?? 1) > 1
             ? 'Завантажити ZIP'
             : 'Завантажити XML',
-        icon: Icons.download,
+        icon: DsIcons.download,
         shortcut: AppCommands.save,
         enabled: request != null && (b == null || b.ok),
         disabledReason: missing ?? 'Форма має помилки: вивантаження неможливе',
@@ -350,7 +350,7 @@ class _RegPackagePanelState extends ConsumerState<RegPackagePanel> {
       AppAction(
         id: 'print',
         label: 'Друк',
-        icon: Icons.print_outlined,
+        icon: DsIcons.print,
         shortcut: AppCommands.print,
         enabled: request != null,
         disabledReason: missing,
@@ -471,7 +471,7 @@ class _RegPackagePanelState extends ConsumerState<RegPackagePanel> {
                 'Закрити',
                 const SingleActivator(LogicalKeyboardKey.escape),
               ),
-              icon: Icons.close,
+              icon: DsIcons.close,
               onPressed: widget.onClose,
             ),
           ],
@@ -593,7 +593,7 @@ class _RegPackagePanelState extends ConsumerState<RegPackagePanel> {
                     onPressed: () => context.go(
                       AppRoutes.catalogItem('organization', widget.org.id!),
                     ),
-                    icon: const Icon(Icons.domain),
+                    icon: const Icon(DsIcons.company),
                     label: const Text('Відкрити картку організації'),
                   ),
                 ),
@@ -757,8 +757,8 @@ class _Summary extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(DsSpace.xl, 0, DsSpace.xl, DsSpace.xs),
       child: Row(
         children: [
-          Icon(
-            ok ? Icons.check_circle_outline : Icons.error_outline,
+          StatusGlyph(
+            ok ? DsIcons.check : DsIcons.error,
             size: DsSize.iconMd,
             color: color,
           ),
@@ -1101,7 +1101,7 @@ class _IssuesView extends StatelessWidget {
                   OutlinedButton.icon(
                     key: const Key('regforms-issues-open-org'),
                     onPressed: onOpenOrg,
-                    icon: const Icon(Icons.domain),
+                    icon: const Icon(DsIcons.company),
                     label: const Text('Відкрити картку організації'),
                   ),
                 ),
@@ -1115,7 +1115,7 @@ class _IssuesView extends StatelessWidget {
             ListTile(
               dense: true,
               leading: Icon(
-                i.isError ? Icons.error_outline : Icons.warning_amber_outlined,
+                i.isError ? DsIcons.error : DsIcons.warning,
                 color: scheme.toneColor(
                   i.isError ? StatusTone.error : StatusTone.warning,
                 ),
@@ -1137,7 +1137,7 @@ class _IssuesView extends StatelessWidget {
                     key: Key('regforms-issue-open-$p'),
                     onPressed: () =>
                         context.go(AppRoutes.catalogItem(l.catalogType, l.id)),
-                    icon: const Icon(Icons.open_in_new),
+                    icon: const Icon(DsIcons.open),
                     label: const Text('Відкрити картку'),
                   ),
                 ),
@@ -1164,7 +1164,7 @@ class _IssuesView extends StatelessWidget {
       key: Key('regforms-checked-${e.key}'),
       dense: true,
       leading: Icon(
-        e.value.isEmpty ? Icons.verified_outlined : Icons.error_outline,
+        e.value.isEmpty ? DsIcons.stamp : DsIcons.error,
         color: scheme.toneColor(
           e.value.isEmpty ? StatusTone.success : StatusTone.error,
         ),
@@ -1226,7 +1226,7 @@ class _XmlView extends StatelessWidget {
               ),
               ToolbarIconButton(
                 tooltip: 'Копіювати XML',
-                icon: Icons.copy,
+                icon: DsIcons.copy,
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: file.xml));
                   if (context.mounted) {

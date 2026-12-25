@@ -12,9 +12,7 @@
 // Generic: made-up columns of a table that opens its rows, no type of the
 // program. The program's font is loaded, because whether a label is cut depends
 // on the widths of its letters.
-import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +23,7 @@ import 'package:oblik/core/ui/dense_table/dense_table.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/input_mode/input_mode.dart';
 
+import '../../../support/app_fonts.dart';
 import '../../../harness_core/harness.dart';
 import '../../../support/fake_rpc.dart';
 
@@ -115,15 +114,6 @@ Future<DenseTableHarness> _pump(
   return ScreenHarness(tester).byKey(DenseTableHarness.kind, const Key('grid'));
 }
 
-Future<void> _loadAppFont() async {
-  final loader = FontLoader(AppTheme.fontFamily);
-  for (final f in ['Regular', 'Bold']) {
-    final bytes = File('assets/fonts/LiberationSans-$f.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(bytes)));
-  }
-  await loader.load();
-}
-
 /// The counts of «Методів» the table does not show whole: a measured column
 /// is as wide as its widest value.
 List<String> _cutCounts(DenseTableHarness table) => [
@@ -132,7 +122,7 @@ List<String> _cutCounts(DenseTableHarness table) => [
 ];
 
 void main() {
-  setUpAll(_loadAppFont);
+  setUpAll(loadAppFonts);
 
   for (final window in const [Size(1280, 700), Size(1920, 1080)]) {
     final name = '${window.width.toInt()}×${window.height.toInt()}';
@@ -315,5 +305,19 @@ void main() {
     expect(table.headerLabel('Методів').isCut, isFalse);
     expect(button.left, greaterThanOrEqualTo(last.right - 0.5));
     expect(button.right, closeTo(table.rect.right, 0.5));
+    // Under the switch the sheet has a margin down to its bottom edge: the rows
+    // are cut at its line, not in the middle of the sheet.
+    final margin = table.marginRect!;
+    expect(margin.left, closeTo(button.left, 0.5));
+    expect(margin.right, closeTo(table.rect.right, 0.5));
+    expect(margin.bottom, closeTo(table.rect.bottom, 0.5));
+  });
+
+  testWidgets('a table that fits has no margin: its rows go to the edge', (
+    tester,
+  ) async {
+    final table = await _pump(tester, window: const Size(1280, 700));
+    expect(table.scrollsHorizontally, isFalse);
+    expect(table.marginRect, isNull);
   });
 }

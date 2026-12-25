@@ -150,7 +150,7 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
     AppAction(
       id: 'refresh',
       label: 'Оновити',
-      icon: Icons.refresh,
+      icon: DsIcons.refresh,
       shortcut: AppCommands.refresh,
       run: () async {
         _refresh();
@@ -161,7 +161,7 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
       AppAction(
         id: 'history',
         label: 'Історія змін',
-        icon: Icons.history,
+        icon: DsIcons.history,
         shortcut: const SingleActivator(LogicalKeyboardKey.keyH, control: true),
         run: () => _history(selected.id, selected.name),
       ),
@@ -222,7 +222,7 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
           AppAction(
             id: 'printCard',
             label: 'Друк',
-            icon: Icons.print_outlined,
+            icon: DsIcons.print,
             shortcut: AppCommands.print,
             primary: true,
             run: () => _printCard(org, selectedId, date),
@@ -253,7 +253,7 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
                 'Оновити',
                 AppCommands.refresh,
               ),
-              icon: Icons.refresh,
+              icon: DsIcons.refresh,
               onPressed: _refresh,
             ),
           ),
@@ -269,20 +269,11 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
               final file = selectedId == null
                   ? const Card(
                       child: EmptyState(
-                        icon: Icons.badge_outlined,
+                        icon: DsIcons.badge,
                         message: 'Оберіть працівника',
                       ),
                     )
-                  : Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: _file(
-                        context,
-                        org,
-                        selectedId,
-                        date,
-                        phone: phone,
-                      ),
-                    );
+                  : _file(context, org, selectedId, date);
               // A phone has no room for the list beside the file, so the list
               // goes above it.
               if (phone) {
@@ -321,7 +312,7 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: DsPage.toolbar,
+          padding: DsPage.sheetToolbar,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -412,16 +403,10 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
     ),
   );
 
-  /// The file of [employee] on [date]: its tabs, with «На дату» at the end of
-  /// the tab strip. On a [phone] the date is above the tabs, so the strip keeps
-  /// its width for the tabs.
-  Widget _file(
-    BuildContext context,
-    String org,
-    String employee,
-    String date, {
-    required bool phone,
-  }) {
+  /// The file of [employee] on [date]: «На дату» above its tabs. A field has a
+  /// label on its frame, so it does not fit the strip of the tabs, and the strip
+  /// keeps its width for them.
+  Widget _file(BuildContext context, String org, String employee, String date) {
     final key = (org: org, employee: employee, date: date);
     final value = ref.watch(personalCardProvider(key));
     final dateField = SizedBox(
@@ -446,7 +431,6 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
         for (final t in PersonalFileTab.values)
           AppTab(t.label, key: Key('personal-file-tab-${t.name}')),
       ],
-      trailing: [if (!phone) dateField],
       children: [
         for (final t in PersonalFileTab.values)
           AsyncView<PersonalCard>(
@@ -456,12 +440,11 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
           ),
       ],
     );
-    if (!phone) return tabs;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: DsPage.toolbar,
+          padding: const EdgeInsets.only(bottom: DsSpace.md),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: dateField,

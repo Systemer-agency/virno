@@ -68,7 +68,7 @@ void main() {
     tester,
   ) async {
     final (app, rpc) = await _signedIn(tester);
-    tester.view.physicalSize = const Size(1280, 700);
+    tester.view.physicalSize = const Size(1000, 700);
     await tester.pumpAndSettle();
     expect(app.screen.userChip.chip.exists, isFalse);
     final menu = await app.shell.openAppMenu();

@@ -1,12 +1,13 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/theme_picker/theme_picker.dart';
 
 import '../../../harness_core/harness.dart';
 
-/// Harness of `ThemePicker`, the settings field (`pref-theme`): what it shows
-/// and the list it opens.
+/// Harness of `ThemePicker`, the cards of the settings (`pref-theme`): a card
+/// for every theme, one of them chosen.
 class ThemePickerHarness extends Harness {
   ThemePickerHarness(super.tester, super.root, super.description);
 
@@ -18,41 +19,51 @@ class ThemePickerHarness extends Harness {
 
   static bool _isPicker(Widget w) => w is ThemePicker;
 
-  /// The name of the current theme in the field.
-  String get selectedLabel => text;
-
-  /// The tooltip («Тема»).
-  String? get tooltip =>
-      switch (inside(find.byType(Tooltip)).evaluate().firstOrNull?.widget) {
-        final Tooltip t => t.message,
-        _ => null,
-      };
-
   /// The accent colour of the theme the application is currently drawn in.
   Color get accent => Theme.of(element).colorScheme.primary;
 
-  /// The box of the field that opens the list.
-  WidgetHarness get _opener => child(
-    WidgetHarness.kind,
-    inside(find.byWidgetPredicate((w) => w is PopupMenuButton)),
-    'кнопка списку',
-  );
+  /// The cards, in order.
+  List<LiftCardHarness> get cards => all(LiftCardHarness.kind);
 
-  /// Opens the list with a click.
-  Future<ThemeListHarness> open() async {
-    await _opener.tap();
-    return ThemeListHarness(tester);
+  /// The theme names in order (for a name drawn as the logo, what a screen
+  /// reader hears).
+  List<String> get labels => [for (final c in cards) _nameOf(c)];
+
+  /// The names of the cards marked as the current theme: the check mark and the
+  /// edge of the accent.
+  List<String> get chosen => [
+    for (final c in cards)
+      if (c.hasIcon(DsIcons.tick) && c.edge == accent) _nameOf(c),
+  ];
+
+  /// The name of the current theme.
+  String get selectedLabel => chosen.single;
+
+  /// The card of the theme [label].
+  LiftCardHarness card(String label) =>
+      where(LiftCardHarness.kind, (c) => _nameOf(c) == label, what: '«$label»');
+
+  /// The name of the card with the keyboard; `null` if none has it.
+  String? get focusedLabel {
+    for (final c in cards) {
+      if (c.hasFocus) return _nameOf(c);
+    }
+    return null;
   }
 
-  /// Opens the list and chooses the theme [label].
+  /// Chooses the theme [label] with a click on its card.
   Future<void> select(String label) async {
-    final list = await open();
-    await list.choose(label);
+    await card(label).ensureVisible();
+    await card(label).tap();
   }
 }
 
-/// The list of themes on screen: the menu under the field, or the «⋮ → Тема»
-/// window (a bottom sheet on a phone).
+String _nameOf(Harness e) => e.has(BrandWordmarkHarness.kind)
+    ? e.first(BrandWordmarkHarness.kind).label
+    : e.text;
+
+/// The list of themes on screen: the «⋮ → Тема» window (a bottom sheet on a
+/// phone).
 class ThemeListHarness extends Harness {
   ThemeListHarness(WidgetTester tester)
     : super(tester, ScreenHarness(tester).root, 'список тем');
@@ -77,7 +88,7 @@ class ThemeListHarness extends Harness {
   /// The names of the entries that have the current-theme check mark.
   List<String> get checked => [
     for (final e in entries)
-      if (e.hasIcon(Icons.check)) _nameOf(e),
+      if (e.hasIcon(DsIcons.tick)) _nameOf(e),
   ];
 
   /// The names of the themes drawn as the logo in one line.
@@ -106,10 +117,6 @@ class ThemeListHarness extends Harness {
   /// The logo in the entry of the theme [label].
   BrandWordmarkHarness wordmarkOf(String label) =>
       entry(label).first(BrandWordmarkHarness.kind);
-
-  static String _nameOf(WidgetHarness e) => e.has(BrandWordmarkHarness.kind)
-      ? e.first(BrandWordmarkHarness.kind).label
-      : e.text;
 
   /// Whether the list is open.
   bool get isOpen => count(_entry) > 0;

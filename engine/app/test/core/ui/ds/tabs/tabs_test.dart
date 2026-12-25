@@ -48,9 +48,9 @@ void main() {
               AppTabBar(
                 key: const Key('icons'),
                 tabs: const [
-                  AppTab('ПН', key: Key('i0'), icon: Icons.receipt_long),
-                  AppTab('Строки', key: Key('i1'), icon: Icons.event),
-                  AppTab('СЕА', key: Key('i2'), icon: Icons.savings),
+                  AppTab('ПН', key: Key('i0'), icon: DsIcons.receipt),
+                  AppTab('Строки', key: Key('i1'), icon: DsIcons.calendar),
+                  AppTab('СЕА', key: Key('i2'), icon: DsIcons.coins),
                 ],
               ),
               AppTabBar(
@@ -64,7 +64,7 @@ void main() {
                 trailing: [
                   ToolbarIconButton(
                     tooltip: 'Додати рядок (Ins)',
-                    icon: Icons.add,
+                    icon: DsIcons.add,
                     onPressed: () {},
                   ),
                   const SizedBox(width: 160, child: DsSearchField()),
@@ -98,9 +98,10 @@ void main() {
       final inSection = screen
           .byKey(SectionTabsHarness.kind, const Key('section'))
           .tabBar;
-      expect(inSection.size.height, AppTabBar.height);
-      expect(strip('dense').size.height, 32);
-      expect(AppTabBar.denseHeight, DsSize.control);
+      // The strip of a page leaves some room over what is under it.
+      expect(inSection.size.height, AppTabBar.height + DsSpace.md);
+      expect(strip('dense').size.height, AppTabBar.denseHeight);
+      expect(AppTabBar.denseHeight, DsSize.barButton);
 
       expect(screen, showsText('Товари (3)'));
       final size = _labelSize(tester, const Key('t0'));

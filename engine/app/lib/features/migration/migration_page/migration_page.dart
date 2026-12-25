@@ -640,7 +640,7 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
       AppAction(
         id: 'addFiles',
         label: 'Додати файли',
-        icon: Icons.upload_file,
+        icon: DsIcons.upload,
         shortcut: AppCommands.create,
         enabled: files && !_computing,
         run: _addFiles,
@@ -662,7 +662,7 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
       AppAction(
         id: 'structure',
         label: 'Структура файлів',
-        icon: Icons.table_chart_outlined,
+        icon: DsIcons.report,
         run: () async {
           context.go(AppRoutes.help('migration', anchor: 'files'));
           return null;
@@ -681,8 +681,8 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
         id: 'next',
         label: _nextLabel,
         icon: _step == MigrationStep.preview
-            ? Icons.playlist_add_check
-            : Icons.arrow_forward,
+            ? DsIcons.checks
+            : DsIcons.arrowRight,
         shortcut: AppCommands.submit,
         primary: true,
         enabled: _canNext && !_computing,
@@ -760,7 +760,7 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
                 data: (o) {
                   if (o?.id == null) {
                     return const EmptyState(
-                      icon: Icons.domain_disabled_outlined,
+                      icon: DsIcons.companyOff,
                       message: 'Немає організації. Створіть її майстром «Нова організація».',
                     );
                   }

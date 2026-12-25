@@ -573,7 +573,7 @@ abstract final class TableCopyLabels {
       _bracketed(copyWithHeadersLabel, copyWithHeadersKeys(context));
 
   /// The icon of «Копіювати таблицю» in every menu.
-  static const tableIcon = Icons.table_chart_outlined;
+  static const tableIcon = DsIcons.report;
 
   /// «Копіювати таблицю (Ctrl+A, Ctrl+Shift+C)», for a finger without the
   /// keys.
@@ -593,7 +593,7 @@ List<ActionMenuEntry> tableCopyEntries(
     id: TableCopyIds.copy,
     label: TableCopyLabels.copyLabel,
     keys: TableCopyLabels.copyKeys(context),
-    icon: Icons.copy,
+    icon: DsIcons.copy,
     onPressed: actions.copy,
     dividerBefore: dividerBefore,
   ),
@@ -601,13 +601,13 @@ List<ActionMenuEntry> tableCopyEntries(
     id: TableCopyIds.copyWithHeaders,
     label: TableCopyLabels.copyWithHeadersLabel,
     keys: TableCopyLabels.copyWithHeadersKeys(context),
-    icon: Icons.table_rows_outlined,
+    icon: DsIcons.rows,
     onPressed: actions.copyWithHeaders,
   ),
   ActionMenuEntry(
     id: TableCopyIds.copyRow,
     label: TableCopyLabels.copyRow,
-    icon: Icons.content_copy_outlined,
+    icon: DsIcons.copy,
     onPressed: actions.copyRow,
   ),
   ActionMenuEntry(

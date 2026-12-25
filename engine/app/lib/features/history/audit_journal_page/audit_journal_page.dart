@@ -348,7 +348,7 @@ class _AuditJournalPageState extends ConsumerState<AuditJournalPage> {
     AppAction(
       id: 'verify',
       label: 'Перевірити цілісність',
-      icon: Icons.verified_outlined,
+      icon: DsIcons.stamp,
       run: _verify,
     ),
     AppAction(
@@ -404,7 +404,7 @@ class _AuditJournalPageState extends ConsumerState<AuditJournalPage> {
             key: const Key('audit-filters-toggle'),
             tooltip: showFilters ? 'Сховати відбір' : 'Показати відбір',
             onPressed: () => setState(() => _filtersOpen = !showFilters),
-            icon: showFilters ? Icons.filter_list_off : Icons.filter_list,
+            icon: showFilters ? DsIcons.filterOff : DsIcons.filter,
           ),
           ActionButtons(
             only: [
@@ -420,7 +420,7 @@ class _AuditJournalPageState extends ConsumerState<AuditJournalPage> {
               AppCommands.refresh,
             ),
             onPressed: () => unawaited(_host.currentState?.run('refresh')),
-            icon: Icons.refresh,
+            icon: DsIcons.refresh,
           ),
         ],
         child: Row(
@@ -502,7 +502,7 @@ class _AuditJournalPageState extends ConsumerState<AuditJournalPage> {
           : EmptyState(
               key: const Key('audit-empty'),
               message: 'За цим відбором змін немає',
-              icon: Icons.manage_search,
+              icon: DsIcons.docSearch,
               action: TextButton(
                 key: const Key('audit-show-all'),
                 onPressed: () {
@@ -766,7 +766,7 @@ class _ObjectFilterStrip extends StatelessWidget {
     tone: StatusTone.info,
     strip: true,
     dense: true,
-    icon: Icons.filter_alt_outlined,
+    icon: DsIcons.filter,
     text: 'Показано зміни одного об\'єкта за весь час',
     actions: [
       TextButton(
@@ -993,7 +993,7 @@ class _EntryCard extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: StatusPill(
                   tone: StatusTone.warning,
-                  icon: Icons.delete_outline,
+                  icon: DsIcons.delete,
                   label: 'Позначено на вилучення',
                 ),
               ),

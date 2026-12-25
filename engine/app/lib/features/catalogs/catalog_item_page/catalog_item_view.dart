@@ -300,7 +300,7 @@ extension _CatalogItemView on _CatalogItemFormState {
                 NoticeBanner(
                   key: const Key('catalog-read-only-note'),
                   tone: StatusTone.info,
-                  icon: Icons.lock_outline,
+                  icon: DsIcons.lock,
                   strip: true,
                   text: readOnlyReason,
                 ),
@@ -413,14 +413,14 @@ extension _CatalogItemView on _CatalogItemFormState {
             DsFieldButton(
               id: 'parent-top',
               tooltip: 'Перенести на верхній рівень',
-              icon: Icons.close,
+              icon: DsIcons.close,
               onPressed: () => _setParent(null, null),
             ),
           if (!readOnly)
             DsFieldButton(
               id: 'parent-pick',
               tooltip: 'Вибрати групу',
-              icon: Icons.more_horiz,
+              icon: DsIcons.more,
               onPressed: () => unawaited(_pickParent()),
             ),
         ],

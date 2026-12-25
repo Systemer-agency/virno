@@ -97,7 +97,7 @@ extension _JournalActions on _DocumentJournalPageState {
       AppAction(
         id: 'create',
         label: 'Створити',
-        icon: Icons.add,
+        icon: DsIcons.add,
         shortcut: AppCommands.create,
         primary: true,
         enabled: !service && list.isEnabled('create'),

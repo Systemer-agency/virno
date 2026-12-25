@@ -50,11 +50,11 @@ import 'workspace_data.dart';
 /// the numbers come later into tiles that already stand.
 ///
 /// **A phone and a tablet**: the same blocks, laid out by the width. In the
-/// window of a phone ([CompactWindow]) one column: the search, «Потребує уваги»
-/// as rows, «Нещодавні» as cards, the index folded into its groups; «Створити»
-/// is the floating button in the corner under the thumb with its sheet
-/// ([CreateSheet]). A tablet held upright keeps «Створити» at the top and puts
-/// the index under «Нещодавні» as a grid of groups; wider — the desktop.
+/// window of a phone ([CompactWindow]) one column: the search, «Створити» as a
+/// grid of two columns with the rest in its sheet ([CreateSheet]), «Потребує
+/// уваги» as rows, «Нещодавні» as cards, the index folded into its groups. A
+/// tablet held upright puts the index under «Нещодавні» as a grid of groups;
+/// wider — the desktop, the index at the start of the page.
 /// Pulling the page down asks the numbers and «Нещодавні» again, the heavy
 /// counters too (Ctrl+Shift+F5).
 class SectionPage extends ConsumerWidget {
@@ -83,7 +83,7 @@ class SectionPage extends ConsumerWidget {
       return PageFrame(
         title: 'Розділ',
         child: EmptyState(
-          icon: Icons.visibility_off_outlined,
+          icon: DsIcons.hide,
           message:
               'Розділ не використовується вибраною організацією або у ваших '
               'ролях немає жодного його пункту. Увімкнути показ усіх розділів '
@@ -645,7 +645,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
 
     final page = PageFrame(
       title: section.label,
-      // The blocks come in one after another themselves ([_part]).
+      // The blocks come in themselves ([_part]).
       enters: false,
       // The area's line under the name (one title bar, no separate band); a
       // phone keeps the title on one line and puts this line under «ⓘ».
@@ -660,7 +660,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
         if (phone && summary != null)
           ToolbarIconButton(
             key: const Key('ws-about-button'),
-            icon: Icons.info_outline,
+            icon: DsIcons.info,
             tooltip: summary,
             touchTarget: true,
             onPressed: () => unawaited(_about(summary)),
@@ -679,7 +679,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
             _tabTitleBar,
             ToolbarIconButton(
               key: const Key('ws-refresh'),
-              icon: Icons.refresh,
+              icon: DsIcons.refresh,
               tooltip: AppCommands.withKey(
                 context,
                 'Оновити показники й нещодавні',
@@ -692,7 +692,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
           _tabTitleBar + 1,
           ToolbarIconButton(
             key: const Key('section-help'),
-            icon: Icons.help_outline,
+            icon: DsIcons.help,
             tooltip: 'Можливості розділу',
             touchTarget: phone,
             onPressed: help,
@@ -713,9 +713,9 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
             );
           }
           final width = box.maxWidth;
-          // From [DsWorkspace.sideFrom] the index sits beside the main column,
-          // taking a third of the body; its column count depends only on its
-          // width (never on the number of its entries).
+          // From [DsWorkspace.sideFrom] the index stands at the start of the
+          // page, right beside the side panel: the contents of the section the
+          // user has just opened, one step from its entry.
           final side = width >= DsWorkspace.sideFrom
               ? (width * DsWorkspace.sideFraction).clamp(
                   DsWorkspace.sideMinWidth,
@@ -759,55 +759,34 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
               ),
             );
           }
-          return Column(
+          return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final b in top)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    DsPage.gutter,
-                    DsPage.gutter,
-                    DsPage.gutter,
-                    0,
+              Container(
+                key: const Key('ws-contents'),
+                width: side,
+                decoration: BoxDecoration(
+                  border: BorderDirectional(
+                    end: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
                   ),
-                  child: b,
                 ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    DsPage.gutter - DsSpace.sm,
+                    DsSpace.xs,
+                    DsSpace.md,
+                    DsPage.gutter,
+                  ),
+                  child: DsEnter(child: TabOrder.part(_tabIndex, index())),
+                ),
+              ),
               Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _MainColumn(
-                        blocks: lower,
-                        recent: recent,
-                        footer: footer,
-                        first: top.isEmpty,
-                      ),
-                    ),
-                    SizedBox(
-                      width: side,
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(
-                          0,
-                          top.isEmpty ? DsPage.gutter : DsWorkspace.blockGap,
-                          DsPage.gutter,
-                          DsPage.gutter,
-                        ),
-                        child: _indexCard(
-                          TabOrder.part(
-                            _tabIndex,
-                            index(
-                              columns: DsWorkspace.indexColumns(
-                                side -
-                                    DsPage.gutter -
-                                    2 * DsWorkspace.indexPadding,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                child: _MainColumn(
+                  blocks: [...top, ...lower],
+                  recent: recent,
+                  footer: footer,
                 ),
               ),
             ],
@@ -942,7 +921,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   /// [block] at its place [order] in Tab order; it comes in with the page, the
   /// blocks one after another in the same order ([DsEnter]).
   static Widget _part(double order, Widget block) =>
-      TabOrder.part(order, DsEnter(index: order ~/ _tabTop, child: block));
+      TabOrder.part(order, DsEnter(child: block));
 
   /// The search field of the section: in the title bar of a wider window,
   /// over the whole width of a phone ([compact]), its results under it.
@@ -966,7 +945,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
 
   /// The index «Усе в розділі» in its card.
   static Widget _indexCard(Widget index) => DsEnter(
-    index: _tabAttention ~/ _tabTop,
     child: Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -1029,7 +1007,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
         .firstOrNull;
     return EmptyState(
       key: const Key('ws-no-org'),
-      icon: Icons.business_outlined,
+      icon: DsIcons.company,
       message: wizard != null
           ? 'Спершу створіть організацію'
           : 'Спершу створіть організацію. Організацію створює адміністратор '
@@ -1130,7 +1108,6 @@ class _MainColumn extends StatelessWidget {
     this.recent,
     this.footer,
     this.below,
-    this.first = true,
     this.recentMin = DsWorkspace.recentMinHeight,
   });
 
@@ -1141,10 +1118,6 @@ class _MainColumn extends StatelessWidget {
   /// The index under the main column (a narrow window, a section without
   /// journals and signals), in its card after «Нещодавні».
   final Widget? below;
-
-  /// The column starts the body: the gutter above its first block, not
-  /// the gap after a block over it.
-  final bool first;
 
   /// The least height of «Нещодавні»: in a lower window the column scrolls.
   final double recentMin;
@@ -1164,17 +1137,11 @@ class _MainColumn extends StatelessWidget {
           sliver: SliverList.list(
             children: [
               for (final (i, b) in blocks.indexed) ...[
-                SizedBox(
-                  height: i == 0 && first
-                      ? DsPage.gutter
-                      : DsWorkspace.blockGap,
-                ),
+                SizedBox(height: i == 0 ? DsSpace.xs : DsWorkspace.blockGap),
                 b,
               ],
               SizedBox(
-                height: blocks.isEmpty && first
-                    ? DsPage.gutter
-                    : DsWorkspace.blockGap,
+                height: blocks.isEmpty ? DsSpace.xs : DsWorkspace.blockGap,
               ),
             ],
           ),
@@ -1283,34 +1250,17 @@ class _MainColumn extends StatelessWidget {
   }
 }
 
-/// The section icon in a square of the section's accent, before its name in the
-/// title bar: apart from the line under the title bar, the only place the
-/// area's accent colours the page.
+/// The section icon before its name in the title bar, the same as in the side
+/// menu.
 class _SectionMark extends StatelessWidget {
   const _SectionMark(this.section);
 
   final SectionInfo section;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final accent =
-        DsColors.of(context).pageAccentOf(section.accent) ?? scheme.primary;
-    return ExcludeSemantics(
-      child: Container(
-        key: const Key('ws-section-mark'),
-        width: DsWorkspace.sectionBadge,
-        height: DsWorkspace.sectionBadge,
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: DsWorkspace.sectionBadgeTint),
-          borderRadius: BorderRadius.circular(DsShape.of(context).radiusCard),
-        ),
-        child: Icon(
-          sectionIcon(section).$1,
-          size: DsSize.iconLg - DsSpace.xs,
-          color: accent,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IconMark(
+    key: const Key('ws-section-mark'),
+    sectionIcon(section),
+    size: DsWorkspace.sectionBadge,
+  );
 }

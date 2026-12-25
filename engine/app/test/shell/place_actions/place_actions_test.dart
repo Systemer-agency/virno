@@ -12,6 +12,7 @@ import 'package:oblik/core/modules/active_modules.dart';
 import 'package:oblik/core/modules/client_module.dart';
 import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/actions/action_host/action_host.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/shell/place_actions/place_actions.dart';
 
 import '../../harness_core/harness.dart';
@@ -74,7 +75,7 @@ ClientModule _module(String code, List<String> ids, {bool hidden = false}) =>
             PlaceAction(
               id: id,
               label: 'Дія $id',
-              icon: Icons.fact_check_outlined,
+              icon: DsIcons.docPosted,
               shown: (place) => !hidden && !place.posted,
               run: (ctx) => _seen.add(ctx.place),
             ),

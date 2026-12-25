@@ -5,6 +5,7 @@ import '../../../core/format/formatters.dart';
 import '../../../core/ui/actions/app_action.dart';
 import '../../../core/ui/actions/app_commands.dart';
 import '../../../core/ui/dense_table/dense_table.dart';
+import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/list_builder/list_builder.dart';
 import '../../auth/auth_api.dart';
 import 'users_page.dart';
@@ -48,7 +49,7 @@ class SessionsView extends ConsumerWidget {
       AppAction(
         id: 'refresh',
         label: 'Оновити',
-        icon: Icons.refresh,
+        icon: DsIcons.refresh,
         shortcut: AppCommands.refresh,
         run: () async {
           reload();

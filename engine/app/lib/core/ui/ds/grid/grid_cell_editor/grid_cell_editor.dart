@@ -100,7 +100,7 @@ class _GridCellEditorState extends State<GridCellEditor> {
       onEditingComplete: widget.onEditingComplete,
       decoration: widget.inCell
           ? DsFieldStyle.gridCellDecoration(hint: widget.hint)
-          : InputDecoration(hintText: widget.hint),
+          : DsFieldStyle.bareDecoration(hint: widget.hint),
     ),
   );
 }

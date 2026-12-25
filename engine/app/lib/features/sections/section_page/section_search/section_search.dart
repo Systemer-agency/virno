@@ -199,7 +199,13 @@ class _SectionSearchFieldState extends State<SectionSearchField> {
             constraints: BoxConstraints(maxHeight: maxHeight.toDouble()),
             child: Card(
               margin: EdgeInsets.zero,
-              elevation: DsShape.of(context).elevationMenu,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  DsShape.of(context).radiusCard,
+                ),
+                side: DsShape.of(context)
+                    .overlaySide(Theme.of(context).colorScheme),
+              ),
               clipBehavior: Clip.antiAlias,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(DsSpace.lg),

@@ -169,7 +169,7 @@ class ApiCodeBlock extends StatelessWidget {
             ToolbarIconButton(
               key: copyKey,
               dense: true,
-              icon: Icons.copy,
+              icon: DsIcons.copy,
               tooltip: 'Скопіювати: $title',
               onPressed: () => unawaited(copyApiText(context, text, copied)),
             ),

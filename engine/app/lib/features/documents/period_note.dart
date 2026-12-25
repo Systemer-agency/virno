@@ -91,7 +91,7 @@ class PeriodNote extends ConsumerWidget {
     return NoticeBanner(
       key: const Key('period-note'),
       tone: StatusTone.info,
-      icon: Icons.event_note_outlined,
+      icon: DsIcons.calendarMonth,
       strip: true,
       text: periodNoteText(date: date, period: period, lockDate: lockDate),
       actions: [

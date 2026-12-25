@@ -66,18 +66,19 @@ AppDialog _form(BuildContext context) => AppDialog(
 );
 
 void main() {
-  testWidgets('a window grows in from a little smaller and fades in over '
-      'dialogOpen, then fades out over dialogClose', (tester) async {
+  testWidgets('a window appears in its place over dialogOpen: it neither '
+      'grows nor moves', (tester) async {
     final screen = await _pump(tester);
     await _open(screen, _form);
     final motion = screen.dialogMotion;
     expect(motion.motion, DialogMotionKind.pop);
     expect(motion.opacity, 0);
-    expect(motion.scale, DsMotion.dialogScale);
+    final place = screen.dialog.frameRect;
 
     await screen.pump(DsDuration.dialogOpen ~/ 2);
     expect(motion.opacity, inExclusiveRange(0.5, 1));
-    expect(motion.scale, inExclusiveRange(DsMotion.dialogScale, 1));
+    expect(motion.slide, 0);
+    expect(screen.dialog.frameRect, place);
 
     await screen.pump(DsDuration.dialogOpen ~/ 2);
     expect(motion.atRest, isTrue);
@@ -86,8 +87,9 @@ void main() {
     expect(_answer, isNull);
   });
 
-  testWidgets('the window goes away in dialogClose: shrinking a little and '
-      'fading', (tester) async {
+  testWidgets('the window fades away in its place in dialogClose', (
+    tester,
+  ) async {
     final screen = await _pump(tester);
     await _open(screen, _form);
     await screen.settle();
@@ -96,7 +98,7 @@ void main() {
     await screen.pump(DsDuration.dialogClose ~/ 2);
     final motion = screen.dialogMotion;
     expect(motion.opacity, inExclusiveRange(0, 1));
-    expect(motion.scale, inExclusiveRange(DsMotion.dialogScale, 1));
+    expect(motion.slide, 0);
     await screen.pump(DsDuration.dialogClose ~/ 2 + _ms(1));
     expect(screen.dialogCount, 0);
   });
@@ -203,9 +205,6 @@ void main() {
       await screen.pump();
       final motion = screen.dialogMotion;
       expect(motion.motion, kind);
-      if (kind == DialogMotionKind.pop) {
-        expect(motion.origin.y, lessThan(0));
-      }
       await screen.settle();
       expect(motion.atRest, isTrue);
       await screen.keys.escape();

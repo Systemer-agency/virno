@@ -5,6 +5,7 @@ import '../../../../format/formatters.dart';
 import '../../../../format/period.dart';
 import '../../../app_dialog/app_dialog.dart';
 import '../../buttons/toolbar_icon_button/toolbar_icon_button.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_tokens.dart';
 import '../app_dialog/app_dialog.dart';
@@ -83,7 +84,7 @@ class _MonthPickerDialogState extends State<MonthPickerDialog> {
             ToolbarIconButton(
               key: const Key('month-picker-previous'),
               tooltip: 'Попередній рік (PageUp)',
-              icon: Icons.chevron_left,
+              icon: DsIcons.chevronLeft,
               onPressed: () => _shift(-1),
             ),
             Expanded(
@@ -96,7 +97,7 @@ class _MonthPickerDialogState extends State<MonthPickerDialog> {
             ToolbarIconButton(
               key: const Key('month-picker-next'),
               tooltip: 'Наступний рік (PageDown)',
-              icon: Icons.chevron_right,
+              icon: DsIcons.chevronRight,
               onPressed: () => _shift(1),
             ),
           ],
@@ -109,7 +110,7 @@ class _MonthPickerDialogState extends State<MonthPickerDialog> {
               TextButton.icon(
                 key: const Key('period-current'),
                 onPressed: () => Navigator.of(context).pop(current),
-                icon: const Icon(Icons.today_outlined),
+                icon: const Icon(DsIcons.calendarDay),
                 label: Text('Поточний місяць (${current.label})'),
               ),
             ),

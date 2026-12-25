@@ -123,7 +123,7 @@ class _PersonTableTabState extends ConsumerState<PersonTableTab> {
       AppAction(
         id: 'add',
         label: _military ? 'Додати зміну' : 'Додати період',
-        icon: Icons.add,
+        icon: DsIcons.add,
         shortcut: AppCommands.create,
         primary: true,
         enabled: write.isAllowed,

@@ -120,7 +120,7 @@ void main() {
   });
 
   test('the red of the marks reads on a light and a dark surface', () {
-    // A dark surface: the editor of Monokai, the surface of «Вечірня».
+    // A dark surface.
     const dark = Color(0xFF272822);
     // WCAG 2.1, 1.4.11 requires 3 : 1 for graphics; the colour meets it on the
     // surface of every theme, including the dark «Вечірня» (the halo also keeps

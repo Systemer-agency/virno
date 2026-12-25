@@ -4,6 +4,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
@@ -157,7 +158,7 @@ class DrillMenuEntry extends StatelessWidget {
             if (selected) ...[
               const SizedBox(width: DsSpace.lg),
               Icon(
-                Icons.check,
+                DsIcons.tick,
                 size: DsSize.iconMd,
                 color: Theme.of(context).colorScheme.primary,
               ),

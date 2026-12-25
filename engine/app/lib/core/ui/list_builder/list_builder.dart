@@ -15,7 +15,7 @@ import '../ds/ds.dart';
 
 /// A list screen: its actions (an [ActionHost] with the keys and a row of
 /// [ActionButtons] followed by [filters]) above the rows of [value] in a
-/// [DenseTable] that fills the rest of the space.
+/// [DenseTable] on a [GridSheet] that fills the rest of the space.
 ///
 /// It handles the following:
 /// * builds [actions] again for the selected row whenever the selection moves
@@ -55,6 +55,7 @@ class ListBuilder<T> extends StatefulWidget {
     this.footer,
     this.onKey,
     this.reloading,
+    this.inset = true,
   });
 
   /// The list's id: the key of its stored sort (`DenseTable.sortPrefsId`),
@@ -110,6 +111,10 @@ class ListBuilder<T> extends StatefulWidget {
   /// previous rows. A screen that keeps its rows itself while the next query
   /// loads (it passes them as data) says so here.
   final bool? reloading;
+
+  /// The list is the body of a page and keeps its gutter ([DsPage.gutter]);
+  /// `false` in a body with a padding of its own and in a dialog.
+  final bool inset;
 
   @override
   State<ListBuilder<T>> createState() => _ListBuilderState<T>();
@@ -217,11 +222,9 @@ class _ListBuilderState<T> extends State<ListBuilder<T>> {
         children: [
           if (bar)
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                DsSpace.xl,
-                DsSpace.md,
-                DsSpace.xl,
-                DsSpace.md,
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.inset ? DsPage.gutter : 0,
+                vertical: DsSpace.md,
               ),
               child: Wrap(
                 spacing: ActionBar.spacing,
@@ -237,33 +240,40 @@ class _ListBuilderState<T> extends State<ListBuilder<T>> {
               ),
             ),
           Expanded(
-            child: AsyncView<List<T>>(
-              value: widget.value,
-              onRetry: widget.onRetry,
-              data: (rows) => DenseTable<T>(
-                key: widget.tableKey,
-                focusNode: widget.focusNode,
-                rows: rows,
-                columns: widget.columns,
-                rowKey: widget.rowKey,
-                sortPrefsId: widget.id,
-                sort: widget.sort,
-                onSortChanged: widget.onSortChanged,
-                footer: widget.footer,
-                onKey: widget.onKey,
-                reloading:
-                    widget.reloading ??
-                    (widget.value.isLoading && widget.value.hasValue),
-                // The table does not take the focus while the user is typing in
-                // a panel of a module (`PageKeyboard`).
-                autofocus: PageKeyboard.isWithPages(context),
-                emptyText: widget.emptyText,
-                rowTextStyle: widget.rowTextStyle,
-                onSelectionChanged: _onSelectionChanged,
-                onContextMenu: _menu,
-                // The table takes Enter and F2 itself when it can activate
-                // a row; without «open» they stay with the host.
-                onActivate: opens ? _activate : null,
+            child: GridSheet(
+              margin: !widget.inset
+                  ? EdgeInsets.zero
+                  : bar
+                  ? GridSheet.underToolbar
+                  : DsPage.body,
+              child: AsyncView<List<T>>(
+                value: widget.value,
+                onRetry: widget.onRetry,
+                data: (rows) => DenseTable<T>(
+                  key: widget.tableKey,
+                  focusNode: widget.focusNode,
+                  rows: rows,
+                  columns: widget.columns,
+                  rowKey: widget.rowKey,
+                  sortPrefsId: widget.id,
+                  sort: widget.sort,
+                  onSortChanged: widget.onSortChanged,
+                  footer: widget.footer,
+                  onKey: widget.onKey,
+                  reloading:
+                      widget.reloading ??
+                      (widget.value.isLoading && widget.value.hasValue),
+                  // The table does not take the focus while the user is typing in
+                  // a panel of a module (`PageKeyboard`).
+                  autofocus: PageKeyboard.isWithPages(context),
+                  emptyText: widget.emptyText,
+                  rowTextStyle: widget.rowTextStyle,
+                  onSelectionChanged: _onSelectionChanged,
+                  onContextMenu: _menu,
+                  // The table takes Enter and F2 itself when it can activate
+                  // a row; without «open» they stay with the host.
+                  onActivate: opens ? _activate : null,
+                ),
               ),
             ),
           ),

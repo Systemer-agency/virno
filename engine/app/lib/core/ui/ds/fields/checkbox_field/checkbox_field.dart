@@ -134,6 +134,7 @@ class DsCheckboxField extends StatelessWidget {
       errorText: errorText,
       helperText: helperText,
       border: InputBorder.none,
+      filled: false,
       contentPadding: EdgeInsets.zero,
     ),
     child: SizedBox(

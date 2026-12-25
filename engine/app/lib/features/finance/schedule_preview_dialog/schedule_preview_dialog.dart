@@ -64,7 +64,7 @@ class SchedulePreviewDialog extends StatelessWidget {
               key: const Key('finance-schedule-create'),
               onPressed: () =>
                   Navigator.of(context).pop(SchedulePreviewAction.create),
-              label: Text(
+              label: KeyLabel(
                 AppCommands.withKey(
                   context,
                   'Створити графік',

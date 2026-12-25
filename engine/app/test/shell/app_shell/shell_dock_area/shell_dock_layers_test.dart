@@ -60,7 +60,7 @@ const _journal = '/documents?type=trade.sales_invoice';
 /// A catalog card (Ctrl+Shift+F11): a phone page with its own «назад» layer.
 final _cardAction = TopBarAction(
   id: 'test_card',
-  icon: Icons.badge_outlined,
+  icon: DsIcons.badge,
   tooltip: 'Відкрити картку',
   activator: const SingleActivator(
     LogicalKeyboardKey.f11,

@@ -55,7 +55,7 @@ class InstallInstructionsDialog extends StatelessWidget {
                 if (i == 0) ...[
                   const SizedBox(width: DsSpace.md),
                   Icon(
-                    Icons.ios_share,
+                    DsIcons.share,
                     key: const Key('install-instructions-share'),
                     color: scheme.primary,
                     semanticLabel: 'Поділитися',

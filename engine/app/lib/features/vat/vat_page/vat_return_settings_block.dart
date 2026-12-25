@@ -393,7 +393,7 @@ class _VatReturnSettingsBlockState
     AppAction(
       id: 'putRow',
       label: _editing == null ? 'Додати' : 'Змінити',
-      icon: _editing == null ? Icons.add : Icons.check,
+      icon: _editing == null ? DsIcons.add : DsIcons.tick,
       hint: AppCommands.byInput(
         context,
         keys: 'Рядок — у таблицю (Enter у полі «Сума»)',
@@ -409,7 +409,7 @@ class _VatReturnSettingsBlockState
     AppAction(
       id: 'save',
       label: 'Записати',
-      icon: Icons.save_outlined,
+      icon: DsIcons.save,
       shortcut: AppCommands.save,
       enabled: _write.isAllowed,
       disabledReason: _write.reason,
@@ -522,7 +522,7 @@ class _VatReturnSettingsBlockState
       child: TitledCard(
         key: const Key('vat-settings'),
         title: 'Від\'ємне значення',
-        icon: Icons.account_balance_outlined,
+        icon: DsIcons.bank,
         subtitle: 'Рядки 20.1, 20.2 і сума за п. 200¹.3 ПКУ',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -708,7 +708,7 @@ class _VatReturnSettingsBlockState
                           onPressed: busy
                               ? null
                               : () => _removeRow(_payments.indexOf(p)),
-                          icon: Icons.close,
+                          icon: DsIcons.close,
                         ),
                       ),
                     ],
