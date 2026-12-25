@@ -8,10 +8,10 @@ import '../../core/models/notification.dart';
 import '../../core/models/server_enums.g.dart';
 import '../../core/providers.dart';
 import '../../core/rpc/rpc_client.dart';
-import '../../core/modules/active_modules.dart';
 import '../../core/storage/key_value_store.dart';
 import 'auth_api.dart';
 import 'auth_slots.dart';
+import 'entry_page/entry_page.dart';
 
 /// Where the client is with the login.
 enum AuthPhase {
@@ -497,7 +497,7 @@ class AuthController extends Notifier<AuthState> {
   /// The [AuthEntry] that serves [status], this server's way into the program;
   /// `null` means the login screen.
   AuthEntry? _entryOf(AuthStatus status) =>
-      entryOf(ref.read(clientModulesProvider), status);
+      ref.read(loginEntryProvider)(status);
 
   /// Enters with the session [open] opens, chosen on the screen of a way into
   /// the program ([AuthEntry.screen]): the session the client holds ends first.

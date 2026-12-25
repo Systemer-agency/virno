@@ -5,9 +5,8 @@ import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 import '../../core/ui/async_view/async_view.dart';
 import '../../shell/routes.dart';
 import '../bases/bases_api.dart';
-import '../../core/modules/active_modules.dart';
 import 'auth_controller.dart';
-import 'auth_slots.dart';
+import 'entry_page/entry_page.dart';
 
 /// Guards the whole shell. Until `auth.status.get` answers, the client shows
 /// «Вхід…» (no page asks the server anything before it knows the session);
@@ -110,7 +109,7 @@ class _AuthGateState extends ConsumerState<AuthGate> {
         if (public) return widget.child;
         // A way into the program of a module instead of the login screen.
         if (auth.status case final status?) {
-          final entry = entryOf(ref.watch(clientModulesProvider), status);
+          final entry = ref.watch(loginEntryProvider)(status);
           if (entry != null) return entry.screen(context, auth);
         }
         _toLogin();

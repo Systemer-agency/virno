@@ -1,0 +1,37 @@
+[package]
+name = "edition-demo"
+description = "The server where a visitor of the website tries virno without a password: the Community edition plus the extension that gives each visitor an own short-lived copy of a sample company."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+# Its own binary: the `ledgerd` of the clients has no way in without a password.
+[[bin]]
+name = "virno-demo"
+path = "src/main.rs"
+
+[dependencies]
+edition-community = { path = "../../edition" }
+server = { workspace = true }
+engine = { workspace = true }
+store = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+getrandom = { workspace = true }
+hex = { workspace = true }
+ureq = { workspace = true }
+# `engine::input!` expands to it
+livr = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

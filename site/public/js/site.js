@@ -2,8 +2,9 @@
 (function () {
   'use strict';
   /* Програма раніше відкривалася на першій сторінці. Старі закладки мають вигляд «/#/…», а програма,
-     встановлена з браузера, стартує з «/»: ведемо їх у програму. */
-  if (location.pathname === '/' && (/^#\/./.test(location.hash) || matchMedia('(display-mode: standalone)').matches || navigator.standalone)) { location.replace('/login' + location.hash); return; }
+     встановлена з браузера, стартує з «/»: ведемо їх у програму. Перша сторінка демо теж стоїть на «/», але там програма сама
+     веде на неї. */
+  if (location.pathname === '/' && !document.querySelector('main#demo') && (/^#\/./.test(location.hash) || matchMedia('(display-mode: standalone)').matches || navigator.standalone)) { location.replace('/login' + location.hash); return; }
 /* ---- поле цифр: справжні цифри сходяться у форму ---- */
 var FIELD_V = [
 '#version 300 es',

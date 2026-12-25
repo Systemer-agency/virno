@@ -26,6 +26,39 @@ services:
       - no-new-privileges:true
     stop_grace_period: 1m
 
+  # The try-out of the website: sample companies without a password (../hosting/demo/README.md). Only
+  # with COMPOSE_PROFILES=demo. A container of its own without access to `data`: a crowd or a bot
+  # there takes no memory, processor or disk of the clients.
+  demo:
+    profiles: [demo]
+    image: ghcr.io/systemer-agency/virno:${VIRNO_TAG:-latest}
+    restart: unless-stopped
+    entrypoint: ["/usr/bin/virno-demo"]
+    command: ["serve"]
+    environment:
+      OBLIK_LOGIN_BY_NAME: "on"
+      OBLIK_ALLOW_ORIGINS: https://demo.${VIRNO_DOMAIN:-virno.com.ua}
+      OBLIK_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # The reference data of the samples: the invented pack of the tests, inside the image.
+      OBLIK_DATA_PACKS: /usr/share/virno-demo
+      OBLIK_ALLOW_UNSIGNED_PACKS: "1"
+      VIRNO_DEMO_COPIES: ${VIRNO_DEMO_COPIES:-100}
+      VIRNO_DEMO_TURNSTILE_SITEKEY: ${VIRNO_DEMO_TURNSTILE_SITEKEY:-}
+      VIRNO_DEMO_TURNSTILE_SECRET: ${VIRNO_DEMO_TURNSTILE_SECRET:-}
+    volumes:
+      # wiped at every start
+      - demo_data:/data
+    mem_limit: ${VIRNO_DEMO_MEMORY:-1g}
+    cpus: ${VIRNO_DEMO_CPUS:-1}
+    pids_limit: 200
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -33,8 +66,12 @@ services:
       virno:
         condition: service_healthy
     environment:
-      # The address Caddy serves: the domain, with its own certificate; `:80` behind another proxy.
-      VIRNO_SITE: ${VIRNO_LISTEN:-${VIRNO_DOMAIN:-virno.com.ua}}
+      # The addresses Caddy serves: the domain (and the one of the try-out) with certificates of its
+      # own; `:80` behind another proxy.
+      VIRNO_SITE: ${VIRNO_LISTEN:-${VIRNO_DOMAIN:-virno.com.ua}${COMPOSE_PROFILES:+, demo.${VIRNO_DOMAIN:-virno.com.ua}}}
+      # `demo`: the try-out is on; the same word that starts its container.
+      VIRNO_DEMO: ${COMPOSE_PROFILES:-off}
+      VIRNO_DEMO_HOST: demo.${VIRNO_DOMAIN:-virno.com.ua}
       VIRNO_SUPPORT_URL: ${VIRNO_SUPPORT_URL:?set it in deploy/.env}
       # on: the website is the first page and the program opens at /login; off: the program alone.
       VIRNO_WEBSITE: ${VIRNO_WEBSITE:-off}
@@ -49,5 +86,6 @@ services:
 
 volumes:
   data:
+  demo_data:
   caddy_data:
   caddy_config:

@@ -17,7 +17,7 @@ class Build(unittest.TestCase):
         self.src, self.public = Path(tmp.name, "src"), Path(tmp.name, "public")
         for d in ("src/pages/blog", "public/css", "public/js", "public/img", "public/fonts"):
             Path(tmp.name, d).mkdir(parents=True)
-        for f in ("css/site.css", "js/site.js", "img/favicon.svg", "img/favicon-32.png",
+        for f in ("css/site.css", "js/site.js", "js/demo.js", "img/favicon.svg", "img/favicon-32.png",
                   "img/apple-touch-icon-180.png", "fonts/IBMPlexSans-cyrillic.woff2"):
             (self.public / f).write_text("x")
         (self.src / "header.html").write_text('<a data-nav="blog" href="/blog/">Блог</a><a href="/login">Увійти</a>')
@@ -64,6 +64,17 @@ class Build(unittest.TestCase):
         files = self.build()
         self.assertIn("noindex", files["404.html"])
         self.assertNotIn("404", files["sitemap.xml"])
+
+    def test_the_first_page_of_the_try_out_leads_back_to_the_website(self):
+        self.page("demo")
+        files = self.build()
+        page = files["demo/index.html"]
+        self.assertIn(f'href="{build.SITE}/blog/"', page)
+        self.assertNotIn('href="/blog/"', page)
+        self.assertIn('src="/js/demo.js?v=', page)
+        self.assertIn("noindex", page)
+        self.assertNotIn("demo", files["sitemap.xml"])
+        self.assertNotIn("demo.js", files["index.html"])
 
     def test_a_link_to_no_page_is_refused(self):
         self.page("blog", '<a href="/nema/">x</a>')

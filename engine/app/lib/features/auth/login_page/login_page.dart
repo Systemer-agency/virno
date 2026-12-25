@@ -28,6 +28,7 @@ import '../../bases/first_run_wizard/first_run_wizard.dart';
 import '../../bug_report/bug_report_scope.dart';
 import '../auth_api.dart';
 import '../auth_controller.dart';
+import '../entry_page/entry_page.dart';
 import '../first_user_form.dart';
 import '../login_by_name/login_by_name.dart';
 import '../login_fields.dart';
@@ -528,6 +529,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (entryPageInsteadOfLogin(ref) case final page?) return page;
     final auth = ref.watch(authProvider);
     final registry = ref.watch(basesRegistryProvider);
     // The server began to hide its databases after this client read its status

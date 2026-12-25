@@ -53,7 +53,7 @@ TEST_PACKS := $(if $(OBLIK_DATA_PACKS),,OBLIK_DATA_PACKS="$(ROOT)/engine/crates/
 # the build mark the client shows: the commit of this repository, `source` outside git
 BUILD_MARK := $(shell git -C "$(ROOT)" describe --always --dirty 2>/dev/null || echo source)
 
-.PHONY: help build build-web build-desktop smoke test rust-test app-deps app-test app-lint app-unit-test \
+.PHONY: help build build-demo build-web build-desktop smoke test rust-test app-deps app-test app-lint app-unit-test \
 	modules-client-test lint rust-lint rust-style arch check audit licenses api-docs print-samples \
 	module-check module-new-check site site-check
 
@@ -67,6 +67,9 @@ build: build-web ## ledgerd (release) with the web client embedded: target/relea
 	$(CARGO) build --locked --release -p edition-community --bin ledgerd
 	@"$(LEDGERD_RELEASE)" --version
 	@echo "==> $(LEDGERD_RELEASE): run it, the program opens in the browser"
+
+build-demo: ## After make build: virno-demo, the server of the website's try-out (hosting/demo): target/release/virno-demo
+	$(CARGO) build --locked --release -p edition-demo --bin virno-demo
 
 # The web client ledgerd embeds (server/build.rs reads engine/app/build/web): no CDN, so it works
 # offline, and the API on the page's own origin. `web-compress` puts a brotli and a gzip copy of
