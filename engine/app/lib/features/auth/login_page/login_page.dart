@@ -76,11 +76,14 @@ final loginUsersProvider = FutureProvider.autoDispose.family<AuthUsers, String>(
 /// shell from [from] (`reloadClientState` after a login into another database).
 void finishLogin(BuildContext context, WidgetRef ref, String? from) {
   reloadClientState(ref);
-  final target = from == null || from.isEmpty || from.startsWith('/login')
-      ? AppRoutes.dashboard
-      : from;
-  context.go(target);
+  context.go(_startOf(from));
 }
+
+/// The page the shell starts from after a login that was asked for on [from].
+String _startOf(String? from) =>
+    from == null || from.isEmpty || from.startsWith('/login')
+    ? AppRoutes.dashboard
+    : from;
 
 /// What the login screen shows.
 enum _View {
@@ -532,6 +535,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (entryPageInsteadOfLogin(ref) case final page?) return page;
     final auth = ref.watch(authProvider);
     final registry = ref.watch(basesRegistryProvider);
+    // The page was opened at the address of the login (a bookmark, the history
+    // of the browser) with a session that is still valid: nobody has to log in.
+    ref.listen(authProvider, (before, now) {
+      if (before?.phase == AuthPhase.checking && now.signedIn) {
+        context.go(_startOf(widget.from));
+      }
+    });
     // The server began to hide its databases after this client read its status
     // (the first database appeared on it): the status says to ask for names.
     ref.listen(basesRegistryProvider, (before, now) {

@@ -168,6 +168,68 @@ void main() {
     expect(app.location, '/catalogs');
   });
 
+  testWidgets(
+    'the address of the login with a session still valid (a bookmark, '
+    'the history of the browser) opens the program',
+    (tester) async {
+      final app = await pumpApp(
+        tester,
+        withLoginByName(standardRpc(), signedIn: true),
+        location: '/login',
+        store: {
+          ..._remembered,
+          AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
+        },
+      );
+      expect(app.location, '/');
+      expect(app.screen, showsText(_oleg));
+    },
+  );
+
+  testWidgets('the page the address of the login names opens too', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      withLoginByName(standardRpc(), signedIn: true),
+      location: '/login?from=%2Fcatalogs',
+      store: {
+        ..._remembered,
+        AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
+      },
+    );
+    expect(app.location, '/catalogs');
+  });
+
+  testWidgets('the login asks for the databases only when it knows whether '
+      'there is a session', (tester) async {
+    final rpc = withLoginByName(standardRpc(), signedIn: true);
+    final status = rpc.handlerOf('auth.status.get')!;
+    final list = rpc.handlerOf('infobase.list')!;
+    // Before the answer the client does not send its session, and the server
+    // refuses the list.
+    var known = false;
+    var early = false;
+    rpc
+      ..on('auth.status.get', (p) async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        known = true;
+        return status(p);
+      })
+      ..on('infobase.list', (p) {
+        early = early || !known;
+        return list(p);
+      });
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/login',
+      store: _remembered,
+    );
+    expect(app.location, '/');
+    expect(early, isFalse);
+  });
+
   testWidgets('empty fields are named, and a refusal does not say which of the '
       'three is wrong', (tester) async {
     final rpc = withLoginByName(standardRpc());

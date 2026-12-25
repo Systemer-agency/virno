@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format/period.dart';
@@ -785,8 +787,15 @@ final basesApiProvider = Provider<BasesApi>(
 /// that lists no databases before the login ([AuthStatus.loginByName]) shows
 /// them there only to the program administrator: `null` until their password is
 /// entered ([serverAdminProvider]).
+///
+/// Waits for `auth.status.get`: until then the calls carry no session, and such
+/// a server refuses the list even to a signed-in person.
 final basesRegistryProvider = FutureProvider<BaseRegistry?>((ref) async {
   final api = ref.watch(basesApiProvider);
+  if (ref.watch(authProvider.select((a) => a.phase == AuthPhase.checking))) {
+    // The provider runs again as soon as the answer is there.
+    return Completer<BaseRegistry?>().future;
+  }
   final hidden = ref.watch(
     authProvider.select(
       (a) => a.phase == AuthPhase.signedOut && (a.status?.loginByName ?? false),
