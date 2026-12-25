@@ -244,8 +244,11 @@ fn accrual_kind_catalog_is_seeded_and_validated() {
     // КЗпП) + the gig fee of a Дія Сіті resident + the days of a business trip paid by the contract
     // (ч. 5 ст. 121 КЗпП) + the average kept for the military service until 18.07.2022 (ч. 3
     // ст. 119 КЗпП) + the compensation of the delayed wages (Закон № 2050-III) + the average of a
-    // forced absence and the difference for a lower-paid work (абз. 2 ч. 2 ст. 7 Закону № 2464-VI)
-    assert_eq!(list["total"], 31);
+    // forced absence and the difference for a lower-paid work (абз. 2 ч. 2 ст. 7 Закону №
+    // 2464-VI) + the pay for the annual break of a gig specialist (ст. 21 Закону № 1667-IX) + the extra pay
+    // for the evening hours (ст. 97 КЗпП)
+    // + the regular allowance of an order (ст. 97 КЗпП)
+    assert_eq!(list["total"], 34);
     let pfu = t.ok(
         "catalog.get",
         json!({"type": "payroll.accrual_kind", "id": kind(&t, "sick_pfu")}),

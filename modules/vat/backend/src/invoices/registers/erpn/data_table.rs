@@ -106,7 +106,7 @@ pub fn save(ctx: &mut WriteCtx<'_>, org: &Id, codes: &[DataCode]) -> Result<()> 
                 errors.push(FieldError::new(
                     format!("codes[{i}].kind"),
                     format!(
-                        "Рядок {}: вид коду має бути «uktzed» (УКТ ЗЕД/ДКПП) або «kved» (КВЕД)",
+                        "Рядок {}: вид коду має бути «UKTZED» (УКТ ЗЕД/ДКПП) або «KVED» (КВЕД)",
                         i + 1
                     ),
                 ));

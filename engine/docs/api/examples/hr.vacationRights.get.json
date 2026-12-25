@@ -2,8 +2,8 @@
   "method": "hr.vacationRights.get",
   "examples": [
     {
-      "name": "На 08.05.2021 — коло «жінка», права немає",
-      "description": "Сценарій «Відпустка на дітей батькові: на 08.05.2021 права немає (коло — жінка), на 09.05.2021 — 10 днів (один з батьків)», крок 1 «На 08.05.2021 — коло «жінка», права немає»",
+      "name": "Права гіг-спеціаліста за робочими роками — порожньо",
+      "description": "Сценарій «Залишок відпустки гіг-спеціаліста й особи за договором ЦПХ — 0 днів, а не 20», крок 3 «Права гіг-спеціаліста за робочими роками — порожньо»",
       "params": [
         {
           "name": "org",
@@ -11,53 +11,25 @@
         },
         {
           "name": "employee",
-          "value": "$father"
+          "value": "$gig"
         },
         {
           "name": "date",
-          "value": "2021-05-08"
+          "value": "2026-10-31"
         }
       ],
       "result": {
         "name": "result",
         "value": {
-          "employee": "$father",
-          "date": "2021-05-08",
-          "workYears": [
-            {
-              "from": "2021-01-04",
-              "to": "2022-01-03",
-              "excluded": 0,
-              "counted": 125,
-              "kinds": [
-                {
-                  "kind": "ANNUAL",
-                  "kindLabel": "Щорічна основна",
-                  "entitled": "24",
-                  "accrued": "8",
-                  "opening": "0",
-                  "used": "0",
-                  "compensated": "0",
-                  "balance": "8",
-                  "deferredMartial": "0"
-                }
-              ]
-            }
-          ],
-          "totals": [
-            {
-              "kind": "ANNUAL",
-              "kindLabel": "Щорічна основна",
-              "balance": "8",
-              "deferredMartial": "0",
-              "advance": "0"
-            }
-          ]
+          "employee": "$gig",
+          "date": "2026-10-31",
+          "workYears": [],
+          "totals": []
         }
       },
       "x-source": {
-        "case": "hr/norms/children-leave-scope-2021-05-09",
-        "step": 1,
+        "case": "payroll/vacation-balance-contractor-none",
+        "step": 3,
         "implicit": false
       }
     }

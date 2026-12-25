@@ -1,39 +1,40 @@
-//! The reporting calendar: the tax calendar of a single tax payer extended to every organization,
-//! showing what to file and what to pay by which date.
+//! The calendar of the reporting: the tax calendar of a payer of the single tax extended to every
+//! organization — what to file and what to pay by which date.
 //!
-//! * **A report** is a registered form the organization files ([`crate::audience`]: by its profile
+//! * **A report** — a registered form the organization files ([`crate::audience`]: by its profile
 //!   with the tax status of the period; [`FormPackage::filed_for`]: the periods its module keeps),
-//!   with the last filing day of its package ([`FormPackage::deadlines_for`]: п. 49.18, 49.20 ПКУ,
-//!   the dated norms and the Держстат calendars of the module that owns the form). Its state is the
-//!   filing state in the submissions journal ([`crate::filing`], the same for the grid of
-//!   «Регламентована звітність» and the declaration document): «не вивантажено», «XML вивантажено»,
-//!   «подано» (the receipt «прийнято», the accountant's one-click mark ([`crate::filing::mark`]) or
-//!   the opening data) or «прострочено» (not exported and not filed after the last day). Forms
-//!   whose module has its own calendar (the single tax, local taxes: [`FormPackage::own_calendar`])
-//!   and forms made for a document are not here.
-//! * **A payment** is a tax a form declares ([`FormPackage::pays`]) with its last payment day
-//!   ([`PayTerm`]) and the amount from the books. Accrued is the period's credit of the tax account
-//!   by its subconto `tax` less the debits that are not payments (a tax credit, a refund of
-//!   withheld amounts), in whole hryvnias for a form that declares it so (VAT, the profit tax:
-//!   [`TaxPayment::whole_hryvnias`]). Paid are the debits from cash and bank accounts (30, 31),
-//!   allocated to the obligations in the order of their last days, as the tax calendar of a single
-//!   tax payer does. Its state is «сплачено», «очікується» or «прострочено».
+//!   with the last day of filing of its package ([`FormPackage::deadlines_for`]: п. 49.18, 49.20
+//!   ПКУ, the dated norms and the calendars of Держстат of the module that owns the form). Its
+//!   state is the state of its filing in the journal of submissions ([`crate::filing`], the same
+//!   for the grid of «Регламентована звітність» and the declaration document): «не вивантажено»,
+//!   «XML вивантажено», «подано» (the receipt «прийнято», the mark the accountant puts by one press
+//!   — [`crate::filing::mark`] — or the opening data) or «прострочено» (not exported and not filed
+//!   after the last day). The forms whose module has a calendar of its own (the single tax, the
+//!   local taxes: [`FormPackage::own_calendar`]) and the forms made for a document are not here.
+//! * **A payment** — a tax a form declares ([`FormPackage::pays`]) with its last day of payment
+//!   ([`PayTerm`]) and the sum from the books: accrued by the period — the credit of the account of
+//!   the tax by its subconto `tax` less the debits that are no payment (a tax credit, a refund of
+//!   the withheld) — in whole hryvnias for a form that declares it so (the profit tax:
+//!   [`TaxPayment::whole_hryvnias`]) or as the rounded lines of the return make it (VAT:
+//!   [`TaxPayment::declared`]), paid — the debits from the cash and the accounts (30, 31),
+//!   allocated to the obligations in the order of their last days, as the tax calendar of a payer
+//!   of the single tax does. Its state: «сплачено», «очікується», «прострочено».
 //!
-//! **The horizon** covers the last days of the current and the next month; a payment not made stays
+//! **The horizon**: the last days of the current and the next month; a payment not made stays
 //! overdue from 1 January of the previous year on (the tax calendar of a ФОП keeps the debt of the
-//! previous year too). A report whose last day passed in an earlier month stays while it still
-//! needs action, «прострочено» (not exported, not filed) or «XML вивантажено» (receipt not marked),
-//! or if it was marked filed within the window (so the mark can be removed where it was set), for
-//! as many months before the month of the window as the extension point [`OverdueReports`] says (3
-//! months, a program setting). Older ones drop out of the calendar: the marks are new, so every
-//! report of a database with history would be overdue («Обмеження»).
+//! previous year too). A report whose last day passed in one of the months before stays while it
+//! still asks for something — «прострочено» (not exported, not filed) or «XML вивантажено» (its
+//! receipt not marked) — or was marked filed in the window (the mark can be taken off where it was
+//! put) — for as many months before the month of the window as the point [`OverdueReports`] says (3
+//! months, a setting of the program); an older one is not in the calendar any more: the marks are
+//! new, and every report of a base with history would be overdue («Обмеження»).
 //!
-//! **The panel «Потребує уваги»**: [`deadline_of`] turns a line neither filed nor paid into a
-//! deadline. The source and the group «Строки звітів і податків», with the setting for how many
-//! days ahead (the one for the whole panel, `review.attention_horizon_days`), belong to the module
-//! `statements` (`mod-statements/src/review/calendar.rs`), and so does the setting for the months
-//! of [`OverdueReports`]: the crate of the regulated reports reads no program setting
-//! (`cargo xtask check-deps`, settings-scope), so the module that keeps it contributes the point.
+//! **The panel «Потребує уваги»**: [`deadline_of`] makes a line not filed and not paid a deadline;
+//! the source and the group «Строки звітів і податків» with the setting of how many days ahead (the
+//! one of the whole panel, `review.attention_horizon_days`) are the module `statements`
+//! (`mod-statements/src/review/calendar.rs`), and so is the setting of the months of
+//! [`OverdueReports`]: a setting of the program is not read in the crate of the regulated reports
+//! (`cargo xtask check-deps`, settings-scope), the module that keeps it contributes the point.
 
 use std::collections::BTreeMap;
 
@@ -625,9 +626,18 @@ fn payments(
                 .range(span_from..=end)
                 .map(|(_, a)| *a)
                 .sum::<Amount>();
-            // The sum the return declares and the payer pays: whole hryvnias for VAT and the profit
-            // tax ([`declared`]); the carried negative is of the return already.
-            let net = declared(pay, books_net) + carry;
+            // The sum the return declares and the payer pays: made of its rounded lines when the
+            // form tells it (VAT, [`TaxPayment::declared`]; a period not ended yet has no return),
+            // else the accrual in whole hryvnias (the profit tax, [`declared`]); the carried
+            // negative is of the return already.
+            let by_return = if end < today && !books_net.is_zero() {
+                f.form
+                    .package
+                    .declared_net(ctx, &books.org, &f.period, pay, books_net)?
+            } else {
+                None
+            };
+            let net = by_return.unwrap_or_else(|| declared(pay, books_net)) + carry;
             let accrued = net.max_of(Amount::ZERO);
             carry = net.min_of(Amount::ZERO);
             span_from = kernel::dates::next_day(end);
@@ -860,6 +870,7 @@ mod tests {
             tax: Tax::VAT,
             term: PayTerm::AfterFiling,
             whole_hryvnias: true,
+            declared: None,
         };
         let kopecks = TaxPayment {
             whole_hryvnias: false,

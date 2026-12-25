@@ -55,6 +55,9 @@ pub mod reasons {
     /// An advance paid before the act already withheld a part of the tax (пп. 168.1.2
     /// ПКУ): the act withholds only the rest.
     pub const GPH_ADVANCE: &str = "GPH_ADVANCE";
+    /// The pay for the annual break of a gig specialist is not a fee for the works: the general
+    /// rate.
+    pub const GIG_BREAK_RATE: &str = "GIG_BREAK_RATE";
 }
 
 use reasons as r;
@@ -175,6 +178,12 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
     .norm(levy("пп. 1 пп. 1.3"))
     .norm(levy("пп. 1.4"))
     .operand("fee", "Сума винагороди за актом", Unit::Money)
+    .operand(
+        "breakPay",
+        "Оплата щорічної перерви гіг-спеціаліста за актом",
+        Unit::Money,
+    )
+    .operand("breakRate", "Ставка ПДФО з оплати перерви", Unit::Rate)
     .operand("rate", "Ставка", Unit::Rate)
     .operand("diiaRate", "Ставка ПДФО резидента Дія Сіті", Unit::Rate)
     .operand("pdfo", "ПДФО за актом", Unit::Money)
@@ -196,6 +205,12 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
         Tone::Info,
         "винагорода гіг-спеціаліста резидента Дія Сіті — ставка ПДФО 5 %",
         pku("пп. 170.14¹.2"),
+    )
+    .reason_norm(
+        r::GIG_BREAK_RATE,
+        Tone::Info,
+        "оплата щорічної перерви, яку гіг-контракт визначає окремо від винагороди, — не винагорода за роботи: загальна ставка ПДФО (роз'яснення ДПС — ЗІР, категорія 103.03, № 44206)",
+        pku("п. 167.1"),
     )
     .reason_norm(
         r::GPH_ADVANCE,

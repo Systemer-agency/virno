@@ -229,7 +229,7 @@ fn rent_invoice(demo: &mut Demo<'_, '_>) -> Result<()> {
     let d1 = demo.day(1)?;
     for receipt in super::take_story_incoming(demo)? {
         // The office serves the taxable and the export contracts (ст. 199 ПКУ).
-        let inv = super::incoming_invoice(demo, receipt.doc, d1, format!("{m}/1"), None, true)?;
+        let inv = super::incoming_invoice(demo, receipt.doc, d1, m.to_string(), None, true)?;
         demo.post_json(inv)?;
     }
     Ok(())

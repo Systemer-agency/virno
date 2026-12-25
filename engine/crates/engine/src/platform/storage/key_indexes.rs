@@ -84,7 +84,7 @@ fn held(conn: &Connection) -> rusqlite::Result<Vec<(String, String)>> {
 }
 
 fn normal(sql: &str) -> String {
-    store::schema::normalize(&sql.replace("IF NOT EXISTS ", ""))
+    store::schema::normalize(sql)
 }
 
 /// A difference between the key indexes of a database and the generated ones.

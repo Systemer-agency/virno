@@ -86,9 +86,4 @@ impl<'a> InterestPeriods<'a> {
         }
         out
     }
-
-    /// The start of the period containing day `d`; `None` for a day before the first period.
-    pub fn period_start_of(&self, d: NaiveDate) -> Option<NaiveDate> {
-        self.tl.period_of(d).map(|p| p.start)
-    }
 }

@@ -1,4 +1,5 @@
 pub mod advance_vacation;
+pub(crate) mod allowances;
 pub mod card;
 pub mod diagnostics;
 pub mod discipline;
@@ -9,6 +10,7 @@ pub mod headcount;
 pub mod military;
 pub mod pfu_claims;
 pub mod probation;
+mod sick_percent_check;
 pub mod staff_days;
 pub mod staffing;
 pub mod vacation_rights;

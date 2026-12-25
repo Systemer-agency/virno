@@ -20,29 +20,58 @@ use crate::registers::customs_vat::CustomsVatMove;
 /// Code of the VAT in the `tax` catalog (subconto of 641).
 const VAT_TAX: &str = "vat";
 
+/// Where the duty and the excise of the rows of a receipt go: the warehouse of its batch.
+struct Place {
+    warehouse: Id,
+    /// The currency of the contract of the receipt — one for the declaration.
+    currency: String,
+    /// The duty and the excise join the cost of the batch when both the goods and the declaration
+    /// are there — on the date of the receipt when the declaration is earlier, for each receipt
+    /// of the declaration its own (the tax credit stays on the date of the declaration, п. 187.8,
+    /// 198.2 ПКУ).
+    capitalized_at: Option<Moment>,
+}
+
+impl Place {
+    fn of(ctx: &PostingCtx<'_>, doc: &Document, receipt: &Id, field: &str) -> Result<Place> {
+        let b = basis(ctx, ctx.document(receipt)?)?;
+        let warehouse = b
+            .warehouse
+            .map(|w| w.id())
+            .ok_or_else(|| Error::field(field, "У документі надходження не вказано склад"))?;
+        let at = b.receipt.moment();
+        Ok(Place {
+            warehouse,
+            currency: b.currency,
+            capitalized_at: (at > doc.moment()).then_some(at),
+        })
+    }
+}
+
 pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> {
     let typed = doc_in::<CustomsDeclaration>(doc.clone(), &Currencies::of(ctx))?;
-    // The rows name one receipt per declaration (the invariants reject others).
-    let receipt_field = format!("{GOODS}[0].{}", CustomsGoodsRow::F.receipt.name());
-    let receipt_id = typed
+    // The receipts of the rows: the goods of several of one foreign contract (the invariants).
+    let mut places: BTreeMap<Id, Place> = BTreeMap::new();
+    for (i, row) in typed.tables.goods.iter().enumerate() {
+        let id = row.receipt.id();
+        if let std::collections::btree_map::Entry::Vacant(slot) = places.entry(id) {
+            let field = format!("{GOODS}[{i}].{}", CustomsGoodsRow::F.receipt.name());
+            slot.insert(Place::of(ctx, doc, &id, &field)?);
+        }
+    }
+    let currency = typed
         .tables
         .goods
         .first()
-        .map(|r| r.receipt.id())
+        .and_then(|r| places.get(&r.receipt.id()))
+        .map(|p| p.currency.clone())
         .ok_or_else(|| Error::field(GOODS, "Додайте рядок товарів"))?;
-    let b = basis(ctx, ctx.document(&receipt_id)?)?;
-    let warehouse = b.warehouse.map(|w| w.id()).ok_or_else(|| {
-        Error::field(
-            receipt_field.as_str(),
-            "У документі надходження не вказано склад",
-        )
-    })?;
     // With no rate at all, this is the error of the field «Курс» (the invariants report it first,
     // with the other errors of the declaration).
-    let rate = fx_rate(ctx, &b.currency, doc.date)?.ok_or_else(|| {
+    let rate = fx_rate(ctx, &currency, doc.date)?.ok_or_else(|| {
         Error::field(
             CustomsDeclarationHeader::F.rate.name(),
-            missing_rate_text(&b.currency, doc.date),
+            missing_rate_text(&currency, doc.date),
         )
     })?;
     let deal = load_deal(
@@ -59,16 +88,17 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
     let account = customs_account(typed.header.customs_account.as_ref());
     let number = typed.header.declaration_number.trim().to_string();
     let parties = [deal.counterparty, deal.contract];
-    // The duty and excise join the cost of the batch once both the goods and the declaration are
-    // there, that is, on the date of the receipt when the declaration is earlier (the tax credit
-    // stays on the date of the declaration, п. 187.8, 198.2 ПКУ).
-    let receipt_doc = ctx.document(&receipt_id)?;
-    let capitalized_at = (receipt_doc.moment() > doc.moment()).then(|| receipt_doc.moment());
     let mut set = MovementSet::new();
     let mut by_rate: BTreeMap<String, CustomsAmounts> = BTreeMap::new();
     let rates = engine::vat::VatRates::on(ctx, doc.date)?;
     for (i, row) in typed.tables.goods.iter().enumerate() {
         let item = row.item.id();
+        let receipt = row.receipt.id();
+        let Place {
+            warehouse,
+            capitalized_at,
+            ..
+        } = &places[&receipt];
         let vat_rate = row_vat_rate(&rates, row.vat_rate)?;
         let a = row_amounts(&rates, RowValues::of_row(row), rate, &vat_rate)?;
         // The duty joins the cost of the batch on the stock account of the item's kind.
@@ -78,11 +108,11 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
         };
         let to_inventory = |sum: Amount, what: &str| {
             let e = GlEntry::between(stock.clone(), account.clone(), sum)
-                .dr_by_kind(&chart, [("item", item), ("warehouse", warehouse)])
+                .dr_by_kind(&chart, [("item", item), ("warehouse", *warehouse)])
                 .cr_subs(parties)
                 .content(format!("{what}, МД {number}"));
             match capitalized_at {
-                Some(m) => e.at(m),
+                Some(m) => e.at(*m),
                 None => e,
             }
         };
@@ -101,13 +131,13 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
         }
         if !capitalized.is_zero() {
             let mv = RegMovement::receipt("stock")
-                .dim("warehouse", warehouse)
+                .dim("warehouse", *warehouse)
                 .dim("item", item)
-                .dim("batch", b.receipt.id)
+                .dim("batch", receipt)
                 .amount("amount", capitalized)
                 .line(line_no(i));
             set.movement(match capitalized_at {
-                Some(m) => mv.at(m),
+                Some(m) => mv.at(*m),
                 None => mv,
             });
         }

@@ -30,6 +30,7 @@ class FopLimit {
     this.share,
     this.exceededOn,
     this.transitionOn,
+    this.platformIncomeNote,
   });
 
   factory FopLimit.fromJson(JsonMap json) {
@@ -42,6 +43,7 @@ class FopLimit {
       share: r.optString('share'),
       exceededOn: r.optString('exceededOn'),
       transitionOn: r.optString('transitionOn'),
+      platformIncomeNote: r.optString('platformIncomeNote'),
     );
   }
 
@@ -63,6 +65,10 @@ class FopLimit {
   /// First day of the quarter after the excess: the mandatory transition
   /// (ПКУ пп. 298.2.3).
   final String? transitionOn;
+
+  /// What the limit does not count: the income through digital platforms that
+  /// the person received outside the business (ПКУ п. 292.17, from 01.01.2027).
+  final String? platformIncomeNote;
 }
 
 /// Tax status on a date (`fop.status.get`).

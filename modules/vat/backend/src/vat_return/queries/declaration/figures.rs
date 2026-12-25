@@ -727,16 +727,27 @@ pub fn figures(ctx: &dyn PostingReads, org: &Id, period: Period) -> Result<Figur
     for (_, line, base, vat) in incoming_adjustments(ctx, org, period)? {
         f.add(line, base, vat);
     }
-    // Line 15: the month's returns and refunds for which the supplier has not registered a
-    // decreasing adjustment (пп. «б» пп. 192.1.1 ПКУ). An adjustment registered later repeats the
-    // decrease and is left out of line 14.
+    // Line 15 — the returns, the decreases of the price and the refunds of the month without the
+    // supplier's decreasing adjustment registered by the filing (пп. «б» пп. 192.1.1 ПКУ); an
+    // adjustment registered later repeats it and is left out of line 14.
     for r in super::line15::return_credit(ctx, org, period)? {
         let name = super::line15::supplier_label(ctx, r.key)?;
-        if r.vat.is_positive() || r.base.is_positive() {
-            f.add(L15, -r.base, -r.vat);
+        let (base, vat) = r.line15();
+        if vat.is_positive() || base.is_positive() {
+            f.add(L15, -base, -vat);
             f.notes.push(Notice::new(VatReturnNotice::Line15Decrease, format!(
-                "Рядок 15: {name} — повернення товару чи попередньої оплати без зареєстрованого розрахунку коригування постачальника; податковий кредит зменшено на {} у цьому періоді на підставі бухгалтерської довідки (пп. «б» пп. 192.1.1 ПКУ; таблиця 2.2 додатка 1, графа 3.4). Розрахунок коригування, зареєстрований пізніше, у декларацію повторно не включається",
-                crate::model::rates::money(r.vat)
+                "Рядок 15: {name} — повернення товару, зниження ціни чи повернення попередньої оплати без розрахунку коригування постачальника, зареєстрованого до подання декларації; податковий кредит зменшено на {} у цьому періоді на підставі бухгалтерської довідки (пп. «б» пп. 192.1.1 ПКУ; таблиця 2.2 додатка 1, графа 3.4). Розрахунок коригування, зареєстрований пізніше, у декларацію повторно не включається",
+                crate::model::rates::money(vat)
+            )));
+        }
+        // The supplier's adjustment of the period registered after it, but by the filing of the
+        // return — line 14 of the period of the decrease (Порядок № 21 розд. V п. 4 пп. 3).
+        for (id, base, vat) in &r.registered {
+            f.add(L14, -*base, -*vat);
+            f.notes.push(Notice::new(VatReturnNotice::Line14RegisteredByFiling, format!(
+                "Рядок 14: {} зареєстровано після кінця періоду, але до подання декларації — податковий кредит зменшено на {} у цьому періоді (пп. «б» пп. 192.1.1 ПКУ; Порядок № 21, розд. V п. 4 пп. 3; таблиця 2.2 додатка 1, графа 3.3)",
+                ctx.repr(&id.to_string())?,
+                crate::model::rates::money(*vat)
             )));
         }
         // A change of the nomenclature of an advance without the supplier's registered adjustment
@@ -752,13 +763,28 @@ pub fn figures(ctx: &dyn PostingReads, org: &Id, period: Period) -> Result<Figur
         for (id, base, vat) in &r.excluded {
             f.add(L14, *base, *vat);
             f.notes.push(Notice::new(VatNotice::IncomingDecreaseInLine15, format!(
-                "{} у рядок 14 не включено: податковий кредит на {} уже зменшено рядком 15 декларації за {} (пп. «б» пп. 192.1.1 ПКУ)",
+                "{} у рядок 14 не включено: податковий кредит на {} уже зменшено рядком {} декларації за {} (пп. «б» пп. 192.1.1 ПКУ)",
                 ctx.repr(&id.to_string())?,
                 crate::model::rates::money(*vat),
+                r.line_of(id),
                 // saturate: a row whose credit no return has reduced yet shows blank
                 r.reduced_in.map(|p| p.label_ua()).unwrap_or_default()
             )));
         }
+    }
+    // Line 15 of the payables written off, under the option that corrects the credit.
+    for w in super::write_off::of_period(ctx, org, period)? {
+        let (base, vat) = w.sums();
+        if w.mode != crate::model::policy::PayableWriteOff::Line15 || !vat.is_positive() {
+            continue;
+        }
+        f.add(L15, -base, -vat);
+        f.notes.push(Notice::new(VatReturnNotice::Line15PayableWriteOff, format!(
+            "Рядок 15: {} — списано кредиторську заборгованість {}; за обліковою політикою податковий кредит зменшено на {} на підставі бухгалтерської довідки (п. 192.1 ПКУ; постанова Верховного Суду від 11.09.2018 у справі № 804/4180/17; таблиця 2.2 додатка 1, графа 3.4). ДПС вимагає іншого — податкових зобов'язань за механізмом п. 198.5 ПКУ і зведеної ПН (ЗІР 101.24 № 43482)",
+            super::line15::supplier_label(ctx, w.key)?,
+            crate::model::rates::money(w.gross),
+            crate::model::rates::money(vat)
+        )));
     }
     for (rate, v) in
         customs::customs_by_rate(ctx, org, Some(period.first_day()), period.last_day())?

@@ -12,7 +12,7 @@ use crate::domain::count::Tally;
 use crate::domain::text::fmt_amount;
 use crate::hr::Employee;
 use crate::hr::Timeline;
-use crate::payroll::calc::salary::{RowTraces, calc_of, doc_source, policy_source};
+use crate::payroll::calc::salary::{RowTraces, calc_of, doc_source, month_salary, policy_source};
 use crate::payroll::calc::{AccrualRow, Env};
 use crate::payroll::documents::interim::InterimDoc;
 use crate::payroll::domain::rules::pay_reasons as why;
@@ -281,6 +281,7 @@ pub(crate) fn idle_rows(
         let hourly = days
             .first()
             .is_some_and(|d| tl.dims_on(emp, *d).into_value().pay_basis.is_hourly());
+        let month = month_salary(env, emp, tl, from, terms.salary)?;
         let (amount_v, note) = if hourly {
             let hours: Decimal = days
                 .iter()
@@ -302,7 +303,7 @@ pub(crate) fn idle_rows(
             if norm == 0 {
                 continue;
             }
-            let salary = c.amount("salary", terms.salary, || terms_src("salary"));
+            let salary = month.operand(&mut c, || terms_src("salary"));
             let rate = c.coef("workRate", terms.rate.value(), || terms_src("workRate"));
             let idle = c.days("idleDays", i64::from(n), sheet);
             let nd = c.days("normDays", i64::from(norm), || {
@@ -317,7 +318,7 @@ pub(crate) fn idle_rows(
                 c.money(&a),
                 format!(
                     "Простій не з вини працівника (ст. 113 КЗпП): оклад {} × ставка {} × {n} / {norm} роб. дн. × {share_label}",
-                    fmt_amount(terms.salary),
+                    month.text(),
                     terms.rate.value().normalize()
                 ),
             )
@@ -332,7 +333,7 @@ pub(crate) fn idle_rows(
         row.days = i64::from(n);
         row.norm_days = Some(norm);
         row.work_rate = Some(terms.rate);
-        row.base = Some(terms.salary);
+        row.base = Some(if hourly { terms.salary } else { month.amount });
         // The timesheet that marked the days: the row is paid once, also when the timesheet of a
         // month is posted after its payroll (`crate::payroll::calc::late`).
         row.source = env.sheet_hours(&emp.id, p)?.and_then(|s| s.doc);

@@ -58,8 +58,8 @@
       }
     },
     {
-      "name": "План — переплата 2 000, штрафу немає",
-      "description": "Сценарій «Уточнюючий розрахунок: р. 18.2 введено 1 000,50 — у файлі 1 001 (цілі гривні, половина від нуля)», крок 17 «План — переплата 2 000, штрафу немає»",
+      "name": "Після першого УР уточнювати нічого — рядок 15 подано −3 000 / −600",
+      "description": "Сценарій «Другий УР за місяць із рядком 15: графа 4 рядка 15.1 — графа 5 першого УР (−3 000 / −600), різниця −1 500 / −300», крок 15 «Після першого УР уточнювати нічого — рядок 15 подано −3 000 / −600»",
       "params": [
         {
           "name": "org",
@@ -74,24 +74,25 @@
         "name": "result",
         "value": {
           "period": "2026-09",
-          "date": "2026-11-10",
+          "date": "2026-11-05",
           "deadline": "2026-10-20",
-          "action": "CORRECTION",
+          "action": "NONE",
           "filed": {
-            "source": "DECLARATION",
-            "fileName": "26500012345678J0200126100000000110920262650.xml",
-            "filedAt": "2026-10-15"
+            "source": "CORRECTION",
+            "fileName": "26500012345678J0217026300000000111120262650.xml",
+            "document": "$ur1",
+            "filedAt": "2026-11-05"
           },
           "lines": [
             {
               "code": "1.1",
               "label": "Операції на митній території України, що оподатковуються за основною ставкою",
-              "baseBefore": "60000.00",
-              "baseAfter": "50000.00",
-              "baseDiff": "-10000.00",
-              "vatBefore": "12000.00",
-              "vatAfter": "10000.00",
-              "vatDiff": "-2000.00"
+              "baseBefore": "100000.00",
+              "baseAfter": "100000.00",
+              "baseDiff": "0.00",
+              "vatBefore": "20000.00",
+              "vatAfter": "20000.00",
+              "vatDiff": "0.00"
             },
             {
               "code": "1.2",
@@ -115,7 +116,7 @@
             }
           ],
           "underpayment": "0.00",
-          "overpayment": "2000.00",
+          "overpayment": "0.00",
           "carryDiff": "0.00",
           "carryMode": "NONE",
           "routedAmount": "0.00",
@@ -125,11 +126,11 @@
           "penaltyNote": "Податкові зобов'язання не занижено: штраф не нараховується",
           "interestForecast": "0.00",
           "paymentShortfall": "0.00",
-          "unpaidLiabilities": "3000.00",
-          "liabilityReduction": "2000.00",
+          "unpaidLiabilities": "0.00",
+          "liabilityReduction": "0.00",
           "seaAmount": "0.00",
-          "alreadyCorrected": false,
-          "basis": "декларація за вересень 2026, подана 15.10.2026",
+          "alreadyCorrected": true,
+          "basis": "уточнюючий розрахунок УР-000001 від 05.11.2026",
           "notes": [],
           "d2": []
         },
@@ -138,8 +139,8 @@
         }
       },
       "x-source": {
-        "case": "vat-corrections/ur-18-2-entered-half-hryvnia",
-        "step": 17,
+        "case": "vat-corrections/ur-second-correction-line-15",
+        "step": 15,
         "implicit": false
       }
     }

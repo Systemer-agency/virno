@@ -52,6 +52,7 @@ pub mod line15;
 mod month;
 pub mod nomenclature;
 mod totals;
+pub mod write_off;
 
 pub use crate::vat_return::domain::lines::{
     Figures, LINES, Line, adjustment_in_line, adjustment_out_line, customs_line, export_line,
@@ -243,14 +244,11 @@ pub struct FiledInfo {
 pub fn diff_of(
     rev: &crate::vat_return::queries::filed::Revision,
     lines: &[DeclLine],
-) -> Vec<LineDiff> {
+) -> Result<Vec<LineDiff>> {
     let mut out = Vec::new();
     for l in lines {
-        // The codes of the lines are written by `lines_of` from the form lines: a code that is not
-        // a line of the form does not occur.
-        let Ok(code) = crate::vat_return::domain::lines::Line::parse(&l.code) else {
-            continue;
-        };
+        let code = crate::vat_return::domain::lines::Line::parse(&l.code)
+            .map_err(|e| Error::internal(format!("рядок декларації з ПДВ «{}»: {e}", l.code)))?;
         let (b, v) = rev.line(&code);
         let base_after = if l.tag_base.is_some() {
             l.base
@@ -268,7 +266,7 @@ pub fn diff_of(
             });
         }
     }
-    out
+    Ok(out)
 }
 
 /// Builds the return of a period. `sea_amount` replaces the amount of п. 200¹.3 ПКУ computed
@@ -413,18 +411,21 @@ pub fn build_with(
         )));
     }
     notes.extend(refund_notes(&m));
-    let filed_info = filed.latest(period).map(|rev| {
-        let diff = diff_of(rev, &lines);
-        FiledInfo {
-            source: rev.source,
-            file_name: rev.submission.file_name.clone(),
-            state: rev.submission.state,
-            document: rev.document,
-            filed_at: rev.submission.d_fill,
-            differs: !diff.is_empty(),
-            diff,
+    let filed_info = match filed.latest(period) {
+        Some(rev) => {
+            let diff = diff_of(rev, &lines)?;
+            Some(FiledInfo {
+                source: rev.source,
+                file_name: rev.submission.file_name.clone(),
+                state: rev.submission.state,
+                document: rev.document,
+                filed_at: rev.submission.d_fill,
+                differs: !diff.is_empty(),
+                diff,
+            })
         }
-    });
+        None => None,
+    };
     if let Some(fi) = &filed_info
         && let Some(first) = fi.diff.first()
     {

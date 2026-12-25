@@ -140,9 +140,7 @@ impl DocumentType for BusinessTrip {
             let Some(item) = ctx.catalog_item_opt(&e.id())? else {
                 continue;
             };
-            let Ok(emp) = Employee::from_item(&item) else {
-                continue;
-            };
+            let emp = Employee::from_item(&item)?;
             // Порядок № 100, п. 8 абз. 1: the days the traveller would have worked are the working
             // days (shifts) of the traveller's schedule, or those of the production calendar on the
             // five-day week (as `payroll.average_payment` counts them).
@@ -201,9 +199,7 @@ impl DocumentType for BusinessTrip {
             let Some(item) = ctx.catalog_item_opt(&e.id())? else {
                 continue;
             };
-            let Ok(emp) = Employee::from_item(&item) else {
-                continue;
-            };
+            let emp = Employee::from_item(&item)?;
             let (avg, unaccrued) = trip_average(ctx, doc, &emp, from, &schedules)?;
             if unaccrued.is_empty() {
                 continue;

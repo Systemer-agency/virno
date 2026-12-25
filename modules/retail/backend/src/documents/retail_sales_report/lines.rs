@@ -9,6 +9,7 @@ use engine::kinds::{Item, Warehouse};
 use engine::prelude::*;
 use engine::typed::{FieldSet, Kind, Ref, RegisterRecord};
 use engine::vat::VatRate;
+use kernel::values::unit_codes::UnitCodes;
 use kernel::{Exact, GrossAmount, NetAmount, Rounding, VatSplit};
 
 use super::meta::{Pay, ZReportHeader, ZReportTables};
@@ -39,6 +40,8 @@ pub struct ZLine {
     pub name: String,
     pub uktzed: String,
     pub service: bool,
+    /// An own product: 701 / 901 instead of 702 / 902 (`documents::common::is_own_product`).
+    pub own_product: bool,
     pub rate: VatRate,
     pub qty: Qty,
     /// Revenue with VAT (after discounts).
@@ -55,12 +58,20 @@ pub struct ZLine {
     pub cash: Amount,
     pub card: Amount,
     pub other: Amount,
+    /// The share of the rounding of the cash down (Постанова НБУ № 25 п. 4, 4-1): the part of
+    /// [`ZLine::amount`] that was neither received (a sale — 949) nor paid out (a return — 719).
+    /// The rounding up is no part of a line (`Payments::rounded_up`).
+    pub rounded_off: Amount,
     /// Payment form of a return.
     pub pay: Pay,
     pub sale_date: Option<Date>,
     /// The calendar day of the line's checks (its `checkDate`, or the date of the Z-report if
     /// blank): the day on which its revenue, VAT and disposal are booked.
     pub day: Date,
+    /// The VIN codes or IMEI of the units of the row (пп. «е» п. 201.1 ПКУ).
+    pub unit_codes: UnitCodes,
+    /// The accountant confirmed the non-standard codes of the row.
+    pub unit_codes_confirmed: bool,
 }
 
 impl ZLine {
@@ -86,6 +97,28 @@ pub struct Payments {
     pub returns_cash: Amount,
     pub returns_card: Amount,
     pub returns_other: Amount,
+    /// The rounding of the cash of the checks of the sales, signed: received less due.
+    pub sales_rounding: Amount,
+    /// The rounding of the cash of the checks of the returns, signed: paid out less due.
+    pub returns_rounding: Amount,
+}
+
+/// The part of the rounding that was not received (paid out): of a negative one, else zero.
+fn rounded_off(rounding: Amount) -> Amount {
+    if rounding.is_negative() {
+        -rounding
+    } else {
+        Amount::ZERO
+    }
+}
+
+/// The part of the rounding received (paid out) over the sum of the checks, else zero.
+fn rounded_up(rounding: Amount) -> Amount {
+    if rounding.is_positive() {
+        rounding
+    } else {
+        Amount::ZERO
+    }
 }
 
 impl Payments {
@@ -110,6 +143,10 @@ impl Payments {
             // saturate: a blank Z-report sum means nothing was paid or returned that way: zero, as
             // the Z-report prints it
             returns_other: h.returns_other.unwrap_or_default(),
+            // saturate: a blank rounding is none (a Z-report without it)
+            sales_rounding: h.sales_rounding.unwrap_or_default(),
+            // saturate: a blank rounding is none (a Z-report without it)
+            returns_rounding: h.returns_rounding.unwrap_or_default(),
         })
     }
 
@@ -119,6 +156,29 @@ impl Payments {
 
     pub fn returns(&self) -> Amount {
         self.returns_cash + self.returns_card + self.returns_other
+    }
+
+    /// The sales before the rounding of the cash: the revenue and the base of VAT — the rounding
+    /// «не є знижкою або надбавкою» (Постанова НБУ № 25 п. 4, 4-1), so the contract value of ПКУ
+    /// п. 188.1 is the sum before it.
+    pub fn sales_due(&self) -> Amount {
+        self.sales() - self.sales_rounding
+    }
+
+    /// The returns of a form before the rounding of the cash (only cash is rounded, п. 6).
+    pub fn returns_due(&self, pay: Pay) -> Amount {
+        match pay {
+            Pay::Cash => self.returns_cash - self.returns_rounding,
+            Pay::Card | Pay::Other => self.returns_of(pay),
+        }
+    }
+
+    /// The cash received (paid out for the returns) over the sums of the checks.
+    pub fn rounded_up(&self) -> (Amount, Amount) {
+        (
+            rounded_up(self.sales_rounding),
+            rounded_up(self.returns_rounding),
+        )
     }
 
     pub fn returns_of(&self, pay: Pay) -> Amount {
@@ -163,6 +223,10 @@ pub fn day_payments(doc: &Document) -> Result<BTreeMap<Date, Payments>> {
         // saturate: a blank value reads as its default; the document invariants reject fields that
         // must not be blank
         p.returns_other += r.returns_other.unwrap_or_default();
+        // saturate: a blank rounding is none (a Z-report without it)
+        p.sales_rounding += r.sales_rounding.unwrap_or_default();
+        // saturate: a blank rounding is none (a Z-report without it)
+        p.returns_rounding += r.returns_rounding.unwrap_or_default();
     }
     Ok(out)
 }
@@ -211,12 +275,12 @@ pub fn vat_of(rates: &engine::vat::VatRates, gross: GrossAmount, rate: VatRate) 
 
 /// Allocates `total` in proportion to the amounts of `lines` (positions where the weight is zero
 /// get zero); if the set is empty or all weights are zero, nothing is allocated.
-fn allocate(total: Amount, weights: &[GrossAmount]) -> Vec<Amount> {
+fn allocate(total: Amount, weights: &[GrossAmount]) -> Result<Vec<Amount>> {
     let w: Vec<_> = weights.iter().map(|a| a.amount().decimal()).collect();
     if w.iter().all(|x| x.is_zero()) {
-        return vec![Amount::ZERO; weights.len()];
+        return Ok(vec![Amount::ZERO; weights.len()]);
     }
-    Amount::allocate(total, &w).unwrap_or_else(|_| vec![Amount::ZERO; weights.len()])
+    Ok(Amount::allocate(total, &w)?)
 }
 
 /// Computes the lines of a Z-report: VAT by rate, payment shares, sale values.
@@ -304,6 +368,7 @@ pub fn compute_at(
             // saturate: a row without a card has no УКТ ЗЕД
             uktzed: info.as_ref().map(|i| i.uktzed.clone()).unwrap_or_default(),
             service: info.as_ref().is_some_and(|i| i.kind == ItemKind::Service),
+            own_product: info.as_ref().is_some_and(|i| i.own_product()),
             rate,
             // saturate: a blank quantity is zero here; the row check rejects a quantity that is not
             // positive (validate)
@@ -316,11 +381,15 @@ pub fn compute_at(
             cash: Amount::ZERO,
             card: Amount::ZERO,
             other: Amount::ZERO,
+            rounded_off: Amount::ZERO,
             // saturate: if a row's form of payment is blank, it is cash, the field's default
             // (`Pay::of`)
             pay: pay.unwrap_or(Pay::Cash),
             sale_date,
             day,
+            // saturate: a row without codes has none
+            unit_codes: base.unit_codes.unwrap_or_default(),
+            unit_codes_confirmed: base.unit_codes_confirmed == Some(true),
         });
     }
 
@@ -386,7 +455,7 @@ pub fn compute_at(
                     continue;
                 }
                 let amounts: Vec<GrossAmount> = idx.iter().map(|&i| lines[i].amount).collect();
-                for (k, share) in allocate(vat, &amounts).into_iter().enumerate() {
+                for (k, share) in allocate(vat, &amounts)?.into_iter().enumerate() {
                     lines[idx[k]].vat = share;
                 }
             }
@@ -401,16 +470,43 @@ pub fn compute_at(
             .collect();
         let amounts: Vec<GrossAmount> = sale_idx.iter().map(|&i| lines[i].amount).collect();
         for (total, form) in [
-            (pay.sales_cash, Pay::Cash),
+            // The cash before the rounding: the revenue of the lines (their share of the rounding
+            // down is taken off below).
+            (pay.sales_cash - pay.sales_rounding, Pay::Cash),
             (pay.sales_card, Pay::Card),
             (pay.sales_other, Pay::Other),
         ] {
-            for (k, share) in allocate(total, &amounts).into_iter().enumerate() {
+            for (k, share) in allocate(total, &amounts)?.into_iter().enumerate() {
                 let l = &mut lines[sale_idx[k]];
                 match form {
                     Pay::Cash => l.cash = share,
                     Pay::Card => l.card = share,
                     Pay::Other => l.other = share,
+                }
+            }
+        }
+        // The rounding down of the cash: a share of the lines of the sales, and of the lines of the
+        // returns paid in cash.
+        let return_idx: Vec<usize> = (0..lines.len())
+            .filter(|&i| {
+                lines[i].kind != LineKind::Sale
+                    && lines[i].pay == Pay::Cash
+                    && (!split || lines[i].day == day)
+            })
+            .collect();
+        for (rounding, idx) in [
+            (pay.sales_rounding, &sale_idx),
+            (pay.returns_rounding, &return_idx),
+        ] {
+            let amounts: Vec<GrossAmount> = idx.iter().map(|&i| lines[i].amount).collect();
+            for (k, share) in allocate(rounded_off(rounding), &amounts)?
+                .into_iter()
+                .enumerate()
+            {
+                let line = &mut lines[idx[k]];
+                line.rounded_off = share;
+                if line.kind == LineKind::Sale {
+                    line.cash -= share;
                 }
             }
         }
@@ -529,17 +625,22 @@ mod tests {
     fn payment_shares_and_vat_allocation() {
         // The worked example 11.1: cash 7 200 and VAT 2 000 by the weights 7 000 / 5 000.
         assert_eq!(
-            allocate(a("7200"), &[g("7000"), g("5000")]),
+            allocate(a("7200"), &[g("7000"), g("5000")]).unwrap(),
             vec![a("4200.00"), a("3000.00")]
         );
         assert_eq!(
-            allocate(a("4800"), &[g("7000"), g("5000")]),
+            allocate(a("4800"), &[g("7000"), g("5000")]).unwrap(),
             vec![a("2800.00"), a("2000.00")]
         );
         assert_eq!(
-            allocate(a("2000"), &[g("7000"), g("5000")]),
+            allocate(a("2000"), &[g("7000"), g("5000")]).unwrap(),
             vec![a("1166.67"), a("833.33")]
         );
-        assert_eq!(allocate(a("10"), &[GrossAmount::ZERO]), vec![Amount::ZERO]);
+        assert_eq!(
+            allocate(a("10"), &[GrossAmount::ZERO]).unwrap(),
+            vec![Amount::ZERO]
+        );
+        // Lines that cancel out give no proportion: an error, not a report without its VAT.
+        assert!(allocate(a("2000"), &[g("100"), g("-100")]).is_err());
     }
 }

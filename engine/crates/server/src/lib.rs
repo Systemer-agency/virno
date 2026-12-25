@@ -75,6 +75,7 @@ mod rpc;
 pub mod running;
 pub mod samples;
 pub mod secrets;
+mod serve;
 pub mod server_admin;
 pub mod services;
 pub mod slug;
@@ -1700,12 +1701,7 @@ impl FromRequestParts<AppState> for Peer {
             .extensions
             .get::<ConnectInfo<std::net::SocketAddr>>()
             .map(|c| c.0.ip());
-        let forwarded = parts
-            .headers
-            .get_all("x-forwarded-for")
-            .iter()
-            // saturate: a header value that is not visible ASCII is skipped
-            .filter_map(|v| v.to_str().ok());
+        let forwarded = profile::forwarded_for(&parts.headers);
         Ok(Peer {
             ip: profile::client_ip(connection, forwarded, &server.trusted_proxies),
             loopback_privileged: server.profile.loopback_is_privileged()
@@ -1828,17 +1824,17 @@ async fn rpc_handler(
                 (header::CONTENT_ENCODING, coding.token()),
             ],
             axum::Extension(answered),
-            body,
+            axum::body::Body::new(body),
         )
             .into_response();
         compress::vary(resp.headers_mut());
         return resp;
     }
     match answer {
-        Some(text) => (
+        Some(answer) => (
             [(header::CONTENT_TYPE, "application/json")],
             axum::Extension(answered),
-            text,
+            axum::body::Body::new(answer),
         )
             .into_response(),
         None => StatusCode::NO_CONTENT.into_response(),

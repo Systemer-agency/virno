@@ -929,6 +929,36 @@ impl AuthService {
         tracing::warn!(base, user = %user, peer, failures, "невдала спроба входу");
     }
 
+    /// Whether `given` is the password of `hash`, checked as an attempt of `user` from `peer` the
+    /// way `auth.login` checks one: counted for the address and for the user before the check, 1006
+    /// while either is paused, given back when the password is right. `conn` must not be in a
+    /// transaction that a refusal rolls back, or the count would go with it.
+    pub fn attempt(
+        &self,
+        conn: &Connection,
+        base: &str,
+        user: &Id,
+        peer: &str,
+        (given, hash): (&str, &str),
+    ) -> Result<bool, Error> {
+        let network = peer_network(peer);
+        let at = self.reserve_peer(peer)?;
+        let failures = match self.reserve_user(conn, user, &network) {
+            Ok(n) => n,
+            Err(e) => {
+                self.release_peer(peer, at);
+                return Err(e);
+            }
+        };
+        if !engine::users::verify_password(given, hash) {
+            self.failed(base, user, peer, failures);
+            return Ok(false);
+        }
+        self.release_peer(peer, at);
+        self.succeeded(conn, user, &network)?;
+        Ok(true)
+    }
+
     /// Records a successful login of `user` from `network`: forgets the consecutive failures of the
     /// pair. Those from other networks stay, so the user's login does not end the pause of a
     /// guesser.

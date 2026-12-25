@@ -360,6 +360,67 @@ pub fn document_submission(
     .find(|s| s.status != Status::Rejected))
 }
 
+/// The day the return of the period that ends with `month` was drawn up as filed, by its files of
+/// the `forms`, a rejected one left out (`None`: the return is still being drawn up):
+///
+/// 1. the file the DPS accepted (the latest of them);
+/// 2. an exported file says nothing of the filing: while `today` is not past the `deadline`, the
+///    return may be drawn up again;
+/// 3. after the deadline — the latest file exported by it.
+pub fn drawn_up_as_filed(
+    reads: &dyn engine::BoundedReads,
+    org: &Id,
+    forms: &[&str],
+    month: kernel::Period,
+    (deadline, today): (NaiveDate, NaiveDate),
+) -> Result<Option<NaiveDate>> {
+    let files: Vec<journal::Submission> = journal::list(
+        reads,
+        &journal::Filter {
+            org: Some(*org),
+            year: Some(month.year()),
+            main_only: true,
+            ..journal::Filter::default()
+        },
+    )?
+    .into_iter()
+    .filter(|s| s.period.end() == month && forms.contains(&s.form.as_str()))
+    .collect();
+    let latest = |status: Status, by: NaiveDate| {
+        files
+            .iter()
+            .filter(|s| s.status == status && s.d_fill <= by)
+            .map(|s| s.d_fill)
+            .max()
+    };
+    Ok(latest(Status::Accepted, today).or_else(|| {
+        (today > deadline)
+            .then(|| latest(Status::Exported, deadline))
+            .flatten()
+    }))
+}
+
+/// The last day of the latest period for which one of the `forms` was given to the DPS (an exported
+/// file or the accountant's mark, a rejected one left out).
+pub fn last_period_given(
+    reads: &dyn engine::BoundedReads,
+    org: &Id,
+    forms: &[&str],
+) -> Result<Option<NaiveDate>> {
+    Ok(journal::list(
+        reads,
+        &journal::Filter {
+            org: Some(*org),
+            main_only: true,
+            ..journal::Filter::default()
+        },
+    )?
+    .into_iter()
+    .filter(|s| s.status != Status::Rejected && forms.contains(&s.form.as_str()))
+    .map(|s| s.period.end().last_day())
+    .max())
+}
+
 /// The filing state of a declaration document, as a module maps it to its report
 /// ([`FiledDocuments`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -623,9 +684,11 @@ fn write_mark(ctx: &mut WriteCtx<'_>, book: &FilingBook, m: &Mark<'_>) -> Result
     Ok(())
 }
 
-/// Why a mark is impossible, all problems together (1001): a report is filed after its period ends
-/// and no later than today, the business date (field `filedOn`), and the organization files the
-/// form for the period by the rule of its module (field `period`).
+/// What makes a mark impossible, every problem at once (1001): a report is filed not before its
+/// first day of filing ([`crate::FormPackage::first_filing_day`]: the end of the period, 1 January
+/// for a declaration due inside its year) and not later than today (the business date) —
+/// `filedOn`; the organization files the form for the period by the rule of its module —
+/// `period`.
 fn mark_problems(
     ctx: &engine::ReadCtx<'_>,
     p: &crate::FormPackage,
@@ -645,16 +708,31 @@ fn mark_problems(
         ));
     }
     let end = m.period.last_day();
-    if m.filed_on < end {
-        out.push(engine::FieldError::new(
-            "filedOn",
+    // A day past the end of the period suits every form: the calendar is read only for another.
+    let first = if m.filed_on < end {
+        p.first_filing_day(ctx, &engine::calendar::NormCalendar::load(ctx)?, &m.period)?
+    } else {
+        None
+    };
+    if let Some(first) = first
+        && m.filed_on < first
+    {
+        let message = if first == end {
             format!(
                 "Дата подання {} раніша за останній день звітного періоду ({}): звіт за {} подають після його закінчення",
                 day(m.filed_on),
-                day(end),
+                day(first),
                 m.period.label()
-            ),
-        ));
+            )
+        } else {
+            format!(
+                "Дата подання {} раніша за початок звітного періоду ({}): декларацію за {} подають протягом цього року",
+                day(m.filed_on),
+                day(first),
+                m.period.label()
+            )
+        };
+        out.push(engine::FieldError::new("filedOn", message));
     }
     if !p.files_period(ctx, &m.org, &m.period)? {
         out.push(engine::FieldError::new(

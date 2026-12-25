@@ -180,14 +180,6 @@ impl Extension for DepreciationOfAsset {
             // Why the tax term of a payer of the single tax is the minimum of its group; a useful
             // life of a year or less let through.
             Phase::Edit => {
-                if let Some(note) = estimate_history::mid_year_decision_note(r, &on.item)? {
-                    out.notice(Notice::new(AssetsNotice::EstimateDecisionMidYear, note).at(
-                        format!(
-                            "data.{}",
-                            DepreciationFields::F.estimate_decision_date.name()
-                        ),
-                    ));
-                }
                 // A tax method, or a term of an intangible asset, that differs from the accounting
                 // one is the accountant's choice (a provisional decision).
                 if let Some(note) = validate::tax_method_note(r, &on.item)? {
@@ -202,6 +194,17 @@ impl Extension for DepreciationOfAsset {
                             "data.{}",
                             DepreciationFields::F.tax_useful_life.name()
                         )),
+                    );
+                }
+                // A decision recorded before the rule of the end of the year: it stays.
+                if let Some(note) = estimate_history::recorded_mid_year_note(r, &on.item)? {
+                    out.notice(
+                        Notice::new(AssetsNotice::EstimateDecisionRecordedMidYear, note).at(
+                            format!(
+                                "data.{}",
+                                DepreciationFields::F.estimate_decision_date.name()
+                            ),
+                        ),
                     );
                 }
                 // A corrected card from an old database: the months closed before are not
@@ -389,10 +392,14 @@ fn stored_table<R>(t: TableId<R, impl Sized>) -> FieldId<Stored> {
     FieldId::new(t.name(), || "")
 }
 
-/// Turns the messages of the card rules (paths `data.<field>`) into errors of the extension: on a
-/// field of the module or on an account of the core card it guards. A message with another path
-/// ends the check with all the messages as they are (the error of the save).
+/// The messages of the rules of the card (paths `data.<field>`) as the errors of the extension:
+/// a field of the module, an account of the core card it guards; a message of another path ends
+/// the check with all the messages as they are (the error of the save, as before), and so does a
+/// notice of the catalogue, which keeps its code.
 fn report(out: &mut Checks<DepreciationOfAsset>, messages: Vec<FieldError>) -> Result<()> {
+    if messages.iter().any(|m| m.code.is_some()) {
+        return Err(Error::Validation { messages });
+    }
     let mut known = Vec::with_capacity(messages.len());
     for m in &messages {
         let Some(name) = m.field.strip_prefix("data.") else {

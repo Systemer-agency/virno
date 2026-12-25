@@ -67,6 +67,73 @@ fn prepayment_then_shipment() {
     assert_eq!(final_cover(&steps), amount("1200"));
 }
 
+/// An increase of the price of a sale entered after the payment of the difference on the same date.
+fn increase(seq: i64, gross: &str) -> Event {
+    Event {
+        adjusts: Some(Id::from_u128(1)),
+        ..ev(seq, EventKind::Shipment, gross)
+    }
+}
+
+/// The kinds of `events` after the rule of a price increase on the date of its payment; the
+/// payments with the numbers `invoiced` have a tax invoice.
+fn ordered(mut events: Vec<Event>, invoiced: &[u128]) -> Vec<u128> {
+    price_increase::reorder(&mut events, |p| {
+        Ok(invoiced.iter().any(|n| Id::from_u128(*n) == p))
+    })
+    .unwrap();
+    assert!(events.windows(2).all(|w| w[0].moment <= w[1].moment));
+    events
+        .iter()
+        .map(|e| e.recorder.as_uuid().as_u128())
+        .collect()
+}
+
+#[test]
+fn a_price_increase_goes_before_the_payment_of_its_date() {
+    let day = || {
+        vec![
+            ev(1, EventKind::Shipment, "60000"),
+            ev(2, EventKind::Payment, "62400"),
+            increase(3, "2400"),
+        ]
+    };
+    assert_eq!(ordered(day(), &[]), vec![1, 3, 2]);
+    // The payment has its tax invoice: the liabilities are charged, the order stays.
+    assert_eq!(ordered(day(), &[2]), vec![1, 2, 3]);
+    // The steps: the increase is the first event of the difference, the payment gives nothing.
+    let mut events = day();
+    price_increase::reorder(&mut events, |_| Ok(false)).unwrap();
+    assert_eq!(
+        deltas(&walk(events)),
+        vec![amount("60000"), amount("2400"), Amount::ZERO]
+    );
+}
+
+#[test]
+fn a_price_increase_does_not_pass_another_date_rate_or_shipment() {
+    // A payment of an earlier date is an advance: its tax invoice is drawn up on its date.
+    let mut paid = ev(2, EventKind::Payment, "62400");
+    paid.moment = Moment::new(date("2026-02-28"), 9);
+    assert_eq!(ordered(vec![paid, increase(3, "2400")], &[]), vec![2, 3]);
+    // An advance at another rate waits for the adjustment with the code 104.
+    let mut paid = ev(2, EventKind::Payment, "62400");
+    paid.rate = "7";
+    assert_eq!(ordered(vec![paid, increase(3, "2400")], &[]), vec![2, 3]);
+    // A shipment between them keeps its place: it may be the supply whose price is raised.
+    assert_eq!(
+        ordered(
+            vec![
+                ev(2, EventKind::Payment, "2400"),
+                ev(3, EventKind::Shipment, "60000"),
+                increase(4, "2400"),
+            ],
+            &[]
+        ),
+        vec![2, 3, 4]
+    );
+}
+
 #[test]
 fn postpayment() {
     let steps = walk(vec![

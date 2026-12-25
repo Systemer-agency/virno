@@ -51,7 +51,7 @@ fn incoming(w: &mut World, on: &str, number: &str, qty: &str, price: &str) -> Va
         w.org,
         on,
         json!({"counterparty": w.supplier, "contract": w.purchase,
-               "supplierNumber": number, "supplierDate": on}),
+               "supplierNumber": number, "supplierDate": on, "registrationDate": on}),
         json!({"goods": [{"item": w.sugar, "qty": qty, "price": price}]}),
     );
     w.t.save_doc(doc, true)

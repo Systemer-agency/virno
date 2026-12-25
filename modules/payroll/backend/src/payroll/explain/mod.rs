@@ -62,6 +62,8 @@ pub const ACCRUAL_RULES: &[&str] = &[
     salary::ADVANCE_OFFSET,
     salary::IDLE_PAY,
     salary::EXTRA_WORK,
+    salary::ALLOWANCE,
+    salary::ALLOWANCE_RECALC,
     salary::PLANNED_BONUS,
     salary::DELAY_COMPENSATION,
     average::SICK_PAY,
@@ -115,8 +117,9 @@ mod tests {
     fn every_rule_of_the_design_has_one_area() {
         let codes: Vec<&str> = AREAS.iter().flat_map(|(_, c)| c.iter().copied()).collect();
         // 35 rules of the payroll and the total of the payment sheet, the compensation of the
-        // delayed wages, the recalculation of a past month by a late absence
-        assert_eq!(codes.len(), 38);
+        // delayed wages, the recalculation of a past month by a late absence, the regular allowance
+        // of an order and its recalculation
+        assert_eq!(codes.len(), 40);
         let unique: BTreeSet<&str> = codes.iter().copied().collect();
         assert_eq!(unique.len(), codes.len(), "a code is in two areas");
         for code in codes {

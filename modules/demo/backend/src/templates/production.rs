@@ -1,90 +1,91 @@
 //! The demo year of «ТОВ «Приклад Виробництво»» (template `demo_production`): a bakery that bakes
-//! bread and long loaves from flour, a VAT payer on the general system, with weighted average cost
-//! (П(С)БО 9 п. 18) and quarterly profit tax.
+//! bread and long loaves from flour, a VAT payer on the general system with the weighted average
+//! cost (П(С)БО 9 п. 18) and the profit tax by quarters.
 //!
-//! The method: the specifications fill the flour requisitions; the output is valued at the planned
-//! cost by costing articles and adjusted to the actual cost when the month is closed (НП(С)БО 9
-//! п. 21; a negative difference is a red storno); the bakers' wages with no product are distributed
-//! by the direct materials (step A), and the overhead of 91 by the direct wages with the normal
-//! capacity (НП(С)БО 16 п. 11, 16: the fixed overhead above 80 % of the capacity goes to 901, step
-//! B). All of a month's bread is sold within the month, so every month repeats the same numbers;
-//! the month's and the year's numbers are computed by hand, not taken from the program.
+//! The method: the specifications fill the requisitions of flour, the output is valued at the
+//! planned cost by costing articles and adjusted to the actual cost when the month is closed
+//! (НП(С)БО 9 п. 21; a negative difference is a red storno), the bakers' wages without a product
+//! are distributed by the direct materials (step A), the overhead of 91 by the direct wages with
+//! the normal capacity (НП(С)БО 16 п. 11, 16: the fixed overhead above 80 % of the capacity goes to
+//! 901, step B). All of a month's bread is sold within the month, so every month repeats the same
+//! numbers; they and the year are computed by hand, not taken from the program.
 //!
-//! This file holds the company, its master data in the core catalogs and the opening balances; the
-//! operations are the modules' parts (`setup/demo/`). The timeline:
+//! This file holds the company, its master data of the core catalogs and the opening balances; the
+//! operations are the parts of the modules (`setup/demo/`). The timeline:
 //!
 //! | Stage | Order | Module | Part |
 //! |---|---:|---|---|
-//! | setup | 5 | payroll | volume: in the policy section «payroll», the vacation reserve of 8,3 % of an employer outside the micro category (НП(С)БО 25 розд. I п. 7) |
-//! | setup | 12 | closing | in the policy section «closing», the quarterly period of the profit tax |
-//! | setup | 13 | cash | tax payee details: the real accounts from the lists of ГУ ДПС у м. Києві for the district of the address |
-//! | setup | 15 | closing | volume: in the policy section «closing», the decision without tax differences |
+//! | setup | 5 | payroll | volume: the policy section «payroll» — the vacation reserve 8,3 % of an employer out of the micro category (НП(С)БО 25 розд. I п. 7) |
+//! | setup | 12 | closing | the policy section «closing» — the quarterly period of the profit tax |
+//! | setup | 13 | cash | the payee details of the taxes: the real accounts of the lists of ГУ ДПС у м. Києві for the district of the address |
+//! | setup | 15 | closing | volume: the policy section «closing» — the decision without tax differences |
 //! | setup | 20 | demo | the policy, the division, the warehouses, the items, the counterparties, the accounts |
 //! | setup | 30 | production | the division settings, the specifications, the planned cost |
 //! | setup | 40 | vat | the VAT payer's data table |
 //! | setup | 50 | demo | the positions and the employees |
-//! | setup | 55 | demo | volume: the profile's master data (`volume::production`) |
-//! | setup | 60 | payroll | the opening rows for the December salaries and their taxes |
-//! | setup | 70 | vat | the opening row for December's VAT |
-//! | setup | 80 | closing | the opening row for the fourth quarter's profit tax |
+//! | setup | 55 | demo | volume: the master data of the profile (`volume::production`) |
+//! | setup | 60 | payroll | the opening rows of the December salaries and their taxes |
+//! | setup | 61 | payroll | volume: the used vacations of the people of the story on the day of the opening balances |
+//! | setup | 70 | vat | the opening row of the VAT of December |
+//! | setup | 80 | closing | the opening row of the profit tax of the fourth quarter |
 //! | setup | 90 | demo | the opening balances, the bakery building and the oven |
-//! | setup | 100 | assets | the fixed assets opening |
-//! | setup | 105 | payroll | volume: the people (if the master data has none), the salaries of the month before the calendar, the previous year's payroll history, the contracts of the gig specialists and contractors |
-//! | setup | 200 | payroll | the staffing table in force from the first month (by the order dated the day of the opening balances) |
+//! | setup | 100 | assets | the opening of the fixed assets |
+//! | setup | 105 | payroll | volume: the people (when the master data has none), the salaries of the month before the calendar, the payroll history of the year before, the contracts of the gig specialists and contractors |
+//! | setup | 200 | payroll | the staffing table in force from the first month (the order of the day of the opening balances) |
 //! | setup | 205 | vat | volume: the codes of the volume goods and services in the VAT payer's data table |
-//! | setup | 990 | demo | the demo people in the seeded roles, password `demo` (`people.rs`) |
-//! | setup | 991 | production | the demo person in the role «Бухгалтер з виробництва», password `demo` (`mod-production/src/setup/demo.rs`) |
-//! | day | 905 | vat | volume: the suppliers' tax invoices for the volume receipts, registered that day |
-//! | day | 280 | trade | volume: the day's purchases: goods by the reorder rule, services, a return to a supplier (`mod-trade/src/setup/demo/volume.rs`) |
-//! | day | 300 | trade | volume: the day's customer invoices, sales and returns |
-//! | day | 560 | payroll | volume: hires with the notice J3001005, vacations, sick leaves, the March raise; on the last working day of the 1st–15th, the dismissals and the accrual of the first half of the month (the advance), paid on the 20th (to the people leaving, on the day itself); the acts of the gig specialists and contractors, their payments |
-//! | month | 10 | trade | 3rd: flour from «Млин-Агро» |
-//! | month | 20 | production | 4th: flour requisitions by the specifications |
-//! | month | 30 | payroll | 5th: the previous month's salaries, ПДФО and ВЗ due (volume: on the 5th itself, in the open month too) |
-//! | month | 40 | cash | the taxes due are paid |
-//! | month | 50 | cash | 10th: «Смак-Маркет» pays for the previous month |
-//! | month | 60 | closing | February: the fourth quarter's profit tax due (from the second year, the closing accrues it) |
-//! | month | 62 | payroll | October: the internal check of the military lists and the reconciliation with the ТЦК (if anyone is on military registration) |
-//! | month | 70 | payroll | 15th: ЄСВ due (volume: on the 15th itself) |
-//! | month | 80 | closing | the previous quarter's profit tax due |
-//! | month | 90 | cash | the taxes due are paid |
-//! | month | 100 | production | 14th: the output of the first half |
-//! | month | 110 | trade | 15th: the sale to «Хлібний дім» |
-//! | month | 120 | vat | 20th: the previous month's VAT due from СЕА |
-//! | month | 130 | cash | the VAT and the flour are paid |
-//! | month | 140 | trade | 25th: electricity and gas |
-//! | month | 150 | cash | 25th: «Хлібний дім» pays |
-//! | month | 160 | production | 27th: the output of the second half |
-//! | month | 170 | cash | 27th: the energy is paid, the bank fee |
-//! | month | 180 | trade | 28th: the sale to «Смак-Маркет» |
-//! | month | 190 | vat | 28th: the tax invoices and the suppliers' tax invoices |
-//! | month | 200 | cash | the СЕА top-up |
-//! | month | 210 | vat | registration in ЄРПН |
-//! | month | 215 | vat | volume: all tax invoices and adjustments of the month are registered |
-//! | month | 220 | payroll | last day: the month's payroll |
-//! | day | 250 | production | volume: the requisitions and outputs of the two shifts, the planned cost revised every quarter, the month's defect act |
-//! | day | 700 | cash | volume: customers pay according to their profiles (cash: `vol.receivables`) |
-//! | day | 710 | cash | volume: suppliers are paid once payment is due and the money is there (cash: `vol.payables`) |
+//! | setup | 990 | demo | the demo people in the roles of the seed, password `demo` (`people.rs`) |
+//! | setup | 991 | production | the demo person of the role «Бухгалтер з виробництва», password `demo` (`mod-production/src/setup/demo.rs`) |
+//! | day | 905 | vat | volume: the suppliers' tax invoices of the volume receipts registered that day |
+//! | day | 280 | trade | the volume: the purchases of the day — goods by the reorder rule, services, a return to a supplier (`mod-trade/src/setup/demo/volume.rs`) |
+//! | day | 300 | trade | the volume: the invoices, the sales and the returns of the customers of the day |
+//! | day | 560 | payroll | volume: the hires with the notice J3001005, vacations, sick leaves, the March raise; on the last working day of the 1st–15th the dismissals and the accrual of the first half of the month (the advance), paid on the 20th (to the people leaving — on the day); the acts of the gig specialists and contractors, their payments |
+//! | month | 10 | trade | 3rd — flour from «Млин-Агро» |
+//! | month | 20 | production | 4th — the requisitions of flour by the specifications |
+//! | month | 30 | payroll | 5th — the salaries of the previous month, ПДФО and ВЗ due (volume: on the 5th itself, the open month too) |
+//! | month | 40 | cash | the taxes due paid |
+//! | month | 50 | cash | 10th — «Смак-Маркет» pays the previous month |
+//! | month | 60 | closing | February: the profit tax of the fourth quarter due (from the second year — its accrual by the closing) |
+//! | month | 62 | payroll | October: the internal check of the military lists and the reconciliation with the ТЦК (when anyone is on the registration) |
+//! | month | 70 | payroll | 15th — ЄСВ due (volume: on the 15th itself) |
+//! | month | 80 | closing | the profit tax of the previous quarter due |
+//! | month | 90 | cash | the taxes due paid |
+//! | month | 100 | production | 14th — the output of the first half |
+//! | month | 110 | trade | 15th — the sale to «Хлібний дім» |
+//! | month | 120 | vat | 20th — the VAT of the previous month due from СЕА |
+//! | month | 130 | cash | the VAT paid, the flour paid |
+//! | month | 140 | trade | 25th — the electricity and gas |
+//! | month | 150 | cash | 25th — «Хлібний дім» pays |
+//! | month | 160 | production | 27th — the output of the second half |
+//! | month | 170 | cash | 27th — the energy paid, the bank fee |
+//! | month | 180 | trade | 28th — the sale to «Смак-Маркет» |
+//! | month | 190 | vat | 28th — the tax invoices and the suppliers' tax invoices |
+//! | month | 200 | cash | the top-up of СЕА |
+//! | month | 210 | vat | the registration in ЄРПН |
+//! | month | 215 | vat | volume: every tax invoice and adjustment of the month registered |
+//! | month | 220 | payroll | the last day — the payroll of the month |
+//! | day | 250 | production | volume: the requisitions and the outputs of the two shifts, the planned cost revised every quarter, the defect act of the month |
+//! | day | 700 | cash | volume: the customers pay by their profiles (cash: `vol.receivables`) |
+//! | day | 710 | cash | volume: the suppliers paid when due and the money is there (cash: `vol.payables`) |
 //! | day | 730 | cash | volume: business trips and advance reports, purchases for cash, the cash handed in |
-//! | day | 750 | cash | volume: the open month of a day cutoff: the taxes due by the running day are paid on it |
-//! | month | 235 | closing | volume, from the second year: the reserve for doubtful debts (January: the policy; the last day of every quarter: the act of the debts overdue by 90 days) |
-//! | month | 560 | cash | volume, last day: the fee of the second bank account |
-//! | month | 905 | cash | volume, on the 5th of the open month: the taxes on the previous month's wages are paid that day |
-//! | month | 915 | cash | volume, on the 15th of the open month: the ЄСВ still due is paid that day |
-//! | month | 920 | cash | volume, on the 20th of the open month: the ЄСВ and the ПДФО of Дія Сіті still due are paid that day |
-//! | month | 600 | payroll | volume, a full month, after its payroll: the ПДФО and ВЗ that the payroll adds to the share of the advance payouts, due on their days |
-//! | month | 990 | cash | volume, a full month: the taxes still due on its days after the story's last «Сплата податків» are paid on their dates |
-//! | month | 995 | regforms | in the last seeded month: the reports of the seeded periods whose filing deadline is before the day the database is created are marked «подано» on that deadline, because the demo accountant files on time |
-//! | setup | 58 | production | volume: the settings of division № 2, the specifications and the planned cost of the volume products |
+//! | day | 750 | cash | volume: the open month of a day cutoff — the taxes due by the running day paid on it |
+//! | month | 235 | closing | volume, from the second year: the reserve for doubtful debts (January — the policy, the last day of every quarter — the act of the debts overdue by 90 days) |
+//! | month | 560 | cash | volume, the last day: the fee of the second bank account |
+//! | month | 905 | cash | volume, on the 5th of the open month: the taxes of the wages of the previous month paid that day |
+//! | month | 915 | cash | volume, on the 15th of the open month: the ЄСВ left due paid that day |
+//! | month | 920 | cash | volume, on the 20th of the open month: the ЄСВ and the ПДФО of Дія Сіті left due paid that day |
+//! | month | 600 | payroll | volume, a whole month after its payroll: the ПДФО and ВЗ the payroll adds to the share of the advance payouts, due on their days |
+//! | month | 990 | cash | volume, a whole month: the taxes left due on its days after the story's last «Сплата податків» paid with their dates |
+//! | month | 995 | regforms | in the last seeded month: the reports of the seeded periods whose last day is before the day the base is made marked «подано» on that day — the demo accountant files in time (dg-fix1) |
+//! | setup | 58 | production | volume: the settings of the division № 2, the specifications and the planned cost of the volume products |
 //!
-//! The volume parts for assets and stock (`volume` modes only; the stage `day` runs on every day of
-//! the calendar):
+//! The volume parts of the assets and the stock (`volume` modes only, the stage `day` runs on every
+//! day of the calendar):
 //!
 //! | Stage | Order | Module | Part |
 //! |---|---:|---|---|
-//! | day | 615 | assets | volume: on the first day, the fixed assets already in use at the start (dated the day before); receipts, commissioning and liquidations of assets |
-//! | day | 645 | inventory | volume: transfers between warehouses |
-//! | day | 646 | inventory | volume: the May and November stock counts |
+//! | day | 615 | assets | volume: on the first day the fixed assets in use at the start (dated the day before); the receipts, commissioning and liquidations of the assets |
+//! | day | 645 | inventory | volume: the transfers between the warehouses |
+//! | day | 646 | inventory | volume: the stock counts of May and November |
 
 use chrono::NaiveDate;
 use engine::demo::{Demo, DemoPart, Volume, id_of};
@@ -343,7 +344,7 @@ fn master(demo: &mut Demo<'_, '_>) -> Result<()> {
         Body::new()
             .set(i.kind, ItemKind::Product)
             .set(i.unit, Ref::new(pcs))
-            .set(i.uktzed, "1905901000".into())
+            .set(i.uktzed, "1905903000".into())
             .set(i.vat_rate, VatRate::Twenty)
             .set(i.sku, sku.into())
             .into()

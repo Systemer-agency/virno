@@ -53,6 +53,8 @@ pub mod kind_codes {
     /// Overtime of the summarized accounting of working time (ст. 61, ч. 3 ст. 106 КЗпП).
     pub const OVERTIME_SUMMARIZED: &str = "overtime_summarized";
     pub const NIGHT: &str = "night";
+    pub const EVENING: &str = "evening";
+    pub const ALLOWANCE: &str = "allowance";
     pub const WEEKEND: &str = "weekend";
     pub const BONUS_QUARTER: &str = "bonus_quarter";
     pub const BONUS_YEAR: &str = "bonus_year";
@@ -70,6 +72,9 @@ pub mod kind_codes {
     pub const IDLE: &str = "idle_time";
     /// Fee under a gig contract of a Дія Сіті resident (accrued by the act `payroll.gph_act`).
     pub const GIG_FEE: &str = "gig_fee";
+    /// The pay for the annual break of a gig specialist the contract sets apart from the fee
+    /// (ст. 21 Закону № 1667-IX; accrued by the act `payroll.gph_act`).
+    pub const GIG_BREAK: &str = "gig_break";
     /// Compensation for the loss of part of the wages due to delayed payment (Закон № 2050-III,
     /// Порядок № 159).
     pub const DELAY_COMPENSATION: &str = "delay_compensation";
@@ -350,7 +355,9 @@ impl LaborAccount {
             | Method::Indexation
             | Method::Overtime
             | Method::Night
+            | Method::Evening
             | Method::Weekend
+            | Method::Allowance
             | Method::Gph
             | Method::LowerPaidDifference => LaborAccount::Salaries,
             Method::Vacation | Method::Compensation => LaborAccount::Vacations,
@@ -442,6 +449,13 @@ pub enum Method {
     /// Night work extra pay (ст. 108 КЗпП).
     #[value(code = "NIGHT", label = "Робота в нічний час (ст. 108 КЗпП)")]
     Night,
+    /// Evening hours of the timesheet by the percent of the accounting policy (ст. 97 КЗпП: the law
+    /// sets no extra pay for them).
+    #[value(
+        code = "EVENING",
+        label = "Робота у вечірній час (за обліковою політикою)"
+    )]
+    Evening,
     /// Work on a day off (ст. 72 КЗпП).
     #[value(code = "WEEKEND", label = "Робота у вихідний день (ст. 72 КЗпП)")]
     Weekend,
@@ -458,6 +472,13 @@ pub enum Method {
     /// the salary (ст. 113 КЗпП).
     #[value(code = "IDLE", label = "Оплата часу простою за табелем (ст. 113 КЗпП)")]
     Idle,
+    /// A regular allowance or extra pay of an order (ст. 97 КЗпП), accrued for every month of its
+    /// span ([`crate::payroll::calc::allowances`]).
+    #[value(
+        code = "ALLOWANCE",
+        label = "Постійна доплата чи надбавка за наказом (ст. 97 КЗпП)"
+    )]
+    Allowance,
     /// Entered by the user (bonus, other).
     #[value(code = "MANUAL", label = "Вводиться вручну")]
     Manual,
@@ -545,9 +566,12 @@ impl Method {
         )
     }
 
-    /// Hours-based extra pay of the month (overtime, night, day off).
+    /// Hours-based extra pay of the month (overtime, night, evening, day off).
     pub fn is_extra_work(self) -> bool {
-        matches!(self, Method::Overtime | Method::Night | Method::Weekend)
+        matches!(
+            self,
+            Method::Overtime | Method::Night | Method::Evening | Method::Weekend
+        )
     }
 }
 

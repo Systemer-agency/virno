@@ -2,41 +2,38 @@
   "method": "trade.customsDeclaration.fill",
   "examples": [
     {
-      "name": "«Заповнити за надходженням» (Alt+F) замінює рядки рядками надходження з вікна команди",
-      "description": "Сценарій «Митна декларація — рядки з надходження за вибором у рядку й командою «Заповнити»», крок 7 ««Заповнити за надходженням» (Alt+F) замінює рядки рядками надходження з вікна команди»",
+      "name": "МД-2 за Н-1 — решта 90 шт., 4 500 USD",
+      "description": "Сценарій «Той самий товар у двох надходженнях однієї митної декларації: залишок Н-1 до оформлення — 90 шт. і 4 500 USD, а не 40 шт.», крок 4 «МД-2 за Н-1 — решта 90 шт., 4 500 USD»",
       "params": [
         {
           "name": "receipt",
-          "value": "$import"
+          "value": "$n1"
         },
         {
           "name": "doc",
           "value": {
-            "header": {
-              "counterparty": "$customs"
-            },
-            "tables": {
-              "goods": [
-                {
-                  "item": "$coffee",
-                  "invoiceValue": 10
-                }
-              ]
-            },
             "type": "trade.customs_declaration",
             "org": "$org",
-            "date": "2026-03-12"
+            "date": "2026-11-20",
+            "header": {
+              "declarationNumber": "26UA1001500078172A",
+              "counterparty": "$customs",
+              "contract": "$customs_c"
+            },
+            "tables": {
+              "goods": []
+            }
           }
         }
       ],
       "result": {
         "name": "result",
         "value": {
-          "id": "$id9",
+          "id": "$id4",
           "type": "trade.customs_declaration",
           "org": "$org",
           "number": "",
-          "date": "2026-03-12",
+          "date": "2026-11-20",
           "seq": 0,
           "status": "DRAFT",
           "deletionMark": false,
@@ -44,12 +41,15 @@
           "basedOn": null,
           "comment": "",
           "header": {
+            "declarationNumber": "26UA1001500078172A",
             "counterparty": "$customs",
+            "contract": "$customs_c",
             "customsAccount": "377",
-            "warehouse": "$wh",
+            "warehouse": "$wh1",
             "currency": "$currency:USD",
             "rate": "41.0000",
-            "counterparty$": "Київська митниця",
+            "counterparty$": "Митниця «Тестова»",
+            "contract$": "Митні платежі",
             "customsAccount$": "Розрахунки з іншими дебіторами",
             "warehouse$": "Основний склад",
             "currency$": "USD Долар США",
@@ -59,52 +59,33 @@
           "tables": {
             "goods": [
               {
-                "receipt": "$import",
-                "item": "$coffee",
-                "qty": "100.000",
-                "invoiceValue": "200.00",
+                "receipt": "$n1",
+                "item": "$drill",
+                "qty": "90.000",
+                "invoiceValue": "4500.00",
                 "vatRate": "20",
                 "derivedValues": {
-                  "receipt": "$import",
-                  "qty": "100.000",
+                  "receipt": "$n1",
+                  "qty": "90.000",
                   "vatRate": "20"
                 },
-                "customsValue": "8200.00",
+                "customsValue": "184500.00",
                 "duty": "0.00",
-                "vatBase": "8200.00",
-                "vat": "1640.00",
-                "receipt$": "Надходження товарів і послуг НТ-000001 від 10.03.2026",
-                "item$": "Кава в зернах",
+                "vatBase": "184500.00",
+                "vat": "36900.00",
+                "receipt$": "Надходження товарів і послуг НТ-000001 від 05.11.2026",
+                "item$": "Дриль",
                 "vatRate$": "20%"
-              },
-              {
-                "receipt": "$import",
-                "item": "$corn",
-                "qty": "50.000",
-                "invoiceValue": "150.00",
-                "vatRate": "14",
-                "derivedValues": {
-                  "receipt": "$import",
-                  "qty": "50.000",
-                  "vatRate": "14"
-                },
-                "customsValue": "6150.00",
-                "duty": "0.00",
-                "vatBase": "6150.00",
-                "vat": "861.00",
-                "receipt$": "Надходження товарів і послуг НТ-000001 від 10.03.2026",
-                "item$": "Кукурудза зернова",
-                "vatRate$": "14%"
               }
             ]
           },
           "totals": {
-            "customsValue": "14350.00",
+            "customsValue": "184500.00",
             "duty": "0.00",
             "excise": "0.00",
-            "vatBase": "14350.00",
-            "vat": "2501.00",
-            "total": "2501.00"
+            "vatBase": "184500.00",
+            "vat": "36900.00",
+            "total": "36900.00"
           },
           "parties": [
             {
@@ -116,7 +97,7 @@
               "side": null,
               "settles": true,
               "id": "$customs",
-              "name": "Київська митниця"
+              "name": "Митниця «Тестова»"
             }
           ],
           "typeLabel": "Митна декларація (імпорт)",
@@ -124,7 +105,7 @@
           "warnings": [
             {
               "field": "rate",
-              "message": "Курс НБУ валюти USD на 12.03.2026 не завантажено: митну вартість перераховано за останнім відомим курсом 41,0000 від 01.03.2026. Задайте курс НБУ на дату 12.03.2026 у розділі «Банк і каса» → «Курси валют».",
+              "message": "Курс НБУ валюти USD на 20.11.2026 не завантажено: митну вартість перераховано за останнім відомим курсом 41,0000 від 01.11.2026. Задайте курс НБУ на дату 20.11.2026 у розділі «Банк і каса» → «Курси валют».",
               "code": "trade.customs_rate_stale",
               "fix": {
                 "kind": "ACTION",
@@ -160,8 +141,8 @@
         }
       },
       "x-source": {
-        "case": "trade/basis-fill-customs-from-receipt",
-        "step": 7,
+        "case": "trade/customs-declaration-same-item-of-two-receipts-rest",
+        "step": 4,
         "implicit": false
       }
     }

@@ -78,7 +78,7 @@ fn params_errors_come_back_at_once_with_paths_and_labels() {
     let mut t = app();
     let err = t.err(
         "doc.list",
-        json!({"org": "x", "from": "2026-02-30", "status": "OPEN", "types": ["a", 5, {}], "limit": "many"}),
+        json!({"org": "x", "from": "2026-02-30", "status": "OPEN", "types": ["a", "b", {}], "limit": "many"}),
     );
     assert_eq!(err.code, 1001);
     assert_eq!(err.data["kind"], "VALIDATION");

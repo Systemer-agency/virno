@@ -40,8 +40,10 @@ pub const ROW_BENEFIT_CODE: &str = "vat.rowBenefitCode";
 /// The rule for the type of a tax invoice that is not given to the buyer
 /// ([`super::based_on::auto_reason_type`]).
 pub const REASON_TYPE: &str = "vat.reasonType";
-/// The rule for a registration date of an incoming tax document: the date of the document.
+/// The rule for a registration date of an incoming adjustment: the date of the document.
 pub const REGISTRATION_DATE: &str = "vat.registrationDate";
+/// The rule for the state of a supplier's tax invoice in ЄРПН: by its date of the registration.
+pub const REGISTRATION_STATE: &str = "vat.registrationState";
 /// The rule for the date of the supplier's tax invoice: the date of the purchase (`purchase`) that
 /// the document registers.
 pub const SUPPLIER_DATE: &str = "vat.supplierDate";
@@ -186,7 +188,7 @@ fn in_register(ctx: &dyn engine::BoundedReads, s: &DeriveScope<'_>) -> Result<bo
     }
 }
 
-/// The date on which an incoming tax document was registered in ЄРПН ([`REGISTRATION_DATE`]). While
+/// The date on which an incoming adjustment was registered in ЄРПН ([`REGISTRATION_DATE`]). While
 /// no value is stored yet, it is the date of the document, because the accountant registers the
 /// document on the day the supplier's one is registered. Once stored, the registration is a fact of
 /// the past, and the rule returns the stored date. A later change of the document date means moving
@@ -252,6 +254,10 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
     );
     m.derive_rule(ROW_BENEFIT_CODE, requisite(row_benefit_code));
     m.derive_rule(REGISTRATION_DATE, rule(registration_date));
+    m.derive_rule(
+        REGISTRATION_STATE,
+        rule(super::incoming_tax_invoice::derive_registration_state),
+    );
     // When the rule gives no type (a buyer that is a VAT payer; goods and services of a nonresident
     // together), the type it gave before is removed. The special types of the generators (05, 11,
     // 12, 14 …) are manual (`rows::set_taken`).

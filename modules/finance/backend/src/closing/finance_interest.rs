@@ -53,6 +53,7 @@ impl ClosingStep for InterestStep {
                 acc::ACCRUED_INTEREST.code(),
                 acc::ACCRUED_INCOME.code(),
                 acc::INTEREST_RECEIVED.code(),
+                acc::OTHER_FINANCIAL_OPERATIONS_INCOME.code(),
                 acc::OTHER_FINANCIAL_EXPENSES.code(),
                 acc::LONG_TERM_LOANS.code(),
                 acc::LONG_TERM_LEASE_LIABILITIES.code(),

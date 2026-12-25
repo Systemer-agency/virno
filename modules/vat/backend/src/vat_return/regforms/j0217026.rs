@@ -35,7 +35,7 @@ use crate::vat_return::documents::vat_correction::{
 };
 use crate::vat_return::domain::lines::*;
 use crate::vat_return::domain::tables::{
-    TableRow, TableSpec, column_sum, merge, put_rows, storno, table_rows,
+    TableRow, TableSpec, column_sum, merged_rows, put_rows, storno,
 };
 use crate::vat_return::queries::declaration::{DeclLine, round};
 use crate::vat_return::queries::filed::{D1_FORMS, Filed};
@@ -647,8 +647,8 @@ pub fn fill(ctx: &ReadCtx<'_>, req: &FillRequest) -> Result<Filled> {
     let mut d1 = FormData::new(c.d1.as_str());
     let mut any = false;
     for (spec, totals) in D1_TABLES {
-        let before = merge(filed_d1.iter().flat_map(|f| table_rows(f, *spec)));
-        let now = merge(table_rows(&corrected, *spec));
+        let before = merged_rows(filed_d1.iter().copied(), *spec)?;
+        let now = merged_rows([&corrected], *spec)?;
         let rows = storno(&before, &now);
         if rows.is_empty() {
             continue;
@@ -669,7 +669,12 @@ pub fn fill(ctx: &ReadCtx<'_>, req: &FillRequest) -> Result<Filled> {
         }
     }
     for tag in D1_ROWLESS_TOTALS {
-        let filed_total: Amount = filed_d1.iter().map(|f| Amount::new(f.number(tag))).sum();
+        let mut filed_total = Amount::ZERO;
+        for f in &filed_d1 {
+            if let Some(d) = regforms::filed::number(f, tag).map_err(Error::internal)? {
+                filed_total += Amount::new(d.decimal());
+            }
+        }
         let change = Amount::new(corrected.number(tag)) - filed_total;
         if !change.is_zero() {
             any = true;
@@ -753,16 +758,6 @@ mod tests {
         assert_eq!(t22.key[T22_ASSETS], "T22RXXXXG32");
     }
 
-    /// Returns the tag of column 5 of a line in J0217026 by its tag in J0200126. The name is the
-    /// same, except that line 15 of the return is line 15.1 of the calculation (`R150G…` →
-    /// `R151G…`).
-    fn clarified_tag(decl: &str) -> String {
-        match decl.strip_prefix("R150G") {
-            Some(rest) => format!("R151G{rest}"),
-            None => decl.to_string(),
-        }
-    }
-
     /// Every line of the return with a column in J0200126 has columns 4–6 here: a line missing from
     /// `COLUMNS` silently drops out of the calculation's XML. Column 5 is the line's tag in the
     /// return. Column A of line 19.1 is `R191G3`, written separately (`fill`).
@@ -783,7 +778,9 @@ mod tests {
                 match (decl, ur) {
                     (None, None) => {}
                     (Some(t), Some([_, after, _])) => {
-                        if after.name() != clarified_tag(t.name()) {
+                        if after.name()
+                            != crate::vat_return::queries::filed::clarified_tag(t.name())
+                        {
                             problems.push(format!(
                                 "рядок {} колонка {side}: {} в УР, {} у декларації",
                                 def.line,

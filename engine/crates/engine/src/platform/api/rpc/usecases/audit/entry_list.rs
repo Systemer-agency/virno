@@ -51,8 +51,8 @@ fn entity_access(
     ctx: &ReadCtx<'_>,
     params: &Value,
 ) -> Result<Vec<crate::platform::access::PermCode>> {
-    let text = |k: &str| params.get(k).and_then(Value::as_str).map(str::trim);
-    match (text("entity"), text("entityId")) {
+    let text = |k: &str| crate::platform::api::access::check::text_param(params, k);
+    match (text("entity")?, text("entityId")?) {
         (Some(entity), Some(id)) => super::object_history_access(ctx, entity, id),
         // No object: the validation of the input answers 1001.
         _ => Ok(Vec::new()),

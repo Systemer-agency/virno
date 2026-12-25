@@ -7,6 +7,7 @@
 use engine::prelude::*;
 use engine::typed::{FieldSet, TypedRow};
 
+use crate::payroll::documents::gph_act::breaks::BREAKS;
 use crate::payroll::documents::gph_act::{ESV_ROWS, GphActHeader, WORKS};
 use crate::payroll::model::catalogs::gph_contract::{GphContractData, GphContractKind};
 use print::data::{self, Align, Col, Table};
@@ -16,6 +17,52 @@ use crate::hr::Employee;
 use crate::print::common::{expect_document, hryvnias, source};
 
 const ACT_TYP: &str = include_str!("../../../../../templates/gph_act.typ");
+
+/// The table of the paid breaks of a gig specialist (Закон № 1667-IX, ч. 4–7 ст. 21) and its total;
+/// no breaks — none.
+fn break_table(doc: &Document) -> Result<(Option<Table>, Amount)> {
+    let mut total = Amount::ZERO;
+    let rows = doc.table_draft(BREAKS).strict()?;
+    if rows.is_empty() {
+        return Ok((None, total));
+    }
+    let mut t = Table::new(vec![
+        Col::fixed("№", 8, Align::Center),
+        Col::text("Щорічна оплачувана перерва", 1),
+        Col::fixed("Робочих днів", 26, Align::Right),
+        Col::fixed("Сума, грн", 26, Align::Right),
+    ]);
+    for (i, r) in rows.into_iter().enumerate() {
+        // saturate: print: a missing or unreadable value prints as a blank cell (the document
+        // was checked when posted)
+        let amount = r.amount.unwrap_or_default();
+        total += amount;
+        t.row(vec![
+            (i + 1).to_string(),
+            format!(
+                "з {} по {}",
+                // saturate: print: a missing or unreadable value prints as a blank cell (the document
+                // was checked when posted)
+                r.date_from.map(format::date).unwrap_or_default(),
+                // saturate: print: a missing or unreadable value prints as a blank cell (the document
+                // was checked when posted)
+                r.date_to.map(format::date).unwrap_or_default()
+            ),
+            // saturate: print: a missing or unreadable value prints as a blank cell (the document
+            // was checked when posted)
+            r.days.map(|d| d.to_string()).unwrap_or_default(),
+            format::amount(amount),
+        ]);
+    }
+    t.bold_row(vec![
+        String::new(),
+        "Разом".into(),
+        String::new(),
+        format::amount(total),
+    ]);
+    t.fit_width(data::PORTRAIT_WIDTH_MM);
+    Ok((Some(t), total))
+}
 
 /// Form `payroll.gph_act`.
 pub struct GphActForm;
@@ -59,10 +106,28 @@ impl PrintForm for GphActForm {
         let pdfo_rate = h
             .pdfo_rate_percent
             .map_or_else(|| "18".to_string(), |p| p.value().normalize().to_string());
+        // The rate of the pay for a break — the general one on the date of the act.
+        let general_rate =
+            crate::payroll::model::rates::Rates::of_month(ctx, &doc.org, Period::of(doc.date))?
+                .pdfo_rate
+                .value()
+                .normalize()
+                .to_string();
         let pdfo_norm = if h.diia_preferential.is_some_and(|b| b) {
             "ПКУ п. 167.2, пп. 170.14¹.2 — спеціаліст резидента Дія Сіті"
         } else {
             "ПКУ п. 167.1"
+        };
+        let paid_break = h.break_pay.is_some_and(|a| a.is_positive());
+        let paid_fee = h.amount.is_some_and(|a| a.is_positive());
+        let pdfo_label = match (paid_fee, paid_break) {
+            (_, false) => format!("Податок на доходи фізичних осіб, {pdfo_rate} % ({pdfo_norm})"),
+            (true, true) => format!(
+                "Податок на доходи фізичних осіб: винагорода — {pdfo_rate} % ({pdfo_norm}), оплата перерви — {general_rate} % (ПКУ п. 167.1)"
+            ),
+            (false, true) => {
+                format!("Податок на доходи фізичних осіб, {general_rate} % (ПКУ п. 167.1)")
+            }
         };
         let esv_text = if doc
             .table_draft(ESV_ROWS)
@@ -126,6 +191,7 @@ impl PrintForm for GphActForm {
             format::amount(total),
         ]);
         t.fit_width(data::PORTRAIT_WIDTH_MM);
+        let (breaks, break_total) = break_table(doc)?;
         let contract_text = contract_data
             .map(|c| {
                 format!(
@@ -173,10 +239,12 @@ impl PrintForm for GphActForm {
             "contract": contract_text,
             "period": period,
             "place": "",
-            "works": t.to_json(),
+            "works": if doc.rows(WORKS.name()).is_empty() { Value::Null } else { t.to_json() },
             "words": words::words_uah(total),
+            "breaks": breaks.map(|t| t.to_json()),
+            "breakWords": words::words_uah(break_total),
             "withholdings": [
-                [format!("Податок на доходи фізичних осіб, {pdfo_rate} % ({pdfo_norm})"), amount(h.pdfo)],
+                [pdfo_label, amount(h.pdfo)],
                 ["Військовий збір, 5 % (п. 16¹ підрозд. 10 розд. XX ПКУ)", amount(h.military_levy)],
                 ["До виплати виконавцю", amount(h.to_pay)],
                 [esv_text, amount(h.esv)],

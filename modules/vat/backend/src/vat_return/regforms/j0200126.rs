@@ -41,8 +41,7 @@ use engine::tax_profile::VatReturnPeriod;
 use engine::typed::{Ref, TypedRow};
 use regforms::forms::{
     Column, Dec0, Dec2, FormCode, Int, J0200126, J0200126Code, J0200526, J0200526Code, J0215226,
-    J0215226Code, J0215726, J0215726Code, J0215826Code, J0299326, J0299326Code, J0299826,
-    J0299826Code,
+    J0215226Code, J0215726Code, J0215826Code, J0299326, J0299326Code, J0299826, J0299826Code,
 };
 use regforms::{Check, FieldSpec, FillRequest, Filled, FormData, FormPackage};
 
@@ -109,10 +108,14 @@ pub fn package_of(c: &Codes) -> FormPackage {
         .periods(&[regforms::InYear::Month, regforms::InYear::Quarter])
         .filed_for(super::period::files_period)
         .valid_from(kernel::period!(2024, 10))
-        // For the reporting calendar: the VAT of the return is paid within the п. 57.1 period after
-        // the last day of its filing (п. 203.2 ПКУ), and the amount of the return is in whole
-        // hryvnias (Порядок № 21 розд. III п. 4).
-        .pays_in_whole_hryvnias(engine::kinds::Tax::VAT, regforms::PayTerm::AfterFiling)
+        // The calendar of the reporting: the VAT of the return is paid within the days of п. 57.1
+        // after its last day of filing (п. 203.2 ПКУ), the sum of the return — made of its lines in
+        // whole hryvnias (Порядок № 21 розд. III п. 4).
+        .pays_as_declared(
+            engine::kinds::Tax::VAT,
+            regforms::PayTerm::AfterFiling,
+            super::declared::net_of_period,
+        )
         .annex(c.d1.as_str())
         .annex(c.d2.as_str())
         .annex(c.d3.as_str())
@@ -266,7 +269,7 @@ pub fn register(m: &mut ModuleBuilder<'_>) {
 /// правилами» (п. 4 розд. III Порядку № 21), half away from zero ([`Dec0::round_uah`],
 /// `regforms::round_uah`). The amounts arrive here already rounded ([`round`]; checked for the
 /// lines, their sums and the totals of the annexes); the rule is stated for any that does not.
-fn uah(a: Amount) -> Dec0 {
+pub(super) fn uah(a: Amount) -> Dec0 {
     Dec0::round_uah(a.decimal())
 }
 
@@ -276,7 +279,7 @@ fn uah_cell(a: Amount) -> Option<Dec0> {
 }
 
 /// A non-zero amount in a column `DGdecimal2` (a zero is not written).
-fn put_amount(column: &mut Column<Dec2>, row: u32, a: Amount) {
+pub(super) fn put_amount(column: &mut Column<Dec2>, row: u32, a: Amount) {
     if !a.is_zero() {
         column.set(row, a);
     }
@@ -372,7 +375,7 @@ pub fn fill(ctx: &ReadCtx<'_>, req: &FillRequest) -> Result<Filled> {
         && let Some(d5) = crate::vat_return::share_recalc::d5_of(ctx, &req.org, period)?
     {
         main.HD5 = true;
-        filled_annexes.push(annex_d5(&d5, c.d5)?);
+        filled_annexes.push(super::d5_share::annex_d5(&d5, c.d5)?);
     }
     if decl.annexes.iter().any(|a| a == "D6") {
         main.HD6 = true;
@@ -607,7 +610,7 @@ fn assets_total<'a, K: 'a>(
 
 /// A total of non-zero amounts, rounded to whole hryvnias ([`round`]): the zero total is not
 /// written, a total under 50 kopecks is written as 0.
-fn rounded_cell(a: Amount) -> Option<Dec0> {
+pub(super) fn rounded_cell(a: Amount) -> Option<Dec0> {
     (!a.is_zero()).then(|| uah(round(a)))
 }
 
@@ -866,9 +869,9 @@ pub fn annex_d1(
     // накладні, які коригуються: період складання» / «Документ, на підставі якого проведено
     // коригування: період складання — розрахунок коригування (рядок 14 декларації)»).
     let mut t22: BTreeMap<AdjustmentRow, Split> = BTreeMap::new();
-    for doc in documents_of(ctx, &req.org, span, INCOMING_ADJUSTMENT)? {
+    let mut put_adjustment = |doc: &Document, sums: Split| -> Result<()> {
         let ipn = ipn_of(ctx, doc.header.get_id("counterparty")?)?;
-        let drawn = incoming_invoice::drawn_on(&doc)?;
+        let drawn = incoming_invoice::drawn_on(doc)?;
         // Takes графи 3.1 and 3.2 from the tax invoice that the adjustment corrects.
         let (invoice, assets) = match doc.header.get_id("taxInvoice")? {
             Some(id) => match ctx.document_opt(&id)? {
@@ -882,65 +885,82 @@ pub fn annex_d1(
         };
         // A decrease goes in with «−»; a change of the nomenclature (код 104) already stores its
         // rows signed.
-        let sign = if crate::invoices::documents::incoming_tax_adjustment::row_sign(&doc)? > 0 {
+        let sign = if crate::invoices::documents::incoming_tax_adjustment::row_sign(doc)? > 0 {
             Decimal::ONE
         } else {
             -Decimal::ONE
         };
-        let (mut b, mut v20, mut v7, mut v14) = split(&doc)?;
-        if let Some(ex) = excluded.get(&doc.id) {
-            let Some(rest) = super::d1_nomenclature::rest_after_line15((b, v20, v7, v14), *ex)
-            else {
-                continue;
-            };
-            (b, v20, v7, v14) = rest;
-        }
         let e = t22
             .entry((ipn, invoice, assets, year_month(drawn)))
             .or_default();
-        e.0 += b.mul_dec(sign);
-        e.1 += v20.mul_dec(sign);
-        e.2 += v7.mul_dec(sign);
-        e.3 += v14.mul_dec(sign);
+        e.0 += sums.0.mul_dec(sign);
+        e.1 += sums.1.mul_dec(sign);
+        e.2 += sums.2.mul_dec(sign);
+        e.3 += sums.3.mul_dec(sign);
+        Ok(())
+    };
+    for doc in documents_of(ctx, &req.org, span, INCOMING_ADJUSTMENT)? {
+        let mut sums = split(&doc)?;
+        if let Some(ex) = excluded.get(&doc.id) {
+            let Some(rest) = super::d1_nomenclature::rest_after_line15(sums, *ex) else {
+                continue;
+            };
+            sums = rest;
+        }
+        put_adjustment(&doc, sums)?;
+    }
+    // The adjustments of the period registered after it, but by the filing of the return: line 14
+    // of this return, графа 3.3 (Порядок № 21 розд. V п. 4 пп. 3).
+    for (id, base, vat) in returns.iter().flat_map(|(_, r)| &r.registered) {
+        let doc = ctx.document(id)?;
+        let sums = split(&doc)?;
+        let part = match super::d1_nomenclature::rest_after_line15(sums, (*base, *vat)) {
+            None => sums,
+            Some(rest) => (
+                sums.0 - rest.0,
+                sums.1 - rest.1,
+                sums.2 - rest.2,
+                sums.3 - rest.3,
+            ),
+        };
+        put_adjustment(&doc, part)?;
     }
     // Rows of line 15, with «−»: by supplier, by the tax invoices the decrease corrects (графа 3.1
     // is the period they were drawn up in, графа 3.2 non-current assets; the form makes no
     // exception for line 15, ЗІР 101.24 № 43270; `line15::corrected_invoices`) and by the month of
     // the return (графа 3.4, «інший документ (рядок 15 декларації)»).
     let mut other: BTreeMap<AdjustmentRow, Split> = BTreeMap::new();
-    for (last_day, r) in returns.iter().filter(|(_, r)| r.vat.is_positive()) {
+    for (last_day, r) in &returns {
+        let (base, vat) = r.line15();
+        if !vat.is_positive() {
+            continue;
+        }
         let ipn = ipn_of(ctx, r.key.counterparty)?;
         // saturate: a row without a date is of the last day of the period
         let on = year_month(r.date.unwrap_or(*last_day));
         let parts = crate::vat_return::queries::declaration::line15::corrected_invoices(
             ctx, &req.org, r, *last_day,
         )?;
-        // Takes the rate of the decrease from the ratio of its VAT to its base, in whole percent
-        // (half away from zero). It is only compared with 20, 7 and 14. A ratio that falls on a
-        // half, such as 6,5 %, is no real rate under either way of rounding the half; it is taken
-        // as 7 %.
-        let percent = r
-            .vat
-            .mul_dec(Amount::from_int(100).decimal())
-            .div_dec(r.base.decimal())
-            .map(|p| p.decimal().round_dp_with_strategy(0, kernel::ROUNDING));
-        let is = |rate: i64| percent == Some(Amount::from_int(rate).decimal());
         for part in parts {
             let invoice = part.invoice.map(|p| (p.year(), p.month()));
             let e = other
                 .entry((ipn.clone(), invoice, part.assets, on))
                 .or_default();
-            e.0 -= part.base;
-            if is(7) {
-                e.2 -= part.vat;
-            } else if is(14) {
-                e.3 -= part.vat;
-            } else {
-                e.1 -= part.vat;
-            }
+            subtract_line15(e, (base, vat), (part.base, part.vat));
         }
     }
     super::d1_nomenclature::add(ctx, &returns, &mut other)?;
+    // The payables written off under the option of line 15: графа 3.4 — the month of the write-off.
+    for w in super::period::over(&months, |p| {
+        crate::vat_return::queries::declaration::write_off::line15_rows(ctx, &req.org, p)
+    })? {
+        let ipn = ipn_of(ctx, w.key.counterparty)?;
+        let invoice = Some((w.invoice.year(), w.invoice.month()));
+        let e = other
+            .entry((ipn, invoice, w.assets, year_month(w.on)))
+            .or_default();
+        subtract_line15(e, (w.base, w.vat), (w.base, w.vat));
+    }
     // Adjustments of tax invoices of type 14 (services of a nonresident) get no rows by supplier
     // here: the form gives them only the totals «Усього за послугами, отриманими від нерезидента на
     // митній території України: переноситься до рядка 13.1 / 13.2 декларації» (`R0223…`, `R0224…`
@@ -1384,90 +1404,25 @@ fn annex_d4(
     Ok(f.into_data(code))
 }
 
-/// Builds Д5. Table 1 holds the share of the taxable supplies for the current year (row 1, the
-/// December return) and for the first period with untaxed supplies (row 2, п. 199.3 ПКУ). Table 2
-/// holds the adjustments of the annual recalculation (п. 199.4 ПКУ) by consolidated tax invoice:
-/// volumes (columns 6–8) and VAT (columns 9–11) at 20 / 7 / 14 % with the sign, and totals in whole
-/// hryvnias (`crate::vat_return::share_recalc`).
-pub fn annex_d5(d5: &crate::vat_return::share_recalc::D5, code: J0215726Code) -> Result<FormData> {
-    let mut f = J0215726::new();
-    // The share and the rest to 100 %, two decimals (column 6 of table 1, `VatCreditCoef`).
-    let percent = |share: kernel::VatCreditCoef, rest: bool| {
-        let v = if rest {
-            kernel::VatCreditCoef::HUNDRED.value() - share.value()
-        } else {
-            share.value()
-        };
-        Dec2::exact(v).ok_or_else(|| {
-            Error::internal(format!(
-                "Частка оподатковуваних операцій {v} має більше двох знаків після коми"
-            ))
-        })
-    };
-    for (figures, [g4, g5], [g6, g7]) in [
-        (
-            d5.current_year,
-            [&mut f.R011G4, &mut f.R011G5],
-            [&mut f.R011G6, &mut f.R011G7],
-        ),
-        (
-            d5.first_period,
-            [&mut f.R012G4, &mut f.R012G5],
-            [&mut f.R012G6, &mut f.R012G7],
-        ),
-    ] {
-        let Some((total, taxable, share)) = figures else {
-            continue;
-        };
-        *g4 = Some(uah(round(total)));
-        *g5 = Some(uah(round(taxable)));
-        *g6 = Some(percent(share, false)?);
-        *g7 = Some(percent(share, true)?);
+/// Takes the part `(base, vat)` of a decrease of line 15 off its row of table 2.2, the VAT in the
+/// column of the rate of the whole decrease: its VAT to its base in whole percent (half away from
+/// zero; only compared with 7 and 14 — a ratio on a half, 6,5 %, is no rate under either rule of the
+/// half, now it is taken as 7 %).
+fn subtract_line15(row: &mut Split, whole: (Amount, Amount), (base, vat): (Amount, Amount)) {
+    let percent = whole
+        .1
+        .mul_dec(Amount::from_int(100).decimal())
+        .div_dec(whole.0.decimal())
+        .map(|p| p.decimal().round_dp_with_strategy(0, kernel::ROUNDING));
+    let is = |rate: i64| percent == Some(Amount::from_int(rate).decimal());
+    row.0 -= base;
+    if is(7) {
+        row.2 -= vat;
+    } else if is(14) {
+        row.3 -= vat;
+    } else {
+        row.1 -= vat;
     }
-    let mut totals = [Amount::ZERO; 6];
-    for (n, r) in (1u32..).zip(d5.recalc.iter()) {
-        f.T2RXXXXG2D.set(n, r.invoice.date);
-        f.T2RXXXXG3S.set(
-            n,
-            numbering::serial_of(&r.invoice)
-                .map(|s| s.to_string())
-                .unwrap_or_else(|| r.invoice.number.clone()),
-        );
-        f.T2RXXXXG4D.set(n, r.adjustment.date);
-        f.T2RXXXXG5S.set(
-            n,
-            numbering::serial_of(&r.adjustment)
-                .map(|s| s.to_string())
-                .unwrap_or_else(|| r.adjustment.number.clone()),
-        );
-        for (rate, base, vat) in &r.by_rate {
-            // Volumes (columns 6–8) and VAT (columns 9–11) at 20 / 7 / 14 %.
-            let (col, bases, vats) = match rate.as_str() {
-                "20" => (0, &mut f.T2RXXXXG6, &mut f.T2RXXXXG9),
-                "7" => (1, &mut f.T2RXXXXG7, &mut f.T2RXXXXG10),
-                "14" => (2, &mut f.T2RXXXXG8, &mut f.T2RXXXXG11),
-                _ => continue,
-            };
-            put_amount(bases, n, *base);
-            put_amount(vats, n, *vat);
-            totals[col] += *base;
-            totals[3 + col] += *vat;
-        }
-    }
-    for (cell, v) in [
-        &mut f.R02G6,
-        &mut f.R02G7,
-        &mut f.R02G8,
-        &mut f.R02G9,
-        &mut f.R02G10,
-        &mut f.R02G11,
-    ]
-    .into_iter()
-    .zip(totals)
-    {
-        *cell = rounded_cell(v);
-    }
-    Ok(f.into_data(code))
 }
 
 #[cfg(test)]

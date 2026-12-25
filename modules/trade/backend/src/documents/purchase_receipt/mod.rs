@@ -121,10 +121,12 @@ impl DocumentType for PurchaseReceiptType {
         })?;
         out.notices(engine::movable_sale::seller_warnings(
             ctx,
-            doc.header
-                .read(PurchaseReceiptHeader::F.counterparty)?
-                .map(|r| r.id()),
-            PurchaseReceiptHeader::F.counterparty.name(),
+            &doc.org,
+            doc.date,
+            (
+                doc.header.read(PurchaseReceiptHeader::F.counterparty)?,
+                PurchaseReceiptHeader::F.counterparty.name(),
+            ),
             &doc.header,
             purchase,
         )?);
@@ -211,11 +213,8 @@ impl DocumentType for PurchaseReceiptType {
         // (hryvnias only: the invariants reject a contract in a foreign currency).
         let total = crate::documents::model::TradeTotals::F.total.name();
         let price = Amount::new(doc.totals.get_decimal(total)?);
-        let counterparty = doc
-            .header
-            .read(PurchaseReceiptHeader::F.counterparty)?
-            .map(|r| r.id());
-        engine::movable_sale::fill(ctx, date, counterparty, &mut doc.header, price)
+        let counterparty = doc.header.read(PurchaseReceiptHeader::F.counterparty)?;
+        engine::movable_sale::fill(ctx, &org, date, counterparty, &mut doc.header, price)
     }
 
     fn post(&self, ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> {

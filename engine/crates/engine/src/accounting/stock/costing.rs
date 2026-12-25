@@ -307,10 +307,11 @@ pub fn chain_attrs(attrs: Option<&Value>) -> Option<Value> {
 /// documents, and the liabilities of the minimum base may grow on that date (п. 188.1 ПКУ).
 pub const NEGATIVE_COVER_WARNING: &str = "надходження покриває від'ємний залишок: собівартість товару, проданого чи списаного понад залишок, буде доведено до ціни цього надходження датою документа — проводкою «Коригування собівартості…» в тих документах; якщо ціна придбання вища за ціну продажу, податкові зобов'язання мінімальної бази (п. 188.1 ПКУ) і подія ПН типу 15 — тією ж датою";
 
-/// The warnings of a document that brings `item` to `warehouse` of `stock` while the item is below
-/// zero there just before the document ([`NEGATIVE_COVER_WARNING`]). If what it covers was issued
-/// in an earlier year, they also say where the difference goes (a temporary solution) and point to
-/// the window of п. 16 НП(С)БО 6 before the statements of that year are approved.
+/// The warnings of a document that brings `item` to `warehouse` of `stock`
+/// ([`NEGATIVE_COVER_WARNING`]) when the item is below zero there just before the document; and
+/// when what it covers was issued in an earlier year — that the difference is of the current year
+/// (a receipt of the new year is a new operation), unless the goods were in fact received
+/// before the balance sheet date (п. 16 НП(С)БО 6: the date of the receipt is then wrong).
 pub fn negative_cover_warnings(
     ctx: &dyn PostingReads,
     doc: &Document,
@@ -352,7 +353,7 @@ pub fn negative_cover_warnings(
     .collect();
     for y in years {
         out.push(format!(
-            "серед покритого — товар, списаний понад залишок у {y} році: різницю його собівартості буде віднесено датою цього документа на інші операційні витрати (949) чи доходи (719), бо витрати {y} року вже у звітності за той рік (тимчасове рішення, правило уточнюється); якщо фінансову звітність за {y} рік ще не затверджено, п. 16 НП(С)БО 6 може вимагати коригування датою 31.12.{y} — за потреби зробіть його вручну"
+            "серед покритого — товар, списаний понад залишок у {y} році: надходження цього року — нова операція, тож різниця його собівартості належить поточному року — на ті самі витрати датою цього документа (для продажу — Дт 902, здешевлення — сторно; НП(С)БО 6 п. 6–8); якщо товар фактично отримано ще в {y} році, вкажіть у документі фактичну дату надходження — тоді різниця належить {y} року (НП(С)БО 6 п. 16)"
         ));
     }
     Ok(out)

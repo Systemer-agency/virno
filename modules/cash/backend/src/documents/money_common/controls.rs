@@ -86,6 +86,7 @@ pub(super) fn warnings(
         out.push(Notice::new(CashNotice::ContractBlank, text).at(field));
     }
     out.extend(currency_refund_vat_warning(ctx, doc, op)?);
+    out.extend(vat_account_other_warning(ctx, spec, doc, op)?);
     // The budget account and the purpose of a tax payment follow its tax.
     if op == Op::TaxPayment && spec.code == crate::documents::bank_payment::BANK_PAYMENT.code {
         out.extend(crate::documents::bank_payment::tax_payee::warnings(
@@ -93,6 +94,64 @@ pub(super) fn warnings(
         )?);
     }
     Ok(out)
+}
+
+/// «Інше надходження» or «Інше списання» on a VAT account (СЕА ПДВ) that the law does not know. It
+/// is a warning and not a refusal, because the accountant enters the bank statement. П. 200¹.7 ПКУ:
+/// the money of the account goes only where п. 200¹.5 names (the VAT due to the budget, the payer's
+/// own account) and to the VAT debt. П. 200¹.4: it comes from the payer's own accounts, from the
+/// budget (VAT overpaid, п. 43.4¹) or seized for the VAT debt (п. 95.5).
+fn vat_account_other_warning(
+    ctx: &dyn PostingReads,
+    spec: &MoneyDocSpec,
+    doc: &Document,
+    op: Op,
+) -> Result<Option<Notice>> {
+    let text = if op == Op::OtherIncome {
+        "На електронний рахунок у СЕА ПДВ кошти надходять з власного рахунку платника, з бюджету (повернення надміру сплаченого ПДВ, п. 43.4¹ ПКУ) або стягнуті в рахунок боргу з ПДВ (п. 200¹.4 ПКУ)"
+    } else if op == Op::OtherExpense {
+        "З електронного рахунку в СЕА ПДВ кошти перераховуються лише до бюджету в рахунок ПДВ і на власний рахунок платника (п. 200¹.5, 200¹.7 ПКУ)"
+    } else {
+        return Ok(None);
+    };
+    let f = MoneyShared::F;
+    let (Some(holder), Some(corr)) = (spec.holder_of(doc)?, doc.header.read(f.corr_account)?)
+    else {
+        return Ok(None);
+    };
+    let holder = Holder::load(
+        ctx,
+        spec.holder,
+        &doc.org,
+        engine::cash::HolderRef::new(holder),
+    );
+    let Some(holder) = engine::unless_refused(holder)? else {
+        return Ok(None);
+    };
+    if !holder.is_vat_account() {
+        return Ok(None);
+    }
+    let chart = ctx.chart()?;
+    let lawful = [
+        engine::acc::BANK_ACCOUNTS.code(),
+        engine::acc::CASH_IN_TRANSIT_UAH.code(),
+        engine::acc::TAXES.code(),
+    ]
+    .iter()
+    .any(|a| chart.is_under(corr.code(), a));
+    if lawful {
+        return Ok(None);
+    }
+    Ok(Some(
+        Notice::new(
+            CashNotice::VatAccountOtherMovement,
+            format!(
+                "{text}. Кореспондуючий рахунок {} — перевірте операцію за випискою",
+                corr.code()
+            ),
+        )
+        .at(f.corr_account.name()),
+    ))
 }
 
 /// A refund to a buyer of a foreign currency advance that was a first event (temporary): the

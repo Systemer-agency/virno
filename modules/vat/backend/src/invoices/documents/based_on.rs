@@ -284,7 +284,7 @@ fn registered_incoming_refusal(
     if crate::invoices::documents::incoming_tax_invoice::purchase_remainder(
         ctx,
         src,
-        crate::invoices::documents::incoming_tax_invoice::registrations_of(ctx, src)?,
+        crate::invoices::documents::incoming_tax_invoice::entered_of(ctx, src)?,
     )?
     .is_some()
     {
@@ -595,6 +595,12 @@ pub fn incoming_invoice(ctx: &dyn engine::BoundedReads, src: &Document) -> Resul
 /// `TaxAdjustment::based_on_check` / `IncomingTaxAdjustment::based_on_check` on a tax invoice:
 /// only a posted (registered) invoice is adjusted.
 pub fn adjustment(ctx: &dyn engine::BoundedReads, src: &Document) -> Result<BasedOnCheck> {
+    if src.is_posted() && crate::invoices::documents::incoming_tax_invoice::awaits(src)? {
+        return Ok(BasedOnCheck::unavailable(format!(
+            "Вхідну податкову накладну «{}» ще не зареєстровано в ЄРПН, тож розрахунок коригування до неї зареєструвати не можна (п. 192.1 ПКУ). Коли постачальник її зареєструє, вкажіть у ній «Дату реєстрації в ЄРПН».",
+            repr(ctx, &src.id)?
+        )));
+    }
     if src.is_posted() || !matches!(src.doc_type.as_str(), TAX_INVOICE | INCOMING) {
         return Ok(BasedOnCheck::available());
     }

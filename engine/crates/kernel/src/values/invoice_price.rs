@@ -71,11 +71,28 @@ impl InvoicePrice {
         p.to_string().replace('.', ",")
     }
 
-    /// The price графа 7 states for the volume `amount` (графа 10) of `qty` (графа 6): `hint` (the
-    /// price of the primary document) when it gives the volume, otherwise the shortest fraction of
-    /// 2 to [`PRICE_MAX_SCALE`] decimals that does — the volume is that of the primary document and
-    /// never moves to the product. «Gives» is the criterion of ЗІР 101.16 № 32703: the product
-    /// rounded to kopecks without raising the last kopeck, `amount ≤ qty × price < amount + 0,005`.
+    /// The price графа 7 states for the volume `amount` (графа 10) of `qty` (графа 6); the volume
+    /// is that of the primary document and never moves to the product. The first that fits:
+    ///
+    /// 1. `hint` (the price of the primary document) in kopecks, when the product rounds to the
+    ///    volume half up, **also upwards**: 1,253 кг × 45,37 = 56,84861 → 56,85.
+    /// 2. `hint` of more decimals, when the product needs no rounding up:
+    ///    `amount ≤ qty × price < amount + 0,005` — the criterion of ЗІР 101.16 № 32703 (the
+    ///    product cut to kopecks «не призводить до збільшення такого знаку на «1»»).
+    /// 3. The price in kopecks nearest to `amount / qty`, as in 1: 333,3333 × 2,00 = 666,6666 →
+    ///    666,67.
+    /// 4. The shortest fraction of 2 to [`PRICE_MAX_SCALE`] decimals that meets the criterion of 2
+    ///    — no price in kopecks gives the volume.
+    ///
+    /// Items 1 and 3 go against the criterion of ЗІР on purpose: the quantity, the price and the
+    /// volume are those of the primary document (пп. «е», «є» п. 201.1 ПКУ), графа 7 is «у гривнях
+    /// з копійками, якщо інше не передбачено чинним законодавством» (Порядок № 1307 п. 16 пп. 5),
+    /// and the price that meets it (45,3712) is in no document. ЗІР is a position of the ДПС, not a
+    /// norm, and says itself that the Порядок has no rules of rounding; no source names a refusal
+    /// of the ЄРПН for it (Порядок № 1246 п. 12, п. 201.10 ПКУ; what its control does —
+    /// unverified). Only a fractional quantity has such a row: the product of a whole one with a
+    /// price in kopecks is exact.
+    ///
     /// `None`: no positive quantity or a negative volume (the rows of a change of an adjustment
     /// take the price of the row they change).
     ///
@@ -86,23 +103,23 @@ impl InvoicePrice {
         if q <= Decimal::ZERO || a.is_sign_negative() {
             return None;
         }
-        // Half a kopeck: the product rounds to the volume without raising its last kopeck.
+        // The criterion of ЗІР № 32703: the product rounds to the volume without raising its last
+        // kopeck.
         let half = Amount::from_scaled(1).decimal() / Decimal::TWO;
         let gives = |p: Decimal| {
             let x = q * p;
             a <= x && x < a + half
         };
-        if let Some(h) = hint.filter(|h| h.0.scale() <= PRICE_MAX_SCALE && gives(h.0)) {
+        // A price in kopecks whose product rounds to the volume, also upwards (items 1 and 3).
+        let rounds = |p: Decimal| p.scale() <= 2 && Amount::new(q * p) == amount;
+        if let Some(h) =
+            hint.filter(|h| h.0.scale() <= PRICE_MAX_SCALE && (rounds(h.0) || gives(h.0)))
+        {
             return Some(h);
         }
-        // A share of a row (a fractional quantity): the quantity is the free number and the price
-        // stays in kopecks when their product rounds to the volume (333,3333 × 2,00 = 666,67).
-        if q.fract() != Decimal::ZERO {
-            let half = rust_decimal::RoundingStrategy::MidpointAwayFromZero;
-            let kopecks = (a / q).round_dp_with_strategy(2, half);
-            if (q * kopecks).round_dp_with_strategy(2, half) == a && kopecks.is_sign_positive() {
-                return Some(Self::of(kopecks));
-            }
+        let kopecks = (a / q).round_dp_with_strategy(2, crate::ROUNDING);
+        if rounds(kopecks) {
+            return Some(Self::of(kopecks));
         }
         let exact = a / q;
         (2..=PRICE_MAX_SCALE)
@@ -164,9 +181,16 @@ mod tests {
             assert!(amount(a).decimal() <= x && x < amount(a).decimal() + Decimal::new(5, 3));
             assert!(p.value().scale() <= PRICE_MAX_SCALE);
         }
-        // частка: 333,3333 × 2,00 = 666,67 — ціна в копійках
+        // частка: 333,3333 × 2,00 = 666,6666 → 666,67 — ціна в копійках, хоч добуток округлено вгору
         let share = InvoicePrice::fit(amount("666.67"), "333.3333".parse().unwrap(), None);
         assert_eq!(share.map(InvoicePrice::text).as_deref(), Some("2.0000"));
+        // ваговий товар 0,125 кг × 218,37 = 27,29625 → 27,30: ціна документа, а не 27,30 / 0,125 = 218,40
+        let weighed = InvoicePrice::fit(
+            amount("27.30"),
+            "0.125".parse().unwrap(),
+            Some(InvoicePrice::of("218.37".parse().unwrap())),
+        );
+        assert_eq!(weighed.map(InvoicePrice::text).as_deref(), Some("218.3700"));
         assert!(InvoicePrice::fit(amount("10"), Decimal::ZERO, None).is_none());
     }
 

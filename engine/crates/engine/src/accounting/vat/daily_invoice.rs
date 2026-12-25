@@ -131,6 +131,9 @@ pub struct DayInvoiceLine<K> {
     pub gross: Amount,
     pub vat: Amount,
     pub net_price: Price,
+    /// The indexes of the checks the line sums (the sales and the same-day returns): the caller
+    /// takes from them what only its rows know — the codes of the units.
+    pub checks: Vec<usize>,
 }
 
 /// Returns the lines of the tax invoice of a day for one rate (п. 201.4 ПКУ; Порядок № 1307 п. 14,
@@ -149,9 +152,10 @@ pub fn day_invoice_lines<K: Clone + PartialEq>(
     let mut lines: Vec<DayInvoiceLine<K>> = Vec::new();
     // Takes the sales first, then the returns. A return goes to the line of the same goods at the
     // same price, or else to a line of the same goods (a price rounded differently in the check).
-    let (sales, returns): (Vec<&DayCheck<K>>, Vec<&DayCheck<K>>) =
-        checks.iter().partition(|c| c.qty.is_positive());
-    for c in sales.into_iter().chain(returns) {
+    let (sales, returns): (Vec<usize>, Vec<usize>) =
+        (0..checks.len()).partition(|&n| checks[n].qty.is_positive());
+    for n in sales.into_iter().chain(returns) {
+        let c = &checks[n];
         let exact = lines
             .iter()
             .position(|l| l.key == c.key && l.net_price == c.price);
@@ -164,6 +168,7 @@ pub fn day_invoice_lines<K: Clone + PartialEq>(
             Some(i) => {
                 lines[i].qty += c.qty;
                 lines[i].gross += c.gross;
+                lines[i].checks.push(n);
             }
             // While the lines are summed, `net_price` holds the price with VAT.
             None => lines.push(DayInvoiceLine {
@@ -172,6 +177,7 @@ pub fn day_invoice_lines<K: Clone + PartialEq>(
                 gross: c.gross,
                 vat: Amount::ZERO,
                 net_price: c.price,
+                checks: vec![n],
             }),
         }
     }
@@ -266,6 +272,11 @@ mod tests {
         assert_eq!(
             (lines[0].key, lines[0].qty, lines[0].gross, lines[0].vat),
             ("vodka", Qty::from_int(19), a("4921"), a("820.17"))
+        );
+        // The sale of the vodka and its return; the cigarettes alone.
+        assert_eq!(
+            (&lines[0].checks, &lines[1].checks),
+            (&vec![0, 2], &vec![1])
         );
         assert_eq!(lines[0].net_price, Price::new("215.8333".parse().unwrap()));
         assert_eq!(

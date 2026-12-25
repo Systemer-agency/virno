@@ -283,12 +283,26 @@ fn rate_of(rates: &engine::vat::VatRateHistory, m: &StoredMovement, bp: i64) -> 
     }
 }
 
-/// The rows of one recorder as compared: the movements `(register sign, rate, gross, vat)` and
-/// the entries `(debit, credit, amount)`.
-type Rows = (
-    BTreeSet<(i8, String, Amount, Amount)>,
-    BTreeSet<(String, String, Amount)>,
-);
+/// The rows of one recorder as they are compared, with how many times each is written: two refunds
+/// of one amount give two equal entries on the return, and when one of the refunds is unposted, one
+/// entry has to go.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct Rows {
+    /// `(register sign, rate, gross, vat)`.
+    movements: BTreeMap<(i8, String, Amount, Amount), usize>,
+    /// `(debit, credit, amount)`.
+    entries: BTreeMap<(&'static str, &'static str, Amount), usize>,
+}
+
+impl Rows {
+    fn add_movement(&mut self, sign: i8, rate: String, gross: Amount, vat: Amount) {
+        *self.movements.entry((sign, rate, gross, vat)).or_default() += 1;
+    }
+
+    fn add_entry(&mut self, debit: &'static str, credit: &'static str, amount: Amount) {
+        *self.entries.entry((debit, credit, amount)).or_default() += 1;
+    }
+}
 
 /// Updates the calculator's rows for a contract to match its advances.
 fn sync(tx: &mut DerivedTx<'_, '_>, org: &Id, key: ContractKey) -> Result<()> {
@@ -333,18 +347,15 @@ fn sync(tx: &mut DerivedTx<'_, '_>, org: &Id, key: ContractKey) -> Result<()> {
                     })
                     .movement(),
             );
-            slot.2.0.insert((1, a.rate.clone(), a.gross, a.vat));
+            slot.2.add_movement(1, a.rate.clone(), a.gross, a.vat);
             slot.1.entry(
                 acc::entry(acc::TAX_LIABILITIES.with(parties), acc::TAXES.with(tax), a.vat)
                     .content(format!(
                         "ПДВ: аванс постачання покупця — повернення товарів постачальнику {ret_label} за ПН, складеною понад 1095 днів тому (п. 187.1 «а», п. 192.1 абз. 2 ПКУ)"
                     )),
             );
-            slot.2.1.insert((
-                acc::TAX_LIABILITIES.code().to_string(),
-                acc::TAXES.code().to_string(),
-                a.vat,
-            ));
+            slot.2
+                .add_entry(acc::TAX_LIABILITIES.code(), acc::TAXES.code(), a.vat);
             // The return: its liability was the advance's.
             let slot = want
                 .entry(a.ret)
@@ -355,11 +366,8 @@ fn sync(tx: &mut DerivedTx<'_, '_>, org: &Id, key: ContractKey) -> Result<()> {
                         "ПДВ: зобов'язання постачання покупця виникли раніше — на дату повернення коштів постачальником (п. 187.1 «а» ПКУ)".to_string(),
                     ),
             );
-            slot.2.1.insert((
-                acc::TAXES.code().to_string(),
-                acc::TAX_LIABILITIES.code().to_string(),
-                a.vat,
-            ));
+            slot.2
+                .add_entry(acc::TAXES.code(), acc::TAX_LIABILITIES.code(), a.vat);
         }
     }
     // What is written now, by recorder.
@@ -377,12 +385,12 @@ fn sync(tx: &mut DerivedTx<'_, '_>, org: &Id, key: ContractKey) -> Result<()> {
             }
             let e = VatEventRecord::from_movement(&m)?;
             let rate = rate_of(&history, &m, e.rate_bp)?;
-            have.entry(m.recorder_id).or_default().0.insert((
+            have.entry(m.recorder_id).or_default().add_movement(
                 m.sign,
                 rate,
                 e.amount_with_vat,
                 e.vat_amount,
-            ));
+            );
         }
     }
     for e in read.gl_entries(&EntryQuery {
@@ -406,11 +414,9 @@ fn sync(tx: &mut DerivedTx<'_, '_>, org: &Id, key: ContractKey) -> Result<()> {
         } else {
             acc::TAXES.code()
         };
-        have.entry(e.recorder_id).or_default().1.insert((
-            dr.to_string(),
-            cr.to_string(),
-            e.entry.amount,
-        ));
+        have.entry(e.recorder_id)
+            .or_default()
+            .add_entry(dr, cr, e.entry.amount);
     }
     let recorders: BTreeSet<Id> = have.keys().chain(want.keys()).copied().collect();
     for id in recorders {

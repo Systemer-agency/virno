@@ -127,6 +127,7 @@
     "fuel.norm_order": "fuel",
     "fuel.waybill": "fuel",
     "fuel.writeoff_act": "fuel",
+    "hr.allowance_order": "payroll",
     "hr.business_trip": "payroll",
     "hr.disciplinary_action": "payroll",
     "hr.disciplinary_removal": "payroll",
@@ -455,6 +456,7 @@
     "fop.holiday": "fop",
     "fop.tax_status": "fop",
     "fuel.norms": "fuel",
+    "hr.allowances": "payroll",
     "hr.disciplinary": "payroll",
     "hr.reservations": "payroll",
     "hr.staff_schedule": "payroll",
@@ -467,7 +469,9 @@
     "production.division_settings": "production",
     "production.planned_cost": "production",
     "retail.prices": "retail",
-    "tax_status": "engine"
+    "rule_start": "engine",
+    "tax_status": "engine",
+    "vat.actual_share": "vat"
   },
   "report": {
     "account_analysis": "engine",
@@ -605,6 +609,7 @@
     "fop.esv_self": "fop",
     "fop.general_pdfo": "fop",
     "fop.income_check": "fop",
+    "fop.lease_depreciation": "fop",
     "fop.limit_check": "fop",
     "fop.military_levy": "fop",
     "fop.single_tax": "fop",
@@ -680,6 +685,7 @@
     "general_ledger_book": "print",
     "generic_document": "print",
     "generic_report": "print",
+    "hr.allowance_order_print": "payroll",
     "hr.business_trip_order": "payroll",
     "hr.disciplinary_order": "payroll",
     "hr.disciplinary_removal_order": "payroll",

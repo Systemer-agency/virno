@@ -705,6 +705,15 @@ impl Figures {
         self.sum_vat(CREDIT)
     }
 }
+
+/// The most the rounding of the lines moves line 9 less line 17 from the exact sums: half a
+/// hryvnia for each of [`LIABILITIES`] and [`CREDIT`].
+pub fn rounding_bound() -> Amount {
+    // not-a-norm: technical: half of the unit the lines are rounded to, the most one of them moves
+    let half = Amount::from_scaled(50);
+    LIABILITIES.iter().chain(CREDIT).map(|_| half).sum()
+}
+
 /// Rounds to whole hryvnias, half away from zero.
 pub fn round(a: Amount) -> Amount {
     Amount::new(regforms::round_amount_uah(a))

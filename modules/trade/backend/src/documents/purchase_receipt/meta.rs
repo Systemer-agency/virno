@@ -51,13 +51,11 @@ pub(super) fn meta() -> DocumentTypeMeta {
     .facet("Підстава", &["supplierNumber", "supplierDate"])
     .facet(
         "Продавець — фізична особа",
-        &[
-            "personProperty",
-            "saleOrder",
-            "vehicleRegisteredOn",
-            "inherited",
-            "marketValue",
-        ],
+        engine::movable_sale::STATEMENT_FACET,
+    )
+    .facet(
+        "Продавець сплатив податки",
+        engine::movable_sale::PAID_HIMSELF_FACET,
     )
     .tables_of::<PurchaseReceiptTables>()
     .totals_of::<TradeTotals>()

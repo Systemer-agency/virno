@@ -352,9 +352,8 @@ pub fn plan(
     let after = declaration::lines_of(&corrected.figures, &corrected.totals);
     let mut lines = Vec::new();
     for l in &after {
-        let Ok(code) = Line::parse(&l.code) else {
-            continue;
-        };
+        let code = Line::parse(&l.code)
+            .map_err(|e| Error::internal(format!("рядок декларації з ПДВ «{}»: {e}", l.code)))?;
         let (b, v) = rev.line(&code);
         let base_after = if l.tag_base.is_some() {
             l.base
@@ -480,17 +479,10 @@ pub fn plan(
     let already_corrected = rev.source == Source::Correction;
     let basis = rev.describe(ctx)?;
     // Д2: the storno rows of the layers
-    let filed_rows = crate::vat_return::domain::tables::merge(
-        filed
-            .annexes_of(period, D2_FORMS, false)
-            .into_iter()
-            .flat_map(|f| {
-                crate::vat_return::domain::tables::table_rows(
-                    f,
-                    crate::vat_return::domain::layers::D2_TABLE,
-                )
-            }),
-    );
+    let filed_rows = crate::vat_return::domain::tables::merged_rows(
+        filed.annexes_of(period, D2_FORMS, false),
+        crate::vat_return::domain::layers::D2_TABLE,
+    )?;
     let corrected_rows: Vec<crate::vat_return::domain::tables::TableRow> =
         corrected.layers.iter().map(Layer::row).collect();
     let d2: Vec<Layer> = crate::vat_return::domain::tables::storno(&filed_rows, &corrected_rows)

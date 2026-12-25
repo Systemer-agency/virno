@@ -32,7 +32,7 @@
           "objects": 5,
           "entries": [
             {
-              "id": 1117,
+              "id": 1125,
               "action": "POST",
               "actionLabel": "Проведено",
               "entity": "DOCUMENT",
@@ -50,7 +50,7 @@
               }
             },
             {
-              "id": 1118,
+              "id": 1126,
               "action": "SET_LOCK",
               "actionLabel": "Змінено дату заборони змін",
               "entity": "ORGANIZATION",
@@ -72,7 +72,7 @@
               }
             },
             {
-              "id": 1119,
+              "id": 1127,
               "action": "SYSTEM_UPDATE",
               "actionLabel": "Оновлено службовий документ",
               "entity": "DOCUMENT",
@@ -86,7 +86,7 @@
                 "fields": 0,
                 "tables": {
                   "steps": {
-                    "added": 48,
+                    "added": 49,
                     "removed": 0,
                     "changed": 0
                   }
@@ -101,7 +101,7 @@
                   "fields": 0,
                   "tables": {
                     "steps": {
-                      "added": 48,
+                      "added": 49,
                       "removed": 0,
                       "changed": 0
                     }

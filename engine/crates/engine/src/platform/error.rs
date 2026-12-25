@@ -839,6 +839,9 @@ impl From<store::Error> for Error {
             | store::Error::NewerFormat { .. }
             | store::Error::NewerRelease { .. }
             | store::Error::EarlierTestBuild
+            | store::Error::ForeignCode(_)
+            | store::Error::DamagedCatalog(_)
+            | store::Error::AlteredSchema
             | store::Error::BackupExists(_)
             | store::Error::Refused(_) => Error::Business(e.to_string()),
             store::Error::Sqlite(e) => e.into(),

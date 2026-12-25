@@ -1,26 +1,27 @@
-//! The VAT volume layer in the templates of a VAT payer. The story's routine generates and
-//! registers the tax invoices of the volume sales and their adjustments for the whole organization;
-//! this layer adds:
+//! The volume layer of VAT, in the templates of a VAT payer. The tax invoices of the volume sales
+//! and their adjustments come from the story's routine, which generates and registers them for the
+//! whole organization; this layer adds:
 //!
-//! * **setup**: the УКТЗЕД/ДКПП codes of the volume goods and services (`vol.items`,
-//!   `vol.services`) in the VAT payer's data table, as a payer declares what it supplies (so that
-//!   the volume tax invoices are not suspended by the volume risk criterion, Порядок № 1165);
-//! * **every day**: the suppliers' tax invoices for the receipts of the volume suppliers
-//!   (`vat.incoming`, the suppliers of `vol.suppliers`). The supplier draws one up on the day of
-//!   the receipt with its own number (`number`, `date` of the entry when the trade part gives them)
-//!   and registers it after 0–60 days (most within three days, some after the month ends, so the
-//!   tax credit falls into the next month, п. 198.6 ПКУ). The company books it on the day of
-//!   registration. A receipt of a nonresident's services gets the company's own tax invoice of type
-//!   14 (п. 208.2 ПКУ), registered the same day. Without volume suppliers there is nothing to do;
-//! * **the end of a month**: every tax invoice and adjustment of the month is registered in ЄРПН
-//!   (except the story's deliberately late one). A document the story's registration left out is
-//!   submitted on the last day, and a suspended one is explained. If ЄРПН still does not accept a
-//!   document, the seeding stops with the reason;
-//! * **the IT company, 1 January of a later year**: the share of the taxable supplies of the year
-//!   before (its annual recalculation, п. 199.4 ПКУ) goes into the VAT section of the policy, where
-//!   п. 199.2 takes it for the new year's mixed-use purchases.
+//! * **setup** — the УКТЗЕД/ДКПП codes of the volume goods and services (`vol.items`,
+//!   `vol.services`) in the VAT payer's data table, as a payer declares what it supplies (so the
+//!   volume tax invoices are not suspended by the risk criterion of the volume, Порядок № 1165);
+//! * **every day** — the suppliers' tax invoices of the receipts of the volume suppliers
+//!   (`vat.incoming`, the suppliers of `vol.suppliers`): the supplier draws one up on the day of
+//!   the receipt (the `date` of the entry) with its own number, the next of the year (п. 6 Порядку
+//!   № 1307: digits, not the number of the consignment note), and registers it after 0–60 days
+//!   (most within three days, some after the month — the tax credit then falls into the next month,
+//!   п. 198.6 ПКУ); the company books it on the day of the registration. A receipt of the services
+//!   of a nonresident gets the company's own tax invoice of type 14 (п. 208.2 ПКУ), registered the
+//!   same day. Nothing to do without the volume suppliers;
+//! * **the end of a month** — every tax invoice and adjustment of the month is registered in ЄРПН
+//!   (but the story's deliberate late one): a document the story's registration left out is
+//!   submitted on the last day, a suspended one explained; a document ЄРПН still does not take
+//!   stops the seeding with the reason;
+//! * **the IT company, 1 January of a later year** — the share of the taxable supplies of the year
+//!   before (its annual recalculation, п. 199.4 ПКУ) in the VAT section of the policy: п. 199.2
+//!   takes it for the purchases of mixed use of the new year.
 //!
-//! The СЕА top-up in volume modes covers the documents still to be registered
+//! The top-up of СЕА in volume modes covers the documents still to be registered
 //! ([`super::cover_registrations`]).
 
 use chrono::{Datelike, NaiveDate};
@@ -216,16 +217,11 @@ fn supplier_invoices(demo: &mut Demo<'_, '_>) -> Result<()> {
         }
         // saturate: the demo database: without a date, it is the date of the receipt
         let supplier_date = entry.date.unwrap_or(receipt.date);
-        let number = match entry.number.as_deref() {
-            Some(n) if !n.trim().is_empty() => n.to_string(),
-            _ => {
-                let cp = receipt
-                    .header
-                    .get_id("counterparty")?
-                    .ok_or_else(|| Error::internal("demo: a receipt without a supplier"))?;
-                next_number(demo, &mut rng, cp, supplier_date.year())?
-            }
-        };
+        let cp = receipt
+            .header
+            .get_id("counterparty")?
+            .ok_or_else(|| Error::internal("demo: a receipt without a supplier"))?;
+        let number = next_number(demo, &mut rng, cp, supplier_date.year())?;
         let registered =
             (supplier_date + chrono::Duration::days(registration_delay(&mut rng))).max(today);
         pending.push(Pending {

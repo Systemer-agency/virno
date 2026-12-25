@@ -61,6 +61,15 @@ impl Query for VacationBalanceGet {
                 "Працівник належить іншій організації",
             ));
         }
+        // The Закон «Про відпустки» is of employees; the report leaves out the contractors too.
+        if emp.employment.is_contractor() {
+            return Ok(VacationBalanceOut {
+                counted_days: 0,
+                entitled: 0,
+                used: 0,
+                unused: 0,
+            });
+        }
         let env = Env::load(ctx, *input.org)?;
         let tl = Timeline::load(ctx, &input.org, &emp)?;
         let b = vacation_balance(&env, &emp, &tl, *input.date)?;

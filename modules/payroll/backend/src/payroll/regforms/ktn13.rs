@@ -1,17 +1,55 @@
-//! A Д1 row with accrual type code 13: sick pay or a maternity benefit of a past month accrued in
-//! the reporting month changes that month's difference up to the minimum wage, and the change gets
-//! a row of its own (Порядок № 4, ред. № 243, Д1 графа 09: «13 — сума різниці між розміром
-//! мінімальної заробітної плати та фактично нарахованою заробітною платою (доходом) за звітний
-//! період. Тип нарахувань 13 застосовується для сум у звітному періоді за попередній звітний
-//! (податковий) період лише в таких випадках: під час нарахування сум допомоги з тимчасової
+//! Д1 rows with accrual type code 13: the difference between the minimum wage and the wages
+//! accrued has a row of its own (Порядок № 4, ред. № 243, Д1 графа 09: «13 — сума різниці між
+//! розміром мінімальної заробітної плати та фактично нарахованою заробітною платою (доходом) за
+//! звітний період. Тип нарахувань 13 застосовується для сум у звітному періоді за попередній
+//! звітний (податковий) період лише в таких випадках: під час нарахування сум допомоги з тимчасової
 //! непрацездатності за попередні місяці; під час нарахування сум у зв'язку з вагітністю та пологами
-//! за попередні місяці»). The row fills only графи 18 and 20, with the change of the difference and
-//! its ESV, and has no days (they are in the benefit row). Its category is that of the benefit row
-//! (29 / 36, 42 / 43; unverified). A decrease of the difference gives negative графи 18, 20 (a
-//! provisional decision). Розділ I, рядок 2.5 takes «графи 18 … з типом нарахувань 13, 14».
+//! за попередні місяці»). The code is for the reporting period, and for a past one only in those two
+//! cases. The row fills only графи 18 and 20 and has no days (they are stated «лише в одному»
+//! рядку, that of the wages). Розділ I, рядок 2.5 takes «графи 18 … з типом нарахувань 13, 14».
+//!
+//! * The reporting month ([`split_reporting_month`]): the difference and its ESV leave the wage row;
+//!   the category is that of the wage row (the Порядок does not name it; unverified).
+//! * A past month ([`benefit_row`], [`split`]): sick pay or a maternity benefit accrued for it
+//!   changes the difference of that month. The category is that of the benefit row (29 / 36,
+//!   42 / 43; unverified). A decrease of the difference gives negative графи 18, 20 (a provisional
+//!   decision).
 
 use engine::prelude::*;
 use kernel::{Exact, Percent, Rounding};
+
+use super::tax_calc::D1Row;
+
+/// Moves the difference up to the minimum wage of the reporting month `p` out of its Д1 row into a
+/// КТН 13 row: графа 18 and the ESV on it. The ESV of the two rows is the ESV of the row before.
+pub(super) fn split_reporting_month(d1: &mut Vec<D1Row>, p: Period) {
+    let mut out = Vec::with_capacity(d1.len());
+    for mut r in d1.drain(..) {
+        let own = matches!(r.accrual_type.as_str(), "13" | "14") || r.is_decrease();
+        if r.action != Some(p) || own || !r.min_add.is_positive() {
+            out.push(r);
+            continue;
+        }
+        let esv = r.min_add.percent(r.rate, Rounding::Kopeck).min_of(r.esv);
+        let difference = D1Row {
+            accrual_type: "13".into(),
+            sick_days: 0,
+            unpaid_days: 0,
+            employed_days: 0,
+            maternity_days: 0,
+            accrued: Amount::ZERO,
+            within_max: Amount::ZERO,
+            esv,
+            pref: Amount::ZERO,
+            ..r.clone()
+        };
+        r.min_add = Amount::ZERO;
+        r.esv -= esv;
+        out.push(r);
+        out.push(difference);
+    }
+    *d1 = out;
+}
 
 /// The benefit row of a past month whose change of the difference makes a КТН 13 row: a sick pay
 /// (29 / 36) or maternity (42 / 43) row accrued in the report, when the difference changed. `keys`

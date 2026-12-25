@@ -98,11 +98,15 @@ pub enum Class8Element {
     SocialInsurance,
     /// 824 «Відрахування на індивідуальне страхування».
     IndividualInsurance,
+    /// 84 «Інші операційні витрати» (without sub-accounts): the services the enterprise buys, past
+    /// a credit of the settlements with the persons (a civil contract the accounting policy takes
+    /// for a purchase of services — НП(С)БО 16 п. 26).
+    OtherOperating,
 }
 
 impl Class8Element {
     /// Every sub-account, in the order of the chart.
-    pub const ALL: [Class8Element; 8] = [
+    pub const ALL: [Class8Element; 9] = [
         Class8Element::Salaries,
         Class8Element::Bonuses,
         Class8Element::Compensations,
@@ -111,6 +115,7 @@ impl Class8Element {
         Class8Element::OtherLabor,
         Class8Element::SocialInsurance,
         Class8Element::IndividualInsurance,
+        Class8Element::OtherOperating,
     ];
 
     pub const fn code(self) -> &'static str {
@@ -123,10 +128,11 @@ impl Class8Element {
             Class8Element::OtherLabor => "816",
             Class8Element::SocialInsurance => "821",
             Class8Element::IndividualInsurance => "824",
+            Class8Element::OtherOperating => "84",
         }
     }
 
-    /// The element the sub-account belongs to: labour for 81, social charges for 82.
+    /// The element of the sub-account (81 — labour, 82 — social charges, 84 — other).
     pub const fn element(self) -> CostElement {
         match self {
             Class8Element::SocialInsurance | Class8Element::IndividualInsurance => {
@@ -138,6 +144,7 @@ impl Class8Element {
             | Class8Element::Vacations
             | Class8Element::OtherUnworkedTime
             | Class8Element::OtherLabor => CostElement::Labor,
+            Class8Element::OtherOperating => CostElement::Other,
         }
     }
 
@@ -327,14 +334,16 @@ mod class8 {
         item_element: Option<&str>,
         nature: Option<Class8Element>,
     ) -> Class8Account {
-        // The nature picks the sub-account only within the correspondence of Інструкція № 291: 81
-        // with Кт 66 and 47 (оплата праці, забезпечення), 82 with Кт 65 and 47. A civil contract
-        // fee credited to 685 is a service by its resource (84); this is a temporary, neutral rule:
-        // only lines 2505 / 2520 move.
+        // The nature names the sub-account only within the correspondence of Інструкція № 291: 81 —
+        // with Кт 66 and 47 (оплата праці, забезпечення) and with Кт 685 — the fee of a civil
+        // contract with a person: the settlement account of the policy does not choose the element
+        // (the account of the costs is by the nature of the contract — the option
+        // `payroll.gphCostAccount`); 82 — with Кт 65 and 47.
         let corresponds = |n: Class8Element| match n.element() {
             super::CostElement::Labor => {
                 credit.starts_with(crate::acc::EMPLOYEE_PAYMENTS.code())
                     || credit.starts_with(crate::acc::PROVISIONS.code())
+                    || credit.starts_with(crate::acc::OTHER_CREDITORS.code())
             }
             super::CostElement::Social => {
                 credit.starts_with(crate::acc::INSURANCE_SETTLEMENTS.code())
@@ -454,6 +463,11 @@ mod tests {
         // The ESV part of the vacation provision: Кт 471, a social charge.
         assert_eq!(a("23", "471", None, Class8Element::SocialInsurance), "821");
         assert_eq!(a("23", "471", None, Class8Element::Vacations), "814");
+        // The fee of a civil contract: the policy names the account, not the credit.
+        assert_eq!(a("92", "685", None, Class8Element::Salaries), "811");
+        assert_eq!(a("92", "685", None, Class8Element::OtherLabor), "816");
+        assert_eq!(a("92", "663", None, Class8Element::OtherOperating), "84");
+        assert_eq!(a("92", "685", None, Class8Element::OtherOperating), "84");
         for e in Class8Element::ALL {
             assert_eq!(Class8Element::parse(e.code()), Some(e));
             assert!(e.code().starts_with(e.element().group()));

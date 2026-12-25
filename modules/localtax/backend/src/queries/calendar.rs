@@ -33,7 +33,7 @@
 //! Paid amounts go to the obligations of the same tax (and community) in the order of their
 //! deadlines: the oldest debt is paid first.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 use chrono::{Datelike, NaiveDate};
 use engine::calendar::{FilingPeriod, NormCalendar};
@@ -329,6 +329,8 @@ struct Pay {
 pub fn calendar(ctx: &ReadCtx<'_>, org: &Id, year: Year) -> Result<Vec<Obligation>> {
     let today = ctx.today();
     let mut rows: Vec<Obligation> = Vec::new();
+    // The declarations of new objects: the key of the row and the day the right arose.
+    let mut events: HashMap<String, NaiveDate> = HashMap::new();
     let mut pays: Vec<Pay> = Vec::new();
     let mut communities = Communities::default();
     let cal = NormCalendar::load(ctx)?;
@@ -390,6 +392,7 @@ pub fn calendar(ctx: &ReadCtx<'_>, org: &Id, year: Year) -> Result<Vec<Obligatio
                 "п. 286.4 ПКУ: протягом 20 календарних днів місяця, що настає за місяцем, у якому виникло право",
             );
             o.key = format!("declaration:{}:{year}:{}", j0602008::FORM, p.right_date);
+            events.insert(o.key.clone(), p.right_date);
             rows.push(o);
         }
     }
@@ -449,6 +452,7 @@ pub fn calendar(ctx: &ReadCtx<'_>, org: &Id, year: Year) -> Result<Vec<Obligatio
                     "пп. 266.7.5 ПКУ: протягом 30 календарних днів з дня виникнення права власності",
                 );
                 o.key = format!("declaration:{}:{year}:{}", j0302108::FORM, e.owned_from);
+                events.insert(o.key.clone(), e.owned_from);
                 rows.push(o);
             }
         }
@@ -489,6 +493,7 @@ pub fn calendar(ctx: &ReadCtx<'_>, org: &Id, year: Year) -> Result<Vec<Obligatio
                 j0303604::FORM,
                 car.registered_on
             );
+            events.insert(o.key.clone(), car.registered_on);
             rows.push(o);
         }
     }
@@ -725,10 +730,25 @@ pub fn calendar(ctx: &ReadCtx<'_>, org: &Id, year: Year) -> Result<Vec<Obligatio
             regforms::ReportPeriod::year(year)
         };
         let done = match r.form.as_deref() {
-            Some(form) => matches!(
-                book.state(form, &period, None).state(),
-                regforms::filing::FilingKind::Filed | regforms::filing::FilingKind::Exported
-            ),
+            Some(form) => {
+                let filing = book.state(form, &period, None);
+                // A declaration of an object of the middle of the year is another filing than the
+                // annual one: only a file or a mark since the day of the right can hold it.
+                let since = |day: Option<NaiveDate>| {
+                    events
+                        .get(&r.key)
+                        .is_none_or(|event| day.is_some_and(|d| d >= *event))
+                };
+                match filing.state() {
+                    regforms::filing::FilingKind::Filed => {
+                        since(filing.filed_on().max(filing.exported_on()))
+                    }
+                    regforms::filing::FilingKind::Exported => since(filing.exported_on()),
+                    regforms::filing::FilingKind::NotFiled
+                    | regforms::filing::FilingKind::BeforeStart
+                    | regforms::filing::FilingKind::Rejected => false,
+                }
+            }
             None => false,
         };
         r.status = if done {

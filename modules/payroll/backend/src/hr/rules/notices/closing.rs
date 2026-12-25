@@ -57,6 +57,33 @@ engine::notices! {
             norm: NoticeNorm::law("КЗпП", "ст. 26, 27"),
             fix: Fix::Informational,
         },
+        /// The card gives the full sick pay, the tenure entered does not.
+        SickPercentAboveTenure = "hr.sick_percent_above_tenure" => NoticeSpec {
+            label: "Допомога 100 % не відповідає страховому стажу",
+            kind: NoticeKind::Warning,
+            condition: "У картці працівника 100 % допомоги по тимчасовій непрацездатності, а \
+                        внесений страховий стаж на кінець місяця дає менше; пільгової категорії \
+                        чи статусу резидента Дія Сіті за даними бази немає",
+            norm: NoticeNorm::law("Закон № 1105-XIV", "ч. 1 ст. 17"),
+            fix: Fix::field(
+                "employee",
+                "sickPayPercent",
+                "Вкажіть відсоток за стажем, доповніть стаж у картці фізичної особи або виберіть підставу «Пільгова категорія»",
+            ),
+        },
+        /// The card gives the full sick pay, and nothing in the base confirms it.
+        SickPercentUnconfirmed = "hr.sick_percent_unconfirmed" => NoticeSpec {
+            label: "Перевірте допомогу 100 % у картках",
+            kind: NoticeKind::Info,
+            condition: "У картці працівника 100 % допомоги по тимчасовій непрацездатності, а \
+                        страхового стажу не внесено і підстави 100 % не вказано",
+            norm: NoticeNorm::law("Закон № 1105-XIV", "ч. 1 ст. 17"),
+            fix: Fix::field(
+                "employee",
+                "sickPayGround",
+                "Звірте стаж із реєстром застрахованих осіб і вкажіть «Підстава 100 %» або інший відсоток",
+            ),
+        },
         /// A notice to the ТЦК has not been filed; after its term this is an error.
         TckNoticeOverdue = "hr.tck_notice_overdue" => NoticeSpec {
             label: "Не подано повідомлення до ТЦК",

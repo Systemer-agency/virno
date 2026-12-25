@@ -31,10 +31,28 @@ use schemars::JsonSchema;
 use serde::Serialize;
 
 use crate::domain::count::Tally;
+use crate::hr::model::calendar::Calendar;
 use crate::hr::model::catalogs::employee::Employee;
 use crate::hr::model::person::PersonInfo;
 use crate::hr::queries::employment::Timeline;
 use crate::hr::queries::staff_days::{Card, ListRule, StaffRules};
+
+/// The day an employee whose last day of work is `last` leaves the list: the first working day
+/// after it (Інструкція № 286 п. 5.5 — a dismissal on 31.12 is of the next year).
+pub fn leaves_list_on(calendar: &Calendar, last: Date) -> Date {
+    // saturate: calendar arithmetic on a date the program accepts (kernel::MIN_YEAR…MAX_YEAR)
+    // cannot fail; the fallback is never taken
+    let mut d = last.succ_opt().unwrap_or(last);
+    for _ in 0..31 {
+        if calendar.is_working_day(d) {
+            return d;
+        }
+        // saturate: calendar arithmetic on a date the program accepts (kernel::MIN_YEAR…MAX_YEAR)
+        // cannot fail; the fallback is never taken
+        d = d.succ_opt().unwrap_or(d);
+    }
+    d
+}
 
 /// Headcount of a month.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]

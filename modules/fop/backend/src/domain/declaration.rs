@@ -373,7 +373,8 @@ impl IncomeByRows {
                     | IncomeKind::FreeGoods
                     | IncomeKind::Manual
                     | IncomeKind::Refund
-                    | IncomeKind::Passive => (&mut self.double_excess, &mut self.double_excess5),
+                    | IncomeKind::Passive
+                    | IncomeKind::AgentFee => (&mut self.double_excess, &mut self.double_excess5),
                 };
                 *all += v;
                 if five {

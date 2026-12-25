@@ -356,7 +356,9 @@ pub fn seed_volume_setup(
 }
 
 /// How far database `conn` is seeded towards `requested` (yesterday if `None`); `None` for a
-/// database without volume seeding.
+/// database without volume seeding. While a `demo.extend` task runs, the seeding is not complete,
+/// whatever its saved session says: the first step of re-closing the months after an upgrade may
+/// not have been committed yet ([`STEP_WAIT`]), and nothing else tells of it.
 pub fn seeding_of(
     app: &App,
     conn: &Connection,
@@ -368,7 +370,12 @@ pub fn seeding_of(
         return Ok(None);
     };
     let target = target(requested, today)?;
-    Ok(Some(Seeding::of(&state, target, requested, image)))
+    let mut seeding = Seeding::of(&state, target, requested, image);
+    // A build without `demo.extend` has no task to run.
+    if seeding.complete && extend_method(app).is_ok() {
+        seeding.complete = running_extend(app, conn)?.is_none();
+    }
+    Ok(Some(seeding))
 }
 
 /// How long `infobase.demo.extend` waits for seeding steps before answering with how far they got.

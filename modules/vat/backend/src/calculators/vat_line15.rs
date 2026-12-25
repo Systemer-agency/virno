@@ -27,19 +27,25 @@
 //! entry Дт 644 Кт 641 is the liability of the month's consolidated tax invoice «на себе», which
 //! books nothing itself. The calculator writes this entry too, on the refund, on the last day of
 //! the month ([`SELF_INVOICE_LINE`]): the same balance of 644, now by the liability of line 4.1.
+//!
+//! **A payable written off** (the event `PAYABLE_WRITE_OFF` of the contract, Дт 631 Кт 717): the
+//! entry of its VAT by the option `vat.payableWriteOffLiability` — Дт 949 Кт 641, the liability of
+//! line 4.1 or the correction of line 15 ([`write_off`]) — on the document of the write-off, on the
+//! last day of the month.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use engine::acc;
 use engine::prelude::*;
-use engine::typed::{Ref, TypedRow};
+use engine::typed::{AnyDocRef, Kind, Ref, TypedRow};
 
 use crate::invoices::documents::common::vat_tax_ref;
 use crate::invoices::documents::incoming_tax_adjustment::IncomingTaxAdjustmentHeader;
 use crate::invoices::queries::first_event::{ContractKey, EVENTS};
+use crate::model::policy::PayableWriteOff;
 use crate::model::rates::ua_date;
 use crate::registers::vat_invoices::{InvoiceDirection, REGISTER};
-use crate::vat_return::queries::declaration::line15;
+use crate::vat_return::queries::declaration::{line15, write_off};
 
 /// Source code of the calculator's entries.
 pub const CODE: &str = "vat.line15";
@@ -57,8 +63,24 @@ pub const SELF_INVOICE_LINE: i64 = 3;
 /// goods ([`line15::ReturnCredit::nomenclature`]).
 const NOMENCLATURE_LINE: i64 = 4;
 
-/// The accounts the calculator writes: Дт 644 Кт 641.
-const ACCOUNTS: &[&str] = &[acc::TAXES.code(), acc::TAX_CREDIT.code()];
+/// The first line of the liabilities of the payables a document writes off (Дт 949 Кт 641, one line
+/// per contract).
+const WRITE_OFF_LIABILITY: i64 = 1_000;
+/// The first line of the corrections of the credit of the payables a document writes off.
+const WRITE_OFF_LINE_15: i64 = 2_000;
+
+/// Whether the line of an entry of the calculator is a liability of a payable written off (line 4.1
+/// of the return), not a decrease of the credit.
+pub fn is_write_off_liability(line: i64) -> bool {
+    (WRITE_OFF_LIABILITY..WRITE_OFF_LINE_15).contains(&line)
+}
+
+/// The accounts the calculator writes: Дт 644 Кт 641; of a payable written off — Дт 949 Кт 641.
+const ACCOUNTS: &[&str] = &[
+    acc::TAXES.code(),
+    acc::TAX_CREDIT.code(),
+    acc::OTHER_OPERATING_EXPENSE_ITEMS.code(),
+];
 
 /// See the module documentation.
 pub struct Line15Calculator;
@@ -85,9 +107,14 @@ impl Calculator for Line15Calculator {
     /// key name.
     fn reads(&self) -> engine::Reads {
         engine::Reads {
-            info: &["accounting_policy"],
+            info: &[
+                "accounting_policy",
+                engine::rule_start::RULE_START,
+                // The credit left of a purchase whose payable is written off.
+                crate::registers::actual_share::ACTUAL_SHARE,
+            ],
             cards: &["contract", "counterparty"],
-            posted_cards: &["currency", "item", "tax"],
+            posted_cards: &["currency", "expense_item", "item", "tax"],
             tables: &[],
             document_tables: &[],
         }
@@ -218,6 +245,100 @@ fn wanted(ctx: &dyn PostingReads, org: &Id, key: ContractKey) -> Result<Want> {
     Ok(want)
 }
 
+/// The documents that write a payable of the contract off.
+fn write_offs(ctx: &dyn PostingReads, org: &Id, key: ContractKey) -> Result<BTreeSet<Id>> {
+    use engine::accounting::registers::vat_events::VatEventKind;
+    Ok(ctx
+        .movements(
+            &MovementQuery::new(EVENTS, *org).filter(
+                DimFilter::new()
+                    .eq_opt("counterparty", key.counterparty)
+                    .eq_opt("contract", key.contract)
+                    .eq("direction", InvoiceDirection::In.code())
+                    .eq("event", VatEventKind::PayableWriteOff.code()),
+            ),
+        )?
+        .into_iter()
+        .map(|m| m.recorder_id)
+        .collect())
+}
+
+/// Brings the entries of the VAT of the payables the document `recorder` writes off in line with
+/// the option of the policy: every contract of the document, one line each.
+fn sync_write_off(tx: &mut DerivedTx<'_, '_>, org: &Id, write_off: AnyDocRef) -> Result<()> {
+    let recorder = write_off.id();
+    let mut want: BTreeMap<i64, (Moment, Amount, String)> = BTreeMap::new();
+    for (i, w) in (0i64..).zip(write_off::of_document(&tx.read(), org, write_off)?) {
+        let (_, vat) = w.sums();
+        let (first, how) = match w.mode {
+            PayableWriteOff::SelfInvoice => (
+                WRITE_OFF_LIABILITY,
+                "податкові зобов'язання за механізмом п. 198.5 ПКУ (зведена ПН «на себе», тип причини 13; ЗІР 101.24 № 43482)",
+            ),
+            PayableWriteOff::Line15 => (
+                WRITE_OFF_LINE_15,
+                "зменшення податкового кредиту рядком 15 декларації — бухгалтерська довідка (п. 192.1 ПКУ)",
+            ),
+            PayableWriteOff::None => continue,
+        };
+        if !vat.is_positive() {
+            continue;
+        }
+        want.insert(
+            first + i,
+            (
+                Moment::end_of(Period::of(w.on).last_day()),
+                vat,
+                format!(
+                    "ПДВ списаної кредиторської заборгованості {}: {how}",
+                    crate::model::rates::money(w.gross)
+                ),
+            ),
+        );
+    }
+    let mut have: BTreeMap<i64, (Moment, Amount, String)> = BTreeMap::new();
+    for e in tx.gl_entries(&EntryQuery {
+        recorder: Some(recorder),
+        source: Some(CODE.into()),
+        ..Default::default()
+    })? {
+        if e.line_no >= WRITE_OFF_LIABILITY {
+            have.insert(
+                e.line_no,
+                (e.moment, e.entry.amount, e.entry.content.clone()),
+            );
+        }
+    }
+    if have == want {
+        return Ok(());
+    }
+    for line in have.keys() {
+        tx.delete_gl_entries(&recorder, Some(*line))?;
+    }
+    let Some(doc) = tx.document_opt(&recorder)? else {
+        return Ok(());
+    };
+    let tax = Some(vat_tax_ref(&tx.read())?);
+    let item = tx.read().catalog_by_code(
+        engine::kinds::ExpenseItem::CODE,
+        crate::invoices::queries::compensating::EXPENSE_ITEM,
+    )?;
+    let mut set = MovementSet::new();
+    for (line, (moment, amount, content)) in want {
+        set.entry(
+            acc::entry(
+                acc::OTHER_OPERATING_EXPENSE_ITEMS.with(item.as_ref().map(|i| Ref::new(i.id))),
+                acc::TAXES.with(tax),
+                amount,
+            )
+            .content(content)
+            .at(moment)
+            .line(line),
+        );
+    }
+    tx.write_movements(&Recorder::of(&doc), set)
+}
+
 /// Whether the purchases of a contract have anything that line 15 is about: a return to the
 /// supplier, a refund of money, or an advance paid while the contract's advances and receipts bear
 /// more than one rate. Only then may a receipt take the advance at another rate and change the
@@ -280,6 +401,9 @@ fn sub(id: Option<Id>) -> Option<String> {
 
 /// Updates the calculator's entries for a contract to match its line 15.
 fn sync(tx: &mut DerivedTx<'_, '_>, org: &Id, key: ContractKey) -> Result<()> {
+    for recorder in write_offs(&tx.read(), org, key)? {
+        sync_write_off(tx, org, AnyDocRef(recorder))?;
+    }
     let decreases = has_decrease(&tx.read(), org, key)?;
     let want = if decreases {
         wanted(&tx.read(), org, key)?

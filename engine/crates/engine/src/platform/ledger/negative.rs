@@ -210,15 +210,12 @@ impl ReadCtx<'_> {
         Ok(floor(self, org, &dims)?.min(0))
     }
 
-    /// Whether the organization's policy on `date` turns off the control of `def` for the key: the
-    /// policy flag is set and the key is in the register's scope
-    /// ([`crate::AppBuilder::negative_scope`]; with no scope, every key).
+    /// Whether the organization's policy on `date` disables the control of `def`.
     fn control_disabled(
         &self,
         def: &RegisterDef,
         org: &Id,
         date: kernel::Date,
-        key: &ControlKey,
         cache: &mut HashMap<Period, bool>,
     ) -> Result<bool> {
         let Some(flag) = &def.negative_policy_flag else {
@@ -226,59 +223,27 @@ impl ReadCtx<'_> {
         };
         // The policy changes only from the first day of a month.
         let period = Period::of(date);
-        let allowed = match cache.get(&period) {
-            Some(v) => *v,
-            None => {
-                let v = self.policy_record(org, date)?.negative_allowed(flag)?;
-                cache.insert(period, v);
-                v
-            }
-        };
-        if !allowed {
-            return Ok(false);
+        if let Some(v) = cache.get(&period) {
+            return Ok(*v);
         }
-        let mut dims = serde_json::Map::new();
-        for (d, v) in def.control_dims.iter().zip(key) {
-            dims.insert(d.clone(), json!(v));
-        }
-        self.in_negative_scope(&def.code, org, &dims)
+        let v = self.policy_record(org, date)?.negative_allowed(flag)?;
+        cache.insert(period, v);
+        Ok(v)
     }
 
-    /// Whether the key with control dimensions `dims` is in the scope of the register on which a
-    /// policy flag lifts the control ([`crate::AppBuilder::negative_scope`]; with no scope, every
-    /// key).
-    fn in_negative_scope(
-        &self,
-        register: &str,
-        org: &Id,
-        dims: &serde_json::Map<String, serde_json::Value>,
-    ) -> Result<bool> {
-        match self.app().negative_scope(register) {
-            Some(scope) => scope(self, org, dims),
-            None => Ok(true),
-        }
-    }
-
-    /// Whether the organization may have a negative balance of register `register` on `date` for
-    /// the key with control dimensions `dims` (by name): the register is controlled
-    /// `unless_policy`, the policy sets the flag, and the key is in the register's scope
-    /// ([`crate::AppBuilder::negative_scope`]: `stock` only on a retail warehouse). The ledger
-    /// control, the costing and the closing checks all use this one rule.
+    /// Whether the organization may have a negative balance of the register `register` on `date`:
+    /// the register is controlled `unless_policy` and the policy sets the flag. The single rule of
+    /// the control of the ledger, of the costing and of the checks of the closing.
     pub fn negative_allowed_on(
         &self,
         register: &str,
         org: &Id,
         date: kernel::Date,
-        dims: &serde_json::Map<String, serde_json::Value>,
     ) -> Result<bool> {
-        let def = self.app().register_def(register)?;
-        let Some(flag) = &def.negative_policy_flag else {
-            return Ok(false);
-        };
-        if !self.policy_record(org, date)?.negative_allowed(flag)? {
-            return Ok(false);
+        match &self.app().register_def(register)?.negative_policy_flag {
+            Some(flag) => self.policy_record(org, date)?.negative_allowed(flag),
+            None => Ok(false),
         }
-        self.in_negative_scope(register, org, dims)
     }
 
     /// Signed changes of a recorder on controlled keys, per key, resource and moment:
@@ -419,7 +384,7 @@ impl ReadCtx<'_> {
             if running >= floor {
                 continue;
             }
-            if self.control_disabled(def, org, moment.date, key, policy_cache)? {
+            if self.control_disabled(def, org, moment.date, policy_cache)? {
                 continue;
             }
             let document = self.document_at(def, org, &filter, moment, Some(recorder))?;
@@ -636,7 +601,7 @@ impl WriteCtx<'_> {
             };
             let mut shortages = Vec::new();
             for (org, key) in &keys {
-                if self.control_disabled(def, &doc.org, doc.date, key, &mut cache)? {
+                if self.control_disabled(def, &doc.org, doc.date, &mut cache)? {
                     continue;
                 }
                 let bal = self.balance_total(

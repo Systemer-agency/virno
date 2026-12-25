@@ -15,9 +15,6 @@ use crate::hr::documents::dismissal::Dismissal;
 use crate::hr::documents::hire::Hire;
 use crate::hr::documents::hr_transfer::HrTransfer;
 use crate::hr::documents::vacation::Vacation;
-use crate::hr::documents::vacation_opening::{
-    VacationOpening, VacationOpeningRow, VacationOpeningTables,
-};
 use crate::hr::model::catalogs::position::POSITION;
 use crate::payroll::documents::payroll_history::{
     HistoryLine, PayrollHistory, PayrollHistoryTables,
@@ -160,10 +157,6 @@ const USED_IN_CURRENT_YEAR: [(&str, i64); 4] = [
     ("storekeeper", 18),
 ];
 
-/// The annual main vacation of a working year (ст. 6 ч. 1 Закону «Про відпустки»): the demo
-/// employees have no other right.
-const ANNUAL_DAYS: i64 = 24;
-
 /// «Введення залишків відпусток» on the day of the opening balances: the employees hired before the
 /// demo year used in full every working year that ended before the start of accounting (ст. 6, 10
 /// Закону «Про відпустки»: −24 days of the year), and, of the year running on that day, the days in
@@ -182,41 +175,15 @@ fn vacation_opening(demo: &mut Demo<'_, '_>) -> Result<()> {
         let Some(hired) = card.data.read(EmployeeData::F.hire_date)? else {
             continue;
         };
-        let mut from = hired;
-        while from <= on {
-            let next = kernel::dates::checked_add_years(from, 1)
-                .ok_or_else(|| Error::internal("робочий рік поза календарем"))?;
-            let (days, note) = if next <= on {
-                (ANNUAL_DAYS, "Використано до початку обліку в програмі")
-            } else {
-                (
-                    used_now,
-                    "Використано в поточному робочому році до початку обліку",
-                )
-            };
-            if days > 0 {
-                rows.push(VacationOpeningRow {
-                    employee: Ref::new(employee),
-                    kind: "ANNUAL".to_string(),
-                    work_year: from,
-                    days: kernel::FractionalDays::from(Days::new(-days)),
-                    note: Some(note.to_string()),
-                });
-            }
-            from = next;
-        }
+        rows.extend(super::vacation_used_before(
+            Ref::new(employee),
+            hired,
+            on,
+            0,
+            used_now,
+        )?);
     }
-    if rows.is_empty() {
-        return Ok(());
-    }
-    demo.post_commented(
-        VacationOpening::CODE,
-        on,
-        "Залишки відпусток на початок обліку за даними попередньої облікової системи",
-        Value::Object(Row::new()),
-        super::table(VacationOpeningTables::F.rows, &rows),
-    )?;
-    Ok(())
+    super::post_vacation_opening(demo, on, &rows)
 }
 
 /// Salaries of the twelve months before the start of accounting, for the averages (Порядок №100 and
@@ -595,6 +562,7 @@ fn month_end(demo: &mut Demo<'_, '_>) -> Result<()> {
         )?;
         demo.put(DISMISSAL, order)?;
         super::military::notify_tck(demo, last)?;
+        super::hand_over_warehouses(demo, storekeeper, last)?;
     }
     let accrual = super::calculate(demo)?;
     if story_november {

@@ -5,13 +5,17 @@
 //! the sale rows (`unitCodes`) into the tax invoice rows; the rule breaks if a code is later typed
 //! over in the tax invoice, or if the codes of a sale change after its tax invoice.
 //!
-//! Judged: a posted tax invoice of the organization whose date has the core list
-//! `vat_unit_code_goods` in force and whose first-event document (`sourceDocument`) states codes in
-//! its rows. Its codes match those of the sale either as drawn up or after its posted adjustments
-//! (a decrease takes out the codes of its rows, an increase adds them): a return leaves the sale as
-//! it was, while a change to the sale changes both. A tax invoice on a prepayment (its source is a
-//! payment, without codes) is not judged against a source. A decrease of any tax invoice names only
-//! codes the invoice has (after the adjustments before it).
+//! Judged: a posted tax invoice of the organization whose date has the list of the core
+//! `vat_unit_code_goods` in force and whose document of the first event (`sourceDocument`) states
+//! codes in its rows. Its codes match those of the sale as drawn up, or after its posted
+//! adjustments (a decrease takes out the codes of its rows, an increase adds them): a return
+//! leaves the sale as it was, a changed sale changes it too. The units the advances of the sale
+//! paid for are named by the adjustments of the tax invoices on those advances (code 104,
+//! `sourceDocument` — the sale): they count with those of its tax invoice, and such an adjustment
+//! names units of the sale only. A tax invoice on a prepayment (its source is a payment, without
+//! codes) is not judged against a source. A tax invoice under the daily totals names the units of
+//! all its Z-reports less those returned the same day. A decrease of any tax invoice names only codes the
+//! invoice has (after the adjustments before it).
 
 use std::collections::BTreeSet;
 
@@ -20,17 +24,18 @@ use engine::typed::TypedRow;
 use engine::{
     Area, Basis, CheckCtx, Finding, Gate, Invariant, InvariantKind, Level, Outcome, RuleMeta,
 };
-use kernel::values::unit_codes::UnitCode;
+use kernel::values::unit_codes::{CodedUnit, UnitCode};
 
 use super::state::bounds_of;
 use crate::invoices::documents::rows::{InvoiceRow, ROWS};
 use crate::invoices::documents::tax_adjustment::TaxAdjustmentHeader;
 use crate::invoices::documents::tax_invoice::TaxInvoiceHeader;
-use crate::invoices::documents::unit_codes::{codes_of, list_of};
+use crate::invoices::documents::unit_codes::{codes_of, list_of, names_units};
 use crate::invoices::documents::{TAX_ADJUSTMENT, TAX_INVOICE, adjustments_of};
 use crate::invoices::registers::erpn::simulator::issued_documents;
 use crate::model::codes::AdjustmentKind;
 use crate::model::rates::ua_date;
+use crate::model::reasons::ReasonType;
 
 pub const CODE: &str = "vat.invoice_unit_codes_match_source";
 
@@ -42,17 +47,43 @@ fn source_codes(doc: &Document) -> Result<BTreeSet<UnitCode>> {
     let mut out = BTreeSet::new();
     for row in doc.tables.values().flatten() {
         if let Some(codes) = row.read(InvoiceRow::F.unit_codes)? {
-            out.extend(codes.iter().cloned());
+            out.extend(codes.codes().cloned());
         }
     }
     Ok(out)
+}
+
+/// The codes a tax invoice under the daily totals names (type 11, п. 14 Порядку № 1307): of the
+/// units its Z-reports sold on its day and did not take back the same day — the lines the generator
+/// draws it up from (`engine::vat::supply`).
+fn day_codes(ctx: &CheckCtx<'_>, invoice: &Document) -> Result<BTreeSet<UnitCode>> {
+    use engine::vat::supply::{LineChange, supply_lines};
+    let mut units = Vec::new();
+    let reports = invoice.header.read(TaxInvoiceHeader::F.source_documents)?;
+    for link in reports.into_iter().flatten() {
+        let Some(report) = ctx.read.document_opt(&link.id())? else {
+            continue;
+        };
+        let Some(lines) = supply_lines(ctx.read.app(), &ctx.read, &report) else {
+            continue;
+        };
+        for l in lines? {
+            // saturate: a line without its own date is of the date of its document
+            if l.change == LineChange::Supply && l.date.unwrap_or(report.date) == invoice.date {
+                units.push((l.unit_codes, l.returned_codes));
+            }
+        }
+    }
+    let sold =
+        engine::vat::supply::units_of_day(units.iter().map(|(sold, returned)| (sold, returned)));
+    Ok(sold.codes().cloned().collect())
 }
 
 /// The codes of the rows of a tax invoice.
 fn invoice_codes(doc: &Document) -> Result<BTreeSet<UnitCode>> {
     let mut out = BTreeSet::new();
     for row in doc.rows(ROWS) {
-        out.extend(codes_of(row)?.iter().cloned());
+        out.extend(codes_of(row)?.codes().cloned());
     }
     Ok(out)
 }
@@ -63,13 +94,17 @@ type Stray = (Document, Vec<UnitCode>);
 
 /// The codes of the tax invoice after its posted adjustments: a decrease takes out the codes of its
 /// rows (the units returned or gone), an increase adds them, and a correction without a change of
-/// the sum names no other units. Also returns the decreases that name codes the invoice does not
-/// have: a unit the invoice never named cannot leave it.
+/// the sum names no other units. A phone named by one of its IMEI leaves with all of them. Also
+/// returns the decreases that name codes the invoice does not have: a unit the invoice never named
+/// cannot leave it.
 fn codes_after_adjustments(
     ctx: &CheckCtx<'_>,
     invoice: &Document,
-    mut codes: BTreeSet<UnitCode>,
 ) -> Result<(BTreeSet<UnitCode>, Vec<Stray>)> {
+    let mut units: Vec<CodedUnit> = Vec::new();
+    for row in invoice.rows(ROWS) {
+        units.extend(codes_of(row)?.iter().cloned());
+    }
     let mut stray = Vec::new();
     for adj in adjustments_of(&ctx.read, &invoice.id, None)? {
         if adj.doc_type != TAX_ADJUSTMENT || !adj.is_posted() {
@@ -93,13 +128,17 @@ fn codes_after_adjustments(
                 Some(AdjustmentKind::Increase) => 1,
                 Some(AdjustmentKind::NoChange) | None => 0,
             };
-            for c in codes_of(row)?.iter() {
+            for u in codes_of(row)?.iter() {
                 if sign < 0 {
-                    if !codes.remove(c) {
-                        foreign.push(c.clone());
-                    }
+                    let named = units.iter().position(|x| x.shares_code(u));
+                    let gone = named.map(|at| units.remove(at));
+                    foreign.extend(
+                        u.codes()
+                            .filter(|c| !gone.iter().any(|g| g.codes().any(|x| x == *c)))
+                            .cloned(),
+                    );
                 } else if sign > 0 {
-                    codes.insert(c.clone());
+                    units.push(u.clone());
                 }
             }
         }
@@ -107,7 +146,61 @@ fn codes_after_adjustments(
             stray.push((adj, foreign));
         }
     }
+    let codes = units.iter().flat_map(CodedUnit::codes).cloned().collect();
     Ok((codes, stray))
+}
+
+/// The codes the posted adjustments of the tax invoices on the advances of `source` name.
+fn named_on_advances(ctx: &CheckCtx<'_>, source: &Document) -> Result<BTreeSet<UnitCode>> {
+    let mut out = BTreeSet::new();
+    for adj in ctx.read.documents_referring(
+        &source.id,
+        TAX_ADJUSTMENT,
+        TaxAdjustmentHeader::F.source_document.name(),
+    )? {
+        if adj.is_posted() && names_units(&adj)? {
+            out.extend(invoice_codes(&adj)?);
+        }
+    }
+    Ok(out)
+}
+
+/// An adjustment that names units of an advance the shipment it is drawn up for does not state.
+fn foreign_units(ctx: &CheckCtx<'_>, org: &Id, adj: &Document) -> Result<Option<Finding>> {
+    if !names_units(adj)? {
+        return Ok(None);
+    }
+    let Some(source) = adj.header.read(TaxAdjustmentHeader::F.source_document)? else {
+        return Ok(None);
+    };
+    let Some(source) = ctx.read.document_opt(&source.id())? else {
+        return Ok(None);
+    };
+    let expected = source_codes(&source)?;
+    let named = invoice_codes(adj)?;
+    let extra: Vec<&UnitCode> = named.difference(&expected).collect();
+    if expected.is_empty() || extra.is_empty() {
+        return Ok(None);
+    }
+    let source_title = ctx
+        .read
+        .document_title(&source.id)?
+        .unwrap_or_else(|| source.number.clone());
+    Ok(Some(
+        Finding::new(format!(
+            "Розрахунок коригування {} від {}: є коди, яких у документі «{source_title}» немає: {}",
+            adj.number,
+            ua_date(adj.date),
+            joined(extra.into_iter())
+        ))
+        .org(*org)
+        .document(adj.id)
+        .at(adj.date)
+        .field(InvoiceRow::F.unit_codes.name())
+        .cause("Розрахунок коригування дописує до ПН на аванс одиницю, якої за цим відвантаженням не постачали (пп. «е» п. 201.1 ПКУ)")
+        .fix("Зазначте в розрахунку коригування VIN-коди / IMEI одиниць з рядка відвантаження")
+        .link(Link::Document { id: adj.id }),
+    ))
 }
 
 fn joined<'a>(codes: impl Iterator<Item = &'a UnitCode>) -> String {
@@ -154,14 +247,18 @@ impl Invariant for InvoiceUnitCodesMatchSource {
     ) -> Result<()> {
         let (from, to) = bounds_of(area);
         for d in issued_documents(&ctx.read, org, from, to)? {
-            if d.doc_type != TAX_INVOICE || !d.is_posted() {
+            if !d.is_posted() {
+                continue;
+            }
+            if d.doc_type != TAX_INVOICE {
+                out.extend(foreign_units(ctx, org, &d)?);
                 continue;
             }
             if list_of(&ctx.read, &d)?.is_empty() {
                 continue;
             }
             let actual = invoice_codes(&d)?;
-            let (after, stray) = codes_after_adjustments(ctx, &d, actual.clone())?;
+            let (after, stray) = codes_after_adjustments(ctx, &d)?;
             for (adj, codes) in stray {
                 out.push(
                     Finding::new(format!(
@@ -187,10 +284,19 @@ impl Invariant for InvoiceUnitCodesMatchSource {
             let Some(source) = ctx.read.document_opt(&source.id())? else {
                 continue;
             };
-            let expected = source_codes(&source)?;
+            let reason = d.header.read(TaxInvoiceHeader::F.reason_type)?;
+            let expected = if reason == Some(ReasonType::DailyTotals) {
+                day_codes(ctx, &d)?
+            } else {
+                source_codes(&source)?
+            };
             if expected.is_empty() {
                 continue;
             }
+            // The units the advances paid for: in the adjustments of their tax invoices.
+            let named = named_on_advances(ctx, &source)?;
+            let actual: BTreeSet<UnitCode> = actual.union(&named).cloned().collect();
+            let after: BTreeSet<UnitCode> = after.union(&named).cloned().collect();
             // A return leaves the sale as it was and adjusts the invoice, while a changed sale and
             // its adjustment change both. Either way, one of the two states matches the sale.
             if actual == expected || after == expected {
@@ -229,8 +335,8 @@ impl Invariant for InvoiceUnitCodesMatchSource {
                 .document(d.id)
                 .at(d.date)
                 .field(InvoiceRow::F.unit_codes.name())
-                .cause("VIN-код чи IMEI у ПН виправлено вручну або змінено в реалізації після складання ПН: ПН не описує ті одиниці, які постачено (пп. «е» п. 201.1 ПКУ)")
-                .fix("Виправте VIN-коди / IMEI у рядку реалізації або ПН так, щоб вони збігалися; ПН, зареєстровану в ЄРПН, виправляє розрахунок коригування")
+                .cause("VIN-код чи IMEI у ПН виправлено вручну або змінено в реалізації після складання ПН, або одиниці, оплачені авансом, не дописано до ПН на аванс: ПН не описує ті одиниці, які постачено (пп. «е» п. 201.1 ПКУ)")
+                .fix("Виправте VIN-коди / IMEI у рядку реалізації або ПН так, щоб вони збігалися; ПН, зареєстровану в ЄРПН, виправляє розрахунок коригування. Коди одиниць, оплачених авансом, дописує до ПН на аванс розрахунок коригування — «Сформувати ПН»")
                 .link(Link::Document { id: d.id }),
             );
         }

@@ -157,6 +157,12 @@
           "fieldStates": {
             "number": {
               "readOnly": true
+            },
+            "goods/0/unitCodes": {
+              "visible": false
+            },
+            "goods/0/unitCodesConfirmed": {
+              "visible": false
             }
           }
         },

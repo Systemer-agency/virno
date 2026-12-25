@@ -20,6 +20,7 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
         m.predefined(catalog, [code]);
     }
     m.seed(Seed::run("fop.catalogs", seed::seed));
+    crate::model::changed_rules::register(m);
     m.norms(crate::model::rates::NORM_DEFS);
     // Their built-in versions, compiled in.
     m.norm_data(engine::norm_data!("norms/fop.yaml"));

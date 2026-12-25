@@ -19,7 +19,7 @@ use crate::invoices::documents::incoming_tax_invoice::{
 };
 use crate::invoices::queries::first_event::ContractKey;
 use crate::invoices::registers::erpn::simulator::{issued_documents, status_line};
-use crate::vat_return::queries::declaration::line15::{self, InvoiceTerm};
+use crate::vat_return::queries::declaration::line15::{self, Decrease, InvoiceTerm};
 
 /// [`IssuedTaxInvoices`] over the tax invoices of the module.
 pub struct TaxInvoices;
@@ -109,8 +109,7 @@ impl PurchaseTaxInvoices for SupplierTaxInvoices {
                 max_days: rules.max_days,
                 returned_on: on,
                 ordinary_deadline,
-                // This is a return of goods, not a refund of a prepayment.
-                refund: false,
+                what: Decrease::Return,
                 self_invoice: false,
             };
             if term.late() {
@@ -150,7 +149,7 @@ impl PurchaseTaxInvoices for SupplierTaxInvoices {
         };
         let mut out = Vec::new();
         for t in line15::invoice_terms(ctx, org, &r, on)? {
-            if !t.refund {
+            if t.what != Decrease::Refund {
                 continue;
             }
             if t.late() {

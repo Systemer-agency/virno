@@ -824,6 +824,30 @@
               "marketValue": {
                 "visible": false
               },
+              "treatyExemption": {
+                "visible": false
+              },
+              "residenceCertificateCountry": {
+                "visible": false
+              },
+              "residenceCertificateDate": {
+                "visible": false
+              },
+              "sellerPaidTaxes": {
+                "visible": false
+              },
+              "sellerTaxPaymentDate": {
+                "visible": false
+              },
+              "sellerTaxPaymentNumber": {
+                "visible": false
+              },
+              "sellerPaidPdfo": {
+                "visible": false
+              },
+              "sellerPaidMilitaryLevy": {
+                "visible": false
+              },
               "sellerIncome": {
                 "visible": false
               },

@@ -201,9 +201,9 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
         } else {
             "RETURN"
         };
-        // This is a price change, not a return, so line 15 of the VAT return does not take it
-        // (наказ Мінфіну № 21 розд. V п. 4 пп. 4: returns and prepayments only). The tax credit
-        // falls by the adjustment the buyer registers (line 14).
+        // A change of the price, not a return of goods: the tax credit falls in its month all the
+        // same — line 14 of the VAT return by the adjustment the buyer registers by the filing,
+        // else line 15 (пп. «б» пп. 192.1.1 ПКУ; `mod-vat`).
         events.emit_with(
             &engine::vat::VatRates::on(ctx, doc.date)?,
             &mut set,

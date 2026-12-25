@@ -36,6 +36,7 @@ use serde_json::json;
 use crate::domain::text::fmt_amount;
 use crate::payroll::calculators::gph_advance::CODE as ADVANCE_CALC;
 use crate::payroll::documents::salary_payment::PAYMENT_DOC;
+use crate::payroll::queries::diia::compliance::DIIA_CITY_CHECK;
 use crate::payroll::regforms::tax_calc::tax_calc;
 use crate::payroll::registers::ledger_rules::ACCRUING;
 use crate::payroll::registers::payroll_taxes::{TAXES, tax};
@@ -153,13 +154,10 @@ const WITHHELD_FROM: &[AnyAccount] = &[
 /// the calculation of that month reports it (PDFO at 18 %, ESV at 22 %). The surcharge for the last
 /// three months at the end of the transition period is not in the calculation.
 fn month_surcharge(source: &str, content: &str, span: &Span) -> bool {
-    source == DIIA_STEP
+    source == DIIA_CITY_CHECK
         && content.contains(&format!("за {}:", span.label))
         && !content.contains("перехідний період закінчився")
 }
-
-/// The closing step of a Дія Сіті resident.
-const DIIA_STEP: &str = "payroll.diia_city_check";
 
 /// The turnovers of the month that the annexes report:
 /// * PDFO and military levy: Кт − Дт 641 / 642 (subconto «Податок») against 661 / 663 / 685 and the

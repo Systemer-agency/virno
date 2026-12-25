@@ -153,6 +153,42 @@ async fn a_volume_base_is_created_then_filled_step_by_step() {
     assert_eq!(list["bases"][0]["seeding"]["cursor"], "2025-03-31");
 }
 
+/// A task of the seeding that runs means «not complete», whatever the saved session says. The first
+/// step of closing the months again after an upgrade takes longer than `infobase.demo.extend`
+/// waits on a slow machine: nothing is committed yet, the calendar is at its end, and the client
+/// stopped asking while most of the months still waited.
+#[tokio::test]
+async fn a_base_is_not_complete_while_a_task_of_its_seeding_runs() {
+    let dir = data_dir();
+    let state = start(dir.path());
+    let created = ok(
+        &state,
+        "infobase.create",
+        json!({"serverPassword": crate::app_client::ADMIN_PASSWORD, "name": "Задача", "template": "demo_fop3", "volume": "SMOKE", "through": "2025-01"}),
+    )
+    .await;
+    let id = created["id"].as_str().unwrap().to_string();
+    fill(&state, &id).await;
+    let app = build_app(None).expect("app");
+    let through = Some("2025-01");
+    state
+        .with_base(&id, |conn| {
+            let actor = engine::Actor::system();
+            let complete = |conn: &rusqlite::Connection| {
+                server::templates::seeding_of(&app, conn, through, app.today(), false)
+                    .map(|s| s.expect("a base with volume").complete)
+            };
+            assert!(complete(conn)?, "seeded to the end");
+            // started, no step committed yet
+            let job = server::templates::start_extend(&app, conn, actor, through)?;
+            assert!(!complete(conn)?, "the task runs");
+            engine::platform::steps::run_to_end(&app, conn, actor, &job)?;
+            assert!(complete(conn)?, "the task ended");
+            Ok(())
+        })
+        .expect("the base");
+}
+
 /// A story database up to a given month: `infobase.create {template, through}` without a volume
 /// seeds the months of the limit's year up to that month, whatever the current month is.
 #[tokio::test]

@@ -28,6 +28,7 @@ pub use model::{
 };
 
 use crate::domain::count::Tally;
+use crate::hr::documents::average_check::OverpaymentDecision;
 use crate::hr::documents::time_sheet::cells as v2;
 use crate::hr::model::calendar::Calendar;
 use crate::hr::model::catalogs::employee::{EMPLOYEE, Employee};
@@ -45,6 +46,8 @@ pub struct Timesheets {
     days: HashMap<(Id, Period), u32>,
     /// Dates of idle time («П», код 23 форми П-5) of the v2 timesheets.
     idle: HashMap<(Id, Period), BTreeSet<chrono::NaiveDate>>,
+    /// The decisions about the salary paid for the idle days («Переплата за дні простою»).
+    idle_overpayments: HashMap<(Id, Period), OverpaymentDecision>,
 }
 
 impl Timesheets {
@@ -100,6 +103,13 @@ impl Timesheets {
                 // v2: the salary pays the days in the «Worked» bucket (Р, РС); РВ is paid
                 // separately and is not a salary day.
                 let cells = v2::effective_cells(ctx, &d)?;
+                for row in d.rows(T_ROWS) {
+                    if let (Some(emp), Some(decision)) =
+                        (row.read(r.employee)?, row.read(r.idle_overpayment)?)
+                    {
+                        out.idle_overpayments.insert((emp.id(), p), decision);
+                    }
+                }
                 let mut by_emp: HashMap<Id, BTreeSet<chrono::NaiveDate>> = HashMap::new();
                 for c in &cells {
                     by_emp.entry(c.employee).or_default();
@@ -141,6 +151,11 @@ impl Timesheets {
             // saturate: an optional value that was not entered means none (0 / empty), as the form
             // shows it
             .unwrap_or_default()
+    }
+
+    /// The decision about the salary paid for the idle days of the month, entered in the timesheet.
+    pub fn idle_overpayment(&self, employee: &Id, p: Period) -> Option<OverpaymentDecision> {
+        self.idle_overpayments.get(&(*employee, p)).copied()
     }
 
     /// Worked days of an employee in a month by the timesheet, when there is one.

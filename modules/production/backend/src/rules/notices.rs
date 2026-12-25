@@ -407,6 +407,19 @@ engine::notices! {
                 "Задайте планову собівартість продукту документом «Встановлення планової собівартості» і перепроведіть акт",
             ),
         },
+        /// «Накладна-вимога»: a material lost above the norms, for a VAT payer.
+        AboveNormMaterialVat = "production.above_norm_material_vat" => NoticeSpec {
+            label: "Матеріал втрачено понад норму — перевірте ПЗ з ПДВ",
+            kind: NoticeKind::Warning,
+            condition: "Рядок накладної-вимоги платника ПДВ має позначку «понад норму» з причиною \
+                        «Брак», «Псування» чи «Аварія»",
+            norm: NoticeNorm::law("ПКУ", "п. 189.1, пп. «г» п. 198.5"),
+            fix: Fix::field(
+                "production.material_issue",
+                "materials.aboveNormReason",
+                "Якщо матеріал придбано з податковим кредитом і його втрата — не господарська діяльність, нарахуйте ПЗ зведеною податковою накладною типу 13",
+            ),
+        },
         /// «Інвентаризація НЗВ» dated before the end of the month.
         WipCountEarly = "production.wip_count_early_date" => NoticeSpec {
             label: "Інвентаризацію НЗВ складено не на кінець місяця",

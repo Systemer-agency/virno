@@ -10,8 +10,9 @@ use engine::typed::{AnyDocRef, Ref, TypedRow};
 
 use crate::domain::rows::sums_by_rate;
 use crate::invoices::documents::INCOMING;
+use crate::invoices::documents::generator::partial;
 use crate::invoices::documents::rows::{InvoiceRow, ROWS};
-use crate::vat_return::domain::lines::{L5, L5_1};
+use crate::vat_return::domain::lines::L5_1;
 use crate::vat_return::queries::declaration;
 
 /// The volumes (without VAT) of the purchases used in the exempt supplies of a period, that is,
@@ -106,8 +107,8 @@ impl ExemptPurchases {
 ///   оподатковуються за ставкою 0 відсотків, які використані в операціях, звільнених від
 ///   оподаткування» without requiring a mark, and leaves out only the purchases «у осіб, які не
 ///   зареєстровані як платники податку»;
-/// * the liabilities of a partial use (ст. 199, п. 199.1): the exempt part of their base, by the
-///   share of exempt supplies in the untaxed supplies of the period (р. 5.1 / р. 5; unverified).
+/// * the liabilities of a partial use (ст. 199, п. 199.1) — the part of their base in the
+///   consolidated tax invoice of type 09 (`crate::invoices::documents::generator::partial`).
 pub(super) fn exempt_purchases(
     ctx: &ReadCtx<'_>,
     org: &Id,
@@ -115,8 +116,7 @@ pub(super) fn exempt_purchases(
 ) -> Result<ExemptPurchases> {
     use crate::invoices::queries::first_event::{SpecialKind, load_special};
     let mut out = ExemptPurchases::default();
-    let figures = declaration::span_figures(ctx, org, span)?;
-    let (untaxed, exempt) = (figures.exact(&L5).0, figures.exact(&L5_1).0);
+    let exempt = declaration::span_figures(ctx, org, span)?.exact(&L5_1).0;
     // The raw materials (and the semis) bought for the exempt supplies or issued into the
     // production of an exempt product: through the end of the period and before it.
     let (mut materials, mut materials_before) =
@@ -167,11 +167,11 @@ pub(super) fn exempt_purchases(
                     Recorder::Use => {}
                 }
             }
-            SpecialKind::PartialUse if within && !untaxed.is_zero() => out.add(
-                e.rate,
-                kernel::Exact::new(base.decimal() * exempt.decimal() / untaxed.decimal())
-                    .round(kernel::Rounding::Kopeck),
-            ),
+            SpecialKind::PartialUse if within => {
+                let kinds =
+                    partial::kinds_for(ctx, org, AnyDocRef(e.recorder), Period::of(e.moment.date))?;
+                out.add(e.rate, kinds.exempt_sums(base, e.vat).0);
+            }
             SpecialKind::PartialUse
             | SpecialKind::MinBase
             | SpecialKind::Conditional
@@ -371,6 +371,7 @@ fn marked_purchases(ctx: &ReadCtx<'_>, org: &Id, to: Date) -> Result<Vec<Documen
     })? {
         if crate::invoices::queries::compensating::usage_of(&d)?
             == Some(crate::model::codes::CreditUsage::Exempt)
+            && !crate::invoices::documents::incoming_tax_invoice::awaits(&d)?
         {
             marked.push(d);
         }
@@ -555,11 +556,12 @@ struct BoughtQty {
 }
 
 /// Returns three quantities of `item` bought up to and including `through`: the quantity bought
-/// from a VAT payer exempt or at the zero rate, the quantity bought without VAT at all
-/// ([`engine::vat::compensated::bought_without_vat`]) and the quantity received at all
-/// ([`BoughtQty`]). A purchase counts as from a payer if the seller is a VAT payer on its date
-/// ([`engine::vat::seller_vat_payer`]), the buyer is one too, and every VAT event it recorded has
-/// an exempt or a zero rate and no VAT (not «не є об'єктом», not «продавець не є платником ПДВ»).
+/// from a VAT payer exempt or at the zero rate, the quantity bought without VAT at all and the
+/// quantity received at all ([`BoughtQty`]). Both verdicts come from the rows of the item in the
+/// purchase ([`engine::vat::goods_vat`], the source of the liabilities of п. 198.5 ПКУ too): a
+/// purchase counts as from a payer if the seller is a VAT payer on its date, the buyer is one too,
+/// and the row has an exempt or a zero rate (not «не є об'єктом», not «продавець не є платником
+/// ПДВ»).
 fn exempt_from_payers_share(
     ctx: &ReadCtx<'_>,
     org: &Id,
@@ -567,13 +569,14 @@ fn exempt_from_payers_share(
     through: Date,
 ) -> Result<BoughtQty> {
     use engine::stock::register::StockRecord;
+    use engine::vat::goods_vat::{GoodsVat, goods_vat};
     let without_vat = engine::vat::compensated::bought_without_vat(ctx, org, *item, through)?
         .into_iter()
         .fold(Qty::ZERO, |acc, (_, q)| acc + q);
     let q = MovementQuery::new(StockRecord::CODE, *org)
         .filter(DimFilter::new().eq(StockRecord::F.item.name(), item))
         .through(MomentBound::end_of_day(through));
-    let mut verdicts: BTreeMap<Id, bool> = BTreeMap::new();
+    let mut verdicts: BTreeMap<Id, GoodsVat> = BTreeMap::new();
     let (mut payers, mut all) = (Qty::ZERO, Qty::ZERO);
     for m in ctx.movements(&q)? {
         let own_batch = m
@@ -583,10 +586,10 @@ fn exempt_from_payers_share(
         if m.sign < 0 || !own_batch {
             continue;
         }
-        let payer = match verdicts.get(&m.recorder_id) {
+        let goods = match verdicts.get(&m.recorder_id) {
             Some(v) => *v,
             None => {
-                let v = exempt_from_payer(ctx, org, &AnyDocRef(m.recorder_id))?;
+                let v = goods_vat(ctx, &m.recorder_id, *item)?;
                 verdicts.insert(m.recorder_id, v);
                 v
             }
@@ -594,9 +597,7 @@ fn exempt_from_payers_share(
         let qty = m.row.qty(StockRecord::F.qty.name())?;
         if qty.is_positive() {
             all += qty;
-            if payer {
-                payers += qty;
-            }
+            payers += goods.exempt_from_payer(qty);
         }
     }
     Ok(BoughtQty {
@@ -604,44 +605,4 @@ fn exempt_from_payers_share(
         without_vat,
         all,
     })
-}
-
-/// Whether the document `id` is a purchase from a VAT payer exempt or at the zero rate
-/// ([`exempt_from_payers_share`]).
-fn exempt_from_payer(ctx: &ReadCtx<'_>, org: &Id, doc: &AnyDocRef) -> Result<bool> {
-    let id = &doc.id();
-    use engine::vat::VatRate;
-    let Some(doc) = ctx.document_opt(id)? else {
-        return Ok(false);
-    };
-    if engine::vat::seller_vat_payer(ctx, &doc, engine::settlements::Side::Supplier)? != Some(true)
-        || !ctx.is_vat_payer(org, doc.date)?
-    {
-        return Ok(false);
-    }
-    let mut events = 0;
-    for m in ctx.recorder_movements(id)? {
-        if m.register != engine::vat::VAT_EVENTS {
-            continue;
-        }
-        events += 1;
-        let rate = m.attrs_as::<engine::vat::attrs::VatEventAttrs>()?.vat_rate;
-        let untaxed = matches!(
-            rate,
-            Some(VatRate::Exempt | VatRate::ZeroExport | VatRate::ZeroDomestic)
-        );
-        if !untaxed
-            || !m
-                .row
-                .amount(
-                    engine::accounting::registers::vat_events::VatEventRecord::F
-                        .vat_amount
-                        .name(),
-                )?
-                .is_zero()
-        {
-            return Ok(false);
-        }
-    }
-    Ok(events > 0)
 }

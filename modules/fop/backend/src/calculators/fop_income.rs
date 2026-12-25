@@ -1,20 +1,24 @@
-//! The `fop.income` calculator, which keeps the income book. It follows the core register
-//! `money_nature` (the nature of every money movement its module declared: the money of `cash` and
-//! the card sales of fiscal checks waiting on 333), the manual records and the status changes, and
-//! writes the registers `fop.income` and `fop.expense`.
+//! The calculator `fop.income` that keeps the income book:
+//! follows the register of the core `money_nature` (the nature of every movement of money its
+//! module declared — the money of `cash` and the card sales of the fiscal checks
+//! waiting on 333), the manual records and the status changes, and writes the registers
+//! `fop.income` and `fop.expense`.
 //!
-//! * Дохід — кошти, отримані в грошовій формі; дата доходу — дата надходження (п. 292.1, п. 292.6
-//!   ПКУ: касовий метод). Валюта — за курсом НБУ на дату надходження (п. 292.5): рух регістру
-//!   `cash` уже містить гривневу суму на дату документа.
-//! * Не є доходом: позики, повернення від постачальника, власні кошти, внутрішні переміщення, обмін
-//!   валюти; пасивні доходи ФОП (п. 292.1, абзаци про ФОП; п. 292.11 ПКУ).
+//! * Дохід — кошти, отримані в грошовій формі; дата доходу — дата надходження (п. 292.1,
+//!   п. 292.6 ПКУ: касовий метод). Валюта — за курсом НБУ на дату надходження (п. 292.5): рух
+//!   регістру `cash` уже містить гривневу суму на дату документа.
+//! * Не є доходом: позики, повернення від постачальника, власні кошти, внутрішні переміщення,
+//!   обмін валюти; пасивні доходи ФОП (п. 292.1, абзаци про ФОП; п. 292.11 ПКУ).
 //! * Платник ПДВ (3 %) — дохід без ПДВ (п. 292.1 ПКУ).
-//! * Повернення передоплати покупцю (пп. 5 п. 292.11 ПКУ) зменшує дохід того податкового періоду, у
-//!   якому аванс включено до доходу (ЗІР 107.01.07 № 42109): повернення зіставляється з останніми
-//!   надходженнями від того самого покупця (LIFO); частина, що припадає на надходження попереднього
-//!   податкового періоду (квартал 3 групи і юрособи, рік 1–2 груп — п. 294.1 ПКУ), отримує дату
-//!   того надходження (`incomeDate`) і йде в декларацію того періоду — уточнюючою; решта зменшує
-//!   дохід періоду повернення.
+//! * Повернення передоплати покупцю (пп. 5 п. 292.11 ПКУ) зменшує дохід того податкового
+//!   періоду, у якому аванс включено до доходу (ЗІР
+//!   107.01.07 № 42109): повернення зіставляється з останніми надходженнями від того самого
+//!   покупця (LIFO); частина, що припадає на надходження попереднього податкового періоду
+//!   (квартал 3 групи і юрособи, рік 1–2 груп — п. 294.1 ПКУ), отримує дату того надходження
+//!   (`incomeDate`) і йде в декларацію того періоду — уточнюючою; решта зменшує дохід періоду
+//!   повернення.
+//! * Продаж через комісіонера — уся виручка: утримана винагорода й зараховане взаємозаліком —
+//!   записами `fop.commission_income`.
 //! * Перевищення ліміту — частина понад ліміт за ставкою 15 % (п. 293.4 ПКУ).
 
 use std::collections::hash_map::Entry;
@@ -304,9 +308,12 @@ impl Calculator for IncomeCalculator {
         ]
     }
 
-    // No `after`: it reads only primary data (`money_nature`, manual records, status marks).
-    // `settlement_split` may rebuild the split 36x ↔ 68x / 63x ↔ 37x, but that does not change how
-    // a receipt is classified.
+    // It reads primary data — `money_nature`, manual records, status marks — and the records of
+    // `fop.commission_income` of the same round; the split 36x ↔ 68x / 63x ↔ 37x that
+    // `settlement_split` may rebuild does not change the classification of a receipt.
+    fn after(&self) -> &[&'static str] {
+        &[super::commission_income::CALC]
+    }
 
     /// The income book and the paid expenses. The organization card (`taxSystem` / `vatPayer` on
     /// today) is not written here, so a recalculation does not depend on the day it runs
@@ -536,6 +543,7 @@ impl Calculator for IncomeCalculator {
                                     amount: f.amount - vat,
                                     gross: f.amount,
                                     vat,
+                                    asset: None,
                                 }
                                 .receipt(),
                             ));
@@ -548,6 +556,12 @@ impl Calculator for IncomeCalculator {
                 Source::Manual(m) => {
                     let src = IncomeSrcRecord::from_reg_row(&m.row)?;
                     let k = src.kind;
+                    // The withheld fee and the offset of a commission agent: the answer is about an
+                    // entrepreneur on the single tax.
+                    if m.source == super::commission_income::CALC && !status.commission_income(kind)
+                    {
+                        continue;
+                    }
                     let kved = src.kved.or(status.main_kved());
                     // пп. 2 п. 293.4 ПКУ: 15 % ФОП 1–2 груп — і за вид діяльності, не
                     // зазначений у реєстрі; 3 групі — її ставка; п. 293.5 (юрособа)
@@ -566,7 +580,14 @@ impl Calculator for IncomeCalculator {
                     } else {
                         Amount::ZERO
                     };
-                    let amount = src.amount;
+                    // The report was made by a VAT payer, the income falls on a date when it is one
+                    // no more: the whole sum, like the money of the same sale on that date
+                    // (unverified: пп. 1 п. 292.11 ПКУ names no such change of the status).
+                    let amount = if m.source == super::commission_income::CALC {
+                        src.amount + src.vat - vat
+                    } else {
+                        src.amount
+                    };
                     let refund = m.sign < 0;
                     // юрособа: порушення умов, крім негрошової форми (ряд. 03 J0103509), — дохід
                     // від видів діяльності, що не дають права на спрощену систему (ряд. 04,
@@ -657,6 +678,7 @@ fn manual_kind(k: IncomeKind) -> IncomeKind {
     match k {
         IncomeKind::FreeGoods => IncomeKind::FreeGoods,
         IncomeKind::NonMonetary => IncomeKind::NonMonetary,
+        IncomeKind::AgentFee => IncomeKind::AgentFee,
         IncomeKind::Sale
         | IncomeKind::Other
         | IncomeKind::Manual

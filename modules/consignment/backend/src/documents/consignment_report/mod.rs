@@ -178,6 +178,8 @@ impl DocumentType for ConsignmentReportType {
             VatEventRecord::CODE,
         ])
         .capability(Cap::VatInput)
+        // The income book of an entrepreneur takes the whole proceeds by it.
+        .capability(Cap::AgentSale)
         // The goods sold are the organization's: the rate of the lines follows its status.
         .number_prefix("ЗК-")
         .printable()

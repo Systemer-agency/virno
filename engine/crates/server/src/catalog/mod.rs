@@ -62,6 +62,9 @@ fn is_busy(e: &store::Error) -> bool {
         | store::Error::NewerFormat { .. }
         | store::Error::NewerRelease { .. }
         | store::Error::EarlierTestBuild
+        | store::Error::ForeignCode(_)
+        | store::Error::DamagedCatalog(_)
+        | store::Error::AlteredSchema
         | store::Error::BackupExists(_)
         | store::Error::Refused(_)
         | store::Error::Io(_) => false,
@@ -258,6 +261,14 @@ impl Drop for Catalog {
     }
 }
 
+/// Drops the triggers and the views of a database file the server did not write itself
+/// ([`store::drop_triggers_and_views`]), before the first row is written into it. The guards of the
+/// program are set again when the database is opened (`App::init`).
+pub fn drop_foreign_code(conn: &mut Connection) -> Result<(), Error> {
+    store::drop_triggers_and_views(conn)?;
+    Ok(())
+}
+
 /// Ends every open session of a database that came from a copy (`ledgerd bases adopt`, a catalog
 /// built from the files): a copy with the same id would accept tokens issued before the server was
 /// lost. A session is not data of the database: the user logs in again, as after
@@ -298,7 +309,9 @@ pub struct Inspected {
     pub schema_version: Option<String>,
 }
 
-/// Reads [`Inspected`] of a database file on a read-only connection.
+/// Reads [`Inspected`] of a database file on a read-only connection. A file of the program whose
+/// schema catalog is damaged is an error ([`store::check_catalog`]): a copy made by SQLite would
+/// lose the damaged rows silently.
 pub fn inspect(path: &Path) -> Result<Option<Inspected>, Error> {
     let conn = store::profile::open(
         path,
@@ -309,6 +322,7 @@ pub fn inspect(path: &Path) -> Result<Option<Inspected>, Error> {
         let Some(last) = applied.last().cloned() else {
             return Ok(None);
         };
+        store::check_catalog(&conn)?;
         let has_meta = store::table_exists(&conn, engine::storage::tables::BASE_META)?;
         let identity = if has_meta {
             engine::platform::base_meta::stored_identity(&conn)?

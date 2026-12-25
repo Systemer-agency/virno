@@ -23,7 +23,7 @@ use kernel::OnDate;
 use crate::documents::fop_tax_status::{KvedLine, TaxStatusHeader, TaxStatusTables};
 
 use crate::model::rates::YearRates;
-use crate::model::status::{EsvExemption, Timeline};
+use crate::model::status::{CombatRelief, EsvExemption, Timeline};
 use crate::registers::fop_status_marks::StatusMarkRecord;
 use crate::registers::fop_tax_status::StatusRecord;
 
@@ -73,6 +73,12 @@ pub struct FopStatusPart {
         facet = "Пільги і звільнення"
     )]
     pub combat_territory_to: Option<Date>,
+    #[field(
+        label = "Не сплачується на території бойових дій",
+        hint = "Групи 1–2 за ці місяці мають право не сплачувати єдиний податок і військовий збір (п. 11 підрозд. 8, пп. 1.12 п. 16¹ підрозд. 10 розд. XX ПКУ). Місяці, за які ви податок сплачуєте, у період не включайте",
+        facet = "Пільги і звільнення"
+    )]
+    pub combat_relief: Option<CombatRelief>,
 }
 
 impl Extension for FopStatusPart {
@@ -199,6 +205,18 @@ impl Extension for FopStatusPart {
             {
                 out.error(to, "Кінець періоду раніше за початок");
             }
+        }
+        // Both taxes are a right (п. 11 підрозд. 8, пп. 1.12 п. 16¹ підрозд. 10 розд. XX ПКУ): the
+        // payer says which one it uses.
+        if single
+            && h.group.is_some_and(Group::is_fixed)
+            && ext.combat_territory_from.is_some()
+            && ext.combat_relief.is_none()
+        {
+            out.error(
+                Self::F.combat_relief,
+                "Вкажіть, чого ви не сплачуєте за місяці на території бойових дій: єдиного податку, військового збору чи обох",
+            );
         }
         Ok(())
     }

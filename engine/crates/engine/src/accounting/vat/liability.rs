@@ -222,6 +222,73 @@ pub fn first_event_part(
         .min_of(gross.max_of(Amount::ZERO)))
 }
 
+/// Returns the part of a payment `gross` (with VAT) of the buyer that is a new first event (п. 187.1
+/// ПКУ), under a contract whose supply is ahead of its revenue: how much the payment raises the
+/// contract cover ([`super::cover::Cover::pay`]). `None` when 643 holds no VAT of such a supply:
+/// the advance of the settlements is then the advance of the first event.
+///
+/// Goods handed over on commission are not on the debt account until the report of the agent, so
+/// the settlements show the whole payment before the report as an advance. The transfer has already
+/// booked the liability on them, and only the money above the transferred goods is a new one.
+pub fn first_event_of_payment(
+    ctx: &dyn crate::posting::BoundedReads,
+    org: &kernel::Id,
+    (counterparty, contract, invoice): (
+        &kernel::Id,
+        &kernel::Id,
+        crate::accounting::settlements::DealKey,
+    ),
+    before: kernel::MomentBound,
+    gross: Amount,
+) -> Result<Option<Amount>> {
+    let ahead = super::balance_kind::kind_balance(
+        ctx,
+        org,
+        &counterparty.to_string(),
+        &contract.to_string(),
+        super::Kind643::Consignment,
+        before,
+    )?;
+    if !ahead.is_positive() {
+        return Ok(None);
+    }
+    let mut cover = super::cover::replay(
+        ctx,
+        org,
+        super::OUT,
+        crate::typed::Ref::new(*counterparty),
+        crate::typed::Ref::new(*contract),
+        before,
+    )?;
+    let was = cover.value();
+    cover.pay(invoice, gross);
+    Ok(Some((cover.value() - was).max_of(Amount::ZERO)))
+}
+
+/// Returns the advance of a contract before `before`: the payments ahead of the supplies
+/// ([`super::cover::Cover::advance`]), whose VAT is already on 641. An increase of the price of a
+/// supply takes it before it is a new first event (п. 187.1, 192.1 ПКУ).
+pub fn first_event_advance(
+    ctx: &dyn crate::posting::BoundedReads,
+    org: &kernel::Id,
+    (counterparty, contract, invoice): (
+        &kernel::Id,
+        &kernel::Id,
+        crate::accounting::settlements::DealKey,
+    ),
+    before: kernel::MomentBound,
+) -> Result<Amount> {
+    Ok(super::cover::replay(
+        ctx,
+        org,
+        super::OUT,
+        crate::typed::Ref::new(*counterparty),
+        crate::typed::Ref::new(*contract),
+        before,
+    )?
+    .advance_of(invoice))
+}
+
 /// Returns the part of the buyer's money `gross` (with VAT), credited to the seller's account by a
 /// payment agent, that is a new first event (п. 187.1 «а» ПКУ): how much the contract cover, built
 /// from the `vat_events` OUT events before `before`, grows when the money the agent held is

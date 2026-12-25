@@ -101,6 +101,11 @@ crate::catalog_kind!(
 );
 crate::typed_catalog!(Item => ItemData);
 
+/// The codes of УКТ ЗЕД of the phones whose card has «IMEI на одиницю»: the rows of the kind `IMEI`
+/// of the norm list `vat_unit_code_goods` (a test compares them; the condition of a field's
+/// visibility takes no norm).
+const PHONE_CODES: &[&str] = &["8517130000", "8517140000"];
+
 /// The card of an item (`item.data`). Every field declares its class. `posting_input` is what
 /// document postings and calculators read; a change replays the calculators that read the card
 /// (`platform::ledger::calc_reads`). `protected` is what only search, print, reports or draft
@@ -154,6 +159,20 @@ pub struct ItemData {
         pattern(r"^(\d{4,10}|\d+([.-]\d+){0,5})$")
     )]
     pub uktzed: Option<String>,
+    /// How many IMEI a phone of this item has: a phone with two radio modules has two. Blank means
+    /// one ([`crate::accounting::vat::unit_codes::imei_expected`]). It checks the count of the IMEI
+    /// in the documents and never limits it. Shown for the phones of the norm list
+    /// `vat_unit_code_goods`.
+    // protected: only the warnings on the count of the IMEI read it (`vat::unit_codes`)
+    #[field(
+        protected,
+        label = "IMEI на одиницю",
+        hint = "Скільки IMEI має один телефон: з двома SIM-картами — зазвичай 2. Порожньо — 1. За цим числом програма перевіряє IMEI в реалізації та податковій накладній",
+        applies = crate::Visibility::flag(crate::ProfileFlag::VatPayer),
+        visible_when(Condition::field_in(Self::F.uktzed, PHONE_CODES)),
+        min(1)
+    )]
+    pub imei_per_unit: Option<i64>,
     // posting_input: the VAT of a supply of a service (`vat::supply`, reverse charge)
     #[field(
         posting_input,
@@ -273,6 +292,7 @@ impl CatalogType for ItemCatalog {
                 "Податки",
                 &[
                     f.uktzed.name(),
+                    f.imei_per_unit.name(),
                     f.dkpp.name(),
                     f.imported.name(),
                     f.vat_rate.name(),
@@ -406,5 +426,34 @@ impl CatalogInvariants for Item {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod phone_codes_tests {
+    use super::PHONE_CODES;
+    use crate::accounting::norms::keys::VAT_UNIT_CODE_GOODS;
+    use crate::accounting::vat::unit_codes::{UnitCodeColumn, UnitCodeGoodsRow};
+
+    /// «IMEI на одиницю» is shown for exactly the phones of the built-in versions of the norm list
+    /// `vat_unit_code_goods`: a new version with another code changes the condition of the field.
+    #[test]
+    fn the_count_of_the_imei_is_shown_for_the_phones_of_the_list() {
+        let data = crate::norm_data!("norms/engine.yaml");
+        let mut phones: Vec<String> = Vec::new();
+        for b in crate::platform::ledger::norm_data::parse(&data, "engine").unwrap() {
+            if b.version.code != VAT_UNIT_CODE_GOODS.code() {
+                continue;
+            }
+            let rows: Vec<UnitCodeGoodsRow> = serde_json::from_str(&b.version.value).unwrap();
+            phones.extend(
+                rows.into_iter()
+                    .filter(|r| r.kind == UnitCodeColumn::Imei)
+                    .map(|r| r.code),
+            );
+        }
+        phones.sort();
+        phones.dedup();
+        assert_eq!(phones, PHONE_CODES);
     }
 }

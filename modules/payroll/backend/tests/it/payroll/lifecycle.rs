@@ -56,6 +56,7 @@ fn metadata_is_complete_and_ukrainian() {
             ("hr.staff_schedule", "Штатний розпис"),
             ("hr.vacation_opening", "Введення залишків відпусток"),
             ("hr.salary_change", "Зміна окладів"),
+            ("hr.allowance_order", "Призначення / припинення доплати"),
             ("hr.vacation_schedule", "Графік відпусток"),
             ("hr.tck_notice", "Повідомлення до ТЦК"),
             // Ф5 and the military registration

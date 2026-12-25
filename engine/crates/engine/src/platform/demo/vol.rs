@@ -1,7 +1,7 @@
-//! The session contract of the volume layer: typed lists that the volume parts of the modules leave
+//! The session contract of the volume layer: the typed lists the volume parts of the modules leave
 //! for each other in the session, so a part never spells another module's codes. Each type knows
-//! its key ([`VolList::KEY`]). The session reads and writes the lists with [`Demo::vol`],
-//! [`Demo::vol_push`], [`Demo::vol_set`] and [`Demo::vol_take`] in creation order, which is the
+//! its key ([`VolList::KEY`]); the session reads and writes them with [`Demo::vol`],
+//! [`Demo::vol_push`], [`Demo::vol_set`] and [`Demo::vol_take`] — in creation order, which is the
 //! order of the generators.
 //!
 //! | Key | Set by | Read by |
@@ -9,16 +9,17 @@
 //! | `vol.customers` ([`VolCustomer`]) | mod-demo setup | trade, cash |
 //! | `vol.suppliers` ([`VolSupplier`]) | mod-demo setup | trade, cash |
 //! | `vol.items` ([`VolItem`]), `vol.services` ([`VolService`]) | mod-demo setup | trade, inventory, production, retail |
+//! | `vol.recipes` ([`VolRecipe`]) | mod-demo setup (the bakery) | production (the specifications) |
 //! | `vol.staff` ([`VolStaff`]) | mod-demo setup; payroll appends hires | payroll |
 //! | `vol.receivables` ([`Receivable`]) | trade on a sale or invoice | cash |
 //! | `vol.payables` ([`Payable`]) | trade on a receipt | cash |
-//! | `vol.retail_sales` ([`ZReport`]) | retail on a volume shop's Z-report | cash |
-//! | `vol.material_demand` ([`MaterialDemand`]) | production setup (the bakery's plan) | trade (material purchases) |
+//! | `vol.retail_sales` ([`ZReport`]) | retail on a Z-report of a volume shop | cash |
+//! | `vol.material_demand` ([`MaterialDemand`]) | production setup (the plan of the bakery) | trade (the purchases of materials) |
 //! | `opening.stock`, `opening.cash`, `opening.settlements` ([`OPENING_STOCK`] …) | mod-demo volume setup, payroll | the template's opening part |
 //!
 //! Roles of the volume objects (`demo.set_ref` / `demo.r`): `wh.vol.<n>`, `division.vol.<n>`,
 //! `bank.second` (see [`role`]). The existing `vat.incoming` list and [`super::TaxDue`] keep their
-//! meaning; in volume modes the cash part pays the dues with one payment per `(date, account, tax)`
+//! meaning; in volume modes the cash part pays the dues one payment per `(date, account, tax)`
 //! ([`super::aggregate_dues`]).
 
 use chrono::NaiveDate;
@@ -252,20 +253,34 @@ impl VolList for ZReport {
     const KEY: &'static str = "vol.retail_sales";
 }
 
-/// `vol.material_demand`: how much of a material a volume part plans to consume a month (the
-/// bakery's specifications × its batches). The purchases keep that much in stock, not only what was
-/// consumed: a batch is cut to the scarcest material, so consumption alone would shrink with the
-/// stock.
+/// `vol.material_demand`: what a volume part plans to consume of a material a month (the
+/// bakery's specifications × its batches): the purchases keep that much in stock, not only what
+/// was consumed (a batch is cut to the scarcest material, so the consumption alone would shrink
+/// with the stock); a material of a recipe ([`VolRecipe`]) too.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MaterialDemand {
     pub item: Id,
-    /// The quantity a month at the scale of the mode.
+    /// The quantity a month at the scale of the mode; in a recipe — of 100 pieces.
     pub qty: Qty,
 }
 
 impl VolList for MaterialDemand {
     const KEY: &'static str = "vol.material_demand";
+}
+
+/// `vol.recipes`: what a volume product is made of — the materials of 100 pieces, the main one
+/// first (the specification of the production part).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VolRecipe {
+    pub product: Id,
+    /// The materials with their quantities of 100 pieces, in the units of their cards.
+    pub materials: Vec<MaterialDemand>,
+}
+
+impl VolList for VolRecipe {
+    const KEY: &'static str = "vol.recipes";
 }
 
 impl Demo<'_, '_> {

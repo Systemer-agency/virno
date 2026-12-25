@@ -80,8 +80,8 @@
       }
     },
     {
-      "name": "У документі — «подано» з квитанцією 9271503348",
-      "description": "Сценарій «Декларацію ЄП позначено поданою в документі — «подано» в «Регламентованій звітності», у податковому календарі ФОП і на панелі», крок 5 «У документі — «подано» з квитанцією 9271503348»",
+      "name": "Декларація з податку на нерухоме майно — подано 20.02.2026",
+      "description": "Сценарій «Річні декларації з землі, нерухомості й транспорту за 2026 рік позначають поданими 20.02.2026 — календар «виконано»; нова ділянка травня лишається окремим обов'язком», крок 4 «Декларація з податку на нерухоме майно — подано 20.02.2026»",
       "params": [
         {
           "name": "org",
@@ -89,15 +89,15 @@
         },
         {
           "name": "form",
-          "value": "F0103309"
+          "value": "J0302108"
         },
         {
           "name": "period",
-          "value": "2026-Y"
+          "value": "2026"
         },
         {
-          "name": "document",
-          "value": "$y"
+          "name": "key",
+          "value": "$kyiv"
         },
         {
           "name": "filed",
@@ -105,33 +105,27 @@
         },
         {
           "name": "filedOn",
-          "value": "2027-02-02"
-        },
-        {
-          "name": "receipt",
-          "value": "9271503348"
+          "value": "2026-02-20"
         }
       ],
       "result": {
         "name": "result",
         "value": {
-          "form": "F0103309",
+          "form": "J0302108",
           "period": "2026-Y",
+          "key": "$kyiv",
           "state": "FILED",
           "stateLabel": "подано",
-          "filedOn": "2027-02-02",
-          "receipt": "9271503348",
+          "filedOn": "2026-02-20",
           "filedBy": "MARK",
           "docState": "ORIGINAL",
-          "documents": [
-            "$y"
-          ],
+          "marked": true,
           "filings": 1
         }
       },
       "x-source": {
-        "case": "regforms/filing-fact-from-fop-declaration",
-        "step": 5,
+        "case": "local-taxes/annual-declarations-marked-filed-in-february",
+        "step": 4,
         "implicit": false
       }
     }

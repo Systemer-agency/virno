@@ -23,7 +23,9 @@ use engine::typed::{
     TypedRow,
 };
 
-use crate::invoices::documents::common::{adjusted_invoice, adjustment_contract, vat_tax_ref};
+use crate::invoices::documents::common::{
+    adjusted_invoice, adjustment_contract, number_notices, vat_tax_ref,
+};
 use crate::invoices::documents::incoming_tax_invoice::IncomingTaxInvoice;
 use crate::invoices::documents::rows::{self, InvoiceRow, InvoiceTables, InvoiceTotals, ROWS};
 use crate::invoices::documents::tax_adjustment::{self, Effect};
@@ -181,6 +183,13 @@ pub fn returned_rows(
     Ok(out)
 }
 
+/// The day an incoming adjustment was registered in ЄРПН: its «Дата реєстрації», else the date of
+/// the document (the default of the field, `fill`).
+pub fn registered_on(doc: &Document) -> Result<Date> {
+    // saturate: a blank date of the registration is the date of the document (`fill`)
+    Ok(doc.header.read(H.registration_date)?.unwrap_or(doc.date))
+}
+
 /// The posted incoming adjustments of the supplier's tax invoice `invoice` dated through
 /// `through`, in the order of their dates.
 pub fn adjustments_of(
@@ -244,18 +253,15 @@ impl IncomingTaxAdjustment {
         for source in returned_purchases(src)? {
             // Reads the registrations «на підставі» the purchase through the index of the base and
             // takes the latest one.
-            if let Some(d) = ctx
-                .documents_based_on(&source)?
-                .into_iter()
-                .rev()
-                .find(|d| {
-                    d.doc_type == INCOMING
-                        && d.org == src.org
-                        && d.status == DocStatus::Posted
-                        && !d.deletion_mark
-                })
-            {
-                return Ok(Some(d));
+            for d in ctx.documents_based_on(&source)?.into_iter().rev() {
+                if d.doc_type == INCOMING
+                    && d.org == src.org
+                    && d.status == DocStatus::Posted
+                    && !d.deletion_mark
+                    && !crate::invoices::documents::incoming_tax_invoice::awaits(&d)?
+                {
+                    return Ok(Some(d));
+                }
             }
         }
         Ok(None)
@@ -515,6 +521,7 @@ impl DocumentType for IncomingTaxAdjustment {
         if phase != Phase::Commit || !out.shows_warnings() {
             return Ok(());
         }
+        number_notices(ctx, doc, "РК", out)?;
         if !doc.is_posted() || is_increase(doc)? {
             return Ok(());
         }
@@ -523,16 +530,27 @@ impl DocumentType for IncomingTaxAdjustment {
             crate::vat_return::queries::declaration::line15::return_credit(ctx, &doc.org, period)?
         {
             if let Some((_, _, vat)) = r.excluded.iter().find(|(id, _, _)| *id == doc.id) {
-                out.notice(Notice::new(
-                    VatNotice::IncomingDecreaseInLine15,
-                    format!(
-                        "Податковий кредит на {} за цим поверненням уже зменшено рядком 15 декларації за {} (пп. «б» пп. 192.1.1 ПКУ): у декларацію за {} цей розрахунок коригування не включається — ні в рядок 14, ні в додаток 1. Проводку Дт 644 Кт 641 на цю суму вже зроблено бухгалтерською довідкою до рядка 15 останнім днем місяця повернення, тож проводку розрахунку сторновано",
-                        crate::model::rates::money(*vat),
-                        // saturate: a row whose credit no return has reduced yet shows blank
-                        r.reduced_in.map(|p| p.label_ua()).unwrap_or_default(),
-                        period.label_ua()
-                    ),
-                ));
+                let vat = crate::model::rates::money(*vat);
+                // saturate: a row whose credit no return has reduced yet shows blank
+                let reduced_in = r.reduced_in.map(|p| p.label_ua()).unwrap_or_default();
+                let of = period.label_ua();
+                let entry =
+                    "Проводку Дт 644 Кт 641 на цю суму вже зроблено бухгалтерською довідкою";
+                out.notice(if r.in_line14.contains(&doc.id) {
+                    Notice::new(
+                        VatNotice::IncomingDecreaseInLine14,
+                        format!(
+                            "Розрахунок коригування зареєстровано до подання декларації за {reduced_in}: податковий кредит на {vat} зменшує рядок 14 тієї декларації (таблиця 2.2 додатка 1, графа 3.3; пп. «б» пп. 192.1.1 ПКУ; Порядок № 21, розд. V п. 4 пп. 3), у декларацію за {of} він не включається. {entry} останнім днем місяця зменшення, тож проводку розрахунку сторновано"
+                        ),
+                    )
+                } else {
+                    Notice::new(
+                        VatNotice::IncomingDecreaseInLine15,
+                        format!(
+                            "Податковий кредит на {vat} уже зменшено рядком 15 декларації за {reduced_in} (пп. «б» пп. 192.1.1 ПКУ): у декларацію за {of} цей розрахунок коригування не включається — ні в рядок 14, ні в додаток 1. {entry} до рядка 15 останнім днем місяця зменшення, тож проводку розрахунку сторновано"
+                        ),
+                    )
+                });
                 return Ok(());
             }
         }

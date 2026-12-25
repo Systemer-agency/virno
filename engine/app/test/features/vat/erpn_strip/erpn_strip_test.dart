@@ -19,12 +19,25 @@ FakeRpc _rpc({
   int? daysLeft = 26,
   bool buyerRegisters = false,
   JsonMap? businessState,
+  JsonMap penalty = const {},
 }) => standardRpc()
   ..onValue('meta.documentTypes', [...documentTypes, taxMeta])
-  ..onValue('doc.get', {
-    ...taxJson(erpn, daysLeft: daysLeft, buyerRegisters: buyerRegisters),
-    'businessState': ?businessState,
-  });
+  ..onValue('doc.get', () {
+    final doc = taxJson(
+      erpn,
+      daysLeft: daysLeft,
+      buyerRegisters: buyerRegisters,
+    );
+    final extra = doc['extra']! as JsonMap;
+    return {
+      ...doc,
+      'extra': {
+        ...extra,
+        'erpn': {...extra['erpn']! as JsonMap, ...penalty},
+      },
+      'businessState': ?businessState,
+    };
+  }());
 
 void main() {
   testWidgets('tax invoices show their ЄРПН state', (tester) async {
@@ -79,6 +92,28 @@ void main() {
       expect(strip, hidesTextContaining('-5'));
     },
   );
+
+  testWidgets('a late invoice that may be fined by the scale from the VAT: '
+      'both sums', (tester) async {
+    final app = await pumpApp(
+      tester,
+      _rpc(
+        daysLeft: -21,
+        penalty: {
+          'daysLate': 21,
+          'penalty': '1020.00',
+          'penaltyByScale': '5000.00',
+        },
+      ),
+      location: '/documents/$taxId',
+    );
+    expect(
+      app.documentForm.erpnStrip,
+      showsTextContaining(
+        'штраф 1\u00a0020,00 грн (за шкалою від суми ПДВ — 5\u00a0000,00 грн)',
+      ),
+    );
+  });
 
   testWidgets('registered tax invoices show the registration number', (
     tester,

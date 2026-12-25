@@ -117,7 +117,7 @@ impl Invariant for DeductionsMatchLedger {
                         let v = match engine::stored_id(Some(order), what)? {
                             Some(id) => match ctx.read.document_opt(&id)? {
                                 Some(d) => {
-                                    account_of(&d.header.text_at(DeductionOrderHeader::F.kind)?)
+                                    account_of(d.header.read(DeductionOrderHeader::F.kind)?)
                                         == engine::acc::WAGES.code()
                                 }
                                 None => false,
@@ -300,7 +300,7 @@ impl Invariant for DeductionLimits {
                     continue;
                 }
                 let withheld = r.get_amount("withheld")?;
-                match group_of(&r.text_at(DeductionLineRow::F.kind)?) {
+                match group_of(r.read(DeductionLineRow::F.kind)?) {
                     DeductionGroup::Voluntary => {}
                     DeductionGroup::Alimony | DeductionGroup::AlimonyDebt => {
                         alimony = true;

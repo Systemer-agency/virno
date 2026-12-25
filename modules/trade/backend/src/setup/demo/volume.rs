@@ -1,47 +1,46 @@
 //! The volume layer of trade («Sales», «Purchases»): two Day parts in every template that buy and
-//! sell for the template's volume master data, the lists `vol.customers`, `vol.suppliers`,
-//! `vol.items` and `vol.services` of `engine::demo::vol` (written by the volume setup of
-//! `mod-demo`). Without any of these lists the parts do nothing, so the story and the other
-//! modules' volume parts run without this layer.
+//! sell for the volume master data of the template — the lists `vol.customers`, `vol.suppliers`,
+//! `vol.items`, `vol.services` of `engine::demo::vol` (written by the volume setup of `mod-demo`).
+//! With none of them the parts do nothing, so the story and the other modules' volume parts run
+//! without this one.
 //!
 //! **Purchases of the day** (order [`PURCHASES`]):
 //! * goods receipts on working days, `profile.goods_receipts` a month (but every group at least
 //!   every two months, [`MAX_TURN`]): a group of items in turn (round robin over the groups of
-//!   `vol.items` that a goods supplier of `vol.suppliers` serves), from a supplier of the group.
-//!   There is a line for every item of the group below its reorder point, up to the stock that
-//!   covers the time until the group's next turn and half a month more. The demand of a month is
-//!   what the sales of the profile take from the item (the expected number of lines and packs by
-//!   the weight of the item) or, for an item another module consumes (materials of the bakery),
-//!   what it plans to consume (`vol.material_demand`) or what was consumed since the last receipt,
-//!   when that is more. On the first working day of the calendar every group is stocked once. The
-//!   cost is `VolItem::cost` with the price index and ±1.5 % of the lot, so the FIFO layers differ;
-//! * service receipts from the service suppliers, `profile.service_receipts` a month, to the
+//!   `vol.items` that a goods supplier of `vol.suppliers` serves), from a supplier of the group; a
+//!   line for every item of the group below its reorder point, up to the stock that covers the time
+//!   until the group's next turn and half a month more — the demand of a month is what the sales of
+//!   the profile take from the item (the expected number of lines and packs by the weight of the
+//!   item) or, for an item another module consumes (materials of the bakery), what it plans to
+//!   consume (`vol.material_demand`) or what was consumed since the last receipt, when that is
+//!   more. On the first working day of the calendar every group is stocked once. The cost is
+//!   `VolItem::cost` with the price index and ±1.5 % of the lot, so the FIFO layers differ;
+//! * receipts of services from the service suppliers, `profile.service_receipts` a month, to the
 //!   expense account of the expense item of the service group;
-//! * a return to a supplier every `profile.supplier_return_months` months (part of a line of a
+//! * a return to a supplier every `profile.supplier_return_months` months (a part of a line of a
 //!   receipt of the last month that is still in stock).
 //!
 //! **Sales of the day** (order [`SALES`]):
-//! * customer invoices (saved, not posted, like the story's). The sale follows «на підставі» the
-//!   invoice 1–3 days later, or 3–6 days later for a customer who prepays (`PayProfile::Prepay`),
-//!   whose prepayment is the first event;
-//! * direct sales: the rest of `profile.sales`. Customers are picked by their weights, 1–12 lines
-//!   by the weights of the items, quantities in packs (the bakery sells a share of the day's stock,
-//!   only products in stock, so its revenue follows the output). A line never takes more than the
-//!   stock of the day (`Demo::stock_on_hand`), and a sale with no line in stock is not made;
-//! * returns from customers: part of a line of a sale of the last 2–20 days.
+//! * customer invoices (saved, not posted — as the story's); the sale follows «на підставі» the
+//!   invoice 1–3 days later, for a customer who prepays (`PayProfile::Prepay`) 3–6 days later — the
+//!   prepayment is the first event;
+//! * direct sales: the rest of `profile.sales`; customers by their weights, 1–12 lines by the
+//!   weights of the items, quantities in packs (the bakery: a share of the stock of the day, only
+//!   the products in stock — its revenue follows the output); a line never takes more than the
+//!   stock of the day (`Demo::stock_on_hand`), a sale with no line in stock is not made;
+//! * returns from customers: a part of a line of a sale of the last 2–20 days.
 //!
 //! The counts of a month are the profile × the season (trade) × the scale of the mode
 //! (`Demo::scaled`), spread over the days by the weekday weights and the production calendar
 //! (`generators::calendar::spread`). The prices follow a price index revised every quarter by +2–4
-//! % (`trade.vol.price`), the customer's discount and, for a contract in a foreign currency, the
-//! НБУ rate of the day.
+//! % (`trade.vol.price`), the customer's discount and, for a contract in a currency, the НБУ rate
+//! of the day.
 //!
-//! **What it leaves**: `vol.receivables` for every sale (for a prepaying customer, for the
-//! invoice), `vol.payables` for every receipt, and an `IncomingInvoice`
-//! `{doc, kind: "vol", number, date}` for a receipt with VAT (its supplier's tax invoice, which the
-//! volume VAT part enters when the supplier registers it). A return lowers the receivable or
-//! payable still in the list; if it is already paid, the money stays as an advance
-//! (`creditAsAdvance`).
+//! **What it leaves**: `vol.receivables` for every sale (for a prepaying customer — for the
+//! invoice), `vol.payables` for every receipt, an `IncomingInvoice` `{doc, kind: "vol", date}` for
+//! a receipt with VAT (its supplier's tax invoice, entered by the volume VAT part when the supplier
+//! registers it). A return lowers the receivable or the payable still in the list; one paid stays
+//! an advance (`creditAsAdvance`).
 //!
 //! Determinism: the streams `trade.purchases`, `trade.services`, `trade.prices`, `trade.sales`; the
 //! objects from the session lists in their order; integers and decimals only.
@@ -382,7 +381,8 @@ struct PriceIndex {
 
 impl PriceIndex {
     fn per_mille(&self) -> u32 {
-        // saturate: the demo base: no index yet is 1000 per mille (the prices as listed)
+        // saturate: the demo database: with no index yet it is 1000 per mille (the prices as
+        // listed)
         self.per_mille.unwrap_or(1000)
     }
 }
@@ -661,7 +661,8 @@ fn demand(demo: &Demo<'_, '_>, b: &Buying<'_>, i: usize, on_hand: Decimal) -> De
     month.max(pack * Decimal::TWO)
 }
 
-/// A receipt of the items of group `g` below their reorder point; `false` when none is.
+/// A receipt for the items of group `g` that are below their reorder point; returns `false` if none
+/// is.
 fn goods_receipt(
     demo: &mut Demo<'_, '_>,
     b: &mut Buying<'_>,
@@ -704,7 +705,7 @@ fn goods_receipt(
         .set(f.counterparty, Ref::new(supplier.cp))
         .set(f.contract, Ref::new(supplier.contract))
         .set(f.warehouse, b.wh)
-        .set(f.supplier_number, number.clone())
+        .set(f.supplier_number, number)
         .set(f.supplier_date, b.today)
         .set(PricesFields::F.vat_mode, VatMode::Excluded)
         .set(f.due_date, days_after(b.today, supplier.pay_days));
@@ -716,7 +717,7 @@ fn goods_receipt(
             .table(PurchaseReceiptTables::F.goods, rows)
             .into(),
     )?;
-    let doc = leave_payable(demo, &supplier, &receipt, &number)?;
+    let doc = leave_payable(demo, &supplier, &receipt)?;
     remember(demo, RECENT_RECEIPTS, doc, b.today)?;
     for (item, qty) in after {
         b.marks
@@ -727,12 +728,7 @@ fn goods_receipt(
 
 /// What the organization owes for a receipt (`vol.payables`) and the supplier's tax invoice to
 /// enter ([`engine::demo::IncomingInvoice`], when the receipt has VAT); the receipt's id.
-fn leave_payable(
-    demo: &mut Demo<'_, '_>,
-    supplier: &VolSupplier,
-    receipt: &Value,
-    number: &str,
-) -> Result<Id> {
+fn leave_payable(demo: &mut Demo<'_, '_>, supplier: &VolSupplier, receipt: &Value) -> Result<Id> {
     let doc = id_of(receipt)?;
     let date = demo.today_of_run();
     let totals = &receipt["totals"];
@@ -745,7 +741,7 @@ fn leave_payable(
     })?;
     if amount_of(totals, "vat")?.is_positive() {
         // A hand-over to the VAT part, not a body of a document.
-        super::leave_numbered_incoming(demo, doc, number, date)?;
+        super::leave_dated_incoming(demo, doc, date)?;
     }
     Ok(doc)
 }
@@ -831,7 +827,7 @@ fn service_receipts(
         let header = Body::new()
             .set(f.counterparty, Ref::new(supplier.cp))
             .set(f.contract, Ref::new(supplier.contract))
-            .set(f.supplier_number, number.clone())
+            .set(f.supplier_number, number)
             .set(f.supplier_date, today)
             .set(PricesFields::F.vat_mode, VatMode::Excluded)
             .set(f.due_date, days_after(today, supplier.pay_days));
@@ -846,7 +842,7 @@ fn service_receipts(
                 .table(PurchaseReceiptTables::F.services, [row])
                 .into(),
         )?;
-        leave_payable(demo, &supplier, &receipt, &number)?;
+        leave_payable(demo, &supplier, &receipt)?;
     }
     Ok(())
 }
@@ -1192,8 +1188,9 @@ fn direct_sale(demo: &mut Demo<'_, '_>, s: &Selling<'_>, rng: &mut DemoRng) -> R
     after_sale(demo, s, &sale, &c, Some((due, c.pay_profile)))
 }
 
-/// What the customer owes for a sale (`receivable` — its due date and profile; `None` for a
-/// prepaid invoice, whose receivable is the invoice's) and the sale for a later return.
+/// Records what the customer owes for a sale (`receivable` is its due date and profile; `None` for
+/// a prepaid invoice, whose receivable belongs to the invoice) and keeps the sale for a later
+/// return.
 fn after_sale(
     demo: &mut Demo<'_, '_>,
     s: &Selling<'_>,
@@ -1232,9 +1229,10 @@ fn invoice(demo: &mut Demo<'_, '_>, s: &Selling<'_>, rng: &mut DemoRng) -> Resul
     let Some((tables, _)) = lines(demo, s, rng, &c)? else {
         return Ok(());
     };
-    // a new customer's first order is shipped before it pays: an advance on a contract with no
-    // shipment yet would leave its tax invoice without the goods to describe (the first event is
-    // the payment, п. 187.1 ПКУ; the generator takes the goods of the contract's nearest shipment)
+    // A new customer's first order is shipped before the customer pays. An advance on a contract
+    // with no shipment yet would leave its tax invoice without goods to describe (the first event
+    // is the payment, п. 187.1 ПКУ; the generator takes the goods of the contract's nearest
+    // shipment).
     let shipped: BTreeSet<Id> = load(demo, SHIPPED)?;
     let prepaid = c.pay_profile == PayProfile::Prepay && shipped.contains(&c.cp);
     let due = days_after(s.today, if prepaid { 2 } else { 5 });

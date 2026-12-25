@@ -25,16 +25,23 @@
 //!
 //! **Increase of the price** (`kind = INCREASE`, a later revision of the price agreed by the
 //! parties, п. 192.1 ПКУ; Порядок № 1307, п. 21, 23): the row amounts are the increase (after −
-//! before). The entries are Dt 361 Ct 70x for the increase with VAT and Dt 70x Ct 643 for its VAT,
-//! with `settlements` (+) and `vat_events` (out, `PRICE_INCREASE`, `attrs.sale`): `mod-vat` issues
-//! a «Розрахунок коригування» that increases the liabilities of the sale's tax invoice (registered
-//! by the supplier). The quantity of goods changes only with «Повернення товарів від покупця»,
+//! before). The entries are Dt 361 Ct 70x for the increase with VAT and Dt 70x Ct 641 for its VAT
+//! (Ct 643 for the part an earlier payment of the buyer covers, with Dt 681 Ct 361: its liability
+//! arose on the date of that payment), with `settlements` (+) and `vat_events` (out,
+//! `PRICE_INCREASE`, `attrs.sale`): `mod-vat` issues a «Розрахунок коригування» that increases the
+//! liabilities of the sale's tax invoice (registered by the supplier). The quantity of goods
+//! changes only with «Повернення товарів від покупця»,
 //! which brings the goods back to the warehouse at cost.
+//!
+//! **The difference of a price in the equivalent of a foreign currency** (`equivalentDifference`,
+//! [`equivalent`]): the same change on the payment date, booked on 719 (Dt 361 Ct 719, Dt 719 Ct
+//! 641) or 949 (Dt 949 Ct 361, Dt 643 Ct 949), not on the revenue.
 //!
 //! The metadata are in `meta.rs`, the states of the rows of a sale after its adjustments and
 //! returns in [`lines`], the checks in `invariants.rs` and `warnings.rs`, the posting in
 //! `posting.rs`.
 
+pub(crate) mod equivalent;
 mod invariants;
 pub mod lines;
 mod meta;
@@ -55,7 +62,7 @@ use engine::prelude::*;
 
 use super::common::rows::LineDraft;
 use super::common::{GOODS, LineAmounts, SERVICES, copy_header, doc_vat_mode, line_no};
-use super::model::{LineFields, TradeTotals};
+use super::model::{LineFields, TradeTotals, VatMode};
 use super::sales_invoice::SalesInvoice;
 use engine::typed::{DocDraft, FromBasis, Link, Remainder, Taken, TypedRow};
 use kernel::CurAmount;
@@ -310,6 +317,20 @@ impl DocumentType for SalesAdjustmentType {
                 }
             }
         }
+        // The direction of a difference of the equivalent of the price is that of its rates.
+        if equivalent::is_difference(&doc.header)?
+            && let Some(sale) = sale_of(ctx, doc)?
+            && let Ok(rates) = equivalent::rates(ctx, &doc.header, &sale, doc.date)?
+        {
+            doc.header.write(
+                SalesAdjustmentHeader::F.kind,
+                if rates.raises() {
+                    AdjustmentKind::Increase
+                } else {
+                    AdjustmentKind::Decrease
+                },
+            );
+        }
         let mode = doc_vat_mode(ctx, doc)?;
         let rates = engine::vat::VatRates::on(ctx, doc.date)?;
         let increase = is_increase(doc)?;
@@ -417,36 +438,52 @@ impl engine::vat::supply::SupplyLines for SalesAdjustment {
         use engine::vat::supply::LineChange;
         let typed = doc_in::<SalesAdjustment>(doc.clone(), &Currencies::of(ctx))?;
         let tables = SalesAdjustmentTables::F;
-        // The change with VAT of the row («Усього зміни з ПДВ», in the contract currency).
-        let change_of = |table: &str, row: usize| -> Option<CurAmount> {
+        // The change with VAT of the row («Усього зміни з ПДВ», in the contract currency), its
+        // price before and after.
+        let change_of = |table: &str, row: usize| -> Option<(CurAmount, Option<Price>, Price)> {
             if table == tables.goods.name() {
-                typed.tables.goods.get(row).map(|r| r.change.total)
+                let r = typed.tables.goods.get(row)?;
+                Some((r.change.total, r.price_before, r.price))
             } else if table == tables.services.name() {
-                typed.tables.services.get(row).map(|r| r.change.total)
+                let r = typed.tables.services.get(row)?;
+                Some((r.change.total, r.price_before, r.price))
             } else {
                 None
             }
         };
+        // Prices with VAT are not the prices of a tax invoice (графа 7 — «без урахування ПДВ»),
+        // prices in a currency — not in hryvnias.
+        let net_prices = matches!(
+            typed.header.vat_mode,
+            Some(VatMode::Excluded | VatMode::None)
+        ) && engine::fx::foreign_currency(ctx, &typed.header.contract.id())?
+            .is_none();
         let mut out = Vec::new();
         for mut line in engine::vat::supply::item_lines(ctx, doc, &[])? {
-            let change = change_of(&line.table, line.row)
-                .ok_or_else(|| {
+            let (change, price_before, price) =
+                change_of(&line.table, line.row).ok_or_else(|| {
                     engine::error::Error::internal(format!(
                         "Коригування реалізації: немає рядка {} таблиці «{}»",
                         line.row + 1,
                         line.table
                     ))
-                })?
-                .amount()
-                .abs();
+                })?;
+            let change = change.amount().abs();
             if change.is_zero() {
                 continue;
             }
             line.weight = kernel::Exact::from(change);
-            line.net_price = None;
             if line.change == LineChange::Supply {
                 line.change = LineChange::Price;
             }
+            // The change of the price the parties agreed on, not the change of the amount per unit:
+            // 0,125 кг × (218,37 − 200,03) = 2,30, and 2,30 / 0,125 = 18,40.
+            line.net_price = match (line.change, price_before) {
+                (LineChange::Price, Some(before)) if net_prices => {
+                    Some(Price::new((before.decimal() - price.decimal()).abs()))
+                }
+                _ => None,
+            };
             out.push(line);
         }
         Ok(out)
@@ -576,7 +613,14 @@ pub(crate) fn derive_row_from_sale(
     if scope.field == g.qty.name() {
         r.write(g.qty, state.qty);
     } else if scope.field == g.price.name() {
-        r.write(g.price, state.price);
+        let price = if equivalent::is_difference(scope.header)? {
+            equivalent::price_after(ctx, scope.header, &sale, &view, *state)?
+        } else {
+            None
+        };
+        // saturate: the price before until the rates of the difference are known (the posting names
+        // them)
+        r.write(g.price, price.unwrap_or(state.price));
     }
     Ok(r.remove(scope.field))
 }

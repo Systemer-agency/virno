@@ -4,7 +4,8 @@
 //! [`Access::Resolve`]), after `CallTx::begin` and before the handler.
 //!
 //! A param that the check needs but the call lacks is not a rejection: input validation returns
-//! 1001 (D05 keeps the targets among the required params). An `id` of no stored object is not a
+//! 1001 (D05 keeps the targets among the required params). One that is a number or a boolean is refused here
+//! ([`text_param`]): the validation would turn it into one after the check. An `id` of no stored object is not a
 //! rejection either: the handler returns 1004 (a `uuid` cannot be guessed, so the difference
 //! reveals nothing). An `id` of a type the caller may not read gets 1007, without its number, date
 //! or sum.
@@ -33,6 +34,59 @@ fn text<'v>(params: &'v Value, path: &str) -> Option<&'v str> {
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|s| !s.is_empty())
+}
+
+/// [`text`] of a param an access check reads, refused (1001) when it is a number or a boolean: the
+/// input rules turn those into a text, so the handler would run on an object that the check took
+/// for «not given». An array or an object is no text for the rules either, so it is left to them,
+/// with every other error of the input.
+pub(crate) fn text_param<'v>(params: &'v Value, path: &str) -> Result<Option<&'v str>> {
+    match param(params, path) {
+        Some(Value::Bool(_) | Value::Number(_)) => Err(not_a_text(path)),
+        None | Some(Value::Null | Value::String(_) | Value::Array(_) | Value::Object(_)) => {
+            Ok(text(params, path))
+        }
+    }
+}
+
+fn not_a_text(path: &str) -> Error {
+    Error::field(path, format!("Параметр «{path}» має бути текстом"))
+}
+
+/// Refuses a call whose access target ([`Target`], [`Subject`]) is named by a number or a boolean
+/// ([`text_param`]), for every caller, before any permission is looked at. A `switch` param of
+/// another type needs the permissions of all its rows, so it needs no refusal.
+fn refuse_untyped_target(access: &Access, params: &Value) -> Result<()> {
+    match *access {
+        Access::SelfOr(_, Subject::User(p) | Subject::Via(p, _)) => text_param(params, p).map(drop),
+        Access::Document(_, t, _)
+        | Access::Catalog(_, t, _)
+        | Access::Owner(_, t)
+        | Access::Report(t)
+        | Access::Object(_, _, t) => match t {
+            Target::Fixed(_) => Ok(()),
+            Target::Param(p) | Target::Id(p) | Target::Via(p, _) => text_param(params, p).map(drop),
+            Target::Codes(p) => match param(params, p) {
+                Some(Value::Array(items)) => {
+                    match items.iter().position(|i| i.is_number() || i.is_boolean()) {
+                        Some(i) => Err(not_a_text(&format!("{p}[{i}]"))),
+                        None => Ok(()),
+                    }
+                }
+                _ => text_param(params, p).map(drop),
+            },
+            Target::Body(p) => {
+                text_param(params, &format!("{p}.id"))?;
+                text_param(params, &format!("{p}.type")).map(drop)
+            }
+        },
+        Access::Anonymous
+        | Access::Public
+        | Access::Special(_)
+        | Access::Processor(..)
+        | Access::Switch(..)
+        | Access::Resolve(_) => Ok(()),
+    }
 }
 
 /// The codes of a [`Target::Codes`]: a string or a list of strings; if there are none, the method
@@ -129,6 +183,7 @@ pub(crate) fn check_static(
     params: &Value,
     me: &kernel::Id,
 ) -> Result<()> {
+    refuse_untyped_target(access, params)?;
     if view.is_all() {
         return Ok(());
     }

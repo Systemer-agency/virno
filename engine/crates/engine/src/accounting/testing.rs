@@ -22,6 +22,7 @@
               feature `test-stubs`), so that the tests of every crate share it"
 )]
 
+use std::process::Command;
 use std::sync::Arc;
 
 use chrono::NaiveDate;
@@ -346,6 +347,28 @@ pub fn write_ctx_of<'a>(
     WriteCtx::with_actor(app, conn, actor)
 }
 
+/// The database of an earlier release updated by this one with everything through `last` closed or
+/// filed: the start of the changed `rule` ([`crate::rule_start`]) for `org`, as the seeder of the
+/// rule records it.
+pub fn updated_with_rule(
+    app: &App,
+    conn: &Connection,
+    org: &Id,
+    rule: &str,
+    last: NaiveDate,
+) -> Result<()> {
+    let mut ctx = write_ctx(app, conn);
+    crate::rule_start::record(
+        &mut ctx,
+        org,
+        rule,
+        kernel::dates::next_day(last),
+        Some(last),
+    )?;
+    ctx.run_calculators()?;
+    ctx.check_invariants()
+}
+
 /// A simple migration of a later version (`store::Migration::generated`) for tests of database
 /// upgrades. Its text is generated now from the declarations of `tables` over an empty schema
 /// (`store::schema::missing_generated`, the generator that a product migration runs once and keeps
@@ -594,6 +617,57 @@ impl<'a> Raw<'_, 'a> {
 
 /// Default "today" of the harness.
 pub const TEST_TODAY: (i32, u32, u32) = (2026, 3, 15);
+
+/// The most memory the process took over what it held before `work`, in bytes, and the result of
+/// `work`: a test of a reader of files keeps a small hostile file from taking gigabytes. The kernel
+/// counts the pages of the whole process, so a test whose neighbours take much memory measures in a
+/// process of its own ([`in_own_process`]). `None` where the kernel does not say
+/// (outside Linux).
+pub fn peak_memory_of<T>(work: impl FnOnce() -> T) -> (T, Option<u64>) {
+    let status = |key: &str| -> Option<u64> {
+        let text = std::fs::read_to_string("/proc/self/status").ok()?;
+        let line = text.lines().find_map(|l| l.strip_prefix(key))?;
+        let kib: u64 = line.trim().strip_suffix("kB")?.trim().parse().ok()?;
+        Some(kib * 1024)
+    };
+    // `5` resets the peak of the process to what it holds now (proc(5), `clear_refs`).
+    let reset = std::fs::write("/proc/self/clear_refs", "5").is_ok();
+    let before = status("VmRSS:").filter(|_| reset);
+    let out = work();
+    let peak = before
+        .zip(status("VmHWM:"))
+        .map(|(before, peak)| peak.saturating_sub(before));
+    (out, peak)
+}
+
+/// Runs `work` of the test `name` of the module `module` (`module_path!()`) in a process of its own:
+/// the test binary starts itself with this one test, and the outcome of that process is the outcome
+/// of the test. What a test measures of its process is then its own work alone, under
+/// `cargo test` as under nextest.
+#[track_caller]
+pub fn in_own_process(module: &str, name: &str, work: impl FnOnce()) {
+    const CHILD: &str = "TEST_IN_OWN_PROCESS";
+    // libtest names a test without the crate.
+    let (_, path) = module
+        .split_once("::")
+        .expect("a test stands in a module of its crate");
+    let test = format!("{path}::{name}");
+    if std::env::var(CHILD).is_ok_and(|v| v == test) {
+        return work();
+    }
+    let out = Command::new(std::env::current_exe().expect("the test binary"))
+        .args([test.as_str(), "--exact", "--nocapture", "--test-threads=1"])
+        .env(CHILD, &test)
+        .output()
+        .expect("the test binary starts");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    // A name that matches no test would pass without running anything.
+    assert!(
+        out.status.success() && stdout.contains("1 passed"),
+        "{test} in its own process:\n{stdout}\n{stderr}"
+    );
+}
 
 /// Date helper: `date("2026-03-15")`. Panics on malformed input (tests only).
 pub fn date(s: &str) -> NaiveDate {

@@ -60,6 +60,11 @@ pub fn register(m: &mut ModuleBuilder<'_>) {
         crate::hr::model::catalogs::work_schedule::seed_defaults,
     ));
     m.seed(Seed::run("payroll.catalogs", seed::seed));
+    crate::model::changed_rules::register(m);
+    m.seed(Seed::run(
+        "payroll.accrual_kinds_allowance_evening_gig_break",
+        crate::payroll::model::catalogs::accrual_kind::standard::seed_kinds,
+    ));
     // Sample documents for `ledgerd print-samples`.
     m.contribute::<::print::samples::Samples>(::print::samples::sample(
         samples::TYPES,

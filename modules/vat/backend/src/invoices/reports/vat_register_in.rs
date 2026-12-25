@@ -61,6 +61,10 @@ impl Report for RegisterIn {
         let h = IncomingTaxInvoiceHeader::F;
         let mut totals = (Amount::ZERO, Amount::ZERO, Amount::ZERO);
         for d in docs {
+            // An invoice not registered in ЄРПН yet gives no credit: the journal shows its state.
+            if crate::invoices::documents::incoming_tax_invoice::awaits(&d)? {
+                continue;
+            }
             // A decrease shows its totals with «−»; a change of the nomenclature already holds them
             // signed.
             let decrease = d.doc_type == INCOMING_ADJUSTMENT

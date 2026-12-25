@@ -24,6 +24,7 @@ class ErpnInfo {
     this.daysLeft,
     this.daysLate = 0,
     this.penalty,
+    this.penaltyByScale,
     this.buyerRegisters = false,
   });
 
@@ -40,6 +41,7 @@ class ErpnInfo {
       daysLeft: r.optInt('daysLeft'),
       daysLate: r.intOr('daysLate', 0),
       penalty: r.optDecimal('penalty'),
+      penaltyByScale: r.optDecimal('penaltyByScale'),
       buyerRegisters: r.boolOr('buyerRegisters', false),
     );
   }
@@ -54,6 +56,11 @@ class ErpnInfo {
   final int? daysLeft;
   final int daysLate;
   final String? penalty;
+
+  /// The penalty by the general scale from the VAT, which the tax authority may
+  /// apply instead of [penalty] (the consolidated invoice on the excess of the
+  /// tax base, п. 120-1.1 ПКУ); `null` for the other documents.
+  final String? penaltyByScale;
 
   /// A decreasing adjustment that the buyer registers (п. 192.1.2 ПКУ): its
   /// deadline runs from when the buyer receives it. For one not sent yet, it is
@@ -302,6 +309,7 @@ class ErpnSubmitResult {
     this.deadline,
     this.daysLate = 0,
     this.penalty,
+    this.penaltyByScale,
     this.seaShortage,
     this.registeredAt,
     this.warnings = const [],
@@ -317,6 +325,7 @@ class ErpnSubmitResult {
       deadline: r.optString('deadline'),
       daysLate: r.intOr('daysLate', 0),
       penalty: r.optDecimal('penalty'),
+      penaltyByScale: r.optDecimal('penaltyByScale'),
       seaShortage: r.optDecimal('seaShortage'),
       registeredAt: r.optString('registeredAt'),
       warnings: r.notices('warnings'),
@@ -330,6 +339,9 @@ class ErpnSubmitResult {
   final String? deadline;
   final int daysLate;
   final String? penalty;
+
+  /// The penalty by the general scale from the VAT ([ErpnInfo.penaltyByScale]).
+  final String? penaltyByScale;
 
   /// Missing registration limit of СЕА ПДВ when the document was not
   /// accepted for it.

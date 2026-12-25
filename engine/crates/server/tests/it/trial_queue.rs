@@ -723,12 +723,15 @@ async fn a_computation_under_writes_gives_way_after_its_patience() {
     // The computation takes a second: a short one could end between two writes of a slow machine.
     let (n, _) = long_rows(&c).await;
     let stop = AtomicBool::new(false);
-    let writers = join_all((0..2).map(|w| {
+    // Four of them: with two, on a loaded machine both were at times between their calls, the
+    // queue was empty, and the computation rightly answered instead of giving way.
+    const WRITERS: usize = 4;
+    let writers = join_all((0..WRITERS).map(|w| {
         let (c, stop, posted) = (&c, &stop, &t.posted);
         async move {
             let mut done = 0usize;
             while !stop.load(Ordering::SeqCst) {
-                let doc = &posted[(w + 2 * done) % posted.len()];
+                let doc = &posted[(w + WRITERS * done) % posted.len()];
                 let (v, _) = timed(c, "doc.post", json!({"id": doc})).await;
                 assert!(v.get("error").is_none(), "doc.post: {v:#}");
                 done += 1;

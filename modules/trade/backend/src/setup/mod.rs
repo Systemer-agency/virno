@@ -20,6 +20,10 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
         m.predefined(catalog, [code]);
     }
     m.seed(Seed::run("trade.return_items", seed::seed));
+    m.seed(Seed::run(
+        "trade.price_equivalent_items",
+        seed::seed_equivalent_items,
+    ));
     m.norms(crate::rules::offset_within_limitation::NORM_DEFS);
     m.norms(crate::model::norms::NORM_DEFS);
     // Their built-in versions, compiled in.

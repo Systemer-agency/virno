@@ -1,5 +1,6 @@
 //! Primary register `fop.income_src` «Записи книги обліку доходів (вручну)»: the records of the
-//! document «Запис книги обліку доходів» the calculator `fop.income` reads.
+//! document «Запис книги обліку доходів» and of the calculator `fop.commission_income` (the income
+//! from a commission agent that no money shows) the calculator `fop.income` reads.
 
 use engine::kinds::{Counterparty, Kved};
 use engine::prelude::*;

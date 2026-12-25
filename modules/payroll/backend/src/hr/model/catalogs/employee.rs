@@ -23,7 +23,7 @@ use kernel::Percent;
 use crate::hr::model::catalogs::work_schedule::WorkSchedule;
 use crate::hr::model::work_rate::WorkRate;
 use crate::model::settings::WORK_RATE_MAX;
-use crate::payroll::SICK_PERCENTS;
+use crate::payroll::{SICK_PERCENTS, SickPercent};
 
 mod checks;
 use checks::explicit_account;
@@ -239,6 +239,18 @@ pub enum PayType {
     Salary,
     #[value(code = "HOURLY", label = "Погодинна тарифна ставка")]
     Hourly,
+}
+
+/// Why the card has 100 % of the sick pay: the confirmation of the accountant for the check of the
+/// closing (`hr.sick_percent_unconfirmed`).
+#[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SickPayGround {
+    /// п. 4 ч. 1 ст. 17 Закону № 1105-XIV, by the register of the insured persons.
+    #[value(code = "TENURE", label = "Страховий стаж понад 8 років")]
+    Tenure,
+    /// п. 5 ч. 1 ст. 17: regardless of the tenure.
+    #[value(code = "PRIVILEGE", label = "Пільгова категорія, незалежно від стажу")]
+    Privilege,
 }
 
 /// Kinds of rights to annual additional vacations (Закон «Про відпустки» ст. 7, 8, 16-2, 19; Закон
@@ -811,6 +823,13 @@ pub struct EmployeeTerms {
         facet = F_PAY
     )]
     pub sick_pay_percent: Option<String>,
+    #[field(
+        label = "Підстава 100 %",
+        visible_when(Condition::field_in(Self::F.sick_pay_percent, &[SickPercent::Full.code()])),
+        hint = "Чому 100 %: стаж понад 8 років або пільгова категорія (п. 4, 5 ч. 1 ст. 17 Закону № 1105-XIV). Порожньо — закриття місяця нагадає перевірити, якщо стаж не внесено",
+        facet = F_PAY
+    )]
+    pub sick_pay_ground: Option<SickPayGround>,
     #[field(
         label = "Базовий місяць індексації",
         hint = "Порожньо — індексація автоматично не нараховується (Порядок № 1078)",

@@ -796,14 +796,14 @@ pub fn part_after_taxes_t(
     c.because(v, reason)
 }
 
-/// An overflow of a deduction amount panics, as in every operation of [`Calc`]
-/// (`kernel::trace::calc`): payroll amounts are far below the range of a decimal.
+/// An overflow of the amounts of a payroll: a panic, as of every operation of [`Calc`]
+/// (`kernel::trace::calc`) — the amounts of a payroll are far below the range of a decimal.
 #[expect(
     clippy::panic,
     reason = "an overflow of decimals panics in every operation of Calc; the amounts of a payroll do not reach it"
 )]
-fn overflow(e: &KernelError) -> ! {
-    panic!("deductions: the amounts overflow: {e}")
+pub(crate) fn overflow(e: &KernelError) -> ! {
+    panic!("payroll: the amounts overflow: {e}")
 }
 
 /// `taxes × part / taxable` of [`alimony_net_t`].
@@ -876,19 +876,56 @@ pub fn alimony_share_t(
     (v, false)
 }
 
-/// A provisional decision: what an alimony order has withheld above the amounts due, over all its
-/// months up to and including this one. It is `max(withheld − due, 0)` of the running totals
-/// (`prev_*` are the months before; `due` and `withheld` are this month's, with the separate
-/// payments of the month included). It is not returned and not taken off the alimony of any month;
-/// a later shortfall uses it up: 1 400,00 withheld above in October is still 1 400,00 after a full
-/// November and 550,00 after a December short of 850,00.
-pub fn alimony_overpaid(
-    prev_due: Amount,
-    prev_withheld: Amount,
-    due: Amount,
-    withheld: Amount,
-) -> Amount {
-    (prev_withheld + withheld - prev_due - due).max_of(Amount::ZERO)
+/// What an order of alimony owes and what it has withheld above the amounts due before a month,
+/// month by month (СК ст. 195 ч. 3: the debt is counted by the executor): the shortfall of a month becomes
+/// arrears (Закон № 1404-VIII, ст. 71 ч. 6 абз. 2) that only a later withholding covers; the
+/// overpayment of another month never lessens it — the employer does not set the claims of alimony
+/// off (ЦК ст. 602 ч. 1 п. 2), only the executor's calculation of the arrears may take all the
+/// sums paid into account (ст. 71 ч. 3, 4; СК ст. 195 ч. 3).
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct AlimonyBalance {
+    /// Not withheld yet: carried to the next month.
+    pub arrears: Amount,
+    /// Withheld above the amounts due, of all the months: only named, never set off.
+    pub overpaid: Amount,
+    /// The arrears of the run of the months that gave `arrears` start with: the executor's
+    /// calculation, else nothing.
+    pub start: Amount,
+    /// Due in the months of the run.
+    pub due: Amount,
+    /// Withheld in the months of the run.
+    pub withheld: Amount,
+}
+
+impl AlimonyBalance {
+    /// The arrears calculated by the executor (ст. 71 ч. 3, 4 Закону № 1404-VIII): the months
+    /// before the date of the calculation, their overpayments included, are in it.
+    pub fn calculated(debt: Amount) -> Self {
+        AlimonyBalance {
+            arrears: debt,
+            start: debt,
+            ..AlimonyBalance::default()
+        }
+    }
+
+    /// The balance after a month with `due` and `withheld`: what is withheld above the arrears and
+    /// the amount due is an overpayment, and a new run starts from zero.
+    #[must_use]
+    pub fn after(self, due: Amount, withheld: Amount) -> Self {
+        let left = self.arrears + due - withheld;
+        if left.is_positive() {
+            return AlimonyBalance {
+                arrears: left,
+                due: self.due + due,
+                withheld: self.withheld + withheld,
+                ..self
+            };
+        }
+        AlimonyBalance {
+            overpaid: self.overpaid - left,
+            ..AlimonyBalance::default()
+        }
+    }
 }
 
 /// `round2(base × percent / 100)`: the trade union dues, a percentage deduction.
@@ -1326,33 +1363,48 @@ mod tests {
         assert_eq!(v.amount(), a("6930.00"));
     }
 
-    /// The example: 1 400,00 withheld above in October, a full November, a December short of 850,00
-    /// (3 000,00 of 3 850,00) and a full January give 1 400,00, 1 400,00, 550,00, 550,00. The
-    /// formula is not `this month above + the months before above`: that one would keep 1 400,00 in
-    /// December.
+    /// An example: 1 400,00 above in October, a full November, a
+    /// December short of 850,00 (3 000,00 of 3 850,00): the shortfall is carried in full, the
+    /// overpayment is not set off; January withholds 4 700,00.
     #[test]
-    fn alimony_overpaid_is_used_up_by_a_later_shortfall() {
+    fn the_overpayment_of_alimony_does_not_cover_a_later_shortfall() {
         let months = [
-            ("525", "1925", "1400"),
-            ("3850", "3850", "1400"),
-            ("3850", "3000", "550"),
-            ("3850", "3850", "550"),
+            ("525", "1925", "0", "1400"),
+            ("3850", "3850", "0", "1400"),
+            ("3850", "3000", "850", "1400"),
+            ("3850", "4700", "0", "1400"),
         ];
-        let (mut due, mut withheld) = (Amount::ZERO, Amount::ZERO);
-        for (d, w, over) in months {
+        let mut balance = AlimonyBalance::default();
+        for (due, withheld, arrears, over) in months {
+            balance = balance.after(a(due), a(withheld));
             assert_eq!(
-                alimony_overpaid(due, withheld, a(d), a(w)),
-                a(over),
-                "{d} {w}"
+                (balance.arrears, balance.overpaid),
+                (a(arrears), a(over)),
+                "{due} {withheld}"
             );
-            due += a(d);
-            withheld += a(w);
         }
-        // A shortfall without an overpayment before is not one.
+        // Two short months in a row: the run keeps their sums (the operands of the trace).
+        let run = AlimonyBalance::default()
+            .after(a("3850"), a("3000"))
+            .after(a("3850"), a("4000"));
+        assert_eq!(run.arrears, a("700"));
         assert_eq!(
-            alimony_overpaid(a("3850"), a("3000"), a("3850"), a("3850")),
-            Amount::ZERO
+            (run.start, run.due, run.withheld),
+            (Amount::ZERO, a("7700"), a("7000"))
         );
+    }
+
+    /// The executor's calculation replaces the months before it: 0,00 — the shortfall of December
+    /// is gone with the overpayment; 500,00 and a January short of 100,00 — 600,00.
+    #[test]
+    fn the_calculation_of_the_executor_starts_the_arrears_anew() {
+        assert_eq!(
+            AlimonyBalance::calculated(Amount::ZERO),
+            AlimonyBalance::default()
+        );
+        let b = AlimonyBalance::calculated(a("500")).after(a("3850"), a("3750"));
+        assert_eq!((b.arrears, b.start), (a("600"), a("500")));
+        assert_eq!(b.overpaid, Amount::ZERO);
     }
 
     proptest::proptest! {

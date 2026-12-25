@@ -141,6 +141,9 @@ impl Report for LimitMonitor {
             ));
         }
         let st = limit::limit_state(ctx, &org, &t, &rates, year, to)?;
+        if st.limit.is_some() {
+            r.notices(limit::platform_income_notice(ctx, &org, to)?);
+        }
         if let Some(d) = st.exceeded_on {
             let line = LimitRow {
                 month: Some("Дата перевищення".into()),

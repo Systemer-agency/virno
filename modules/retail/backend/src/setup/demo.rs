@@ -191,13 +191,13 @@ fn shop(demo: &mut Demo<'_, '_>) -> Result<()> {
     let coffee = demo.catalog(
         Item::CODE,
         "Кава мелена, пачка 250 г",
-        goods("0901219000", "COF-250"),
+        goods("0901210000", "COF-250"),
     )?;
     demo.set_ref("shop.coffee", coffee);
     let tea = demo.catalog(
         Item::CODE,
         "Чай зелений, 100 пакетиків",
-        goods("0902109000", "TEA-G100"),
+        goods("0902100090", "TEA-G100"),
     )?;
     demo.set_ref("shop.tea", tea);
     let wh = Body::new()
@@ -421,6 +421,11 @@ fn volume_shops(demo: &mut Demo<'_, '_>) -> Result<()> {
     let mut shops = Vec::new();
     for (n, name) in (0..SHOP_COUNT).zip(SHOP_NAMES) {
         let address = addresses::address(&mut rng).text();
+        // «Склад магазину «Смачна комора» № 1»: the word «Магазин» of the name is said already
+        let place = match name.strip_prefix("Магазин ") {
+            Some(place) => place,
+            None => name,
+        };
         let wh = Body::new()
             .set(WarehouseData::F.kind, WarehouseKind::Retail)
             .set(
@@ -429,7 +434,7 @@ fn volume_shops(demo: &mut Demo<'_, '_>) -> Result<()> {
             );
         let warehouse = demo.catalog(
             Warehouse::CODE,
-            &format!("Склад магазину {name}"),
+            &format!("Склад магазину {place}"),
             wh.into(),
         )?;
         let desk_card = Body::new()
@@ -437,7 +442,7 @@ fn volume_shops(demo: &mut Demo<'_, '_>) -> Result<()> {
             .text(CashDeskData::F.limit, Amount::from_int(DESK_LIMIT));
         let desk = demo.catalog(
             CashDesk::CODE,
-            &format!("Каса магазину {name}"),
+            &format!("Каса магазину {place}"),
             desk_card.into(),
         )?;
         let prro = (PRRO_FIRST + u64::from(n)).to_string();

@@ -1,38 +1,40 @@
-//! The Day part of the volume people. On the first day of a month it plans the month's events
-//! (hires, vacations, sick leaves, the March raise, dismissals) from the stream `payroll.plan`. On
-//! every day it pays what is due and posts the events of the day. On the last working day it posts
-//! the acts of the gig specialists and the contractors.
+//! The Day part of the volume people: on the first day of a month it plans the month's events
+//! (hires, vacations, sick leaves, the March raise, dismissals) from the stream
+//! `payroll.plan`; on every day it pays what is due and posts the events of the day; on the last
+//! working day the acts of the gig specialists and the contractors.
 //!
 //! The rules:
-//! * hires a year: [`Profile::hires`] per mille of the headcount, more in September and March; the
-//!   order is on the Friday before the first working Monday, and the notice J3001005 is filed the
-//!   same day (КЗпП ст. 24 ч. 3, постанова КМУ № 413: before the work starts);
+//! * hires a year — [`Profile::hires`] per mille of the headcount, more in September and March;
+//!   the order on the Friday before the first working Monday, the notice J3001005 filed the same
+//!   day (КЗпП ст. 24 ч. 3, постанова КМУ № 413: before the work starts);
 //! * the advance (ч. 1 ст. 24 Закону «Про оплату праці»: the wages at least twice a month, at most
 //!   16 days apart; ст. 115 КЗпП): the salary of the first half of the month for the working days
-//!   worked by the whole staff, computed by the program itself («Нарахування за першу половину
-//!   місяця», `payroll.preview {firstHalf}`), accrued on [`advance_day`], the last working day of
-//!   the 1st–15th, and paid on [`advance_pay_day`], the 20th or the working day before it (ч. 3
-//!   ст. 24: «напередодні»), with its ПДФО and ВЗ withheld and due on the day of the payout (ПКУ
-//!   пп. 168.1.2) and its ЄСВ (абз. 2 ч. 8 ст. 9 Закону № 2464-VI); the payroll of the month counts
-//!   it in, and the story's part «Зарплата попереднього місяця» pays the rest on the 5th
+//!   worked by the whole staff — the program's own calculation «Нарахування за першу половину
+//!   місяця» (`payroll.preview {firstHalf}`) — accrued on [`advance_day`], the last working day
+//!   of the 1st–15th, and paid on [`advance_pay_day`], the 20th or the working day before it
+//!   (ч. 3 ст. 24: «напередодні»), with its ПДФО and ВЗ withheld and due on the day of the payout
+//!   (ПКУ пп. 168.1.2) and its ЄСВ (абз. 2 ч. 8 ст. 9 Закону № 2464-VI); the payroll of the month
+//!   counts it in and the story's part «Зарплата попереднього місяця» pays the rest on the 5th
 //!   (`super::super::WAGES_DAY`);
-//! * dismissals a year: [`Profile::dismissals`] per mille, after four months of work, «за власним
-//!   бажанням» (ст. 38 КЗпП), with the compensation of the unused days of the year paid on the day
-//!   (ст. 83, 116 КЗпП) and the salary of the days of the month: the month's dismissals are on
-//!   [`advance_day`], so the accrual of the first half pays the salary of their days too (one such
-//!   accrual a month, `payroll.salary_advance`), and all of it is paid on the day;
+//! * dismissals a year — [`Profile::dismissals`] per mille, after four months of work, «за
+//!   власним бажанням» (ст. 38 КЗпП), with the compensation of all the unused vacation paid on
+//!   the day (ст. 83, 116 КЗпП) and the salary of the days of the month: the month's dismissals
+//!   are on [`advance_day`], so the accrual of the first half pays the salary of their days too
+//!   (one such accrual a month, `payroll.salary_advance`) — all of it paid on the day;
 //! * the annual vacation: 24 calendar days a year (ст. 6 Закону «Про відпустки») in one or two
-//!   parts, 45 % of them in June–August, after six months of work (ст. 10), from a Monday; the
-//!   order is a week before and the pay comes with it (ст. 21: no later than three days before);
-//! * sick leaves: about 6 % of the staff a month, more in winter, 3–5 days, which the employer pays
-//!   (ст. 22 Закону № 1105-XIV), accrued by the payroll of the month;
-//! * March: a raise of 5–12 % for 60 % of the staff (an order «Кадрове переведення» with the new
-//!   salary);
-//! * the acts of the gig specialists and the contractors on the last working day of a month at the
-//!   rate ± 10 %, paid within five days.
+//!   parts, 45 % of them in June–August, after six months of work (ст. 10), from a Monday; from
+//!   September on whoever has had less than fourteen days this year goes first (ст. 11, 12: the
+//!   vacation is given every year, a part of it at least 14 days long); the order a week before
+//!   and the pay with it (ст. 21: no later than three days before);
+//! * sick leaves: about 6 % of the staff a month, more in winter, 3–5 days — the days the
+//!   employer pays (ст. 22 Закону № 1105-XIV), accrued by the payroll of the month;
+//! * March: a raise of 5–12 % for 60 % of the staff (an order «Кадрове переведення» with the
+//!   new salary);
+//! * the acts of the gig specialists and the contractors on the last working day of a month at
+//!   the rate ± 10 %, paid within five days.
 //!
-//! A payment that neither the second account nor the current one covers on its day waits for a
-//! later working day ([`State::due`]).
+//! A payment the money of the current account does not cover on its day waits for a later
+//! working day ([`State::due`]).
 
 use std::collections::BTreeMap;
 
@@ -54,8 +56,9 @@ use super::{Profile, profile, round_to};
 use crate::domain::count::Tally;
 use crate::hr::documents::hire::Hire;
 use crate::hr::documents::hr_transfer::HrTransfer;
-use crate::hr::documents::vacation::Vacation;
+use crate::hr::documents::vacation::{Vacation, VacationHeader, VacationKind};
 use crate::hr::model::catalogs::employee::EmployeeTerms;
+use crate::hr::queries::staffing::vacancies;
 use crate::payroll::documents::gph_act::GphActHeader;
 use crate::payroll::documents::salary_payment::{PaymentLine, SalaryPayment, SalaryPaymentTables};
 use crate::payroll::documents::sick_leave::{SickCause, SickLeave, SickLeaveHeader};
@@ -79,6 +82,14 @@ const HIRE_SEASON: [u32; 12] = [
 const VACATION_SEASON: [u32; 12] = [50, 40, 50, 60, 90, 150, 170, 130, 70, 60, 50, 80];
 /// The vacation parts a year of an employee, per mille (one or two parts).
 const VACATION_PARTS: u32 = 1600;
+/// September, the first month of the year that catches up with the vacations ([`plan`]).
+const AUTUMN: usize = 8;
+/// The indivisible part of the annual vacation (ч. 1 ст. 12 Закону «Про відпустки»).
+const MAIN_PART: u32 = 14;
+/// The annual main vacation of a working year (ч. 1 ст. 6 Закону «Про відпустки»).
+const ANNUAL_DAYS: u32 = 24;
+/// The chance of a vacation in a month of the autumn of a person who has not had the main part.
+const AUTUMN_CHANCE: u32 = 600;
 /// The employees that fall ill in a month, per mille.
 const SICK_SEASON: [u32; 12] = [90, 90, 75, 60, 45, 35, 35, 35, 50, 60, 75, 80];
 
@@ -402,7 +413,10 @@ fn plan(
         .filter(|d| *d - Duration::days(7) >= today)
         .collect();
     let chance = VACATION_PARTS * VACATION_SEASON[m] / 1000;
+    let granted = granted_days(demo)?;
     for s in &active {
+        let behind = m >= AUTUMN && state.used_in(s.employee, period.year()) < MAIN_PART;
+        let chance = if behind { AUTUMN_CHANCE } else { chance };
         if s.hired + Duration::days(183) > today || !rng.chance(chance) {
             continue;
         }
@@ -412,12 +426,21 @@ fn plan(
         let left = 24u32.saturating_sub(state.used_in(s.employee, start.year()));
         let wanted = if rng.chance(250) {
             24
+        } else if behind {
+            MAIN_PART
         } else {
             // saturate: demo data: the generator of a fictional company fills in what its own data leave
             // empty
             *rng.pick(&[14u32, 14, 10, 7]).unwrap_or(&14)
         };
-        let days = wanted.min(left);
+        // Never beyond the working years begun: a person hired in February has one working year both in
+        // December and in the January after it (ст. 6, 10 Закону «Про відпустки»).
+        let had = match granted.get(&s.employee) {
+            Some(days) => *days,
+            None => 0,
+        };
+        let of_years = annual_right(s.hired, start).saturating_sub(had);
+        let days = wanted.min(left).min(of_years);
         if days < 3 {
             continue;
         }
@@ -501,22 +524,16 @@ fn plan(
         let Some(date) = day else {
             break;
         };
-        // Excludes anyone away during the month, so that the final salary is that of the working
-        // days. Also excludes anyone who has taken more vacation days than earned by that day: the
-        // monthly payroll would take back the pay for the unearned days (ст. 127 КЗпП) after the
-        // final settlement had paid the month in full (`payroll.no_overpayment`: the full IT
-        // database, ЗВ-000029 of 28.10.2026, 24 days taken, 19 earned). The days are those the
-        // program counts, by working years from the hire (`payroll.vacationBalance.get`, ст. 6, 9
-        // Закону «Про відпустки»). Counting by calendar year would let through a person hired in
-        // April 2025 who took vacation in December 2025, and the payroll of February 2026 would
-        // take 1 491,59 back (the smoke database of `demo_trade`).
+        // Nobody away in the month: the final salary is that of the working days; nobody who took
+        // more vacation days than earned by the day ([`unused_days`]) — the payroll of the month
+        // would take the pay of the unearned days back (ст. 127 КЗпП) after the final settlement
+        // paid the month in full (`payroll.no_overpayment`).
         let mut candidates: Vec<Id> = active
             .iter()
             .filter(|s| {
                 s.hired + Duration::days(120) <= date
                     && !leaving.contains(&s.employee)
                     && free(&taken, state, s.employee, period.first_day(), last)
-                    && state.used_in(s.employee, date.year()) <= earned_days(s.hired, date)
             })
             .map(|s| s.employee)
             .collect();
@@ -587,8 +604,9 @@ fn update(demo: &mut Demo<'_, '_>, employee: Id, f: impl FnOnce(&mut VolStaff)) 
     demo.vol_set(&staff)
 }
 
-/// A hire on the position of a colleague drawn from the staff, at about the colleague's salary
-/// (± 5 %, not below the minimum wage).
+/// A hire on a vacant unit of the staffing table: on the position of a colleague drawn from the
+/// staff, at about the colleague's salary (± 5 %, not below the minimum wage). Nobody is hired
+/// when no position of the volume people has a free unit on the day the work starts.
 fn hire(
     demo: &mut Demo<'_, '_>,
     profile: &Profile,
@@ -596,10 +614,22 @@ fn hire(
     start: NaiveDate,
 ) -> Result<()> {
     let staff: Vec<VolStaff> = demo.vol()?;
+    let (_, units) = vacancies(&demo.ctx.read(), &demo.org, start)?;
+    let free: Vec<(Option<Id>, Option<Id>)> = units
+        .iter()
+        .filter(|u| u.vacant >= crate::setup::demo::one_unit())
+        .map(|u| (u.division, u.position))
+        .collect();
+    let colleagues: Vec<&VolStaff> = on_staff(&staff, today)
+        .into_iter()
+        .filter(|s| free.contains(&(Some(s.division), Some(s.position))))
+        .collect();
+    if colleagues.is_empty() {
+        return Ok(());
+    }
     let n = staff::next(demo, PEOPLE_NEXT)?;
     // A separate stream for each person, so that two hires on one day differ.
     let mut rng = demo.rng("payroll.hire").fork(&n.to_string());
-    let colleagues = on_staff(&staff, today);
     let Some(like) = rng.pick(&colleagues).map(|s| (*s).clone()) else {
         return Ok(());
     };
@@ -779,18 +809,44 @@ fn raise(
     update(demo, employee, |s| s.salary = salary)
 }
 
-/// Returns the days of annual vacation that an employee hired on `hired` has earned by `date` in
-/// its calendar year: 24 a year (ст. 6 Закону «Про відпустки»), in proportion to the days passed
-/// since 1 January or the hire (ст. 83 КЗпП, ст. 24 Закону «Про відпустки»).
-fn earned_days(hired: NaiveDate, date: NaiveDate) -> u32 {
-    // saturate: demo data: the generator of a fictional company fills in what its own data leave
-    // empty
-    let year_start = NaiveDate::from_ymd_opt(date.year(), 1, 1).unwrap_or(date);
-    let from = year_start.max(hired);
-    let passed = (date - from).num_days() + 1;
-    // saturate: demo data: the generator of a fictional company fills in what its own data leave
-    // empty
-    u32::try_from(passed * 24 / 365).unwrap_or(0)
+/// The calendar days of the annual vacations posted so far, by employee. The public holidays within
+/// a vacation are counted too, so the sum is never below the days the program counts as used.
+fn granted_days(demo: &Demo<'_, '_>) -> Result<BTreeMap<Id, u32>> {
+    let f = VacationHeader::F;
+    let docs = demo.ctx.read().all_documents(&DocFilter {
+        org: Some(demo.org),
+        types: Some(vec![Vacation::CODE.into()]),
+        status: Some(DocStatus::Posted),
+        include_deleted: Some(false),
+        ..Default::default()
+    })?;
+    let mut granted: BTreeMap<Id, u32> = BTreeMap::new();
+    for d in &docs {
+        if d.header.read(f.vacation_kind)? != Some(VacationKind::Annual) {
+            continue;
+        }
+        if let (Some(employee), Some(from), Some(to)) = (
+            d.header.read(f.employee)?,
+            d.header.read(f.start_date)?,
+            d.header.read(f.end_date)?,
+        ) {
+            let days = u32::try_from((to - from).num_days() + 1)
+                .map_err(|_| Error::internal("відпустка закінчується до початку"))?;
+            *granted.entry(employee.id()).or_default() += days;
+        }
+    }
+    Ok(granted)
+}
+
+/// The days of the annual vacation of the working years begun by `start` of a person hired on
+/// `hired`: the vacation of the running working year may be given in advance (ст. 6, 10 Закону «Про
+/// відпустки»).
+fn annual_right(hired: NaiveDate, start: NaiveDate) -> u32 {
+    let mut years = 1u32;
+    while kernel::dates::checked_add_years(hired, years).is_some_and(|a| a <= start) {
+        years += 1;
+    }
+    years * ANNUAL_DAYS
 }
 
 /// Returns `employee`'s annual vacation days earned by `date` minus the days used, as the program
@@ -1096,4 +1152,21 @@ fn opening_wages(
     }
     state.opening_paid = true;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A person hired on 24.02.2025 begins the second working year on 24.02.2026, not in January:
+    /// 24 days for a vacation from 09.02.2026, 48 for one from 02.03.2026.
+    #[test]
+    fn the_annual_right_grows_on_the_anniversary_of_the_hire() {
+        let d = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).expect("a date");
+        let hired = d(2025, 2, 24);
+        assert_eq!(annual_right(hired, d(2025, 12, 1)), 24);
+        assert_eq!(annual_right(hired, d(2026, 2, 9)), 24);
+        assert_eq!(annual_right(hired, d(2026, 2, 24)), 48);
+        assert_eq!(annual_right(hired, d(2026, 3, 2)), 48);
+    }
 }

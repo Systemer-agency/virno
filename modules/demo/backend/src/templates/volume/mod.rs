@@ -70,14 +70,80 @@ pub struct Group {
     pub name: &'static str,
     /// The card's kind: goods, a material, a product.
     pub kind: ItemKind,
-    /// УКТ ЗЕД of the group (10 digits).
-    pub uktzed: &'static str,
     /// The trade margin over the cost, per mille.
     pub margin: u32,
-    /// The products: the name and the cost of the base pack in kopecks.
-    pub products: &'static [(&'static str, i64)],
-    /// The packs every product is sold in.
+    pub products: &'static [Product],
+    /// The packs a product of the group is sold in ([`Product::packs`] — its own ones).
     pub variants: &'static [Variant],
+}
+
+/// A product of a group ([`p`]).
+pub struct Product {
+    pub name: &'static str,
+    /// The cost of the base pack in kopecks.
+    pub cost: i64,
+    /// УКТ ЗЕД (10 digits) of this product: the tax invoice names the code of the goods (пп. «і»
+    /// п. 201.1 ПКУ), and the products of one group of a shop have different ones. The codes are
+    /// those of the tariff of Закон № 2697-IX (checked by the reference «Довідка по товару
+    /// УКТЗЕД»).
+    pub uktzed: &'static str,
+    /// The code of the second pack where the tariff tells the packs apart by the weight (the tea
+    /// over 3 kg, the instant coffee over 10 kg).
+    pub bulk: Option<&'static str>,
+    /// The packs of the product instead of the group's.
+    pub packs: Option<&'static [Variant]>,
+}
+
+/// A product with its cost in kopecks and УКТ ЗЕД.
+pub const fn p(name: &'static str, cost: i64, uktzed: &'static str) -> Product {
+    Product {
+        name,
+        cost,
+        uktzed,
+        bulk: None,
+        packs: None,
+    }
+}
+
+impl Product {
+    /// With the code of the second pack.
+    pub const fn bulk(self, code: &'static str) -> Product {
+        Product {
+            bulk: Some(code),
+            ..self
+        }
+    }
+
+    /// With its own packs.
+    pub const fn packs(self, packs: &'static [Variant]) -> Product {
+        Product {
+            packs: Some(packs),
+            ..self
+        }
+    }
+
+    /// The packs of the product in `group`.
+    fn variants(&self, group: &Group) -> &'static [Variant] {
+        match self.packs {
+            Some(own) => own,
+            None => group.variants,
+        }
+    }
+
+    /// УКТ ЗЕД of the pack `v`.
+    fn code(&self, v: usize) -> &'static str {
+        match self.bulk {
+            Some(bulk) if v > 0 => bulk,
+            _ => self.uktzed,
+        }
+    }
+
+    /// The name of the pack `v` of the product: «Чай чорний цейлонський у мішках».
+    fn name(&self, variant: &Variant) -> String {
+        format!("{} {}", self.name, variant.suffix)
+            .trim()
+            .to_string()
+    }
 }
 
 /// A pack of a product: name suffix, unit, quantity multiple and unit cost relative to the base
@@ -332,13 +398,13 @@ fn items(demo: &mut Demo<'_, '_>, profile: &Profile) -> Result<Vec<VolItem>> {
     let mut out = Vec::new();
     for (i, (g, p, v)) in order.into_iter().enumerate() {
         let group = &profile.groups[g];
-        let (product, base_cost) = group.products[p];
-        let variant = &group.variants[v];
-        let name = format!("{product} {}", variant.suffix).trim().to_string();
+        let product = &group.products[p];
+        let variant = &product.variants(group)[v];
+        let name = product.name(variant);
         let unit = demo.by_code(Unit::CODE, variant.unit)?;
         // The cost drifts ±10 % around the product's base cost.
         let drift = rng.range_u32(900, 1100);
-        let kopecks = base_cost * i64::from(variant.factor) / 1000 * i64::from(drift) / 1000;
+        let kopecks = product.cost * i64::from(variant.factor) / 1000 * i64::from(drift) / 1000;
         let cost = Amount::from_scaled(kopecks.max(100));
         let price = per_mille(cost, 1000 + group.margin + rng.range_u32(0, 40))?;
         let sku = format!("V{:02}-{:04}", g + 1, i + 1);
@@ -347,7 +413,7 @@ fn items(demo: &mut Demo<'_, '_>, profile: &Profile) -> Result<Vec<VolItem>> {
         let data = Body::new()
             .set(f.kind, group.kind)
             .set(f.unit, Ref::new(unit))
-            .set(f.uktzed, group.uktzed.into())
+            .set(f.uktzed, product.code(v).into())
             .set(f.vat_rate, profile.vat_rate)
             .form(
                 f.default_price,
@@ -1211,10 +1277,18 @@ mod tests {
         ] {
             let mut names = std::collections::BTreeSet::new();
             for g in p.groups {
-                for (product, _) in g.products {
-                    for v in g.variants {
-                        let name = format!("{product} {}", v.suffix).trim().to_string();
+                for product in g.products {
+                    let packs = product.variants(g);
+                    // The items are drawn by the number of the packs of the group.
+                    assert_eq!(packs.len(), g.variants.len(), "{}", product.name);
+                    for (n, v) in packs.iter().enumerate() {
+                        let name = product.name(v);
                         assert!(names.insert(name.clone()), "{}: {name}", p.template);
+                        let code = product.code(n);
+                        assert!(
+                            code.len() == 10 && code.bytes().all(|b| b.is_ascii_digit()),
+                            "{name}: {code}"
+                        );
                     }
                 }
             }

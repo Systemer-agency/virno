@@ -327,6 +327,18 @@ pub const SICK_EMPLOYER_DAYS: Norm<Days> = Norm::days(
     )
     .group(Payroll),
 );
+/// Нещасний випадок на виробництві, професійне захворювання: перші дні непрацездатності за рахунок
+/// роботодавця (Закон № 1105-XIV, абз. 3 ч. 3 ст. 36, since 04.04.2025; the Fund paid every day
+/// before it).
+pub const SICK_ACCIDENT_EMPLOYER_DAYS: Norm<Days> = Norm::days(
+    def(
+        "payroll.sick_accident_employer_days",
+        "Нещасний випадок на виробництві: перші дні за рахунок роботодавця",
+        KI,
+        None,
+    )
+    .group(Payroll),
+);
 /// Care of a sick child under 14: the benefit is paid «не більш як за 14 календарних днів» (Закон
 /// № 1105-XIV, абз. 1 ч. 3 ст. 15; for inpatient treatment together with the child, for the whole
 /// time, абз. 2).
@@ -699,6 +711,30 @@ pub const DIIA_STARTUP_TRANSITION_YEARS: Norm<u32, NotInForce> = Norm::count(
     def(
         "payroll.diia_startup_transition_years",
         "Дія Сіті: перехідний період резидента за ч. 3 ст. 5 Закону № 1667-IX — календарних років після року набуття статусу",
+        KI,
+        None,
+    )
+    .group(DiiaCity),
+)
+.or_not_in_force();
+/// Дія Сіті: the annual paid break of a gig specialist, working days, unless the gig contract
+/// gives more (ч. 4 ст. 21 Закону № 1667-IX).
+pub const GIG_BREAK_DAYS: Norm<u32, NotInForce> = Norm::day_count(
+    def(
+        "payroll.gig_break_days",
+        "Дія Сіті: щорічна оплачувана перерва гіг-спеціаліста, робочих днів",
+        KI,
+        None,
+    )
+    .group(DiiaCity),
+)
+.or_not_in_force();
+/// Дія Сіті: the months of continuous work the right of a gig specialist to the annual break comes
+/// after, unless the contract sets a shorter term (ч. 5 ст. 21 Закону № 1667-IX).
+pub const GIG_BREAK_AFTER_MONTHS: Norm<u32, NotInForce> = Norm::months(
+    def(
+        "payroll.gig_break_after_months",
+        "Дія Сіті: право гіг-спеціаліста на щорічну перерву — після місяців безперервної роботи",
         KI,
         None,
     )
@@ -1166,6 +1202,7 @@ pub const DEFS: &[engine::norms::NormDef] = &[
     DIIA_INDEXATION.def(),
     AVG_MONTH_DAYS.def(),
     SICK_EMPLOYER_DAYS.def(),
+    SICK_ACCIDENT_EMPLOYER_DAYS.def(),
     SICK_CHILD_CARE_DAYS.def(),
     SICK_FAMILY_CARE_DAYS.def(),
     SICK_FAMILY_CARE_EXCEPTIONAL_DAYS.def(),
@@ -1192,6 +1229,8 @@ pub const DEFS: &[engine::norms::NormDef] = &[
     ALIMONY_COURT_ORDER_MAX_SHARE.def(),
     SICK_PAY_SCALE.def(),
     DIIA_STARTUP_TRANSITION_YEARS.def(),
+    GIG_BREAK_DAYS.def(),
+    GIG_BREAK_AFTER_MONTHS.def(),
     DIIA_ANNUAL_REPORT_DEADLINE.def(),
     DIIA_DEFENCE_CITY_EXCLUSION.def(),
     AVG1266_WHOLE_MONTH_EXCLUSION.def(),

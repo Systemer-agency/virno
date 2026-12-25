@@ -25,7 +25,7 @@ use kernel::{Exact, Rounding};
 
 use super::{Articles, level_codes_from, link_card, money, step};
 use crate::domain::calc::{Sub, allocate};
-use crate::model::divisions::OutputKind;
+use crate::model::divisions::{DivisionSettings, OutputKind};
 use crate::queries::month_data::{DefectActRec, MonthData};
 use engine::acc;
 
@@ -255,6 +255,18 @@ pub(super) struct DefectTarget<'a> {
     pub name: &'a str,
 }
 
+/// The account of the costs above the norms of a division: the cost of sales, 901, or 903 for a
+/// division of services (НП(С)БО 16 п. 11).
+pub(super) fn excess_account(
+    data: &MonthData,
+    settings: &DivisionSettings,
+) -> engine::typed::Account {
+    match settings.output_kind {
+        OutputKind::Services => acc::COST_OF_SERVICES.account(),
+        OutputKind::Products => data.policy.defect_excess_account.account(),
+    }
+}
+
 /// Writes off the balance of 24 of a (division, product), split into the parts within and above the
 /// norms: within the norms to the cost of the product (Дт 23
 /// [Втрати від браку, division, product]), above them to the cost of sales (Дт 901 / 903; НП(С)БО
@@ -304,15 +316,15 @@ pub(super) fn write_off(
         );
     }
     if !excess.is_zero() {
-        let account = match settings.output_kind {
-            OutputKind::Services => acc::COST_OF_SERVICES.account(),
-            OutputKind::Products => data.policy.defect_excess_account.account(),
-        };
-        let mut e = GlEntry::between(account, acc::PRODUCTION_DEFECTS.account(), excess)
-            .cr_by_kind(chart, crate::domain::calc::sub_ids(&product_subs(None))?)
-            .content(format!(
-                "Наднормативні втрати від браку «{pname}» — до собівартості реалізації"
-            ));
+        let mut e = GlEntry::between(
+            excess_account(data, &settings),
+            acc::PRODUCTION_DEFECTS.account(),
+            excess,
+        )
+        .cr_by_kind(chart, crate::domain::calc::sub_ids(&product_subs(None))?)
+        .content(format!(
+            "Наднормативні втрати від браку «{pname}» — до собівартості реалізації"
+        ));
         if let Some(x) = p {
             e = e.dr_subs([x.clone()]);
         }

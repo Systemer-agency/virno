@@ -92,20 +92,14 @@ fn codes_after(
     use crate::invoices::documents::unit_codes::codes_of;
     use kernel::values::unit_codes::UnitCodes;
     let (was, adjusted) = (codes_of(before)?, codes_of(row)?);
-    let codes: Vec<_> = match change {
-        std::cmp::Ordering::Less => was
-            .iter()
-            .filter(|c| !adjusted.iter().any(|a| a == *c))
-            .cloned()
-            .collect(),
-        std::cmp::Ordering::Greater => was
-            .iter()
-            .chain(adjusted.iter().filter(|a| !was.iter().any(|c| c == *a)))
-            .cloned()
-            .collect(),
-        std::cmp::Ordering::Equal => was.iter().cloned().collect(),
-    };
-    UnitCodes::of(codes).map_err(|e| Error::internal(e.to_string()))
+    Ok(match change {
+        // A unit named by one of its codes leaves with all of them.
+        std::cmp::Ordering::Less => was.without(&adjusted),
+        std::cmp::Ordering::Greater => {
+            UnitCodes::distinct(was.iter().chain(adjusted.iter()).cloned())
+        }
+        std::cmp::Ordering::Equal => was,
+    })
 }
 
 /// The group of correction of one row of an adjustment.
@@ -294,9 +288,14 @@ pub fn expand(lines: &mut Vec<Row>, last: &mut i64, adjustment: &Document) -> Re
         let price_b = price_of(&before)?;
         let value = value_change(code, row)?;
         let (qty_a, price_a) = if value {
-            // A change of the price (value): the quantity stays, and the price is the new volume
-            // per unit.
-            let price = match InvoicePrice::fit(amount_a, qty_b, None) {
+            // зміна ціни (вартості): the quantity stays; the new price is the price of the row less (plus)
+            // its change when it gives the new volume — the price the parties agreed on (0,125 кг × 200,03
+            // = 25,00), — else the new volume per unit (25,00 / 0,125 = 200,00)
+            let change = row_price(row)?;
+            let agreed = (price_b.is_positive() && change.is_positive())
+                .then(|| InvoicePrice::of(price_b.value() + change.value() * sign))
+                .filter(|p| p.is_positive());
+            let price = match InvoicePrice::fit(amount_a, qty_b, agreed) {
                 Some(p) => p,
                 None => InvoicePrice::ZERO,
             };

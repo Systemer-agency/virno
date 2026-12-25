@@ -7,7 +7,10 @@
 //! to pay, for a caller that asks «how much VAT is due» and does not read XML.
 
 use engine::access::ProcAction;
+use engine::core_catalogs::{OrgKind, OrganizationData};
+use engine::kinds::Organization;
 use engine::prelude::*;
+use engine::typed::{Kind, TypedRow};
 use engine::usecase::Access;
 use engine::usecase::ErrorCode;
 
@@ -39,13 +42,13 @@ fn dps_preview(
     period: regforms::ReportPeriod,
     sea: Option<&str>,
 ) -> Result<Value> {
-    // Picks the form by the kind of payer: J0200126 for a legal entity, F0200126 for an individual.
-    let fop = match regforms::Taxpayer::load(ctx, org)? {
-        Ok(t) => t.kind == regforms::taxpayer::TaxpayerKind::Fop,
-        // saturate: incomplete details on the card appear among the package issues below; the legal
-        // entity form is used meanwhile
-        Err(_) => false,
-    };
+    // The form of the kind of the payer: J0200126 for a legal entity, F0200126 for an individual —
+    // by the card: the other requisites may be incomplete, they are the issues of the package.
+    let fop = ctx
+        .catalog_item_of(Organization::CODE, org)?
+        .data
+        .read(OrganizationData::F.kind)?
+        == Some(OrgKind::Fop);
     let codes = if fop {
         crate::vat_return::regforms::j0200126::F
     } else {

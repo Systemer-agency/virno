@@ -62,7 +62,7 @@ impl Cutoff {
         }
     }
 
-    fn includes(&self, d: &Document) -> bool {
+    pub(super) fn includes(&self, d: &Document) -> bool {
         if Some(d.id) == self.id {
             return false;
         }

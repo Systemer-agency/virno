@@ -1,24 +1,30 @@
-//! Recognition of statement lines: which document each line becomes and how sure we are.
+//! Recognition of statement lines: what document each line becomes and how sure we are.
 //!
 //! Rules, in order of priority:
 //! 1. the other party is an own bank account → transfer / VAT account (СЕА) top-up;
-//! 2. payments to the treasury (МФО 899998) or with a budget purpose → tax payment. The purpose is
-//!    in the current format of наказ Мінфіну № 148 (`101;ПДФО за …`: the code of the kind of
-//!    payment and free text) or the former `*;101;<код платника>;…;<ККДБ>;` of наказ № 666, still
-//!    used by payers and banks. The tax is recognized by the budget classification code in the
-//!    purpose, by the payee account of the tax in its card (`TaxRef::payee_ibans`), or by keywords.
-//!    An account of the Treasury has no budget classification code in it, so the account alone
-//!    names the tax only when a card holds it;
+//! 2. payments to the treasury (МФО 899998) or with a budget purpose → tax payment: the current
+//!    format of наказ Мінфіну № 148 (`101;ПДФО за …` — the code of the kind of payment and free
+//!    text) or the former `*;101;<код платника>;…;<ККДБ>;` of наказ № 666, still used by payers and
+//!    banks; the tax is recognized by the budget classification code in the purpose, by the payee
+//!    account of the tax in its card (`TaxRef::payee_ibans`), or by keywords — an account of the
+//!    Treasury has no budget classification code in it, so the account alone names the tax only
+//!    when a card holds it;
 //! 3. bank commission keywords → bank fee;
 //! 4. currency purchase, cash withdrawal / deposit keywords;
 //! 5. salary and accountable payments (employee by РНОКПП or name);
-//! 6. counterparty by ЄДРПОУ/РНОКПП, then by IBAN; customer payment or supplier payment (a refund
-//!    for a counterparty that has only contracts of the opposite kind); the contract comes from the
-//!    invoice whose number the purpose mentions, otherwise from the only suitable contract; loans
-//!    by keywords;
-//! 7. an open customer invoice mentioned in the purpose (the counterparty is taken from the
-//!    invoice);
-//! 8. otherwise the line is not recognized («на розгляд»).
+//! 6. counterparty by ЄДРПОУ/РНОКПП, then by IBAN; customer payment or supplier payment (refunds
+//!    for counterparties with contracts of the opposite kind only); the contract comes from the
+//!    invoice whose number is mentioned in the purpose, otherwise from the only suitable contract;
+//!    loans by keywords;
+//! 7. an open customer invoice named in the purpose («рахунок № …»), when nothing in the line says
+//!    that somebody else pays (counterparty taken from the invoice);
+//! 8. otherwise — not recognized («на розгляд»); an invoice named by a payer who is not its
+//!    customer is a hint of the reason only.
+//!
+//! Who pays is told by the details of the line — the code, the IBAN, the name ([`somebody_else`]) —
+//! and never by a number in the free text: a number of a contract, an act or a waybill is not a
+//! number of an invoice ([`invoice_mentions`]), and a number of an invoice does not overrule a
+//! different code of the payer.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -35,7 +41,7 @@ use engine::core_catalogs::{CounterpartyData, TaxData};
 use engine::kinds::{BankAccount, Counterparty, Tax};
 use engine::settlements::contracts_of;
 use engine::typed::Kind;
-use kernel::Iban;
+use kernel::{EdrpouOrRnokpp, Iban};
 
 /// Bank code (МФО) of the State Treasury Service of Ukraine.
 pub const TREASURY_BANK_CODE: &str = "899998";
@@ -121,6 +127,78 @@ pub fn confidence_label(c: u8) -> &'static str {
 struct CounterpartyRef {
     id: Id,
     name: String,
+    /// ЄДРПОУ / РНОКПП of the card (blank — not entered).
+    code: String,
+}
+
+/// The ЄДРПОУ / РНОКПП a bank or a card names; `None`: blank, of another format or a filler
+/// («0000000000», «9999999999» — how banks write a person without a code).
+fn person_code(text: &str) -> Option<EdrpouOrRnokpp> {
+    let text = text.trim();
+    let mut digits = text.bytes();
+    let first = digits.next()?;
+    if digits.all(|d| d == first) {
+        return None;
+    }
+    // saturate: a code of another format (a foreign tax number) is compared with none
+    EdrpouOrRnokpp::parse(text).ok()
+}
+
+/// Whether two codes are of two persons: both are known and differ.
+fn codes_differ(a: &str, b: &str) -> bool {
+    matches!((person_code(a), person_code(b)), (Some(a), Some(b)) if a != b)
+}
+
+/// Whether the line says its party is not the counterparty of `card`: the codes tell, and when one
+/// of them is not known — the names, which have nothing in common («Альфа» and «ФОП Іваненко»; a
+/// name written shorter, «Петренко П. П.», does not contradict).
+fn somebody_else(party: &Party, card: &CounterpartyRef) -> bool {
+    if let (Some(a), Some(b)) = (person_code(&party.code), person_code(&card.code)) {
+        return a != b;
+    }
+    matches!(
+        (own_name(&party.name), own_name(&card.name)),
+        (Some(a), Some(b)) if a != b
+    )
+}
+
+/// The words of the legal forms a name is compared without: banks write them in full, short or
+/// not at all.
+const LEGAL_FORM_WORDS: &[&str] = &[
+    "тов",
+    "тдв",
+    "фоп",
+    "пп",
+    "ат",
+    "пат",
+    "прат",
+    "дп",
+    "кп",
+    "товариство",
+    "з",
+    "обмеженою",
+    "додатковою",
+    "відповідальністю",
+    "публічне",
+    "приватне",
+    "акціонерне",
+    "підприємство",
+    "державне",
+    "комунальне",
+    "фізична",
+    "особа",
+    "підприємець",
+];
+
+/// The first word of the own name of a person (a name of a firm, a surname) in lower case, past the
+/// quotes and the words of the legal form: «ТОВ «Ясен-Торг»» and «ТОВАРИСТВО З ОБМЕЖЕНОЮ
+/// ВІДПОВІДАЛЬНІСТЮ "ЯСЕН-ТОРГ"» are «ясен».
+fn own_name(name: &str) -> Option<String> {
+    lower(name)
+        .replace(['\'', '’', 'ʼ', '`'], "")
+        .split(|c: char| !c.is_alphanumeric())
+        .find(|w| !w.is_empty() && !LEGAL_FORM_WORDS.contains(w))
+        .map(str::to_string)
 }
 
 /// The accounts a payment of a tax with the card account `card` goes to ([`TaxRef::payee_ibans`]).
@@ -183,6 +261,8 @@ pub struct Lookup {
     own: Vec<Holder>,
     by_code: HashMap<String, CounterpartyRef>,
     by_iban: HashMap<Iban, CounterpartyRef>,
+    /// Every card, by its id (the customer of an invoice).
+    cards: HashMap<Id, CounterpartyRef>,
     taxes: Vec<TaxRef>,
     employees: Vec<EmployeeRef>,
     invoices: Vec<InvoiceRef>,
@@ -200,11 +280,18 @@ fn has_any(text: &str, words: &[&str]) -> bool {
     clippy::expect_used,
     reason = "a constant pattern: a mistake in it fails every test of the matcher"
 )]
-static INVOICE_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i)(?:рахун(?:ок|ку|ком)|рах-ф(?:актур[аиуі])?|рах\.?|сч(?:ет|ета|\.)|інвойс(?:у|ом)?|invoice|№|#)\s*(?:№|#|n|no\.?)?\s*([a-zа-яіїєґ]{0,4}-?\d{1,10})",
-    )
-    .expect("valid regex")
+static MENTION_RE: LazyLock<Regex> = LazyLock::new(|| {
+    // The number of a document: up to four letters of the prefix and the digits.
+    const NUMBER: &str = r"[a-zа-яіїєґ]{0,4}-?\d{1,20}";
+    // A word of an invoice («рахунок-договір» is an invoice too), with or without the number right
+    // after it.
+    let invoice = format!(
+        r"\b(?P<invoice>рахун\p{{L}}*(?:\s?-\s?(?:догов|факт)\p{{L}}*)?|рах(?:-ф\p{{L}}*)?\b\.?|сч(?:[её]т\p{{L}}*|\.)|інвойс\p{{L}}*|invoice)(?:\s*(?:№|#|n\b|no\b\.?)?\s*(?P<direct>{NUMBER}))?"
+    );
+    // A word of another document the next number is of.
+    let other = r"\b(?P<other>дог(?:ов\p{L}*|-р\p{L}*)?\b\.?|д[-/]р\p{L}*|контракт\p{L}*|contract|угод\p{L}*|agreement|накладн\p{L}*|видатков\p{L}*|[трвпі]н\b|ттн\b|акт(?:у|ом|а|и|ів|ах|ами)?\b|специфікац\p{L}*|спецификац\p{L}*|замовл\p{L}*|заказ\p{L}*|заявк\p{L}*|order|додат(?:ок|к)\p{L}*|приложен\p{L}*|доручен\p{L}*|інструкц\p{L}*|квитанц\p{L}*|чек\p{L}*|поліс\p{L}*|довірен\p{L}*|рішенн\p{L}*|наказ\p{L}*|справ\p{L}*|тендер\p{L}*|лот\p{L}*)";
+    let bare = format!(r"(?:№|#)\s*(?P<bare>{NUMBER})");
+    Regex::new(&format!("(?i){invoice}|{other}|{bare}")).expect("valid regex")
 });
 
 /// A purpose of a budget payment under наказ Мінфіну № 148 (розд. II п. 2): the code of the kind of
@@ -253,12 +340,51 @@ fn number_key(s: &str) -> Option<(String, String)> {
     }
 }
 
-/// Invoice number candidates mentioned in a purpose.
-pub fn invoice_tokens(purpose: &str) -> Vec<(String, String)> {
-    INVOICE_RE
-        .captures_iter(purpose)
-        .filter_map(|c| c.get(1).and_then(|m| number_key(m.as_str())))
-        .collect()
+/// A number in the text of a purpose that may be the number of an invoice.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InvoiceMention {
+    letters: String,
+    digits: String,
+    /// The text calls it an invoice («рахунок № 45»); `false`: a number without a word of any
+    /// document («Оплата № 45»).
+    named: bool,
+}
+
+/// The numbers of invoices a purpose names. The number belongs to the nearest word of a document
+/// before it: the number of a contract, an act, a waybill («договір № 7») is not a number of an
+/// invoice.
+pub fn invoice_mentions(purpose: &str) -> Vec<InvoiceMention> {
+    /// The document the text spoke of last.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Of {
+        Nothing,
+        Invoice,
+        Other,
+    }
+    let mut of = Of::Nothing;
+    let mut out = Vec::new();
+    for c in MENTION_RE.captures_iter(purpose) {
+        if c.name("invoice").is_some() {
+            of = Of::Invoice;
+        } else if c.name("other").is_some() {
+            of = Of::Other;
+        }
+        if of == Of::Other {
+            continue;
+        }
+        if let Some((letters, digits)) = c
+            .name("direct")
+            .or_else(|| c.name("bare"))
+            .and_then(|m| number_key(m.as_str()))
+        {
+            out.push(InvoiceMention {
+                letters,
+                digits,
+                named: of == Of::Invoice,
+            });
+        }
+    }
+    out
 }
 
 /// VAT rate code mentioned in a purpose: `exempt` for «без ПДВ», the rate for «ПДВ 20%».
@@ -352,19 +478,21 @@ impl Lookup {
         }
         let mut by_code = HashMap::new();
         let mut by_iban = HashMap::new();
+        let mut cards = HashMap::new();
         for c in ctx.catalog_items(Counterparty::CODE, None)? {
             if c.deletion_mark || c.is_group {
                 continue;
             }
+            let card = c.data_draft::<CounterpartyData>().strict()?;
             let r = CounterpartyRef {
                 id: c.id,
                 name: c.name.clone(),
+                // saturate: a card without a code matches by none
+                code: card.edrpou.unwrap_or_default().trim().to_string(),
             };
-            let card = c.data_draft::<CounterpartyData>().strict()?;
-            // saturate: a card without a code matches by none
-            let code = card.edrpou.unwrap_or_default();
-            if !code.is_empty() {
-                by_code.entry(code).or_insert_with(|| r.clone());
+            cards.insert(r.id, r.clone());
+            if !r.code.is_empty() {
+                by_code.entry(r.code.clone()).or_insert_with(|| r.clone());
             }
             if let Some(iban) = card.iban.as_deref().and_then(iban_of) {
                 by_iban.entry(iban).or_insert(r);
@@ -420,6 +548,7 @@ impl Lookup {
             own,
             by_code,
             by_iban,
+            cards,
             taxes,
             employees,
             invoices,
@@ -440,13 +569,17 @@ impl Lookup {
         {
             return Some((c, "за кодом ЄДРПОУ/РНОКПП"));
         }
-        // A wrong IBAN is not evidence: the line is matched by the code of the party only.
-        if let Some(account) = party.account()
-            && let Some(c) = self.by_iban.get(account.iban())
-        {
-            return Some((c, "за IBAN"));
-        }
-        None
+        // An account in the card of a person with another code (a transit account of a bank, a
+        // mistake of the card) does not make the party that person.
+        self.holder_of_account(party)
+            .filter(|c| !codes_differ(&party.code, &c.code))
+            .map(|c| (c, "за IBAN"))
+    }
+
+    /// The counterparty whose card has the account of the party. A wrong IBAN is not evidence:
+    /// the line is matched by the code of the party only.
+    fn holder_of_account(&self, party: &Party) -> Option<&CounterpartyRef> {
+        self.by_iban.get(party.account()?.iban())
     }
 
     /// Registers a counterparty created during the import, so later lines find it.
@@ -454,7 +587,9 @@ impl Lookup {
         let r = CounterpartyRef {
             id,
             name: name.to_string(),
+            code: party.code.trim().to_string(),
         };
+        self.cards.insert(id, r.clone());
         if !party.code.is_empty() {
             self.by_code.insert(party.code.clone(), r.clone());
         }
@@ -473,20 +608,31 @@ impl Lookup {
         if name.is_empty() {
             return None;
         }
+        // A namesake: the РНОКПП of the line is of another person (the ЄДРПОУ of a bank that passes
+        // the money to the card says nothing of the employee).
+        let namesake = |e: &EmployeeRef| {
+            matches!(person_code(&party.code), Some(EdrpouOrRnokpp::Rnokpp(_)))
+                && codes_differ(&party.code, &e.tax_id)
+        };
         self.employees.iter().find(|e| {
             let n = lower(e.name.trim());
-            !n.is_empty() && (n == name || name.contains(&n))
+            !n.is_empty() && (n == name || name.contains(&n)) && !namesake(e)
         })
     }
 
+    /// The latest open invoice the purpose names: of the known payer `counterparty`, or —
+    /// `None` — of any customer, and then only a number the text calls an invoice.
     fn open_invoice(
         &self,
         purpose: &str,
         counterparty: Option<Id>,
         on: Date,
     ) -> Option<&InvoiceRef> {
-        let tokens = invoice_tokens(purpose);
-        if tokens.is_empty() {
+        let mut mentions = invoice_mentions(purpose);
+        if counterparty.is_none() {
+            mentions.retain(|m| m.named);
+        }
+        if mentions.is_empty() {
             return None;
         }
         self.invoices
@@ -500,9 +646,9 @@ impl Lookup {
                 let Some((letters, digits)) = number_key(&inv.number) else {
                     return false;
                 };
-                tokens
+                mentions
                     .iter()
-                    .any(|(l, d)| *d == digits && (l.is_empty() || *l == letters))
+                    .any(|m| m.digits == digits && (m.letters.is_empty() || m.letters == letters))
             })
             .max_by_key(|inv| inv.date)
     }
@@ -719,10 +865,17 @@ impl Lookup {
             m.vat_rate = vat_rate;
             return Ok(m);
         }
-        // 7. Invoice number only.
-        if dir == Direction::In
-            && let Some(inv) = self.open_invoice(&doc.purpose, None, doc.date)
-            && let Some(cp) = inv.counterparty
+        // 7. An invoice named in the purpose: the payer is its customer unless the line says it
+        // is somebody else.
+        let invoice = match dir {
+            Direction::In => self.open_invoice(&doc.purpose, None, doc.date),
+            Direction::Out => None,
+        };
+        let customer = invoice
+            .and_then(|inv| inv.counterparty)
+            .and_then(|id| self.cards.get(&id));
+        if let (Some(inv), Some(cp)) = (invoice, customer)
+            && !somebody_else(other, cp)
         {
             let mut m = LineMatch::new(
                 "invoice",
@@ -735,7 +888,7 @@ impl Lookup {
                     kernel::format_date_ua(inv.date)
                 ),
             );
-            m.counterparty = Some(cp);
+            m.counterparty = Some(cp.id);
             m.contract = inv.contract;
             m.invoice = Some(inv.id);
             m.vat_rate = vat_rate;
@@ -767,6 +920,20 @@ impl Lookup {
                 other.name
             ),
         );
+        if let Some(cp) = self.holder_of_account(other) {
+            m.reason.push_str(&format!(
+                "; рахунок записано в картці «{}» з іншим кодом {} — перевірте картку",
+                cp.name, cp.code
+            ));
+        }
+        if let (Some(inv), Some(cp)) = (invoice, customer) {
+            m.reason.push_str(&format!(
+                "; у призначенні — рахунок № {} від {} покупця «{}»: якщо платять за нього, оберіть його вручну",
+                inv.number,
+                kernel::format_date_ua(inv.date),
+                cp.name
+            ));
+        }
         m.vat_rate = vat_rate;
         Ok(m)
     }
@@ -959,24 +1126,97 @@ mod tests {
         assert!(payee_ibans(&accounts, None).is_empty());
     }
 
+    /// The mentions of a text as «letters digits», a number without the word of an invoice in
+    /// brackets.
+    fn mentions(text: &str) -> Vec<String> {
+        invoice_mentions(text)
+            .into_iter()
+            .map(|m| {
+                let n = format!("{}{}", m.letters, m.digits);
+                if m.named { n } else { format!("({n})") }
+            })
+            .collect()
+    }
+
     #[test]
     fn extracts_invoice_numbers() {
-        let toks = invoice_tokens("Оплата за товар згідно рах. №РП-000012 від 01.03.2026");
-        assert!(
-            toks.contains(&("РП".to_string(), "12".to_string())),
-            "{toks:?}"
-        );
-        let toks = invoice_tokens("Оплата згідно рахунку 45, у т.ч. ПДВ");
-        assert!(
-            toks.contains(&(String::new(), "45".to_string())),
-            "{toks:?}"
-        );
-        let toks = invoice_tokens("сплата по счету № 0077");
-        assert!(
-            toks.contains(&(String::new(), "77".to_string())),
-            "{toks:?}"
-        );
-        assert!(invoice_tokens("Оплата за послуги").is_empty());
+        for (text, expected) in [
+            (
+                "Оплата за товар згідно рах. №РП-000012 від 01.03.2026",
+                vec!["РП12"],
+            ),
+            ("Оплата згідно рахунку 45, у т.ч. ПДВ", vec!["45"]),
+            ("сплата по счету № 0077", vec!["77"]),
+            ("Рахунок від 01.02.2026 № 7", vec!["7"]),
+            ("Оплата рахунків № 5, № 6", vec!["5", "6"]),
+            ("Рахунок-договір № 8 від 01.02.2026", vec!["8"]),
+            ("Рахунок-фактура 9", vec!["9"]),
+            ("Invoice No. 15", vec!["15"]),
+            ("Оплата № 45 від 01.03.2026", vec!["(45)"]),
+            ("Оплата за послуги", vec![]),
+        ] {
+            assert_eq!(mentions(text), expected, "{text}");
+        }
+    }
+
+    /// A number belongs to the nearest word of a document before it.
+    #[test]
+    fn the_number_of_another_document_is_no_invoice() {
+        for text in [
+            "Аванс за товар, договір № 7",
+            "Оплата зг. дог. № 7 від 01.02.2026",
+            "Оплата за договором поставки товару від 01.02.2026 № 7",
+            "Оплата, д-р № 7",
+            "Оплата за контрактом №7",
+            "Оплата за накладною № 7",
+            "Оплата, акт № 7 від 28.02.2026",
+            "Оплата за замовленням № 7",
+            "Доплата, додаток № 7 до договору № 12",
+        ] {
+            assert!(mentions(text).is_empty(), "{text}: {:?}", mentions(text));
+        }
+        for (text, expected) in [
+            ("Оплата рахунку № 12 за договором № 7", vec!["12"]),
+            ("Договір № 7, рахунок № 12", vec!["12"]),
+            ("Договір № 7, рах. 12", vec!["12"]),
+        ] {
+            assert_eq!(mentions(text), expected, "{text}");
+        }
+    }
+
+    #[test]
+    fn a_payer_is_compared_by_the_code_then_by_the_name() {
+        let card = |name: &str, code: &str| CounterpartyRef {
+            id: Id::new(),
+            name: name.into(),
+            code: code.into(),
+        };
+        let party = |name: &str, code: &str| Party {
+            name: name.into(),
+            code: code.into(),
+            ..Party::default()
+        };
+        let known = card("ТОВ «Альфа»", "41000001");
+        let blank = card("ТОВ «Ясен-Торг»", "");
+        for (p, c, expected) in [
+            (party("ТОВ «Інша назва»", "41000001"), &known, false),
+            (party("ТОВ «Альфа»", "43000030"), &known, true),
+            // A person without his own code: the name tells.
+            (party("Альфа", "0000000000"), &known, false),
+            (party("Іваненко Іван", "9999999999"), &known, true),
+            (party("", ""), &known, false),
+            (
+                party(
+                    "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЯСЕН-ТОРГ\"",
+                    "43000030",
+                ),
+                &blank,
+                false,
+            ),
+            (party("ТОВ «Клен»", "43000030"), &blank, true),
+        ] {
+            assert_eq!(somebody_else(&p, c), expected, "{p:?} — {c:?}");
+        }
     }
 
     #[test]

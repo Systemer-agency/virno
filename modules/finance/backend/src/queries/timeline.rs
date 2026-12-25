@@ -16,6 +16,7 @@ use crate::domain::interest::{self, DayCount, InterestMethod};
 use crate::domain::schedule::Row as SchedRow;
 use crate::model::at::At;
 use crate::model::contract::FinContract;
+use crate::model::fin_kind::FinKind;
 use crate::model::terms::Terms;
 use crate::registers::{DebtPart, DebtRecord};
 
@@ -183,6 +184,10 @@ pub struct Period {
 pub struct Fixed {
     pub interest: Amount,
     pub end: NaiveDate,
+    /// The liability at the start of the period the interest is charged on («на залишок
+    /// зобов'язань на початок звітного періоду», НП(С)БО 14 розд. II п. 1): the payment of the
+    /// period lowers the base of the next one.
+    pub base: Amount,
 }
 
 /// Interest periods of a contract.
@@ -227,6 +232,7 @@ pub fn periods(c: &FinContract, rows: &[SchedRow]) -> Vec<Period> {
                     fixed: Some(Fixed {
                         interest: r.interest,
                         end,
+                        base: r.balance + r.principal,
                     }),
                 });
                 from = end;
@@ -243,6 +249,8 @@ pub struct Timeline {
     pub versions: Vec<Version>,
     pub rows: Vec<SchedRow>,
     pub periods: Vec<Period>,
+    /// A bank deposit: the interest skips the day the money comes in ([`Timeline::interest_base`]).
+    pub deposit: bool,
 }
 
 impl Timeline {
@@ -256,6 +264,7 @@ impl Timeline {
             versions,
             rows,
             periods,
+            deposit: c.kind == FinKind::Deposit,
         })
     }
 
@@ -266,6 +275,20 @@ impl Timeline {
             .filter(|(date, _)| *date <= d)
             .map(|(_, v)| *v)
             .sum()
+    }
+
+    /// The principal that earns interest on day `d`. For a loan it is the balance at the end of the
+    /// day. For a bank deposit neither the day the money comes in nor the day it leaves counts:
+    /// «від дня, наступного за днем надходження вкладу у банк, до дня, який передує його поверненню
+    /// вкладникові або списанню з рахунка» (ЦКУ ст. 1061 ч. 5), so it is the smaller of the balances
+    /// at the start and at the end of the day.
+    pub fn interest_base(&self, d: NaiveDate) -> Amount {
+        let end = self.balance_at(d);
+        if self.deposit {
+            end.min_of(self.balance_at(kernel::dates::prev_day(d)))
+        } else {
+            end
+        }
     }
 
     /// Principal of the schedule still due after day `d`.
@@ -321,9 +344,9 @@ impl Timeline {
         let mut total = Exact::ZERO;
         let mut d = from;
         while d < to {
-            let balance = self.balance_at(d);
+            let balance = self.interest_base(d);
             if balance.is_positive() {
-                let overdue = self.overdue_at(d);
+                let overdue = self.overdue_at(d).min_of(balance);
                 let normal = balance - overdue;
                 total += interest::daily(normal, rate, dc, d);
                 total += interest::daily(overdue, terms.overdue_rate(), dc, d);
@@ -342,6 +365,7 @@ impl Timeline {
             Some(Fixed {
                 interest: fixed,
                 end,
+                ..
             }) => {
                 let last = kernel::dates::prev_day(end);
                 if through >= last {

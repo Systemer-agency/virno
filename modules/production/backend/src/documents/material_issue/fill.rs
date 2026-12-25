@@ -1,11 +1,11 @@
-//! The «Заповнити за специфікацією» command of the requisition.
+//! The command «Заповнити за специфікацією» of the requisition.
 //!
-//! One requisition may carry the materials of several products (a row's «Продукт» overrides the
-//! product of the header). The command replaces only the rows of the header's product (its earlier
-//! rows and the rows without a product, which belong to the header product) and keeps the rows of
-//! the other products. The filled rows name the product, so «шафи × 5» and then «комоди × 4» fill
-//! one document, and filling the same product again does not double it (as BAS «Заповнити за
-//! нормами» по кількох виробах).
+//! One requisition may carry the materials of several products (the row «Продукт» overrides the
+//! product of the header): the command replaces the rows of the product of the header only — its
+//! own earlier rows and the rows without a product, which belong to the header product — and
+//! keeps the rows of the other products and the rows marked «понад норму» (they are not the norm). The filled rows name the product, so «шафи × 5», then
+//! «комоди × 4» fill one document, and filling the same product again does not double it (as BAS
+//! «Заповнити за нормами» по кількох виробах).
 
 use engine::prelude::*;
 use engine::typed::TypedRow;
@@ -51,9 +51,9 @@ pub(crate) fn fill_by_spec(ctx: &ReadCtx<'_>, doc: &mut Document) -> Result<()> 
     let rows = doc.rows_mut(MaterialIssueTables::F.materials.name());
     let mut kept = Vec::new();
     for row in rows.drain(..) {
-        match row.read(l.product)? {
-            Some(p) if p != product => kept.push(row),
-            _ => {}
+        let marked = row.read(l.above_norm_reason)?.is_some();
+        if marked || row.read(l.product)?.is_some_and(|p| p != product) {
+            kept.push(row);
         }
     }
     rows.extend(kept);

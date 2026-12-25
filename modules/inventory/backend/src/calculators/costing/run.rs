@@ -220,6 +220,9 @@ pub struct CostingRun<'c, 't, 'a> {
     layouts: Layouts,
     chart: Chart,
     methods: MethodCache,
+    /// The last day of the former rule of [`super::EARLIER_YEAR_COVER`]: read by the first cover of
+    /// a shortage of an earlier year, which most runs do not have.
+    former_cover_through: std::cell::OnceCell<Option<chrono::NaiveDate>>,
     order: KeyOrder,
     queue: BTreeSet<(Moment, Queued)>,
     pending: HashMap<StockKey, Moment>,
@@ -247,6 +250,22 @@ pub struct CostingRun<'c, 't, 'a> {
 }
 
 impl<'c, 't, 'a> CostingRun<'c, 't, 'a> {
+    /// Whether a cover on `date` follows the former rule of [`super::EARLIER_YEAR_COVER`].
+    fn former_cover_rule(&self, date: chrono::NaiveDate) -> Result<bool> {
+        let last = match self.former_cover_through.get() {
+            Some(last) => *last,
+            None => {
+                let last = engine::rule_start::fixed_through(
+                    &self.tx.read(),
+                    &self.org,
+                    &super::EARLIER_YEAR_COVER,
+                )?;
+                *self.former_cover_through.get_or_init(|| last)
+            }
+        };
+        Ok(last.is_some_and(|last| date <= last))
+    }
+
     pub fn new(tx: &'c mut DerivedTx<'t, 'a>, org: Id, mode: Mode) -> Result<Self> {
         let layouts = Layouts::of(tx.app())?;
         let chart = tx.chart()?;
@@ -257,6 +276,7 @@ impl<'c, 't, 'a> CostingRun<'c, 't, 'a> {
             layouts,
             chart,
             methods: MethodCache::new(org),
+            former_cover_through: std::cell::OnceCell::new(),
             order: KeyOrder::Natural,
             queue: BTreeSet::new(),
             pending: HashMap::new(),
@@ -373,22 +393,10 @@ impl<'c, 't, 'a> CostingRun<'c, 't, 'a> {
     /// register is controlled and the policy does not allow negative balances of it then.
     fn forbids_negative(&self, key: &StockKey, date: chrono::NaiveDate) -> Result<bool> {
         let def = self.tx.app().register_def(key.register)?;
-        // The control dimensions of the key: its location, then the item (the order of the
-        // register); `stock` allows a negative balance only on a retail warehouse.
-        let mut dims = serde_json::Map::new();
-        let values = key
-            .location
-            .0
-            .iter()
-            .cloned()
-            .chain(std::iter::once(key.item.to_string()));
-        for (d, v) in def.control_dims.iter().zip(values) {
-            dims.insert(d.clone(), serde_json::Value::String(v));
-        }
         let allowed = self
             .tx
             .read()
-            .negative_allowed_on(key.register, &self.org, date, &dims)?;
+            .negative_allowed_on(key.register, &self.org, date)?;
         Ok(def.control_negative && !allowed)
     }
 

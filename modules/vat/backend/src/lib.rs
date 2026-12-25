@@ -103,6 +103,9 @@ impl Module for VatModule {
             // after one in the locked period charges its п. 198.5 ПКУ liabilities. Without the
             // trade module there are none.
             .uses::<dyn engine::ports::AssignedAdvances>()
+            // The initial cost of an asset the liabilities of п. 199.1 ПКУ join (НП(С)БО 7 п. 8);
+            // without the assets module they are an expense.
+            .uses::<dyn engine::ports::AssetTaxCost>()
             .guide(include_str!("../guides/register_tax_invoices.yaml"))
             .guide(include_str!("../guides/vat_declaration.yaml"))
             .guide(include_str!("../guides/taxes_due.yaml"))

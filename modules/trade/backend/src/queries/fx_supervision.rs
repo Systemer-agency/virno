@@ -247,13 +247,12 @@ fn declarations(ctx: &dyn PostingReads, org: Id) -> Result<HashMap<Id, Moment>> 
     })?;
     let mut out: HashMap<Id, Moment> = HashMap::new();
     for d in docs {
-        let Some(receipt) = crate::documents::customs_declaration::receipt_id(&d)? else {
-            continue;
-        };
         let at = Moment::new(d.date, d.seq);
-        out.entry(receipt)
-            .and_modify(|m| *m = (*m).max(at))
-            .or_insert(at);
+        for receipt in crate::documents::customs_declaration::receipt_ids(&d)? {
+            out.entry(receipt)
+                .and_modify(|m| *m = (*m).max(at))
+                .or_insert(at);
+        }
     }
     Ok(out)
 }

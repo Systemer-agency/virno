@@ -51,7 +51,9 @@ class ErpnStrip extends StatelessWidget {
         _daysLeftText(info.daysLeft!, buyer: info.buyerRegisters),
       if (late) 'прострочено на ${info.daysLate} дн.',
       if (penalty != null && !penalty.isZero)
-        'штраф ${Fmt.amount(info.penalty)} грн',
+        'штраф ${Fmt.amount(info.penalty)} грн'
+            '${info.penaltyByScale == null ? '' : ' (за шкалою від суми ПДВ — '
+                      '${Fmt.amount(info.penaltyByScale)} грн)'}',
     ];
     final reason = info.reason;
     return NoticeBanner(

@@ -369,7 +369,6 @@ pub struct App {
     /// The ledger mirrors of the registers, in declaration order (the core first).
     pub(crate) mirrors: Vec<Arc<crate::platform::integrity::Mirror>>,
     pub(crate) negative_floors: IndexMap<String, NegativeFloor>,
-    pub(crate) negative_scopes: IndexMap<String, NegativeScope>,
     pub(crate) reports: IndexMap<String, ReportEntry>,
     pub(crate) print_forms: IndexMap<String, PrintFormEntry>,
     pub(crate) rpc: rpc_kit::Registry<crate::usecase::Engine>,
@@ -420,6 +419,16 @@ pub struct App {
     /// The tables that a database's applied migrations create ([`App::schema_drift`]), keyed by the
     /// set of migrations.
     pub(crate) expected_schemas: schema_drift::ExpectedSchemas,
+}
+
+/// What the opening of a database finds ([`App::init`]).
+enum Opening {
+    /// The database is of this build: nothing to do.
+    Current,
+    /// It is of this build but has no trigger ([`App::restore_schema`]).
+    Unguarded,
+    /// It is brought up to this build.
+    NotCurrent,
 }
 
 impl App {
@@ -709,12 +718,6 @@ impl App {
     /// The floor of the negative balance control of a register ([`AppBuilder::negative_floor`]).
     pub fn negative_floor(&self, register: &str) -> Option<NegativeFloor> {
         self.negative_floors.get(register).copied()
-    }
-
-    /// The keys of a register on which a policy flag lifts the negative balance control
-    /// ([`AppBuilder::negative_scope`]); `None` means every key.
-    pub fn negative_scope(&self, register: &str) -> Option<NegativeScope> {
-        self.negative_scopes.get(register).copied()
     }
 
     /// The registered rules of the books with their modules (catalogue order).
@@ -1202,15 +1205,52 @@ impl App {
     /// (`store::with_exclusive`). What is applied is checked again under the lock, so two
     /// connections or processes that open the same old database at once upgrade it only once: the
     /// second waits, finds everything applied and does nothing (one «Оновлено дані бази» operation
-    /// in the journal). A database that is already current ([`App::is_current`]) takes no lock. A
+    /// in the journal). A database that is already current ([`App::is_current`]) takes no lock,
+    /// unless it is a file taken in from outside ([`App::restore_schema`]). A
     /// lock held longer than `busy_timeout` (another process is upgrading the database) gives 1009
     /// `UPGRADING`. Inside an open transaction (an atomic `system.reset`) everything runs in it.
     pub fn init(&self, conn: &mut Connection) -> Result<bool> {
         crate::platform::acting::refuse_in_module_code("App::init")?;
-        if self.is_current(conn)? {
-            return Ok(false);
+        match self.opening(conn)? {
+            Opening::Current => Ok(false),
+            Opening::Unguarded => store::with_exclusive(conn, |conn| self.restore_schema(conn))
+                .map(|()| false)
+                .map_err(Error::while_upgrading),
+            Opening::NotCurrent => store::with_exclusive(conn, |conn| self.init_locked(conn))
+                .map_err(Error::while_upgrading),
         }
-        store::with_exclusive(conn, |conn| self.init_locked(conn)).map_err(Error::while_upgrading)
+    }
+
+    /// Sets the triggers and the indexes of the program in a database at this revision that has no
+    /// trigger at all: a file taken in from outside (`ledgerd bases adopt`, a catalog built from
+    /// the files, a restored copy), whose triggers and views the server dropped before it wrote
+    /// anything ([`store::drop_triggers_and_views`]). Its tables are compared first: a table with
+    /// another declaration (a generated column, a default or a check of its own) is not a table of
+    /// the program, and the database is rejected. The tables are found by the migrations the
+    /// database names, so all migrations of this build must be there, and in the end the whole
+    /// schema is compared with the declarations.
+    fn restore_schema(&self, conn: &Connection) -> Result<()> {
+        self.refuse_newer(conn)?;
+        let missing = store::pending_migrations(conn, &self.migrations)?;
+        if !missing.is_empty() {
+            tracing::warn!(
+                // saturate: an in-memory database has no file, so the journal names none
+                base = conn.path().unwrap_or_default(),
+                "база цієї версії не має позначок своїх змін схеми, базу не відкрито: {}",
+                missing.join(", ")
+            );
+            return Err(store::Error::AlteredSchema.into());
+        }
+        self.refuse_altered_tables(conn)?;
+        let set = crate::platform::storage::guards::set(conn, &self.declared_tables())?;
+        self.restore_indexes(conn)?;
+        self.refuse_altered(conn)?;
+        tracing::info!(
+            // saturate: an in-memory database has no file, so the journal names none
+            base = conn.path().unwrap_or_default(),
+            "захисні тригери бази, прийнятої з файлу, поставлено: {set}"
+        );
+        Ok(())
     }
 
     /// Whether the database is current for this build: the revision it stores equals this build's
@@ -1224,15 +1264,34 @@ impl App {
     /// data newer than the database (a small read of `pri_core_reference_sets`). Opening applies
     /// the set without rebuilding derived data: a new pack is not a new program.
     pub fn is_current(&self, conn: &Connection) -> Result<bool> {
+        Ok(match self.opening(conn)? {
+            Opening::Current | Opening::Unguarded => true,
+            Opening::NotCurrent => false,
+        })
+    }
+
+    /// What the opening of the database has to do ([`App::is_current`] gives the rules).
+    fn opening(&self, conn: &Connection) -> Result<Opening> {
         // A current database takes one statement, which reads the revision and the reference data
         // sets.
         if let Some(meta) = crate::platform::base_meta::revision_release_and_sets(conn)?
             && meta.revision.as_deref() == Some(self.revision.as_str())
         {
-            return Ok(crate::platform::reference::apply::pending_of(self, &meta.sets).is_empty());
+            if !meta.plain {
+                store::check_catalog(conn)?;
+            }
+            return Ok(
+                if !crate::platform::reference::apply::pending_of(self, &meta.sets).is_empty() {
+                    Opening::NotCurrent
+                } else if meta.guarded {
+                    Opening::Current
+                } else {
+                    Opening::Unguarded
+                },
+            );
         }
         self.refuse_newer(conn)?;
-        Ok(false)
+        Ok(Opening::NotCurrent)
     }
 
     /// Codes of the store's reference data sets that are newer than the database
@@ -1326,6 +1385,7 @@ impl App {
         // Check the epoch first: an older database has migrations this build does not know, and it
         // should get «створіть нову базу», not «створено новішою версією».
         store::check_format(conn)?;
+        store::check_catalog(conn)?;
         let opening = crate::platform::modules_seen::opening(conn, self)?;
         if !opening.newer.is_empty() {
             return Err(store::Error::NewerSchema {
@@ -1417,6 +1477,9 @@ impl App {
         if let Some((Some(revision), _)) = crate::platform::base_meta::revision_and_release(conn)?
             && revision == self.revision
         {
+            if !crate::platform::storage::guards::any(conn)? {
+                self.restore_schema(conn)?;
+            }
             // Only a set of reference data is pending.
             self.apply_reference_locked(conn)?;
             return Ok(false);
@@ -1424,6 +1487,20 @@ impl App {
         // Migrations of an over-ledger module this build lacks: kept, and nothing runs over its
         // tables.
         let kept = self.refuse_newer_keeping(conn)?;
+        // A file taken in from outside: its triggers were dropped ([`App::restore_schema`]).
+        let taken_in = !crate::platform::storage::guards::any(conn)?;
+        // A database an earlier version took in may still have the triggers of its file: they go
+        // before the first write.
+        let declared = self.declared_tables();
+        let dropped = crate::platform::storage::guards::drop_other(conn, &declared)?;
+        if !dropped.extra.is_empty() {
+            tracing::warn!(
+                // saturate: an in-memory database has no file, so the journal names none
+                base = conn.path().unwrap_or_default(),
+                triggers = %dropped.extra.join(", "),
+                "тригери, яких програма не оголошує, прибрано"
+            );
+        }
         // The platform and module migrations create and fill the schema. A module's migration runs
         // as that module and touches only its tables (D03 reads its DDL, and the module table guard
         // checks every statement). A migration that declares what it changes runs inside a frame:
@@ -1478,10 +1555,14 @@ impl App {
         crate::platform::storage::tiers::recreate(self, &tx, !fresh)?;
         // The guard triggers of every declared table, generated from its mutability: set before the
         // seeders write, so a seeder passes the guards like any other write.
-        crate::platform::storage::guards::set(&tx, &self.declared_tables())?;
+        crate::platform::storage::guards::set(&tx, &declared)?;
         // Creates the document search key indexes (form A), generated from module metadata, before
         // the seeders write, so every document has its keys.
         crate::platform::storage::key_indexes::set(&tx, self)?;
+        if taken_in && !fresh {
+            self.restore_indexes(&tx)?;
+            self.refuse_altered(&tx)?;
+        }
         {
             let mut ctx = WriteCtx::new(self, &tx);
             // The seeders of one opening form one change journal operation: «Створено базу» for a
@@ -1533,6 +1614,9 @@ impl App {
             // a database from another build is a queued job, and calls to that database wait for it
             // and get its progress (`server::upgrade`, 1009 `UPGRADING`).
             crate::platform::storage::tiers::build_opened(&mut ctx)?;
+            if ran && !fresh {
+                replay_seeded(&mut ctx)?;
+            }
             if ran {
                 ctx.audit_op_id()?;
                 ctx.audit_entry(crate::audit::AuditEntry {
@@ -1638,6 +1722,25 @@ impl App {
         self.init(conn)?;
         Ok(())
     }
+}
+
+/// The recalculation that the records written by the new seeders of an update ask for (the start of
+/// a changed rule, `accounting::rule_start`): the calculators replay the keys of the open days,
+/// now that the derived data are built. It runs under a savepoint: a database whose books the new
+/// rules cannot recalculate still opens, with its rows as they were, and «Перевірка цілісності»
+/// names the calculator (`<calculator>.incremental_equals_full`).
+fn replay_seeded(ctx: &mut WriteCtx<'_>) -> Result<()> {
+    let replayed = ctx.try_savepoint(|ctx| {
+        ctx.run_calculators()?;
+        ctx.check_invariants()
+    })?;
+    if let Err(e) = replayed {
+        tracing::error!(
+            error = %e,
+            "відкриті місяці не перераховано за зміненими правилами програми; проводки лишились як були"
+        );
+    }
+    Ok(())
 }
 
 #[cfg(test)]

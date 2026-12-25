@@ -196,12 +196,13 @@ fn run_counted(demo: &mut Demo<'_, '_>, limit: Limit, ran: &mut Ran) -> Result<b
 /// Keeps the closed months of the calendar closed and current across an upgrade of the program (so
 /// that databases made by 0.15.0 upgrade without surprises). A release that corrects a past value
 /// of a norm that closed months used (the built-in consumer price index of 2022–2026, read by the
-/// indexation of the payroll) makes them «потребує перезакриття», and closing the next month is
-/// rejected: «спершу перезакрийте …». The seeding does what the accountant would, with the same
-/// chain that the server runs after an upgrade (`closing.afterUpdate.step`,
-/// `engine::closing::after_update`): it reopens the months from the last closed one back to the
-/// first such month and closes them again in order, a month per step (a closing takes seconds on a
-/// full database, so the budget of a call holds: the next call continues). `all: true` takes every
+/// indexation of the payroll) or changes the steps of the closing makes them «потребує
+/// перезакриття», and closing the next month is rejected: «спершу перезакрийте …». The seeding does
+/// what the accountant would, with the same chain that the server runs after an upgrade
+/// (`closing.afterUpdate.step`, `engine::closing::after_update`): a month whose closing comes out
+/// the same is kept, otherwise it reopens the months from the last closed one back to the first
+/// such month and closes them again in order, a month per step (a closing takes seconds on a full
+/// database, so the budget of a call holds: the next call continues). `all: true` takes every
 /// closed month from the first whose norm changed, whatever else changed, because «Дозаповнити
 /// демо-дані» is the accountant's own request. A chain that the server began is continued the same
 /// way. While a chain runs, the session keeps [`engine::demo::RECLOSING`] (the seeding is not
@@ -225,7 +226,8 @@ fn reclose(demo: &mut Demo<'_, '_>, ran: &mut Ran, gate: &Gate) -> Result<bool> 
         ran.steps += 1;
         ran.parts += 1;
         match r["did"].as_str() {
-            Some("REOPENED" | "CLOSED") if r["more"] == json!(true) => {
+            // KEPT: the closing of the month came out the same, the next stale month may follow
+            Some("REOPENED" | "CLOSED" | "KEPT") if r["more"] == json!(true) => {
                 demo.put(engine::demo::RECLOSING, &r["period"])?;
             }
             Some("NOTHING" | "REOPENED" | "CLOSED") => {

@@ -8,12 +8,13 @@
 //!   month it was drawn up if registered in time, and of the month of the registration otherwise
 //!   (ПКУ п. 198.2, 201.10);
 //! * an adjustment of a tax invoice of type 14 books its liability and its credit between 641 and
-//!   644, and its kind tells them apart (an increase: Кт 641 is the liability, Дт 641 the credit; a
-//!   decrease: with Кт 641 the credit falls, with Дт 641 the liability falls);
-//! * a registered decreasing adjustment Дт 641 Кт 643 adjusts the liabilities of the period it is
-//!   declared in ([`crate::vat_return::queries::declaration::decrease_declared_on`]);
-//! * the line 15 calculator (`vat.line15`, Дт 644 Кт 641) is an adjustment of the credit; its line
-//!   for a refund of a prepayment past the term (ПН «на себе») is the liability of line 4.1.
+//!   644: its kind tells them apart (an increase: Кт 641 — the liability, Дт 641 — the credit;
+//!   a decrease: Кт 641 — the credit falls, Дт 641 — the liability falls);
+//! * a registered decreasing adjustment Дт 641 Кт 643 — the adjustment of the liabilities of the
+//!   period it is declared in ([`crate::vat_return::queries::declaration::decrease_declared_on`]);
+//! * the calculator of line 15 (`vat.line15`, Дт 644 Кт 641): an adjustment of the credit; its
+//!   line of a refund of a prepayment past the term (ПН «на себе») and of a payable written off
+//!   under the same option (Дт 949 Кт 641) — the liability of line 4.1.
 
 use engine::accounting::vat::role::{SideKind, VatPosting, VatPostingRole};
 use engine::platform::ledger::gl::StoredGlEntry;
@@ -51,7 +52,9 @@ impl VatPostingRoles for TaxDocumentRoles {
         let date = e.moment.date;
         // These are entries of the line 15 calculator, whatever document it is recorded on.
         if e.source == vat_line15::CODE {
-            let role = if e.line_no == vat_line15::SELF_INVOICE_LINE {
+            let role = if e.line_no == vat_line15::SELF_INVOICE_LINE
+                || vat_line15::is_write_off_liability(e.line_no)
+            {
                 VatPostingRole::Liability
             } else {
                 VatPostingRole::CreditAdjustment

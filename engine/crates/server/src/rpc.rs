@@ -2233,7 +2233,7 @@ fn engine_path(
     let mut slot = Some(request);
     let outcome = in_session(app, sv, caller, d.presented, activity, |conn, s| {
         let request = slot.take().expect("the call runs once");
-        session_call(app, sv, conn, request, &s.base, &s.actor())
+        session_call(app, sv, conn, request, &s.base, &s.actor(), &caller.peer)
     });
     // A call that posted a document of a heavy type is judged by that class (`Hold::Heavy`): the
     // log of the requests checks `writeHoldMs` against it.
@@ -2254,7 +2254,7 @@ fn engine_path(
             {
                 return refuse(&request, &not_logged_in());
             }
-            (None, anonymous_call(app, sv, request, changes, h))
+            (None, anonymous_call(app, sv, caller, request, changes, h))
         }
         // An agent with an invalid delegated token does not act anonymously.
         Err(e)
@@ -2267,7 +2267,7 @@ fn engine_path(
                 "токен не дійсний для публічного методу"
             );
             let request = slot.take().expect("not run with an invalid token");
-            (None, anonymous_call(app, sv, request, changes, h))
+            (None, anonymous_call(app, sv, caller, request, changes, h))
         }
         Err(e) => {
             let request = slot.take().expect("not run with an invalid token");
@@ -2468,7 +2468,7 @@ fn engine_call_later(
 
 /// Calls the engine as `actor` on `conn` of database `base` (its mutex held). A user disabled by
 /// this call loses their sessions in the same acquisition (the [`After::EndSessionsOfUser`] row of
-/// the table).
+/// the table). `peer` is the address the call came from.
 fn session_call(
     app: &App,
     sv: &Services,
@@ -2476,11 +2476,12 @@ fn session_call(
     request: Request,
     base: &str,
     actor: &Actor,
+    peer: &str,
 ) -> (RpcOutput, Vec<LaterAnswer>) {
     let after = features::after(request.method());
     if after == Some(After::EndSessionsOnPasswordChange) {
         return (
-            password_call(app, sv, conn, request, base, actor),
+            password_call(app, sv, conn, request, base, actor, peer),
             Vec::new(),
         );
     }
@@ -2535,7 +2536,8 @@ fn user_of(v: &Value) -> Option<engine::kernel::Id> {
 /// runs the call and ends the user's sessions in one transaction
 /// (`usecases::session::changing_password`). If ending them fails, that error is the response and
 /// nothing is committed. The user is taken from the call's result, not from its response, so a
-/// notification (no `id`, no response) ends the sessions too.
+/// notification (no `id`, no response) ends the sessions too. A current password is checked first,
+/// as an attempt that counts (`usecases::session::check_current_password`).
 fn password_call(
     app: &App,
     sv: &Services,
@@ -2543,8 +2545,17 @@ fn password_call(
     request: Request,
     base: &str,
     actor: &Actor,
+    peer: &str,
 ) -> RpcOutput {
     let (id, method, params) = request.into_parts();
+    if let Err(e) = crate::usecases::session::check_current_password(
+        app, &sv.auth, conn, base, actor, peer, &params,
+    ) {
+        return RpcOutput {
+            response: rpc_kit::answer(id, Err(e.to_wire())),
+            changes: Vec::new(),
+        };
+    }
     let answer_id = id.clone();
     // The user from the params, in case the result does not name them: a success ends sessions.
     let named = user_of(&params);
@@ -2586,6 +2597,7 @@ use features::REWRITE_A_BASE;
 fn anonymous_call(
     app: &App,
     sv: &Services,
+    caller: &Caller,
     request: Request,
     changes: &mut Vec<Change>,
     h: &mut Handled,
@@ -2601,6 +2613,7 @@ fn anonymous_call(
                 request,
                 SINGLE_BASE,
                 Actor::system(),
+                &caller.peer,
             ))
         }) {
             Ok((mut out, later)) => {

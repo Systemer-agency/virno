@@ -55,7 +55,7 @@ pub(super) fn basis(
     let tl = Timeline::load(ctx, c, at)?;
     let has_version = tl.versions.iter().any(|v| v.doc.is_some());
     // saturate: a contract without its start date starts on the date of the schedule
-    let start = c.terms.start.unwrap_or(doc.date);
+    let start = c.terms.interest_start().unwrap_or(doc.date);
     if !has_version {
         let mut balance = c.terms.schedule_principal();
         if c.kind == FinKind::LeaseInFinance {

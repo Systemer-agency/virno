@@ -90,8 +90,8 @@ pub(super) struct Basis {
     pub(super) currency_id: Option<Ref<CurrencyItem>>,
 }
 
-/// The receipt of a declaration is the one its rows name, taken from the first row that names one;
-/// the rows of one declaration name one receipt ([`invariants`] rejects others).
+/// The first receipt of a declaration ([`receipt_id`]): its contract is the contract of every
+/// receipt of the declaration (Положення № 450 п. 17), so the currency and the rate are its.
 pub(super) fn receipt_of(
     ctx: &dyn engine::BoundedReads,
     doc: &Document,
@@ -102,16 +102,39 @@ pub(super) fn receipt_of(
     }
 }
 
-/// The id of the receipt the rows of a declaration name ([`receipt_of`]): the first row that
-/// names one; a damaged value is the error of the field.
+/// The id of the first receipt the rows of a declaration name ([`receipt_ids`]).
 pub fn receipt_id(doc: &Document) -> Result<Option<Id>> {
+    Ok(receipt_ids(doc)?.into_iter().next())
+}
+
+/// The receipts the rows of a declaration name, each once, in the order of the rows: one
+/// declaration clears the goods of several receipts of one foreign contract. A damaged value is
+/// the error of the field.
+pub fn receipt_ids(doc: &Document) -> Result<Vec<Id>> {
     let field = CustomsGoodsRow::F.receipt;
+    let mut out: Vec<Id> = Vec::new();
     for row in doc.rows(GOODS) {
-        if let Some(r) = row.read(field)? {
-            return Ok(Some(r.id()));
+        if let Some(r) = row.read(field)?
+            && !out.contains(&r.id())
+        {
+            out.push(r.id());
         }
     }
-    Ok(None)
+    Ok(out)
+}
+
+/// The receipts of a declaration ([`receipt_ids`]) that exist and are receipts.
+fn receipts_of(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<Vec<Document>> {
+    let mut out = Vec::new();
+    for id in receipt_ids(doc)? {
+        if let Some(r) = ctx
+            .document_opt(&id)?
+            .filter(|r| r.doc_type == PURCHASE_RECEIPT)
+        {
+            out.push(r);
+        }
+    }
+    Ok(out)
 }
 
 pub(super) fn basis(ctx: &dyn engine::BoundedReads, receipt: Document) -> Result<Basis> {
@@ -397,7 +420,17 @@ impl DocumentType for CustomsDeclarationType {
         };
         let mut rate = Some(FxRate::uah());
         if let Some(b) = &basis {
-            doc.header.write_opt(f.warehouse, b.warehouse);
+            // The warehouse of the receipts; of different ones — blank (each row has its own).
+            let mut warehouse = b.warehouse;
+            for r in receipts_of(ctx, doc)? {
+                if r.header.read(PurchaseReceiptHeader::F.warehouse)? != b.warehouse {
+                    warehouse = None;
+                }
+            }
+            match warehouse {
+                Some(w) => doc.header.write(f.warehouse, w),
+                None => doc.header.unset(f.warehouse),
+            }
             doc.header.write_opt(f.currency, b.currency_id);
             rate = fx_rate(ctx, &b.currency, doc.date)?;
         }
@@ -498,9 +531,19 @@ impl DocumentType for CustomsDeclarationType {
 /// customs clearance), so a different rate most often means a wrong date of the declaration. It
 /// does not block: the declaration may be filed on another day.
 fn rate_differs_warning(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<Vec<Notice>> {
-    let Some(receipt) = receipt_of(ctx, doc)?.filter(|r| r.doc_type == PURCHASE_RECEIPT) else {
-        return Ok(Vec::new());
-    };
+    let mut out = Vec::new();
+    for receipt in receipts_of(ctx, doc)? {
+        out.extend(rate_differs_of(ctx, doc, receipt)?);
+    }
+    Ok(out)
+}
+
+/// [`rate_differs_warning`] of one receipt of the declaration.
+fn rate_differs_of(
+    ctx: &dyn engine::BoundedReads,
+    doc: &Document,
+    receipt: Document,
+) -> Result<Vec<Notice>> {
     if receipt.date == doc.date {
         return Ok(Vec::new());
     }
@@ -535,12 +578,13 @@ fn rate_differs_warning(ctx: &dyn engine::BoundedReads, doc: &Document) -> Resul
     )])
 }
 
-/// «Заповнити за надходженням» (`trade.customsDeclaration.fill`, Alt+F): replaces the rows of `doc`
-/// with the goods of the receipt `receipt` that other posted declarations have not declared yet,
-/// each row naming the receipt. These are the rows of «Ввести на підставі» ([`fill_from_receipt`]).
-/// A receipt that the declaration cannot clear gives an error on the parameter `receipt`, with the
-/// reason «Ввести на підставі» gives ([`DocumentType::based_on_check`]): not an import, not posted,
-/// or every item already declared by the other declarations.
+/// «Заповнити за надходженням» (`trade.customsDeclaration.fill`, Alt+F): the goods of the receipt
+/// `receipt` not declared yet by the other posted declarations, each row naming the receipt — the
+/// rows of «Ввести на підставі» ([`fill_from_receipt`]). The rows of the other receipts of the
+/// same contract stay (one declaration clears several receipts, the command is given for each);
+/// the rest — of this receipt, of another contract, without a receipt — are replaced. A receipt the
+/// declaration cannot clear is the error of the parameter `receipt`, with the reason «Ввести на підставі» gives ([`DocumentType::based_on_check`]): not
+/// an import, not posted, every item already declared by the other declarations.
 pub fn fill_by_receipt(
     ctx: &dyn engine::InteractiveReads,
     doc: &mut Document,
@@ -565,8 +609,27 @@ pub fn fill_by_receipt(
     if fully_declared(ctx, &src, &AnyDocRef(doc.id))? {
         return Err(Error::field(field, FULLY_DECLARED));
     }
+    let contract = src.header.read(PurchaseReceiptHeader::F.contract)?;
+    let mut same_contract = Vec::new();
+    for r in receipts_of(ctx, doc)? {
+        if r.id != src.id && r.header.read(PurchaseReceiptHeader::F.contract)? == contract {
+            same_contract.push(r.id);
+        }
+    }
+    let mut kept: Vec<Row> = Vec::new();
+    for row in doc.rows(GOODS) {
+        if row
+            .read(CustomsGoodsRow::F.receipt)?
+            .is_some_and(|r| same_contract.contains(&r.id()))
+        {
+            kept.push(row.clone());
+        }
+    }
     let basis = engine::typed::draft_in::<PurchaseReceipt>(src, &Currencies::of(ctx));
-    fill_from_receipt(ctx, &basis, doc)
+    fill_from_receipt(ctx, &basis, doc)?;
+    kept.append(doc.rows_mut(GOODS));
+    doc.tables.insert(GOODS.to_string(), kept);
+    Ok(())
 }
 
 /// Fills a declaration from its receipt: one goods row per item of the receipt, naming the receipt,
@@ -659,6 +722,10 @@ pub(super) fn declared_of_receipt(
             let Some(item) = row.item else {
                 continue;
             };
+            // The rows of the other receipts of the same declaration declare those receipts.
+            if row.receipt.is_none_or(|r| r.id() != receipt.id()) {
+                continue;
+            }
             let e = out.entry(item.id()).or_default();
             // A blank quantity or value in a posted row declares nothing of it.
             if let Some(q) = row.qty {
@@ -701,10 +768,10 @@ fn fully_declared(
         .all(|(item, q)| !left(*q, declared.get(item)).0.is_positive()))
 }
 
-/// The rule for «Надходження товарів» of a declaration row: the receipt of the first row that names
-/// one, otherwise the receipt the declaration is entered «на підставі» (the rows of one declaration
-/// are the goods of one receipt), until the accountant chooses another. With neither, the receipt
-/// of the row itself.
+/// The rule of «Надходження товарів» of a row of a declaration that names none yet: the receipt of
+/// the first row that names one — else the receipt the declaration is entered «на підставі»: the
+/// goods of one receipt go in a row. A row that names its receipt keeps it: a declaration clears
+/// several receipts, so another row is no reason to change it.
 pub const ROW_RECEIPT: &str = "trade.customsRowReceipt";
 
 /// [`ROW_RECEIPT`] for the row of `scope`.
@@ -713,6 +780,12 @@ fn derive_row_receipt(
     scope: &engine::meta::derived::DeriveScope<'_>,
 ) -> Result<Option<Value>> {
     let field = CustomsGoodsRow::F.receipt.name();
+    if let Some(own) = scope
+        .value(CustomsGoodsRow::F.receipt)
+        .filter(|v| !engine::meta::derived::blank(v))
+    {
+        return Ok(Some(own.clone()));
+    }
     let named = scope
         .tables
         .and_then(|t| t.get(GOODS))
@@ -725,16 +798,13 @@ fn derive_row_receipt(
     if named.is_some() {
         return Ok(named);
     }
-    let of_base = match scope.based_on {
+    Ok(match scope.based_on {
         Some(b) => ctx
             .document_opt(&b)?
             .filter(|d| d.doc_type == PURCHASE_RECEIPT)
             .map(|d| Value::String(d.id.to_string())),
         None => None,
-    };
-    // With no other row and no base document (a copy of a declaration, a form that does not send
-    // its base document), the row keeps the receipt it names.
-    Ok(of_base.or_else(|| scope.value(CustomsGoodsRow::F.receipt).cloned()))
+    })
 }
 
 /// The rule for «Ставка ПДВ» of a declaration row: the rate from the item card, or the basic rate
@@ -799,23 +869,31 @@ fn derive_row_qty(
     if let Some(tables) = scope.tables {
         view.tables = tables.clone();
     }
-    let (received, declared) =
-        match receipt_of(ctx, &view)?.filter(|r| r.doc_type == PURCHASE_RECEIPT) {
-            Some(receipt) => (
-                // saturate: for an item the receipt did not bring, nothing was received and nothing
-                // is left to declare
-                qty_by_item(&receipt, GOODS)?
-                    .get(&item.id)
-                    .copied()
-                    // saturate: for an item the receipt did not bring, nothing was received and
-                    // nothing is left to declare
-                    .unwrap_or(Qty::ZERO),
-                declared_of_receipt(ctx, &AnyDocRef(receipt.id), &AnyDocRef(view.id))?
-                    .get(&item.id)
-                    .copied(),
-            ),
-            None => (Qty::ZERO, None),
-        };
+    // The receipt of the row itself, else the one the rows name.
+    let own = match scope.row {
+        Some(r) => r.read(CustomsGoodsRow::F.receipt)?,
+        None => None,
+    };
+    let receipt = match own {
+        Some(r) => ctx.document_opt(&r.id())?,
+        None => receipt_of(ctx, &view)?,
+    };
+    let (received, declared) = match receipt.filter(|r| r.doc_type == PURCHASE_RECEIPT) {
+        Some(receipt) => (
+            // saturate: for an item the receipt did not bring, nothing was received and nothing
+            // is left to declare
+            qty_by_item(&receipt, GOODS)?
+                .get(&item.id)
+                .copied()
+                // saturate: for an item the receipt did not bring, nothing was received and
+                // nothing is left to declare
+                .unwrap_or(Qty::ZERO),
+            declared_of_receipt(ctx, &AnyDocRef(receipt.id), &AnyDocRef(view.id))?
+                .get(&item.id)
+                .copied(),
+        ),
+        None => (Qty::ZERO, None),
+    };
     Ok(Some(engine::typed::FieldValue::write_value(
         &left(received, declared.as_ref()).0,
     )))

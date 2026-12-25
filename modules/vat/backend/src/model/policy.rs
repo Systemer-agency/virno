@@ -120,6 +120,26 @@ pub enum RefundPastTerm {
     Line15,
 }
 
+/// A write-off of a payable to a supplier whose VAT was in the tax credit (policy option
+/// `vat.payableWriteOffLiability`). The law names no rule: п. 198.5 ПКУ does not list a write-off,
+/// п. 192.1 speaks of a change of the compensation; the ДПС wants the liabilities by the mechanism
+/// of п. 198.5 (ЗІР 101.24 № 43482), the Supreme Court — a correction of the credit (the panel of
+/// КАС, 11.09.2018, № 804/4180/17). The choice is the enterprise's, the default is the safer one.
+#[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PayableWriteOff {
+    /// The default, by the position of the ДПС: Дт 949 Кт 641, the consolidated tax invoice of the
+    /// buyer «на себе» of type 13 on the last day of the month, line 4.1.
+    #[value(code = "SELF_INVOICE", label = "ПН за п. 198.5")]
+    SelfInvoice,
+    /// The credit corrected by line 15 with the accountant's statement (п. 192.1): Дт 949 Кт 641,
+    /// no tax invoice.
+    #[value(code = "LINE_15", label = "Рядок 15")]
+    Line15,
+    /// Neither: the closing control warns.
+    #[value(code = "NONE", label = "Без зобов'язань")]
+    None,
+}
+
 /// Who draws up the tax invoices and adjustments of a legal entity.
 #[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InvoiceComposer {
@@ -156,17 +176,17 @@ pub enum ErpnMode {
     External,
 }
 
-/// The `vat` section of the accounting policy. Every field is an option of the policy form; the
-/// clauses 7.1–7.11 of the order follow the field order (permanent numbers, [`clauses`]). This is
-/// section 7 of the order (an organization that is not a VAT payer gets it as «не застосовується»).
-/// The base of an export tax invoice at 0 % has no option: it is always valued at the NBU rate on
-/// the date of the customs declaration (п. 187.1 «б», п. 187.11 ПКУ).
+/// The section `vat` of the accounting policy: every field is an option of the policy form, clauses
+/// 7.1–7.12 of the order in the order of the fields (permanent numbers, [`clauses`]). Section 7 of
+/// the order (an organization that is not a VAT payer gets it as «не застосовується»). The base of
+/// an export tax invoice at 0 % has no option: it is always valued at the NBU rate on the date of
+/// the customs declaration (п. 187.1 «б», п. 187.11 ПКУ).
 ///
 /// 7.2–7.6 are not elements of the accounting policy (Закон № 996-XIV ст. 1): a setting of the
 /// declaration, the person who draws up a tax invoice, the integration, the share of п. 199.2 ПКУ
-/// (computed, not chosen) and its year. They are settings of the organization, numbered but not
-/// printed. 7.1 and 7.7–7.11, the choices the law leaves to the payer, are decisions of the
-/// taxpayer and are printed in the tax block.
+/// that is computed, not chosen, and its year — settings of the organization, numbered, not
+/// printed. 7.1 and 7.7–7.12 — choices the law leaves to the payer — are decisions of the taxpayer,
+/// printed in the tax block.
 #[derive(DocFields, PolicySection, Debug, Clone, PartialEq)]
 #[policy(section = "vat", check = VatPolicy::problems_of)]
 pub struct VatPolicy {
@@ -263,6 +283,15 @@ pub struct VatPolicy {
     )]
     #[option(tax_choice)]
     pub compensating_timing: LiabilityTiming,
+    // The details are in engine/docs/help/12-vat.md; the discovery of `policy.set` has a budget of
+    // 24 KiB.
+    #[field(
+        rename = "payableWriteOffLiability",
+        label = "Списання боргу постачальникові, ПДВ з якого був у кредиті",
+        default_value(json!(PayableWriteOff::SelfInvoice.code()))
+    )]
+    #[option(tax_choice)]
+    pub payable_write_off: PayableWriteOff,
 }
 
 impl VatPolicy {
@@ -371,10 +400,10 @@ pub fn compensating_timing(policy: &AccountingPolicy) -> Result<engine::ports::C
 pub const SECTION_LABEL: &str = "ПДВ";
 
 /// Declares section 7 of the order and the options of the `vat` section on the policy form
-/// (`meta.policyOptions`, [`VatPolicy`]): `policy.set` checks their values against this metadata
-/// and the reader of the section. 7.1–7.7 and 7.9–7.11 apply to a VAT payer; 7.8, the VAT on the
-/// services of a nonresident, applies to a payer of the single tax of groups 1–3 that is not a VAT
-/// payer, so the section applies to both.
+/// (`meta.policyOptions`, [`VatPolicy`]): `policy.set` checks their values by this metadata and
+/// the reader of the section. 7.1–7.7 and 7.9–7.12 apply to a VAT payer; 7.8 — the VAT of the
+/// services of a nonresident — to a payer of the single tax of groups 1–3 that is
+/// not a VAT payer, so the section applies to both.
 pub fn register_options(m: &mut engine::ModuleBuilder<'_>) {
     m.policy(Policy::section(
         engine::PolicyOrderSection::new(super::MODULE, 7, SECTION_LABEL).applies(
@@ -411,8 +440,8 @@ pub fn register_options(m: &mut engine::ModuleBuilder<'_>) {
 /// Clause 7.2 of the order, fixed: line 10.4 of the VAT return.
 pub const UNTAXED_PURCHASES_CLAUSE: &str = "Рядок 10.4 податкової декларації з ПДВ заповнювати обсягами придбання без податку на додану вартість: за зареєстрованими вхідними податковими накладними за ставкою 0 % і без ПДВ, а також придбання в осіб, що не є платниками ПДВ";
 
-/// Clauses 7.1–7.11 of the [`VatPolicy`] options. The numbers are permanent; the norms of 7.1, 7.5
-/// and 7.8–7.11 are checked against the primary sources.
+/// The clauses 7.1–7.12 of the options of [`VatPolicy`]: the numbers are permanent; the norms of
+/// 7.1, 7.5 and 7.8–7.12 are checked against the primary sources.
 pub fn clauses(_group: Option<&str>, o: FieldMeta) -> PolicyEntry {
     let f = VatPolicy::F;
     let payer = || engine::Visibility::flag(engine::ProfileFlag::VatPayer);
@@ -480,6 +509,23 @@ pub fn clauses(_group: Option<&str>, o: FieldMeta) -> PolicyEntry {
             .value_warning(RefundPastTerm::Line15.code(), "ДПС вимагає ПН за п. 198.5")
             .norm_verified("ПКУ", "п. 192.1, 198.5", 2026, 11, 1)
             .into()
+    } else if name == f.payable_write_off.name() {
+        o.clause(12)
+            .applies(payer())
+            .value_note(
+                PayableWriteOff::SelfInvoice.code(),
+                "рядок 4.1 (ЗІР 101.24 № 43482)",
+            )
+            .value_warning(
+                PayableWriteOff::Line15.code(),
+                "за Верховним Судом (№ 804/4180/17); ДПС вимагає ПН за п. 198.5",
+            )
+            .value_warning(
+                PayableWriteOff::None.code(),
+                "п. 198.5 списання не називає, але ДПС вимагає ПН, Верховний Суд — зменшення кредиту",
+            )
+            .norm_verified("ПКУ", "п. 192.1, 198.5", 2026, 12, 13)
+            .into()
     } else {
         // `compensatingLiabilityTiming`. The law reads two ways: абз. 9 п. 198.5 ПКУ dates the
         // liabilities by the use («на дату початку їх фактичного використання»), while ст. 198 as a
@@ -521,9 +567,9 @@ mod tests {
         }
     }
 
-    /// Every option the module reads is an option of the form, as clauses 7.1 and 7.3–7.11 in the
-    /// order of the fields, with the same JSON keys as before. The former `untaxedPurchasesLine` is
-    /// the only internal key (7.2 is a fixed clause).
+    /// Every option the module reads is an option of the form, clauses 7.1 and 7.3–7.12
+    /// in the order of the fields, the JSON keys as before; the former `untaxedPurchasesLine` is
+    /// the one internal key (7.2 — a fixed clause).
     #[test]
     fn every_option_is_on_the_form_under_its_clause() {
         let uses = VatPolicy::options();
@@ -555,11 +601,12 @@ mod tests {
                 "singleTaxNonresidentServices",
                 "returnPastAdjustmentTerm",
                 "refundPastAdjustmentTerm",
-                "compensatingLiabilityTiming"
+                "compensatingLiabilityTiming",
+                "payableWriteOffLiability"
             ]
         );
         let numbers: Vec<u16> = numbered.iter().map(|(_, n)| *n).collect();
-        assert_eq!(numbers, [1, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+        assert_eq!(numbers, [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     }
 
     #[test]
@@ -581,6 +628,8 @@ mod tests {
             d.compensating_timing(),
             engine::ports::CompensatingTiming::CreditRight
         );
+        // The position of the ДПС by default.
+        assert_eq!(d.payable_write_off, PayableWriteOff::SelfInvoice);
         let f = VatPolicy::F;
         let mut section = Row::new();
         section.write(f.numbering, Numbering::Month);
@@ -590,8 +639,10 @@ mod tests {
         section.write(f.refund_past_term, RefundPastTerm::Line15);
         section.write(f.price_decrease_date, PriceDecreaseDate::PriceChange);
         section.write(f.compensating_timing, LiabilityTiming::UseDate);
+        section.write(f.payable_write_off, PayableWriteOff::None);
         section.write(f.erpn_external, true);
         let p = VatPolicy::from_policy(&policy(Value::Object(section))).unwrap();
+        assert_eq!(p.payable_write_off, PayableWriteOff::None);
         assert_eq!(p.numbering, Numbering::Month);
         assert_eq!(p.invoice_composer, InvoiceComposer::Accountant);
         assert_eq!(p.nonresident_services, NonresidentServices::RecipientVat);

@@ -6,7 +6,7 @@
 use engine::prelude::*;
 use engine::typed::TypedRow;
 
-use super::H;
+use super::{H, awaits};
 use crate::domain::rules::DeadlineRules;
 use crate::model::rates::ua_date;
 use crate::vat_return::queries::filed::Filed;
@@ -28,6 +28,33 @@ pub fn drawing_month_open(
         return Ok(false);
     }
     Ok(!Filed::load(ctx, org, None)?.is_filed(Period::of(drawn)))
+}
+
+/// The remark of a document dated after the month its tax invoice is drawn up in, while that month
+/// can still take the credit ([`drawing_month_open`]). A later month is lawful (п. 198.6 абз. 4
+/// ПКУ), so the document is posted.
+pub(super) fn later_month_note(ctx: &dyn PostingReads, doc: &Document) -> Result<Option<String>> {
+    let Some(drawn) = doc.header.read(H.supplier_date)? else {
+        return Ok(None);
+    };
+    // A suspended registration ends by a decision, and its term is not the ordinary one.
+    if Period::of(doc.date) <= Period::of(drawn) || doc.header.read(H.suspended_from)?.is_some() {
+        return Ok(None);
+    }
+    let Some(registered) = doc.header.read(H.registration_date)? else {
+        return Ok(None);
+    };
+    if !drawing_month_open(ctx, &doc.org, drawn, registered)? {
+        return Ok(None);
+    }
+    Ok(Some(format!(
+        "ПН від {} зареєстровано в строк, тож кредит за нею можна взяти вже за {}: для цього поставте дату документа не пізніше {}. Якщо залишити {}, кредит буде за {} — це теж дозволено протягом 365 днів (п. 198.6 ПКУ)",
+        ua_date(drawn),
+        Period::of(drawn).label_ua(),
+        ua_date(Period::of(drawn).last_day()),
+        ua_date(doc.date),
+        Period::of(doc.date).label_ua(),
+    )))
 }
 
 /// The day the right to the credit by a registration arises, which the compensating liabilities of
@@ -57,6 +84,10 @@ pub fn suspended_days(
     let Some(from) = d.header.read(H.suspended_from)? else {
         return Ok(0);
     };
+    // A suspension that still runs has no end to count the days to (`suspended_days_until`).
+    if awaits(d)? {
+        return Ok(0);
+    }
     // A blank registration date means the date of the document (`fill`).
     let registered = match d.header.read(H.registration_date)? {
         Some(r) => r,
@@ -70,31 +101,19 @@ pub fn suspended_days(
     Ok((registered - from).num_days())
 }
 
-/// The remark of a document dated after the month its tax invoice is drawn up in, while that month
-/// can still take the credit ([`drawing_month_open`]). A later month is lawful (п. 198.6 абз. 4
-/// ПКУ), so the document is posted.
-pub(super) fn later_month_note(ctx: &dyn PostingReads, doc: &Document) -> Result<Option<String>> {
-    let Some(drawn) = doc.header.read(H.supplier_date)? else {
-        return Ok(None);
-    };
-    // A suspended registration ends by a decision, and its term is not the ordinary one.
-    if Period::of(doc.date) <= Period::of(drawn) || doc.header.read(H.suspended_from)?.is_some() {
-        return Ok(None);
-    }
-    // A blank registration date means the date of the document (`fill`).
-    let registered = match doc.header.read(H.registration_date)? {
-        Some(r) => r,
-        None => doc.date,
-    };
-    if !drawing_month_open(ctx, &doc.org, drawn, registered)? {
-        return Ok(None);
-    }
-    Ok(Some(format!(
-        "ПН від {} зареєстровано в строк, тож кредит за нею можна взяти вже за {}: для цього поставте дату документа не пізніше {}. Якщо залишити {}, кредит буде за {} — це теж дозволено протягом 365 днів (п. 198.6 ПКУ)",
-        ua_date(drawn),
-        Period::of(drawn).label_ua(),
-        ua_date(Period::of(drawn).last_day()),
-        ua_date(doc.date),
-        Period::of(doc.date).label_ua(),
-    )))
+/// The days of a suspension from `from` that still runs on `today`, for a document drawn up on
+/// `supplied` ([`suspended_days`] of one that has ended).
+pub(super) fn suspended_days_until(
+    ctx: &dyn engine::BoundedReads,
+    from: Date,
+    today: Date,
+    supplied: Date,
+) -> Result<i64> {
+    Ok(
+        if crate::model::norms::CREDIT_SUSPENSION_INTERRUPTS.in_force(ctx, supplied)? {
+            (today - from).num_days()
+        } else {
+            0
+        },
+    )
 }

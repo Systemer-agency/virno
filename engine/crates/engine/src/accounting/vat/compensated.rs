@@ -15,11 +15,11 @@
 //!   has that designation from the purchase, and its liabilities are charged on the date of the
 //!   purchase (`mod-vat`). Selling its goods exempt or where they are not an object of VAT, or
 //!   handing them over to a charity, is not a new use of that credit;
-//! * **bought without VAT**: goods of a purchase whose item rows bear no VAT (the seller is not a
-//!   VAT payer, «Без ПДВ — продавець не є платником ПДВ», or the supply is exempt, at the zero rate
-//!   or not an object), or of a purchase that recorded no VAT at all (`vat_events` without VAT).
-//!   They were not bought «з податком на додану вартість», so there is no credit to compensate
-//!   ([`bought_without_vat`]).
+//! * **bought without VAT**: goods whose rows in the purchase bear no VAT (the seller is not a VAT
+//!   payer, «Без ПДВ — продавець не є платником ПДВ», or the supply is exempt, at the zero rate or
+//!   not an object), whatever the rows of the other goods of the same document bear. They were not
+//!   bought «з податком на додану вартість», so there is no credit to compensate
+//!   ([`super::goods_vat`], [`bought_without_vat`]).
 //!
 //! Goods bought with the whole credit and used that way charge the liabilities at the use
 //! ([`super::conditional`]).
@@ -46,10 +46,10 @@ use kernel::{Amount, Date, Id, Moment, MomentBound, Qty};
 use super::conditional::{
     ConditionalTarget, Covered, MixedPart, PartCosts, PendingPart, TaxedLayer, Use, mark_of,
 };
+use super::goods_vat::{GoodsVat, goods_vat, purchase_without_vat};
 use crate::accounting::caps::Cap;
 use crate::accounting::invariants::notices::EngineVatNotice;
 use crate::accounting::ports::{CompensatingTiming, PurchaseCredit, PurchaseTaxInvoices};
-use crate::accounting::registers::vat_events::VatEventRecord;
 use crate::accounting::settlements::Side;
 use crate::accounting::stock::register::StockRecord;
 use crate::accounting::stock::vat_parts::{IssueKind, Pool, StockParts, Taken};
@@ -123,7 +123,8 @@ pub struct StaleUse {
     pub due: Covered,
 }
 
-/// A receipt of an item's goods by a purchase (its own batch) and what it tells about their VAT.
+/// A receipt of an item's goods by a purchase (its own batch) and what it tells about their VAT. A
+/// purchase that names the item in rows with VAT and in rows without it gives two of them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Receipt {
     purchase: Id,
@@ -135,7 +136,7 @@ struct Receipt {
 /// The VAT of a purchase ([`Receipt`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum ReceiptKind {
-    /// Bought without VAT ([`purchase_without_vat`]): no credit to compensate.
+    /// Bought without VAT ([`super::goods_vat`]): no credit to compensate.
     WithoutVat,
     /// Bought with VAT: its tax credit as the VAT module reports it (`None` without the VAT
     /// module).
@@ -192,13 +193,83 @@ impl Pools {
         self.compensated.is_empty() && self.receipts.is_empty()
     }
 
+    /// The kinds of goods in `layer` units of `batch`, with VAT first: one for a batch of one kind
+    /// (`None` when it is not from a purchase); a batch bought partly without VAT is divided in the
+    /// proportion of its receipt.
+    fn kinds_of(&self, batch: &Id, layer: Qty) -> Vec<(Option<&ReceiptKind>, Qty)> {
+        let sum = |without: bool| {
+            self.receipts
+                .iter()
+                .filter(|r| r.purchase == *batch && (r.kind == ReceiptKind::WithoutVat) == without)
+                .fold((None, Qty::ZERO), |(_, acc), r| {
+                    (Some(&r.kind), acc + r.qty)
+                })
+        };
+        let ((with, with_qty), (without, without_qty)) = (sum(false), sum(true));
+        match (with, without) {
+            (Some(_), Some(_)) => {
+                let (w, n) = super::goods_vat::portions(layer, with_qty, without_qty);
+                vec![(with, w), (without, n)]
+            }
+            (Some(_), None) | (None, None) => vec![(with, layer)],
+            (None, Some(_)) => vec![(without, layer)],
+        }
+    }
+
+    /// The parts of a use on `on` that `part` units of one kind of `batch` give.
+    fn layer_part(&self, kind: Option<&ReceiptKind>, batch: Id, part: Qty, on: Date) -> Covered {
+        // The batch is charged at the use on its whole cost (the base is its purchase cost).
+        let taxed = |share: Option<kernel::VatCreditCoef>| Covered {
+            taxed: vec![TaxedLayer {
+                batch,
+                qty: part,
+                share,
+            }],
+            ..Covered::NONE
+        };
+        match kind {
+            Some(ReceiptKind::WithoutVat) => Covered {
+                without_vat: part,
+                ..Covered::NONE
+            },
+            Some(ReceiptKind::WithVat(Some(PurchaseCredit::Mixed {
+                invoice,
+                taxable_share,
+            }))) => Covered {
+                mixed: vec![MixedPart {
+                    invoice: *invoice,
+                    qty: part,
+                    taxable_share: *taxable_share,
+                }],
+                ..taxed(Some(*taxable_share))
+            },
+            Some(ReceiptKind::WithVat(Some(credit)))
+                if self.timing == CompensatingTiming::CreditRight =>
+            {
+                match pending_credit(credit, on) {
+                    Some(date) => Covered {
+                        pending: vec![PendingPart {
+                            purchase: batch,
+                            qty: part,
+                            credit: date,
+                        }],
+                        ..Covered::NONE
+                    },
+                    None => taxed(None),
+                }
+            }
+            Some(ReceiptKind::WithVat(_)) | None => taxed(None),
+        }
+    }
+
     /// The parts of a use of `qty` on `on` under FIFO (the units the books write off). The
     /// compensated goods come first (a provisional decision: the order of the goods bought for an
     /// untaxed use is open). The rest of the use then comes from the `layers` of the stock in their
     /// order, skipping the layers of the compensated purchases. Each layer is judged by its
     /// purchase: without VAT, of ст. 199, with the credit pending, or with the whole credit (a
     /// layer that is not from a purchase, such as an opening balance, a surplus or a production,
-    /// too: the rate of the card decides). What the layers do not cover is taken from the skipped
+    /// too: the rate of the card decides). A batch bought partly with VAT and partly without it is
+    /// taken in the proportion of its receipt ([`Pools::kinds_of`]). What the layers do not cover is taken from the skipped
     /// compensated layers, and after that it counts as with the whole credit.
     fn split_fifo(&self, qty: Qty, on: Date, taken: &Covered, layers: &[Layer]) -> Covered {
         let (compensated_bought, _) = self.bought(on);
@@ -210,59 +281,31 @@ impl Pools {
             if !left.is_positive() {
                 break;
             }
-            let receipt = self.receipts.iter().find(|r| r.purchase == *batch);
-            let kind = receipt.map(|r| &r.kind);
-            if let Some(ReceiptKind::WithVat(Some(PurchaseCredit::Compensated))) = kind {
-                skipped += *layer;
-                continue;
+            // The goods of a compensated purchase are skipped; the use takes the kinds of the rest
+            // in their proportion.
+            let mut free = *layer;
+            let mut skip = false;
+            for (kind, qty) in self.kinds_of(batch, *layer) {
+                if let Some(ReceiptKind::WithVat(Some(PurchaseCredit::Compensated))) = kind {
+                    skipped += qty;
+                    free -= qty;
+                    skip = true;
+                }
             }
-            let part = left.min_of(*layer);
+            let part = left.min_of(free);
             if !part.is_positive() {
                 continue;
             }
             left -= part;
-            // The batch is charged at the use on its whole cost (the base is its purchase cost).
-            let taxed = |share: Option<kernel::VatCreditCoef>| Covered {
-                taxed: vec![TaxedLayer {
-                    batch: *batch,
-                    qty: part,
-                    share,
-                }],
-                ..Covered::NONE
+            let kinds = if skip {
+                vec![(Some(&ReceiptKind::WithoutVat), part)]
+            } else {
+                self.kinds_of(batch, part)
             };
-            match kind {
-                Some(ReceiptKind::WithoutVat) => out.without_vat += part,
-                Some(ReceiptKind::WithVat(Some(PurchaseCredit::Mixed {
-                    invoice,
-                    taxable_share,
-                }))) => {
-                    out = out.plus(&Covered {
-                        mixed: vec![MixedPart {
-                            invoice: *invoice,
-                            qty: part,
-                            taxable_share: *taxable_share,
-                        }],
-                        ..taxed(Some(*taxable_share))
-                    });
+            for (kind, qty) in kinds {
+                if qty.is_positive() {
+                    out = out.plus(&self.layer_part(kind, *batch, qty, on));
                 }
-                Some(ReceiptKind::WithVat(Some(credit)))
-                    if self.timing == CompensatingTiming::CreditRight =>
-                {
-                    match pending_credit(credit, on) {
-                        Some(date) => {
-                            out = out.plus(&Covered {
-                                pending: vec![PendingPart {
-                                    purchase: *batch,
-                                    qty: part,
-                                    credit: date,
-                                }],
-                                ..Covered::NONE
-                            });
-                        }
-                        None => out = out.plus(&taxed(None)),
-                    }
-                }
-                Some(ReceiptKind::WithVat(_)) | None => out = out.plus(&taxed(None)),
             }
         }
         let extra = left.min_of(skipped);
@@ -326,7 +369,8 @@ fn layers_at(
 /// earlier rows of the document have already taken `took` of its units. The batch is replayed as
 /// one pool of [`StockParts`]: its receipt at its amount; a cost of the purchase entered afterwards
 /// (a movement of value only by another document, not the costing), when that cost was bought with
-/// the credit; and every issue at its share. An internal transfer (the costing moves the batch and
+/// the credit; and every issue at its share. The units of the batch bought without VAT are kept apart
+/// ([`GoodsVat`]), so the price is that of the units bought with it. An internal transfer (the costing moves the batch and
 /// the net quantity of the request is zero) changes nothing. `None` if the batch has no units to
 /// price.
 fn batch_price(
@@ -361,7 +405,10 @@ fn batch_price(
             e.1 += amount;
         }
     }
+    let goods = goods_vat(ctx, &batch, crate::typed::Ref::new(*item))?;
     let mut parts = StockParts::default();
+    // The goods with VAT of a receipt of both kinds: their units and their purchase cost.
+    let mut bought: Option<(Qty, Amount)> = None;
     for ((_, recorder, _, costing), (qty, amount)) in steps {
         if qty.is_zero() {
             // A value only: a cost of the purchase by another document, with the credit.
@@ -370,18 +417,35 @@ fn batch_price(
                 && !amount.is_zero()
                 && !purchase_without_vat(ctx, &recorder)?
             {
-                parts.add_cost(Pool::Credited, amount);
+                parts.add_cost(Pool::Credited, goods.split_even(amount).0);
             }
             continue;
         }
         if qty.is_positive() {
-            parts.receive(Pool::Credited, qty, amount);
+            let (with, without) = goods.split(qty);
+            // The receipt itself is divided by its rows. What comes back later (a return by a
+            // customer) comes at the price of the receipt's goods with VAT.
+            let cost = match bought {
+                Some((q, a)) if recorder != batch => with.share_of(q, a),
+                Some(_) | None => goods.split_cost(amount).0,
+            };
+            if bought.is_none() && goods.is_of_both_kinds() {
+                bought = Some((with, cost));
+            } else if recorder == batch
+                && let Some((q, a)) = bought.as_mut()
+            {
+                *q += with;
+                *a += cost;
+            }
+            let cost_without = (amount - cost).max_of(Amount::ZERO);
+            parts.receive(Pool::Credited, with, cost);
+            parts.receive(Pool::NoVat, without, cost_without);
         } else {
             let _ = parts.issue(IssueKind::Taxed, -qty);
         }
     }
     let _ = parts.issue(IssueKind::Taxed, took);
-    let taken = parts.issue(IssueKind::Taxed, qty);
+    let taken = parts.issue(IssueKind::Of(Pool::Credited), qty);
     Ok((taken.of(Pool::Credited).is_positive()).then(|| taken.cost_of(Pool::Credited)))
 }
 
@@ -488,8 +552,8 @@ type Steps = BTreeMap<(Moment, Id, StepGroup, i64), (Step, Qty, Amount)>;
 /// One step of the replay ([`AverageParts`]).
 #[derive(Debug, Clone)]
 enum Step {
-    /// A receipt by a purchase or otherwise ([`AverageParts::pool_of`]).
-    Receive(Pool),
+    /// A receipt by a purchase or otherwise ([`AverageParts::pools_of`]).
+    Receive(ReceiptPools),
     /// A customer's return of goods from the document (the sale).
     GiveBack(Id),
     /// An issue; for a return to the supplier (its batch), it takes the goods of that purchase
@@ -501,6 +565,34 @@ enum Step {
     Cost { batch: Id, with_credit: bool },
     /// The untaxed use of п. 198.5 ПКУ; `taxed` means at a taxed rate (its parts are reported).
     Use { taxed: bool },
+}
+
+/// The pools the goods of a receipt go to: those bought with VAT to `with_vat`, the rest to
+/// [`Pool::NoVat`], in the proportion of `goods`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct ReceiptPools {
+    goods: GoodsVat,
+    with_vat: Pool,
+}
+
+impl ReceiptPools {
+    /// Not a purchase, or no VAT module: the rate of the card decides.
+    fn credited() -> ReceiptPools {
+        ReceiptPools {
+            goods: GoodsVat::all_with_vat(),
+            with_vat: Pool::Credited,
+        }
+    }
+
+    /// `qty` units of the receipt and their cost, per pool.
+    fn split(&self, qty: Qty, cost: Amount) -> [(Pool, Qty, Amount); 2] {
+        let (with, without) = self.goods.split(qty);
+        let (cost_with, cost_without) = self.goods.split_cost(cost);
+        [
+            (self.with_vat, with, cost_with),
+            (Pool::NoVat, without, cost_without),
+        ]
+    }
 }
 
 /// What a receipt that covers units an issue took beyond the stock brings to them for the
@@ -524,19 +616,33 @@ pub(crate) enum CoverCredit {
     Mixed(kernel::VatCreditCoef),
 }
 
-/// [`CoverCredit`] of the receipt `recorder` that covered units on `on`: an exhaustive `match` on
-/// the pool of its goods.
+/// What a receipt brings to the units it covered ([`cover_credit`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Cover {
+    /// The proportion in which the receipt brought goods with VAT and without it.
+    pub goods: GoodsVat,
+    /// What it brings to the units bought with VAT ([`CoverCredit::NoCredit`] for a receipt wholly
+    /// without VAT).
+    pub credit: CoverCredit,
+    /// The units bought with VAT and their purchase cost, for a receipt that brought both kinds of
+    /// goods: the cost of the covered units alone does not tell the price of either kind.
+    pub with_vat: Option<(Qty, Amount)>,
+}
+
+/// [`Cover`] of the goods of `item` by the receipt `recorder` that covered units on `on`: an
+/// exhaustive `match` on the pool of its goods bought with VAT.
 pub(crate) fn cover_credit(
     ctx: &dyn PostingReads,
     org: &Id,
     recorder: crate::typed::AnyDocRef,
+    item: crate::typed::Ref<crate::kinds::Item>,
     on: Date,
-) -> Result<CoverCredit> {
+) -> Result<Cover> {
     let recorder = &recorder.id();
     use chrono::Datelike;
     let port = ctx.port::<dyn PurchaseTaxInvoices>();
-    let (pool, credit) = AverageParts::pool_of(ctx, port, recorder)?;
-    Ok(match pool {
+    let (pools, credit) = AverageParts::pools_of(ctx, port, recorder, item)?;
+    let credit = match pools.with_vat {
         Pool::NoVat | Pool::Untaxed => CoverCredit::NoCredit,
         Pool::Credited => CoverCredit::Credited,
         Pool::Mixed(_, share) => CoverCredit::Mixed(share),
@@ -556,6 +662,27 @@ pub(crate) fn cover_credit(
                 (CompensatingTiming::CreditRight, registered) => CoverCredit::Pending(registered),
             }
         }
+    };
+    let mut with_vat = None;
+    if pools.goods.is_of_both_kinds() {
+        let f = StockRecord::F;
+        let (mut qty, mut cost) = (Qty::ZERO, Amount::ZERO);
+        for m in ctx.recorder_movements(recorder)? {
+            if m.register == StockRecord::CODE
+                && m.sign > 0
+                && m.source != crate::accounting::stock::COSTING
+                && m.row.dim_id(f.item.name())? == Some(item.id())
+            {
+                qty += m.row.qty(f.qty.name())?;
+                cost += m.row.amount(f.amount.name())?;
+            }
+        }
+        with_vat = Some((pools.goods.split(qty).0, pools.goods.split_cost(cost).0));
+    }
+    Ok(Cover {
+        goods: pools.goods,
+        credit,
+        with_vat,
     })
 }
 
@@ -744,7 +871,7 @@ impl AverageParts {
         }
         // The step and its quantity per (moment, recorder, group, line).
         let mut steps: Steps = BTreeMap::new();
-        let mut pools: BTreeMap<Id, Pool> = BTreeMap::new();
+        let mut pools: BTreeMap<Id, ReceiptPools> = BTreeMap::new();
         // The registration of the tax invoice of a purchase kept apart ([`Pool::Pending`]): it
         // joins the pending ones when its goods arrive.
         let mut registrations: BTreeMap<Id, Option<Date>> = BTreeMap::new();
@@ -800,21 +927,26 @@ impl AverageParts {
                 {
                     Some(Ok(sale)) if costing => Step::GiveBack(sale),
                     Some(_) | None if own_batch && !costing => {
-                        let pool = match pools.get(&m.recorder_id) {
+                        let to = match pools.get(&m.recorder_id) {
                             Some(p) => *p,
                             None => {
-                                let (pool, pending) = Self::pool_of(ctx, port, &m.recorder_id)?;
+                                let (to, pending) = Self::pools_of(
+                                    ctx,
+                                    port,
+                                    &m.recorder_id,
+                                    crate::typed::Ref::new(*item),
+                                )?;
                                 if let Some(registered) = pending {
                                     registrations.insert(m.recorder_id, registered);
                                 }
-                                pools.insert(m.recorder_id, pool);
-                                pool
+                                pools.insert(m.recorder_id, to);
+                                to
                             }
                         };
-                        Step::Receive(pool)
+                        Step::Receive(to)
                     }
                     // An opening balance, a surplus, a production: the rate of the card decides.
-                    Some(_) | None => Step::Receive(Pool::Credited),
+                    Some(_) | None => Step::Receive(ReceiptPools::credited()),
                 };
                 (StepGroup::Receipt, step)
             } else {
@@ -853,23 +985,26 @@ impl AverageParts {
         for ((moment, recorder, _, line), (step, qty, amount)) in steps {
             state.settle(moment.date);
             match step {
-                Step::Receive(pool) => {
-                    if let Pool::Pending(p) = pool
+                Step::Receive(to) => {
+                    if let Pool::Pending(p) = to.with_vat
                         && !state.pending.iter().any(|(x, _)| *x == p)
                         && let Some(registered) = registrations.get(&p)
                     {
                         state.pending.push((p, *registered));
                     }
-                    state.parts.receive(pool, qty, amount);
+                    for (pool, qty, cost) in to.split(qty, amount) {
+                        state.parts.receive(pool, qty, cost);
+                    }
                 }
                 Step::Cost { batch, with_credit } => {
                     // A cost with the credit joins the price of the credited goods of its purchase;
                     // a cost without the credit is no purchase with VAT.
                     if with_credit
-                        && let Some(pool) = state.pool_now(&pools, &batch)
+                        && let Some(to) = pools.get(&batch)
+                        && let pool = state.pool_now(to.with_vat)
                         && pool.part() == crate::accounting::stock::VatCreditPart::Credited
                     {
-                        state.parts.add_cost(pool, amount);
+                        state.parts.add_cost(pool, to.goods.split_even(amount).0);
                     }
                 }
                 Step::GiveBack(sale) => {
@@ -887,12 +1022,16 @@ impl AverageParts {
                     }
                 }
                 Step::Issue(batch) => {
-                    let kind = match batch.and_then(|b| state.pool_now(&pools, &b)) {
-                        Some(pool) => IssueKind::Of(pool),
-                        None => IssueKind::Taxed,
+                    let kinds = match batch.and_then(|b| pools.get(&b)) {
+                        Some(to) => to
+                            .split(qty, Amount::ZERO)
+                            .map(|(pool, qty, _)| (IssueKind::Of(state.pool_now(pool)), qty)),
+                        None => [(IssueKind::Taxed, qty), (IssueKind::Taxed, Qty::ZERO)],
                     };
-                    let taken = state.parts.issue(kind, qty);
-                    state.remember(recorder, &taken);
+                    for (kind, qty) in kinds {
+                        let taken = state.parts.issue(kind, qty);
+                        state.remember(recorder, &taken);
+                    }
                 }
                 Step::Use { taxed } => {
                     let taken = state.parts.issue(IssueKind::Untaxed, qty);
@@ -911,15 +1050,16 @@ impl AverageParts {
         Ok(state)
     }
 
-    /// The pool that the goods of the receipt `recorder` go to ([`Pool`]). For a purchase: without
-    /// VAT, for an untaxed use (the compensated credit), of ст. 199, or with VAT kept apart while
-    /// its credit may be pending, with the registration date of its tax invoice (`Some(None)`: not
-    /// registered). Not a purchase, or no VAT module: [`Pool::Credited`].
-    fn pool_of(
+    /// The pools that the goods of `item` in the receipt `recorder` go to ([`ReceiptPools`]). Those
+    /// of a purchase bought with VAT: for an untaxed use (the compensated credit), of ст. 199, or
+    /// kept apart while the credit may be pending, with the registration date of its tax invoice
+    /// (`Some(None)`: not registered). Not a purchase, or no VAT module: [`Pool::Credited`].
+    fn pools_of(
         ctx: &dyn PostingReads,
         port: Option<&dyn PurchaseTaxInvoices>,
         recorder: &Id,
-    ) -> Result<(Pool, Option<Option<Date>>)> {
+        item: crate::typed::Ref<crate::kinds::Item>,
+    ) -> Result<(ReceiptPools, Option<Option<Date>>)> {
         let is_purchase = match ctx.document_opt(recorder)? {
             Some(doc) => ctx
                 .app()
@@ -927,23 +1067,25 @@ impl AverageParts {
             None => false,
         };
         if !is_purchase {
-            return Ok((Pool::Credited, None));
+            return Ok((ReceiptPools::credited(), None));
         }
-        if purchase_without_vat(ctx, recorder)? {
-            return Ok((Pool::NoVat, None));
+        let goods = goods_vat(ctx, recorder, item)?;
+        let to = |with_vat: Pool| ReceiptPools { goods, with_vat };
+        if goods.is_without_vat() {
+            return Ok((to(Pool::NoVat), None));
         }
         let Some(port) = port else {
-            return Ok((Pool::Credited, None));
+            return Ok((to(Pool::Credited), None));
         };
         Ok(match port.purchase_credit(ctx, recorder)? {
-            PurchaseCredit::Compensated => (Pool::Untaxed, None),
+            PurchaseCredit::Compensated => (to(Pool::Untaxed), None),
             PurchaseCredit::Mixed {
                 invoice,
                 taxable_share,
-            } => (Pool::Mixed(invoice, taxable_share), None),
-            PurchaseCredit::None => (Pool::Pending(*recorder), Some(None)),
+            } => (to(Pool::Mixed(invoice, taxable_share)), None),
+            PurchaseCredit::None => (to(Pool::Pending(*recorder)), Some(None)),
             PurchaseCredit::Registered { registered } => {
-                (Pool::Pending(*recorder), Some(Some(registered)))
+                (to(Pool::Pending(*recorder)), Some(Some(registered)))
             }
         })
     }
@@ -963,17 +1105,15 @@ impl AverageParts {
             });
     }
 
-    /// The pool that the goods of the purchase `purchase` are in now: its own while its credit may
-    /// be pending, [`Pool::Credited`] once settled (`pools` is the pool of every purchase
-    /// received).
-    fn pool_now(&self, pools: &BTreeMap<Id, Pool>, purchase: &Id) -> Option<Pool> {
-        let pool = *pools.get(purchase)?;
-        Some(match pool {
+    /// The pool that the goods received into `pool` are in now: the own pool of a purchase while its
+    /// credit may be pending, [`Pool::Credited`] once settled.
+    fn pool_now(&self, pool: Pool) -> Pool {
+        match pool {
             Pool::Pending(p) if !self.pending.iter().any(|(x, _)| *x == p) => Pool::Credited,
             Pool::Pending(_) | Pool::Credited | Pool::NoVat | Pool::Untaxed | Pool::Mixed(..) => {
                 pool
             }
-        })
+        }
     }
 
     /// What an untaxed use of `qty` on `on` by a row of a document being posted takes.
@@ -1745,7 +1885,7 @@ pub fn pending_credit_warning(
             let with_credit = ctx
                 .app()
                 .document_has(&purchase.doc_type, Cap::Supply(Side::Supplier))
-                && !purchase_without_vat(ctx, &recorder)?;
+                && !goods_vat(ctx, &recorder, crate::typed::Ref::new(*item))?.is_without_vat();
             if with_credit
                 && pending_credit(&port.purchase_credit(ctx, &recorder)?, doc.date).is_some()
             {
@@ -1868,10 +2008,9 @@ fn own_receipts_dated(
 
 /// The goods of `item` that `org` bought without VAT through `through`, `(date, quantity)` in date
 /// order: the receipts of `stock` whose batch is the receipt itself (not a transfer, not an
-/// adjustment) by a purchase without VAT (`Cap::Supply(Side::Supplier)`, `purchase_without_vat`).
-/// That is a purchase whose every VAT event bears a rate without VAT (`NON_PAYER`, where the seller
-/// is not a VAT payer, `EXEMPT`, a zero rate, `NOT_OBJECT`) or that recorded no VAT at all
-/// (`vat_events` without VAT: «Без ПДВ» of the whole document). Goods that came otherwise (a
+/// adjustment) by a purchase (`Cap::Supply(Side::Supplier)`) whose rows of the item bear no VAT
+/// ([`super::goods_vat`]: the seller is not a VAT payer, an exempt supply, the zero rate, not an
+/// object of VAT, «Без ПДВ» of the whole document). Goods that came otherwise (a
 /// surplus, a production, an opening balance) are not here: the books do not say whether they were
 /// bought with VAT, so the rate of the item card decides.
 pub fn bought_without_vat(
@@ -1881,21 +2020,22 @@ pub fn bought_without_vat(
     through: Date,
 ) -> Result<Vec<(Date, Qty)>> {
     let item = &item.id();
-    let mut verdicts: BTreeMap<Id, bool> = BTreeMap::new();
+    let mut verdicts: BTreeMap<Id, GoodsVat> = BTreeMap::new();
     let mut out = Vec::new();
     for (recorder, date, qty) in
         own_receipts_dated(ctx, org, crate::typed::Ref::new(*item), through)?
     {
-        let without = match verdicts.get(&recorder) {
+        let goods = match verdicts.get(&recorder) {
             Some(v) => *v,
             None => {
-                let v = purchase_without_vat(ctx, &recorder)?;
+                let v = goods_vat(ctx, &recorder, crate::typed::Ref::new(*item))?;
                 verdicts.insert(recorder, v);
                 v
             }
         };
-        if without && qty.is_positive() {
-            out.push((date, qty));
+        let without = goods.split(qty).1;
+        if without.is_positive() {
+            out.push((date, without));
         }
     }
     Ok(out)
@@ -1903,7 +2043,7 @@ pub fn bought_without_vat(
 
 /// Returns the receipts of `item` from the purchases of `org` (`Cap::Supply(Side::Supplier)`, their
 /// own batches) through `through`, in date order. Each says what it tells about VAT: without VAT
-/// ([`purchase_without_vat`]), or with VAT and its tax credit
+/// ([`super::goods_vat`]), or with VAT and its tax credit
 /// ([`PurchaseTaxInvoices::purchase_credit`]). Receipts that are not purchases are excluded.
 fn purchase_receipts(
     ctx: &dyn PostingReads,
@@ -1913,7 +2053,7 @@ fn purchase_receipts(
 ) -> Result<Vec<Receipt>> {
     let item = &item.id();
     let port = ctx.port::<dyn PurchaseTaxInvoices>();
-    let mut kinds: BTreeMap<Id, Option<ReceiptKind>> = BTreeMap::new();
+    let mut kinds: BTreeMap<Id, Option<(GoodsVat, ReceiptKind)>> = BTreeMap::new();
     let mut out = Vec::new();
     for (recorder, date, qty) in
         own_receipts_dated(ctx, org, crate::typed::Ref::new(*item), through)?
@@ -1930,14 +2070,18 @@ fn purchase_receipts(
                             .app()
                             .document_has(&doc.doc_type, Cap::Supply(Side::Supplier)) =>
                     {
-                        Some(if purchase_without_vat(ctx, &recorder)? {
-                            ReceiptKind::WithoutVat
-                        } else {
-                            ReceiptKind::WithVat(match port {
-                                Some(p) => Some(p.purchase_credit(ctx, &recorder)?),
-                                None => None,
-                            })
-                        })
+                        let goods = goods_vat(ctx, &recorder, crate::typed::Ref::new(*item))?;
+                        Some((
+                            goods,
+                            if goods.is_without_vat() {
+                                ReceiptKind::WithoutVat
+                            } else {
+                                ReceiptKind::WithVat(match port {
+                                    Some(p) => Some(p.purchase_credit(ctx, &recorder)?),
+                                    None => None,
+                                })
+                            },
+                        ))
                     }
                     Some(_) | None => None,
                 };
@@ -1945,58 +2089,22 @@ fn purchase_receipts(
                 k
             }
         };
-        if let Some(kind) = kind {
-            out.push(Receipt {
-                purchase: recorder,
-                date,
-                qty,
-                kind,
-            });
+        let Some((goods, with_vat)) = kind else {
+            continue;
+        };
+        let (with, without) = goods.split(qty);
+        for (qty, kind) in [(with, with_vat), (without, ReceiptKind::WithoutVat)] {
+            if qty.is_positive() {
+                out.push(Receipt {
+                    purchase: recorder,
+                    date,
+                    qty,
+                    kind,
+                });
+            }
         }
     }
     Ok(out)
-}
-
-/// Returns whether the document `id` is a purchase without VAT ([`bought_without_vat`]): the seller
-/// is not a VAT payer on its date, the buyer was not one on that date, or every VAT event it
-/// recorded is without VAT (an exempt supply, the zero rate, «Без ПДВ» for the whole document). A
-/// purchase where only some rows bear no VAT counts as one with VAT, because the batch does not say
-/// which row it is.
-pub(super) fn purchase_without_vat(ctx: &dyn PostingReads, id: &Id) -> Result<bool> {
-    let Some(doc) = ctx.document_opt(id)? else {
-        return Ok(false);
-    };
-    if !ctx
-        .app()
-        .document_has(&doc.doc_type, Cap::Supply(Side::Supplier))
-    {
-        return Ok(false);
-    }
-    // The seller is not a VAT payer on the date: «Без ПДВ — продавець не є платником ПДВ».
-    if super::seller_vat_payer(ctx, &doc, Side::Supplier)? == Some(false) {
-        return Ok(true);
-    }
-    // Goods bought before the organization registered as a VAT payer gave no right to the credit,
-    // so there is nothing to compensate. The letter of абз. 1 п. 198.5 ПКУ names no credit
-    // condition for a purchase after 01.07.2015, which an audit may argue from; the sale warns
-    // about it ([`before_registration_warning`]).
-    if !ctx.is_vat_payer(&doc.org, doc.date)? {
-        return Ok(true);
-    }
-    // The whole document without VAT («Без ПДВ»): no event with VAT.
-    let mut events = 0;
-    for m in ctx.recorder_movements(id)? {
-        if m.register != VatEventRecord::CODE {
-            continue;
-        }
-        events += 1;
-        if !m.row.amount(VatEventRecord::F.vat_amount.name())?.is_zero() {
-            return Ok(false);
-        }
-    }
-    // No event at all and the buyer a VAT payer: the rates of the rows decide (a purchase with
-    // VAT).
-    Ok(events > 0)
 }
 
 #[cfg(test)]

@@ -2,36 +2,35 @@
   "method": "catalog.get",
   "examples": [
     {
-      "name": "Злотий з іншим кодом при редагуванні — не записується",
-      "description": "Сценарій «Довідник валют — літерний і цифровий коди за ISO 4217», крок 8 «Злотий з іншим кодом при редагуванні — не записується»",
+      "name": "Одиниця «послуга»",
+      "description": "Сценарій «Одиниця «послуга» без коду КСПОВО; штучний або фасований товар», крок 1 «Одиниця «послуга»»",
       "params": [
         {
           "name": "type",
-          "value": "currency"
+          "value": "unit"
         },
         {
           "name": "id",
-          "value": "$pln"
+          "value": "$unit:service"
         }
       ],
       "result": {
         "name": "result",
         "value": {
-          "id": "$pln",
-          "type": "currency",
-          "code": "PLN",
-          "name": "Злотий",
+          "id": "$unit:service",
+          "type": "unit",
+          "code": "service",
+          "name": "послуга",
           "parent": null,
           "parent$": null,
           "isGroup": false,
           "org": null,
           "deletionMark": false,
           "data": {
-            "numericCode": "985",
-            "fullName": "Польський злотий"
+            "fullName": "послуга"
           },
-          "createdAt": "2026-11-20T10:00:00Z",
-          "updatedAt": "2026-11-20T10:00:00Z",
+          "createdAt": "2026-03-15T10:00:00Z",
+          "updatedAt": "2026-03-15T10:00:00Z",
           "version": 1,
           "createdBy": {
             "id": "$user:Система",
@@ -41,6 +40,7 @@
             "id": "$user:Система",
             "name": "Система"
           },
+          "internalCode": true,
           "availableActions": [
             {
               "id": "create",
@@ -59,8 +59,8 @@
         }
       },
       "x-source": {
-        "case": "engine-data/currency-iso4217",
-        "step": 8,
+        "case": "engine-data/unit-and-item-flags",
+        "step": 1,
         "implicit": false
       }
     }

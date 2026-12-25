@@ -377,8 +377,10 @@ pub fn employer_pays_first_days(cause: &str) -> bool {
     SickCause::of_code(cause).is_some_and(SickCause::employer_pays_first_days)
 }
 
-/// Days of a sick leave of a cause paid by the employer: [`sick_employer_days`] for the causes
-/// of [`employer_pays_first_days`], otherwise 0 (the Fund pays from the first day).
+/// Days of a sick leave of a cause paid by the employer: [`sick_employer_days`] for the causes of
+/// [`employer_pays_first_days`]; for an accident at work and an occupational disease
+/// ([`SickCause::is_work_injury`]) the first days of абз. 3 ч. 3 ст. 36 Закону № 1105-XIV (17 since
+/// 04.04.2025); otherwise 0 (the Fund pays from the first day).
 pub fn sick_employer_days_for(
     ctx: &dyn engine::BoundedReads,
     date: NaiveDate,
@@ -386,6 +388,10 @@ pub fn sick_employer_days_for(
 ) -> Result<i64> {
     if employer_pays_first_days(cause) {
         sick_employer_days(ctx, date)
+    } else if SickCause::of_code(cause).is_some_and(SickCause::is_work_injury) {
+        Ok(payroll_norms::SICK_ACCIDENT_EMPLOYER_DAYS
+            .on(ctx, date)?
+            .get())
     } else {
         Ok(0)
     }

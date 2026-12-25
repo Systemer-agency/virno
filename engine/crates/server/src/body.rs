@@ -25,6 +25,10 @@
 //!   sends it. A file in base64 is one string, a handful of values; a batch at its bound is ≈ 2
 //!   million.
 //!
+//! Any of these reads ends when the client stops sending or sends too slowly
+//! (`crate::serve::Limits`): the connections of the server are few, and none waits for a body for
+//! ever.
+//!
 //! The rejections are JSON-RPC answers with `id: null` (the request was not read), with the size of
 //! the body and the bound in `data`; the log names the size, the kind of caller and the reason,
 //! never the token or the body.
@@ -156,6 +160,42 @@ fn content_length(headers: &HeaderMap) -> Option<u64> {
     Some(n)
 }
 
+/// Why a body was not read to its end.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Cut {
+    /// The connection broke.
+    Broken,
+    /// The body stopped coming, or came too slowly (`crate::serve::BodyTooSlow`).
+    Slow,
+}
+
+impl Cut {
+    fn of(e: axum::Error) -> Cut {
+        let mut cause: Option<&(dyn std::error::Error + 'static)> = Some(&e);
+        while let Some(at) = cause {
+            if at.is::<crate::serve::BodyTooSlow>() {
+                return Cut::Slow;
+            }
+            cause = at.source();
+        }
+        Cut::Broken
+    }
+
+    /// The status and the text of the answer: nobody may be waiting for it.
+    pub(crate) fn told(self) -> (StatusCode, &'static str) {
+        match self {
+            Cut::Broken => (
+                StatusCode::BAD_REQUEST,
+                "Тіло запиту не прочитано: з'єднання обірвалося",
+            ),
+            Cut::Slow => (
+                StatusCode::REQUEST_TIMEOUT,
+                "Тіло запиту перестало надходити або надходить надто повільно: запит відхилено. Перевірте зв'язок і повторіть",
+            ),
+        }
+    }
+}
+
 /// How a read of a body ended.
 pub(crate) enum Filled {
     /// The body ended within the bound.
@@ -165,16 +205,13 @@ pub(crate) enum Filled {
 }
 
 /// Reads `body` into `buf` until the body ends or `buf` grows longer than `upto` (by at most one
-/// frame). `Err` means the connection broke.
-pub(crate) async fn fill(
-    body: &mut Body,
-    buf: &mut Vec<u8>,
-    upto: usize,
-) -> Result<Filled, axum::Error> {
+/// frame). A client that stops sending is cut off by the connection (`crate::serve`), whatever the
+/// size of the body.
+pub(crate) async fn fill(body: &mut Body, buf: &mut Vec<u8>, upto: usize) -> Result<Filled, Cut> {
     while buf.len() <= upto {
         match std::future::poll_fn(|cx| Pin::new(&mut *body).poll_frame(cx)).await {
             None => return Ok(Filled::End),
-            Some(Err(e)) => return Err(e),
+            Some(Err(e)) => return Err(Cut::of(e)),
             Some(Ok(frame)) => {
                 // Trailers carry no part of the message.
                 if let Ok(data) = frame.into_data() {
@@ -323,11 +360,12 @@ fn busy(e: &engine::Error) -> Box<Response> {
     )
 }
 
-/// The connection broke while the body was read: nobody waits for the answer.
-fn broken() -> Box<Response> {
+/// The answer for a body that was not read to its end.
+fn cut_off(why: Cut) -> Box<Response> {
+    let (status, message) = why.told();
     Box::new(rpc_transport_error(
-        StatusCode::BAD_REQUEST,
-        &rpc_kit::WireError::refused_request("Тіло запиту не прочитано: з'єднання обірвалося"),
+        status,
+        &rpc_kit::WireError::refused_request(message),
     ))
 }
 
@@ -349,7 +387,7 @@ impl AppState {
             match fill(&mut body, &mut buf, BIG_BODY_BYTES).await {
                 Ok(Filled::End) => return Ok(Read::text(text(buf)?)),
                 Ok(Filled::Past) => {}
-                Err(_) => return Err(broken()),
+                Err(why) => return Err(cut_off(why)),
             }
         }
         let past = |bound: usize| declared.is_some_and(|n| n > bound);
@@ -379,7 +417,7 @@ impl AppState {
                     turn: None,
                 }),
                 Ok(Filled::Past) => Err(too_big()),
-                Err(_) => Err(broken()),
+                Err(why) => Err(cut_off(why)),
             };
         }
         // Without a live session: the bound before anything is read, then a turn, then the read.
@@ -418,7 +456,7 @@ impl AppState {
                 turn: Some(turn),
             }),
             Ok(Ok(Filled::Past)) => Err(too_big_without_session(caller, buf.len())),
-            Ok(Err(_)) => Err(broken()),
+            Ok(Err(why)) => Err(cut_off(why)),
             Err(_) => Err(too_slow(caller, buf.len(), read_for)),
         }
     }

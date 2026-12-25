@@ -383,6 +383,9 @@ impl DocumentType for TaxInvoice {
         out.notices(crate::invoices::documents::unit_codes::ambiguity_warnings(
             ctx, doc,
         )?);
+        out.notices(crate::invoices::documents::unit_codes::imei_warnings(
+            ctx, doc,
+        )?);
         out.notices(crate::invoices::documents::unit_codes::confirmed_non_standard(doc)?);
         out.notices(rows::quantity_price_warnings(doc)?);
         // Checks the benefit code against the handbooks of the ДПС on the date of the tax invoice

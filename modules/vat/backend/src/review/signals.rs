@@ -13,6 +13,10 @@
 //! * **«Вхідні ПН не підтверджені обліковими даними»** (the state of the document) — posted
 //!   incoming tax invoices whose credit no first event of the buyer covers yet (п. 198.2 ПКУ), with
 //!   the last day of the right to the credit (п. 198.6 ПКУ).
+//! * **«Вхідні ПН чекають реєстрації в ЄРПН»** — posted incoming tax invoices that give no credit
+//!   because they are not registered (п. 198.6 ПКУ): within the supplier's term it is information,
+//!   after it a warning, and an error once the right to the credit is lost. The error asks the
+//!   accountant for a decision and stops nothing: the closing of a month only warns of it.
 //!
 //! * **«ПН не складено»** («Продаж») — the first event of the sales of a contract (a shipment or a
 //!   payment to a VAT payer) no tax invoice covers: the figures of the rule
@@ -47,7 +51,7 @@ use engine::typed::{AnyDocRef, Kind};
 
 use crate::invoices::documents::IncomingTaxInvoice;
 use crate::invoices::documents::incoming_tax_invoice::{
-    UNCONFIRMED_MARK, final_credit_day, unconfirmed_vat,
+    Term, UNCONFIRMED_MARK, final_credit_day, unconfirmed_vat, waiting,
 };
 use crate::invoices::registers::erpn::ErpnStatus;
 use crate::model::norms::{EXPLANATION_DAYS, MAX_DAYS};
@@ -59,6 +63,8 @@ pub const UNREGISTERED: &str = "vat.unregistered_invoices";
 pub const SUSPENDED: &str = "vat.registration_suspended";
 /// The code of the signal «Вхідні ПН не підтверджені обліковими даними».
 pub const UNCONFIRMED: &str = "vat.unconfirmed_incoming_invoices";
+/// The code of the signal «Вхідні ПН чекають реєстрації в ЄРПН».
+pub const AWAITING: &str = "vat.incoming_awaiting_registration";
 
 /// The code of the signal «ПН не складено».
 pub const NOT_DRAWN_UP: &str = "vat.first_event_without_invoice";
@@ -306,6 +312,78 @@ impl SignalSource for UnconfirmedIncoming {
         // This is the nearest loss of the right or, when every one is lost, the oldest loss.
         if let Some(d) = ahead.first().or(passed.first()) {
             v = v.date(*d);
+        }
+        Ok(v)
+    }
+}
+
+/// «Вхідні ПН чекають реєстрації в ЄРПН»: the posted invoices of suppliers without a credit, with
+/// the terms the VAT control of the closing judges them by ([`waiting`]).
+struct IncomingAwaiting;
+
+impl SignalSource for IncomingAwaiting {
+    fn meta(&self) -> SignalMeta {
+        SignalMeta::new(
+            AWAITING,
+            "Вхідні ПН чекають реєстрації в ЄРПН",
+            "Проведені вхідні податкові накладні, які постачальник ще не зареєстрував або \
+             реєстрацію яких зупинено чи в ній відмовлено: податкового кредиту за ними немає, ПДВ \
+             залишається на рахунку 644 (ПКУ п. 198.6). Сума — ПДВ. Дата — найближчий останній день \
+             права на податковий кредит. Після строку реєстрації — попередження, а коли право \
+             втрачено — помилка: внесіть дату реєстрації або спишіть ПДВ; такі накладні — окремим \
+             числом",
+            INCOMING_SUBJECTS,
+        )
+        .place(Section::Vat, 41)
+        .visible(vat_payer())
+        .today()
+    }
+
+    fn count(&self, ctx: &ReviewCtx<'_>, scope: &SignalScope) -> Result<SignalValue> {
+        let read = ctx.read();
+        let list = waiting(&read, &scope.org, scope.today, scope.today)?;
+        let of = |term: Term| list.iter().filter(move |w| w.term == term);
+        let lost = u32::try_from(of(Term::Lost).count()).map_err(Error::internal)?;
+        let late = of(Term::Overdue).count();
+        let severity = if lost > 0 {
+            Severity::Error
+        } else if late > 0 {
+            Severity::Warning
+        } else {
+            Severity::Info
+        };
+        let ahead = list
+            .iter()
+            .filter(|w| w.term != Term::Lost)
+            .map(|w| w.last_day)
+            .min();
+        let text = match (lost, ahead) {
+            (0, None) => String::new(),
+            (0, Some(d)) => format!(
+                "Право на податковий кредит — до {} (ПКУ п. 198.6)",
+                kernel::format_date_ua(d)
+            ),
+            (n, None) => format!(
+                "Право на податковий кредит втрачено — {n} (ПКУ п. 198.6): внесіть дату реєстрації або спишіть ПДВ"
+            ),
+            (n, Some(d)) => format!(
+                "Право на податковий кредит втрачено — {n} (ПКУ п. 198.6): внесіть дату реєстрації або спишіть ПДВ; за рештою — до {}",
+                kernel::format_date_ua(d)
+            ),
+        };
+        let mut v = SignalValue::new(
+            u32::try_from(list.len()).map_err(Error::internal)?,
+            text,
+            severity,
+            Target::journal(Some(crate::invoices::documents::INCOMING.to_string())),
+        );
+        if !list.is_empty() {
+            let vat = list.iter().fold(Amount::ZERO, |sum, w| sum + w.vat);
+            v = v.amount(vat).overdue(lost);
+        }
+        // The nearest loss of the right or, when every one is lost, the oldest loss.
+        if let Some(d) = ahead.or_else(|| list.iter().map(|w| w.last_day).min()) {
+            v = v.date(d);
         }
         Ok(v)
     }
@@ -571,6 +649,7 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
     m.deadline_signal(unregistered());
     m.signals(RegistrationSuspended);
     m.signals(UnconfirmedIncoming);
+    m.signals(IncomingAwaiting);
     m.signals(NotDrawnUp);
     m.signals(PurchasesWithoutInvoice);
     m.signals(DeclarationMismatch);

@@ -107,6 +107,7 @@
                   "daysLeft": 5,
                   "daysLate": 0,
                   "penalty": "0.00",
+                  "penaltyByScale": null,
                   "external": false
                 }
               },

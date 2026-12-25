@@ -76,6 +76,27 @@ void main() {
     expect(answer.value, isTrue);
   });
 
+  testWidgets('a late consolidated invoice on the excess of the tax base: both '
+      'penalties', (tester) async {
+    await openDialog<bool>(
+      tester,
+      (c) => showSubmitResultDialog(
+        c,
+        number: '15',
+        result: ErpnSubmitResult.fromJson(const {
+          'status': 'REGISTERED',
+          'deadline': '2027-01-18',
+          'daysLate': 21,
+          'penalty': '1020.00',
+          'penaltyByScale': '5000.00',
+        }),
+      ),
+    );
+    final facts = _screen(tester).submitResultDialog.facts;
+    expect(facts.value('Штраф (ст. 120¹ ПКУ)'), '1\u00a0020,00 грн');
+    expect(facts.value('Штраф за шкалою від суми ПДВ'), '5\u00a0000,00 грн');
+  });
+
   testWidgets('a registration refused for the limit of СЕА ПДВ: the '
       'shortage, no explanation', (tester) async {
     final answer = await openDialog<bool>(

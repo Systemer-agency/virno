@@ -339,7 +339,7 @@ pub fn clarify(
     prev: &PreviousForm,
     fine: &SelfCorrectionFine,
     year: i32,
-) -> FineBase {
+) -> Result<FineBase> {
     let mut any_inc = false;
     let mut any_other = false;
     let mut any_dec = false;
@@ -357,7 +357,10 @@ pub fn clarify(
             Some(v) => Amount::new(v.decimal()),
             None => Amount::ZERO,
         };
-        let was = Amount::new(prev.number(c.filed.name()));
+        let was = prev
+            .number(c.filed.name())
+            .map(Amount::new)
+            .map_err(|e| Error::internal(format!("попередня декларація: {e}")))?;
         *c.previous = nonzero(was);
         let diff = now - was;
         let mut other = Amount::ZERO;
@@ -411,7 +414,7 @@ pub fn clarify(
             *cell = year.clone();
         }
     }
-    base
+    Ok(base)
 }
 
 /// The rest (рядок 5.2) of the clarification columns that have a fine, split into the months

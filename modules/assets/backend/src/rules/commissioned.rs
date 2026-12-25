@@ -42,7 +42,11 @@ pub fn commissioned(ctx: &ReadCtx<'_>, doc: &RecorderData) -> Result<Vec<Commiss
             .filter(|t| t.asset == asset)
             .filter(|t| match t.operation {
                 TaxOp::Commissioning | TaxOp::Opening => true,
-                TaxOp::Accrual | TaxOp::Disposal | TaxOp::HeldForSale | TaxOp::Improvement => false,
+                TaxOp::Accrual
+                | TaxOp::Disposal
+                | TaxOp::HeldForSale
+                | TaxOp::Improvement
+                | TaxOp::AcquisitionTax => false,
             })
             .map(|t| t.cost)
             .sum();

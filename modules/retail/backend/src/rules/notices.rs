@@ -336,6 +336,19 @@ engine::notices! {
                 "Перевірте ПДВ за ставкою з Z-звітом ПРРО: ПРРО рахує ПДВ по кожному чеку",
             ),
         },
+        /// A Z-report sells goods of the retail excise (beer, alcohol). The program neither accrues
+        /// it nor takes it out of the VAT base, so the VAT of these rows is overstated.
+        RetailExciseNotAccrued = "retail.excise_not_accrued" => NoticeSpec {
+            label: "Роздрібний акциз не нараховано",
+            kind: NoticeKind::Warning,
+            condition: "У рядках продажів чи повернень Z-звіту є товар з кодом УКТ ЗЕД 2203–2208 \
+                        (пиво, алкогольні напої)",
+            norm: NoticeNorm::law("ПКУ", "п. 188.1, пп. 213.1.9, 214.1.4, 215.3.10"),
+            fix: Fix::document(
+                "manual_operation",
+                "Нарахуйте акциз ручною операцією і зменште на нього дохід і базу ПДВ",
+            ),
+        },
         /// A row of goods or of returns of a Z-report without an item and without a name: it will
         /// not get into the tax invoice as goods (п. 14 Порядку № 1307).
         RowWithoutName = "retail.row_without_name" => NoticeSpec {
@@ -348,6 +361,21 @@ engine::notices! {
                 "retail.sales_report",
                 "goods.name",
                 "Виберіть номенклатуру або заповніть найменування товару в рядку",
+            ),
+        },
+        /// A row of a Z-report whose goods the list of the core `vat_unit_code_goods` names,
+        /// without the codes of its units: the tax invoice of type 11 is not posted without them.
+        UnitCodesMissing = "retail.unit_codes_missing" => NoticeSpec {
+            label: "У Z-звіті не зазначено VIN-код чи IMEI",
+            kind: NoticeKind::Warning,
+            condition: "Рядок продажу чи повернення того самого дня з товаром, для якого перелік \
+                        товарів з кодами одиниць вимагає VIN-код чи IMEI кожної одиниці, не має \
+                        жодного коду, а організація — платник ПДВ",
+            norm: NoticeNorm::law("ПКУ", "пп. «е» п. 201.1, п. 201.4"),
+            fix: Fix::field(
+                "retail.sales_report",
+                "goods.unitCodes",
+                "Впишіть у рядок VIN-коди або IMEI проданих одиниць з чеків зміни — їх візьме податкова накладна за щоденними підсумками",
             ),
         },
         /// A return of a VAT payer where the tax invoice for the day of the sale is past the 1095

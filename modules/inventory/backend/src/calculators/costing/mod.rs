@@ -27,9 +27,15 @@ use engine::prelude::*;
 
 use crate::domain::costing::{SOURCE, STOCK, StockKey};
 
-/// Accounts for correcting the cost of an issue made in an earlier year than the receipt that
-/// covered its shortage (situation 2 of a cover): Дт 949, Кт 719.
-const COVER_ACCOUNTS: &[&str] = &[
+/// A receipt that covers the negative stock of an earlier year corrects the cost where the issue
+/// put it, Дт 902. Formerly the correction went to Дт 949 or Кт 719.
+pub const EARLIER_YEAR_COVER: engine::rule_start::ChangedRule = engine::rule_start::ChangedRule {
+    code: "inventory.earlier_year_cover",
+};
+
+/// The accounts of the former rule ([`EARLIER_YEAR_COVER`]) in the periods closed before the
+/// update.
+const FORMER_COVER_ACCOUNTS: &[&str] = &[
     engine::acc::OTHER_OPERATING_EXPENSE_ITEMS.code(),
     engine::acc::OTHER_OPERATING_INCOME_ITEMS.code(),
 ];
@@ -46,7 +52,7 @@ impl Calculator for CostingCalculator {
     /// run is checked against them.
     fn reads(&self) -> engine::Reads {
         engine::Reads {
-            info: &["accounting_policy"],
+            info: &["accounting_policy", engine::rule_start::RULE_START],
             // The warehouse and the item of a key of the stock.
             cards: &["item", "warehouse"],
             posted_cards: &["expense_item"],
@@ -63,12 +69,12 @@ impl Calculator for CostingCalculator {
     }
 
     /// The valued `stock` movements and their entries on the accounts of the costing requests
-    /// (stock, cost, write-down and transfer accounts, chosen by the documents), plus the cost
-    /// correction for an issue of an earlier year (Дт 949, Кт 719).
+    /// (stock, cost, write-down and transfer accounts chosen by the documents), and the accounts
+    /// of the former cost correction of an earlier year.
     fn writes(&self) -> Writes {
         Writes {
             registers: &[STOCK],
-            accounts: COVER_ACCOUNTS,
+            accounts: FORMER_COVER_ACCOUNTS,
             request_accounts: true,
             ..Writes::NOTHING
         }

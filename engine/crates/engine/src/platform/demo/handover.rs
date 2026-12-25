@@ -23,12 +23,10 @@ pub trait Handover: Serialize + DeserializeOwned {
 pub struct IncomingInvoice {
     /// The receipt (a document of another module).
     pub doc: Id,
-    /// The role of the receipt in the template's story (`goods`, `rent`, `shop`, `vol`, …); the VAT
-    /// part numbers and dates its invoice by it.
+    /// The role of the receipt in the story of the template (`goods`, `rent`, `shop`, `vol`, …):
+    /// the VAT part numbers and dates its invoice by it (the number of a tax invoice is the
+    /// supplier's own, digits only — п. 6 Порядку № 1307, — not the one of the consignment note).
     pub kind: String,
-    /// The number of the supplier's tax invoice, if the part that left the value gave it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub number: Option<String>,
     /// The date of the supplier's tax invoice, if the part that left the value gave it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub date: Option<NaiveDate>,
@@ -166,7 +164,7 @@ mod tests {
         let doc = Id::new();
         let incoming: Vec<IncomingInvoice> = serde_json::from_value(json!([
             {"doc": doc, "kind": "goods"},
-            {"doc": doc, "kind": "vol", "number": "17", "date": "2026-03-16"}
+            {"doc": doc, "kind": "vol", "date": "2026-03-16"}
         ]))
         .unwrap();
         assert_eq!(
@@ -175,13 +173,11 @@ mod tests {
                 IncomingInvoice {
                     doc,
                     kind: "goods".into(),
-                    number: None,
                     date: None
                 },
                 IncomingInvoice {
                     doc,
                     kind: "vol".into(),
-                    number: Some("17".into()),
                     date: NaiveDate::from_ymd_opt(2026, 3, 16),
                 },
             ]

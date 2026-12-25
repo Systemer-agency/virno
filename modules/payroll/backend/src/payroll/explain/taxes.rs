@@ -636,6 +636,7 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
         .operand("esvMonth", "ЄСВ за місяць дії", Unit::Money)
         .operand("months", "Кількість місяців періоду робіт", Unit::Count)
         .operand("monthShare", "Частка місяця", Unit::Count)
+        .operand("breakAmount", "Оплата перерви за рядком акта", Unit::Money)
         .reads_norm(keys::MIN_WAGE.code())
         .reads_norm(keys::ESV_MAX_BASE_MULT.code())
         .reads_norm(keys::ESV_RATE.code())
@@ -644,6 +645,8 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
         .subject(GPH_ACT, "field:esv/*/esv")
         // The header «ЄСВ»: the sum of the months.
         .subject(GPH_ACT, "field:esv")
+        // The header «Оплата перерви»: the sum of the rows of the breaks.
+        .subject(GPH_ACT, "field:breakPay")
         .help(HELP, "doc-payroll.gph_act")
         .since(SINCE),
     );

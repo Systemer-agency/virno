@@ -7,11 +7,13 @@ use engine::core_catalogs::{
     ContractData, ItemData, ItemKind, SALE_CONTRACTS, VAT_RATES, contract_kind_message,
 };
 use engine::kinds::{Contract, Item};
+use engine::meta::Condition;
 use engine::prelude::*;
 use engine::stock::STOCK;
 use engine::typed::{DocFields, DocTables, DocTotals, FieldEnum, FieldSet, Ref};
 use engine::vat::{VAT_EVENTS, VatRate};
 use kernel::GrossAmount;
+use kernel::values::unit_codes::UnitCodes;
 
 use super::{RESERVE_CASH_ORDER, RETAIL_SALES_REPORT};
 use crate::documents::common::store_field_name;
@@ -94,12 +96,26 @@ pub struct ZReportHeader {
     pub sales_card: Amount,
     #[field(label = "Продажі: інша форма", facet = "Сума", default)]
     pub sales_other: Amount,
-    #[field(label = "Повернення: готівка", facet = "Сума", default)]
+    /// The rounding of the cash of the checks (Постанова НБУ № 25 п. 4, 4-1): what was received less
+    /// the sum of the checks before it. The revenue and the base of VAT are the sum before.
+    #[field(
+        label = "Продажі: заокруглення готівки",
+        hint = "Зі знаком, як у Z-звіті: отримано готівкою мінус сума чеків до заокруглення (−0,01 — отримано менше). Рядки продажу — до заокруглення; різниця — на 719 або 949",
+        facet = "Сума"
+    )]
+    pub sales_rounding: Option<Amount>,
+    #[field(label = "Повернення: готівка", facet = "Повернення", default)]
     pub returns_cash: Amount,
-    #[field(label = "Повернення: картка", facet = "Сума", default)]
+    #[field(label = "Повернення: картка", facet = "Повернення", default)]
     pub returns_card: Amount,
-    #[field(label = "Повернення: інша форма", facet = "Сума", default)]
+    #[field(label = "Повернення: інша форма", facet = "Повернення", default)]
     pub returns_other: Amount,
+    #[field(
+        label = "Повернення: заокруглення готівки",
+        hint = "Зі знаком: видано готівкою мінус сума чеків повернення до заокруглення",
+        facet = "Повернення"
+    )]
+    pub returns_rounding: Option<Amount>,
     #[field(
         label = "Службове внесення",
         hint = "Лише звіряється: внесення оформлюють прибутковим касовим ордером",
@@ -135,6 +151,10 @@ pub struct ZReportHeader {
         facet = "Розрахунки"
     )]
     pub contract: Option<Ref<Contract>>,
+    /// The goods of a row need the VIN codes or IMEI of their units (`unit_codes::shown`): shows
+    /// the column «VIN / IMEI» of the sales and the returns.
+    #[field(label = "Товари з VIN-кодом або IMEI", read_only, hidden)]
+    pub unit_codes_shown: bool,
     /// The «Аналітика» block: the values of the organization's analytic types for the whole
     /// document. The core puts each on the sides whose account the type's rule allows (revenue 70x,
     /// cost of sales 90x: the point of sale, the project) and on no others (settlements, stock,
@@ -183,6 +203,16 @@ pub struct DayLine {
     pub returns_card: Amount,
     #[field(label = "Повернення: інша форма", default)]
     pub returns_other: Amount,
+    #[field(
+        label = "Продажі: заокруглення готівки",
+        hint = "Заокруглення готівки в чеках продажу цього дня, зі знаком"
+    )]
+    pub sales_rounding: Option<Amount>,
+    #[field(
+        label = "Повернення: заокруглення готівки",
+        hint = "Заокруглення готівки в чеках повернення цього дня, зі знаком"
+    )]
+    pub returns_rounding: Option<Amount>,
 }
 
 /// The fiscal totals of a tax group of the Z-report.
@@ -200,19 +230,23 @@ pub struct TaxLine {
     pub returns_vat: Amount,
 }
 
-/// An item of a Z-report row: goods or a service sold in the shop (texts of
+/// An item of a Z-report row: goods, an own product or a service sold in the shop (texts of
 /// `validate::validate`).
 fn sale_item(f: FieldMeta) -> FieldMeta {
     let kind = <ItemData as FieldSet>::F.kind.name();
-    f.choice(
-        ChoiceParam::is_group(false)
-            .message("«{value}» — група номенклатури, оберіть товар"),
-    )
-    .choice(
-        ChoiceParam::values(kind, &[ItemKind::Goods.code(), ItemKind::Service.code()]).message(
-            "«{value}» — не товар і не послуга. Облік власної продукції в магазині — у наступній версії",
-        ),
-    )
+    f.choice(ChoiceParam::is_group(false).message("«{value}» — група номенклатури, оберіть товар"))
+        .choice(
+            ChoiceParam::values(
+                kind,
+                &[
+                    ItemKind::Goods.code(),
+                    ItemKind::Product.code(),
+                    ItemKind::Semi.code(),
+                    ItemKind::Service.code(),
+                ],
+            )
+            .message("«{value}» — не товар, не власна продукція і не послуга"),
+        )
 }
 
 /// The fields a sale and a return share: what was sold, for how much, at which rate.
@@ -250,6 +284,23 @@ pub struct ZLineBase {
         hint = "Для зміни через межу дня — день, у який пробито чеки рядка (має бути в розбивці за днями чеків); порожньо — дата Z-звіту"
     )]
     pub check_date: Option<Date>,
+    /// The VIN codes or IMEI of the units of the row (пп. «е» п. 201.1 ПКУ, from 01.01.2027): the
+    /// tax invoice of the daily totals takes them. Shown while the goods of a row
+    /// need them (`unitCodesShown` of the header, `unit_codes`).
+    #[field(
+        label = "VIN / IMEI",
+        hint = "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому; кілька IMEI одного телефона — через «/». Потрапляють у податкову накладну за щоденними підсумками (пп. «е» п. 201.1, п. 201.4 ПКУ)",
+        visible_when(Condition::field_in(ZReportHeader::F.unit_codes_shown, &["true"]))
+    )]
+    pub unit_codes: Option<UnitCodes>,
+    /// The accountant confirms the codes of the row that have neither the format of a VIN nor
+    /// of an IMEI: the law names the code, not its format.
+    #[field(
+        label = "Нестандартні коди підтверджено",
+        hint = "Позначте, якщо VIN-код чи IMEI справді не має стандартного формату: старий чи саморобний транспортний засіб, телефон з нестандартним IMEI",
+        visible_when(Condition::field_in(ZReportHeader::F.unit_codes_shown, &["true"]))
+    )]
+    pub unit_codes_confirmed: bool,
 }
 
 /// A sales row.

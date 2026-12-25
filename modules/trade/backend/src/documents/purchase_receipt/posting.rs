@@ -64,8 +64,9 @@ pub(crate) fn valuation(ctx: &dyn engine::BoundedReads, doc: &Document) -> Resul
     // the total less these taxes.
     let withholding = match engine::movable_sale::withholding(
         ctx,
+        &doc.org,
         doc.date,
-        Some(deal.counterparty),
+        Some(typed.header.counterparty),
         &doc.header,
         total_cur.amount(),
     )? {

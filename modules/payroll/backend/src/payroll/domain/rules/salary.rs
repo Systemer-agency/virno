@@ -35,6 +35,12 @@ pub mod pay_reasons {
     pub const TOPUP_HOURLY: &str = "TOPUP_HOURLY";
     /// The idle time pay share of the policy is below 2/3: the law's 2/3 is applied.
     pub const IDLE_TWO_THIRDS: &str = "IDLE_TWO_THIRDS";
+    /// The salary accrued for the idle days before the timesheet stays with the employee as the pay
+    /// for the idle time.
+    pub const IDLE_LEFT_TO_EMPLOYEE: &str = "IDLE_LEFT_TO_EMPLOYEE";
+    /// The salary grows in proportion to a normal week above 40 hours (ч. 7 ст. 6 Закону
+    /// № 2136-IX).
+    pub const LONGER_WEEK: &str = "LONGER_WEEK";
     /// The hours of a day off of an hourly employee are already paid once by the timesheet.
     pub const WEEKEND_HOURS_PAID: &str = "WEEKEND_HOURS_PAID";
 }

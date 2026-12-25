@@ -45,8 +45,8 @@ pub fn sale_price_store(f: FieldMeta) -> FieldMeta {
     )
 }
 
-/// A store row's item: goods only, not a group, a service, materials or own products (the texts are
-/// in `common::check_store_item`).
+/// A store row's item: goods or own products, not a group, a service or materials (the texts are in
+/// `common::check_store_item`).
 pub fn store_item(f: FieldMeta) -> FieldMeta {
     let kind = <ItemData as FieldSet>::F.kind.name();
     f.choice(
@@ -59,15 +59,17 @@ pub fn store_item(f: FieldMeta) -> FieldMeta {
             .message("«{value}» — послуга, її не обліковують у магазині"),
     )
     .choice(
-        ChoiceParam::values(kind, &[ItemKind::Product.code(), ItemKind::Semi.code()])
-            .negate()
-            .message(
-                "«{value}» — власна продукція. Облік власної продукції в магазині — у наступній версії",
-            ),
-    )
-    .choice(
-        ChoiceParam::values(kind, &[ItemKind::Goods.code()])
-            .message("«{value}» — не товар (вид «{actual}»): у магазині обліковують лише товари"),
+        ChoiceParam::values(
+            kind,
+            &[
+                ItemKind::Goods.code(),
+                ItemKind::Product.code(),
+                ItemKind::Semi.code(),
+            ],
+        )
+        .message(
+            "«{value}» — не товар і не власна продукція (вид «{actual}»): у магазині обліковують лише їх",
+        ),
     )
 }
 

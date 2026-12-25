@@ -5,6 +5,7 @@
 
 use engine::kinds::{BankAccount, Contract, Counterparty, Item};
 use engine::links::Corrects;
+use engine::meta::Condition;
 use engine::prelude::*;
 use engine::settlements::Side;
 use engine::typed::{DocFields, DocTables, FieldEnum, Link, Ref};
@@ -34,6 +35,17 @@ pub enum AdjustmentKind {
 
 /// The fields taken from the sale (read-only).
 const FROM_SALE: &str = "Береться з реалізації, ціна якої коригується";
+
+/// The fields the price after of a row is derived from.
+const PRICE_SOURCES: &[&str] = &[
+    "item",
+    "saleLine",
+    "equivalentDifference",
+    "equivalentRateShipment",
+    "equivalentRatePayment",
+    "equivalentPaid",
+    "date",
+];
 
 /// The header of «Коригування реалізації».
 #[derive(DocFields, Debug, Clone, PartialEq)]
@@ -66,7 +78,8 @@ pub struct SalesAdjustmentHeader {
     /// default.
     #[field(
         label = "Банківський рахунок організації",
-        meta = |_f| fields::adjustment_bank_account_field()
+        meta = |_f| fields::adjustment_bank_account_field(),
+        facet = "Розрахунки"
     )]
     pub bank_account: Option<Ref<BankAccount>>,
     #[field(label = "Ціни", read_only, computed, hint = FROM_SALE)]
@@ -86,9 +99,38 @@ pub struct SalesAdjustmentHeader {
     /// or credited by the parties as the payment of the supplies to come.
     #[field(
         label = "Переплату зараховано в аванс",
-        hint = "Покупець уже заплатив більше за нову ціну, і сторони документально зарахували переплату в оплату наступних поставок: переплата стає авансом одержаним, тією ж датою — податкова накладна на аванс (п. 187.1 «а» ПКУ) і розрахунок коригування. Без позначки переплата — борг перед покупцем до її повернення, розрахунок коригування складається датою повернення"
+        hint = "Покупець уже заплатив більше за нову ціну, і сторони документально зарахували переплату в оплату наступних поставок: переплата стає авансом одержаним, тією ж датою — податкова накладна на аванс (п. 187.1 «а» ПКУ) і розрахунок коригування. Без позначки переплата — борг перед покупцем до її повернення, розрахунок коригування складається датою повернення",
+        facet = "Розрахунки"
     )]
     pub credit_as_advance: bool,
+    /// The difference of a price in the equivalent of a foreign currency ([`super::equivalent`]).
+    #[field(
+        label = "Різниця курсу еквівалента ціни",
+        hint = "Договір у гривні, ціна — в еквіваленті валюти, оплата — за курсом дня платежу: різниця між відвантаженням і оплатою — інший операційний дохід (Дт 361 Кт 719) або витрати (Дт 949 Кт 361) на дату оплати, а не дохід від реалізації. Документ складають датою оплати, до документа оплати",
+        facet = "Ціни"
+    )]
+    pub equivalent_difference: bool,
+    #[field(
+        label = "Курс на дату реалізації",
+        hint = "Курс, за яким ціну перераховано у відвантаженні. Порожньо — курс НБУ на дату реалізації",
+        facet = "Ціни",
+        visible_when(Condition::field_in(Self::F.equivalent_difference, &["true"]))
+    )]
+    pub equivalent_rate_shipment: Option<Rate>,
+    #[field(
+        label = "Курс на дату оплати",
+        hint = "Курс, за яким покупець платить за договором. Порожньо — курс НБУ на дату документа",
+        facet = "Ціни",
+        visible_when(Condition::field_in(Self::F.equivalent_difference, &["true"]))
+    )]
+    pub equivalent_rate_payment: Option<Rate>,
+    #[field(
+        label = "Сплачено, грн",
+        hint = "Сума оплати з ПДВ, якщо покупець платить частинами: різниця рахується лише на оплачену частину. Порожньо — оплачено всю реалізацію",
+        facet = "Ціни",
+        visible_when(Condition::field_in(Self::F.equivalent_difference, &["true"]))
+    )]
+    pub equivalent_paid: Option<Amount>,
     #[field(
         label = "Підстава",
         hint = "Домовленість сторін про зміну ціни: додаткова угода, протокол, лист-погодження (номер і дата)"
@@ -135,7 +177,7 @@ pub struct AdjustmentGoodsRow {
     #[field(
         label = "Ціна після",
         hint = "Нова ціна за домовленістю сторін, у тому самому режимі ПДВ, що й реалізація",
-        derived(super::ROW_FROM_SALE, &["item", "saleLine"])
+        derived(super::ROW_FROM_SALE, PRICE_SOURCES)
     )]
     pub price: Price,
     #[field(flatten)]
@@ -178,7 +220,7 @@ pub struct AdjustmentServiceRow {
     #[field(
         label = "Ціна після",
         hint = "Нова ціна за домовленістю сторін, у тому самому режимі ПДВ, що й реалізація",
-        derived(super::ROW_FROM_SALE, &["item", "saleLine"])
+        derived(super::ROW_FROM_SALE, PRICE_SOURCES)
     )]
     pub price: Price,
     #[field(flatten)]

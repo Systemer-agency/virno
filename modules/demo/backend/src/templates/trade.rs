@@ -822,7 +822,7 @@ fn catalogs(demo: &mut Demo<'_, '_>) -> Result<()> {
     let tea = demo.catalog(
         Item::CODE,
         "Чай чорний листовий",
-        goods("0902300000", 300, "TEA-01").into(),
+        goods("0902300090", 300, "TEA-01").into(),
     )?;
     demo.set_ref("item.tea", tea);
     let delivery = demo.catalog(

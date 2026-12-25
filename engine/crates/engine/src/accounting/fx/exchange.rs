@@ -1,6 +1,6 @@
-//! `engine.currency_exchange_net`: a purchase or sale of currency books only its result, the
+//! `engine.currency_exchange_net` — a purchase or a sale of currency books only its result: the
 //! difference between the hryvnias of the bank and the book value of the currency, on 711 (a gain)
-//! or 942 (a loss), never both and never the whole amount of the exchange.
+//! or 942 (a loss), never both, never a whole amount of the exchange.
 //!
 //! Law: НП(С)БО 15 «Дохід» п. 6.8 («Не визнаються доходами … Сума балансової вартості валюти»),
 //! п. 4 (балансова вартість валюти — за курсом на дату операції); НП(С)БО 16 «Витрати» п. 9.6 («Не
@@ -9,10 +9,16 @@
 //! вартістю».
 //!
 //! The rule reads the entries of a document with the capability `CurrencyExchange`: the money
-//! (30, 31) goes through the transit account 33 «Інші кошти», and whatever closes the transit against an
-//! account that is not money is the result, a gain (Дт 33 Кт …) or a loss (Дт … Кт 33). Then
-//! * the transit closes within the document (the hryvnias that entered it left it);
-//! * there is not both a gain and a loss;
+//! (30, 31) goes through the transit account 33 «Інші кошти»; what closes the transit with an account
+//! that is not money is the result — a gain (Дт 33 Кт …) or a loss (Дт … Кт 33), but for what
+//! happens to the money in transit when the bank debits and credits on different days: the exchange
+//! difference of the currency on 334 (714 / 945, НП(С)БО 21 п. 8) and the commission withheld out
+//! of it (92). Then
+//! * the transit closes within the document (the hryvnias that entered it left it), unless the bank
+//!   has not credited the second account yet — the money in transit is then an asset of the balance
+//!   sheet (line 1165). The currency on 334 that passed a month end in transit closes in the
+//!   currency: the hryvnias of its revaluation are of the closing (`fx_revaluation`);
+//! * a gain and a loss are not both there;
 //! * the credit of 711 is the gain (a sale posted gross credits 711 with the whole proceeds);
 //! * the debit of 942 is not above the loss (a sale posted gross debits 942 with the book value).
 //!
@@ -43,6 +49,12 @@ const TRANSIT: &str = acc::OTHER_FUNDS.code();
 const GAIN: &str = acc::CURRENCY_TRADING_INCOME.code();
 /// «Витрати на купівлю-продаж іноземної валюти».
 const LOSS: &str = acc::CURRENCY_TRADING_EXPENSES.code();
+/// The currency in transit.
+const TRANSIT_FOREIGN: &str = acc::CASH_IN_TRANSIT_FOREIGN.code();
+/// The exchange difference of money and the commission of the bank: not the result of an exchange.
+const FX_GAIN: &str = acc::OPERATING_EXCHANGE_GAINS.code();
+const FX_LOSS: &str = acc::OPERATING_EXCHANGE_LOSSES.code();
+const COMMISSION: &str = acc::ADMINISTRATIVE_EXPENSES.code();
 
 /// See the module documentation.
 pub struct CurrencyExchangeNet;
@@ -61,6 +73,8 @@ pub struct ExchangeSums {
     pub on_711: Amount,
     /// The debit of 942 (minus its credit).
     pub on_942: Amount,
+    /// The bank credited the second account: Дт 30, 31 Кт 33.
+    pub credited: bool,
 }
 
 /// Sums the entries `(debit, credit, amount)` of an exchange; `under(account, group)` tells whether
@@ -72,10 +86,22 @@ pub fn exchange_sums<'a>(
     let money = |a: &str| MONEY.iter().any(|m| under(a, m));
     let transit = |a: &str| under(a, TRANSIT);
     let mut s = ExchangeSums::default();
+    // The commission and the exchange loss of the document, and the part of them credited to the
+    // money itself: the rest left the transit (directly or through class 8).
+    let (mut other_expense, mut out_of_money) = (Amount::ZERO, Amount::ZERO);
     for (dr, cr, amount) in entries {
+        if transit(cr) && money(dr) {
+            s.credited = true;
+        }
+        if under(dr, COMMISSION) || under(dr, FX_LOSS) {
+            other_expense += amount;
+        }
+        if money(cr) && !money(dr) && !transit(dr) {
+            out_of_money += amount;
+        }
         if transit(dr) {
             s.transit_net += amount;
-            if !money(cr) && !transit(cr) {
+            if !money(cr) && !transit(cr) && !under(cr, FX_GAIN) {
                 s.gain += amount;
             }
         }
@@ -98,6 +124,7 @@ pub fn exchange_sums<'a>(
             s.on_942 -= amount;
         }
     }
+    s.loss -= (other_expense - out_of_money).max(Amount::ZERO);
     s
 }
 
@@ -105,7 +132,8 @@ impl ExchangeSums {
     /// The messages about what is wrong (empty if the exchange books only its result).
     pub fn problems(&self) -> Vec<String> {
         let mut out = Vec::new();
-        if !self.transit_net.is_zero() {
+        // Hryvnias or currency the bank has not credited yet stay in transit.
+        if self.credited && !self.transit_net.is_zero() {
             out.push(format!(
                 "транзитний рахунок 33 не закрито на {}",
                 money(self.transit_net)
@@ -136,6 +164,28 @@ impl ExchangeSums {
         }
         out
     }
+}
+
+/// Whether the document moved currency on 334 in more than one month and all of it left: the
+/// hryvnias left on the account are those of the revaluation of the month ends passed, which the
+/// closing booked.
+fn revalued_in_transit(doc: &RecorderData, under: impl Fn(&str, &str) -> bool) -> bool {
+    let mut months = std::collections::BTreeSet::new();
+    let mut currency = Amount::ZERO;
+    for e in &doc.entries {
+        for (account, cur, sign) in [
+            (&e.entry.dr, e.entry.dr_cur, 1),
+            (&e.entry.cr, e.entry.cr_cur, -1),
+        ] {
+            if under(account.as_str(), TRANSIT_FOREIGN) {
+                months.insert(kernel::Period::of(e.moment.date));
+                // saturate: an entry without a currency moves none of it
+                let amount = cur.map(|c| c.amount()).unwrap_or(Amount::ZERO);
+                currency += if sign > 0 { amount } else { -amount };
+            }
+        }
+    }
+    months.len() > 1 && currency.is_zero()
 }
 
 impl Invariant for CurrencyExchangeNet {
@@ -200,12 +250,15 @@ impl Invariant for CurrencyExchangeNet {
         {
             return Ok(());
         }
-        let sums = exchange_sums(
+        let mut sums = exchange_sums(
             doc.entries
                 .iter()
                 .map(|e| (e.entry.dr.as_str(), e.entry.cr.as_str(), e.entry.amount)),
             |a, g| ctx.chart.is_under(a, g),
         );
+        if revalued_in_transit(doc, |a, g| ctx.chart.is_under(a, g)) {
+            sums.transit_net = Amount::ZERO;
+        }
         let problems = sums.problems();
         if problems.is_empty() {
             return Ok(());
@@ -266,6 +319,43 @@ mod tests {
             ("942", "84", "250"),
         ]);
         assert!(s.problems().is_empty(), "{:?}", s.problems());
+    }
+
+    #[test]
+    fn a_sale_settled_on_a_later_day_holds() {
+        // 10 000 USD: НБУ 41,00 → 41,10, bank 41,20, the commission 2 060,00 out of the proceeds
+        let s = sums(&[
+            ("334", "312", "410000"),
+            ("334", "714", "1000"),
+            ("311", "334", "409940"),
+            ("92", "334", "2060"),
+            ("334", "711", "1000"),
+        ]);
+        assert_eq!((s.gain, s.loss), (a("1000"), a("0")));
+        assert!(s.problems().is_empty(), "{:?}", s.problems());
+        // The same expenses through class 8, and a rate that fell: 41,00 → 40,90, bank 40,80.
+        let s = sums(&[
+            ("334", "312", "410000"),
+            ("84", "334", "1000"),
+            ("945", "84", "1000"),
+            ("311", "334", "405940"),
+            ("84", "334", "2060"),
+            ("92", "84", "2060"),
+            ("84", "334", "1000"),
+            ("942", "84", "1000"),
+        ]);
+        assert_eq!((s.gain, s.loss), (a("0"), a("1000")));
+        assert!(s.problems().is_empty(), "{:?}", s.problems());
+    }
+
+    #[test]
+    fn money_in_transit_holds_until_credited() {
+        let s = sums(&[("333", "311", "412050")]);
+        assert_eq!(s.transit_net, a("412050"));
+        assert!(s.problems().is_empty(), "{:?}", s.problems());
+        // Credited, the hryvnias left on 333 are a defect.
+        let s = sums(&[("333", "311", "412050"), ("312", "333", "411000")]);
+        assert_eq!(s.problems().len(), 1, "{:?}", s.problems());
     }
 
     #[test]

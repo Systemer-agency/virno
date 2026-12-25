@@ -991,8 +991,9 @@ fn finish_reclose(
                     months = reclosed,
                     "місяці перезакрито після оновлення"
                 );
-                refresh_seeding(state, dir, id);
             }
+            // Also when no month was closed again: the trial closings may have kept them all.
+            refresh_seeding(state, dir, id);
             for l in &left {
                 tracing::warn!(base = id, "перезакриття після оновлення лишено: {l}");
             }
@@ -1055,9 +1056,11 @@ fn refresh_seeding(state: &Live, dir: &CatalogDirectory, id: &str) {
     };
     let app = state.app();
     let seeding = state.services().with_base_background(app, id, |conn| {
-        // Months a partial chain left open are not seeded yet: «Дозаповнити демо-дані» closes them
-        // (`closing.afterUpdate.step {all: true}` continues the chain).
-        let left = engine::closing::after_update::any_running(&engine::ReadCtx::new(app, conn))?;
+        // Months a partial chain left open or stale are not seeded yet: «Дозаповнити демо-дані»
+        // closes them (`closing.afterUpdate.step {all: true}` continues the chain).
+        let ctx = engine::ReadCtx::new(app, conn);
+        let left = engine::closing::after_update::any_running(&ctx)?
+            || engine::closing::any_month_changed_by_the_program(&ctx)?;
         Ok(crate::demo_image::session_state(app, conn).map(|s| {
             let mut seeding = crate::templates::Seeding::of(
                 &s,

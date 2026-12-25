@@ -13,14 +13,6 @@ pub type NegativeFloor = fn(
     &serde_json::Map<String, serde_json::Value>,
 ) -> Result<i64>;
 
-/// See [`AppBuilder::negative_scope`]: `(ctx, org, control dimensions by name)` → whether the
-/// policy flag that allows negative balances of the register lifts the control on this key.
-pub type NegativeScope = fn(
-    &crate::ctx::ReadCtx<'_>,
-    &kernel::Id,
-    &serde_json::Map<String, serde_json::Value>,
-) -> Result<bool>;
-
 /// Collects registrations from modules.
 #[derive(Default)]
 pub struct AppBuilder {
@@ -78,7 +70,6 @@ pub struct AppBuilder {
     /// The standard chart the declarations of the mirrors are checked against.
     pub(crate) standard_chart: Option<fn() -> Vec<crate::platform::ledger::accounts::Account>>,
     pub(crate) negative_floors: IndexMap<String, NegativeFloor>,
-    pub(crate) negative_scopes: IndexMap<String, NegativeScope>,
     pub(crate) reports: IndexMap<String, ReportEntry>,
     pub(crate) print_forms: IndexMap<String, PrintFormEntry>,
     pub(crate) rpc: rpc_kit::Registry<crate::usecase::Engine>,
@@ -1714,19 +1705,6 @@ impl AppBuilder {
                 ));
             }
         }
-        // A scope narrows the keys on which a policy flag lifts the control, so a register without
-        // the flag has nothing to narrow.
-        for register in self.negative_scopes.keys() {
-            if !self
-                .registers
-                .get(register)
-                .is_some_and(|d| d.negative_policy_flag.is_some())
-            {
-                errors.push(format!(
-                    "`negative_scope(\"{register}\")`: the register has no `unless_policy` flag to narrow"
-                ));
-            }
-        }
         // Built-in norm versions: each belongs to a norm its module declares and is valid for the
         // norm's form, and every «не задано» norm has a version.
         self.hooks.norm_builtin = crate::platform::ledger::norm_data::settle(
@@ -2310,7 +2288,6 @@ impl AppBuilder {
             rule_registry,
             mirrors: self.mirrors.into_iter().map(Arc::new).collect(),
             negative_floors: self.negative_floors,
-            negative_scopes: self.negative_scopes,
             reports: self.reports,
             print_forms: self.print_forms,
             rpc: self.rpc,
