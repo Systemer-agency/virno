@@ -79,6 +79,33 @@ fn seed_items(ctx: &mut WriteCtx<'_>) -> Result<()> {
     Ok(())
 }
 
+/// Income item of the difference of a price in the equivalent of a foreign currency (719).
+pub const EQUIVALENT_GAIN_ITEM: &str = "price_equivalent_gain";
+/// Expense item of the difference of a price in the equivalent of a foreign currency (949).
+pub const EQUIVALENT_LOSS_ITEM: &str = "price_equivalent_loss";
+
+/// The seeder `trade.price_equivalent_items`: the items of the difference between the shipment and
+/// the payment of a price in the equivalent of a foreign currency. A seeder of its own: it runs on
+/// the bases of the earlier releases too (`trade.return_items` has run there already).
+pub fn seed_equivalent_items(ctx: &mut WriteCtx<'_>) -> Result<()> {
+    const NAME: &str = "Різниця курсу еквівалента ціни";
+    engine::seeding::ensure_catalog_item(
+        ctx,
+        ExpenseItem::CODE,
+        EQUIVALENT_LOSS_ITEM,
+        NAME,
+        expense_data(acc::OTHER_OPERATING_EXPENSE_ITEMS.account()),
+    )?;
+    engine::seeding::ensure_catalog_item(
+        ctx,
+        IncomeItem::CODE,
+        EQUIVALENT_GAIN_ITEM,
+        NAME,
+        income_data(acc::OTHER_OPERATING_INCOME_ITEMS.account()),
+    )?;
+    Ok(())
+}
+
 /// The card of an expense item of the module: its account and the kind «Інші» (in this order).
 fn expense_data(account: Account) -> Value {
     let f = ExpenseItemData::F;
@@ -104,7 +131,7 @@ pub const CURRENT_ASSETS_COST_ITEM: &str = "current_assets_cost";
 pub const MIN_BASE_VAT_ITEM: &str = engine::vat::min_base::EXPENSE_ITEM;
 
 /// The predefined items the module seeds ([`seed`]): `(catalog, code)`.
-pub fn predefined() -> [(&'static str, &'static str); 8] {
+pub fn predefined() -> [(&'static str, &'static str); 10] {
     [
         (ExpenseItem::CODE, SUPPLIER_MARKUP_ITEM),
         (IncomeItem::CODE, SUPPLIER_DISCOUNT_ITEM),
@@ -114,6 +141,8 @@ pub fn predefined() -> [(&'static str, &'static str); 8] {
         (ExpenseItem::CODE, CURRENT_ASSETS_COST_ITEM),
         (ExpenseItem::CODE, MIN_BASE_VAT_ITEM),
         (IncomeItem::CODE, CURRENT_ASSETS_SALE_ITEM),
+        (ExpenseItem::CODE, EQUIVALENT_LOSS_ITEM),
+        (IncomeItem::CODE, EQUIVALENT_GAIN_ITEM),
     ]
 }
 

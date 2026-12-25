@@ -104,13 +104,21 @@ impl SickCause {
         }
     }
 
-    /// Whether the employer pays the first days of the incapacity. Закон № 1105-XIV, ч. 2 ст. 15:
+    /// Whether the incapacity is an insured case of the accident insurance: an accident at work or
+    /// an occupational disease. The benefit is 100 % of the average regardless of the tenure, and
+    /// the employer of the accident pays its first days (абз. 3 ч. 3 ст. 36 Закону № 1105-XIV).
+    pub fn is_work_injury(self) -> bool {
+        matches!(self, Self::Occupational | Self::WorkAccident)
+    }
+
+    /// Whether the employer pays the first five days of the incapacity. Закон № 1105-XIV, ч. 2 ст. 15:
     /// «Оплата перших п'яти днів тимчасової непрацездатності у випадках, зазначених у пунктах 1 і 7
     /// частини першої цієї статті, здійснюється за рахунок коштів роботодавця», where п. 1 is
     /// «захворювання або травма, не пов'язана з нещасним випадком на виробництві» and п. 7 is
     /// «самоізоляція, обсервація під час карантину». The Fund pays from the first day for care of a
-    /// sick child (ч. 3 ст. 15) or of a sick family member, «карантин (протиепідемічні заходи)», an
-    /// accident at work and an occupational disease (Порядок № 1266, п. 2 абз. 1).
+    /// sick child (ч. 3 ст. 15) or of a sick family member and «карантин (протиепідемічні заходи)»;
+    /// an accident at work and an occupational disease have their own days
+    /// ([`Self::is_work_injury`]).
     pub fn employer_pays_first_days(self) -> bool {
         match self {
             Self::Illness | Self::Injury | Self::Quarantine => true,
@@ -552,11 +560,11 @@ impl SickLeaveType {
             } => Some((percent.value(), source)),
             IsolationPay::Tenure | IsolationPay::NoQuarantine { .. } => None,
         };
-        // The percentage by tenure is derived ([`derive_percent`]). A child affected by the
-        // Chornobyl catastrophe gets 100 % regardless of the tenure (п. 2 ч. 1 ст. 30 Закону
-        // № 796-XII), which also overrides a percentage chosen by hand before the flag was set.
+        // The percentage by tenure is derived ([`derive_percent`]). The cases of [`full_by_cause`]
+        // get 100 % regardless of the tenure, which also overrides a percentage chosen by hand
+        // before the cause or the flag was set.
         if isolation.is_none()
-            && chornobyl_child(doc)?
+            && full_by_cause(doc)?
             && engine::meta::derived::is_manual(&doc.header, f.percent.name())
             && doc.header.read(f.percent)? != Some(SickPercent::Full)
         {
@@ -1137,11 +1145,16 @@ impl DocumentType for SickLeaveType {
     }
 }
 
-/// The care of a child affected by the Chornobyl catastrophe (п. 2 ч. 1 ст. 30 Закону
-/// № 796-XII): paid 100 % regardless of the tenure.
-fn chornobyl_child(doc: &Document) -> Result<bool> {
-    Ok(cause_code(doc)? == SickCause::ChildCare.code()
-        && mark(doc, SickLeaveHeader::F.child_chernobyl)?)
+/// The cases paid 100 % regardless of the tenure by the cause itself: an accident at work and an
+/// occupational disease (абз. 3 ч. 3 ст. 36 Закону № 1105-XIV) and the care of a child affected by
+/// the Chornobyl catastrophe (п. 2 ч. 1 ст. 30 Закону № 796-XII).
+fn full_by_cause(doc: &Document) -> Result<bool> {
+    let cause = cause_code(doc)?;
+    Ok(
+        SickCause::of_code(&cause).is_some_and(SickCause::is_work_injury)
+            || (cause == SickCause::ChildCare.code()
+                && mark(doc, SickLeaveHeader::F.child_chernobyl)?),
+    )
 }
 
 /// The code of the rule that derives «Відсоток оплати за стажем» ([`derive_percent`]).
@@ -1205,8 +1218,7 @@ fn tenure_percent_notice(
 ///
 /// * a self-isolation that the law pays regardless of the tenure (ч. 2 ст. 17 Закону № 1105-XIV):
 ///   none, because the percentage by tenure is not asked for;
-/// * care of a child affected by the Chornobyl catastrophe: 100 % (п. 2 ч. 1 ст. 30 Закону
-///   № 796-XII);
+/// * a cause paid in full regardless of the tenure ([`full_by_cause`]): 100 %;
 /// * an employee whose category the database knows ([`full_pay::full_pay`]: a specialist of a Дія
 ///   Сіті resident, a veteran, the Chornobyl catastrophe): 100 %, whatever the employee card says;
 /// * the percentage from the employee card (a code of the same list);
@@ -1243,7 +1255,7 @@ pub(crate) fn derive_percent(
         }
     }
     let value = |p: SickPercent| engine::typed::FieldValue::write_value(&p);
-    if chornobyl_child(&view)? {
+    if full_by_cause(&view)? {
         return Ok(Derived::Value(value(SickPercent::Full)));
     }
     let Some(emp) = emp else {

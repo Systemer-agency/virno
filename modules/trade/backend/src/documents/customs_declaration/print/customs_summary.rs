@@ -72,7 +72,8 @@ impl PrintForm for CustomsSummary {
         let title = "Довідка до митної декларації";
         let org = ctx.organization(&doc.org, doc.date)?;
         let h = CustomsDeclarationHeader::read_draft(&doc.header).strict()?;
-        // The rows name one receipt per declaration.
+        // The receipts of the rows are of one contract: the supplier and the contract — of the
+        // first.
         let receipt = match super::super::receipt_id(doc)? {
             Some(id) => ctx.document_opt(&id)?,
             None => None,
@@ -209,10 +210,11 @@ impl PrintForm for CustomsSummary {
             "customs": customs,
             "supplier": supplier,
             "importContract": import_contract,
-            "receipt": match &receipt {
-                Some(r) => document_reference(ctx, &r.id)?,
-                None => String::new(),
-            },
+            "receipt": super::super::receipt_ids(doc)?
+                .iter()
+                .map(|id| document_reference(ctx, id))
+                .collect::<Result<Vec<_>>>()?
+                .join("; "),
             "warehouse": warehouse_of(ctx, doc)?.0,
             "currency": if foreign { currency.clone() } else { String::new() },
             "rate": match rate {

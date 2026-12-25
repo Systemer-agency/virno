@@ -48,6 +48,8 @@ pub(crate) use calc::average::{Average, AverageInputs};
 pub(crate) use domain::rules::{
     PspCoefs, PspSize, average_pay_t, psp_right, split_by_days_t, zero_t,
 };
+/// The warning of a dismissal posted after the payroll of its month.
+pub(crate) use rules::late_documents::dismissal_notice as late_dismissal_notice;
 /// The notice catalogue of the module: «Кадри» emits its codes too (the check of the averages, the
 /// stale stamp of a vacation).
 pub(crate) use rules::notices::PayrollNotice;
@@ -62,8 +64,8 @@ pub(crate) use explain::average as explain_average;
 pub(crate) use explain::salary::PLANNED_BONUS;
 // The accrual kinds, the civil-law contracts, the regulatory rates.
 pub(crate) use model::catalogs::accrual_kind::{
-    ACCRUAL_KIND, AccrualKindItem, Kinds, Method as AccrualMethod, SICK_PERCENTS, WageFund,
-    kind_codes,
+    ACCRUAL_KIND, AccrualKindItem, Kinds, Method as AccrualMethod, SICK_PERCENTS, SickPercent,
+    WageFund, kind_codes,
 };
 pub(crate) use model::catalogs::gph_contract::{GPH_CONTRACT, GphContractData, GphContractKind};
 pub(crate) use model::norms::sick_pay_bands_on;
@@ -81,6 +83,8 @@ pub(crate) use documents::salary_payment::{PAYMENT_DOC, T_PAYMENTS};
 pub(crate) use documents::salary_payment::{PaymentLine, SalaryPaymentHeader};
 pub(crate) use documents::sick_leave::SickLeaveHeader;
 pub(crate) use documents::sick_leave::{SICK_CAUSES, SickCause};
+// Who is paid sick leave in full regardless of the tenure: the check of the 100 % on the card.
+pub(crate) use documents::sick_leave::full_pay::full_pay as sick_paid_in_full;
 // The register of the accruals, the vacation reserve, the closed months.
 pub(crate) use closing::payroll_vacation_reserve::vacation_balance;
 pub(crate) use rules::closing_months;

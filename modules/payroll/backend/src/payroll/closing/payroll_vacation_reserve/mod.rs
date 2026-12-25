@@ -206,7 +206,9 @@ pub fn charged_to_reserve(method: Method, vacation_kind: Option<&str>) -> bool {
         | Method::Gph
         | Method::Overtime
         | Method::Night
+        | Method::Evening
         | Method::Weekend
+        | Method::Allowance
         | Method::AverageOther
         | Method::Severance
         | Method::Idle

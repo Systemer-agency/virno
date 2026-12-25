@@ -36,6 +36,24 @@ pub(crate) fn calc_of(on: bool) -> Calc {
     if on { Calc::on() } else { Calc::off() }
 }
 
+/// The hourly rate of a salaried employee: `salary / norm hours` (ст. 106, 108 КЗпП), unrounded.
+/// A span without norm hours — a shift roster of the norm «Сума годин графіка» not posted yet — has
+/// no rate: the payroll names the employee and the span instead of taking the salary for the rate
+/// of an hour.
+pub(crate) fn hourly_of_salary_t(
+    c: &mut Calc,
+    salary: &Val,
+    norm: &Val,
+    employee: &str,
+    span: &str,
+) -> Result<Val> {
+    rules::hourly_rate_t(c, salary, norm).ok_or_else(|| {
+        Error::business(format!(
+            "{employee}: за графіком роботи норма годин за {span} — 0, тому годинної ставки з окладу немає. Проведіть «Графік змінності» за цей період або перевірте графік роботи працівника."
+        ))
+    })
+}
+
 /// Another document as the source of an operand (`Source::Input` when it cannot be read: the
 /// source only names where the number came from).
 pub(crate) fn doc_source(ctx: &dyn engine::BoundedReads, id: &Id) -> Source {
@@ -86,6 +104,100 @@ fn terms_source(env: &Env<'_>, emp: &Employee, order: Option<Id>, field: &str) -
 
 /// The traces of the values the fill sets in one accrual row: `(field, trace)`.
 pub type RowTraces = Vec<(&'static str, Trace)>;
+
+/// The salary of a month on the schedule in force on a day ([`month_salary`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct MonthSalary {
+    /// The salary the month is paid by.
+    pub amount: Amount,
+    /// The salary of the terms and the weekly hours (of the schedule, normal) it grew by; `None`
+    /// when it is the salary of the terms.
+    longer: Option<(Amount, Hours, Hours)>,
+}
+
+impl MonthSalary {
+    /// The operand of the salary: `source` is that of the terms.
+    pub fn operand(self, c: &mut Calc, source: impl FnOnce() -> Source) -> Val {
+        let v = c.amount("salary", self.amount, source);
+        match self.longer {
+            None => v,
+            Some((salary, weekly, normal)) => c.because(v, || {
+                Reason::new(why::LONGER_WEEK)
+                    .param("salary", Value::money(salary))
+                    .param("weekly", Value::hours(weekly.value()))
+                    .param("normal", Value::hours(normal.value()))
+            }),
+        }
+    }
+
+    /// The salary in the note of a row.
+    pub fn text(self) -> String {
+        match self.longer {
+            None => fmt_amount(self.amount),
+            Some((salary, weekly, normal)) => format!(
+                "{} × {} / {} год (ч. 7 ст. 6 Закону № 2136-IX)",
+                fmt_amount(salary),
+                weekly.value().normalize(),
+                normal.value().normalize()
+            ),
+        }
+    }
+}
+
+/// Whether [`month_salary`] raises the salary of the employee on `d` for a week longer than the
+/// normal one.
+pub(crate) fn raised_for_longer_week(
+    env: &Env<'_>,
+    emp: &Employee,
+    tl: &Timeline,
+    d: NaiveDate,
+) -> Result<bool> {
+    let terms = crate::print::common::terms_on(tl, emp, d);
+    Ok(!tl.dims_on(emp, d).into_value().pay_basis.is_hourly()
+        && terms.salary.is_positive()
+        && month_salary(env, emp, tl, d, terms.salary)?
+            .longer
+            .is_some())
+}
+
+/// The salary of the terms, `salary`, for a month on the schedule in force on `d`. For workers at
+/// critical infrastructure objects whose normal week is longer than the normal working time,
+/// «оплата праці здійснюється у розмірі, збільшеному пропорційно до збільшення норми праці» (ч. 7
+/// ст. 6 Закону № 2136-IX): `salary × weekly / 40`, while martial law is in force. That part and
+/// the scope of critical infrastructure came with the same Закон № 2352-IX, so the dated norm of
+/// the scope says since when. A tariff per hour already pays the longer week by its hours.
+pub(crate) fn month_salary(
+    env: &Env<'_>,
+    emp: &Employee,
+    tl: &Timeline,
+    d: NaiveDate,
+    salary: Amount,
+) -> Result<MonthSalary> {
+    let plain = MonthSalary {
+        amount: salary,
+        longer: None,
+    };
+    let sch = env.schedules(&emp.id)?;
+    let s = sch.of(emp, tl, d);
+    if !s.critical_infrastructure || s.salary_covers_week || !env.cal.is_martial(d) {
+        return Ok(plain);
+    }
+    let normal = sch.week_normal(d)?;
+    if s.weekly_hours <= normal || !crate::hr::critical_infrastructure_week(env.ctx, d)? {
+        return Ok(plain);
+    }
+    // A month closed by an earlier release keeps its salary: its recalculation raises nothing.
+    if env
+        .longer_week_fixed_through()?
+        .is_some_and(|last| d <= last)
+    {
+        return Ok(plain);
+    }
+    Ok(MonthSalary {
+        amount: Amount::new(salary.decimal() * s.weekly_hours.value() / normal.value()),
+        longer: Some((salary, s.weekly_hours, normal)),
+    })
+}
 
 /// What the trace of a salary part keeps for the minimum wage top-up of its month ([`month_due`]):
 /// the operands of the working time share and of the hours.
@@ -148,7 +260,7 @@ pub(crate) fn salary_calc_t(
         tl,
         p,
         (p.first_day(), p.last_day()),
-        env.sheets(p)?.timesheets.worked(&emp.id, p),
+        super::late_idle::salary_days(env, emp, tl, p)?,
         on,
     )
 }
@@ -443,7 +555,13 @@ pub(crate) fn salary_in_range(
                 env,
                 emp,
                 order,
-                &terms,
+                (
+                    &terms,
+                    MonthSalary {
+                        amount: terms.salary,
+                        longer: None,
+                    },
+                ),
                 PayBasis::Monthly,
                 days_trace.clone(),
                 norm_trace(norm, month, None),
@@ -511,21 +629,21 @@ fn filled_traces(
     env: &Env<'_>,
     emp: &Employee,
     order: Option<Id>,
-    terms: &Terms,
+    (terms, month): (&Terms, MonthSalary),
     basis: PayBasis,
     days: Option<Trace>,
     norm: Option<Trace>,
     hours: Option<Trace>,
 ) -> RowTraces {
     let mut c = Calc::on();
-    let salary = c.amount(
-        match basis {
-            PayBasis::Hourly => "tariff",
-            PayBasis::Monthly => "salary",
-        },
-        terms.salary,
-        terms_source(env, emp, order, "salary"),
-    );
+    let salary = match basis {
+        PayBasis::Hourly => c.amount(
+            "tariff",
+            terms.salary,
+            terms_source(env, emp, order, "salary"),
+        ),
+        PayBasis::Monthly => month.operand(&mut c, || terms_source(env, emp, order, "salary")),
+    };
     let base = c.finish(rule::SALARY_BY_DAYS, &salary);
     let mut c = Calc::on();
     let rate = c.coef(
@@ -565,7 +683,7 @@ fn salary_by_schedule(
     on: bool,
 ) -> Result<SalaryCalc> {
     let sch = env.schedules(&emp.id)?;
-    let sheet_hours = env.sheet_hours(&emp.id, p)?;
+    let sheet_hours = super::late_idle::salary_hours(env, emp, tl, p)?;
     let sheet_hours = sheet_hours.as_ref();
     let absences = env.salary_absences(&emp.id)?;
     let absent = |d: NaiveDate| absences.iter().any(|a| a.from <= d && d <= a.to);
@@ -636,7 +754,6 @@ fn salary_by_schedule(
     let mut out = SalaryCalc::default();
     let mut tc = calc_of(on);
     let mut pays = Vec::new();
-    let month = (p.first_day(), p.last_day());
     for (part, (dc, w)) in parts
         .into_iter()
         .zip(days.calcs.into_iter().zip(days.worked))
@@ -652,7 +769,15 @@ fn salary_by_schedule(
             norm,
         } = part;
         let worked = hourly_days.unwrap_or_else(|| day_count(&w));
-        out.last_salary = terms.salary;
+        let month = if basis.is_hourly() {
+            MonthSalary {
+                amount: terms.salary,
+                longer: None,
+            }
+        } else {
+            month_salary(env, emp, tl, from, terms.salary)?
+        };
+        out.last_salary = month.amount;
         out.norm = norm;
         if !terms.salary.is_positive() {
             continue;
@@ -704,21 +829,19 @@ fn salary_by_schedule(
             if worked == 0 {
                 continue;
             }
-            let salary = tc.amount("salary", terms.salary, || {
-                terms_source(env, emp, order, "salary")
-            });
+            let salary = month.operand(&mut tc, || terms_source(env, emp, order, "salary"));
             let rate = tc.coef("workRate", terms.rate.value(), || {
                 terms_source(env, emp, order, "workRate")
             });
             let d = tc.child("days", days_trace.clone(), Value::days(i64::from(worked)));
             let n = tc.days("normDays", i64::from(norm), || {
-                Source::calendar(month.0, month.1)
+                Source::calendar(p.first_day(), p.last_day())
             });
             (
                 rules::salary_for_days_t(&mut tc, &salary, &rate, &d, &n),
                 format!(
                     "Оклад {} × ставка {} × {worked} / {norm} роб. дн. за графіком «{}»{}",
-                    fmt_amount(terms.salary),
+                    month.text(),
                     terms.rate.value().normalize(),
                     schedule,
                     sheet_days.note()
@@ -733,7 +856,7 @@ fn salary_by_schedule(
         row.days = i64::from(worked);
         row.norm_days = Some(norm);
         row.work_rate = Some(terms.rate);
-        row.base = Some(terms.salary);
+        row.base = Some(month.amount);
         if basis.is_hourly() {
             row.hours = Some(Hours::new(hours));
         }
@@ -744,10 +867,10 @@ fn salary_by_schedule(
                 env,
                 emp,
                 order,
-                &terms,
+                (&terms, month),
                 basis,
                 days_trace.clone(),
-                norm_trace(norm, month, Some(schedule_reason)),
+                norm_trace(norm, (p.first_day(), p.last_day()), Some(schedule_reason)),
                 hours_t.clone(),
             ));
         }
@@ -837,7 +960,8 @@ pub(crate) fn contract_pay(
             Amount::new(terms.salary.decimal() * hours.round_dp_with_strategy(2, kernel::ROUNDING))
         } else {
             let norm = schedule_norm_days(env, emp, tl, p, f)?;
-            rules::salary_for_days(terms.salary, terms.rate.value(), worked, norm)
+            let salary = month_salary(env, emp, tl, f, terms.salary)?.amount;
+            rules::salary_for_days(salary, terms.rate.value(), worked, norm)
         };
     }
     Ok(total)
@@ -956,7 +1080,9 @@ pub(crate) fn month_due_t(
             | Method::Gph
             | Method::Overtime
             | Method::Night
+            | Method::Evening
             | Method::Weekend
+            | Method::Allowance
             | Method::AverageOther
             | Method::Severance
             | Method::Idle

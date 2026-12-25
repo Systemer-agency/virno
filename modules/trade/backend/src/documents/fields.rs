@@ -4,7 +4,8 @@
 //! items, and the warehouse and bank account of a sale.
 
 use engine::core_catalogs::{
-    PURCHASE_CONTRACTS, SALE_CONTRACTS, STOCK_ITEM_KINDS, VAT_RATES, contract_ref,
+    CUSTOMER_SIDE, PURCHASE_CONTRACTS, SALE_CONTRACTS, STOCK_ITEM_KINDS, SUPPLIER_SIDE, VAT_RATES,
+    contract_ref,
 };
 use engine::prelude::*;
 
@@ -73,6 +74,22 @@ pub(crate) fn deal_contract(name: &str, label: &str, cp_field: &str, side: Side)
         }
     }
     f
+}
+
+/// The contract of one side of an offset: [`deal_contract`] with every kind that serves the side of
+/// settlements, the kinds of the modules too (`engine::settlements::load_deal` checks the same). A
+/// commission agent owes the proceeds under its own kind of contract, and an offset settles them.
+pub(crate) fn settled_contract(name: &str, label: &str, cp_field: &str, side: Side) -> FieldMeta {
+    let mut f = deal_contract(name, label, cp_field, side);
+    let kind = <engine::core_catalogs::ContractData as engine::typed::FieldSet>::F.kind;
+    f.choice.retain(|c| c.param != kind.name());
+    f.choice(ChoiceParam::values(
+        kind.name(),
+        match side {
+            Side::Customer => CUSTOMER_SIDE,
+            Side::Supplier => SUPPLIER_SIDE,
+        },
+    ))
 }
 
 /// The contract of one party in a document that replaces a party to an obligation

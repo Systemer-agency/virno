@@ -403,6 +403,7 @@ impl engine::vat::supply::SupplyLines for ReturnDoc {
             weight: kernel::Exact::from(kernel::Amount::from_int(1)),
             rate: engine::vat::VatRate::Twenty.code().to_string(),
             unit_codes: kernel::values::unit_codes::UnitCodes::EMPTY,
+            returned_codes: kernel::values::unit_codes::UnitCodes::EMPTY,
             unit_codes_confirmed: false,
             change: LineChange::Supply,
             free: false,

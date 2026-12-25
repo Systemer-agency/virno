@@ -30,7 +30,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use kernel::{Amount, Exact, Id, Moment, MomentBound, Qty, Rounding};
+use kernel::{Amount, Date, Exact, Id, Moment, MomentBound, Qty, Rounding};
 use serde_json::Value;
 
 use super::attrs::VatEventAttrs;
@@ -1234,6 +1234,12 @@ impl Calculator for ConditionalSupply {
         Some("ПЗ з ПДВ за п. 198.5 ПКУ")
     }
 
+    /// The uses of the periods closed or filed before the update keep the liabilities by the
+    /// document of the purchase ([`super::goods_vat::GOODS_VAT_BY_ROWS`]).
+    fn verified_after(&self, ctx: &crate::ctx::ReadCtx<'_>, org: &Id) -> Result<Option<Date>> {
+        crate::rule_start::fixed_through(ctx, org, &super::goods_vat::GOODS_VAT_BY_ROWS)
+    }
+
     fn watches(&self) -> &[&str] {
         self.registers
     }
@@ -1321,12 +1327,15 @@ enum CoverWhy {
 /// Returns how a row's base changes when its cost is corrected by `delta` (a correction on `at`
 /// with the attributes `attrs`). The result depends on what the receipt brings to the units
 /// ([`super::compensated::cover_credit`]): the date of the receipt, the registration and the share.
+/// The units that the receipt brought without VAT lose their provisional base; the others follow
+/// their credit at their own purchase price.
 /// Every correction of the cost of an issue carries the units and their provisional cost
 /// (`COVER_COST`), whether from its own shortage or from provisional units passed on by another
 /// key. Without them, only the cost changes.
 fn cover_changes(
     tx: &DerivedTx<'_, '_>,
     org: &Id,
+    item: crate::typed::Ref<crate::kinds::Item>,
     attrs: Option<&Value>,
     delta: Amount,
     at: Moment,
@@ -1342,29 +1351,42 @@ fn cover_changes(
     let by = Id::parse(by).map_err(|e| Error::internal(format!("«{COVER_OF}» «{by}»: {e}")))?;
     let cost: crate::accounting::stock::CoverCost = serde_json::from_value(cost.clone())
         .map_err(|e| Error::internal(format!("«{COVER_COST}»: {e}")))?;
-    let provisional = cost.provisional;
-    let actual = provisional + delta;
-    Ok(
-        match super::compensated::cover_credit(
-            &tx.read(),
-            org,
-            crate::typed::AnyDocRef(by),
-            at.date,
-        )? {
-            CoverCredit::Credited => vec![(at, CoverWhy::Cost, delta)],
-            CoverCredit::NoCredit => vec![(at, CoverWhy::NoCredit, -provisional)],
-            CoverCredit::Pending(None) => vec![(at, CoverWhy::Pending, -provisional)],
-            CoverCredit::Pending(Some(registered)) => vec![
-                (at, CoverWhy::Pending, -provisional),
-                (Moment::end_of(registered), CoverWhy::Registered, actual),
-            ],
-            CoverCredit::Mixed(share) => vec![(
-                at,
-                CoverWhy::Mixed,
-                actual.mul_dec(share.fraction()) - provisional,
-            )],
-        },
-    )
+    let cover = super::compensated::cover_credit(
+        &tx.read(),
+        org,
+        crate::typed::AnyDocRef(by),
+        item,
+        at.date,
+    )?;
+    // The provisional cost lies evenly on the units; the units with VAT of a receipt of both kinds
+    // take the price of their rows.
+    let (provisional, without_vat) = cover.goods.split_even(cost.provisional);
+    let actual = match cover.with_vat {
+        Some((qty, amount)) => cover.goods.split(cost.qty).0.share_of(qty, amount),
+        None => cost.provisional + delta,
+    };
+    let mut out = Vec::new();
+    if !without_vat.is_zero() {
+        out.push((at, CoverWhy::NoCredit, -without_vat));
+    }
+    if cover.goods.is_without_vat() {
+        return Ok(out);
+    }
+    match cover.credit {
+        CoverCredit::Credited => out.push((at, CoverWhy::Cost, actual - provisional)),
+        CoverCredit::NoCredit => out.push((at, CoverWhy::NoCredit, -provisional)),
+        CoverCredit::Pending(None) => out.push((at, CoverWhy::Pending, -provisional)),
+        CoverCredit::Pending(Some(registered)) => out.extend([
+            (at, CoverWhy::Pending, -provisional),
+            (Moment::end_of(registered), CoverWhy::Registered, actual),
+        ]),
+        CoverCredit::Mixed(share) => out.push((
+            at,
+            CoverWhy::Mixed,
+            actual.mul_dec(share.fraction()) - provisional,
+        )),
+    }
+    Ok(out)
 }
 
 impl ConditionalSupply {
@@ -1409,9 +1431,17 @@ impl ConditionalSupply {
                 let layout = ValuedLayout::of(tx.app(), &m.register)?;
                 let amount = m.row.amount(layout.amount_name)?;
                 let delta = if m.sign < 0 { amount } else { -amount };
-                for (at, why, change) in
-                    cover_changes(tx, &doc.org, m.attrs.as_ref(), delta, m.moment)?
-                {
+                let item = m.row.dim_id(layout.item_name)?.ok_or_else(|| {
+                    Error::internal(format!("рух регістру «{}» без номенклатури", m.register))
+                })?;
+                for (at, why, change) in cover_changes(
+                    tx,
+                    &doc.org,
+                    crate::typed::Ref::new(item),
+                    m.attrs.as_ref(),
+                    delta,
+                    m.moment,
+                )? {
                     *corrections
                         .entry((m.register.clone(), m.line_no))
                         .or_default()

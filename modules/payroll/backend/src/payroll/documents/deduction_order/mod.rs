@@ -311,15 +311,45 @@ pub struct ChildLine {
     pub birth_date: NaiveDate,
 }
 
+/// A row of «Заборгованість за розрахунком виконавця»: the arrears of alimony the executor
+/// calculated on a date (Закон № 1404-VIII, ст. 71 ч. 3, 4: the executor determines the arrears,
+/// every month; СК ст. 195 ч. 3). An overpayment is set off only by it: the program never sets it
+/// off itself (ЦК ст. 602 ч. 1 п. 2).
+#[derive(DocFields, Debug, Clone, PartialEq)]
+pub struct ExecutorDebtLine {
+    #[field(
+        label = "Станом на",
+        hint = "Дата, на яку виконавець обчислив заборгованість: з наступного місяця (станом на 1-ше число — з цього самого місяця) програма виходить із цієї суми, а не з власного підрахунку за попередні місяці"
+    )]
+    pub as_of: NaiveDate,
+    /// Zero is a calculation too: nothing is owed.
+    #[field(
+        label = "Сума заборгованості",
+        default,
+        hint = "За розрахунком виконавця; 0,00 — заборгованості немає"
+    )]
+    pub debt_amount: Amount,
+    #[field(
+        label = "Документ виконавця (номер, дата)",
+        hint = "Розрахунок заборгованості зі сплати аліментів (Закон № 1404-VIII, ст. 71)"
+    )]
+    pub executor_document: Option<String>,
+}
+
 /// The table parts of the document.
 #[derive(DocTables, Debug, Clone, PartialEq)]
 pub struct DeductionOrderTables {
     #[table(label = "Діти (для мінімального розміру аліментів)")]
     pub children: Vec<ChildLine>,
+    #[table(label = "Заборгованість за розрахунком виконавця (аліменти)")]
+    pub executor_debts: Vec<ExecutorDebtLine>,
 }
 
 /// The table of the order's children.
 pub const CHILDREN: TableId<ChildLine, DeductionOrderTables> = DeductionOrderTables::F.children;
+/// The arrears of alimony by the calculations of the executor.
+pub const EXECUTOR_DEBTS: TableId<ExecutorDebtLine, DeductionOrderTables> =
+    DeductionOrderTables::F.executor_debts;
 
 /// «Утримання з працівника».
 pub struct DeductionOrderDoc;
@@ -887,6 +917,36 @@ impl DocInvariants for DeductionOrder {
                 f.min_guaranteed
                     .error("Мінімальний гарантований розмір застосовується лише до аліментів"),
             );
+        }
+        // The arrears the executor calculated belong to the current alimony: the debt of another
+        // deduction is its «Загальна сума боргу».
+        let current_alimony =
+            matches!((kind, method), (Some(k), Some(m)) if k.is_alimony() && !k.is_debt(m));
+        if !doc.tables.executor_debts.is_empty() && !current_alimony {
+            errors.push(FieldError::new(
+                EXECUTOR_DEBTS.name(),
+                "Розрахунок виконавця вносять лише для поточних аліментів (частка заробітку або тверда сума); борг за окремим документом — у полі «Загальна сума боргу»",
+            ));
+        }
+        let mut dates = std::collections::BTreeSet::new();
+        for (i, r) in doc.tables.executor_debts.iter().enumerate() {
+            let f = ExecutorDebtLine::F;
+            if r.debt_amount.is_some_and(|a| a.is_negative()) {
+                errors.push(EXECUTOR_DEBTS.row_error(
+                    i,
+                    f.debt_amount,
+                    "заборгованість не може бути від'ємною: переплати за розрахунком — 0,00",
+                ));
+            }
+            if let Some(date) = r.as_of
+                && !dates.insert(date)
+            {
+                errors.push(EXECUTOR_DEBTS.row_error(
+                    i,
+                    f.as_of,
+                    "на цю дату розрахунок уже внесено",
+                ));
+            }
         }
         Ok(())
     }

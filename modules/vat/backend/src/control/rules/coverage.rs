@@ -25,7 +25,8 @@
 //! * `vat.retail_daily_invoice` — a Z-report is included in the tax invoice of type 11 of its day
 //!   (п. 201.4 ПКУ), a warning;
 //! * the coverage part of `vat.min_base_respected` and `vat.compensating_liabilities` — the special
-//!   events have their tax invoices of types 15, 13, 08 ([`special`]).
+//!   events have their tax invoices of types 15, 13, 08, 09, 05, with no less VAT than was charged
+//!   ([`special`]).
 //!
 //! The catalogue's target for the first two, a closing error after the deadline
 //! (`Cl·Warn → Cl·Bus`, `Diagnostic::until`), is not introduced yet: it would stop the closings of
@@ -52,8 +53,9 @@ use crate::invoices::documents::TAX_INVOICE;
 use crate::invoices::documents::generator::{Rhythm, rhythm_of};
 use crate::invoices::queries::first_event::{self, ContractKey, Direction, EventKind};
 use crate::invoices::registers::erpn::ErpnStatus;
+use crate::invoices::registers::erpn::penalty::penalty_forecast;
 use crate::invoices::registers::erpn::simulator::{
-    final_registration_day, issued_documents, penalty_forecast, status_line,
+    final_registration_day, issued_documents, status_line,
 };
 use crate::model::rates::{money, ua_date};
 use crate::model::sources::{PURCHASE, posted_with};
@@ -100,8 +102,14 @@ struct DocKey<'a> {
     registrable: Option<bool>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     damaged: bool,
+    /// The tax invoice is there, its VAT is less than the liabilities.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    short: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     kind: Option<&'a str>,
+    /// The first day of the month: the liabilities of one document may fall in several.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    month: Option<NaiveDate>,
 }
 
 impl DocKey<'_> {
@@ -110,7 +118,9 @@ impl DocKey<'_> {
             document,
             registrable: None,
             damaged: false,
+            short: false,
             kind: None,
+            month: None,
         }
     }
 
@@ -512,13 +522,12 @@ fn registration_event(ctx: &CheckCtx<'_>, d: &Document, today: NaiveDate) -> Res
         document: Some(d.id),
         amount: whole(),
         label: format!(
-            "{what} {} від {} не {registered}: строк минув {} (прострочення {} дн.), {}: {}",
+            "{what} {} від {} не {registered}: строк минув {} (прострочення {} дн.), {}",
             d.number,
             ua_date(d.date),
             ua_date(line.deadline),
             line.days_late,
-            penalty_forecast(line.penalty_basis.as_deref()),
-            money(line.penalty)
+            penalty_forecast(&line)
         ),
         deadline: Some(line.deadline),
     }))
@@ -776,11 +785,140 @@ pub const RETAIL_DAILY_INVOICE_RULE: CoverageByDeadline = CoverageByDeadline::ne
 .finish(warn_only)
 .meta(retail_meta);
 
-/// The special events of a kind without their tax invoices (`vat.min_base_respected`,
-/// `vat.compensating_liabilities`).
+/// The special events of a kind without their tax invoices, and the tax invoices with less VAT than
+/// the liabilities of their events (`vat.min_base_respected`, `vat.compensating_liabilities`).
 pub(super) mod special {
+    use std::collections::BTreeMap;
+
     use super::*;
-    use crate::invoices::queries::first_event::SpecialKind;
+    use crate::invoices::documents::adjustments_of;
+    use crate::invoices::documents::generator::{partial, special_invoices_of_month};
+    use crate::invoices::documents::rows::InvoiceTotals;
+    use crate::invoices::documents::tax_adjustment::TaxAdjustmentHeader;
+    use crate::invoices::queries::first_event::{SpecialEvent, SpecialKind};
+    use crate::model::codes::AdjustmentKind;
+    use crate::vat_return::share_recalc;
+
+    /// The tax invoice of an event of the kind, as the findings name it.
+    fn what(kind: SpecialKind) -> &'static str {
+        match kind {
+            SpecialKind::MinBase => {
+                "на суму перевищення ціни придбання над ціною постачання (тип 15)"
+            }
+            SpecialKind::Conditional => "зведену за п. 198.5 ПКУ (тип 13)",
+            SpecialKind::AssetLiquidation => {
+                "на ліквідацію основних засобів за рішенням платника (п. 189.9 ПКУ, тип 05)"
+            }
+            SpecialKind::NotObjectUse => "зведену за пп. «а» п. 198.5 ПКУ (тип 08, код 1)",
+            SpecialKind::PartialUse => "зведену за ст. 199 ПКУ (тип 08 чи 09, код 2)",
+            SpecialKind::ExemptUse => "зведену за пп. «б» п. 198.5 ПКУ (тип 09, код 1)",
+        }
+    }
+
+    /// The liabilities of the month that have their tax invoices, and those tax invoices: of one
+    /// document for the types 15 and 05, of all the documents of the month for the consolidated
+    /// ones.
+    #[derive(Default)]
+    struct Drawn {
+        vat: Amount,
+        /// How many events the VAT was rounded for.
+        events: u32,
+        invoices: BTreeMap<Id, Document>,
+    }
+
+    impl Drawn {
+        fn key(e: &SpecialEvent) -> (SpecialKind, Option<Id>) {
+            let own = matches!(e.kind, SpecialKind::MinBase | SpecialKind::AssetLiquidation);
+            (e.kind, own.then_some(e.recorder))
+        }
+
+        /// The VAT the tax invoices and their increasing adjustments state. The adjustments of the
+        /// annual recalculation of the share (п. 199.4 ПКУ) change the liabilities as well, so they
+        /// are not counted; neither are the decreasing ones (a document of its own, not a sum
+        /// changed in the tax invoice).
+        fn stated(&self, read: &dyn PostingReads) -> Result<Amount> {
+            let vat_of = |d: &Document| -> Result<Amount> {
+                // saturate: a blank document total is zero, as the form shows it
+                Ok(d.totals.read(InvoiceTotals::F.vat)?.unwrap_or(Amount::ZERO))
+            };
+            let h = TaxAdjustmentHeader::F;
+            let mut out = Amount::ZERO;
+            for invoice in self.invoices.values() {
+                out += vat_of(invoice)?;
+                for a in adjustments_of(read, &invoice.id, None)? {
+                    if a.header.read(h.kind)? != Some(AdjustmentKind::Increase) {
+                        continue;
+                    }
+                    let recalculated = match a.header.read(h.source_document)? {
+                        Some(s) => read
+                            .document_opt(&s.id())?
+                            .is_some_and(|d| d.doc_type == share_recalc::SHARE_RECALC),
+                        None => false,
+                    };
+                    if !recalculated {
+                        out += vat_of(&a)?;
+                    }
+                }
+            }
+            Ok(out)
+        }
+
+        /// The finding when the tax invoices state less VAT than was charged (п. 198.5, 199.1 ПКУ:
+        /// the consolidated tax invoice is drawn up on the charged liabilities, and the return
+        /// takes line 4.1 from it). A kopeck of rounding for every event is not one.
+        fn shortage(
+            &self,
+            read: &dyn PostingReads,
+            kind: SpecialKind,
+            period: Period,
+        ) -> Result<Option<Event>> {
+            let Some(first) = self.invoices.values().next() else {
+                return Ok(None);
+            };
+            let stated = self.stated(read)?;
+            let short = self.vat - stated;
+            if short <= Amount::from_scaled(i64::from(self.events)) {
+                return Ok(None);
+            }
+            let numbers: Vec<String> = self
+                .invoices
+                .values()
+                .map(|d| format!("{} від {}", d.number, ua_date(d.date)))
+                .collect();
+            Ok(Some(Event {
+                key: DocKey {
+                    kind: Some(kind.code()),
+                    short: true,
+                    ..DocKey::of(first.id)
+                }
+                .value(),
+                date: first.date,
+                document: Some(first.id),
+                amount: kernel::Exact::new(short.decimal()),
+                label: format!(
+                    "Податкову накладну {} складено на меншу суму, ніж нараховано зобов'язань ({}): ПДВ {} замість {}, бракує {}",
+                    what(kind),
+                    numbers.join(", "),
+                    money(stated),
+                    money(self.vat),
+                    money(short)
+                ),
+                deadline: Some(period.last_day()),
+            }))
+        }
+    }
+
+    /// The findings of the special events are warnings; one of a sum changed in the tax invoice has
+    /// its own cause and way out: «Сформувати ПН» does not redraw a tax invoice that is there.
+    pub(in crate::control::rules) fn finish(f: Finding, u: &Uncovered<'_>) -> Finding {
+        let mut f = warn_only(f, u);
+        if u.event.key.get("short").is_some() {
+            f = f
+                .cause("Декларація бере ці зобов'язання з податкової накладної, тож у ній їх менше, ніж нараховано на рахунку 641")
+                .fix("Виправте суму в податковій накладній або вилучіть накладну і сформуйте її заново (ПДВ → «Реєстр ПН» → «Сформувати ПН за період», Ins). Якщо накладну вже зареєстровано в ЄРПН, складіть до неї розрахунок коригування на збільшення");
+        }
+        f
+    }
 
     pub(in crate::control::rules) fn events(
         ctx: &CheckCtx<'_>,
@@ -791,48 +929,69 @@ pub(super) mod special {
         let read = &ctx.read;
         let mut out = Vec::new();
         for period in months(ctx, org, area)? {
-            for e in first_event::load_special(read, org, period.first_day(), period.last_day())? {
-                if !kinds.contains(&e.kind) || !e.gross.is_positive() {
+            let mut drawn_of: BTreeMap<(SpecialKind, Option<Id>), Drawn> = BTreeMap::new();
+            let events =
+                first_event::load_special(read, org, period.first_day(), period.last_day())?;
+            // The tax invoice of a document is drawn up on its events of the month less the
+            // reversed ones (the generator sums them the same way), so a month whose liabilities
+            // were reversed in full needs none.
+            let mut by_doc: BTreeMap<(SpecialKind, Id), Vec<SpecialEvent>> = BTreeMap::new();
+            for e in events.into_iter().filter(|e| kinds.contains(&e.kind)) {
+                by_doc.entry((e.kind, e.recorder)).or_default().push(e);
+            }
+            for ((kind, recorder), list) in &by_doc {
+                let (kind, recorder) = (*kind, *recorder);
+                let Some(first) = list.iter().find(|e| e.gross.is_positive()) else {
                     continue;
-                }
-                if !crate::invoices::documents::generator::special_invoices_for(
-                    read,
-                    org,
-                    e.kind,
-                    &AnyDocRef(e.recorder),
-                )?
-                .is_empty()
-                {
-                    continue;
-                }
-                let what = match e.kind {
-                    SpecialKind::MinBase => {
-                        "на суму перевищення ціни придбання над ціною постачання (тип 15)"
-                    }
-                    SpecialKind::Conditional => "зведену за п. 198.5 ПКУ (тип 13)",
-                    SpecialKind::AssetLiquidation => {
-                        "на ліквідацію основних засобів за рішенням платника (п. 189.9 ПКУ, тип 05)"
-                    }
-                    SpecialKind::NotObjectUse => "зведену за пп. «а» п. 198.5 ПКУ (тип 08, код 1)",
-                    SpecialKind::PartialUse => "зведену за ст. 199 ПКУ (тип 08, код 2)",
-                    SpecialKind::ExemptUse => "зведену за пп. «б» п. 198.5 ПКУ (тип 09, код 1)",
                 };
+                let gross: Amount = list.iter().map(|e| e.gross).sum();
+                let vat: Amount = list.iter().map(|e| e.vat).sum();
+                let source = AnyDocRef(recorder);
+                let drawn = special_invoices_of_month(read, org, kind, &source, period)?;
+                let missing = if !gross.is_positive() {
+                    Amount::ZERO
+                } else if kind == SpecialKind::PartialUse {
+                    // Two tax invoices — of the exempt supplies and of those that are not an
+                    // object.
+                    let (missing, _) = partial::missing_parts(read, org, source, period, list)?;
+                    missing.iter().flat_map(|(_, l)| l).map(|e| e.vat).sum()
+                } else if drawn.is_empty() {
+                    vat
+                } else {
+                    Amount::ZERO
+                };
+                if !drawn.is_empty() {
+                    let group = drawn_of.entry(Drawn::key(first)).or_default();
+                    group.vat += vat - missing;
+                    let positive = list.iter().filter(|e| e.gross.is_positive());
+                    group.events += positive.map(|_| 1).sum::<u32>();
+                    group.invoices.extend(drawn.into_iter().map(|d| (d.id, d)));
+                }
+                if missing.is_zero() {
+                    continue;
+                }
                 out.push(Event {
                     key: DocKey {
-                        kind: Some(e.kind.code()),
-                        ..DocKey::of(e.recorder)
+                        kind: Some(kind.code()),
+                        month: Some(period.first_day()),
+                        ..DocKey::of(recorder)
                     }
                     .value(),
-                    date: e.moment.date,
-                    document: Some(e.recorder),
-                    amount: kernel::Exact::new(e.vat.decimal()),
+                    date: first.moment.date,
+                    document: Some(recorder),
+                    amount: kernel::Exact::new(missing.decimal()),
                     label: format!(
-                        "За документом «{}» не складено податкову накладну {what}: ПДВ {}",
-                        read.repr(&e.recorder.to_string())?,
-                        money(e.vat)
+                        "За документом «{}» не складено податкову накладну {} за {}: ПДВ {}",
+                        read.repr(&recorder.to_string())?,
+                        what(kind),
+                        period.label_ua(),
+                        money(missing)
                     ),
                     deadline: Some(period.last_day()),
                 });
+            }
+            for ((kind, _), group) in &drawn_of {
+                out.extend(group.shortage(read, *kind, period)?);
             }
         }
         Ok(out)

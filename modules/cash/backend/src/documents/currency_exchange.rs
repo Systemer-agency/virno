@@ -1,6 +1,11 @@
-//! What «Купівля валюти» (`cash.currency_purchase`) and «Продаж валюти» (`cash.currency_sale`)
-//! share: the amounts of an exchange at the bank's commercial rate against the НБУ rate on the
-//! document date, and the hryvnia and currency accounts of the exchange.
+//! What «Купівля валюти» (`cash.currency_purchase`) and «Продаж валюти» (`cash.currency_sale`) share: the
+//! figures of an exchange at the commercial rate of the bank against the НБУ rate on the
+//! date the exchange is completed, and the hryvnia and currency accounts of the exchange.
+//!
+//! The bank may debit one account and credit the other on different days: every
+//! event is booked on the date of the document of the bank (Закон № 996-XIV ст. 9 ч. 1, 5), what
+//! left the first account waits on 333 / 334 ([`Settlement`]), and the commission is an expense
+//! of the day the bank withheld it ([`Entered::commission_day`]).
 
 use engine::cash::{BankAccountData, BankAccountKind};
 use engine::cash::{Holder, HolderKind};
@@ -35,6 +40,57 @@ impl ChartSides for GlEntry {
     }
 }
 
+/// When the second side of an exchange is booked: the currency of a purchase, the hryvnias of a
+/// sale. The first side is always booked on the date of the document — the day of the debit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Settlement {
+    /// The bank debited and credited on one day.
+    SameDay,
+    /// The bank credited on a later day: between the two the money is on 333 (hryvnias, no
+    /// exchange difference) or 334 (a monetary item in the currency, НП(С)БО 21 п. 4, 8).
+    On(Date),
+    /// The bank has not credited yet: only the debit is booked.
+    InTransit,
+}
+
+impl Settlement {
+    /// The settlement of a document of `date` with its two fields: the date of the credit entered
+    /// and the mark «ще не зараховано».
+    ///
+    /// ```
+    /// use kernel::Date;
+    /// use mod_cash::documents::currency_exchange::Settlement;
+    /// let d = |day| Date::from_ymd_opt(2026, 3, day).unwrap();
+    /// assert_eq!(Settlement::of(d(10), Some(d(11)), false), Settlement::On(d(11)));
+    /// assert_eq!(Settlement::of(d(10), Some(d(10)), false), Settlement::SameDay);
+    /// assert_eq!(Settlement::of(d(10), None, false), Settlement::SameDay);
+    /// assert_eq!(Settlement::of(d(10), None, true), Settlement::InTransit);
+    /// ```
+    pub fn of(date: Date, settled: Option<Date>, in_transit: bool) -> Settlement {
+        match settled {
+            _ if in_transit => Settlement::InTransit,
+            Some(d) if d != date => Settlement::On(d),
+            _ => Settlement::SameDay,
+        }
+    }
+
+    /// The day the exchange is completed (`None`: it is not yet): the rate of the НБУ of this day
+    /// values the currency of a purchase and gives the result of the exchange.
+    pub fn completed_on(self, date: Date) -> Option<Date> {
+        match self {
+            Settlement::SameDay => Some(date),
+            Settlement::On(d) => Some(d),
+            Settlement::InTransit => None,
+        }
+    }
+}
+
+/// The moment of what an exchange of `doc` books on `day`: the moment of the document on its own
+/// date, the same sequence on a later day.
+pub(crate) fn day_moment(doc: &Document, day: Date) -> kernel::Moment {
+    kernel::Moment::new(day, doc.seq)
+}
+
 /// Calculated amounts and rates of an exchange.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PurchaseFigures {
@@ -44,7 +100,8 @@ pub struct PurchaseFigures {
     /// validation rejects.
     pub commercial_rate: Option<FxRate>,
     pub uah_amount: Amount,
-    /// The НБУ rate of the currency on the document date.
+    /// The НБУ rate of the currency on the day the exchange is completed (of the document while
+    /// it is not: the currency of a sale leaves the account at it).
     pub nbu_rate: FxRate,
     pub nbu_amount: Amount,
     /// `uah_amount − nbu_amount`. For a purchase, positive means a loss (Дт 949 / 942) and negative
@@ -62,17 +119,17 @@ pub enum Exchange {
     Sale,
 }
 
-/// The result of a currency purchase or sale, by one rule for both: only the difference between the
-/// bank's price and the book value of the currency is income or an expense. The book value itself
-/// is neither: НП(С)БО 15 «Дохід» п. 6.8 («Не визнаються доходами … Сума балансової вартості
+/// The result of a purchase or a sale of currency — one rule for both: only the difference between
+/// the price of the bank and the book value of the currency is income or an expense. The book value
+/// itself is neither: НП(С)БО 15 «Дохід» п. 6.8 («Не визнаються доходами … Сума балансової вартості
 /// валюти»), НП(С)БО 16 «Витрати» п. 9.6 («Балансова вартість валюти»); Інструкція № 291,
-/// субрахунки 711 і 942: «додатна (від'ємна) різниця між ціною купівлі-продажу іноземної валюти та
-/// її балансовою вартістю». The book value is the currency at the НБУ rate on the date of the
-/// operation (НП(С)БО 15 п. 4).
+/// субрахунки 711 і 942 — «додатна (від'ємна) різниця між ціною купівлі-продажу іноземної валюти та
+/// її балансовою вартістю». The book value is the currency at the НБУ rate of the date of the
+/// operation (НП(С)БО 15 п. 4) — of the day the exchange is completed when the bank debits and
+/// credits on different days ([`Settlement`]).
 ///
-/// The result closes the transit account of the exchange (333 / 334): a gain is Дт 333(4) Кт 711, a
-/// loss Дт 942 Кт 333(4). There are never both, and the whole amount of an exchange never goes to
-/// 711 or 942.
+/// The result closes the transit account of the exchange (333 / 334): a gain Дт 333(4) Кт 711, a
+/// loss Дт 942 Кт 333(4) — never both, and never a whole amount of the exchange on 711 or 942.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExchangeResult {
     /// Income: Кт 711.
@@ -166,34 +223,72 @@ pub(crate) struct Entered {
     /// The hryvnia amount as entered; zero if blank.
     pub uah: Amount,
     pub commission: Amount,
+    /// The date of the document — the day the bank debited the first account.
+    pub date: Date,
+    /// The date of the credit entered.
+    pub settlement_date: Option<Date>,
+    /// The mark «ще не зараховано».
+    pub in_transit: bool,
+    /// The day the bank withheld the commission.
+    pub commission_charge_date: Option<Date>,
+}
+
+/// The two dates of the bank and the mark of the transit of a header (both types).
+type BankDates = (Option<Date>, bool, Option<Date>);
+
+/// The labels of the errors of the dates of an exchange ([`Entered::check_dates`]).
+pub(crate) struct DateWords {
+    /// What the bank credits: «валюту» of a purchase, «гривню» of a sale.
+    pub credited: &'static str,
+    /// What the bank debits: «гривні» / «валюти» (the genitive).
+    pub debited_of: &'static str,
 }
 
 impl Entered {
     /// The amounts of the exchange document `doc` (a purchase or a sale).
     pub(crate) fn of(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<Entered> {
         let currencies = Currencies::of(ctx);
-        let (bank_account, currency_account, cur, rate, uah, commission) =
-            if doc.doc_type == super::currency_sale::model::CurrencySale::CODE {
-                let h = CurrencySaleHeader::read_draft_in(&doc.header, &currencies).strict()?;
+        let (bank_account, currency_account, cur, rate, uah, commission, dates): (
+            _,
+            _,
+            _,
+            _,
+            _,
+            _,
+            BankDates,
+        ) = if doc.doc_type == super::currency_sale::model::CurrencySale::CODE {
+            let h = CurrencySaleHeader::read_draft_in(&doc.header, &currencies).strict()?;
+            (
+                h.bank_account,
+                h.currency_account,
+                h.currency_amount,
+                h.commercial_rate,
+                h.uah_amount,
+                h.commission,
                 (
-                    h.bank_account,
-                    h.currency_account,
-                    h.currency_amount,
-                    h.commercial_rate,
-                    h.uah_amount,
-                    h.commission,
-                )
-            } else {
-                let h = CurrencyPurchaseHeader::read_draft_in(&doc.header, &currencies).strict()?;
+                    h.settlement_date,
+                    // saturate: a blank mark is not set
+                    h.in_transit.unwrap_or(false),
+                    h.commission_charge_date,
+                ),
+            )
+        } else {
+            let h = CurrencyPurchaseHeader::read_draft_in(&doc.header, &currencies).strict()?;
+            (
+                h.bank_account,
+                h.currency_account,
+                h.currency_amount,
+                h.commercial_rate,
+                h.uah_amount,
+                h.commission,
                 (
-                    h.bank_account,
-                    h.currency_account,
-                    h.currency_amount,
-                    h.commercial_rate,
-                    h.uah_amount,
-                    h.commission,
-                )
-            };
+                    h.settlement_date,
+                    // saturate: a blank mark is not set
+                    h.in_transit.unwrap_or(false),
+                    h.commission_charge_date,
+                ),
+            )
+        };
         // A blank amount takes the currency of the currency account (the same field in both types).
         let currency = match cur {
             Some(c) => c.currency(),
@@ -216,7 +311,88 @@ impl Entered {
             uah: uah.unwrap_or(Amount::ZERO),
             // saturate: a blank bank commission means no commission
             commission: commission.unwrap_or(Amount::ZERO),
+            date: doc.date,
+            settlement_date: dates.0,
+            in_transit: dates.1,
+            commission_charge_date: dates.2,
         })
+    }
+
+    /// When the bank credits the second side.
+    pub(crate) fn settlement(&self) -> Settlement {
+        Settlement::of(self.date, self.settlement_date, self.in_transit)
+    }
+
+    /// The day the commission is an expense of: the day of the debit (an exchange of one day, or
+    /// the date of the commission is that of the debit) or the later day the bank withheld it out
+    /// of the money in transit. The commission of an exchange not completed whose date is not
+    /// known is in transit with the rest: the day of an expense is a fact of the document of the
+    /// bank, the sum debited does not prove it (НП(С)БО 16 п. 5, 7).
+    pub(crate) fn commission_day(&self) -> CommissionDay {
+        match (self.settlement(), self.commission_charge_date) {
+            (Settlement::SameDay, _) => CommissionDay::Debit,
+            (_, Some(d)) if d == self.date => CommissionDay::Debit,
+            (_, Some(d)) => CommissionDay::Transit(d),
+            (_, None) => CommissionDay::Unknown,
+        }
+    }
+
+    /// The errors of the dates of the bank: the credit is not before the debit, the mark and the
+    /// date exclude each other, and the date of the commission of an exchange of two days is
+    /// entered, between the two.
+    pub(crate) fn check_dates(&self, words: &DateWords, errors: &mut Vec<FieldError>) {
+        // The same fields of the two types.
+        let h = CurrencyPurchaseHeader::F;
+        if self.in_transit && self.settlement_date.is_some() {
+            errors.push(FieldError::new(
+                h.settlement_date.name(),
+                "Приберіть позначку «Кошти ще не зараховано» або дату зарахування",
+            ));
+        }
+        if let Some(d) = self.settlement_date
+            && d < self.date
+        {
+            errors.push(FieldError::new(
+                h.settlement_date.name(),
+                format!(
+                    "Банк не може зарахувати {} {} — раніше за списання {} {}",
+                    words.credited,
+                    kernel::format_date_ua(d),
+                    words.debited_of,
+                    kernel::format_date_ua(self.date)
+                ),
+            ));
+        }
+        let settlement = self.settlement();
+        match self.commission_charge_date {
+            Some(d) if settlement == Settlement::SameDay && d != self.date => {
+                errors.push(FieldError::new(
+                    h.commission_charge_date.name(),
+                    "Списання й зарахування — одного дня: комісію, утриману іншого дня, проведіть «Списанням з банківського рахунку» її датою",
+                ));
+            }
+            Some(d) if d < self.date => errors.push(FieldError::new(
+                h.commission_charge_date.name(),
+                format!(
+                    "Комісію утримано не раніше за списання {} {}",
+                    words.debited_of,
+                    kernel::format_date_ua(self.date)
+                ),
+            )),
+            Some(d) if settlement.completed_on(self.date).is_some_and(|c| d > c) => {
+                errors.push(FieldError::new(
+                    h.commission_charge_date.name(),
+                    "Комісію, утриману після зарахування, проведіть «Списанням з банківського рахунку» її датою",
+                ));
+            }
+            None if self.commission.is_positive() && matches!(settlement, Settlement::On(_)) => {
+                errors.push(FieldError::new(
+                    h.commission_charge_date.name(),
+                    "Вкажіть дату утримання комісії за документом банку: загальна сума списання її не доводить (НП(С)БО 16 п. 5, 7)",
+                ));
+            }
+            _ => {}
+        }
     }
 
     /// The bank's commercial rate for the currency of the amount; `None` if it is not positive.
@@ -277,6 +453,24 @@ impl Entered {
     }
 }
 
+/// What day the commission of an exchange is an expense of ([`Entered::commission_day`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CommissionDay {
+    /// The day of the debit, from the hryvnia account: Дт 92 Кт 311.
+    Debit,
+    /// A later day, out of the money in transit: Дт 92 Кт 333 / 334.
+    Transit(Date),
+    /// Not known yet: no expense, the sum is in transit.
+    Unknown,
+}
+
+impl CommissionDay {
+    /// Whether the commission left the account together with the exchange, in transit.
+    pub(crate) fn in_transit(self) -> bool {
+        self != CommissionDay::Debit
+    }
+}
+
 /// The calculated amounts of an exchange; `None` if the target currency or its НБУ rate is unknown.
 pub fn figures(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<Option<PurchaseFigures>> {
     let e = Entered::of(ctx, doc)?;
@@ -295,7 +489,9 @@ pub fn figures(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<Option<
     if !target.is_foreign() {
         return Ok(None);
     }
-    let Some(nbu) = ctx.rate_opt(&target.currency, doc.date)? else {
+    // saturate: an exchange not completed is valued at the rate of the debit (a sale leaves the account at it)
+    let day = e.settlement().completed_on(doc.date).unwrap_or(doc.date);
+    let Some(nbu) = ctx.rate_opt(&target.currency, day)? else {
         return Ok(None);
     };
     let currency_amount = e.currency_amount();

@@ -182,6 +182,12 @@ Future<bool> showSubmitResultDialog(
                   '${Fmt.amount(result.penalty ?? '0')} грн',
                   color: late ? theme.colorScheme.error : null,
                 ),
+                // Which of the two applies, the warning below says.
+                if (result.penaltyByScale case final byScale?)
+                  KeyValue(
+                    'Штраф за шкалою від суми ПДВ',
+                    '${Fmt.amount(byScale)} грн',
+                  ),
                 if (result.seaShortage != null)
                   KeyValue(
                     'Не вистачає ліміту СЕА ПДВ',

@@ -141,7 +141,7 @@
 | `date` | `Date` |  | Дата | `["date"]` |
 
 Результат: об'єкт.
- Поля: `group`, `limit`, `income`, `remaining`, `share`, `exceededOn`, `transitionOn`.
+ Поля: `group`, `limit`, `income`, `remaining`, `share`, `exceededOn`, `transitionOn`, `platformIncomeNote`.
 
 | Помилка | Код | Що робити |
 |---|---:|---|

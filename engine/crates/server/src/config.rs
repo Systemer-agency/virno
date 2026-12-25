@@ -29,6 +29,7 @@
 use std::path::Path;
 
 use crate::paths::NetworkSettings;
+use crate::serve::Limits;
 
 /// A lookup of a variable of the environment (the process, or a map in the tests).
 pub type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
@@ -45,6 +46,8 @@ pub mod names {
     pub const NO_BROWSER: &str = crate::paths::NO_BROWSER_ENV;
     pub const ALLOW_ORIGINS: &str = "OBLIK_ALLOW_ORIGINS";
     pub const TRUSTED_PROXIES: &str = "OBLIK_TRUSTED_PROXIES";
+    pub const CONNECTIONS: &str = "OBLIK_CONNECTIONS";
+    pub const CLIENT_CONNECTIONS: &str = "OBLIK_CLIENT_CONNECTIONS";
     pub const SESSION_IDLE_HOURS: &str = "OBLIK_SESSION_IDLE_HOURS";
     pub const LOGIN_BY_NAME: &str = "OBLIK_LOGIN_BY_NAME";
     pub const MIGRATIONS: &str = "OBLIK_MIGRATIONS";
@@ -245,6 +248,18 @@ pub const VARS: &[Var] = &[
         Some("--trusted-proxy"),
         Scope::Serve,
         "адреси чи мережі зворотних проксі через кому (`10.0.0.5`, `10.0.0.0/8`, `::1`), чиєму `X-Forwarded-For` сервер довіряє",
+    ),
+    active(
+        names::CONNECTIONS,
+        None,
+        Scope::Both,
+        "скільки з'єднань відкрито водночас, ціле від 1 до 65536 (типово 512); решта чекає в черзі системи. Більше 512 — разом з межею відкритих файлів процесу (`LimitNOFILE` служби, `ulimit -n`): вона має бути щонайменше вдвічі більша, бо файли потрібні й базам",
+    ),
+    active(
+        names::CLIENT_CONNECTIONS,
+        None,
+        Scope::Both,
+        "скільки з'єднань водночас тримає один клієнт (адреса IPv4 чи мережа /64 IPv6), ціле від 1 до 65536; типово половина `OBLIK_CONNECTIONS`. Наступне дістає 429 з 1009 `BUSY`. За проксі з `OBLIK_TRUSTED_PROXIES` клієнт — адреса з `X-Forwarded-For`; без нього всі за проксі — один клієнт. Не менше за `OBLIK_CONNECTIONS` — межі на клієнта немає",
     ),
     active(
         names::SESSION_IDLE_HOURS,
@@ -755,6 +770,33 @@ pub fn parse_idle_hours(text: &str) -> Option<u32> {
         // saturate: a value of the hours outside 1–168, or not a number, is no setting (the default applies)
         Ok(_) | Err(_) => None,
     }
+}
+
+/// A number of connections: an integer from 1 to [`Limits::MAX_CONNECTIONS`].
+fn parse_connections(text: &str) -> Option<usize> {
+    match text.parse::<usize>() {
+        Ok(n) if (1..=Limits::MAX_CONNECTIONS).contains(&n) => Some(n),
+        // saturate: `None` is the error of the start with what is expected (`resolve_opt`)
+        Ok(_) | Err(_) => None,
+    }
+}
+
+/// What the server lets its clients hold: [`Limits::SERVER`] with the connections of
+/// `OBLIK_CONNECTIONS` and `OBLIK_CLIENT_CONNECTIONS`. The share of one client follows the number
+/// of all connections unless it is set itself.
+pub fn connection_limits(env: Env<'_>) -> Result<Limits, String> {
+    let read = |name| resolve_opt(env, name, parse_connections, "ціле число від 1 до 65536");
+    let connections = read(names::CONNECTIONS)?;
+    let per_client = read(names::CLIENT_CONNECTIONS)?;
+
+    // saturate: an unset variable leaves the program's default, per the priority order
+    let connections = connections.unwrap_or(Limits::SERVER.connections);
+    Ok(Limits {
+        connections,
+        // saturate: as above
+        per_client: per_client.unwrap_or(Limits::share_of(connections)),
+        ..Limits::SERVER
+    })
 }
 
 /// The turns of the channels (`OBLIK_CHANNEL_JOBS`): an integer from 1 to
@@ -1419,6 +1461,32 @@ mod tests {
         assert_eq!(r.warnings.len(), 1, "{r:?}");
         assert!(r.warnings[0].ends_with("діє межа 20"), "{r:?}");
         assert!(var(name).is_some_and(|v| !v.secret && v.scope == Scope::Both));
+    }
+
+    /// The share of one client is half of the connections, whatever their number, until it is set
+    /// itself. A value outside 1–65536 stops the start and names its variable.
+    #[test]
+    fn the_limits_of_connections_come_from_the_environment() {
+        let of = |pairs: &[(&str, &str)]| {
+            connection_limits(&env_of(pairs)).map(|l| (l.connections, l.per_client))
+        };
+        let (all, one) = (names::CONNECTIONS, names::CLIENT_CONNECTIONS);
+        assert_eq!(connection_limits(&env_of(&[])), Ok(Limits::SERVER));
+        assert_eq!(of(&[]), Ok((512, 256)));
+        assert_eq!(of(&[(all, " 2001 ")]), Ok((2001, 1001)));
+        assert_eq!(of(&[(all, "1")]), Ok((1, 1)));
+        assert_eq!(of(&[(one, "20")]), Ok((512, 20)));
+        assert_eq!(of(&[(all, "100"), (one, "100")]), Ok((100, 100)));
+        for name in [all, one] {
+            for text in ["0", "-1", "65537", "багато", "1.5"] {
+                assert_eq!(
+                    of(&[(name, text)]),
+                    Err(format!(
+                        "{name}={text}: очікується ціле число від 1 до 65536"
+                    ))
+                );
+            }
+        }
     }
 
     /// Flag > environment > `settings.json` > default, each source named.

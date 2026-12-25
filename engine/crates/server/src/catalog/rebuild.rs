@@ -4,9 +4,10 @@
 //! database reports them ([`super::inspect`]). The directory of a database is its id; a database
 //! that reports another id (a directory copied by hand) gets the id of its directory and a new
 //! generation when the server first opens it (`crate::directory`, the identity of a database). The
-//! one thing written into the databases here ends their open sessions
-//! ([`super::end_sessions_of_copy`]): the files may be copies put there, whose tokens belong to the
-//! server that was lost.
+//! files may be copies put there, so two things are written into them here: their triggers and views
+//! are dropped ([`super::drop_foreign_code`]; a file where that fails is not added), and their open
+//! sessions end ([`super::end_sessions_of_copy`]), whose tokens belong to the server that was
+//! lost.
 
 use engine::Error;
 
@@ -88,6 +89,18 @@ pub fn from_files(catalog: &Catalog, layout: &Layout) -> Result<Option<String>, 
         }
         let mut after = before.clone();
         for f in found {
+            // Under the lock of the catalog: no process serves the database yet.
+            let cleaned = with_file(&layout.base_file(&f.id), |conn| {
+                super::drop_foreign_code(conn)?;
+                if let Err(e) = super::end_sessions_of_copy(conn) {
+                    tracing::warn!(base = %f.id, "сеанси бази, зібраної з файлу, не завершено: {e}");
+                }
+                Ok(())
+            });
+            if let Err(e) = cleaned {
+                tracing::warn!(base = %f.id, "тригери й подання файлу не прибрано, базу не додано: {e}");
+                continue;
+            }
             let identity = &f.inspected.identity;
             // A database with no recorded name is shown under its id.
             let name = after.unique_name(&identity.name.clone().unwrap_or_else(|| f.id.clone()));
@@ -107,6 +120,9 @@ pub fn from_files(catalog: &Catalog, layout: &Layout) -> Result<Option<String>, 
                 seeding: None,
             });
         }
+        if after.bases.is_empty() {
+            return Ok(Vec::new());
+        }
         super::bases::save_changes(conn, &before, &after)?;
         let ids: Vec<String> = after.bases.iter().map(|b| b.id.clone()).collect();
         super::journal::record(
@@ -119,11 +135,6 @@ pub fn from_files(catalog: &Catalog, layout: &Layout) -> Result<Option<String>, 
     if added.is_empty() {
         return Ok(None);
     }
-    for b in &added {
-        if let Err(e) = end_sessions(&layout.base_file(&b.id)) {
-            tracing::warn!(base = %b.id, "сеанси бази, зібраної з файлу, не завершено: {e}");
-        }
-    }
     let names: Vec<String> = added.iter().map(|b| format!("«{}»", b.name)).collect();
     Ok(Some(format!(
         "каталог баз зібрано з файлів у теці bases/: {}",
@@ -131,10 +142,13 @@ pub fn from_files(catalog: &Catalog, layout: &Layout) -> Result<Option<String>, 
     )))
 }
 
-/// Runs [`super::end_sessions_of_copy`] on a database file.
-fn end_sessions(file: &std::path::Path) -> Result<(), Error> {
+/// Runs `write` on a database file that no process serves.
+fn with_file<T>(
+    file: &std::path::Path,
+    write: impl FnOnce(&mut rusqlite::Connection) -> Result<T, Error>,
+) -> Result<T, Error> {
     let mut conn = store::open_with(file, store::OpenOptions::durable())?;
-    let ended = super::end_sessions_of_copy(&mut conn);
+    let written = write(&mut conn);
     crate::pool::close(conn);
-    ended.map(|_| ())
+    written
 }

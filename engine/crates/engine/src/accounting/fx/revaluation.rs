@@ -31,7 +31,7 @@
 
 use std::collections::BTreeMap;
 
-use kernel::{Amount, CurAmount, FxRate, Id, MomentBound, Period};
+use kernel::{Amount, CurAmount, Date, FxRate, Id, MomentBound, Period};
 
 pub use super::activity::{
     FxActivity, GAIN_NON_OPERATING_ITEM, LOSS_NON_OPERATING_ITEM, fx_activity,
@@ -41,11 +41,13 @@ use super::{BalanceRate, RateOn, UAH, parse_currency};
 use crate::accounting::format::{amount as num, money, rate as fmt_rate};
 use crate::accounting::invariants::notices::EngineClosingNotice;
 use crate::accounting::policy::{AccountingPolicy, PolicyReadExt};
+use crate::accounting::rule_start::{self, ChangedRule};
 use crate::catalog::CatalogItem;
 use crate::error::{Error, Result};
 use crate::gl::{AccountQuery, GlEntry};
 use crate::notice::Notice;
 use crate::platform::closing::{ClosingStep, Diagnostic, StepCtx, StepOutcome, StepScope};
+use crate::posting::BoundedReads;
 use crate::registers::RegMovement;
 
 /// Code of the step (and the source of its entries and movements).
@@ -69,10 +71,10 @@ pub const NON_OPERATING_DEFAULT: &[&str] = &["14", "35", "50", "51", "53", "60",
 /// Policy key with the account prefixes of non-operating monetary items.
 pub const NON_OPERATING_POLICY_KEY: &str = FxOptions::F.fx_non_operating_accounts.name();
 
-/// The option [`NON_OPERATING_POLICY_KEY`] of «Основні положення» (a top-level key of the record,
-/// clause 1.6, on the policy form, not printed): a list of accounts or groups of accounts.
-/// `policy.set` checks every code against the chart, and [`non_operating_prefixes`] reads the value
-/// (the flat typed section of the core).
+/// The options of «Основні положення» on the exchange differences (top-level keys of the record,
+/// clauses 1.6 and 1.7, not printed; on the policy form). [`NON_OPERATING_POLICY_KEY`]: a list
+/// of accounts or groups of accounts. `policy.set` checks every code against the chart; the value
+/// is read by [`non_operating_prefixes`] (the flat typed section of the core).
 #[derive(crate::typed::DocFields, crate::policy::PolicySection, Debug, Clone, PartialEq)]
 #[policy(section = "core", flat)]
 pub struct FxOptions {
@@ -85,12 +87,72 @@ pub struct FxOptions {
     // not printed.
     #[option(org_setting)]
     pub fx_non_operating_accounts: Option<Vec<crate::typed::Account>>,
+    #[field(
+        label = "Курсові різниці боргу за проданий необоротний актив",
+        default_value(serde_json::json!(super::activity::SoldAssetDebt::Operating.code())),
+        hint = "Борг покупця у валюті за договором з видом діяльності «Інвестиційна». Дохід від продажу — операційний (712; НП(С)БО 15 п. 7), тож типово і різниці операційні. Інший варіант — за визначенням інвестиційної діяльності (НП(С)БО 1)"
+    )]
+    #[option(org_setting, amounts)]
+    pub fx_sold_asset_debt: super::activity::SoldAssetDebt,
 }
 
-/// Registers [`FxOptions`] as clause 1.6 of «Основні положення».
+/// What the accounting policy says of the activity of the monetary items
+/// ([`super::activity::item_activity`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FxPolicy {
+    /// The account prefixes of the non-operating items.
+    pub non_operating: Vec<String>,
+    /// The debt of a buyer for a non-current asset sold.
+    pub sold_asset_debt: super::activity::SoldAssetDebt,
+}
+
+impl FxPolicy {
+    /// The options of `policy`, each one not set — by its default.
+    pub fn of(policy: &AccountingPolicy) -> Result<FxPolicy> {
+        Ok(FxPolicy {
+            non_operating: non_operating_prefixes(policy)?,
+            sold_asset_debt: policy.section::<FxOptions>()?.fx_sold_asset_debt,
+        })
+    }
+
+    /// The options in force for `org` on `date`. A period closed before the update that brought
+    /// `fxSoldAssetDebt` keeps the accounts it was closed with, by the activity of the contract
+    /// ([`SOLD_ASSET_DEBT`]), unless the policy of the date sets the option.
+    pub fn on(ctx: &dyn BoundedReads, org: &Id, date: Date) -> Result<FxPolicy> {
+        let policy = ctx.policy(org, date)?;
+        let mut out = FxPolicy::of(&policy)?;
+        if !policy.sets(SOLD_ASSET_DEBT_POLICY_KEY)
+            && !rule_start::acts_on(ctx, org, &SOLD_ASSET_DEBT, date)?
+        {
+            out.sold_asset_debt = super::activity::SoldAssetDebt::ByContract;
+        }
+        Ok(out)
+    }
+}
+
+/// The debt of a buyer for a non-current asset sold is an operating item: formerly its
+/// exchange difference followed the activity of the contract.
+pub const SOLD_ASSET_DEBT: ChangedRule = ChangedRule {
+    code: "engine.fx_sold_asset_debt",
+};
+
+/// Records the start of the rule in a database of an earlier release.
+pub(crate) fn seed_rule_start(ctx: &mut crate::ctx::WriteCtx<'_>) -> Result<()> {
+    rule_start::adopt(ctx, &SOLD_ASSET_DEBT, |_, _| Ok(None))
+}
+
+/// Policy key of [`FxOptions::fx_sold_asset_debt`].
+pub const SOLD_ASSET_DEBT_POLICY_KEY: &str = FxOptions::F.fx_sold_asset_debt.name();
+
+/// Registers [`FxOptions`] as clauses 1.6 and 1.7 of «Основні положення».
 pub(crate) fn register_policy(app: &mut crate::app::CoreBuilder<'_>) {
     app.policy(crate::app::Policy::typed::<FxOptions>(|_, f| {
-        f.clause(6).into()
+        let number = if f.name == NON_OPERATING_POLICY_KEY {
+            6
+        } else {
+            7
+        };
+        f.clause(number).into()
     }));
 }
 
@@ -247,7 +309,7 @@ impl ClosingStep for FxRevaluation {
             .filter(|a| a.currency && !a.off_balance && chart.is_leaf(&a.code))
             .map(|a| a.code.clone())
             .collect();
-        let non_operating = non_operating_prefixes(&read.policy(org, date)?)?;
+        let policy = FxPolicy::on(&read, org, date)?;
         let mirrored = crate::register_side::RegisterAccounts::load(&read, org, date)?;
         let mut out = StepOutcome::default();
         let mut rates: BTreeMap<String, Option<RateOn>> = BTreeMap::new();
@@ -378,7 +440,7 @@ impl ClosingStep for FxRevaluation {
                     }
                     contract = activities.get(id).copied().flatten();
                 }
-                let activity = item_activity(&chart, account, &non_operating, contract);
+                let activity = item_activity(&chart, account, &policy, contract);
                 let targets = activity.targets();
                 if chart.get(targets.gain).is_none() || chart.get(targets.loss).is_none() {
                     return Err(Error::business(format!(

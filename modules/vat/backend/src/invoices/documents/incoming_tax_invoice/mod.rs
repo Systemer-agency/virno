@@ -6,7 +6,7 @@ use engine::ModuleBuilder;
 use engine::acc;
 use engine::caps::refs::{SupplySupplierDeal, VatInputDeal};
 use engine::cash::DealView;
-use engine::document::{BasedOnCheck, Phase};
+use engine::document::{BasedOnCheck, BookedOn, Phase};
 use engine::meta::derived;
 use engine::notice::Notice;
 use engine::prelude::*;
@@ -21,11 +21,13 @@ use crate::domain::rows::sums_by_rate;
 use crate::domain::sign::Sign;
 use crate::invoices::documents::INCOMING;
 use crate::invoices::documents::common::{
-    check_contract, check_vat_payer, contract_key, opt_str, supplier_duplicate, vat_tax_ref,
+    check_contract, check_vat_payer, duplicate_error, number_notices, supplier_duplicate,
+    vat_tax_ref,
 };
 use crate::invoices::documents::rows::{
     self, IncomingInvoiceRow, IncomingInvoiceTables, InvoiceQty, InvoiceRow, InvoiceTotals, ROWS,
 };
+use crate::invoices::queries::compensating::capitalized;
 use crate::invoices::queries::input_credit::rows as input_rows;
 use crate::invoices::queries::input_credit::schedule;
 use crate::model::codes::CreditUsage;
@@ -37,11 +39,23 @@ use crate::registers::vat_invoices::{
 use crate::rules::VatNotice;
 
 mod credit_month;
+mod credit_state;
 mod model;
+mod registration;
 
 pub use credit_month::{credit_right_date, drawing_month_open, suspended_days};
+pub(crate) use credit_state::deferral_text;
+use credit_state::first_event_warning;
+pub use credit_state::{
+    ABOVE_FIRST_EVENT, CONFIRMED, CONFIRMED_LABEL, UNCONFIRMED, UNCONFIRMED_LABEL,
+    UNCONFIRMED_MARK, credit_state, unconfirmed_vat,
+};
 pub use model::{
     IncomingTaxInvoice, IncomingTaxInvoiceHeader, SUSPENDED_FROM_HINT, SUSPENDED_FROM_LABEL,
+};
+pub(crate) use registration::derive_state as derive_registration_state;
+pub use registration::{
+    RegistrationState, Term, Waiting, awaits, state_of, waiting, waiting_source,
 };
 
 /// Registers the document.
@@ -163,6 +177,17 @@ impl DocumentType for IncomingTaxInvoice {
         .totals_of::<InvoiceTotals>()
     }
 
+    /// A copy is another tax invoice: it is not registered until its own date is entered.
+    fn on_copy(
+        &self,
+        _ctx: &dyn engine::InteractiveReads,
+        doc: &mut Document,
+        _source: &Document,
+    ) -> Result<()> {
+        registration::clear(doc);
+        Ok(())
+    }
+
     /// «На підставі» a purchase fills the supplier, contract, date and the item rows with the VAT
     /// of the purchase; the accountant enters the supplier's invoice number. Choosing the purchase
     /// in the field of a registration without rows fills it the same way as «на підставі».
@@ -172,6 +197,7 @@ impl DocumentType for IncomingTaxInvoice {
         doc: &mut Document,
         changed: &[String],
     ) -> Result<()> {
+        registration::follow(doc, changed)?;
         if !changed.iter().any(|c| c == H.purchase.name())
             || doc
                 .rows(ROWS)
@@ -205,15 +231,15 @@ impl DocumentType for IncomingTaxInvoice {
         crate::invoices::documents::based_on::incoming_invoice(ctx, src)
     }
 
-    /// Warns about: a credit not covered by the first event on the date of the document (it is
-    /// recognized on the date of the first event, ПКУ п. 198.2); an entered share of the previous
-    /// year that differs from the supplies of that year in the database, in which case the database
-    /// is used (ст. 199 ПКУ); untaxed supplies of the organization while the use of the purchase is
-    /// not chosen (ст. 199 ПКУ).
+    /// The credit not covered by the first event on the date of the document (it is recognized
+    /// on the date of the first event, ПКУ п. 198.2); the entered share of the
+    /// previous year differs from the supplies of that year in the base: the base is used
+    /// (ст. 199 ПКУ); the organization has untaxed supplies and the use of the purchase
+    /// is not chosen (ст. 199 ПКУ); the number of the supplier ([`number_notices`]).
     ///
-    /// Each of these reads the books or other documents (the first event, the other registrations
-    /// of the purchase, the supplies of the year, the uses of the goods), so they are warnings of
-    /// the posting, not of the form.
+    /// Every one of them reads the books or other documents (the first event, the other
+    /// registrations of the purchase, the supplies of the year, the uses of the goods), so they
+    /// are the warnings of the posting, not of the form.
     fn check_books(
         &self,
         ctx: &dyn PostingReads,
@@ -222,6 +248,18 @@ impl DocumentType for IncomingTaxInvoice {
         out: &mut DocChecks,
     ) -> Result<()> {
         if phase != Phase::Commit || !out.shows_warnings() {
+            return Ok(());
+        }
+        number_notices(ctx, doc, "ПН", out)?;
+        if awaits(doc)? {
+            // No credit yet, so nothing below applies to it.
+            out.notice(Notice::on(
+                VatNotice::CreditAwaitsRegistration,
+                FieldError::new(
+                    H.registration_date.name(),
+                    registration::posted_without_credit(ctx, doc)?,
+                ),
+            ));
             return Ok(());
         }
         if let Some(w) = first_event_warning(ctx, doc)? {
@@ -254,6 +292,7 @@ impl DocumentType for IncomingTaxInvoice {
                 ));
             }
         }
+        capitalized::warn_of_unnamed_asset(ctx, doc, out)?;
         // If the right to the goods of this invoice's advance was assigned before its registration,
         // the liabilities of п. 198.5 ПКУ follow the credit.
         for w in assigned_advance_warnings(ctx, doc)? {
@@ -330,6 +369,20 @@ impl DocumentType for IncomingTaxInvoice {
         credit_state(ctx, doc)
     }
 
+    /// An invoice that waits for the registration in ЄРПН books nothing, so a closed period does
+    /// not lock it: the accountant enters the registration, and a new date of the document, without
+    /// opening the month it was entered in. The period is checked before the recalculation gives the
+    /// state its value, so an invoice with a date of the registration counts as registered.
+    fn booked_on(&self, doc: &Document) -> Result<BookedOn> {
+        Ok(
+            if awaits(doc)? && doc.header.read(H.registration_date)?.is_none() {
+                BookedOn::NotYet
+            } else {
+                BookedOn::DocumentDate
+            },
+        )
+    }
+
     fn fill(&self, ctx: &dyn engine::InteractiveReads, doc: &mut Document) -> Result<()> {
         rows::recalc_document_rows(ctx, doc)
     }
@@ -338,7 +391,13 @@ impl DocumentType for IncomingTaxInvoice {
     /// Кт 644 and the `vat.invoices` movements by rate. The calculator `vat.input_credit` moves the
     /// part that the first event of purchases does not cover on that date to the date of the first
     /// event that covers it (ПКУ п. 198.2, [`crate::invoices::queries::input_credit`]).
+    ///
+    /// An invoice not registered in ЄРПН yet books nothing: no credit without the registration
+    /// (п. 198.6 абз. 1 ПКУ), and its VAT is on 644 by the receipt or the payment.
     fn post(&self, ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> {
+        if awaits(doc)? {
+            return Ok(MovementSet::new());
+        }
         let h = IncomingTaxInvoiceHeader::read(&doc.header)?;
         let totals = InvoiceTotals::read(&doc.totals)?;
         let (cp, contract) = (Some(h.counterparty), h.contract);
@@ -580,15 +639,30 @@ impl DocInvariants for IncomingTaxInvoice {
         check_vat_payer(ctx, &doc.doc.org, date, errors)?;
         check_contract(ctx, &doc.doc.org, h.contract, Some(cp), errors)?;
         rows::check_rows(doc.tables.goods.iter().map(|r| &r.line), errors);
-        // A blank registration date means the date of the document (`fill`).
-        // saturate: a blank registration date means the date of the document (the comment above)
-        let registration = h.registration_date.unwrap_or(date);
+        registration::check(
+            h.registration_state,
+            h.registration_date,
+            h.suspended_from,
+            errors,
+        );
         if supplier_date > date {
             errors.push(
                 H.supplier_date
                     .error("Дата складання ПН не може бути пізнішою за дату документа"),
             );
         }
+        if let Some(suspended) = h.suspended_from
+            && suspended < supplier_date
+        {
+            errors.push(
+                H.suspended_from
+                    .error("Дата зупинення реєстрації не може бути ранішою за дату складання ПН"),
+            );
+        }
+        // Without the date the invoice is not registered: it gives no credit, so the terms of the
+        // credit below do not apply.
+        // saturate: the errors of the registration need its date
+        let registration = h.registration_date.unwrap_or(date.max(supplier_date));
         if registration < supplier_date {
             errors.push(
                 H.registration_date
@@ -621,34 +695,21 @@ impl DocInvariants for IncomingTaxInvoice {
         }
         // п. 198.6 абз. 4 ПКУ: the days of a suspension of the registration (п. 201.16) run from
         // the date of the suspension to the day before the registration by the decision.
-        if let Some(suspended) = h.suspended_from {
-            if suspended < supplier_date {
-                errors.push(
-                    H.suspended_from.error(
-                        "Дата зупинення реєстрації не може бути ранішою за дату складання ПН",
-                    ),
-                );
-            }
-            if suspended >= registration {
-                errors.push(H.suspended_from.error(
-                    "Дата зупинення реєстрації має бути ранішою за дату реєстрації в ЄРПН (за рішенням про реєстрацію)",
-                ));
-            }
+        if let (Some(suspended), Some(registered)) = (h.suspended_from, h.registration_date)
+            && suspended >= registered
+        {
+            errors.push(H.suspended_from.error(
+                "Дата зупинення реєстрації має бути ранішою за дату реєстрації в ЄРПН (за рішенням про реєстрацію)",
+            ));
         }
-        // п. 198.6 абз. 4, 5 ПКУ (the credit within 365 calendar days from the date the tax invoice
-        // is drawn up) is the rule `vat.credit_only_registered_in_term`
-        // (`crate::control::rules::credit_term`), which rejects the posting with 1001. A blank
-        // number is reported by the generic checks; the duplicate is searched for with the number
-        // as typed.
-        // saturate: a blank number is reported by the generic checks (the comment above)
+        // п. 198.6 абз. 4, 5 ПКУ (the credit within 365 calendar days from the date the tax
+        // invoice is drawn up) is the rule `vat.credit_only_registered_in_term`
+        // (`crate::control::rules::credit_term`): it refuses the posting with 1001
+        // saturate: a blank number is the error of the generic checks and the number of none here
         let number = h.supplier_number.as_deref().unwrap_or("");
-        let duplicate =
-            supplier_duplicate(ctx, INCOMING, &doc.doc, &cp.id(), number, supplier_date)?;
-        if let Some(other) = duplicate {
-            errors.push(H.supplier_number.error(format!(
-                "ПН № {number} від {} цього постачальника вже зареєстровано документом {other}",
-                ua_date(supplier_date)
-            )));
+        let other = supplier_duplicate(ctx, INCOMING, &doc.doc, &cp.id(), number, supplier_date)?;
+        if let Some(e) = duplicate_error("ПН", number, supplier_date, other.as_ref()) {
+            errors.push(H.supplier_number.error(e));
         }
         Ok(())
     }
@@ -934,24 +995,38 @@ pub fn registered(took: &[Document]) -> Vec<Document> {
         .collect()
 }
 
-/// The posted registrations of a purchase but `except` ([`registrations_of`]).
+/// The posted supplier's tax invoices of a purchase but `except` ([`entered_of`]).
 pub fn registrations_except(
     ctx: &dyn engine::BoundedReads,
     purchase: &Document,
     except: Option<Id>,
 ) -> Result<Vec<Document>> {
-    Ok(registrations_of(ctx, purchase)?
+    Ok(entered_of(ctx, purchase)?
         .into_iter()
         .filter(|d| Some(d.id) != except)
         .collect())
 }
 
-/// The posted registrations of the supplier's tax invoices for a purchase: those that name it in
-/// the field [`PURCHASE_FIELD`] and those entered «на підставі» it, each once, in date order.
+/// The posted supplier's tax invoices of a purchase that give the credit: [`entered_of`] without
+/// those that wait for the registration in ЄРПН ([`awaits`]).
 pub fn registrations_of(
     ctx: &dyn engine::BoundedReads,
     purchase: &Document,
 ) -> Result<Vec<Document>> {
+    let mut out = Vec::new();
+    for d in entered_of(ctx, purchase)? {
+        if !awaits(&d)? {
+            out.push(d);
+        }
+    }
+    Ok(out)
+}
+
+/// The posted supplier's tax invoices entered for a purchase, registered in ЄРПН or not: those that
+/// name it in the field [`PURCHASE_FIELD`] and those entered «на підставі» it, each once, in date
+/// order. An invoice that waits for the registration is of the same supply, so a second one is not
+/// entered.
+pub fn entered_of(ctx: &dyn engine::BoundedReads, purchase: &Document) -> Result<Vec<Document>> {
     // By the index of the links: those that name the purchase, then those «на підставі» it.
     let all: Vec<Document> = ctx
         .documents_referring(&purchase.id, INCOMING, PURCHASE_FIELD)?
@@ -1052,9 +1127,11 @@ pub fn asset_mark(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<Asse
         // saturate: a blank amount or VAT of a row is zero (a lenient reading of a saved row), so
         // the row adds nothing to the gross of the invoice
         let gross = amount.unwrap_or_default() + vat.unwrap_or_default();
-        // saturate: a blank mark means «no», since the field is `default` and rows saved before the
-        // field existed have no mark
-        let marked = by_source || mark_of(r)?.unwrap_or(false);
+        let marked = by_source
+            // saturate: a blank mark means «no», since the field is `default` and rows saved before
+            // the field existed have no mark
+            || mark_of(r)?.unwrap_or(false)
+            || r.read(IncomingInvoiceRow::F.asset)?.is_some();
         out.rows
             .push((r.read(InvoiceRow::F.item)?.map(|i| i.id()), gross, marked));
     }
@@ -1068,7 +1145,7 @@ fn mark_of(r: &Row) -> Result<Option<bool>> {
 
 /// Whether some row of the supplier's tax invoice of a registration is of a purchase of
 /// non-current assets ([`AssetMark::any`]).
-pub fn acquires_assets(ctx: &ReadCtx<'_>, doc: &Document) -> Result<bool> {
+pub fn acquires_assets(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<bool> {
     Ok(asset_mark(ctx, doc)?.any())
 }
 
@@ -1170,7 +1247,8 @@ pub fn of_advance(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<bool
     Ok(!source_of(ctx, doc)?.is_some_and(|s| is_purchase(ctx.app(), &s.doc_type)))
 }
 
-/// The posted registrations of the supplier's tax invoices under a contract (under the supplier, if
+/// The registered supplier's tax invoices under a contract, without those that wait for the
+/// registration in ЄРПН (under the supplier, if
 /// the contract is blank) dated through `through`, in date order.
 pub fn registrations_of_contract(
     ctx: &dyn PostingReads,
@@ -1195,7 +1273,8 @@ pub fn registrations_of_contract(
             ..Default::default()
         })?
         .into_iter()
-        .filter(|d| !d.deletion_mark)
+        // saturate: a state the field cannot hold is reported by the check of the document
+        .filter(|d| !d.deletion_mark && !awaits(d).unwrap_or(false))
         .collect())
 }
 
@@ -1258,230 +1337,20 @@ pub fn purchase_fill_refusal(
         )));
     }
     let mut names = Vec::new();
+    let mut waits = false;
     for d in &r.registered {
         names.push(format!("«{}»", ctx.repr(&d.id.to_string())?));
+        waits |= awaits(d)?;
+    }
+    if waits {
+        return Ok(Some(format!(
+            "За надходженням «{name}» уже внесено вхідну податкову накладну {}, вона чекає реєстрації в ЄРПН: відкрийте її і вкажіть «Дату реєстрації в ЄРПН». Повторна реєстрація тієї самої ПН постачальника подвоїла б податковий кредит (п. 198.6 ПКУ).",
+            names.join(", ")
+        )));
     }
     Ok(Some(format!(
         "За надходженням «{name}» уже зареєстровано вхідну податкову накладну {}: відкрийте її. Повторна реєстрація тієї самої ПН постачальника подвоїла б податковий кредит (п. 198.6 ПКУ): ПН за ним покривають усю першу подію надходження ({}). Якщо постачальник склав на цю поставку ще одну ПН, зареєструйте її окремо: ПДВ → Вхідні податкові накладні → Створити.",
         names.join(", "),
         money(r.first_event)
     )))
-}
-
-/// State code of an incoming tax invoice whose credit the first event does not cover.
-pub const UNCONFIRMED: &str = "UNCONFIRMED";
-/// State code of an incoming tax invoice whose whole credit is recognized.
-pub const CONFIRMED: &str = "CONFIRMED";
-/// The state «Не підтверджена обліковими даними».
-pub const UNCONFIRMED_LABEL: &str = "Не підтверджена обліковими даними";
-/// The state «Підтверджена обліковими даними».
-pub const CONFIRMED_LABEL: &str = "Підтверджена обліковими даними";
-/// The warning for an invoice that exceeds the first event.
-pub const ABOVE_FIRST_EVENT: &str = "Сума податкової накладної перевищує суму підтверджених перших подій в обліку. Податковий кредит буде відображено після реєстрації надходження або оплати";
-
-/// The credit state of a posted incoming tax invoice, read from the books: the part that the
-/// calculator `vat.input_credit` took back on the invoice date and has not yet recognized on the
-/// date of a later first event (the calculator's own rows of `vat.invoices` with the invoice as
-/// recorder). It is cheap (the movements of one recorder), so the journal shows it on every row.
-pub fn credit_state(
-    ctx: &dyn engine::BoundedReads,
-    doc: &Document,
-) -> Result<Option<BusinessState>> {
-    let Some(CreditParts {
-        gross,
-        uncovered,
-        uncovered_vat,
-        recognized_later,
-    }) = credit_parts(ctx, doc)?
-    else {
-        return Ok(None);
-    };
-    Ok(Some(if uncovered.is_positive() {
-        BusinessState {
-            code: UNCONFIRMED.into(),
-            label: UNCONFIRMED_LABEL.into(),
-            outcome: ValueOutcome::Attention,
-            hint: Some(format!(
-                "Перша подія в обліку (оплата чи надходження) підтверджує {} з {} (з ПДВ): податковий кредит {} (ПДВ з непокритих {}) буде відображено після реєстрації надходження або оплати (ПКУ п. 198.2)",
-                money(gross - uncovered),
-                money(gross),
-                money(uncovered_vat),
-                money(uncovered)
-            )),
-        }
-    } else {
-        BusinessState {
-            code: CONFIRMED.into(),
-            label: CONFIRMED_LABEL.into(),
-            outcome: ValueOutcome::Done,
-            hint: recognized_later.then(|| {
-                "Податковий кредит визнано датами першої події в обліку (ПКУ п. 198.2)".to_string()
-            }),
-        }
-    }))
-}
-
-/// The parts of the credit of a posted incoming tax invoice (`credit_state`): the gross amount
-/// of its rows, the part the first event does not cover yet, the VAT of that part, and whether the
-/// calculator moved anything at all.
-struct CreditParts {
-    gross: Amount,
-    uncovered: Amount,
-    uncovered_vat: Amount,
-    recognized_later: bool,
-}
-
-fn credit_parts(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<Option<CreditParts>> {
-    if doc.doc_type != INCOMING || !doc.is_posted() || doc.deletion_mark {
-        return Ok(None);
-    }
-    let gross = schedule::gross_of(&sums_by_rate(doc.rows(ROWS))?);
-    if !gross.is_positive() {
-        return Ok(None);
-    }
-    // Reads the calculator's rows with this invoice as recorder (a bounded read: the rows of one
-    // recorder).
-    let rows: Vec<_> = ctx
-        .recorder_movements(&doc.id)?
-        .into_iter()
-        .filter(|m| {
-            m.register == register::REGISTER
-                && m.source == crate::calculators::vat_input_credit::CODE
-        })
-        .collect();
-    // Taken back (−) and recognized later (+): what is still below zero is not covered.
-    let net: Amount = rows
-        .iter()
-        .map(|m| {
-            let g = m.row.amount(
-                crate::registers::vat_invoices::VatInvoiceRecord::F
-                    .base
-                    .name(),
-            )? + m.row.amount(
-                crate::registers::vat_invoices::VatInvoiceRecord::F
-                    .vat
-                    .name(),
-            )?;
-            Ok(if m.sign < 0 { -g } else { g })
-        })
-        .sum::<Result<Amount>>()?;
-    let uncovered = (-net).max(Amount::ZERO).min(gross);
-    // The tax credit is the VAT of the part (not «податковий кредит на 24 000,00» when 4 000,00 of
-    // VAT was moved).
-    let uncovered_vat: Amount = (-rows
-        .iter()
-        .map(|m| {
-            let v = m.row.amount(
-                crate::registers::vat_invoices::VatInvoiceRecord::F
-                    .vat
-                    .name(),
-            )?;
-            Ok(if m.sign < 0 { -v } else { v })
-        })
-        .sum::<Result<Amount>>()?)
-    .max(Amount::ZERO);
-    Ok(Some(CreditParts {
-        gross,
-        uncovered,
-        uncovered_vat,
-        recognized_later: !rows.is_empty(),
-    }))
-}
-
-/// The VAT of the part of a posted incoming tax invoice's credit that the first event does not
-/// cover yet (the state «Не підтверджена обліковими даними»). `None` if it is confirmed, not posted
-/// or not an incoming tax invoice. The signal «Вхідні ПН не підтверджені обліковими даними» counts
-/// these.
-pub fn unconfirmed_vat(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<Option<Amount>> {
-    Ok(credit_parts(ctx, doc)?
-        .filter(|p| p.uncovered.is_positive())
-        .map(|p| p.uncovered_vat))
-}
-
-/// The mark «Не підтверджена обліковими даними» of a posted incoming tax invoice (`engine::marks`):
-/// the first event does not cover part of its credit ([`unconfirmed_vat`]). The signal «Вхідні ПН
-/// не підтверджені обліковими даними» reads the organization's marked invoices by the key of the
-/// mark, not every incoming invoice in the history with its movements. The rule reads the invoice
-/// and its own movements of the credit calculator, which a payment or a receipt of the contract
-/// rewrites within its call. So the mark follows the movements of the invoice
-/// ([`engine::marks::DocMark::own_movements`]), and no source type of another module is named.
-pub static UNCONFIRMED_MARK: engine::marks::DocMark = engine::marks::DocMark {
-    code: "vat.incoming_unconfirmed",
-    types: &[INCOMING],
-    document_sources: &[],
-    card_sources: &[],
-    own_movements: true,
-    rule: |ctx, d| Ok(unconfirmed_vat(ctx, d)?.is_some()),
-    of_document: |_, _| Ok(Vec::new()),
-    of_card: |_, _| Ok(Vec::new()),
-};
-
-/// Warns about an invoice whose credit the first event does not cover on its date: the part, and
-/// when it is recognized (ПКУ п. 198.2: the date of the buyer's first event).
-fn first_event_warning(ctx: &dyn PostingReads, doc: &Document) -> Result<Option<String>> {
-    if doc.header.read(H.counterparty)?.is_none() {
-        return Ok(None);
-    }
-    let key = contract_key(doc)?;
-    let gross = schedule::gross_of(&sums_by_rate(doc.rows(ROWS))?);
-    if !gross.is_positive() {
-        return Ok(None);
-    }
-    let plan = schedule::load(ctx, &doc.org, key, Some(doc))?;
-    deferral_text(ctx, doc, key, gross, plan.of(&doc.id))
-}
-
-/// The text about the parts of `doc`'s credit recognized after its date (`None` if the whole credit
-/// is recognized on its date).
-pub(crate) fn deferral_text(
-    ctx: &dyn engine::BoundedReads,
-    doc: &Document,
-    key: crate::invoices::queries::first_event::ContractKey,
-    gross: Amount,
-    pieces: &[schedule::Piece],
-) -> Result<Option<String>> {
-    let on_date = pieces
-        .iter()
-        .find(|p| p.moment == doc.moment())
-        .map(|p| p.gross)
-        // saturate: if no piece of the first event falls on the date of the invoice, nothing is
-        // covered then (п. 198.2 ПКУ)
-        .unwrap_or(Amount::ZERO);
-    if on_date >= gross {
-        return Ok(None);
-    }
-    let scope = match key.contract {
-        Some(c) => format!("договором «{}»", ctx.repr(&c.to_string())?),
-        None => format!("постачальником «{}»", ctx.repr(&opt_str(key.counterparty))?),
-    };
-    let later: Vec<String> = pieces
-        .iter()
-        .filter(|p| p.moment != doc.moment())
-        .map(|p| format!("{} — {}", money(p.gross), ua_date(p.moment.date)))
-        .collect();
-    let credited: Amount = pieces.iter().map(|p| p.gross).sum();
-    // The warning, then the amounts the part with VAT and its VAT, the tax credit.
-    let vat_of = |part: Amount| -> Result<Amount> {
-        // saturate: a blank document total is zero, as the form shows it
-        let vat = doc.totals.read(InvoiceTotals::F.vat)?.unwrap_or_default();
-        Ok(Amount::new(
-            vat.decimal() * part.decimal() / gross.decimal(),
-        ))
-    };
-    let mut text = format!(
-        "{ABOVE_FIRST_EVENT} (ПКУ п. 198.2). Вхідні ПН за {scope} перевищують першу подію (оплату чи надходження) на {} на {} з ПДВ (податковий кредит {})",
-        ua_date(doc.date),
-        money(gross - on_date),
-        money(vat_of(gross - on_date)?)
-    );
-    if !later.is_empty() {
-        text.push_str(&format!("; визнано {}", later.join(", ")));
-    }
-    if credited < gross {
-        text.push_str(&format!(
-            "; {} ще не покрито першою подією — внесіть оплату постачальнику чи надходження",
-            money(gross - credited)
-        ));
-    }
-    Ok(Some(text))
 }

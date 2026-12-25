@@ -9,10 +9,10 @@
 //! * `vat.compensating_liabilities`: a purchase used outside the taxable supplies has its
 //!   compensating liabilities and their consolidated tax invoice. The events of п. 198.5 «а» (type
 //!   08 code 1), ст. 199 (type 08 code 2) and the conditional supplies of п. 198.5 «б»–«г»
-//!   (type 13) are covered by their tax invoices (Т6), and the posting of an incoming tax invoice with
-//!   its compensating liabilities is still what a repost on the current data gives (Т10: the share
-//!   of ст. 199 of the previous year or the use of the purchase may have changed after it was
-//!   posted). The rule warns in an open month and **blocks the closing** of the month, where the
+//!   (type 13) are covered by their tax invoices (Т6) with no less VAT than was charged, and the
+//!   posting of an incoming tax invoice with its compensating liabilities is still what a repost on
+//!   the current data gives (Т10: the share of ст. 199 of the previous year or the use of the
+//!   purchase may have changed after it was posted). The rule warns in an open month and **blocks the closing** of the month, where the
 //!   closing step `vat.control` makes its findings errors ([`BLOCK_AT_CLOSING`]). The reason: the
 //!   consolidated tax invoice is drawn up «не пізніше останнього дня звітного (податкового)
 //!   періоду» (Порядок № 1307 п. 11) and the return of the month takes line 4.1 from it, so a month
@@ -43,12 +43,6 @@ fn message(u: &Uncovered<'_>) -> String {
 
 fn uncovered(_: &CheckCtx<'_>, _: &Id, _: &Event, _: chrono::NaiveDate) -> Result<Decimal> {
     Ok(Decimal::ZERO)
-}
-
-/// A warning without escalation (`Cl·Warn`).
-fn warn_only(mut f: Finding, _u: &Uncovered<'_>) -> Finding {
-    f.deadline = None;
-    f
 }
 
 fn min_base_events(ctx: &CheckCtx<'_>, org: &Id, area: &Area) -> Result<Vec<Event>> {
@@ -89,7 +83,7 @@ pub const MIN_BASE_RESPECTED_RULE: CoverageByDeadline = CoverageByDeadline::new(
 .message(message)
 .cause("Податкові зобов'язання за п. 188.1 ПКУ нараховано, ПН немає")
 .fix("Сформуйте податкові накладні (ПДВ → «Сформувати ПН»)")
-.finish(warn_only)
+.finish(special::finish)
 .meta(min_base_meta);
 
 fn compensating_events(ctx: &CheckCtx<'_>, org: &Id, area: &Area) -> Result<Vec<Event>> {
@@ -99,7 +93,6 @@ fn compensating_events(ctx: &CheckCtx<'_>, org: &Id, area: &Area) -> Result<Vec<
         area,
         &[
             SpecialKind::Conditional,
-            SpecialKind::ExemptUse,
             SpecialKind::NotObjectUse,
             SpecialKind::PartialUse,
             SpecialKind::ExemptUse,
@@ -119,7 +112,7 @@ const COMPENSATING_COVERAGE: CoverageByDeadline = CoverageByDeadline::new(
 .message(message)
 .cause("Податкові зобов'язання за п. 198.5, 199.1 ПКУ нараховано, зведеної ПН немає: вона складається не пізніше останнього дня місяця (п. 11 Порядку № 1307), а декларація бере р. 4.1 з неї. Після закриття місяця дата заборони не дасть її скласти")
 .fix("Сформуйте податкові накладні за місяць (ПДВ → «Реєстр ПН» → «Сформувати ПН за період», Ins) і закрийте місяць знову")
-.finish(warn_only);
+.finish(special::finish);
 
 fn recompute_message(u: &engine::invariants::Unstable<'_>) -> String {
     match u.failure {

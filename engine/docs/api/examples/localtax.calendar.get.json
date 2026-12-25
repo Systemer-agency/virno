@@ -2,8 +2,8 @@
   "method": "localtax.calendar.get",
   "examples": [
     {
-      "name": "Календар на 2026 рік",
-      "description": "Сценарій «Податковий календар 2026 — строки декларацій і сплати землі, майна (аванс до 29-го), транспорту, екоподатку; сплачено і прострочено», крок 6 «Календар на 2026 рік»",
+      "name": "До позначки — строк сьогодні, декларації не подано",
+      "description": "Сценарій «Річні декларації з землі, нерухомості й транспорту за 2026 рік позначають поданими 20.02.2026 — календар «виконано»; нова ділянка травня лишається окремим обов'язком», крок 1 «До позначки — строк сьогодні, декларації не подано»",
       "params": [
         {
           "name": "org",
@@ -32,7 +32,7 @@
             "accrued": "0.00",
             "paid": "0.00",
             "balance": "0.00",
-            "status": "OVERDUE"
+            "status": "DUE"
           },
           {
             "key": "declaration:J0303604:2026",
@@ -49,7 +49,7 @@
             "accrued": "0.00",
             "paid": "0.00",
             "balance": "0.00",
-            "status": "OVERDUE"
+            "status": "DUE"
           },
           {
             "key": "declaration:J0602008:2026",
@@ -66,16 +66,16 @@
             "accrued": "0.00",
             "paid": "0.00",
             "balance": "0.00",
-            "status": "OVERDUE"
+            "status": "DUE"
           }
         ],
         "x-truncated": {
-          "": 28
+          "": 20
         }
       },
       "x-source": {
-        "case": "local-taxes/calendar-legal-entity-2026",
-        "step": 6,
+        "case": "local-taxes/annual-declarations-marked-filed-in-february",
+        "step": 1,
         "implicit": false
       }
     }

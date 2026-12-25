@@ -51,7 +51,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.23.0"
+version = "0.24.0"
 edition = "2024"
 rust-version = "1.99"
 # AGPL-3.0-only, as the original program. `authors` stays empty: NOTICE names the rights holders, not
@@ -117,6 +117,12 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 
 # Server
 axum = "0.8"
+# The connections of the server (engine/crates/server/src/serve.rs): the same crates `axum::serve` is
+# made of, used directly for the limits it does not have
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["service", "tokio"] }
+# How many files the system lets the process open (the same place): a safe call of getrlimit
+rustix = { version = "1", features = ["process"] }
 # The HTTP types of the channel contract (engine/crates/channel): the ones axum re-exports
 http = "1"
 tokio = { version = "1", features = ["full"] }

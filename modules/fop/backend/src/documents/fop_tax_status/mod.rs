@@ -47,6 +47,7 @@ impl TaxStatusHeader {
             mobilized_to: part.mobilized_to,
             combat_territory_from: part.combat_territory_from,
             combat_territory_to: part.combat_territory_to,
+            combat_relief: part.combat_relief,
         }
     }
 }

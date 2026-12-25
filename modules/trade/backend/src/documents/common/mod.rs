@@ -4,6 +4,7 @@
 //! * [`vat_lines`]: line amounts and the rows prepared for posting (UAH allocation);
 //! * [`vat_events`]: the VAT events of a document per rate;
 //! * [`rows`]: row checks and the recalculation of trade tables;
+//! * [`buyer_advance`]: the VAT of the buyer's advance that a supply closes on 643;
 //! * [`basis`]: the rows of a document from the base document chosen in a header field;
 //! * [`returns`]: copying rows and headers, the returnable quantities, and the rows and checks of a
 //!   return against its base document;
@@ -19,6 +20,7 @@
 //! conversion (`engine::fx`). The names trade uses stay reachable as `crate::documents::common::…`.
 
 pub mod basis;
+pub(crate) mod buyer_advance;
 pub mod due_date;
 pub mod header;
 pub mod party_change;
@@ -32,6 +34,7 @@ pub mod vat_lines;
 use engine::prelude::{Amount, Error, FieldError, Result};
 use kernel::{CurAmount, Valued};
 
+pub(crate) use buyer_advance::{BuyerAdvance, close_buyer_advance, first_event_cover};
 pub use due_date::*;
 pub use engine::fx::currency_of as contract_currency;
 pub use engine::fx::{DocumentValuation, deal_rate, document_valuation};

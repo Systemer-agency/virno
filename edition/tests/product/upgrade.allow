@@ -10,9 +10,24 @@
 # a date it read it on (a deliberate correction of a value in the past: the line names the norm, the
 # day and why, as «Що нового» tells the accountants; the status of the same month in
 # `closing.month.list` and its finding `engine.closed_month_is_current` of `integrity.start` are judged
-# by that reason, not again; a report that shows the month needs its line), `stale inputs <period>` —
-# its other inputs. A reason whose value is the same before and after is never allowed. A line allows
+# by that reason, not again; a report that shows the month needs its line), `stale step <code>
+# <period>` — a closing step the release added, corrected or removed (the trial closing makes such a
+# month current again when its closing comes out the same), `new steps of an open month org<N>
+# <period>` — the steps the release added to a month not closed yet, `stale inputs <period>` — its other
+# inputs. A reason whose value is the same before and after is never allowed. A line allows
 # every check that starts with its prefix; a line may name the base first (`demo_trade: <check>`).
 # Narrow keys: a changed built-in version of a norm — `table pri_core_norm_versions <code>`; the
 # print — `print.document org<N> <form> <type> <date> <number>`. The list is empty between releases: a
 # release that needs a line names it in its report, and the line goes away with the next release.
+
+# 0.23.0 → the next release:
+stale step fop.lease_depreciation  # the new closing step of a ФОП on the general system (пп. 177.4.6 ПКУ: the depreciation of a leased object); it runs for no other organization, and the trial closing keeps the closed months it changes nothing in
+report.run accounting_policy  # the order lists the new options of the policy with their defaults: 7.12 (the VAT of a payable written off, ЗІР 101.24 № 43482), 9.4 (the class 8 account of the fees under civil contracts), 13.8 (the extra pay for the evening hours, not set); no line of the earlier order changed
+new steps of an open month  # the same new step fop.lease_depreciation is counted in the months not closed yet: one more waiting step
+report.run closing.journal  # the closed months wait for a re-closing because of the new step; the server closes them again after its start
+demo_trade: report.run hr.turnover  # the one dismissal of the year, on 30.11.2025, a Sunday, counts from the first working day after it, 01.12.2025: December, not November (Інструкція № 286 п. 5.5)
+report.run hr.sick_register  # the subtitle of the register also names the 17 days the employer pays in case of an accident at work since 04.04.2025 (Закон № 1105-XIV ст. 36 ч. 3 абз. 3); no line of the register changed
+demo_trade: print.document org1 payroll.sick_leave_calc payroll.sick_leave 2025-11-19 ЛН-000001  # the list of norms under the calculation names the same ст. 36; no sum changed
+demo_trade: integrity.repost.start org1  # the one receipt of the money of the Pension Fund for sick leaves (24.11.2025, Дт 311 Кт 378): its nature is STATE_FUNDS, not «needs a decision» (ПКУ пп. 4 п. 292.11); the entries are the same, the stored nature follows when the document is posted again
+table pri_core_norm_versions vat.late_penalty_min_base  # the version from 28.11.2026 (Закон № 5064-IX) corrected: the forecast of the fine is 2 % of the volume and the warning names the scale of the VAT too, instead of the larger of the two (п. 120-1.1 абз. 7, 12, п. 201.4 ПКУ); the forecast for such an invoice of a base made before changes, its entries do not
+table pri_core_norm_versions vehicle_sale_min_ownership_days  # only the note of the version from 01.01.2027 is fuller; its value is the same

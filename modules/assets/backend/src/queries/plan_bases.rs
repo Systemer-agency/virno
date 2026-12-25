@@ -99,9 +99,11 @@ pub(crate) fn last_accrual(
         let r = TaxRecord::of(&m)?;
         let accrued = match r.operation {
             TaxOp::Accrual | TaxOp::Opening => true,
-            TaxOp::Commissioning | TaxOp::Disposal | TaxOp::HeldForSale | TaxOp::Improvement => {
-                false
-            }
+            TaxOp::Commissioning
+            | TaxOp::Disposal
+            | TaxOp::HeldForSale
+            | TaxOp::Improvement
+            | TaxOp::AcquisitionTax => false,
         };
         if m.sign > 0 && accrued && r.amount.is_positive() {
             last = last.max(Some(m.moment.date));
@@ -133,20 +135,31 @@ pub fn first_unaccrued_period(
     )))
 }
 
-/// Dates of the improvements of an asset (the tax movements `improvement`).
+/// The operations that increase the initial cost of an asset in use: an improvement and the
+/// compensating VAT liabilities of its purchase (п. 199.1 ПКУ, НП(С)БО 7 п. 8).
+fn increases_cost(op: TaxOp) -> bool {
+    matches!(op, TaxOp::Improvement | TaxOp::AcquisitionTax)
+}
+
+/// Dates of the increases of the initial cost of an asset ([`increases_cost`]).
 fn improvements(
     ctx: &dyn BoundedReads,
     org: &Id,
     asset: Ref<FixedAsset>,
     at: MomentBound,
 ) -> Result<Vec<Date>> {
-    let moves = tax_moves(ctx, org, asset, Some(TaxOp::Improvement), (None, Some(at)))?;
-    Ok(moves.into_iter().map(|m| m.moment.date).collect())
+    let mut out = Vec::new();
+    for m in tax_moves(ctx, org, asset, None, (None, Some(at)))? {
+        if increases_cost(TaxRecord::of(&m)?.operation) {
+            out.push(m.moment.date);
+        }
+    }
+    Ok(out)
 }
 
-/// Increase of the initial cost and of the tax cost by improvements within `period` through
-/// `at`: the debit of the asset account against its capital investments account after
-/// commissioning, and the tax movements `improvement`.
+/// Increase of the initial cost and of the tax cost by improvements and by the compensating VAT
+/// liabilities within `period` through `at`: the debit of the asset account against its capital
+/// investments account or 641 after commissioning, and the tax movements [`increases_cost`].
 fn improvements_in(
     ctx: &dyn BoundedReads,
     org: &Id,
@@ -159,13 +172,18 @@ fn improvements_in(
     let (account, capital) = (card.account.code(), card.class.capital_account.code());
     let month = (Some(period.first_day()), Some(period.last_day()));
     for e in on_asset(ctx, org, account, card.id, month)? {
-        // Only debits of the asset account against its capital investments count.
-        if !under(&e.entry.dr, account) || !under(&e.entry.cr, capital) {
+        // Only debits of the asset account against its capital investments or the VAT of its
+        // purchase count.
+        if !under(&e.entry.dr, account)
+            || !(under(&e.entry.cr, capital) || under(&e.entry.cr, acc::TAXES.code()))
+        {
             continue;
         }
         // The commissioning itself is not an improvement: the production method depreciates its
         // month from the initial cost (НП(С)БО 7 п. 29 абз. 3).
-        if Some(e.recorder_id) == commissioning {
+        if Some(e.recorder_id) == commissioning
+            || (commissioning.is_some() && under(&e.entry.cr, acc::TAXES.code()))
+        {
             continue;
         }
         if e.entry.dr_sub[0].as_deref() == Some(asset.as_str()) && at.includes(e.moment) {
@@ -177,8 +195,14 @@ fn improvements_in(
         Some(MomentBound::start_of_day(period.first_day())),
         Some(at),
     );
-    for m in tax_moves(ctx, org, card.id, Some(TaxOp::Improvement), within)? {
-        let c = m.row.amount(TaxRecord::F.cost.name())?;
+    for m in tax_moves(ctx, org, card.id, None, within)? {
+        let r = TaxRecord::of(&m)?;
+        if !increases_cost(r.operation)
+            || (commissioning.is_some() && r.operation == TaxOp::AcquisitionTax)
+        {
+            continue;
+        }
+        let c = r.cost;
         tax += if m.sign < 0 { -c } else { c };
     }
     Ok((accounting, tax))

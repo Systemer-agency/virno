@@ -129,6 +129,21 @@ engine::notices! {
                 "Перевірте картку рахунку за аналітикою; звітність можна сформувати, але не затвердити",
             ),
         },
+        /// a balance of 39 without a schedule: the part beyond twelve months is unknown and
+        /// the whole balance stays in the current assets (line 1170, 1190 of form № 1-мс).
+        DeferredWithoutTerm = "statements.deferred_without_term" => NoticeSpec {
+            label: "Витрати майбутніх періодів без строку списання",
+            kind: NoticeKind::Info,
+            condition: "На рахунку 39 є залишок без об'єкта розподілу в часі або за об'єктом, у \
+                        картці якого немає строку списання: балансу невідомо, яку частину спишуть \
+                        пізніше ніж через 12 місяців після дати балансу",
+            norm: NoticeNorm::law("НП(С)БО 1", "розд. I п. 3 (оборотні й необоротні активи)"),
+            fix: Fix::field(
+                "deferral",
+                "writeOffMonths",
+                "Вкажіть у картці об'єкта розподілу в часі місяць початку й строк списання, а в проводках рахунку 39 — цей об'єкт",
+            ),
+        },
         /// the turnovers or the cash flows «до початку обліку» are in the form.
         PreStartIncluded = "statements.pre_start_included" => NoticeSpec {
             label: "Включено дані до початку обліку",

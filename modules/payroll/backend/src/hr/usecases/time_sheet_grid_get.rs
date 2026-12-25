@@ -270,10 +270,9 @@ impl Query for TimeSheetGridGet {
             Some((ids, _)) => {
                 let mut v = Vec::new();
                 for id in ids {
-                    if let Ok(e) = Employee::load(ctx, id) {
-                        let tl = Timeline::load(ctx, &org, &e)?;
-                        v.push((e, tl));
-                    }
+                    let e = Employee::load(ctx, id)?;
+                    let tl = Timeline::load(ctx, &org, &e)?;
+                    v.push((e, tl));
                 }
                 v
             }

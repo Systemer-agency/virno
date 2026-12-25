@@ -23,10 +23,14 @@
 //! (unverified): the official rate is the one the НБУ sets).
 
 use std::collections::BTreeMap;
+use std::fmt;
 
 use chrono::NaiveDate;
 use kernel::Rate;
-use serde_json::Value;
+use serde::Deserialize;
+use serde::de::{
+    DeserializeSeed, Deserializer, Error as _, IgnoredAny, MapAccess, SeqAccess, Visitor,
+};
 
 /// One official rate of the file: UAH per one unit of `currency` from `date`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,110 +43,212 @@ pub struct NbuRate {
 
 /// The rates of an НБУ file in the order of the file, or the reason it is not one: an unknown
 /// format, or a row without the date, the code or the rate («рядок 3: …»).
+///
+/// A record is read, checked and dropped before the next one: a file of 16 MiB keeps no more than
+/// the [`MAX_RECORDS`] rates it may hold, whatever else is written in it.
 pub fn parse(bytes: &[u8]) -> Result<Vec<NbuRate>, String> {
     let text = String::from_utf8_lossy(bytes);
     let text = text.trim_start_matches('\u{feff}').trim();
-    if text.is_empty() {
-        return Err("Файл порожній".into());
+    let mut read = Reading::default();
+    match text.chars().next() {
+        None => return Err("Файл порожній".into()),
+        Some('[' | '{') => json_records(text, &mut read)?,
+        Some('<') => xml_records(text, &mut read)?,
+        // The services of bank.gov.ua give the rate per one unit (`statdirectory/exchange`) or name
+        // the units (`exchange_site`). CSV is not a format of the service, so it has to name them,
+        // or a rate per 100 units would be taken for the rate of one.
+        Some(_) => {
+            read.units_required = true;
+            csv_records(text, &mut read)?;
+        }
     }
-    // The services of bank.gov.ua give the rate per one unit (`statdirectory/exchange`) or name the
-    // units (`exchange_site`). CSV is not a format of the service, so it has to name them, or a
-    // rate per 100 units would be taken for the rate of one.
-    let (rows, units_required) = match text.chars().next() {
-        Some('[' | '{') => (json_rows(text)?, false),
-        Some('<') => (xml_rows(text), false),
-        _ => (csv_rows(text)?, true),
-    };
-    if rows.is_empty() {
-        return Err(NOT_NBU.into());
-    }
-    let mut out: Vec<NbuRate> = Vec::with_capacity(rows.len());
-    let mut problems = Vec::new();
-    // The record of each currency and date: the same rate twice counts once; two different rates
-    // are an error.
-    let mut seen: BTreeMap<(String, NaiveDate), (usize, Rate)> = BTreeMap::new();
-    for (i, row) in rows.iter().enumerate() {
-        let n = i + 1;
-        let r = match rate_of(row, units_required) {
-            Ok(r) => r,
-            Err(e) => {
-                problems.push(format!("запис {n}: {e}"));
-                continue;
+    read.finish()
+}
+
+/// The most records of a file: thirty years of one currency are 11 thousand records, five years of
+/// every currency of the НБУ — 80 thousand.
+const MAX_RECORDS: usize = 200_000;
+
+/// The errors of records an answer names; the rest are counted.
+const SHOWN_PROBLEMS: usize = 5;
+
+/// The characters of a cell an error quotes: a rate, a date and a code are shorter.
+const QUOTED_CHARS: usize = 40;
+
+/// The message for a file that is not an НБУ rates file.
+const NOT_NBU: &str = "Файл не схожий на курси НБУ: потрібен JSON, XML або CSV сервісу «Офіційний курс гривні щодо іноземних валют» bank.gov.ua (поля exchangedate, cc, rate)";
+
+/// The message for a file over [`MAX_RECORDS`].
+const TOO_MANY: &str =
+    "У файлі понад 200 000 записів — розділіть його на кілька файлів, наприклад за роками";
+
+/// What the records read so far gave.
+#[derive(Default)]
+struct Reading {
+    units_required: bool,
+    records: usize,
+    rates: Vec<NbuRate>,
+    /// The first [`SHOWN_PROBLEMS`] errors.
+    problems: Vec<String>,
+    /// The number of all the errors.
+    failed: usize,
+    /// The record of each currency and date: the same rate twice counts once; two different rates
+    /// are an error.
+    seen: BTreeMap<(String, NaiveDate), (usize, Rate)>,
+}
+
+impl Reading {
+    /// Takes the next record of the file; an error when there are too many.
+    fn take(&mut self, record: &Record) -> Result<(), String> {
+        if self.records >= MAX_RECORDS {
+            return Err(TOO_MANY.into());
+        }
+        self.records += 1;
+        if let Err(e) = rate_of(record, self.units_required).and_then(|r| self.keep(r)) {
+            self.failed += 1;
+            if self.problems.len() < SHOWN_PROBLEMS {
+                self.problems.push(format!("запис {}: {e}", self.records));
             }
-        };
-        match seen.get(&(r.currency.clone(), r.date)) {
-            Some((_, rate)) if *rate == r.rate => {}
-            Some((first, rate)) => problems.push(format!(
-                "запис {n}: другий курс {} на {} — {}, у записі {first} — {}",
+        }
+        Ok(())
+    }
+
+    /// Keeps a rate unless the file has given it; another rate of the same day is an error.
+    fn keep(&mut self, r: NbuRate) -> Result<(), String> {
+        let n = self.records;
+        match self.seen.get(&(r.currency.clone(), r.date)) {
+            Some((_, rate)) if *rate == r.rate => Ok(()),
+            Some((first, rate)) => Err(format!(
+                "другий курс {} на {} — {}, у записі {first} — {}",
                 r.currency,
                 r.date.format("%d.%m.%Y"),
                 r.rate,
                 rate
             )),
             None => {
-                seen.insert((r.currency.clone(), r.date), (n, r.rate));
-                out.push(r);
+                self.seen.insert((r.currency.clone(), r.date), (n, r.rate));
+                self.rates.push(r);
+                Ok(())
             }
         }
     }
-    if !problems.is_empty() {
-        let shown: Vec<String> = problems.iter().take(5).cloned().collect();
-        let more = problems.len().saturating_sub(shown.len());
-        return Err(format!(
-            "Файл не прочитано: {}{}",
-            shown.join("; "),
-            if more > 0 {
-                format!(" і ще {more}")
-            } else {
-                String::new()
-            }
-        ));
+
+    /// The rates, or the errors of the records.
+    fn finish(self) -> Result<Vec<NbuRate>, String> {
+        if self.records == 0 {
+            return Err(NOT_NBU.into());
+        }
+        if self.failed == 0 {
+            return Ok(self.rates);
+        }
+        let more = match self.failed.saturating_sub(self.problems.len()) {
+            0 => String::new(),
+            n => format!(" і ще {n}"),
+        };
+        Err(format!(
+            "Файл не прочитано: {}{more}",
+            self.problems.join("; ")
+        ))
     }
-    Ok(out)
 }
 
-/// The message for a file that is not an НБУ rates file.
-const NOT_NBU: &str = "Файл не схожий на курси НБУ: потрібен JSON, XML або CSV сервісу «Офіційний курс гривні щодо іноземних валют» bank.gov.ua (поля exchangedate, cc, rate)";
-
-/// One record of the file: its fields by the lower-case name.
-type Fields = BTreeMap<String, String>;
-
-/// The names of a field in the НБУ formats (lower-case).
-const DATE: &[&str] = &["exchangedate", "startdate", "date", "дата"];
-const CODE: &[&str] = &[
-    "cc",
-    "currencycodel",
-    "currency",
-    "код",
-    "код валюти",
-    "валюта",
-];
-const PER_UNIT: &[&str] = &["rate_per_unit"];
-const RATE: &[&str] = &["rate", "amount", "курс", "офіційний курс"];
-const UNITS: &[&str] = &["units", "кількість", "кількість одиниць"];
-
-fn field<'a>(row: &'a Fields, names: &[&str]) -> Option<&'a str> {
-    names
-        .iter()
-        .find_map(|n| row.get(*n))
-        .map(|v| v.trim())
-        .filter(|v| !v.is_empty())
+/// A field of a rate; the names it has in the НБУ formats ([`Field::names`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Field {
+    Date,
+    Code,
+    PerUnit,
+    Rate,
+    Units,
 }
 
-fn rate_of(row: &Fields, units_required: bool) -> Result<NbuRate, String> {
-    let date_text = field(row, DATE).ok_or("немає дати курсу (exchangedate)")?;
+impl Field {
+    /// The names of the field (lower-case), the first one a record has wins.
+    const fn names(self) -> &'static [&'static str] {
+        match self {
+            Field::Date => &["exchangedate", "startdate", "date", "дата"],
+            Field::Code => &[
+                "cc",
+                "currencycodel",
+                "currency",
+                "код",
+                "код валюти",
+                "валюта",
+            ],
+            Field::PerUnit => &["rate_per_unit"],
+            Field::Rate => &["rate", "amount", "курс", "офіційний курс"],
+            Field::Units => &["units", "кількість", "кількість одиниць"],
+        }
+    }
+}
+
+/// The name of a column, a key or an element as the reader knows it; `None` for one it does not
+/// need.
+fn known(name: &str) -> Option<&'static str> {
+    let name = name.trim().to_lowercase();
+    [
+        Field::Date,
+        Field::Code,
+        Field::PerUnit,
+        Field::Rate,
+        Field::Units,
+    ]
+    .into_iter()
+    .flat_map(Field::names)
+    .copied()
+    .find(|n| *n == name)
+}
+
+/// One record of the file: the text of the fields the reader needs, by their [`known`] names.
+#[derive(Debug, Default)]
+struct Record(Vec<(&'static str, String)>);
+
+impl Record {
+    /// Puts the value of a [`known`] name; a name given twice keeps the last value.
+    fn put(&mut self, name: &'static str, value: String) {
+        match self.0.iter_mut().find(|(n, _)| *n == name) {
+            Some((_, held)) => *held = value,
+            None => self.0.push((name, value)),
+        }
+    }
+
+    /// The text of a field, `None` when it is blank or absent.
+    fn text(&self, field: Field) -> Option<&str> {
+        field
+            .names()
+            .iter()
+            .find_map(|n| self.0.iter().find(|(name, _)| name == n))
+            .map(|(_, v)| v.trim())
+            .filter(|v| !v.is_empty())
+    }
+}
+
+/// The text of a cell as an error quotes it: its beginning when it is long.
+fn quoted(text: &str) -> String {
+    let mut chars = text.chars();
+    let start: String = chars.by_ref().take(QUOTED_CHARS).collect();
+    match chars.next() {
+        Some(_) => format!("«{start}…»"),
+        None => format!("«{start}»"),
+    }
+}
+
+fn rate_of(row: &Record, units_required: bool) -> Result<NbuRate, String> {
+    let date_text = row
+        .text(Field::Date)
+        .ok_or("немає дати курсу (exchangedate)")?;
     let date = parse_date(date_text)?;
-    let code = field(row, CODE).ok_or("немає коду валюти (cc)")?;
+    let code = row.text(Field::Code).ok_or("немає коду валюти (cc)")?;
     let code = code.to_uppercase();
     if code.len() != 3 || !code.chars().all(|c| c.is_ascii_alphabetic()) {
-        return Err(format!("код валюти «{code}» — не трилітерний код"));
+        return Err(format!("код валюти {} — не трилітерний код", quoted(&code)));
     }
-    let rate = match field(row, PER_UNIT) {
+    let rate = match row.text(Field::PerUnit) {
         Some(v) => rate_text(v)?,
         None => {
-            let v = field(row, RATE).ok_or("немає курсу (rate)")?;
+            let v = row.text(Field::Rate).ok_or("немає курсу (rate)")?;
             let rate = rate_text(v)?;
-            let units = match field(row, UNITS) {
+            let units = match row.text(Field::Units) {
                 Some(u) => units_text(u)?,
                 None if units_required => {
                     return Err(format!(
@@ -153,11 +259,14 @@ fn rate_of(row: &Fields, units_required: bool) -> Result<NbuRate, String> {
             };
             // The rate per one unit, kept to the 8 digits of `Rate` (27,50 за 100 JPY → 0,275).
             rate.div_dec(units.into())
-                .ok_or_else(|| format!("курс «{v}» не читається"))?
+                .ok_or_else(|| format!("курс {} не читається", quoted(v)))?
         }
     };
     if rate.is_negative() || rate.is_zero() {
-        return Err(format!("курс {code} на {date_text} не більший за нуль"));
+        return Err(format!(
+            "курс {code} на {} не більший за нуль",
+            date.format("%d.%m.%Y")
+        ));
     }
     Ok(NbuRate {
         currency: code,
@@ -172,95 +281,214 @@ fn parse_date(s: &str) -> Result<NaiveDate, String> {
     NaiveDate::parse_from_str(t, "%d.%m.%Y")
         .or_else(|_| NaiveDate::parse_from_str(t, "%Y-%m-%d"))
         .or_else(|_| NaiveDate::parse_from_str(t, "%Y%m%d"))
-        .map_err(|_| format!("дата «{s}» не читається"))
+        .map_err(|_| format!("дата {} не читається", quoted(s)))
 }
 
 /// A rate with a point or a comma (or in the exponent form), up to the bound of [`Rate`]; the
 /// error names the text.
 fn rate_text(s: &str) -> Result<Rate, String> {
     s.parse::<Rate>()
-        .map_err(|_| format!("курс «{s}» не читається або поза межами"))
+        .map_err(|_| format!("курс {} не читається або поза межами", quoted(s)))
 }
 
 /// The number of units of the currency the rate is set for (1, 10, 100, …): a whole number
 /// above zero.
 fn units_text(s: &str) -> Result<u32, String> {
     match s.trim().parse::<u32>() {
-        Ok(0) => Err(format!("кількість одиниць «{s}» не більша за нуль")),
+        Ok(0) => Err(format!("кількість одиниць {} не більша за нуль", quoted(s))),
         Ok(n) => Ok(n),
-        Err(_) => Err(format!("кількість одиниць «{s}» не читається")),
+        Err(_) => Err(format!("кількість одиниць {} не читається", quoted(s))),
     }
 }
 
-/// The records of a JSON file: an array of objects (or an object with such an array).
-fn json_rows(text: &str) -> Result<Vec<Fields>, String> {
-    let v: Value = serde_json::from_str(text).map_err(|_| NOT_NBU.to_string())?;
-    let list = match v {
-        Value::Array(a) => a,
-        Value::Object(o) => o
-            .into_iter()
-            .find_map(|(_, v)| match v {
-                Value::Array(a) => Some(a),
-                Value::Null
-                | Value::Bool(_)
-                | Value::Number(_)
-                | Value::String(_)
-                | Value::Object(_) => None,
-            })
-            .ok_or_else(|| NOT_NBU.to_string())?,
-        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {
-            return Err(NOT_NBU.into());
+/// Reads the records of a JSON file: an array of objects, or an object with such an array.
+fn json_records(text: &str, read: &mut Reading) -> Result<(), String> {
+    let mut list = JsonList {
+        read,
+        found: false,
+        inside: false,
+        refused: None,
+    };
+    let mut file = serde_json::Deserializer::from_str(text);
+    let parsed = list.deserialize(&mut file).and_then(|()| file.end());
+    match (list.refused, parsed) {
+        (Some(e), _) => Err(e),
+        (None, Ok(())) if list.found => Ok(()),
+        (None, Ok(()) | Err(_)) => Err(NOT_NBU.into()),
+    }
+}
+
+/// The list of records of a JSON file, read one by one into [`Reading`] without a tree of the file:
+/// the file itself, or the first array among the values of its object.
+struct JsonList<'r> {
+    read: &'r mut Reading,
+    /// The array was met: the rest of the file is passed over.
+    found: bool,
+    /// The parser is inside the object of the file: an object there is no list.
+    inside: bool,
+    /// The refusal of [`Reading::take`], which stopped the parser.
+    refused: Option<String>,
+}
+
+impl<'de> DeserializeSeed<'de> for &mut JsonList<'_> {
+    type Value = ();
+
+    fn deserialize<D: Deserializer<'de>>(self, value: D) -> Result<(), D::Error> {
+        value.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for &mut JsonList<'_> {
+    type Value = ();
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("an array of rates or an object with one")
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut items: A) -> Result<(), A::Error> {
+        self.found = true;
+        while let Some(item) = items.next_element()? {
+            if let JsonValue::Record(record) = item
+                && let Err(e) = self.read.take(&record)
+            {
+                self.refused = Some(e);
+                return Err(A::Error::custom("the file is refused"));
+            }
         }
-    };
-    Ok(list.into_iter().filter_map(json_fields).collect())
+        Ok(())
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut fields: A) -> Result<(), A::Error> {
+        let ignored = self.inside;
+        self.inside = true;
+        while fields.next_key::<IgnoredAny>()?.is_some() {
+            if ignored || self.found {
+                fields.next_value::<IgnoredAny>()?;
+            } else {
+                fields.next_value_seed(&mut *self)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn visit_unit<E>(self) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_bool<E>(self, _: bool) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_u64<E>(self, _: u64) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_i64<E>(self, _: i64) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_f64<E>(self, _: f64) -> Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_str<E>(self, _: &str) -> Result<(), E> {
+        Ok(())
+    }
 }
 
-/// The scalar fields of an object of a JSON file (`None` if it is not an object).
-fn json_fields(item: Value) -> Option<Fields> {
-    let Value::Object(o) = item else {
-        return None;
-    };
-    Some(
-        o.into_iter()
-            .filter_map(|(k, v)| {
-                let text = match v {
-                    Value::String(s) => s,
-                    Value::Number(n) => n.to_string(),
-                    Value::Null | Value::Bool(_) | Value::Array(_) | Value::Object(_) => {
-                        return None;
-                    }
-                };
-                Some((k.to_lowercase(), text))
-            })
-            .collect(),
-    )
+/// A value of a JSON file as the reader takes it.
+enum JsonValue {
+    /// A string or a number.
+    Text(String),
+    /// An object: only its fields of a rate.
+    Record(Record),
+    /// `null`, a boolean or an array, passed over.
+    Other,
 }
 
-/// The records of an XML file of the НБУ: the elements `<currency>` / `<ROW>`, each a flat list of
-/// `<name>value</name>`.
-fn xml_rows(text: &str) -> Vec<Fields> {
+impl<'de> Deserialize<'de> for JsonValue {
+    fn deserialize<D: Deserializer<'de>>(value: D) -> Result<Self, D::Error> {
+        value.deserialize_any(JsonValueVisitor)
+    }
+}
+
+struct JsonValueVisitor;
+
+impl<'de> Visitor<'de> for JsonValueVisitor {
+    type Value = JsonValue;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("a JSON value")
+    }
+
+    fn visit_str<E>(self, v: &str) -> Result<JsonValue, E> {
+        Ok(JsonValue::Text(v.to_string()))
+    }
+
+    fn visit_u64<E>(self, v: u64) -> Result<JsonValue, E> {
+        Ok(JsonValue::Text(v.to_string()))
+    }
+
+    fn visit_i64<E>(self, v: i64) -> Result<JsonValue, E> {
+        Ok(JsonValue::Text(v.to_string()))
+    }
+
+    fn visit_f64<E>(self, v: f64) -> Result<JsonValue, E> {
+        Ok(JsonValue::Text(v.to_string()))
+    }
+
+    fn visit_unit<E>(self) -> Result<JsonValue, E> {
+        Ok(JsonValue::Other)
+    }
+
+    fn visit_bool<E>(self, _: bool) -> Result<JsonValue, E> {
+        Ok(JsonValue::Other)
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut items: A) -> Result<JsonValue, A::Error> {
+        while items.next_element::<IgnoredAny>()?.is_some() {}
+        Ok(JsonValue::Other)
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut fields: A) -> Result<JsonValue, A::Error> {
+        let mut record = Record::default();
+        while let Some(name) = fields.next_key::<String>()? {
+            let Some(name) = known(&name) else {
+                fields.next_value::<IgnoredAny>()?;
+                continue;
+            };
+            if let JsonValue::Text(text) = fields.next_value()? {
+                record.put(name, text);
+            }
+        }
+        Ok(JsonValue::Record(record))
+    }
+}
+
+/// Reads the records of an XML file of the НБУ: the elements `<currency>` / `<ROW>`, each a flat
+/// list of `<name>value</name>`.
+fn xml_records(text: &str, read: &mut Reading) -> Result<(), String> {
     for tag in ["currency", "ROW"] {
         let open = format!("<{tag}>");
         let close = format!("</{tag}>");
-        let mut out = Vec::new();
         let mut rest = text;
         while let Some((_, after)) = rest.split_once(open.as_str()) {
             let Some((block, tail)) = after.split_once(close.as_str()) else {
                 break;
             };
-            out.push(xml_fields(block));
+            read.take(&xml_record(block))?;
             rest = tail;
         }
-        if !out.is_empty() {
-            return out;
+        if read.records > 0 {
+            break;
         }
     }
-    Vec::new()
+    Ok(())
 }
 
-/// `<name>value</name>` elements of a record (an empty or a nested element has no value).
-fn xml_fields(block: &str) -> Fields {
-    let mut fields = Fields::new();
+/// The `<name>value</name>` elements of a record (an empty or a nested element has no value).
+fn xml_record(block: &str) -> Record {
+    let mut record = Record::default();
     let mut rest = block;
     while let Some((_, tail)) = rest.split_once('<') {
         let Some((name, body)) = tail.split_once('>') else {
@@ -277,11 +505,13 @@ fn xml_fields(block: &str) -> Fields {
                 .and_then(|a| a.strip_prefix(name))
                 .and_then(|a| a.strip_prefix('>'))
         {
-            fields.insert(name.to_lowercase(), xml_text(value));
+            if let Some(name) = known(name) {
+                record.put(name, xml_text(value));
+            }
             rest = after;
         }
     }
-    fields
+    record
 }
 
 /// The text of an element with the XML entities resolved.
@@ -294,50 +524,71 @@ fn xml_text(s: &str) -> String {
         .replace("&amp;", "&")
 }
 
-/// The records of a CSV file with a header row: `;` when the header has it, else `,`.
-fn csv_rows(text: &str) -> Result<Vec<Fields>, String> {
+/// Reads the records of a CSV file with a header row: `;` when the header has it, else `,`.
+fn csv_records(text: &str, read: &mut Reading) -> Result<(), String> {
     let mut lines = text.lines().filter(|l| !l.trim().is_empty());
     let header = lines.next().ok_or(NOT_NBU)?;
     let sep = if header.contains(';') { ';' } else { ',' };
-    let names: Vec<String> = split_csv(header, sep)
-        .into_iter()
-        .map(|n| n.trim().to_lowercase())
-        .collect();
-    // The header must name the date, the code and the rate.
-    let has = |set: &[&str]| set.iter().any(|n| names.iter().any(|h| h == n));
-    if !(has(DATE) && has(CODE) && (has(RATE) || has(PER_UNIT))) {
-        return Err(NOT_NBU.into());
-    }
-    Ok(lines
-        .map(|line| {
-            names
-                .iter()
-                .cloned()
-                .zip(split_csv(line, sep))
-                .collect::<Fields>()
-        })
-        .collect())
-}
-
-/// The cells of a line of CSV: `sep`-separated, a cell in double quotes may hold `sep` and `""`.
-fn split_csv(line: &str, sep: char) -> Vec<String> {
-    let mut cells = Vec::new();
-    let mut cell = String::new();
-    let mut quoted = false;
-    let mut chars = line.chars().peekable();
-    while let Some(c) = chars.next() {
-        match c {
-            '"' if quoted && chars.peek() == Some(&'"') => {
-                cell.push('"');
-                chars.next();
-            }
-            '"' => quoted = !quoted,
-            c if c == sep && !quoted => cells.push(std::mem::take(&mut cell)),
-            c => cell.push(c),
+    // The columns the reader needs, by their place (the last one of a name given twice): the names
+    // of the others are not kept.
+    let mut places: BTreeMap<&'static str, usize> = BTreeMap::new();
+    for (i, name) in cells(header, sep).enumerate() {
+        if let Some(name) = known(&name) {
+            places.insert(name, i);
         }
     }
-    cells.push(cell);
-    cells
+    let mut columns: Vec<(usize, &'static str)> =
+        places.into_iter().map(|(name, i)| (i, name)).collect();
+    columns.sort_unstable();
+    // The header must name the date, the code and the rate.
+    let has = |field: Field| columns.iter().any(|(_, n)| field.names().contains(n));
+    if !(has(Field::Date) && has(Field::Code) && (has(Field::Rate) || has(Field::PerUnit))) {
+        return Err(NOT_NBU.into());
+    }
+    for line in lines {
+        let mut wanted = columns.iter().peekable();
+        let mut record = Record::default();
+        for (i, cell) in cells(line, sep).enumerate() {
+            let Some((at, name)) = wanted.peek() else {
+                break;
+            };
+            if i == *at {
+                record.put(name, cell);
+                wanted.next();
+            }
+        }
+        read.take(&record)?;
+    }
+    Ok(())
+}
+
+/// The cells of a line of CSV one by one: `sep`-separated, a cell in double quotes may hold `sep`
+/// and `""`.
+fn cells(line: &str, sep: char) -> impl Iterator<Item = String> {
+    let mut chars = line.chars().peekable();
+    let mut ended = false;
+    std::iter::from_fn(move || {
+        if ended {
+            return None;
+        }
+        let mut cell = String::new();
+        let mut quoted = false;
+        loop {
+            match chars.next() {
+                Some('"') if quoted && chars.peek() == Some(&'"') => {
+                    cell.push('"');
+                    chars.next();
+                }
+                Some('"') => quoted = !quoted,
+                Some(c) if c == sep && !quoted => return Some(cell),
+                Some(c) => cell.push(c),
+                None => {
+                    ended = true;
+                    return Some(cell);
+                }
+            }
+        }
+    })
 }
 
 #[cfg(test)]
@@ -476,13 +727,77 @@ mod tests {
     /// send the reader through the rest of the file.
     #[test]
     fn a_record_of_unclosed_tags_is_read_once() {
-        let fields = xml_fields("<a><rate>41.4</rate><b><c>1</b></c><cc>USD</cc>");
-        assert_eq!(fields.get("rate").map(String::as_str), Some("41.4"));
-        assert_eq!(fields.get("cc").map(String::as_str), Some("USD"));
-        assert_eq!(fields.len(), 2);
+        let record = xml_record("<a><rate>41.4</rate><b><c>1</b></c><cc>USD</cc>");
+        assert_eq!(record.text(Field::Rate), Some("41.4"));
+        assert_eq!(record.text(Field::Code), Some("USD"));
+        assert_eq!(record.0.len(), 2);
         let started = std::time::Instant::now();
         let file = format!("<currency>{}</currency>", "<a>".repeat(3_000_000));
         assert!(parse(file.as_bytes()).is_err());
         assert!(started.elapsed() < std::time::Duration::from_secs(20));
+    }
+
+    const MIB: u64 = 1024 * 1024;
+
+    /// The memory of a small file: what a row keeps does not grow with the names and the cells the
+    /// reader does not need.
+    fn within_memory(file: &str, bound: u64) -> Result<Vec<NbuRate>, String> {
+        let (out, peak) = crate::testing::peak_memory_of(|| parse(file.as_bytes()));
+        eprintln!("file {} KiB, peak {peak:?}", file.len() / 1024);
+        assert!(peak.is_none_or(|p| p < bound), "{peak:?} of {bound}");
+        out
+    }
+
+    #[test]
+    fn a_long_name_of_a_column_is_not_kept_by_every_row() {
+        let name = "x".repeat(1024 * 1024);
+        let rows = "04.12.2026,USD,41.4,1,\n".repeat(400);
+        let file = format!("exchangedate,cc,rate,units,{name}\n{rows}");
+        assert_eq!(within_memory(&file, 100 * MIB).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_json_record_keeps_only_the_fields_of_a_rate() {
+        let rate = r#"{"cc":"USD","rate":41.4,"exchangedate":"04.12.2026"}"#;
+        let other = r#"{"a":1,"b":2,"c":3,"d":[{},{},{}]},"#.repeat(MAX_RECORDS - 1);
+        let e = within_memory(&format!("[{other}{rate}]"), 100 * MIB).unwrap_err();
+        assert!(e.contains("запис 1: немає дати курсу"), "{e}");
+    }
+
+    #[test]
+    fn a_file_of_too_many_records_is_refused_by_every_format() {
+        let n = MAX_RECORDS + 1;
+        let files = [
+            format!(
+                "exchangedate,cc,rate,units\n{}",
+                "04.12.2026,USD,41.4,1\n".repeat(n)
+            ),
+            format!(
+                "[{}{{}}]",
+                r#"{"cc":"USD","rate":41.4,"exchangedate":"04.12.2026"},"#.repeat(n)
+            ),
+            "<currency><cc>USD</cc><rate>41.4</rate><exchangedate>04.12.2026</exchangedate></currency>"
+                .repeat(n),
+        ];
+        for file in files {
+            let e = within_memory(&file, 100 * MIB).unwrap_err();
+            assert!(e.contains("понад 200 000 записів"), "{e}");
+        }
+    }
+
+    /// The text of an error quotes the beginning of a long cell, not the whole of it.
+    #[test]
+    fn the_text_of_an_error_is_short() {
+        let long = "9".repeat(100_000);
+        for file in [
+            format!("exchangedate,cc,rate,units\n{long},USD,41.4,1\n"),
+            format!("exchangedate,cc,rate,units\n04.12.2026,{long},41.4,1\n"),
+            format!("exchangedate,cc,rate,units\n04.12.2026,USD,{long},1\n"),
+            format!("exchangedate,cc,rate,units\n04.12.2026,USD,41.4,{long}\n"),
+        ] {
+            let e = parse(file.as_bytes()).unwrap_err();
+            assert!(e.contains("«999"), "{e:.200}");
+            assert!(e.chars().count() < 300, "{}", e.chars().count());
+        }
     }
 }

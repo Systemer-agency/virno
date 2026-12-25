@@ -4,6 +4,7 @@
 //! after the month of the decision (НП(С)БО 7 п. 25, 28; НП(С)БО 8 п. 31; НП(С)БО 6 п. 6–8), and
 //! checked to leave at least one month of the useful life.
 
+use engine::notice::Notice;
 use engine::prelude::*;
 use engine::typed::DataTables;
 
@@ -13,8 +14,10 @@ use crate::domain::accrual::months_used;
 use crate::domain::estimates::{Estimates, Revision};
 use crate::domain::method::Method;
 use crate::domain::term::Months;
+use crate::model::norms::ESTIMATES_REVIEWED_AT_YEAR_END;
 use crate::queries::plan_bases::first_unaccrued_period;
 use crate::queries::state;
+use crate::rules::notices::AssetsNotice;
 
 /// Keeps the history of the estimates when a card is saved (called by the `fill` of the extension
 /// `crate::extensions::fixed_asset::DepreciationOfAsset`). The history always comes from the stored
@@ -160,10 +163,10 @@ pub fn check_change(ctx: &dyn engine::BoundedReads, item: &CatalogItem) -> Resul
     Ok(errors)
 }
 
-/// The errors of the change this save records (the row `last`, in effect from `from`): the date of
-/// the decision must not be in the future, the change must start after the change before it, and no
-/// month from `from` on may be depreciated yet (by the stored card, that is, the depreciation
-/// accrued so far).
+/// The errors of the change this save records (the row `last`, in effect from `from`): the date
+/// of the decision is not in the future and is the end of a reporting year, the change starts after
+/// the change before it, and no month from `from` on is depreciated yet (by the stored card: the
+/// depreciation accrued so far).
 fn new_change_errors(
     ctx: &dyn engine::BoundedReads,
     org: &Id,
@@ -207,6 +210,10 @@ fn new_change_errors(
         ));
         return Ok(errors);
     }
+    if let Some(error) = not_at_year_end(ctx, stored, card, last)? {
+        errors.push(error);
+        return Ok(errors);
+    }
     let previous = card.history.iter().rev().skip(1).find_map(|r| r.from);
     if let Some(previous) = previous
         && previous > from
@@ -243,40 +250,105 @@ fn new_change_errors(
     Ok(errors)
 }
 
-/// The warning for a card whose last change of the estimates was decided on a date other than the
-/// end of a reporting year (31 December) and does not apply to a depreciated month yet: НП(С)БО 7
-/// п. 25, 28 (since наказ № 148 of 26.05.2022) say the useful life, the residual value and the
-/// method « переглядаються на кінець звітного року»; НП(С)БО 6 п. 6 lets an estimate be revised
-/// when the circumstances change. The change applies from the month after the decision, and the
-/// accountant is told (a provisional decision, the program's reading).
-pub fn mid_year_decision_note(
+/// The refusal of a new change of the useful life, the residual value or the method decided not on
+/// the last day of a reporting year (an answer of the expert): НП(С)БО 7 п. 25,
+/// 28 since 29.07.2022 ([`ESTIMATES_REVIEWED_AT_YEAR_END`]) and НП(С)БО 8 п. 31 (the intangible
+/// assets) say that they «переглядаються на кінець звітного року»; the general rule of НП(С)БО 6
+/// п. 6 does not cancel the special one. The expected output of the production method is not named
+/// there: its decision may have any date. A change recorded before this rule stays in the history.
+fn not_at_year_end(
+    ctx: &dyn engine::BoundedReads,
+    stored: &AssetCard,
+    card: &AssetCard,
+    last: Revision,
+) -> Result<Option<FieldError>> {
+    if stored.history.contains(&last) {
+        return Ok(None);
+    }
+    let Some((decided, norm)) = decided_mid_year(ctx, card, last)? else {
+        return Ok(None);
+    };
+    let year_end = kernel::dates::last_day_of_year(decided);
+    let error = FieldError::new(
+        format!(
+            "data.{}",
+            DepreciationFields::F.estimate_decision_date.name()
+        ),
+        format!(
+            "Рішення від {} прийнято не на кінець звітного року, а строк корисного використання, ліквідаційну вартість і метод амортизації переглядають на кінець звітного року ({norm}). До кінця року амортизація йде за чинними оцінками; запишіть рішення від {} — нові оцінки діятимуть із січня",
+            kernel::format_date_ua(decided),
+            kernel::format_date_ua(year_end)
+        ),
+    );
+    Ok(Some(
+        Notice::on(AssetsNotice::EstimateDecisionMidYear, error).into(),
+    ))
+}
+
+/// The date of the decision of the change `last` (the last row of the history of `card`) and the
+/// norm, when the change is of an estimate reviewed at the end of a reporting year and the date is
+/// another day.
+fn decided_mid_year(
+    ctx: &dyn engine::BoundedReads,
+    card: &AssetCard,
+    last: Revision,
+) -> Result<Option<(Date, &'static str)>> {
+    let Some(decided) = last.decided else {
+        return Ok(None);
+    };
+    let reviewed = card
+        .history
+        .iter()
+        .rev()
+        .nth(1)
+        .is_some_and(|prev| prev.estimates.reviewed_at_year_end_differs(&last.estimates));
+    if !reviewed || decided == kernel::dates::last_day_of_year(decided) {
+        return Ok(None);
+    }
+    if card.is_intangible() {
+        return Ok(Some((decided, "НП(С)БО 8 п. 31")));
+    }
+    Ok(ESTIMATES_REVIEWED_AT_YEAR_END
+        .in_force(ctx, decided)?
+        .then_some((decided, "НП(С)БО 7 п. 25, 28")))
+}
+
+/// The warning of a card whose last change of the estimates was recorded before the rule of
+/// [`not_at_year_end`] with a decision of another day than the end of a reporting year.
+/// The change stays: the depreciation goes on by it, the months reopened are closed with the same
+/// amounts, and only a new decision is refused.
+pub fn recorded_mid_year_note(
     ctx: &dyn engine::BoundedReads,
     item: &CatalogItem,
 ) -> Result<Option<String>> {
     let Ok(card) = AssetCard::parse(item) else {
         return Ok(None);
     };
-    let (Some(org), Some(last)) = (item.org, card.history.last()) else {
+    let Some(last) = card.history.last().copied() else {
         return Ok(None);
     };
-    let (Some(decided), Some(from)) = (last.decided, last.from) else {
+    let Some(from) = last.from else {
         return Ok(None);
     };
-    // The end of a reporting year (31 December).
-    if decided == kernel::dates::last_day_of_year(decided) {
-        return Ok(None);
-    }
-    // The change already applies to a depreciated month, so there is nothing left to decide.
-    if let Some((first, _)) = first_unaccrued_period(ctx, &org, &card)?
-        && first > from
+    let recorded = match ctx
+        .catalog_item_opt(&item.id)?
+        .filter(|s| s.catalog_type == item.catalog_type)
     {
+        Some(stored) => {
+            AssetCard::parse(&stored).is_ok_and(|stored| stored.history.contains(&last))
+        }
+        None => false,
+    };
+    if !recorded {
         return Ok(None);
     }
-    Ok(Some(format!(
-        "Рішення від {} прийнято не на кінець звітного року: НП(С)БО 7 п. 25, 28 передбачають перегляд строку, ліквідаційної вартості й методу на кінець року. Програма застосовує зміну з місяця «{}» — оцінку можна переглянути, коли змінилися обставини (НП(С)БО 6 п. 6); тимчасове рішення, правило уточнюється",
-        kernel::format_date_ua(decided),
-        from.label_ua()
-    )))
+    Ok(decided_mid_year(ctx, &card, last)?.map(|(decided, norm)| {
+        format!(
+            "Рішення від {} прийнято не на кінець звітного року, а строк корисного використання, ліквідаційну вартість і метод амортизації переглядають на кінець звітного року ({norm}). Його записано раніше, тож воно діє й далі — з місяця «{}», суми амортизації не змінюються; наступне рішення датуйте 31 грудня",
+            kernel::format_date_ua(decided),
+            from.label_ua()
+        )
+    }))
 }
 
 /// What a correction of the tax estimates of a card corrected ([`correction_of`]).

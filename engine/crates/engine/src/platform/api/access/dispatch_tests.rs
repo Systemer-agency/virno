@@ -394,6 +394,38 @@ fn a_param_naming_an_object_needs_its_read_or_choose() {
         .unwrap();
 }
 
+/// The input rules turn a number into a text, so the handler would run on an object the check has
+/// not seen: a param the access is read from is refused when it is not a text.
+#[test]
+fn a_param_of_the_access_that_is_not_a_text_is_refused() {
+    let roles = Arc::new(Roles::default());
+    let mut t = builder(Arc::clone(&roles)).build();
+    let reader = person(&mut t, &roles, "Іван Мельник", &["reader"]);
+    // The history of an account needs `audit`, whatever the type of its code.
+    let history = |id: Value| json!({"entity": "ACCOUNT", "entityId": id});
+    let e = t
+        .call_as(&reader, "audit.entry.list", history(json!("311")))
+        .unwrap_err();
+    assert_eq!(e.code, 1007);
+    for (method, params, field) in [
+        ("audit.entry.list", history(json!(311)), "entityId"),
+        (
+            "audit.entry.list",
+            json!({"entity": 7, "entityId": "311"}),
+            "entity",
+        ),
+        ("test.docRead", json!({"id": 311}), "id"),
+        ("catalog.list", json!({"type": true}), "type"),
+        ("user.agentToken.list", json!({"user": 311}), "user"),
+        ("report.run", json!({"code": 311}), "code"),
+    ] {
+        let e = t.call_as(&reader, method, params).unwrap_err();
+        assert_eq!(e.code, 1001, "{method}: {}", e.message);
+        assert_eq!(e.data["messages"][0]["field"], field, "{method}");
+        assert_eq!(e.data["messages"].as_array().map(Vec::len), Some(1));
+    }
+}
+
 #[test]
 fn a_resolver_of_the_core_reads_the_permission_from_the_data() {
     let roles = Arc::new(Roles::default());

@@ -84,6 +84,52 @@ pub enum CardPaymentIncomeDate {
     AccountCreditDate,
 }
 
+/// `commissionWithheldIncomeDate` — the date of the income of the fee a commission agent withheld
+/// from the proceeds of the principal (a policy option; the whole proceeds are income in either
+/// case). An offset instead of money does not depend on it: its income is of its own date.
+/// The default follows the answer of an accounting expert.
+#[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CommissionWithheldIncomeDate {
+    /// The first money of the agent for the report (п. 292.6 ПКУ knows one date of the income in
+    /// money — the date it is received).
+    #[value(
+        code = "RECEIPT_DATE",
+        label = "Дата першого надходження коштів від комісіонера",
+        hint = "П. 292.6 ПКУ знає одну дату грошового доходу — надходження коштів: утримана винагорода входить у дохід разом з першим платежем за звітом, без пропорції"
+    )]
+    ReceiptDate,
+    /// The report of the agent, which confirms the fee was withheld.
+    #[value(
+        code = "REPORT_DATE",
+        label = "Дата звіту комісіонера",
+        hint = "Якщо винагороду фактично утримано раніше, ніж надійшли кошти: звіт комісіонера підтверджує утримання (ЦКУ ст. 1020, 1022)"
+    )]
+    ReportDate,
+}
+
+/// `financeLeaseDepreciationStart` — when an entrepreneur on the general system starts to
+/// depreciate an object under a finance lease (a policy option). The body of a lease payment and
+/// the reward of the lessor are no expense in either case.
+/// The default follows the answer of an accounting expert.
+#[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum FinanceLeaseDepreciationStart {
+    /// The cautious choice: nothing before the ownership passes.
+    #[value(
+        code = "AFTER_OWNERSHIP",
+        label = "Після переходу права власності",
+        hint = "Обережний варіант: доки об'єкт — власність лізингодавця, амортизації у витратах ФОП немає"
+    )]
+    AfterOwnership,
+    /// From the month after the object is put into use: the choice of the entrepreneur, with the
+    /// warning that the Code does not set this right directly.
+    #[value(
+        code = "FROM_COMMISSIONING",
+        label = "З місяця після введення в експлуатацію",
+        hint = "За вибором підприємця: право амортизувати об'єкт фінансового лізингу до переходу права власності Податковий кодекс прямо не встановлює; радимо отримати індивідуальну податкову консультацію (ст. 52 ПКУ)"
+    )]
+    FromCommissioning,
+}
+
 /// The `fop` section of the accounting policy: the options of the single tax module with their
 /// defaults (the first value of each). They are tax accounting settings, not elements of the
 /// accounting policy ([`SECTION_NO`]): they are numbered but not printed.
@@ -136,6 +182,24 @@ pub struct FopPolicy {
     )]
     #[option(org_setting, amounts)]
     pub card_payment_income_date: CardPaymentIncomeDate,
+    /// `RECEIPT_DATE` | `REPORT_DATE` — the date of the income of the fee withheld by a commission
+    /// agent ([`CommissionWithheldIncomeDate`]).
+    #[field(
+        label = "Дата доходу утриманої комісіонером винагороди",
+        hint = "Доходом ФОП-комітента є вся виручка разом з утриманою винагородою (пп. 1 п. 292.1 ПКУ; допоміжно — ЗІР 107.01.03 № 43022); дати утриманої частини закон окремо не називає",
+        default_value(json!(CommissionWithheldIncomeDate::ReceiptDate.code()))
+    )]
+    #[option(org_setting, amounts)]
+    pub commission_withheld_income_date: CommissionWithheldIncomeDate,
+    /// `AFTER_OWNERSHIP` | `FROM_COMMISSIONING` — the start of the depreciation of an object under a
+    /// finance lease ([`FinanceLeaseDepreciationStart`]).
+    #[field(
+        label = "Амортизація об'єкта фінансового лізингу у витратах ФОП на загальній системі",
+        hint = "Амортизація — право підприємця (пп. 177.4.6 ПКУ). Тіло лізингового платежу й винагорода лізингодавця до витрат не входять за будь-якого вибору",
+        default_value(json!(FinanceLeaseDepreciationStart::AfterOwnership.code()))
+    )]
+    #[option(org_setting, amounts)]
+    pub finance_lease_depreciation_start: FinanceLeaseDepreciationStart,
 }
 
 impl FopPolicy {
@@ -176,8 +240,8 @@ pub const SECTION_LABEL: &str = "Єдиний податок ФОП";
 /// `tax_self_correction_relief`.
 pub const SELF_PENALTY_CLAUSE: &str = "Штраф за самостійне виправлення помилок (п. 50.1 ПКУ) і пеню не нараховувати в уточнюючій декларації, поданій з 01.08.2023 до припинення або скасування воєнного стану; поза цим періодом — нараховувати";
 
-/// Registers the `fop` section and its options: clauses 21.1–21.5 in the order of the fields of
-/// [`FopPolicy`], not printed; 21.3 is the fixed clause [`SELF_PENALTY_CLAUSE`].
+/// Registers the section `fop` and its options (clauses 21.1–21.7 in the order of the fields of
+/// [`FopPolicy`], not printed; 21.3 — the fixed clause [`SELF_PENALTY_CLAUSE`]).
 pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
     m.policy(Policy::section(
         PolicyOrderSection::new(FopPolicy::KEY, SECTION_NO, SECTION_LABEL).printed(false),
@@ -236,6 +300,8 @@ mod tests {
             "refundAfterExcess",
             "singleTaxExpenseAccount",
             "cardPaymentIncomeDate",
+            "commissionWithheldIncomeDate",
+            "financeLeaseDepreciationStart",
         ];
         let declared: Vec<String> = FopPolicy::options()
             .into_iter()
@@ -270,6 +336,20 @@ mod tests {
             with(
                 f.card_payment_income_date,
                 CardPaymentIncomeDate::AccountCreditDate
+            ),
+            d
+        );
+        assert_ne!(
+            with(
+                f.commission_withheld_income_date,
+                CommissionWithheldIncomeDate::ReportDate
+            ),
+            d
+        );
+        assert_ne!(
+            with(
+                f.finance_lease_depreciation_start,
+                FinanceLeaseDepreciationStart::FromCommissioning
             ),
             d
         );

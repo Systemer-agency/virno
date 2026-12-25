@@ -408,9 +408,21 @@ impl Terms {
         }
     }
 
+    /// The first day of the interest by the terms. A loan accrues interest from the day it is
+    /// received; a bank deposit «від дня, наступного за днем надходження вкладу у банк» (ЦКУ
+    /// ст. 1061 ч. 5, a rule without «якщо інше не встановлено договором»).
+    pub fn interest_start(&self) -> Option<NaiveDate> {
+        let start = self.start?;
+        Some(if self.kind == Some(FinKind::Deposit) {
+            kernel::dates::next_day(start)
+        } else {
+            start
+        })
+    }
+
     /// The schedule plan from the terms, for `principal` from the start.
     pub fn plan(&self, principal: Amount) -> Option<Plan> {
-        let start = self.start?;
+        let start = self.interest_start()?;
         let dates = self.payment_dates();
         if dates.is_empty() {
             return None;

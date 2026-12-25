@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use chrono::{Datelike, NaiveDate};
-use kernel::{Id, Period};
+use kernel::{Amount, Id, Period};
 use serde::Serialize;
 use serde_json::{Map, Value};
 
@@ -188,7 +188,17 @@ pub struct TaxPayment {
     /// states it and the payer pays it. The rounding kopecks are neither a debt nor an overpayment
     /// in the next period. `false` means with kopecks (the payroll return J0500111).
     pub whole_hryvnias: bool,
+    /// The sum as the return itself makes it, when it is not the rounded accrual of the books
+    /// ([`FormPackage::pays_as_declared`]).
+    pub declared: Option<DeclaredNet>,
 }
+
+/// The net a return declares for its period — liabilities less the credit, a negative value of an
+/// earlier period not counted — given the net accrual of the books for the period: the rule of the
+/// module that owns the form ([`FormPackage::pays_as_declared`]). `None`: the return does not tell
+/// it (the books hold an entry it does not know): the rounded accrual is taken. Must not write.
+pub type DeclaredNet =
+    fn(&engine::ReadCtx<'_>, &Id, &ReportPeriod, Amount) -> engine::Result<Option<Amount>>;
 
 /// When a tax declared by a form is paid.
 #[derive(Debug, Clone, Copy)]
@@ -281,6 +291,12 @@ pub enum Term {
     /// The form is not filed for these periods while the switch is on (a micro enterprise's interim
     /// statements, п. 2 Порядку № 419); when it is off, the next rule decides.
     NotFiled(NormSwitch),
+}
+
+/// Whether a report due on `deadline` is filed inside its own period (the annual declarations of
+/// the local taxes, due on 20 February of their year) and not after its end.
+pub(crate) fn files_inside(period: &ReportPeriod, deadline: Option<NaiveDate>) -> bool {
+    deadline.is_some_and(|d| d <= period.last_day())
 }
 
 /// The last day of filing a form for a period ([`FormPackage::deadlines_for`]).
@@ -438,6 +454,7 @@ impl FormPackage {
             tax,
             term,
             whole_hryvnias: false,
+            declared: None,
         });
         self
     }
@@ -456,8 +473,46 @@ impl FormPackage {
             tax,
             term,
             whole_hryvnias: true,
+            declared: None,
         });
         self
+    }
+
+    /// The form declares `tax` in whole hryvnias line by line, paid by `term`: its sum to pay is
+    /// made of the rounded lines («Усі показники … у гривнях без копійок», Порядок № 21 розд. III
+    /// п. 4 — every indicator), so it may differ from the rounded accrual of the books by a
+    /// hryvnia or more (100,50 − 50,40: the return has 101 − 50 = 51, the books 50,10). The payer
+    /// pays the sum of the return (п. 57.1 ПКУ): `rule` gives it.
+    pub fn pays_as_declared(
+        mut self,
+        tax: engine::accounting::catalogs::Predefined<engine::kinds::Tax>,
+        term: PayTerm,
+        rule: DeclaredNet,
+    ) -> Self {
+        self.payments.push(TaxPayment {
+            tax,
+            term,
+            whole_hryvnias: true,
+            declared: Some(rule),
+        });
+        self
+    }
+
+    /// The net the return of `period` declares for `pay` by the rule of its module
+    /// ([`DeclaredNet`]); `None`: no rule, or the return does not tell it.
+    pub(crate) fn declared_net(
+        &self,
+        ctx: &engine::ReadCtx<'_>,
+        org: &Id,
+        period: &ReportPeriod,
+        pay: &TaxPayment,
+        books: Amount,
+    ) -> engine::Result<Option<Amount>> {
+        match (pay.declared, self.owner) {
+            (None, _) => Ok(None),
+            (Some(rule), Some(owner)) => owner.run(|| rule(ctx, org, period, books)),
+            (Some(rule), None) => rule(ctx, org, period, books),
+        }
     }
 
     /// The form is one of a pair, for a legal entity (`J…`) or an individual entrepreneur (`F…`):
@@ -1109,6 +1164,30 @@ impl FormPackage {
             cal.stat_form_due(d, row, rows.as_deref()).0
         };
         Ok(Some(FormDeadline { nominal: d, submit }))
+    }
+
+    /// The first day the report for `period` can be filed on: its last day — a report is filed
+    /// for a period that has ended (п. 49.18 ПКУ: the days «що настають за останнім календарним
+    /// днем звітного (податкового) періоду»); 1 January for an annual declaration of a local tax,
+    /// computed «станом на 1 січня» and filed «не пізніше 20 лютого поточного року» (п. 286.2,
+    /// пп. 266.7.5, 267.6.4 ПКУ — [`Term::DayOfYear`], a last day inside the period). `None` for a
+    /// form made for a document (a tax invoice, a hiring notice): it is filed on an event and not
+    /// for a period.
+    pub fn first_filing_day<C: engine::BoundedReads + ?Sized>(
+        &self,
+        ctx: &C,
+        cal: &NormCalendar,
+        period: &ReportPeriod,
+    ) -> engine::Result<Option<NaiveDate>> {
+        if self.per_document.is_some() {
+            return Ok(None);
+        }
+        let deadline = self.deadlines_for(ctx, cal, period)?.map(|d| d.nominal);
+        Ok(Some(if files_inside(period, deadline) {
+            period.first_day()
+        } else {
+            period.last_day()
+        }))
     }
 
     /// Field descriptions of the form `code`.

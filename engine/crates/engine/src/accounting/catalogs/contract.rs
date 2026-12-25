@@ -165,6 +165,15 @@ pub struct ContractData {
         affects_posting
     )]
     pub currency: Option<Ref<Currency>>,
+    /// The currency the price is fixed in while the contract and the payments are in hryvnias
+    /// (ЦКУ ст. 524, 533): it only measures the obligation, the debt stays a hryvnia one and is not
+    /// revalued. «Коригування реалізації» reads it for the difference of the payment.
+    #[field(protected,
+        label = "Валюта еквівалента ціни",
+        hint = "Договір і оплата — у гривні, а ціну визначено в еквіваленті валюти (ЦКУ ст. 524, 533). Борг лишається гривневим, без переоцінки; різницю за курсом дня оплати відображає «Коригування реалізації» з позначкою «Різниця курсу еквівалента ціни»",
+        visible_when(Condition::field_in(Self::F.kind, &[CONTRACT_KIND_SALE]))
+    )]
+    pub price_currency: Option<Ref<Currency>>,
     /// The default bank account for documents of a contract with a buyer (or of the kind «Інший»),
     /// in the contract currency. The field comes from the money service.
     #[field(protected,
@@ -257,7 +266,7 @@ pub struct ContractData {
     #[field(closing_input,
         label = "Вид діяльності (для звіту про рух грошових коштів і курсових різниць)",
         derived(super::contract_defaults::RULE_ACTIVITY, &["kind"]),
-        hint = "Інвестиційна — придбання або продаж необоротних активів, фінансових інвестицій; фінансова — позики, внески до капіталу. Визначає розділ звіту про рух грошових коштів і рахунок курсових різниць боргу у валюті за договором: інвестиційна і фінансова — 744 / 974, операційна — 714 / 945 (НП(С)БО 21 п. 8)"
+        hint = "Інвестиційна — придбання або продаж необоротних активів, фінансових інвестицій; фінансова — позики, внески до капіталу. Визначає розділ звіту про рух грошових коштів і рахунок курсових різниць боргу у валюті за договором: інвестиційна і фінансова — 744 / 974, операційна — 714 / 945 (НП(С)БО 21 п. 8); борг покупця за проданий необоротний актив — за обліковою політикою (п. 1.7)"
     )]
     pub activity: Option<CashFlowActivity>,
     /// The default language of the contract's forms.
@@ -297,6 +306,7 @@ impl CatalogType for ContractCatalog {
                 &[
                     f.main.name(),
                     f.currency.name(),
+                    f.price_currency.name(),
                     f.bank_account.name(),
                     f.payment_days.name(),
                 ],
@@ -511,6 +521,21 @@ impl CatalogInvariants for Contract {
                 f.defence_state_contract,
                 "Позначку «Державний контракт з оборонних закупівель» ставлять лише в договорі без ПДВ (звільнені операції)",
             ));
+        }
+        if let Some(equivalent) = &d.price_currency {
+            let code =
+                |r: Option<&Ref<Currency>>| crate::accounting::fx::currency(ctx, r.map(Ref::id));
+            if !code(d.currency.as_ref())?.is_uah() {
+                errors.push(data_error(
+                    f.price_currency,
+                    "Валюту еквівалента ціни вказують лише в договорі в гривні: борг за договором у валюті й так ведеться у валюті",
+                ));
+            } else if code(Some(equivalent))?.is_uah() {
+                errors.push(data_error(
+                    f.price_currency,
+                    "Валюта еквівалента ціни — іноземна; для звичайного договору в гривні залиште поле порожнім",
+                ));
+            }
         }
         if d.main == Some(true) {
             errors.extend(crate::accounting::settlements::main_contract::card_errors(

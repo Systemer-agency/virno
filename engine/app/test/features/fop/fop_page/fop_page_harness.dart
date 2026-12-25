@@ -71,6 +71,10 @@ class FopPageHarness extends Harness {
   WidgetHarness get limitExceeded =>
       byKey(WidgetHarness.kind, const Key('fop-limit-exceeded'));
 
+  /// What the limit does not count: the income through digital platforms.
+  WidgetHarness get limitPlatformNote =>
+      byKey(WidgetHarness.kind, const Key('fop-limit-platform-note'));
+
   /// The quick link «Податкова відпустка».
   ButtonHarness get holidayLink =>
       byKey(ButtonHarness.kind, const Key('fop-link-holiday'));

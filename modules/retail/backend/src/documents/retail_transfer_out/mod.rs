@@ -4,9 +4,9 @@
 //! The sale value of a row is the accounting price × quantity; its markup is `round2(sale × K_t)`,
 //! and the cost is `sale − markup`.
 //!
-//! * To a warehouse: Dt 281 [item, to] Ct 282 [item, store] = cost (qty); Dt 285 Ct 282 = markup; a
-//!   primary receipt of `stock` on the warehouse (batch = this document, amount = cost), so that
-//!   the `inventory.costing` calculator sees a new layer.
+//! * To a warehouse: Dt 281 (26 for an own product) [item, to] Ct 282 [item, store] = cost (qty);
+//!   Dt 285 Ct 282 = markup; a primary receipt of `stock` on the warehouse (batch = this document,
+//!   amount = cost), so that the `inventory.costing` calculator sees a new layer.
 //! * To another store: Dt 282 [item, to] Ct 282 [item, from] = cost (qty); Dt 285 [from] Ct 282
 //!   [item, from] = markup; the receiving store values the goods at its own price: Dt 282
 //!   [item, to] Ct 285 [to] = saleTo − cost (below cost: Dt 946 Ct 282 [to], П(С)БО 9 п. 25).
@@ -19,7 +19,7 @@ pub mod print {
 use engine::acc;
 use engine::kinds::{ExpenseItem, Item, Warehouse};
 use engine::prelude::*;
-use engine::stock::StockMove;
+use engine::stock::{StockAccounts, StockMove};
 use engine::typed::{DocDraft, DocInvariants};
 use engine::typed::{DocFields, DocTables, DocTotals, FieldEnum, FieldSet, Kind, Ref, TypedRow};
 
@@ -326,6 +326,7 @@ impl DocumentType for RetailTransferOutType {
             Some(_) => Some(RetailPolicy::for_org(ctx, &doc.org, doc.date)?),
             None => None,
         };
+        let stock = StockAccounts::for_posting(ctx)?;
         let mut set = MovementSet::new();
         let content = format!(
             "Повернення з магазину {}: {} → {}",
@@ -342,18 +343,18 @@ impl DocumentType for RetailTransferOutType {
             };
             match &to_store {
                 None => {
-                    set.entry(with_qty_282(
-                        acc::entry(
-                            acc::GOODS_IN_WAREHOUSE.with((l.item, to_wh)),
-                            s282(&store, item),
-                            l.cost,
-                        )
-                        .dr_qty(l.qty)
-                        .content(content.clone()),
-                        &store,
-                        qty_from,
-                        false,
-                    ));
+                    // The account the item is kept on in the warehouse: 281 goods, 26 own products.
+                    // The return is an operation of its day, not the correction of an error
+                    // (Положення № 88 п. 4), so it is no storno of the transfer.
+                    let mut e = acc::entry(
+                        acc::GOODS_IN_WAREHOUSE.with((l.item, to_wh)),
+                        s282(&store, item),
+                        l.cost,
+                    )
+                    .dr_qty(l.qty)
+                    .content(content.clone());
+                    e.dr = stock.of(ctx, &l.item.id())?.into_account();
+                    set.entry(with_qty_282(e, &store, qty_from, false));
                     set.movement(
                         StockMove::receipt(to_wh.id(), l.item.id())
                             .batch(doc.id)

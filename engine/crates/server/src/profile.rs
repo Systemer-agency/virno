@@ -119,7 +119,7 @@ fn prefix_match(net: &[u8], ip: &[u8], prefix: u8) -> bool {
 }
 
 /// `::ffff:10.0.0.5` → `10.0.0.5`: a dual-stack listener reports IPv4 clients so.
-fn canonical(ip: IpAddr) -> IpAddr {
+pub(crate) fn canonical(ip: IpAddr) -> IpAddr {
     match ip {
         // saturate: an IPv6 address that is not IPv4-mapped stays IPv6
         IpAddr::V6(v6) => v6.to_ipv4_mapped().map_or(IpAddr::V6(v6), IpAddr::V4),
@@ -173,6 +173,15 @@ impl TrustedProxies {
             .collect::<Vec<_>>()
             .join(", ")
     }
+}
+
+/// The values of every `X-Forwarded-For` header, in order (for [`client_ip`]).
+pub(crate) fn forwarded_for(headers: &axum::http::HeaderMap) -> impl Iterator<Item = &str> {
+    headers
+        .get_all("x-forwarded-for")
+        .iter()
+        // saturate: a header value that is not visible ASCII is skipped
+        .filter_map(|v| v.to_str().ok())
 }
 
 /// A request's client address: the connection's address, unless it is a trusted proxy. Then it is

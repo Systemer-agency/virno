@@ -10,6 +10,8 @@
 //! «до трьох років», 60 % «від трьох до п'яти», 70 % «від п'яти до восьми», 100 % «понад вісім»;
 //! exactly 3 and 5 years give the higher percentage, and exactly 8 gives 70 %.
 
+use std::collections::BTreeMap;
+
 use chrono::{Datelike, NaiveDate};
 use engine::prelude::*;
 use kernel::OnDate;
@@ -266,6 +268,44 @@ pub fn tenure(
     on: NaiveDate,
     org: Option<&Id>,
 ) -> Result<Tenure> {
+    tenure_of(ctx, &Employments::load(ctx, org)?, person, on)
+}
+
+/// The labour employments of the base by the person, for the tenure of many people in one read of
+/// the cards.
+pub(crate) struct Employments(BTreeMap<Id, Vec<(Id, Employee)>>);
+
+impl Employments {
+    /// Of the organization, or of every organization of the base.
+    pub(crate) fn load(ctx: &ReadCtx<'_>, org: Option<&Id>) -> Result<Employments> {
+        let orgs: Vec<Id> = match org {
+            Some(o) => vec![*o],
+            None => ctx
+                .catalog_items(Organization::CODE, None)?
+                .into_iter()
+                .map(|o| o.id)
+                .collect(),
+        };
+        let mut out: BTreeMap<Id, Vec<(Id, Employee)>> = BTreeMap::new();
+        for o in orgs {
+            for e in ctx.catalog_items(EMPLOYEE, Some(&o))? {
+                // Every record has its person.
+                let emp = Employee::from_item(&e)?;
+                if !emp.employment.is_contractor() {
+                    out.entry(emp.person.id()).or_default().push((o, emp));
+                }
+            }
+        }
+        Ok(Employments(out))
+    }
+}
+
+fn tenure_of(
+    ctx: &ReadCtx<'_>,
+    employments: &Employments,
+    person: Ref<Person>,
+    on: NaiveDate,
+) -> Result<Tenure> {
     let card = ctx.catalog_item_of(engine::people::PERSON, &person.id())?;
     let mut periods = Vec::new();
     let mut insurance = Vec::new();
@@ -298,43 +338,28 @@ pub fn tenure(
         });
     }
     let mut ours = Vec::new();
-    let orgs: Vec<Id> = match org {
-        Some(o) => vec![*o],
-        None => ctx
-            .catalog_items(Organization::CODE, None)?
-            .into_iter()
-            .map(|o| o.id)
-            .collect(),
-    };
-    for o in orgs {
-        for e in ctx.catalog_items(EMPLOYEE, Some(&o))? {
-            // Every record has its person.
-            let emp = Employee::from_item(&e)?;
-            if emp.person.id() != person.id() || emp.employment.is_contractor() {
-                continue;
-            }
-            let tl = Timeline::load(ctx, &o, &emp)?;
-            for s in &tl.segments {
+    for (o, emp) in employments.0.get(&person.id()).into_iter().flatten() {
+        let tl = Timeline::load(ctx, o, emp)?;
+        for s in &tl.segments {
+            // saturate: an open end (no «по» date) is treated as the date it is compared with
+            let t = s.to.unwrap_or(on);
+            ours.push((s.from, t));
+            insurance.push((s.from, t));
+            general.push((s.from, t));
+        }
+        for (f, t) in merge(
+            tl.segments
+                .iter()
                 // saturate: an open end (no «по» date) is treated as the date it is compared with
-                let t = s.to.unwrap_or(on);
-                ours.push((s.from, t));
-                insurance.push((s.from, t));
-                general.push((s.from, t));
-            }
-            for (f, t) in merge(
-                tl.segments
-                    .iter()
-                    // saturate: an open end (no «по» date) is treated as the date it is compared with
-                    .map(|s| (s.from, s.to.unwrap_or(on)))
-                    .collect(),
-            ) {
-                periods.push(TenurePeriod {
-                    from: f,
-                    to: t,
-                    origin: TenureOrigin::Employment,
-                    employer: ctx.repr(&o.to_string())?,
-                });
-            }
+                .map(|s| (s.from, s.to.unwrap_or(on)))
+                .collect(),
+        ) {
+            periods.push(TenurePeriod {
+                from: f,
+                to: t,
+                origin: TenureOrigin::Employment,
+                employer: ctx.repr(&o.to_string())?,
+            });
         }
     }
     let ins = union_ymd(insurance, on);
@@ -358,13 +383,27 @@ pub(crate) fn offered_sick_percent(
     start: NaiveDate,
 ) -> Result<Option<i64>> {
     // The employments in every organization of the base are insurance tenure.
-    let known = tenure(ctx, emp.person, kernel::dates::prev_day(start), None)?;
+    let employments = Employments::load(ctx, None)?;
+    let known = known_tenure(ctx, &employments, emp, kernel::dates::prev_day(start))?;
+    Ok(known.map(|t| t.sick_percent))
+}
+
+/// The tenure on the end of `on` the percent of the sick pay may rest on: the periods entered in
+/// the person card, or the employment in the base alone when it already gives the full pay. `None`:
+/// not known ([`offered_sick_percent`]).
+pub(crate) fn known_tenure(
+    ctx: &ReadCtx<'_>,
+    employments: &Employments,
+    emp: &Employee,
+    on: NaiveDate,
+) -> Result<Option<Tenure>> {
+    let known = tenure_of(ctx, employments, emp.person, on)?;
     let entered = known.insurance != known.ours;
-    Ok((entered || known.sick_percent == FULL_PERCENT).then_some(known.sick_percent))
+    Ok((entered || known.sick_percent == FULL_PERCENT).then_some(known))
 }
 
 /// The full pay: a longer tenure gives no more.
-const FULL_PERCENT: i64 = 100;
+pub(crate) const FULL_PERCENT: i64 = 100;
 
 fn merge(mut v: Vec<(NaiveDate, NaiveDate)>) -> Vec<(NaiveDate, NaiveDate)> {
     v.sort();
@@ -469,7 +508,7 @@ pub fn personal_card(
         Some(emp.reference()),
         &[],
     )?;
-    let vacations = vacation_rights::rights(ctx, org, emp, &tl, date, None)?;
+    let vacations = vacation_rights::employee_rights(ctx, org, emp, &tl, date)?;
     // saturate: calendar arithmetic on a date the program accepts (kernel::MIN_YEAR…MAX_YEAR)
     // cannot fail; the fallback is never taken
     let year_start = NaiveDate::from_ymd_opt(date.year(), 1, 1).unwrap_or(date);

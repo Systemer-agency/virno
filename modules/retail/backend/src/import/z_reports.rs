@@ -12,6 +12,10 @@
 //!  "returnsGoods":[], "serviceIn":"0.00", "serviceOut":"0.00"}
 //! ```
 //!
+//! The rounding of the cash in the checks — `"rounding"` of `payments` and of `returns`, signed (the
+//! field `RNDSUM` of the Z-report of a ПРРО: received less due); `cash` is the sum after it, the
+//! rows and the tax groups — before it.
+//!
 //! A return row has `saleDate` (the date of the sale receipt), `saleReceipt` and `paymentForm`
 //! (`CASH` / `CARD` / `OTHER`; the lower case of an older export is accepted). The date of the
 //! document is the date of `closedAt` (or `date`).
@@ -505,6 +509,15 @@ pub fn import_z_reports(
                 number::<Amount>(src, field, &format!("{p}.{parent}"), &mut errors),
             );
         }
+        for (key, src, parent) in [
+            (h.sales_rounding, pay, "payments"),
+            (h.returns_rounding, ret, "returns"),
+        ] {
+            let rounding = number::<Amount>(src, "rounding", &format!("{p}.{parent}"), &mut errors);
+            if !rounding.is_zero() {
+                header.write(key, rounding);
+            }
+        }
         header.write(
             h.service_in,
             number::<Amount>(r, "serviceIn", &p, &mut errors),
@@ -582,6 +595,16 @@ pub fn import_z_reports(
                     key,
                     number::<Amount>(src, field, &format!("{dp}.{parent}"), &mut errors),
                 );
+            }
+            for (key, src, parent) in [
+                (df.sales_rounding, dpay, "payments"),
+                (df.returns_rounding, dret, "returns"),
+            ] {
+                let rounding =
+                    number::<Amount>(src, "rounding", &format!("{dp}.{parent}"), &mut errors);
+                if !rounding.is_zero() {
+                    row.write(key, rounding);
+                }
             }
             days.push(row);
         }

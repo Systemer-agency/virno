@@ -107,6 +107,7 @@ mod tests {
             exceeded_on: Some(d("2026-11-10")),
             transition_on: Some(d("2027-01-01")),
             mobilized_excess: Amount::ZERO,
+            platform_income_note: Some("текст примітки".into()),
         }
     }
 

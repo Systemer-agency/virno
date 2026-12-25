@@ -31,7 +31,7 @@
 //! Ct 375 (damage, ст. 136 КЗпП).
 
 use kernel::Percent;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use engine::explain::{Explain, Subject};
 use engine::prelude::*;
@@ -74,16 +74,21 @@ pub use post::{post, post_interim};
 pub use traces::put_traces;
 use traces::{debt_due_trace, rest_due_trace, withheld_trace};
 
-pub(crate) fn group_of(kind: &str) -> DeductionGroup {
-    // A code of no kind is a voluntary deduction.
-    // saturate: a code of no kind is a voluntary deduction on 685
-    DeductionKind::parse(kind).map_or(DeductionGroup::Voluntary, DeductionKind::group)
+/// The group of a deduction kind; a row without a kind is a voluntary deduction, as it always was
+/// (a code that does not read is the error of the reader).
+pub(crate) fn group_of(kind: Option<DeductionKind>) -> DeductionGroup {
+    match kind {
+        Some(kind) => kind.group(),
+        None => DeductionGroup::Voluntary,
+    }
 }
 
-/// The credit account of a deduction kind ([`DeductionKind::account`]; 685 for a code of no kind).
-pub fn account_of(kind: &str) -> &'static str {
-    // saturate: a code of no kind is a voluntary deduction on 685
-    DeductionKind::parse(kind).map_or(acc::OTHER_CREDITORS.code(), |k| k.account().code())
+/// Credit account of a deduction kind ([`DeductionKind::account`]; without a kind — 685).
+pub(crate) fn account_of(kind: Option<DeductionKind>) -> &'static str {
+    match kind {
+        Some(kind) => kind.account().code(),
+        None => acc::OTHER_CREDITORS.code(),
+    }
 }
 
 /// A posted deduction order.
@@ -109,6 +114,18 @@ pub struct DeductionOrder {
     pub children: Vec<chrono::NaiveDate>,
     /// The day the employee was notified of a damage order (ст. 136 КЗпП).
     pub notified_on: Option<chrono::NaiveDate>,
+    /// The arrears of alimony the executor calculated: the date and the sum, by date (Закон
+    /// № 1404-VIII, ст. 71 ч. 3, 4).
+    pub executor_debts: Vec<ExecutorDebt>,
+}
+
+/// A calculation of the arrears by the executor: a row of [`EXECUTOR_DEBTS`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct ExecutorDebt {
+    /// The row of the table (the source of the operand of a trace).
+    pub row: usize,
+    pub as_of: chrono::NaiveDate,
+    pub debt: Amount,
 }
 
 impl DeductionOrder {
@@ -127,6 +144,21 @@ impl DeductionOrder {
             .into_iter()
             .filter_map(|r| r.birth_date)
             .collect();
+        let mut executor_debts: Vec<ExecutorDebt> = d
+            .table_draft(EXECUTOR_DEBTS)
+            .strict()?
+            .into_iter()
+            .enumerate()
+            .filter_map(|(row, r)| {
+                Some(ExecutorDebt {
+                    row,
+                    as_of: r.as_of?,
+                    // saturate: a blank sum of a calculation is «заборгованості немає» — the default of the field
+                    debt: r.debt_amount.unwrap_or_default(),
+                })
+            })
+            .collect();
+        executor_debts.sort_by_key(|e| e.as_of);
         Ok(Some(DeductionOrder {
             id: d.id,
             number: d.number.clone(),
@@ -148,6 +180,7 @@ impl DeductionOrder {
             min_guaranteed: h.min_guaranteed.is_some_and(|b| b),
             children,
             notified_on: h.notified_on,
+            executor_debts,
         }))
     }
 
@@ -309,17 +342,63 @@ fn history(
     exclude: Option<AnyDocRef>,
     skip: &[Id],
 ) -> Result<(Amount, Amount)> {
+    let months = history_by_month(ctx, org, employee, order, bound, exclude, skip)?;
+    Ok(months
+        .values()
+        .fold((Amount::ZERO, Amount::ZERO), |(due, withheld), m| {
+            (due + m.0, withheld + m.1)
+        }))
+}
+
+/// [`history`] by the months of the deductions: what was due and withheld in each.
+fn history_by_month(
+    ctx: &dyn engine::BoundedReads,
+    org: &Id,
+    employee: Ref<kinds::Employee>,
+    order: Ref<DeductionOrder>,
+    bound: MomentBound,
+    exclude: Option<AnyDocRef>,
+    skip: &[Id],
+) -> Result<BTreeMap<Period, (Amount, Amount)>> {
     let list = order_movements(ctx, org, employee, order, bound)?;
-    let (mut due, mut withheld) = (Amount::ZERO, Amount::ZERO);
+    let mut out: BTreeMap<Period, (Amount, Amount)> = BTreeMap::new();
     for m in list.into_iter().filter(|m| {
         exclude.is_none_or(|x| m.recorder_id != x.id()) && !skip.contains(&m.recorder_id)
     }) {
         let s = |a: Amount| if m.sign < 0 { -a } else { a };
         let r = DeductionMove::from_reg_row(&m.row)?;
-        due += s(r.due);
-        withheld += s(r.withheld);
+        let month = out.entry(r.action_period).or_default();
+        month.0 += s(r.due);
+        month.1 += s(r.withheld);
     }
-    Ok((due, withheld))
+    Ok(out)
+}
+
+/// The balance of an order of alimony before month `p` ([`rules::AlimonyBalance`]) by its months
+/// `history` and the calculations of the executor: a calculation «станом на» a day replaces the
+/// balance of the months ended by that day (Закон № 1404-VIII, ст. 71 ч. 3, 4), the later months
+/// go on from its sum. The second value — the calculation the balance goes on from.
+fn alimony_balance<'o>(
+    o: &'o DeductionOrder,
+    history: &BTreeMap<Period, (Amount, Amount)>,
+    p: Period,
+) -> (rules::AlimonyBalance, Option<&'o ExecutorDebt>) {
+    // The last calculation that covers only months ended before `p`: one as of the first day of `p`
+    // too, the executor dates it by the day it is made.
+    let calculated = o
+        .executor_debts
+        .iter()
+        .rev()
+        .find(|e| e.as_of <= p.first_day());
+    let start = match calculated {
+        Some(e) => rules::AlimonyBalance::calculated(e.debt),
+        None => rules::AlimonyBalance::default(),
+    };
+    let balance = history
+        .iter()
+        .filter(|(m, _)| calculated.is_none_or(|e| e.as_of < m.last_day()))
+        .fold(start, |b, (_, (due, withheld))| b.after(*due, *withheld));
+    (balance, calculated)
 }
 
 /// The subsistence minimum for a child of that age on a date (ст. 182 ч. 2 СК), with its sources;
@@ -626,6 +705,9 @@ struct LineDue<'a> {
     /// of the trace of the carried shortfall ([`carried_trace`]).
     prev_due: Amount,
     prev_withheld: Amount,
+    /// The balance of the current alimony before the month and the calculation of the executor it
+    /// goes on from ([`alimony_balance`]); `None`: another deduction, a separate payment.
+    balance: Option<(rules::AlimonyBalance, Option<&'a ExecutorDebt>)>,
     /// What the separate payments of the month withheld under the order.
     interim_withheld: Amount,
     note: String,
@@ -779,7 +861,7 @@ pub fn compute(
         let mut claims = Vec::new();
         let mut lines: Vec<LineDue<'_>> = Vec::new();
         for o in mine {
-            let (prev_due, prev_withheld) = history(
+            let months = history_by_month(
                 env.ctx,
                 &env.org,
                 Ref::new(o.employee),
@@ -788,6 +870,11 @@ pub fn compute(
                 Some(AnyDocRef(doc.id)),
                 &interim_ids,
             )?;
+            let (prev_due, prev_withheld) = months
+                .values()
+                .fold((Amount::ZERO, Amount::ZERO), |(due, withheld), m| {
+                    (due + m.0, withheld + m.1)
+                });
             // The earnings for the time from the date «Утримувати з» when the month has earnings
             // before it (`from_date`).
             let from: Option<FromBases> =
@@ -951,6 +1038,9 @@ pub fn compute(
                     due_trace.as_ref().map(|(_, t): &(&str, Trace)| t.clone()),
                 )
             });
+            // The current alimony: the shortfalls of the months without the overpayments of the
+            // others, from the last calculation of the executor.
+            let balance = (o.kind.is_alimony() && !debt).then(|| alimony_balance(o, &months, p));
             let (claim, carried, remaining_before) = if debt {
                 // Before the separate payments of the month (`interim_ids`).
                 let remaining = (o.debt_total - prev_withheld).max_of(Amount::ZERO);
@@ -966,7 +1056,10 @@ pub fn compute(
                 };
                 (monthly, Amount::ZERO, remaining)
             } else {
-                let carried = (prev_due - prev_withheld).max_of(Amount::ZERO);
+                let carried = match &balance {
+                    Some((b, _)) => b.arrears,
+                    None => (prev_due - prev_withheld).max_of(Amount::ZERO),
+                };
                 (due + carried, carried, Amount::ZERO)
             };
             claims.push(DeductionClaim {
@@ -985,6 +1078,7 @@ pub fn compute(
                 remaining_before,
                 prev_due,
                 prev_withheld,
+                balance,
                 interim_withheld: match interim_withheld.get(&o.id) {
                     Some(w) => *w,
                     // No separate payment of the month withheld under the order.
@@ -1064,18 +1158,14 @@ pub fn compute(
                     format!("{note}; {text}")
                 };
             }
-            // A provisional decision: alimony withheld above the amount due (by the separate
-            // payments of a month whose earnings were then reduced) is not returned and does not
-            // reduce the alimony of the month. It covers a later shortfall under the same order
-            // (the running totals of `history`), never silently: the note names what is left of it
-            // after this month.
-            if o.kind.is_alimony() && !o.kind.is_debt(o.method) {
-                let over = rules::alimony_overpaid(
-                    line.prev_due,
-                    line.prev_withheld,
-                    line.due,
-                    line.interim_withheld + withheld,
-                );
+            // Alimony withheld above the amount due (the separate payments of a month whose
+            // earnings were then reduced) is not returned (ст. 1215 ЦК) and the program sets it off
+            // neither against the current alimony nor against the arrears (ст. 602 ЦК) — never
+            // silently: the note names it until the executor's calculation of the arrears.
+            if let Some((balance, _)) = &line.balance {
+                let over = balance
+                    .after(line.due, line.interim_withheld + withheld)
+                    .overpaid;
                 if over.is_positive() {
                     let text = rule::alimony_overpaid_note(over);
                     note = if note.is_empty() {
@@ -1163,8 +1253,28 @@ fn carried_trace(ex: Explain<'_>, line: &LineDue<'_>) -> Option<Trace> {
     let o = line.order;
     let registered = || Source::register(DEDUCTIONS_REGISTER).filter("order", o.id);
     let mut c = Calc::on();
-    let due = c.amount("dueBefore", line.prev_due, registered);
-    let withheld = c.amount("withheldBefore", line.prev_withheld, registered);
+    // The current alimony: the months of the shortfall only (the overpayment of the others is not
+    // set off), from the sum the executor calculated.
+    let (due, withheld) = match &line.balance {
+        Some((b, _)) => (b.due, b.withheld),
+        None => (line.prev_due, line.prev_withheld),
+    };
+    let due = c.amount("dueBefore", due, registered);
+    let due = match &line.balance {
+        Some((b, Some(e))) if b.start.is_positive() => {
+            let start = c.amount("executorDebt", b.start, || {
+                o.source(&format!(
+                    "{}/{}/{}",
+                    EXECUTOR_DEBTS.name(),
+                    e.row,
+                    ExecutorDebtLine::F.debt_amount.name()
+                ))
+            });
+            c.add(&start, &due)
+        }
+        _ => due,
+    };
+    let withheld = c.amount("withheldBefore", withheld, registered);
     let v = c.sub_nonzero(&due, &withheld);
     let v = non_negative_t(&mut c, &v);
     debug_assert_eq!(

@@ -6,6 +6,7 @@ use chrono::NaiveDate;
 use engine::notice::Notice;
 use engine::prelude::*;
 use kernel::Rounding;
+use kernel::values::unit_codes::UnitCodes;
 
 use super::lookup::existing_for;
 use super::rows::set_sums;
@@ -110,8 +111,11 @@ impl Generator<'_, '_> {
         }
         // The same goods at the same price in several Z-reports of the day make one row.
         let mut merged: Vec<engine::vat::supply::SupplyLine> = Vec::new();
+        // The units of each merged row: those each Z-report sold and took back.
+        let mut units: Vec<Vec<(UnitCodes, UnitCodes)>> = Vec::new();
         for l in lines {
-            let same = merged.iter_mut().find(|m| {
+            let own = (l.unit_codes.clone(), l.returned_codes.clone());
+            let same = merged.iter_mut().zip(&mut units).find(|(m, _)| {
                 m.item == l.item
                     && m.description == l.description
                     && m.code == l.code
@@ -120,13 +124,24 @@ impl Generator<'_, '_> {
                     && m.net_price.is_some()
             });
             match same {
-                Some(m) => {
+                Some((m, of_row)) => {
                     m.qty += l.qty;
                     m.weight += l.weight;
                     m.vat = m.vat.zip(l.vat).map(|(a, b)| a + b);
+                    of_row.push(own);
+                    m.unit_codes_confirmed |= l.unit_codes_confirmed;
                 }
-                None => merged.push(l),
+                None => {
+                    merged.push(l);
+                    units.push(vec![own]);
+                }
             }
+        }
+        // The units of the same goods in the Z-reports of the day less those taken back the same
+        // day, by whichever of the reports; a unit returned and sold again is one unit.
+        for (m, of_row) in merged.iter_mut().zip(&units) {
+            m.unit_codes =
+                engine::vat::supply::units_of_day(of_row.iter().map(|(sold, back)| (sold, back)));
         }
         // Distributes the VAT of each rate over the merged rows again: the VATs of the same goods
         // from several Z-reports, each within a kopeck of its amount, may add up to more than a
@@ -303,6 +318,13 @@ fn day_rows(
             l.weight.round(Rounding::Kopeck) - line_vat,
             line_vat,
         );
+        // The VIN codes or IMEI of the units (пп. «е» п. 201.1 ПКУ), in графа 2 of the file.
+        if !l.unit_codes.is_empty() {
+            doc_rows::set(&mut row, f.unit_codes, l.unit_codes.clone());
+            if l.unit_codes_confirmed {
+                doc_rows::set(&mut row, f.unit_codes_confirmed, true);
+            }
+        }
         rows.push(row);
     }
     Some(rows)

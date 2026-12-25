@@ -55,7 +55,7 @@
                 "rowOrigin": {
                   "key": "$melnyk|$payroll.accrual_kind:salary|2026-10|2026-10-01|2026-10-31|",
                   "rule": "payroll.accrual_fill",
-                  "stamp": "b3f9565e5865f5ef"
+                  "stamp": "46c858a6ce6f86cd"
                 },
                 "employee$": "Мельник Тарас Олегович",
                 "kind$": "Оплата за окладом",

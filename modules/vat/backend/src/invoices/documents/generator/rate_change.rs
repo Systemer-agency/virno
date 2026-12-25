@@ -20,13 +20,13 @@ use engine::vat::VatRate;
 use engine::vat::advance_lots::{self, Change, Taken};
 use kernel::{GrossAmount, NetAmount, Share};
 
-use super::lookup::{existing_for, reason_type_for};
+use super::lookup::{existing_for, kept, reason_type_for};
 use super::rows::build_rows_share;
 use super::templates::supply_templates;
 use super::{Generator, Skipped};
 
 use crate::invoices::documents::rows::{self as doc_rows, AdjustmentRow, InvoiceRow, ROWS};
-use crate::invoices::documents::tax_adjustment::{TaxAdjustmentHeader, groups};
+use crate::invoices::documents::tax_adjustment::{TaxAdjustmentHeader, groups, is_no_change};
 use crate::invoices::documents::tax_invoice::TaxInvoiceHeader;
 use crate::invoices::documents::{TAX_ADJUSTMENT, TAX_INVOICE};
 use crate::invoices::queries::first_event::{ContractKey, EventKind, Step};
@@ -177,7 +177,12 @@ impl Generator<'_, '_> {
         if taken.is_empty() {
             return Ok(());
         }
-        let existing = existing_for(self.ctx, &self.org, TAX_ADJUSTMENT, &AnyDocRef(source_id))?;
+        // The adjustment that only names the units of the advance ([`super::advance_units`])
+        // changes no rate.
+        let existing = kept(
+            existing_for(self.ctx, &self.org, TAX_ADJUSTMENT, &AnyDocRef(source_id))?,
+            |d| Ok(!is_no_change(d)?),
+        )?;
         if let Some(first) = existing.first() {
             self.result.skipped.push(Skipped {
                 reason: format!(

@@ -30,7 +30,7 @@ pub(super) fn filed_differs(
         &crate::vat_return::queries::declaration::MonthInput::default(),
     )?;
     let lines = crate::vat_return::queries::declaration::lines_of(&m.figures, &m.totals);
-    let diff = crate::vat_return::queries::declaration::diff_of(rev, &lines);
+    let diff = crate::vat_return::queries::declaration::diff_of(rev, &lines)?;
     if diff.is_empty() {
         return Ok(Vec::new());
     }

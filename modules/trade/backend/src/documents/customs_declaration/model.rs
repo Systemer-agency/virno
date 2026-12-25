@@ -76,13 +76,13 @@ pub struct CustomsDeclarationHeader {
 /// the customs payments in hryvnias (ПКУ п. 39¹.1, 190.1).
 #[derive(DocFields, Debug, Clone, PartialEq)]
 pub struct CustomsGoodsRow {
-    /// The receipt of the row's goods: the duty and excise of the row join the cost of its batch.
-    /// For now the rows of one declaration name one receipt ([`super::invariants`]); a declaration
-    /// of goods from several receipts can come after the launch, without a change of the format.
+    /// The receipt of the goods of the row: the duty and the excise of the row
+    /// join the cost of its batch. One declaration clears the goods of several receipts of one
+    /// foreign contract (Положення № 450 п. 17, [`super::invariants`]).
     #[field(
         label = "Надходження товарів",
         meta = super::meta::posted_import_receipt,
-        hint = "Надходження імпортних товарів рядка: до собівартості його партії належать мито й акциз. Якщо не змінено вручну — надходження першого рядка",
+        hint = "Надходження імпортних товарів рядка: до собівартості його партії належать мито й акциз. Одна декларація — надходження одного зовнішньоекономічного договору. Якщо не змінено вручну — надходження першого рядка",
         derived(super::ROW_RECEIPT, &["item"])
     )]
     pub receipt: Link<Executes, PurchaseReceipt>,
@@ -173,7 +173,7 @@ pub struct CustomsFillParams {
     #[field(
         label = "Надходження товарів",
         meta = |f: FieldMeta| super::meta::posted_import_receipt(f).required(),
-        hint = "Проведене надходження імпортних товарів: рядки декларації замінюються його товарами, ще не оформленими іншими деклараціями"
+        hint = "Проведене надходження імпортних товарів: його товари, ще не оформлені іншими деклараціями, додаються до рядків інших надходжень того самого договору; решта рядків замінюється"
     )]
     pub receipt: Link<Executes, PurchaseReceipt>,
 }

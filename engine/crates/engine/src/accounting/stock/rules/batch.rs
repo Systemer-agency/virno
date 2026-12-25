@@ -1,34 +1,33 @@
-//! `engine.batch_nonnegative`: at every moment, the balance of every batch of a valued register is
-//! not negative and a batch without quantity has no cost, both for `stock` and for every valued
+//! `engine.batch_nonnegative`: the balance of every batch of a valued register is not negative
+//! and a batch without quantity has no cost, at every moment — for `stock` and for every valued
 //! register a module declares.
 //!
 //! **Basis.** НП(С)БО 9 «Запаси» п. 16 (the cost of an issue by the method of the accounting
-//! policy) and п. 20 (FIFO: the issued goods are valued at the cost of the first goods in the order
-//! they came to the enterprise): a batch (the receipt document a layer came with) cannot give out
-//! more than it brought in. МР № 2 п. 5.3 (the analytical accounting of inventories in money and in
-//! natural measures): a batch with zero quantity carries no amount.
+//! policy) and п. 20 (FIFO: the issued goods are valued at the cost of the first goods in the
+//! order they came to the enterprise) — a batch (the receipt document a layer came with) cannot
+//! give more than it brought in; МР № 2 п. 5.3 (the analytical accounting of inventories in money
+//! and in natural measures) — a batch with zero quantity carries no amount.
 //!
-//! **What is checked.** For every batch a recorder moves (register, location, item, batch), the
-//! balance of the batch after each moment of the recorder: quantity ≥ 0, amount ≥ 0, quantity 0 ⇒
-//! amount 0. A movement without a batch is a sum-only movement or the deficit of a shortage issued
-//! by the average method or an allowed negative balance; it belongs to no batch. The rows of the
-//! recorder are those the check is given (the state before the transaction for the differential
-//! commit). The other recorders are the stored balance of the batch up to the moment without this
-//! recorder: one aggregate of the database, or, from the second recorder of a batch in one check on
-//! (a back-dated receipt that revalues every later issue, the full check), the running balance of
-//! the batch read once (`BatchTimeline`). Every moment of a batch belongs to a recorder, so the
-//! full check (`integrity.start`) sees the balance of the batch at every moment.
+//! **What is checked.** For every batch a recorder moves (register, location, item, batch — a
+//! movement without a batch is a sum-only movement or the deficit of a shortage the average
+//! method or an allowed negative balance issued, it belongs to no batch), the balance of the batch
+//! after each moment of the recorder: quantity ≥ 0, amount ≥ 0, quantity 0 ⇒ amount 0. The rows
+//! of the recorder are those the check is given (the state before the transaction for the
+//! differential commit), the other recorders are the stored balance of the batch up to the
+//! moment without the recorder (one aggregate of the base; from the second recorder of a batch in
+//! one check — a back-dated receipt that revalues every later issue, the full check — the
+//! running balance of the batch read once, `BatchTimeline`).
+//! Every moment of a batch belongs to a recorder, so the full check (`integrity.start`) sees the
+//! balance of the batch at every moment.
 //!
-//! **Exceptions.** A «batch» that never had a quantity on the key is not a layer. This is an amount
-//! without quantity typed by hand that names no batch when the key has no layer (or by the average
-//! method): the provider adds it to the key, and `engine.stock_zero_qty_zero_amount` judges the
-//! key. With a layer such an amount goes to the newest batch, and the movement names it (the
-//! register side of `stock`, `CostingProvider::newest_batch`). On a key where the policy allows a
-//! negative balance on the date of the moment (`allowNegativeStock`, the register's `unless_policy`
-//! flag, only where the scope of the register allows it; for `stock`, a retail warehouse;
-//! `ReadCtx::negative_allowed_on`), a shortage is written off without layers (no batch). The
-//! receipt that covers it later keeps the covered units in its batch of the register, apart from
-//! the layers of the costing.
+//! **Exceptions.** A «batch» that never had a quantity on the key is no layer: an amount without
+//! quantity typed by hand that names no batch when the key has no layer (or by the average
+//! method) — the provider adds it to the key, `engine.stock_zero_qty_zero_amount` judges the key. With a
+//! layer such an amount goes to the newest batch, and the movement names it (the register side of
+//! `stock`, `CostingProvider::newest_batch`). A key where the policy allows a negative balance on the
+//! date of the moment (`allowNegativeStock`, the register's `unless_policy` flag; `ReadCtx::negative_allowed_on`):
+//! a shortage is written off without layers (no batch) and the receipt that covers it later keeps
+//! the covered units in its batch of the register, apart from the layers of the costing.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
@@ -427,7 +426,10 @@ impl Invariant for BatchNonnegative {
             if breach.qty.is_zero() && !had_quantity(ctx, v, &doc.org, &key)? {
                 continue;
             }
-            if negative_allowed_on(ctx, v, &doc.org, &key, breach.moment.date)? {
+            if ctx
+                .read
+                .negative_allowed_on(v.register, &doc.org, breach.moment.date)?
+            {
                 continue;
             }
             out.push(finding(ctx, v, def, &key, &breach));
@@ -453,24 +455,6 @@ fn had_quantity(
         }
     }
     Ok(false)
-}
-
-/// Whether the policy of the organization on `date` lets the key of the batch go negative, by the
-/// same rule as the control of the books and the costing (`ReadCtx::negative_allowed_on`: for
-/// `stock`, only on a retail warehouse).
-fn negative_allowed_on(
-    ctx: &CheckCtx<'_>,
-    v: &ValuedRegister,
-    org: &kernel::Id,
-    key: &BatchKey,
-    date: chrono::NaiveDate,
-) -> Result<bool> {
-    let mut dims = serde_json::Map::new();
-    for (d, value) in v.location.iter().zip(&key.location) {
-        dims.insert(d.to_string(), json!(value));
-    }
-    dims.insert(v.item.to_string(), json!(key.item));
-    ctx.read.negative_allowed_on(v.register, org, date, &dims)
 }
 
 fn finding(

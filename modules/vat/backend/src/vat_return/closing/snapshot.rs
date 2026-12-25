@@ -19,7 +19,7 @@ use engine::closing::{ClosingSnapshot, ClosingSnapshots};
 use engine::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use crate::vat_return::domain::lines::L19_1;
+use crate::vat_return::domain::lines::{L9, L16, L17, L19_1};
 use crate::vat_return::queries::declaration;
 
 /// Key of the figures in the snapshot and in a month of the impact report.
@@ -163,6 +163,16 @@ fn parse(v: Option<&Value>) -> Option<VatFigures> {
     // saturate: a stored snapshot of another shape (from an older version) counts as no figures
     // (see the doc above)
     v.and_then(|v| serde_json::from_value(v.clone()).ok())
+}
+
+/// Line 9 less line 17 without the negative value carried in (line 16) of the return kept with the
+/// closed month `period`; `None`: the month is not closed or has no return.
+pub(crate) fn net_of_closed(ctx: &ReadCtx<'_>, org: &Id, period: Period) -> Result<Option<Amount>> {
+    let kept = engine::closing::kept_figures(ctx, org, period, SNAPSHOT_KEY)?;
+    Ok(parse(kept.as_ref()).and_then(|f| {
+        let vat = |line: &str| f.lines.get(line).map(|l| l.vat);
+        Some(vat(L9.as_str())? - vat(L17.as_str())? + vat(L16.as_str())?)
+    }))
 }
 
 /// The `compare` of the hook: the changed lines of two stored snapshots as the month of the

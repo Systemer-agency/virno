@@ -43,7 +43,7 @@ use crate::platform::policy::{
     OptionClass, Policy, PolicyIssues, PolicyOrderSection, normalize_flat_keys, read_section,
 };
 use crate::policy::PolicySection;
-use crate::typed::DocFields;
+use crate::typed::{DocFields, FieldEnum};
 
 /// Reading the typed accounting policy (`ctx.policy(org, date)`).
 pub trait PolicyReadExt {
@@ -1127,6 +1127,11 @@ impl AccountingPolicy {
         }
     }
 
+    /// Whether the record itself sets the top-level key `key` (not a default of the metadata).
+    pub(crate) fn sets(&self, key: &str) -> bool {
+        self.extra.get(key).is_some_and(|v| !v.is_null())
+    }
+
     /// Writes the section `T` (for the wizard of a new organization, a template or an import): its
     /// options as `T` writes them, in the nested form of the record. Keys of the section that `T`
     /// does not know are kept.
@@ -1216,8 +1221,25 @@ pub const TAX_SECTION: &str = TaxOptions::KEY;
 /// The title of [`TAX_SECTION`] on the policy form and in the order on the accounting policy.
 pub const TAX_SECTION_LABEL: &str = "Податки";
 
+/// How the income of a nonresident natural person from the sale of movable property is taxed (the
+/// option `tax.nonresidentMovableSale`; п. 173.6 ПКУ: «згідно з цією статтею в порядку,
+/// встановленому для резидентів, за ставкою, визначеною у пункті 167.1»). The words can be read both
+/// ways, and no clarification speaks of the first sale of a car by a nonresident.
+#[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NonresidentMovableSale {
+    /// The default: the rate of п. 167.1 (18 %) and the military levy of every sale. The tax agent
+    /// risks nothing; a nonresident who holds the relief to be his claims the tax back himself.
+    #[value(code = "GENERAL_RATE", label = "18 % з кожного продажу")]
+    GeneralRate,
+    /// The relief of п. 173.2 on the terms of a resident, and the rate of п. 167.1 in every other
+    /// case (ЗІР 103.21 № 39418 reads п. 172.9, worded alike, so for real estate). If an audit reads
+    /// п. 173.6 otherwise, the tax, the fine and the penalty are the enterprise's.
+    #[value(code = "RESIDENT_RELIEF", label = "Пільги як резидентові")]
+    ResidentRelief,
+}
+
 /// The options of the section «Податки» (`policy.tax.*`), read by
-/// `crate::calendar::PaymentCount::of_policy`.
+/// `crate::calendar::PaymentCount::of_policy` and [`crate::movable_sale`].
 #[derive(DocFields, PolicySection, Debug, Clone, PartialEq)]
 #[policy(section = "tax")]
 pub struct TaxOptions {
@@ -1231,6 +1253,15 @@ pub struct TaxOptions {
     // ст. 1): numbered, not printed.
     #[option(org_setting, amounts)]
     pub payment_due_from_moved_deadline: bool,
+    // A hint of the form and not notes of the values: the order prints the notes, and what the
+    // enterprise risks is not a text for its order.
+    #[field(
+        label = "Продаж рухомого майна фізичною особою — нерезидентом",
+        hint = "18 % з кожного продажу (типово) — податковий агент не ризикує; нерезидент, який вважає пільгу своєю, повертає податок сам. Пільги п. 173.2 як резидентові — перший за рік продаж автомобіля не оподатковується; якщо перевірка читає п. 173.6 інакше, податок, штраф 10 % і пеня — на підприємстві",
+        default_value(json!(NonresidentMovableSale::GeneralRate.code()))
+    )]
+    #[option(tax_choice)]
+    pub nonresident_movable_sale: NonresidentMovableSale,
 }
 
 /// Section 16 of the order, «Податки». Its option sets the day from which the 10 days to pay after
@@ -1238,14 +1269,24 @@ pub struct TaxOptions {
 /// either way). It governs the payment terms of the single tax, of taxes on income accrued but not
 /// paid (пп. 168.1.5), of the tax on withdrawn capital, of the environmental tax and of rent, so it
 /// is the same for every organization. A tax payment term is not an element of the accounting
-/// policy (Закон № 996-XIV ст. 1), so the clause is numbered but not printed, and the section has
-/// no printed clause.
+/// policy (Закон № 996-XIV ст. 1), so clause 16.1 is numbered but not printed. Clause 16.2 is a
+/// decision of the taxpayer: the order prints it in its block of tax decisions, and the section
+/// itself has no clause of its own to print.
 fn register_tax_section(app: &mut CoreBuilder<'_>) {
-    app.policy(crate::app::Policy::section(
-        PolicyOrderSection::new(TAX_SECTION, 16, TAX_SECTION_LABEL).printed(false),
-    ));
-    app.policy(crate::app::Policy::typed::<TaxOptions>(|_, f| {
-        f.clause(1).norm("ПКУ", "п. 57.1 абз. 1, п. 49.20").into()
+    app.policy(crate::app::Policy::section(PolicyOrderSection::new(
+        TAX_SECTION,
+        16,
+        TAX_SECTION_LABEL,
+    )));
+    let options = TaxOptions::F;
+    app.policy(crate::app::Policy::typed::<TaxOptions>(move |_, f| {
+        if f.name == options.nonresident_movable_sale.name() {
+            f.clause(2)
+                .norm_verified("ПКУ", "п. 173.6, 173.2", 2026, 12, 24)
+                .into()
+        } else {
+            f.clause(1).norm("ПКУ", "п. 57.1 абз. 1, п. 49.20").into()
+        }
     }));
 }
 
@@ -1339,11 +1380,8 @@ fn core_options() -> Vec<crate::platform::policy::NumberedOption> {
         ),
         FieldMeta::boolean("allowNegativeStock", "Дозволити від'ємні залишки запасів")
             .default_value(json!(false))
-            .hint("Діє лише на складах виду «Роздрібний» і в магазинах: на оптовому складі документ, що списує більше за залишок, не проводиться за будь-якої політики. Продавати можна лише товари, відображені в обліку (Закон № 265/95-ВР, ст. 3 п. 12)")
+            .hint("Діє на всіх складах. На кінець звітного періоду від'ємних залишків бути не повинно. У роздріб продають лише товари, відображені в обліку (Закон № 265/95-ВР, ст. 3 п. 12)")
             .clause(2)
-            // A negative balance is possible only in retail, so the option is meaningless to an
-            // organization without it.
-            .applies(crate::Visibility::flag(crate::ProfileFlag::HasRetail))
             // A control of the program, not an element of the policy: the cost written off comes
             // out the same once the receipt arrives (costing recalculates the issue).
             .class(OptionClass::OrgSetting)
@@ -1361,45 +1399,6 @@ fn core_options() -> Vec<crate::platform::policy::NumberedOption> {
     ]
 }
 
-/// The typical accounting policy of a new organization and the details of its approval: whoever
-/// creates an organization — the wizard, `catalog.save`, a demo template, an import — its policy is
-/// recorded from the first day of accounting (`accountingStartDate`; without it — from the earliest
-/// date), so the accountant sees it on «Облікова політика» and changes it before the first document
-/// instead of the program silently using the defaults. The policy is an administrative document of
-/// the enterprise (Закон № 996-XIV ст. 8 ч. 5; МР № 635 п. 1.3): the number and the date of the
-/// order are details of the record (empty — «типова, не затверджена наказом»; no order is needed
-/// before the first document). A version from a day other than 1 January of an organization that
-/// has an earlier one is a change during the year (НП(С)БО 6 п. 9, пп. 10–14): allowed, with a
-/// warning that names its ground (`changeGround`); a closed period is refused by `policy.set`
-/// itself. Whether the control key of `stock` (`warehouse`, `item`) is on a warehouse of the kind
-/// «Роздрібний» — the scope of `allowNegativeStock` ([`crate::AppBuilder::negative_scope`]).
-fn retail_warehouse(
-    ctx: &ReadCtx<'_>,
-    _org: &Id,
-    dims: &serde_json::Map<String, Value>,
-) -> crate::Result<bool> {
-    // A key without a warehouse (null in the ledger control, "" in the closing checks, which read
-    // the dimension as text) is not a retail warehouse, so the control stays.
-    let Some(text) = dims
-        .get("warehouse")
-        .and_then(Value::as_str)
-        .filter(|t| !t.is_empty())
-    else {
-        return Ok(false);
-    };
-    let id = Id::parse(text)
-        .map_err(|_| Error::internal(format!("ключ залишку без складу: «{text}»")))?;
-    Ok(match ctx.catalog_item_opt(&id)? {
-        Some(w) => {
-            w.data_draft::<crate::accounting::catalogs::WarehouseData>()
-                .strict()?
-                .kind
-                == Some(crate::accounting::catalogs::WarehouseKind::Retail)
-        }
-        None => false,
-    })
-}
-
 /// A derived flag of an organization's profile: some version of its accounting policy allows
 /// negative stock (`allowNegativeStock`). Only then may a `stock` or `retail.stock` balance go
 /// below zero, because the registers reject it otherwise (`unless_policy("allowNegativeStock")`).
@@ -1409,10 +1408,6 @@ fn retail_warehouse(
 pub const NEGATIVE_STOCK_ALLOWED: &str = "negativeStockAllowed";
 
 pub(crate) fn register(app: &mut CoreBuilder<'_>) {
-    // Temporary: `allowNegativeStock` lifts the control of `stock` only on a retail warehouse. A
-    // negative balance is possible only in retail; no norm allows it anywhere, and the only direct
-    // ban concerns retail (Закон № 265/95-ВР ст. 3 п. 12)
-    app.negative_scope(crate::accounting::stock::register::STOCK, retail_warehouse);
     // The derived flag of the profile [`NEGATIVE_STOCK_ALLOWED`].
     app.org_profile_hook(|ctx, org, profile| {
         // The flag of the accounting core (a field of the typed record) in any edition; an edition
@@ -1637,10 +1632,12 @@ mod tests {
         let mut p = AccountingPolicy::default();
         p.set_section(&TaxOptions {
             payment_due_from_moved_deadline: true,
+            nonresident_movable_sale: NonresidentMovableSale::ResidentRelief,
         });
         let stored = serde_json::to_value(&p).unwrap();
         let section = stored[TaxOptions::KEY].as_object().unwrap();
-        assert_eq!(section.len(), 1, "{stored}");
+        assert_eq!(section.len(), 2, "{stored}");
+        assert_eq!(section["nonresidentMovableSale"], "RESIDENT_RELIEF");
         assert_eq!(
             section[TaxOptions::F.payment_due_from_moved_deadline.name()],
             Value::Bool(true)

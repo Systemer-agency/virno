@@ -147,6 +147,9 @@ impl Report for IncomeExpenseBook {
             payer_line(ctx, &org, &t, year)?,
             BookRow::columns(),
         );
+        r.notices(crate::queries::commission_twice::notices(
+            ctx, &org, from, to,
+        )?);
         let names = ctx.names();
         let mut lines: Vec<(Moment, ReportRow, [Amount; 5])> = Vec::new();
         for m in income::income_rows(ctx, &org, from, to)? {
@@ -190,7 +193,7 @@ impl Report for IncomeExpenseBook {
                 .after(MomentBound::start_of_day(from))
                 .through(MomentBound::end_of_day(to)),
         )? {
-            let rec = ExpenseRecord::from_reg_row(&m.row)?;
+            let rec = ExpenseRecord::from_movement(&m)?;
             // saturate: a document without a title (deleted) shows blank
             let title = ctx.document_title(&m.recorder_id)?.unwrap_or_default();
             let (e, ev) = (rec.amount, rec.vat);
@@ -211,7 +214,7 @@ impl Report for IncomeExpenseBook {
                         // saturate: a payment without a payee (a bank fee) has an empty cell
                         .unwrap_or_default(),
                 )
-                .cell("kind", rec.kind.label())
+                .cell("kind", expense_label(&rec, &names))
                 .drill_row("documents", &["expense"], &Drill::document(m.recorder_id));
             lines.push((
                 m.moment,
@@ -311,7 +314,8 @@ fn excess_kind(kind: IncomeKind) -> &'static str {
         | IncomeKind::Other
         | IncomeKind::FreeGoods
         | IncomeKind::Refund
-        | IncomeKind::Passive => "перевищення обсягу доходу (пп. 1 п. 293.4 ПКУ)",
+        | IncomeKind::Passive
+        | IncomeKind::AgentFee => "перевищення обсягу доходу (пп. 1 п. 293.4 ПКУ)",
     }
 }
 
@@ -366,6 +370,9 @@ fn form_405_income(
         Form405IncomeRow::columns(),
     );
     let (from, to) = year_range(year);
+    r.notices(crate::queries::commission_twice::notices(
+        ctx, org, from, to,
+    )?);
     let mut days: BTreeMap<Date, Day> = BTreeMap::new();
     for m in income::income_rows(ctx, org, from, to)? {
         let rec = income::record(&m)?;
@@ -391,7 +398,8 @@ fn form_405_income(
                 | IncomeKind::Manual
                 | IncomeKind::NonMonetary
                 | IncomeKind::Violation
-                | IncomeKind::Passive,
+                | IncomeKind::Passive
+                | IncomeKind::AgentFee,
                 false,
             ) => day.add("i2", amount),
         }
@@ -410,6 +418,18 @@ fn form_405_income(
         row.cell("i9", d.kinds.join("; "))
     });
     Ok(r)
+}
+
+/// The kind of an expense in the book; the depreciation names its object (пп. 177.4.8 ПКУ).
+fn expense_label(rec: &ExpenseRecord, names: &engine::Names) -> String {
+    match rec.asset {
+        Some(asset) => format!(
+            "{}: {}",
+            rec.kind.label(),
+            names.get(&asset.id().to_string())
+        ),
+        None => rec.kind.label().to_string(),
+    }
 }
 
 /// Розділ II «Витрати» of the form № 405, by the date of the payment: гр. 2–3 are the kinds and the
@@ -461,7 +481,10 @@ fn form_405_expenses(
             ExpenseKind::Salary => day.add("e4", amount),
             ExpenseKind::Taxes if withheld => day.add("e4", amount),
             ExpenseKind::Taxes if tax == Tax::ESV.code() => day.add("e5", amount),
-            ExpenseKind::Taxes | ExpenseKind::Fees | ExpenseKind::Other => day.add("e7", amount),
+            ExpenseKind::Taxes
+            | ExpenseKind::Fees
+            | ExpenseKind::Depreciation
+            | ExpenseKind::Other => day.add("e7", amount),
         }
     }
     day_rows(&mut r, year, &days, |date, d, style| {

@@ -142,6 +142,22 @@ pub struct GphContractData {
         hint = "Порожньо — закінчення строку (п. 2 ч. 3 ст. 18 Закону № 1667-IX). У Д5 (графа 17) — формулювання закону з посиланням на пункт; «Строк по» — дата припинення"
     )]
     pub gig_termination: Option<GigTermination>,
+    /// The working days of the annual paid break of a gig specialist: the contract may give more
+    /// than ч. 4 ст. 21 Закону № 1667-IX.
+    #[field(
+        label = "Щорічна перерва, робочих днів",
+        visible_when(Condition::field_in(Self::F.kind, &[GphContractKind::Gig.code()])),
+        hint = "Порожньо — за законом: 17 робочих днів (ч. 4 ст. 21 Закону № 1667-IX)"
+    )]
+    pub break_days: Option<kernel::WorkingDays>,
+    /// The months of continuous work the right to the break comes after: the contract may set a
+    /// shorter term (ч. 5 ст. 21).
+    #[field(
+        label = "Право на перерву через, міс.",
+        visible_when(Condition::field_in(Self::F.kind, &[GphContractKind::Gig.code()])),
+        hint = "Порожньо — за законом: після шести місяців безперервної роботи (ч. 5 ст. 21 Закону № 1667-IX); 0 — одразу"
+    )]
+    pub break_after_months: Option<i64>,
     #[field(
         label = "Ціна договору (тверда сума)",
         hint = "Порожньо — оплата за актами за тарифом"
@@ -210,7 +226,15 @@ impl CatalogType for GphContractCatalog {
         .data_of::<GphContractData>()
         // groups; the kind, the contractor, the number, the date and the subject are the contract
         // itself
-        .facet("Строки", &[f.from.name(), f.to.name()])
+        .facet(
+            "Строки",
+            &[
+                f.from.name(),
+                f.to.name(),
+                f.break_days.name(),
+                f.break_after_months.name(),
+            ],
+        )
         // The termination ground is not filled in when a contract is created.
         .facet("Припинення", &[f.gig_termination.name()])
         .facet("Розрахунки", &[f.price.name(), f.payment_order.name()])
@@ -330,6 +354,25 @@ impl CatalogInvariants for GphContract {
             errors.push(FieldError::new(
                 path(f.to.name()),
                 "Строк договору закінчується раніше, ніж починається",
+            ));
+        }
+        // ч. 4 ст. 21 Закону № 1667-IX: the contract may only give a longer break
+        if let Some(days) = d.break_days
+            && let Some(date) = d.date
+            && let Some(min) = crate::payroll::model::norms::GIG_BREAK_DAYS.on(ctx, date)?
+            && days.get() < i64::from(min)
+        {
+            errors.push(FieldError::new(
+                path(f.break_days.name()),
+                format!("Щорічна перерва гіг-спеціаліста — не менше {min} робочих днів (ч. 4 ст. 21 Закону № 1667-IX)"),
+            ));
+        }
+        if let Some(months) = d.break_after_months
+            && months < 0
+        {
+            errors.push(FieldError::new(
+                path(f.break_after_months.name()),
+                "Кількість місяців не може бути від'ємною; 0 — право на перерву одразу",
             ));
         }
         if let Some(p) = d.price

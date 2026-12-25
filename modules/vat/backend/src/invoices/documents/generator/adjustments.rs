@@ -331,7 +331,13 @@ pub(crate) fn adjustment_drafts(
     let source = ctx.document(&source_id)?;
     let reason = decrease_reason(step);
     let mut remaining = amount;
-    let invoices = invoices_for_decrease(ctx, org, key, &source, step.group.moment.date, drafts)?;
+    let mut drafts = drafts.to_vec();
+    for e in &step.group.events {
+        if let (EventKind::Return, Some(day)) = (e.kind, e.sale_date) {
+            drafts.extend(super::lookup::daily_drafts(ctx, org, day)?);
+        }
+    }
+    let invoices = invoices_for_decrease(ctx, org, key, &source, step.group.moment.date, &drafts)?;
     let mut open: Vec<Amount> = Vec::with_capacity(invoices.len());
     for ti in &invoices {
         open.push(open_amount(ctx, ti, None)?.max_of(Amount::ZERO));
@@ -408,16 +414,17 @@ pub(crate) fn adjustment_drafts(
     // The source rows of a decrease carry no unit codes into the adjustment, because a changed sale
     // names the units that stayed, not those that went. The accountant states the codes of the
     // adjusted units, otherwise the adjustment warns.
-    let own = without_codes(if retail {
+    let own = if retail {
+        // A return row of a Z-report names the very units that came back.
         templates_of_table(ctx, &source, "returns", standard)?
     } else {
         // Takes the lines that the source's module gives: for a price change, only the rows that
         // changed, each by its change.
-        match supply_templates(ctx, ctx.app(), &source)? {
+        without_codes(match supply_templates(ctx, ctx.app(), &source)? {
             Some(lines) => lines,
             None => templates_of(ctx, &source, standard)?,
-        }
-    });
+        })
+    };
     let mut plans = Vec::new();
     // The share of the source rows' quantity that each adjustment of a split covers. An invoice
     // without the goods of the source (an advance invoice with a generic row) is adjusted by its
@@ -449,7 +456,7 @@ pub(crate) fn adjustment_drafts(
                     Ok(r.get_date("saleDate")? == Some(ti.date))
                 })?;
             }
-            without_codes(templates_of(ctx, &only, standard)?)
+            templates_of(ctx, &only, standard)?
         } else {
             Vec::new()
         };
@@ -499,7 +506,7 @@ pub(crate) fn adjustment_drafts(
         let rows = if split.is_some() {
             let mut rows = finish_rows_share(plan, share);
             if reason == AdjustmentReason::Price {
-                quantities_of_invoice(ctx, &ti, &mut rows)?;
+                quantities_of_invoice(ctx, &ti, &own, &mut rows)?;
             }
             rows
         } else {
@@ -508,7 +515,7 @@ pub(crate) fn adjustment_drafts(
             // price change takes the quantity of its row; a return takes the price of its row, and
             // the exchange rate of the return date changes only the revenue.
             match reason {
-                AdjustmentReason::Price => quantities_of_invoice(ctx, &ti, &mut rows)?,
+                AdjustmentReason::Price => quantities_of_invoice(ctx, &ti, &own, &mut rows)?,
                 // Under a contract in a foreign currency, the tax invoice states the hryvnias at
                 // the rate of its first event and the return those at the rate of the return date,
                 // so the rows take the price of the tax invoice. With a hryvnia contract, the price
@@ -634,15 +641,20 @@ pub(crate) fn pending_adjustment_for(
     Ok(None)
 }
 
-/// A price change corrects the price of the tax invoice row at its quantity (графи 9–10 of the РК,
-/// п. 23 Порядку № 1307: the row being corrected with «−» and the new row at the new price, with
-/// the same quantity). So in a split, the quantity of an adjustment row is the quantity of the
-/// current row of its invoice, not the share of the sale quantity rounded again (333,335 in the РК
-/// against 333,3333 in the ПН). The price is the change of the unit price that gives the row amount
-/// to the kopeck; if there is none, the row keeps what the share gave.
+/// A change of the price corrects the price of the row of the tax invoice at its quantity
+/// (графи 9–10 of the РК, п. 23 Порядку № 1307: the row being corrected with «−» and the new row
+/// at the new price, the same quantity): the quantity of a row of an adjustment of a split
+///  is the quantity of the current row of its invoice, not the share of the quantity of
+/// the sale rounded again (333,335 in the РК against 333,3333 in the ПН). The
+/// price is the change of the unit price the document of the change states (`own` — its rows), when
+/// the new price gives the new volume of the row of the invoice: 0,125 кг × (218,37 − 18,34) =
+/// 25,00, though 0,125 × 18,34 = 2,29 and the volumes differ by 27,30 − 25,00 = 2,30. Else the
+/// price that gives the amount of the row to the kopeck;
+/// otherwise the row keeps what the share gave.
 fn quantities_of_invoice(
     ctx: &dyn engine::BoundedReads,
     invoice: &Document,
+    own: &[Template],
     rows: &mut [Row],
 ) -> Result<()> {
     let (lines, _) =
@@ -661,7 +673,31 @@ fn quantities_of_invoice(
         let qty = crate::invoices::documents::rows::row_qty(line)?;
         // saturate: a blank amount in a row is zero, as the form shows it
         let amount = row.read(f.amount)?.map_or(Amount::ZERO, |a| a.amount());
-        if let Some(price) = crate::invoices::documents::rows::unit_price(amount, qty, None) {
+        let mut stated = own
+            .iter()
+            .filter(|t| t.item == Some(item.id()))
+            .map(|t| t.net_price.map(|p| doc_rows::InvoicePrice::of(p.decimal())));
+        // Two rows of the goods of the document of the change — which of them this one is of is not
+        // known.
+        let stated = match (stated.next().flatten(), stated.next()) {
+            (Some(change), None) if change.is_positive() => Some(change),
+            _ => None,
+        };
+        let of_row = row.read(f.price)?.filter(|p| p.is_positive());
+        let hint = stated.or(of_row);
+        // The decrease of the price from the current row of the invoice to the new one.
+        let agreed = match (line.read(f.price)?, line.read(f.amount)?, stated) {
+            (Some(before), Some(volume), Some(change)) => {
+                let after = before.value() - change.value();
+                (before.value() > change.value()
+                    && Amount::new(after * qty.value()) == volume.amount() - amount)
+                    .then_some(change)
+            }
+            _ => None,
+        };
+        if let Some(price) =
+            agreed.or_else(|| crate::invoices::documents::rows::unit_price(amount, qty, hint))
+        {
             doc_rows::set(row, f.qty, qty);
             doc_rows::set(row, f.price, price);
         }

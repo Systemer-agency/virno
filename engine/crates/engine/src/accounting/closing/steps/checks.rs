@@ -146,16 +146,7 @@ impl ClosingStep for PeriodChecks {
             let item = row.dim("item").unwrap_or_default().to_string();
             // saturate: a row of the register without a warehouse is a key without one
             let warehouse = row.dim("warehouse").unwrap_or_default().to_string();
-            // The policy allows a negative balance only on a retail warehouse.
-            let allow_negative = read.negative_allowed_on(
-                "stock",
-                org,
-                period.last_day(),
-                &serde_json::Map::from_iter([
-                    ("warehouse".to_string(), serde_json::json!(warehouse)),
-                    ("item".to_string(), serde_json::json!(item)),
-                ]),
-            )?;
+            let allow_negative = read.negative_allowed_on("stock", org, period.last_day())?;
             let message = format!(
                 "Від'ємний залишок «{}» на складі «{}»: {} (сума {})",
                 names.get(&item),
@@ -279,16 +270,7 @@ impl ClosingStep for PeriodChecks {
                 names.get(&dim(span, "warehouse")),
                 crate::accounting::format::qty(*min)
             );
-            // The policy allows a negative balance only on a retail warehouse.
-            let allow_negative = read.negative_allowed_on(
-                "stock",
-                org,
-                span.from,
-                &serde_json::Map::from_iter([
-                    ("warehouse".to_string(), json!(dim(span, "warehouse"))),
-                    ("item".to_string(), json!(item)),
-                ]),
-            )?;
+            let allow_negative = read.negative_allowed_on("stock", org, span.from)?;
             // The policy decides the kind: two codes, each with its condition.
             let code = if allow_negative {
                 EngineClosingNotice::NegativeStockWithinMonth

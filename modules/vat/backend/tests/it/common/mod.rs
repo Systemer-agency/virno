@@ -150,6 +150,7 @@ fn z_supply_lines(
             weight: kernel::Exact::from(gross),
             rate: rate.to_string(),
             unit_codes: kernel::values::unit_codes::UnitCodes::EMPTY,
+            returned_codes: kernel::values::unit_codes::UnitCodes::EMPTY,
             unit_codes_confirmed: false,
             change,
             free: false,

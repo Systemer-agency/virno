@@ -1,10 +1,13 @@
-//! The buyer's consolidated tax invoice «на себе» for a refund of a prepayment past the term: the
-//! supplier refunds the prepayment, its tax invoice on the advance is older than 1095 days, and no
-//! adjustment to it can be registered (п. 192.1 абз. 2 ПКУ). Under the policy option
-//! `vat.refundPastAdjustmentTerm` = `SELF_INVOICE` (the default), the buyer then charges the
-//! liabilities by the mechanism of п. 198.5 ПКУ on the VAT that the credit of the advance held in
-//! the part refunded, and registers his own tax invoice (ЗІР 101.15 № 41571, an auxiliary source;
-//! line 4.1 of the return — Порядок № 21 розд. V п. 3 пп. 5).
+//! The consolidated tax invoice of the buyer «на себе» of a payable written off (the option
+//! `vat.payableWriteOffLiability` = `SELF_INVOICE`, the default: ЗІР 101.24 № 43482,
+//! `vat_return::queries::declaration::write_off`; booked by the calculator `vat.line15`, Дт 949
+//! Кт 641) and of a refund of a prepayment past the term:
+//! the supplier refunds the prepayment, its tax invoice on the advance is older than 1095
+//! days and no adjustment to it can be registered (п. 192.1 абз. 2 ПКУ); under the policy option
+//! `vat.refundPastAdjustmentTerm` = `SELF_INVOICE` (the default) the buyer charges the liabilities
+//! by the mechanism of п. 198.5 ПКУ on the VAT the credit of the advance held in the part refunded
+//! and registers his own tax invoice (ЗІР 101.15 № 41571, an auxiliary source; line 4.1 of the
+//! return — Порядок № 21 розд. V п. 3 пп. 5).
 //!
 //! **The tax invoice.** One per month, dated its last day (п. 198.5 ПКУ: «не пізніше останнього дня
 //! звітного (податкового) періоду»; Порядок № 1307 п. 11: the consolidated tax invoice, the
@@ -36,8 +39,8 @@ use crate::model::reasons::ReasonType;
 use crate::vat_return::queries::declaration::line15;
 
 impl Generator<'_, '_> {
-    /// Draws up the consolidated tax invoice of type 13 «на себе» for the refunds of a prepayment
-    /// past the term of `period` ([`line15::self_invoice_parts`]). A refund that already has one is
+    /// The consolidated tax invoice of type 13 «на себе» of the refunds of a prepayment past the
+    /// term and of the payables written off of `period` ([`line15::self_invoice_parts`]). A refund that already has one is
     /// skipped with a reason.
     pub(super) fn refund_self_invoice(&mut self, period: Period) -> Result<()> {
         let parts = line15::self_invoice_parts(self.ctx, &self.org, period)?;
@@ -47,7 +50,8 @@ impl Generator<'_, '_> {
         let rates = engine::vat::VatRates::on(self.ctx, period.last_day())?;
         let mut rows = Vec::new();
         let mut sources: Vec<Id> = Vec::new();
-        let mut labels: Vec<String> = Vec::new();
+        let mut refunds: Vec<String> = Vec::new();
+        let mut write_offs: Vec<String> = Vec::new();
         for (_, part) in parts {
             let existing: Vec<Document> = super::lookup::kept(
                 existing_for(self.ctx, &self.org, TAX_INVOICE, &AnyDocRef(part.recorder))?,
@@ -56,7 +60,12 @@ impl Generator<'_, '_> {
             if let Some(first) = existing.first() {
                 self.result.skipped.push(Skipped {
                     reason: format!(
-                        "Зведену ПН «на себе» за поверненням передоплати (п. 198.5 ПКУ) уже складено: {}",
+                        "Зведену ПН «на себе» за {} (п. 198.5 ПКУ) уже складено: {}",
+                        if part.written_off {
+                            "списанням кредиторської заборгованості"
+                        } else {
+                            "поверненням передоплати"
+                        },
                         first.number
                     ),
                     source_document: part.recorder,
@@ -81,15 +90,15 @@ impl Generator<'_, '_> {
             let reference = format!("{} № {number}", ua_date(drawn_on(&invoice)?));
             let templates = invoice_templates(&invoice)?;
             let first_row = rows.len();
-            // The part refunded is the credit of the registration, and its sums come only from its
-            // rows: a registration without rows has no credit to refund, so its rows are always
-            // there. In type 13, графа 2 names the nomenclature of the supplier (Порядок № 1307
-            // п. 16 пп. 1 абз. 5), so a row without it would not do.
+            // The part refunded or written off is the credit of the registration, and its sums come
+            // only from its rows: a registration without rows has no credit to refund, so its rows
+            // are always there — графа 2 of type 13 names the nomenclature of the supplier (Порядок
+            // № 1307 п. 16 пп. 1 абз. 5), a row without it would not do.
             let names: Vec<String> = templates.iter().map(|t| t.description.clone()).collect();
-            // For the goods of the supplier's tax invoice that the refund takes back, the price is
-            // that of their row and the quantity of the part is base / price (Порядок № 1307 п. 16,
-            // графи 6, 7, `share_qty_price`): 50 × 100,00 with 0,4 returned gives 20 × 100,00 =
-            // 2 000,00.
+            // The part of the goods of the supplier's tax invoice the refund takes back (the
+            // write-off leaves unpaid): the price of its row, the quantity of the part — base /
+            // price (Порядок № 1307 п. 16, графи 6, 7, `share_qty_price`): 50 × 100,00, повернуто
+            // 0,4 — 20 × 100,00 = 2 000,00.
             let whole = templates.iter().fold(Exact::ZERO, |s, t| s + t.weight);
             let share = Exact::from(part.base + part.vat)
                 .checked_div(whole)
@@ -119,7 +128,12 @@ impl Generator<'_, '_> {
             if !sources.contains(&part.recorder) {
                 sources.push(part.recorder);
             }
-            labels.push(format!(
+            if part.written_off {
+                &mut write_offs
+            } else {
+                &mut refunds
+            }
+            .push(format!(
                 "ПН № {number} від {} — база {}, ПДВ {}",
                 ua_date(drawn_on(&invoice)?),
                 money(part.base),
@@ -147,10 +161,23 @@ impl Generator<'_, '_> {
                 .map(|d| engine::typed::Link::new(*d))
                 .collect(),
         );
+        let mut reasons = Vec::new();
+        if !refunds.is_empty() {
+            reasons.push(format!(
+                "повернення передоплати за ПН, складеною понад 1095 днів тому — зобов'язання за механізмом п. 198.5 ПКУ (ЗІР 101.15 № 41571): {}",
+                refunds.join("; ")
+            ));
+        }
+        if !write_offs.is_empty() {
+            reasons.push(format!(
+                "списання кредиторської заборгованості, ПДВ з якої був у податковому кредиті — зобов'язання за механізмом п. 198.5 ПКУ (ЗІР 101.24 № 43482): {}",
+                write_offs.join("; ")
+            ));
+        }
         doc.comment = format!(
-            "Зведена ПН «на себе» за {}: повернення передоплати за ПН, складеною понад 1095 днів тому — зобов'язання за механізмом п. 198.5 ПКУ (ЗІР 101.15 № 41571): {}",
+            "Зведена ПН «на себе» за {}: {}",
             period.label_ua(),
-            labels.join("; ")
+            reasons.join("; ")
         );
         *doc.rows_mut(ROWS) = rows;
         self.save(doc)

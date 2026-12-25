@@ -41,6 +41,12 @@ pub enum IncomeKind {
     Refund,
     #[value(code = "PASSIVE", label = "Пасивний дохід (не включається)")]
     Passive,
+    /// The fee a commission agent withheld from the proceeds.
+    #[value(
+        code = "AGENT_FEE",
+        label = "Винагорода, утримана комісіонером з виручки"
+    )]
+    AgentFee,
 }
 
 impl IncomeKind {
@@ -53,7 +59,8 @@ impl IncomeKind {
             | IncomeKind::FreeGoods
             | IncomeKind::Manual
             | IncomeKind::NonMonetary
-            | IncomeKind::Violation => true,
+            | IncomeKind::Violation
+            | IncomeKind::AgentFee => true,
             IncomeKind::Refund | IncomeKind::Passive => false,
         }
     }
@@ -204,6 +211,8 @@ impl IncomeBookMatchesReceipts {
                 Class::NotIncome(_) | Class::Expense(_) | Class::Ignore | Class::NeedsDecision => {}
             }
         }
+        // The proceeds of a commission agent that came by no money: the withheld fee, an offset.
+        expected += income::commission_income(ctx, org, t, from, to)?;
         // The records of the calculator from the money (not the manual records of the book).
         let mut stored = Amount::ZERO;
         let mut stored_passive = Amount::ZERO;
@@ -281,7 +290,11 @@ impl Invariant for IncomeBookMatchesReceipts {
             .outcome(Outcome::Business)
             .since("0.5.0")
             .cost(Cost::PerOrgPeriod)
-            .registers(&[INCOME, engine::cash::nature::REGISTER])
+            .registers(&[
+                INCOME,
+                engine::cash::nature::REGISTER,
+                crate::registers::INCOME_SRC,
+            ])
             .legal_paths(&["fop.income_entry", "month_closing"])
             .violation_scenario("fop/an-income-book-that-differs-from-the-money-stops-the-closing")
     }
@@ -489,13 +502,22 @@ impl Invariant for NonCashSettlement {
             for d in docs {
                 // saturate: a document without a title (deleted) shows blank
                 let title = ctx.read.document_title(&d.id)?.unwrap_or_default();
+                // An offset with a commission agent is in the book already, by the calculator.
+                // A notice of one party is booked on the day it is received, not on its own date.
+                let booked = ctx.read.recorder_movements(&d.id)?.iter().any(|m| {
+                    m.register == INCOME && m.source == crate::calculators::fop_income::CALC
+                });
                 out.push(
                     Finding::new(format!("«{title}» — розрахунок у негрошовій формі"))
                         .document(d.id)
                         .key(json!({"document": d.id}))
                         .at(d.date)
-                        .cause(format!("Платник єдиного податку проводить розрахунки за відвантажені товари (роботи, послуги) виключно в грошовій формі (п. 291.6 ПКУ); дохід у негрошовій формі оподатковується {rate}"))
-                        .fix("Перевірте операцію; за потреби відобразіть дохід документом «Запис доходу (вручну)» з видом «Дохід у негрошовій формі»")
+                        .cause(format!("Платник єдиного податку проводить розрахунки за відвантажені товари (роботи, послуги) виключно в грошовій формі (п. 291.6 ПКУ); дохід у негрошовій формі оподатковується {rate}. Ставка не скасовує обов'язку перейти на загальну систему з першого числа місяця, наступного за кварталом, у якому це сталося (пп. 4 пп. 298.2.3 ПКУ; допоміжно — ЗІР 107.05 № 42252, 108.01.01 № 28195)"))
+                        .fix(if booked {
+                            "Дохід цього взаємозаліку вже в книзі обліку доходів; подайте заяву про перехід на загальну систему"
+                        } else {
+                            "Перевірте операцію; за потреби відобразіть дохід документом «Запис доходу (вручну)» з видом «Дохід у негрошовій формі»"
+                        })
                         .link(Link::Document { id: d.id }),
                 );
             }

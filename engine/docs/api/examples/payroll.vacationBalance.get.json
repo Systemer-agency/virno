@@ -2,8 +2,8 @@
   "method": "payroll.vacationBalance.get",
   "examples": [
     {
-      "name": "Залишок відпустки на 31.10.2026: належить 20 днів, використано 10, залишок 10",
-      "description": "Сценарій «Залишок відпустки на 31.10.2026: належить 20 днів, використано 10, залишок 10», крок 2",
+      "name": "Гіг-спеціаліст — відпустки немає",
+      "description": "Сценарій «Залишок відпустки гіг-спеціаліста й особи за договором ЦПХ — 0 днів, а не 20», крок 1 «Гіг-спеціаліст — відпустки немає»",
       "params": [
         {
           "name": "org",
@@ -11,7 +11,7 @@
         },
         {
           "name": "employee",
-          "value": "$zhuk"
+          "value": "$gig"
         },
         {
           "name": "date",
@@ -21,15 +21,15 @@
       "result": {
         "name": "result",
         "value": {
-          "countedDays": 304,
-          "entitled": 20,
-          "used": 10,
-          "unused": 10
+          "countedDays": 0,
+          "entitled": 0,
+          "used": 0,
+          "unused": 0
         }
       },
       "x-source": {
-        "case": "payroll/vacation-balance",
-        "step": 2,
+        "case": "payroll/vacation-balance-contractor-none",
+        "step": 1,
         "implicit": false
       }
     }

@@ -41,10 +41,10 @@ use chrono::NaiveDate;
 use kernel::{Id, Moment};
 use serde::Serialize;
 
-use crate::ctx::WriteCtx;
+use crate::ctx::{ReadCtx, WriteCtx};
 use crate::error::Result;
 use crate::platform::ledger::derived::{CalcScope, DerivedTx};
-use crate::platform::ledger::digest::recorder_digests;
+use crate::platform::ledger::digest::{org_digests_after, recorder_digests};
 
 /// A dirty register key: values of all dimensions `d1..dN` of the register.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -174,10 +174,12 @@ impl Reads {
 #[derive(Debug, Default)]
 pub struct CostingRegisters(pub Vec<&'static str>);
 
-/// The registers a calculator watches: [`Calculator::watches`] and, for the calculator that
-/// values costing requests, the valued registers ([`CostingRegisters`]).
+/// The registers a calculator watches: [`Calculator::watches`], those the ports of the application
+/// name ([`Calculator::watches_of_ports`]) and, for the calculator that values costing requests, the
+/// valued registers ([`CostingRegisters`]).
 pub fn watched<'a>(app: &'a crate::App, calc: &'a dyn Calculator) -> Vec<&'a str> {
     let mut out: Vec<&str> = calc.watches().to_vec();
+    out.extend(calc.watches_of_ports(app));
     if calc.values_costing_requests()
         && let Some(valued) = app.slot::<CostingRegisters>()
     {
@@ -225,6 +227,13 @@ pub trait Calculator: Send + Sync {
     }
     /// Registers whose changes trigger the calculator.
     fn watches(&self) -> &[&str];
+
+    /// The registers of other modules whose changes trigger it too, as their ports name them: an
+    /// application without such a module has no port and nothing to watch.
+    fn watches_of_ports(&self, app: &crate::App) -> Vec<&'static str> {
+        let _ = app;
+        Vec::new()
+    }
 
     /// Codes of the calculators that must run before this one in every round: it reads their
     /// results of the same round and is not re-triggered by them (see the module documentation).
@@ -284,6 +293,14 @@ pub trait Calculator: Send + Sync {
     /// equivalent check.
     fn verify(&self, tx: &mut DerivedTx<'_, '_>, org: &Id) -> Result<Vec<CalcDifference>> {
         verify_full(self, tx, org)
+    }
+
+    /// The last day whose rows a full recalculation is not compared with: a release changed a rule
+    /// of the calculator, and a database of an earlier release keeps its closed and filed periods
+    /// as the former rule wrote them ([`crate::rule_start::fixed_through`]). `None` (the default):
+    /// the whole history is compared.
+    fn verified_after(&self, _ctx: &ReadCtx<'_>, _org: &Id) -> Result<Option<NaiveDate>> {
+        Ok(None)
     }
 
     /// The entry point the engine uses: it gets every dirty key with the earliest moment at which
@@ -361,10 +378,11 @@ pub fn verify_full<C: Calculator + ?Sized>(
     // The engine's own work: the removal of the rows and the capture of the digests below are not a
     // calculator's writes.
     let tx = tx.raw();
-    // For the provider of the valuation, add the valued registers too (`watched`): their keys are
-    // recomputed like those of its own registers.
+    // For the provider of the valuation, add the valued registers too, and the registers the ports
+    // name (`watched`): their keys are recomputed like those of its own registers.
     let app = tx.app();
     let mut watched: BTreeSet<&str> = calc.watches().iter().copied().collect();
+    watched.extend(calc.watches_of_ports(app));
     if calc.values_costing_requests()
         && let Some(valued) = app.slot::<CostingRegisters>()
     {
@@ -384,7 +402,14 @@ pub fn verify_full<C: Calculator + ?Sized>(
     let Some(from) = tx.first_movement_date(org)? else {
         return Ok(Vec::new());
     };
+    // A changed rule keeps the rows of the fixed periods: only the later rows are compared.
+    let after = calc.verified_after(&tx.read(), org)?;
+    let later = |tx: &WriteCtx<'_>| match after {
+        Some(day) => org_digests_after(tx.conn(), org, day, keep).map(Some),
+        None => Ok(None),
+    };
     tx.probe(|tx| {
+        let was_later = later(tx)?;
         let ((), before) = tx.capturing(|tx| {
             tx.remove_source_rows(org, &code)?;
             let keys: Vec<(DimKey, Moment)> = tx
@@ -410,8 +435,18 @@ pub fn verify_full<C: Calculator + ?Sized>(
             })
         })?;
         let mut out = Vec::new();
+        let now_later = later(tx)?;
         for (recorder, was) in before {
-            let now = recorder_digests(tx.conn(), &recorder)?;
+            let (was, now) = match (&was_later, &now_later) {
+                (Some(was), Some(now)) => {
+                    let of = |later: &std::collections::BTreeMap<_, _>| {
+                        // saturate: a recorder without later rows has nothing to compare
+                        later.get(&recorder).cloned().unwrap_or_default()
+                    };
+                    (of(was), of(now))
+                }
+                _ => (was, recorder_digests(tx.conn(), &recorder)?),
+            };
             let sources: BTreeSet<&String> =
                 was.keys().chain(now.keys()).filter(|s| keep(s)).collect();
             let differ: Vec<String> = sources

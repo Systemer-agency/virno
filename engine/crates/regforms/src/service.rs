@@ -590,7 +590,8 @@ fn period_not_ended(
 ) -> Option<Notice> {
     let last = period.last_day();
     let today = ctx.today();
-    (deadline.is_some_and(|d| d > last) && today <= last).then(|| {
+    let after = deadline.is_some() && !crate::package::files_inside(period, deadline);
+    (after && today <= last).then(|| {
         let (label, today, last) = (
             period.label(),
             kernel::format_date_ua(today),

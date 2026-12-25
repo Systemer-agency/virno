@@ -507,7 +507,7 @@ fn fill(ctx: &ReadCtx<'_>, req: &FillRequest) -> Result<Filled> {
             decrease: None,
         };
         let fine = SelfCorrectionFine::of(ctx, req.state, req.today)?;
-        clarify(columns, years, prev, &fine, year);
+        clarify(columns, years, prev, &fine, year)?;
     }
     let mut filled = to_office_of(ctx, &community, Filled::new(f));
     for p in problems {

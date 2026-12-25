@@ -9,6 +9,7 @@ mod benefit;
 mod choice;
 mod closing;
 mod common;
+mod damaged;
 mod explain;
 mod explain_payments;
 mod explain_salary;

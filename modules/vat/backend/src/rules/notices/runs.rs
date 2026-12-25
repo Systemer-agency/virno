@@ -65,6 +65,20 @@ engine::notices! {
                 "Вкажіть «ПН придбання» в рядку документа або впишіть дату й номер податкової накладної придбання в графу 2 вручну",
             ),
         },
+        /// The consolidated tax invoices of ст. 199 divided between the types 08 and 09 without the
+        /// volumes by kind of the period of the share.
+        PartialUseKindsUnknown = "vat.partial_use_kinds_unknown" => NoticeSpec {
+            label: "Поділ ПЗ за ст. 199 ПКУ між ПН типу 08 і 09 — без обсягів року частки",
+            kind: NoticeKind::Warning,
+            condition: "Частку за попередній рік введено в обліковій політиці, у базі немає обсягів \
+                        неоподатковуваних операцій того року за видами (звільнені, не об'єкт)",
+            norm: NoticeNorm::law("Порядок № 1307", "п. 11"),
+            fix: Fix::field(
+                "vat.tax_invoice",
+                "goods.amount",
+                "Перевірте суми зведених ПН типу 09 і 08: їх ділять пропорційно обсягам кожного виду неоподатковуваних операцій за період частки",
+            ),
+        },
         /// A tax invoice to a nonresident outside an export made with the type 02 as for goods.
         NonresidentTypeGuessed = "vat.nonresident_type_guessed" => NoticeSpec {
             label: "Тип причини ПН нерезидентові вибрано як для товару",
@@ -194,6 +208,44 @@ engine::notices! {
                 "Складіть розрахунок коригування до ПН на аванс вручну",
             ),
         },
+        /// A tax invoice of the daily totals without the codes of its units, kept as a draft.
+        DailyTotalsWithoutUnitCodes = "vat.daily_totals_without_unit_codes" => NoticeSpec {
+            label: "ПН за щоденними підсумками без VIN-коду чи IMEI — чернетка",
+            kind: NoticeKind::Warning,
+            condition: "У ПН за щоденними підсумками (тип причини 11) є товар, для якого податкова \
+                        накладна містить VIN-код чи IMEI кожної одиниці, а кодів менше, ніж одиниць",
+            norm: NoticeNorm::law("ПКУ", "пп. «е» п. 201.1, п. 201.4"),
+            fix: Fix::document(
+                "vat.tax_invoice",
+                "Впишіть VIN-коди чи IMEI проданих одиниць у рядок Z-звіту або податкової накладної і проведіть її",
+            ),
+        },
+        /// An adjustment to a tax invoice that is still a draft, kept as a draft with it.
+        AdjustmentOfDraftInvoice = "vat.adjustment_of_draft_invoice" => NoticeSpec {
+            label: "Розрахунок коригування до непроведеної ПН — чернетка",
+            kind: NoticeKind::Warning,
+            condition: "«Сформувати ПН» з проведенням склала розрахунок коригування до податкової \
+                        накладної, яка лишилася чернеткою (наприклад, без IMEI проданих одиниць)",
+            norm: NoticeNorm::law("ПКУ", "п. 192.1"),
+            fix: Fix::document(
+                "vat.tax_adjustment",
+                "Доповніть і проведіть податкову накладну, потім проведіть розрахунок коригування",
+            ),
+        },
+        /// The adjustment that names the units of an advance the program could not draw up.
+        UnitCodesAdjustmentNotDrawn = "vat.unit_codes_adjustment_not_drawn" => NoticeSpec {
+            label: "VIN-код чи IMEI не дописано до ПН на аванс",
+            kind: NoticeKind::Warning,
+            condition: "Відвантаження товару, для якого податкова накладна містить VIN-код чи IMEI \
+                        кожної одиниці, зараховує аванс, а податкової накладної на аванс чи її \
+                        рядка з цим товаром немає або у відвантаженні не зазначено код кожної \
+                        одиниці",
+            norm: NoticeNorm::law("ПКУ", "пп. «е» п. 201.1, п. 192.1"),
+            fix: Fix::document(
+                "vat.tax_adjustment",
+                "Зазначте коди одиниць у відвантаженні, складіть ПН на аванс або розрахунок коригування до неї вручну",
+            ),
+        },
         /// The tax invoice on an advance named the goods at a rate other than the shipment's: the
         /// program draws up the code 104, while the ДПС advises the code 103 and a new tax invoice.
         AdvanceInvoiceNamesOtherRate = "vat.advance_invoice_names_other_rate" => NoticeSpec {
@@ -273,6 +325,23 @@ engine::notices! {
                 "vat.incoming_tax_invoice",
                 "counterparty",
                 "Перевірте контрагента документа",
+            ),
+        },
+        /// A registered document of the seller has the date and the sum of the file and another
+        /// number.
+        ImportSimilarDocument = "vat.import_similar_document" => NoticeSpec {
+            label: "Схожа вхідна ПН чи РК уже є",
+            kind: NoticeKind::Warning,
+            condition: "Уже зареєстрований документ того самого постачальника має дату й суму \
+                        файлу, але інший номер",
+            norm: NoticeNorm::Program {
+                reason: "Накладну, внесену вручну з помилкою в номері, імпорт не впізнає за \
+                         номером, і податковий кредит було б враховано двічі",
+            },
+            fix: Fix::field(
+                "vat.incoming_tax_invoice",
+                "supplierNumber",
+                "Якщо це той самий документ, виправте номер у ньому й не імпортуйте файл",
             ),
         },
         /// An adjustment of a tax invoice that the same import creates.

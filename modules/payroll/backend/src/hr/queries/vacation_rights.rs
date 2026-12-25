@@ -883,6 +883,28 @@ pub fn rights(
     rights_of(ctx, org, &s, on)
 }
 
+/// The rights of an employee on `on`. A civil-law contractor and a gig specialist have none: the
+/// Закон «Про відпустки» is of employees (its preamble); a gig specialist has the annual paid break
+/// of his contract instead (ч. 4 ст. 21 Закону № 1667-IX), kept by the acts (`payroll.gph_act`).
+pub fn employee_rights(
+    ctx: &dyn engine::BoundedReads,
+    org: &Id,
+    emp: &Employee,
+    tl: &Timeline,
+    on: NaiveDate,
+) -> Result<Rights> {
+    if emp.employment.is_contractor() {
+        return Ok(Rights {
+            employee: emp.id,
+            date: on,
+            work_years: Vec::new(),
+            totals: Vec::new(),
+            parts: Vec::new(),
+        });
+    }
+    rights(ctx, org, emp, tl, on, None)
+}
+
 pub fn rights_of(
     ctx: &dyn engine::BoundedReads,
     org: &Id,

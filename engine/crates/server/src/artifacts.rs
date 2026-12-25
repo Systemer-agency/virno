@@ -13,15 +13,22 @@
 //!   meta-block followed by the last empty one (RFC 7932 §9.2). That takes a few bytes and no
 //!   encoder.
 //! * **Inside the dispatcher** a fresh response is a placeholder ([`placeholder`]): a string no
-//!   request can produce. The `/rpc` route puts the cached bytes in its place ([`splice`]); every
+//!   request can produce. The `/rpc` route puts the cached bytes in its place ([`splice`]), shared
+//!   and not copied ([`AnswerBody`]): an answer waits in memory as long as its client reads it; every
 //!   other caller of the dispatcher (the channels, the tools, the tests) gets the value as a tree
 //!   ([`inline`]).
 
+use std::collections::VecDeque;
+use std::convert::Infallible;
 use std::hash::{BuildHasher, Hasher};
 use std::io::Write as _;
-use std::sync::LazyLock;
+use std::pin::Pin;
+use std::sync::{Arc, LazyLock};
+use std::task::{Context, Poll};
 
-use engine::artifacts::{Encoded, Encodings, Etag, Served, conditional_prefix};
+use axum::body::{Bytes, HttpBody};
+use engine::artifacts::{Baked, Encoded, Encodings, Etag, Served, conditional_prefix};
+use hyper::body::{Buf as _, Frame, SizeHint};
 use serde_json::Value;
 
 use crate::compress::{Accepts, CACHED_BROTLI_QUALITY, CACHED_GZIP_LEVEL, Coding};
@@ -157,45 +164,115 @@ pub fn inline(response: &mut Option<Value>, answers: Vec<BakedAnswer>) {
     }
 }
 
-/// The bytes of the value of `served` in the response: the JSON of the value, or the conditional
-/// form around it.
-fn value_bytes(served: &Served) -> Vec<u8> {
-    match served {
-        Served::Fresh {
-            baked,
-            conditional: true,
-        } => {
-            let mut out = conditional_prefix(baked.etag()).into_bytes();
-            out.extend_from_slice(baked.json());
-            out.push(b'}');
-            out
+/// Bytes of a baked artifact in the body of a response: the artifact itself, not a copy, so any
+/// number of answers that wait for their clients hold it once.
+enum Kept {
+    Json(Arc<Baked>),
+    Form(Arc<Baked>, Coding),
+}
+
+impl AsRef<[u8]> for Kept {
+    fn as_ref(&self) -> &[u8] {
+        match self {
+            Kept::Json(baked) => baked.json(),
+            Kept::Form(baked, coding) => match form(baked, *coding) {
+                Some(e) => &e.bytes,
+                // never: the part is made only of a form that is there ([`single_body`])
+                None => &[],
+            },
         }
-        Served::Fresh {
-            baked,
-            conditional: false,
-        } => baked.json().to_vec(),
-        // never a placeholder ([`placeholder`])
-        Served::NotModified(etag) => {
-            format!("{{\"notModified\":true,\"etag\":\"{etag}\"}}").into_bytes()
+    }
+}
+
+/// The compressed form of `baked` in `coding`, if there is one.
+fn form(baked: &Baked, coding: Coding) -> Option<&Encoded> {
+    let encoded = baked.encoded();
+    match coding {
+        Coding::Gzip => encoded.gzip.as_ref(),
+        Coding::Br => encoded.br.as_ref(),
+    }
+}
+
+/// The body of a response made of parts, of which the bytes of the artifacts are shared
+/// ([`Kept`]). Its size is exact, so it is sent with `Content-Length`.
+#[derive(Debug, Default)]
+pub struct AnswerBody(VecDeque<Bytes>);
+
+impl AnswerBody {
+    fn push(&mut self, part: impl Into<Bytes>) {
+        let part = part.into();
+        if !part.is_empty() {
+            self.0.push_back(part);
         }
+    }
+
+    /// Adds the value of `served`: the JSON of the value, or the conditional form around it.
+    fn push_value(&mut self, served: &Served) {
+        match served {
+            Served::Fresh {
+                baked,
+                conditional: true,
+            } => {
+                self.push(conditional_prefix(baked.etag()));
+                self.push(Bytes::from_owner(Kept::Json(Arc::clone(baked))));
+                self.push(Bytes::from_static(b"}"));
+            }
+            Served::Fresh {
+                baked,
+                conditional: false,
+            } => self.push(Bytes::from_owner(Kept::Json(Arc::clone(baked)))),
+            // never a placeholder ([`placeholder`])
+            Served::NotModified(etag) => {
+                self.push(format!("{{\"notModified\":true,\"etag\":\"{etag}\"}}"))
+            }
+        }
+    }
+}
+
+impl HttpBody for AnswerBody {
+    type Data = Bytes;
+    type Error = Infallible;
+
+    fn poll_frame(
+        mut self: Pin<&mut Self>,
+        _: &mut Context<'_>,
+    ) -> Poll<Option<Result<Frame<Bytes>, Infallible>>> {
+        Poll::Ready(self.0.pop_front().map(|part| Ok(Frame::data(part))))
+    }
+
+    fn is_end_stream(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    fn size_hint(&self) -> SizeHint {
+        let bytes: usize = self.0.iter().map(Bytes::len).sum();
+        u64::try_from(bytes).map_or_else(|_| SizeHint::default(), SizeHint::with_exact)
     }
 }
 
 /// The text of `response` with the cached bytes in place of the placeholders of `answers`.
-pub fn splice(response: &Value, answers: &[BakedAnswer]) -> Vec<u8> {
-    let mut text = response.to_string().into_bytes();
-    for a in answers {
-        let quoted = Value::String(a.marker.clone()).to_string().into_bytes();
-        if let Some(at) = find(&text, &quoted) {
-            // The placeholder found at `at` is whole in the text: the range is in it.
-            text.splice(at..at + quoted.len(), value_bytes(&a.served));
-        }
+pub fn splice(response: &Value, answers: &[BakedAnswer]) -> AnswerBody {
+    let text = response.to_string();
+    let mut rest = Bytes::from(text.clone());
+    // The placeholders in the order of the text, each whole in it.
+    let mut places: Vec<(usize, usize, &Served)> = answers
+        .iter()
+        .filter_map(|a| {
+            let quoted = Value::String(a.marker.clone()).to_string();
+            text.find(&quoted).map(|at| (at, quoted.len(), &a.served))
+        })
+        .collect();
+    places.sort_unstable_by_key(|(at, _, _)| *at);
+    let mut body = AnswerBody::default();
+    let mut sent = 0;
+    for (at, len, served) in places {
+        body.push(rest.split_to(at - sent));
+        rest.advance(len);
+        body.push_value(served);
+        sent = at + len;
     }
-    text
-}
-
-fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    haystack.windows(needle.len()).position(|w| w == needle)
+    body.push(rest);
+    body
 }
 
 /// The body for a message of one request answered with a fresh conditional artifact response, in a
@@ -206,7 +283,7 @@ pub fn single_body(
     response: &Value,
     answers: &[BakedAnswer],
     accepts: Accepts,
-) -> Option<(Vec<u8>, Coding)> {
+) -> Option<(AnswerBody, Coding)> {
     let [answer] = answers else {
         return None;
     };
@@ -225,23 +302,22 @@ pub fn single_body(
     };
     let id = envelope.get("id")?;
     let tail = format!("}},\"id\":{id}}}");
-    let encoded = baked.encoded();
-    accepts
-        .preferred()
-        .into_iter()
-        .find_map(|coding| match coding {
-            Coding::Gzip => encoded
-                .gzip
-                .as_ref()
-                .and_then(|e| finish_gzip(e, tail.as_bytes()))
-                .map(|body| (body, coding)),
-            Coding::Br => encoded
-                .br
-                .as_ref()
-                .and_then(|e| finish_brotli(e, tail.as_bytes()))
-                .map(|body| (body, coding)),
-        })
+    accepts.preferred().into_iter().find_map(|coding| {
+        let e = form(baked, coding)?;
+        let (start, end) = match coding {
+            Coding::Gzip => (GZIP_HEADER, finish_gzip(e, tail.as_bytes())?),
+            Coding::Br => (&[][..], finish_brotli(tail.as_bytes())?),
+        };
+        let mut body = AnswerBody::default();
+        body.push(Bytes::from_static(start));
+        body.push(Bytes::from_owner(Kept::Form(Arc::clone(baked), coding)));
+        body.push(end);
+        Some((body, coding))
+    })
 }
+
+/// The header of a gzip member without a name, a time or flags; the OS «unknown» (RFC 1952 §2.3).
+const GZIP_HEADER: &[u8] = &[0x1f, 0x8b, 0x08, 0, 0, 0, 0, 0, 0, 0xff];
 
 /// The start of the conditional answer of an artifact of the tag `etag` and the JSON `json`.
 fn answer_start(etag: &Etag, json: &[u8]) -> Vec<u8> {
@@ -314,17 +390,13 @@ fn brotli_flushed(data: &[u8]) -> Option<Encoded> {
     }
 }
 
-/// A gzip member made of the cached deflate stream `e` and `tail`: the header, the stream, `tail`
+/// The end of a gzip member made of [`GZIP_HEADER`], the cached deflate stream `e` and `tail`: `tail`
 /// as the final stored block, then the CRC-32 and length of the whole. `None` if `tail` does not
 /// fit one stored block (more than 65 535 bytes, that is, a request id that long); the response
 /// then goes through [`splice`].
 fn finish_gzip(e: &Encoded, tail: &[u8]) -> Option<Vec<u8>> {
-    // A header without a name, a time or flags; the OS «unknown» (RFC 1952 §2.3).
-    const HEADER: [u8; 10] = [0x1f, 0x8b, 0x08, 0, 0, 0, 0, 0, 0, 0xff];
     let len = u16::try_from(tail.len()).ok()?;
-    let mut out = Vec::with_capacity(HEADER.len() + e.bytes.len() + tail.len() + 16);
-    out.extend_from_slice(&HEADER);
-    out.extend_from_slice(&e.bytes);
+    let mut out = Vec::with_capacity(tail.len() + 16);
     // BFINAL = 1, BTYPE = 00 (stored), the rest of the byte padding; LEN and its complement
     out.push(0x01);
     out.extend_from_slice(&len.to_le_bytes());
@@ -337,16 +409,15 @@ fn finish_gzip(e: &Encoded, tail: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// The cached brotli stream `e` followed by `tail` as an uncompressed meta-block, then the last
-/// empty one. `None` if `tail` is empty or does not fit one meta-block of four nibbles (more than
+/// What follows a cached brotli stream: `tail` as an uncompressed meta-block, then the last empty
+/// one. `None` if `tail` is empty or does not fit one meta-block of four nibbles (more than
 /// 65 536 bytes); the response then goes through [`splice`].
-fn finish_brotli(e: &Encoded, tail: &[u8]) -> Option<Vec<u8>> {
+fn finish_brotli(tail: &[u8]) -> Option<Vec<u8>> {
     if tail.is_empty() || tail.len() > 1 << 16 {
         return None;
     }
     let len = u32::try_from(tail.len()).ok()?;
-    let mut out = Vec::with_capacity(e.bytes.len() + tail.len() + 8);
-    out.extend_from_slice(&e.bytes);
+    let mut out = Vec::with_capacity(tail.len() + 8);
     // ISLAST 0, MNIBBLES 4 (00), MLEN − 1 in 16 bits, ISUNCOMPRESSED 1, padding to the byte: the
     // low three bytes
     let header = ((len - 1) << 3) | (1 << 19);
@@ -399,6 +470,14 @@ mod tests {
         (s, etag)
     }
 
+    /// The bytes `body` sends; its declared size is theirs.
+    fn bytes(body: AnswerBody) -> Vec<u8> {
+        let size = body.size_hint().exact();
+        let sent: Vec<u8> = body.0.into_iter().flatten().collect();
+        assert_eq!(size, u64::try_from(sent.len()).ok());
+        sent
+    }
+
     fn gunzip(bytes: &[u8]) -> String {
         let mut s = String::new();
         flate2::read::GzDecoder::new(bytes)
@@ -421,7 +500,7 @@ mod tests {
         let mut answers = Vec::new();
         let marker = placeholder(&mut answers, s).unwrap();
         let response = serde_json::json!({"jsonrpc": "2.0", "id": 42, "result": marker});
-        let plain: Value = serde_json::from_slice(&splice(&response, &answers)).unwrap();
+        let plain: Value = serde_json::from_slice(&bytes(splice(&response, &answers))).unwrap();
         assert_eq!(plain["id"], 42);
         assert_eq!(plain["result"]["etag"], etag.as_str());
         for coding in [Coding::Gzip, Coding::Br] {
@@ -432,8 +511,8 @@ mod tests {
             let (body, used) = single_body(&response, &answers, accepts).unwrap();
             assert_eq!(used, coding);
             let text = match coding {
-                Coding::Gzip => gunzip(&body),
-                Coding::Br => unbrotli(&body),
+                Coding::Gzip => gunzip(&bytes(body)),
+                Coding::Br => unbrotli(&bytes(body)),
             };
             let v: Value = serde_json::from_str(&text).unwrap();
             assert_eq!(v, plain, "{coding}");
@@ -447,7 +526,7 @@ mod tests {
         let marker = placeholder(&mut answers, s).unwrap();
         let response = serde_json::json!({"jsonrpc": "2.0", "id": "a\"b", "result": marker});
         let (body, _) = single_body(&response, &answers, Accepts::of(&headers("gzip"))).unwrap();
-        let v: Value = serde_json::from_str(&gunzip(&body)).unwrap();
+        let v: Value = serde_json::from_str(&gunzip(&bytes(body))).unwrap();
         assert_eq!(v["id"], "a\"b");
         assert!(single_body(&response, &answers, Accepts::default()).is_none());
     }
@@ -461,7 +540,7 @@ mod tests {
         assert!(single_body(&response, &answers, Accepts::of(&headers("gzip"))).is_none());
         let mut inlined = Some(response.clone());
         inline(&mut inlined, answers.clone());
-        let spliced: Value = serde_json::from_slice(&splice(&response, &answers)).unwrap();
+        let spliced: Value = serde_json::from_slice(&bytes(splice(&response, &answers))).unwrap();
         assert_eq!(inlined, Some(spliced));
     }
 
@@ -477,8 +556,33 @@ mod tests {
         for accept in ["gzip", "br"] {
             assert!(single_body(&response, &answers, Accepts::of(&headers(accept))).is_none());
         }
-        let v: Value = serde_json::from_slice(&splice(&response, &answers)).unwrap();
+        let v: Value = serde_json::from_slice(&bytes(splice(&response, &answers))).unwrap();
         assert_eq!(v["id"], id.as_str());
+    }
+
+    /// The answers of a batch stand in the place of their requests, and the bytes of the artifact
+    /// in them are its own.
+    #[test]
+    fn a_batch_shares_the_bytes_of_the_artifact() {
+        let (s, _) = served(false);
+        let Served::Fresh { baked, .. } = &s else {
+            panic!("a fresh answer expected");
+        };
+        let mut answers = Vec::new();
+        let first = placeholder(&mut answers, s.clone()).unwrap();
+        let second = placeholder(&mut answers, s.clone()).unwrap();
+        let response = serde_json::json!([
+            {"id": 1, "result": second}, {"id": 2, "result": 5}, {"id": 3, "result": first},
+        ]);
+        let body = splice(&response, &answers);
+        let shared = body
+            .0
+            .iter()
+            .filter(|p| p.as_ptr() == baked.json().as_ptr());
+        assert_eq!(shared.count(), 2);
+        let mut inlined = Some(response);
+        inline(&mut inlined, answers);
+        assert_eq!(serde_json::from_slice::<Value>(&bytes(body)).ok(), inlined);
     }
 
     #[test]

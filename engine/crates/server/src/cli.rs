@@ -956,6 +956,8 @@ struct SingleOptions {
     allow_origins: Vec<String>,
     auth: AuthArg,
     trusted_proxies: crate::profile::TrustedProxies,
+    /// `OBLIK_CONNECTIONS`, `OBLIK_CLIENT_CONNECTIONS`.
+    limits: crate::serve::Limits,
     log_format: crate::profile::LogFormat,
     /// `OBLIK_SESSION_IDLE_HOURS`.
     idle_hours: Option<u32>,
@@ -993,6 +995,7 @@ fn serve_plan(
     .map_err(bad)?;
     let trusted = TrustedProxies::parse(&trusted.value)
         .map_err(|e| bad(format!("--trusted-proxy / {}: {e}", names::TRUSTED_PROXIES)))?;
+    let limits = crate::config::connection_limits(env).map_err(bad)?;
     let log_format = resolve(
         a.log_format.map(|f| match f {
             LogFormatArg::Json => LogFormat::Json,
@@ -1044,6 +1047,7 @@ fn serve_plan(
             allow_origins: a.allow_origins,
             auth,
             trusted_proxies: trusted,
+            limits,
             log_format,
             idle_hours: network_env.idle_hours,
             admin_password,
@@ -1155,6 +1159,7 @@ fn serve_plan(
         web_dir: a.web_dir.clone(),
         skip_instance_lock_for_tests: a.test_only_skip_instance_lock,
         reclose_after_update,
+        limits,
     }))
 }
 
@@ -1197,7 +1202,7 @@ fn serve_single(o: SingleOptions, composition: &Composition) -> Result<(), crate
     let admin_password = o.admin_password;
     state.services().update_server(|s| {
         s.profile = crate::profile::ServerProfile::Single;
-        s.trusted_proxies = trusted;
+        s.trusted_proxies = trusted.clone();
         s.admin_password = admin_password;
     });
     // Service work for the single database, run as jobs of the process queue: the trial re-closing,
@@ -1209,11 +1214,13 @@ fn serve_single(o: SingleOptions, composition: &Composition) -> Result<(), crate
     runtime.block_on(async move {
         let listener = tokio::net::TcpListener::bind(addr).await?;
         tracing::info!("ledgerd слухає http://{addr} (база: {})", db.display());
-        axum::serve(
+        crate::serve::serve(
             listener,
-            router(state.clone()).into_make_service_with_connect_info::<SocketAddr>(),
+            router(state.clone()),
+            o.limits,
+            trusted,
+            crate::app_mode::stop_on_signal(state.clone()),
         )
-        .with_graceful_shutdown(crate::app_mode::stop_on_signal(state.clone()))
         .await?;
         Ok::<(), crate::ServerError>(())
     })

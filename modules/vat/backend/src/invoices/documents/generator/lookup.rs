@@ -2,6 +2,7 @@
 //! is distributed over, the reason type of a generated invoice.
 
 use chrono::NaiveDate;
+use engine::caps::Cap;
 use engine::core_catalogs::{CounterpartyData, CounterpartyKind};
 use engine::kinds::Counterparty;
 use engine::prelude::*;
@@ -42,6 +43,28 @@ pub(crate) fn existing_for(
     Ok(out)
 }
 
+/// The tax invoices of the daily totals of `day` that are not posted yet: a run keeps one as a
+/// draft while the codes of its units are missing. A return of that day's goods adjusts this
+/// invoice, not the posted one of another day (п. 192.1 ПКУ). Found through the Z-reports with the
+/// checks of the day: of the day itself, and of the next one for a night shift.
+pub(super) fn daily_drafts(
+    ctx: &dyn engine::BoundedReads,
+    org: &Id,
+    day: NaiveDate,
+) -> Result<Vec<Id>> {
+    let mut out = Vec::new();
+    for report in ctx.app().documents_with(Cap::RetailDailyReport) {
+        for z in ctx.documents_of_period(org, &report, day, kernel::dates::next_day(day))? {
+            for d in existing_for(ctx, org, TAX_INVOICE, &AnyDocRef(z.id))? {
+                if d.date == day && !d.is_posted() && !out.contains(&d.id) {
+                    out.push(d.id);
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
 /// The source documents of all non-deleted tax invoices (the `sourceDocument` and `sourceDocuments`
 /// of each): a source is in the set exactly when [`existing_for`] finds tax invoices for it. A
 /// check over many sources can thus read the tax invoices once; otherwise
@@ -65,10 +88,12 @@ pub(crate) fn tax_invoice_sources(
     Ok(out)
 }
 
-/// The reason type of the tax invoice made for an event of a special kind (Порядок № 1307,
-/// `DGPNtypr`): 15 for the minimum base of п. 188.1 ПКУ, 13 for the conditional supply of пп. «г»
-/// п. 198.5 ПКУ, 08 for use in supplies that are not an object (пп. «а») and for the partial use of
-/// ст. 199, 09 for use in exempt supplies (пп. «б»).
+/// Reason type of the tax invoice made for an event of a special kind (Порядок № 1307,
+/// `DGPNtypr`): 15 for the minimum base of п. 188.1 ПКУ, 13 for the conditional supply of
+/// пп. «г» п. 198.5 ПКУ, 08 for the use in supplies that are not an object (пп. «а»), 09 for the
+/// use in exempt supplies (пп. «б»). The partial use of ст. 199 has two — 08 and 09, by the kind of
+/// the untaxed supplies ([`super::partial::parts_of`]); here is the one of its part that is not of
+/// exempt supplies.
 pub(crate) fn special_reason(kind: SpecialKind) -> ReasonType {
     match kind {
         SpecialKind::MinBase => ReasonType::MinBase,
@@ -128,7 +153,8 @@ pub(super) fn source_of(d: &Document) -> Result<Option<Id>> {
     Ok(d.header.read(H.source_document)?.map(|s| s.id()))
 }
 
-/// Tax invoices of the special reason already made for a source document.
+/// Tax invoices of the special reason already made for a source document; for the partial use of
+/// ст. 199 ПКУ — of both its types, 08 and 09 with the code 2.
 pub(crate) fn special_invoices_for(
     ctx: &dyn engine::PostingReads,
     org: &Id,
@@ -138,9 +164,48 @@ pub(crate) fn special_invoices_for(
     let reason = special_reason(kind);
     let consolidated = special_consolidated(kind);
     kept(existing_for(ctx, org, TAX_INVOICE, source)?, |d| {
-        Ok(reason_of(d)? == Some(reason)
-            && (!matches!(kind, SpecialKind::NotObjectUse | SpecialKind::PartialUse)
-                || d.header.read(H.consolidated)? == Some(consolidated)))
+        let of = reason_of(d)?;
+        let code = d.header.read(H.consolidated)?;
+        Ok(match kind {
+            SpecialKind::PartialUse => {
+                code == Some(consolidated)
+                    && matches!(
+                        of,
+                        Some(ReasonType::NotObjectSupplies | ReasonType::ExemptSupplies)
+                    )
+            }
+            SpecialKind::NotObjectUse => of == Some(reason) && code == Some(consolidated),
+            // The type 09 of ст. 199 (code 2) is not the one of пп. «б» п. 198.5.
+            SpecialKind::ExemptUse => of == Some(reason) && code != Some(Consolidated::PartialUse),
+            SpecialKind::MinBase | SpecialKind::Conditional | SpecialKind::AssetLiquidation => {
+                of == Some(reason)
+            }
+        })
+    })
+}
+
+/// Those of [`special_invoices_for`] that cover the liabilities of `period`. The liabilities of one
+/// document may fall in several months: the parts of the credit of an incoming tax invoice on the
+/// dates of the first event, the goods of one use whose credit was pending, the
+/// price of goods issued beyond the stock, known from a later receipt. Each month has a
+/// tax invoice of its own; a consolidated one is drawn up not later than the last day of the month
+/// (п. 198.5, 199.1 ПКУ, Порядок № 1307 п. 11). A liquidation is one event.
+pub(crate) fn special_invoices_of_month(
+    ctx: &dyn engine::PostingReads,
+    org: &Id,
+    kind: SpecialKind,
+    source: &AnyDocRef,
+    period: Period,
+) -> Result<Vec<Document>> {
+    kept(special_invoices_for(ctx, org, kind, source)?, |d| {
+        Ok(match kind {
+            SpecialKind::MinBase
+            | SpecialKind::Conditional
+            | SpecialKind::NotObjectUse
+            | SpecialKind::PartialUse
+            | SpecialKind::ExemptUse => period.contains(d.date),
+            SpecialKind::AssetLiquidation => true,
+        })
     })
 }
 

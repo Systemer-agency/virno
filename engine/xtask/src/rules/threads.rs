@@ -12,6 +12,7 @@
 //! - the entry of the server: `lib.rs` (the call on a blocking thread, the parse of a body),
 //!   `main.rs` of the edition (`edition-community`), `cli.rs` (the command line of `ledgerd`, a
 //!   library), `app_mode.rs` (the runtime, the watch of stdin, the browser at the start),
+//!   `serve.rs` (a task per open connection, bounded by their limit, as `axum::serve` makes them),
 //!   `channels.rs` (a request of a channel on a blocking thread) — the work of a request that its
 //!   caller waits for, not background work;
 //! - `engine/crates/engine/src/platform/ledger/query/exec.rs` — the deadline of one query of the
@@ -30,8 +31,8 @@ pub const RULE: Rule = Rule {
     guarantee: "one queue of jobs",
     about: "A thread or a task of the runtime (thread::spawn, thread::scope, Builder::spawn, \
             tokio::spawn, Handle::spawn, spawn_blocking) outside server::jobs, the pool and the \
-            entry of the server (lib.rs, main.rs, cli.rs, app_mode.rs, channels.rs) and the deadline of a \
-            query of the reading API — background work is a job of the one queue. The product \
+            entry of the server (lib.rs, main.rs, cli.rs, app_mode.rs, serve.rs, channels.rs) and the \
+            deadline of a query of the reading API — background work is a job of the one queue. The product \
             crates.",
     run,
     gate: Gate::AllBut(PENDING),
@@ -49,6 +50,7 @@ const OWNERS: &[&str] = &[
     "edition/src/main.rs",
     "engine/crates/server/src/cli.rs",
     "engine/crates/server/src/app_mode.rs",
+    "engine/crates/server/src/serve.rs",
     "engine/crates/server/src/channels.rs",
     "engine/crates/engine/src/platform/ledger/query/exec.rs",
 ];

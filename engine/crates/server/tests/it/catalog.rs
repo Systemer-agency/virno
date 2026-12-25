@@ -388,6 +388,23 @@ async fn the_copies_adopted_from_elsewhere_are_enough() {
     the_server_goes_on(dir.path(), &copies.alfa.0, &copies.beta.0).await;
 }
 
+/// A copy of a database that was deleted here gets another id: the copies of the deleted one are
+/// still in `backups/<id>`, and under the same id they would be the backups of the adopted one.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_copy_does_not_take_the_id_whose_backups_are_still_here() {
+    let copies = copies().await;
+    let dir = data_dir("oblik-catalog-adopt-deleted-");
+    let layout = Layout::new(dir.path());
+    layout.create().unwrap();
+    let catalog = Catalog::open(&layout).unwrap();
+    let (id, file) = &copies.alfa;
+    std::fs::create_dir_all(layout.backups_dir(id)).unwrap();
+    let a = adopt::adopt_file(&catalog, &layout, file).unwrap();
+    assert!(a.new_id);
+    assert_ne!(&a.id, id);
+    assert!(!layout.backups_dir(&a.id).exists());
+}
+
 /// A database stores who it is: created, renamed, copied and reset databases say so
 /// (`sys_core_base_meta`), and the journal of the server records the actions of the server.
 #[tokio::test(flavor = "multi_thread")]

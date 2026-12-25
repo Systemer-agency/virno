@@ -17,7 +17,7 @@ pub mod limits {
     pub const MAX_TOTAL_BYTES: usize = 20 * 1024 * 1024;
     // The bounds of the ZIP container (parts, unpacked bytes, ratio) are in
     // `engine::platform::zip::Limits::XLSX`, the single reader of containers.
-    /// Rows of a sheet.
+    /// Rows of a file: of all the sheets of a workbook together, without the rows that have no cells.
     pub const MAX_ROWS: usize = 200_000;
     /// Columns of a sheet (more are cut off with a warning).
     pub const MAX_COLS: usize = 256;

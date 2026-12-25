@@ -54,13 +54,13 @@ impl DocInvariants for TaxInvoice {
         rows::check_codes(ctx, doc.tables.goods.iter(), errors)?;
         crate::invoices::documents::unit_codes::format_errors(&doc.doc, errors);
         if !rows::rows_by_invoices(ctx, &doc.doc)? {
-            let list = crate::invoices::documents::unit_codes::list_of(ctx, &doc.doc)?;
             crate::invoices::documents::unit_codes::check(
                 ctx,
-                &list,
+                &doc.doc,
                 doc.tables.goods.iter(),
                 errors,
             )?;
+            crate::invoices::documents::unit_codes::check_daily(ctx, &doc.doc, errors)?;
         }
         numbering::validate(ctx, &doc.doc, errors)?;
         check_recipient(doc, ctx, errors)?;

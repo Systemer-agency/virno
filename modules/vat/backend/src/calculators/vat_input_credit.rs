@@ -18,22 +18,32 @@
 //! compensating liabilities (пп. «а» п. 198.5, ст. 199 ПКУ), which follow the parts. The part taken
 //! back takes back its liabilities (a red storno of Дт 949 Кт 641 and an expense of `vat_events`),
 //! and each later part gives its own on its date
-//! ([`crate::invoices::queries::compensating::add_part_liabilities`]).
+//! ([`crate::invoices::queries::compensating::add_part_liabilities`]). The liabilities of a purchase
+//! of an asset join its cost, on the account the asset is on at the part, so the calculator also
+//! watches the assets put into use and disposed of (a commissioning entered later with an earlier
+//! date).
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use engine::ResValue;
 use engine::acc;
+use engine::ports::AssetTaxCost;
 use engine::prelude::*;
+use engine::typed::RegisterRecord;
 
-use crate::registers::vat_invoices::InvoiceDirection;
+use crate::registers::vat_invoices::{InvoiceDirection, VatInvoiceRecord};
 
 /// The accounts the calculator writes: the credit Дт 641 Кт 644 and the compensating
-/// liabilities Дт 949.
+/// liabilities Дт 949, of a purchase of non-current assets — Дт 15x, 10x, 11x, 12x
+/// (`engine::ports::AssetTaxCost`).
 const ACCOUNTS: &[&str] = &[
     acc::TAXES.code(),
     acc::TAX_CREDIT.code(),
     acc::OTHER_OPERATING_EXPENSE_ITEMS.code(),
+    acc::CAPITAL_INVESTMENTS.code(),
+    acc::FIXED_ASSETS.code(),
+    acc::OTHER_TANGIBLE_ASSETS.code(),
+    acc::INTANGIBLE_ASSETS.code(),
 ];
 
 use crate::domain::rows::RateSums;
@@ -57,9 +67,15 @@ impl Calculator for InputCreditCalculator {
     /// run is checked against them.
     fn reads(&self) -> engine::Reads {
         engine::Reads {
-            info: &["accounting_policy", "tax_status"],
+            info: &[
+                "accounting_policy",
+                "tax_status",
+                engine::rule_start::RULE_START,
+            ],
             cards: &["contract", "counterparty", "organization"],
-            posted_cards: &["expense_item", "tax", "vat_balance_kind"],
+            // The asset of the purchase: its account and the state its cost is read by
+            // (`engine::ports::AssetTaxCost`).
+            posted_cards: &["expense_item", "fixed_asset", "tax", "vat_balance_kind"],
             // The registrations in ЄРПН of the decreasing adjustments of the organization, read
             // across the documents by the share of ст. 199 ПКУ of a purchase «Частково…»
             // (`compensating::add_part_liabilities` → `taxable_share` → `supply_figures`).
@@ -74,6 +90,13 @@ impl Calculator for InputCreditCalculator {
 
     fn watches(&self) -> &[&str] {
         &[EVENTS, REGISTER]
+    }
+
+    fn watches_of_ports(&self, app: &engine::App) -> Vec<&'static str> {
+        app.port::<dyn AssetTaxCost>()
+            .map(|p| p.in_use_register())
+            .into_iter()
+            .collect()
     }
 
     fn writes(&self) -> Writes {
@@ -92,13 +115,20 @@ impl Calculator for InputCreditCalculator {
         _from: Moment,
     ) -> Result<()> {
         // Both registers have (counterparty, contract, direction, …) as their first dimensions.
-        let contracts: BTreeSet<ContractKey> = keys
+        let mut contracts: BTreeSet<ContractKey> = keys
             .iter()
             .filter(|k| k.register == EVENTS || k.register == REGISTER)
             // `VatDirection::In` and `InvoiceDirection::In` are both `IN`
             .filter(|k| k.dim(2) == Some(InvoiceDirection::In.code()))
             .map(|k| ContractKey::stored(k.dim(0), k.dim(1)))
             .collect::<Result<_>>()?;
+        let in_use = self.watches_of_ports(tx.app());
+        for asset in keys
+            .iter()
+            .filter(|k| in_use.contains(&k.register.as_str()))
+        {
+            contracts.extend(contracts_of_asset(tx, org, asset.dim(0))?);
+        }
         for key in contracts {
             let (plan, booked) = schedule::from_register(&tx.read(), org, key)?;
             for inv in &plan.invoices {
@@ -113,6 +143,53 @@ impl Calculator for InputCreditCalculator {
         }
         Ok(())
     }
+}
+
+/// The accounts of the assets and their capital investments: the cost their taxes join.
+const ASSET_ACCOUNTS: &[&str] = &[
+    acc::CAPITAL_INVESTMENTS.code(),
+    acc::FIXED_ASSETS.code(),
+    acc::OTHER_TANGIBLE_ASSETS.code(),
+    acc::INTANGIBLE_ASSETS.code(),
+];
+
+/// The purchase contracts whose tax invoices gave liabilities to the cost of the asset.
+fn contracts_of_asset(
+    tx: &DerivedTx<'_, '_>,
+    org: &Id,
+    asset: Option<&str>,
+) -> Result<BTreeSet<ContractKey>> {
+    let mut docs = BTreeSet::new();
+    for account in ASSET_ACCOUNTS {
+        docs.extend(
+            tx.gl_entries(&EntryQuery {
+                org: Some(*org),
+                dr: Some((*account).to_string()),
+                cr: Some(acc::TAXES.code().to_string()),
+                account: Some((*account).to_string()),
+                sub_filter: [asset.map(str::to_string), None, None],
+                ..Default::default()
+            })?
+            .into_iter()
+            .map(|e| e.recorder_id),
+        );
+    }
+    let mut out = BTreeSet::new();
+    for id in docs {
+        for m in tx.recorder_movements(&id)? {
+            if m.register != REGISTER {
+                continue;
+            }
+            let rec = VatInvoiceRecord::from_movement(&m)?;
+            if rec.direction == InvoiceDirection::In {
+                out.insert(ContractKey {
+                    counterparty: rec.counterparty.map(|c| c.id()),
+                    contract: rec.contract.map(|c| c.id()),
+                });
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// One row of a part as it is compared: `(line, moment, debit or the register and the sign,
@@ -180,6 +257,15 @@ fn amount_of(m: &RegMovement, res: &str) -> Amount {
         .unwrap_or(Amount::ZERO)
 }
 
+/// The debit of an entry as it is compared: an asset is told by its analytics (two assets of an
+/// invoice may be on one account with the same amount).
+fn debit_of(e: &GlEntry) -> String {
+    match &e.dr_sub[0] {
+        Some(sub) => format!("{} {sub}", e.dr),
+        None => e.dr.to_string(),
+    }
+}
+
 /// Updates the calculator's rows on `doc` to match the schedule.
 fn sync(
     tx: &mut DerivedTx<'_, '_>,
@@ -240,7 +326,7 @@ fn sync(
                 // saturate: an invoice without the supplier's number names none in the content
                 .unwrap_or_default()
             ),
-            Some((moment, no)),
+            (MomentBound::Before(moment), Some((moment, no))),
             &mut want,
         )?;
     }
@@ -274,7 +360,7 @@ fn sync(
         have.entry(e.line_no).or_default().insert((
             e.line_no,
             e.moment,
-            e.entry.dr.to_string(),
+            debit_of(&e.entry),
             e.entry.cr.to_string(),
             e.entry.amount,
             Amount::ZERO,
@@ -299,7 +385,7 @@ fn sync(
             e.line_no,
             // saturate: an entry stored without a moment takes the moment of its document
             e.moment.unwrap_or(at),
-            e.dr.to_string(),
+            debit_of(e),
             e.cr.to_string(),
             e.amount,
             Amount::ZERO,

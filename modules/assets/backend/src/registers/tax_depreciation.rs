@@ -40,6 +40,13 @@ pub enum TaxOp {
     /// (ПКУ пп. 138.3.1; П(С)БО 7 п. 14).
     #[value(code = "IMPROVEMENT", label = "Поліпшення")]
     Improvement,
+    /// The compensating VAT liabilities of the purchase (п. 199.1 ПКУ) charged when the asset is
+    /// in use: a part of its initial cost (НП(С)БО 7 п. 8; ПКУ пп. 138.3.1).
+    #[value(
+        code = "ACQUISITION_TAX",
+        label = "ПЗ за ст. 199 ПКУ у первісній вартості"
+    )]
+    AcquisitionTax,
 }
 
 /// A record of `assets.tax_depreciation`: the tax cost and the accumulated tax depreciation of an asset

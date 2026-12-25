@@ -3,6 +3,7 @@
 //! rows of the declaration forms, the visibility of the types, and the choice predicate for the
 //! kinds of activity of the status (the classes of the core classifier `kved`).
 
+pub mod changed_rules;
 pub mod choice;
 pub mod dated;
 pub mod declaration_rows;

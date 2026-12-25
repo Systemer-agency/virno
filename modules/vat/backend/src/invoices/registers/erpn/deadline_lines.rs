@@ -37,6 +37,7 @@ struct LineOut<'a> {
     line: &'a StatusLine,
     deadline_basis: &'a Option<String>,
     penalty_basis: &'a Option<String>,
+    scale_basis: &'a Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -45,6 +46,8 @@ struct LineIn {
     line: StatusLine,
     deadline_basis: Option<String>,
     penalty_basis: Option<String>,
+    #[serde(default)]
+    scale_basis: Option<String>,
 }
 
 impl Serialize for KeptLine {
@@ -53,6 +56,7 @@ impl Serialize for KeptLine {
             line: &self.0,
             deadline_basis: &self.0.deadline_basis,
             penalty_basis: &self.0.penalty_basis,
+            scale_basis: &self.0.scale_basis,
         }
         .serialize(s)
     }
@@ -64,6 +68,7 @@ impl<'de> Deserialize<'de> for KeptLine {
         let mut line = i.line;
         line.deadline_basis = i.deadline_basis;
         line.penalty_basis = i.penalty_basis;
+        line.scale_basis = i.scale_basis;
         Ok(KeptLine(line))
     }
 }

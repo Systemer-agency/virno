@@ -8,8 +8,10 @@
 //!
 //! The units are known at the sale: a goods row of a VAT payer whose item is in the core list
 //! `vat_unit_code_goods` on the sale date (`engine::vat::unit_codes`) states the code of every
-//! unit, and the sale's tax invoice takes the codes from it (`mod-vat` generator). There is one
-//! code per unit; a quantity that is not whole has no units to name. Codes are required only when a
+//! unit, and the sale's tax invoice takes the codes from it (`mod-vat` generator). A vehicle has one
+//! VIN code, a phone one or several IMEI joined with «/»; how many of them are needed is a dated
+//! norm, compared with «IMEI на одиницю» of the item card (`engine::vat::unit_codes`). A quantity
+//! that is not whole has no units to name. Codes are required only when a
 //! tax invoice is drawn up on the date of the sale: a sale covered in full by earlier advances is
 //! no first event (п. 187.1 ПКУ). A code of neither format is accepted if the accountant confirms
 //! it.
@@ -19,7 +21,10 @@ use engine::notice::Notice;
 use engine::prelude::*;
 use engine::typed::{DocDraft, TypedRow};
 use engine::vat::VatRate;
-use engine::vat::unit_codes::{Requirement, requirement_in};
+use engine::vat::unit_codes::{
+    ImeiFinding, Requirement, count_error, each_unit, imei_findings, imei_rule, joined_vin,
+    other_kind, repeated_imei, requirement_in,
+};
 use kernel::values::unit_codes::{UnitCodeKind, UnitCodes};
 
 use super::model::{SalesInvoice, SalesInvoiceHeader, SalesInvoiceTables};
@@ -113,17 +118,9 @@ pub(super) fn normalize(doc: &mut Document) {
     }
 }
 
-/// The wording of a code kind for a sentence: «VIN-код кожного транспортного засобу», «IMEI кожної
-/// одиниці».
-fn each_unit(kind: UnitCodeKind) -> &'static str {
-    match kind {
-        UnitCodeKind::Vin => "VIN-код кожного транспортного засобу",
-        UnitCodeKind::Imei => "IMEI кожної одиниці",
-    }
-}
-
-/// Errors in the codes of the goods rows ([`super::invariants`]): a row the list names states one
-/// code of its kind per unit; a row of other goods states none.
+/// Errors in the codes of the goods rows ([`super::invariants`]): a row the list names states the
+/// codes of its kind for every unit; a row of other goods states none; one IMEI does not stand in
+/// two rows.
 pub(super) fn check(
     doc: &DocDraft<SalesInvoice>,
     ctx: &dyn engine::BoundedReads,
@@ -150,6 +147,9 @@ pub(super) fn check(
     // A sale covered in full by advances is no first event: no tax invoice is drawn up on its date,
     // so the law asks for no codes (an advance in 2026 and a shipment in 2027).
     let covered = covered_by_advance(ctx, doc)?;
+    let imei = imei_rule(ctx, doc.doc.date)?;
+    // The rows of phones with their IMEI.
+    let mut phones: Vec<(usize, UnitCodes)> = Vec::new();
     for (i, row) in doc.tables.goods.iter().enumerate() {
         if row.line.vat_rate == Some(VatRate::NotObject) || malformed.get(i) == Some(&true) {
             continue;
@@ -216,6 +216,20 @@ pub(super) fn check(
             ));
             continue;
         }
+        if let Some(text) = joined_vin(kind, &codes) {
+            errors.push(t.row_error(i, f.unit_codes, text));
+            continue;
+        }
+        if kind == UnitCodeKind::Imei {
+            phones.push((i, codes.clone()));
+            if let Some(card) = &card {
+                for finding in imei_findings(imei, card, &codes)? {
+                    if let ImeiFinding::Error(text) = finding {
+                        errors.push(t.row_error(i, f.unit_codes, text));
+                    }
+                }
+            }
+        }
         if covered {
             continue;
         }
@@ -233,35 +247,30 @@ pub(super) fn check(
             ));
             continue;
         }
-        let units = qty.decimal().trunc().normalize();
-        // One code a unit: the count of the codes is the whole quantity.
+        // The row names every unit: as many units with codes as the whole quantity.
         if codes.units() != qty {
             errors.push(t.row_error(
                 i,
                 f.unit_codes,
-                format!(
-                    "«{name}»: у податковій накладній зазначається {} (пп. «е» п. 201.1 ПКУ) — кількість {units}, зазначено кодів: {}",
-                    each_unit(kind),
-                    codes.len()
+                count_error(
+                    kind,
+                    qty,
+                    &codes,
+                    &format!("«{name}»: у податковій накладній зазначається"),
                 ),
             ));
         }
     }
-    Ok(())
-}
-
-/// The other kind of a code (a VIN for a phone is the wrong kind, and the other way round).
-fn other_kind(kind: UnitCodeKind) -> UnitCodeKind {
-    match kind {
-        UnitCodeKind::Vin => UnitCodeKind::Imei,
-        UnitCodeKind::Imei => UnitCodeKind::Vin,
+    for (i, text) in repeated_imei(phones.iter().map(|(i, c)| (*i, c))) {
+        errors.push(t.row_error(i, f.unit_codes, text));
     }
+    Ok(())
 }
 
 /// Whether the buyer's earlier payments cover the whole total of the sale: the payment was then the
 /// first event of all of it (п. 187.1 ПКУ), its tax invoices were drawn up on the payment dates and
 /// none is drawn up on the date of the sale. This is the same part that the posting closes on 643
-/// ([`super::posting::first_event_cover`], with its limit by the VAT of the advance).
+/// ([`crate::documents::common::first_event_cover`], with its limit by the VAT of the advance).
 fn covered_by_advance(
     ctx: &dyn engine::BoundedReads,
     doc: &DocDraft<SalesInvoice>,
@@ -276,7 +285,7 @@ fn covered_by_advance(
     if !total.is_positive() {
         return Ok(false);
     }
-    let (cover, _) = super::posting::first_event_cover(
+    let (cover, _) = crate::documents::common::first_event_cover(
         ctx,
         (&doc.doc.org, &doc.doc.id),
         (
@@ -292,7 +301,8 @@ fn covered_by_advance(
 }
 
 /// Warnings for the goods rows: a УКТ ЗЕД code that does not tell whether a tax invoice names their
-/// units ([`Requirement::Ambiguous`]); and non-standard codes the accountant confirmed.
+/// units ([`Requirement::Ambiguous`]); phones with fewer or more IMEI than their card says; and
+/// non-standard codes the accountant confirmed.
 pub(super) fn warnings(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<Vec<Notice>> {
     let list = list_for(ctx, doc)?;
     let mut out = Vec::new();
@@ -300,6 +310,7 @@ pub(super) fn warnings(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result
         return Ok(out);
     }
     let f = SaleGoodsRow::F;
+    let imei = imei_rule(ctx, doc.date)?;
     for (i, row) in doc.rows(GOODS).iter().enumerate() {
         if not_object(row)? {
             continue;
@@ -317,6 +328,22 @@ pub(super) fn warnings(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result
             )
         }) {
             out.push(n);
+        }
+        if req.required() == Some(UnitCodeKind::Imei)
+            && let Some(card) = &card
+            && let Some(codes) = row.read(f.unit_codes)?
+        {
+            for finding in imei_findings(imei, card, &codes)? {
+                if let ImeiFinding::Warning(notice, text) = finding {
+                    out.push(Notice::on(
+                        notice,
+                        FieldError::new(
+                            format!("{GOODS}[{i}].{}", f.unit_codes.name()),
+                            format!("{label}: {text}"),
+                        ),
+                    ));
+                }
+            }
         }
         if row.read(f.unit_codes_confirmed)? == Some(true)
             && let Some(codes) = row.read(f.unit_codes)?

@@ -42,7 +42,7 @@ pub struct CurrencySaleHeader {
     #[field(
         label = "Курс НБУ",
         read_only,
-        hint = "Курс НБУ валюти на дату документа",
+        hint = "Курс НБУ валюти на дату зарахування гривні",
         facet = "Сума"
     )]
     pub nbu_rate: Option<Rate>,
@@ -62,6 +62,27 @@ pub struct CurrencySaleHeader {
     pub difference: Option<Amount>,
     #[field(label = "Комісія банку, грн", facet = "Сума")]
     pub commission: Option<Amount>,
+    /// The day the bank credited the hryvnias when it is not the day of the debit; until then the
+    /// currency is on 334 (`currency_exchange::Settlement`).
+    #[field(
+        label = "Дата зарахування",
+        hint = "Порожньо — того самого дня, що й списання валюти. Інша дата: до неї валюта — в дорозі (рахунок 334), на цю дату визначається курсова різниця (714 / 945) і результат продажу",
+        facet = "Строки"
+    )]
+    pub settlement_date: Option<Date>,
+    #[field(
+        label = "Кошти ще не зараховано",
+        hint = "Проводиться лише списання валюти (Дт 334 Кт 312). Коли банк зарахує гривню, зніміть позначку і вкажіть дату зарахування",
+        facet = "Строки"
+    )]
+    pub in_transit: bool,
+    /// The day the bank withheld its commission: a fact of its document.
+    #[field(
+        label = "Дата утримання комісії",
+        hint = "За документом банку, коли валюту списано й гривню зараховано різними днями. День списання валюти — Дт 92 Кт 311; пізніший день — із суми в дорозі, Дт 92 Кт 334",
+        facet = "Строки"
+    )]
+    pub commission_charge_date: Option<Date>,
     #[field(label = "Стаття доходів (продаж валюти)", facet = "Облік")]
     pub income_item: Option<Ref<IncomeItem>>,
     #[field(label = "Стаття витрат (від'ємна різниця)", facet = "Облік")]

@@ -128,6 +128,12 @@ fn trial(t: &mut TestApp, org: Id) -> (String, Value) {
     (s["did"].as_str().unwrap().to_string(), s["period"].clone())
 }
 
+/// Whether an upgrade left the organization something to close again: what the refill of a demo
+/// base asks before its next month.
+fn pending(t: &TestApp, org: Id) -> bool {
+    t.read(|ctx| engine::closing::after_update::pending(ctx, &org))
+}
+
 fn did(d: &str, p: Value) -> (String, Value) {
     (d.to_string(), p)
 }
@@ -146,8 +152,10 @@ fn a_new_version_of_a_step_that_changes_nothing_gives_a_new_mark() {
         ..
     } = setup();
     let docs = documents(&mut t, org);
+    assert!(!pending(&t, org));
     version.store(2, Ordering::SeqCst);
     assert_eq!(statuses(&mut t, org), ["NEEDS_RECLOSE", "NEEDS_RECLOSE"]);
+    assert!(pending(&t, org));
     let impact = t.ok("closing.impact.start", json!({"org": org, "months": 1}));
     let reason = &impact["months"][0]["reasons"][0];
     assert_eq!(reason["kind"], "STEP", "{impact:#}");
@@ -166,6 +174,7 @@ fn a_new_version_of_a_step_that_changes_nothing_gives_a_new_mark() {
     );
     assert_eq!(trial(&mut t, org), did("NOTHING", Value::Null));
     assert_eq!(statuses(&mut t, org), ["CLOSED", "CLOSED"]);
+    assert!(!pending(&t, org));
     assert_eq!(documents(&mut t, org), docs);
     assert_eq!(kept_records(&t), 2);
     let impact = t.ok("closing.impact.start", json!({"org": org}));

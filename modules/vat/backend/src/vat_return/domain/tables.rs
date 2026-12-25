@@ -28,8 +28,9 @@ fn text_of(v: &regforms::FieldValue) -> String {
     }
 }
 
-/// The rows of a table of `d` (in `ROWNUM` order).
-pub fn table_rows(d: &FormData, spec: TableSpec) -> Vec<TableRow> {
+/// The rows of a table of `d` (in `ROWNUM` order). A value column that holds a text that is not a
+/// number is an error: a zero in its place would be «раніше подано» of a clarifying calculation.
+pub fn table_rows(d: &FormData, spec: TableSpec) -> Result<Vec<TableRow>> {
     let mut rownums: Vec<u32> = spec
         .key
         .iter()
@@ -41,8 +42,8 @@ pub fn table_rows(d: &FormData, spec: TableSpec) -> Vec<TableRow> {
     rownums.dedup();
     rownums
         .into_iter()
-        .map(|n| TableRow {
-            key: spec
+        .map(|n| {
+            let key = spec
                 .key
                 .iter()
                 .map(|t| {
@@ -53,22 +54,29 @@ pub fn table_rows(d: &FormData, spec: TableSpec) -> Vec<TableRow> {
                         // saturate: a cell missing from the stored form is blank
                         .unwrap_or_default()
                 })
-                .collect(),
-            values: spec
-                .values
-                .iter()
-                .map(|t| {
-                    d.rows
-                        .get(*t)
-                        .and_then(|m| m.get(&n))
-                        .and_then(regforms::FieldValue::as_decimal)
-                        // saturate: a cell missing from the stored form is zero (the form leaves it
-                        // blank)
-                        .unwrap_or(Decimal::ZERO)
-                })
-                .collect(),
+                .collect();
+            let mut values = Vec::with_capacity(spec.values.len());
+            for t in spec.values {
+                let v = regforms::filed::cell_number(d, t, n).map_err(Error::internal)?;
+                // saturate: a cell missing from the stored form is zero (the form leaves it
+                // blank)
+                values.push(v.unwrap_or_default().decimal());
+            }
+            Ok(TableRow { key, values })
         })
         .collect()
+}
+
+/// The rows of a table in several files, summed by key ([`merge`]).
+pub fn merged_rows<'a>(
+    forms: impl IntoIterator<Item = &'a FormData>,
+    spec: TableSpec,
+) -> Result<Vec<TableRow>> {
+    let mut rows = Vec::new();
+    for f in forms {
+        rows.extend(table_rows(f, spec)?);
+    }
+    Ok(merge(rows))
 }
 
 /// Rows of several documents summed by key (first appearance order); rows that sum to zero are

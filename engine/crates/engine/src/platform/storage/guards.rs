@@ -60,9 +60,9 @@ impl Mismatch {
     }
 }
 
-/// The text of a trigger with its spacing normalized.
+/// The text of a trigger with its spacing normalized, its literals as they are.
 fn normal(sql: &str) -> String {
-    sql.split_whitespace().collect::<Vec<_>>().join(" ")
+    store::schema::normalize(sql)
 }
 
 /// The triggers in a schema: `(name, table, sql)` from the schema catalog (the dialect layer,
@@ -120,6 +120,49 @@ pub fn set(conn: &Connection, tables: &[Table]) -> rusqlite::Result<usize> {
     Ok(n)
 }
 
+/// Whether the database has any trigger. A database of the program always has its guards: one
+/// without a trigger is a file taken in from outside, whose triggers were dropped
+/// ([`store::drop_triggers_and_views`]), and the opening sets the schema again
+/// (`App::restore_schema`).
+pub fn any(conn: &Connection) -> rusqlite::Result<bool> {
+    store::has_triggers(conn)
+}
+
+/// What [`drop_other`] dropped, by name.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Dropped {
+    /// No declaration has a trigger of this name.
+    pub extra: Vec<String>,
+    /// A guard whose text is not the one of this build: of an earlier version, or changed outside
+    /// the program.
+    pub changed: Vec<String>,
+}
+
+/// Drops the triggers on `tables` that are not exactly what the declarations generate: such a
+/// trigger would run its SQL inside the writes of the program. It comes before the first write of
+/// an upgrade; [`set`] then makes the guards of this build. The triggers on other tables (of a
+/// module this build lacks) stay.
+pub fn drop_other(conn: &Connection, tables: &[Table]) -> rusqlite::Result<Dropped> {
+    let expected = expected(tables);
+    let mut dropped = Dropped::default();
+    for (name, table, sql) in held(conn)? {
+        // SQLite takes a name in any case of its letters. The index of a text search writes its
+        // own tables, which no declaration names.
+        let ours = tables.iter().any(|t| t.name().eq_ignore_ascii_case(&table))
+            || store::table::TextSearch::is_object(&table.to_ascii_lowercase());
+        let declared = expected.iter().find(|t| t.name == name);
+        if !ours || declared.is_some_and(|t| normal(&t.sql) == normal(&sql)) {
+            continue;
+        }
+        platform_write(|| store::drop_trigger(conn, &name))?;
+        match declared {
+            Some(_) => dropped.changed.push(name),
+            None => dropped.extra.push(name),
+        }
+    }
+    Ok(dropped)
+}
+
 /// Drops every trigger of `tables` (the generated ones and any other on them).
 pub fn drop(conn: &Connection, tables: &[Table]) -> rusqlite::Result<()> {
     let names: Vec<&str> = tables.iter().map(Table::name).collect();
@@ -161,6 +204,23 @@ mod tests {
         columns: { id: Integer [pk] },
         writer: Settings,
     };
+
+    /// A guard is the same whatever its spacing, and another one when a literal of it differs or
+    /// when a space in it is not one of SQLite.
+    #[test]
+    fn the_spacing_of_a_guard_is_not_its_text() {
+        let of = |then: &str| format!("CREATE TRIGGER g BEFORE DELETE ON t BEGIN {then}; END");
+        let guard = of("SELECT RAISE(ABORT, 'a b')");
+        assert_eq!(
+            normal(&of("SELECT\n  RAISE(ABORT,  'a b')")),
+            normal(&guard)
+        );
+        assert_ne!(normal(&of("SELECT RAISE(ABORT, 'a  b')")), normal(&guard));
+        assert_ne!(
+            normal(&of("SELECT\u{a0}RAISE(ABORT, 'a b')")),
+            normal(&guard)
+        );
+    }
 
     fn base() -> Connection {
         let conn = Connection::open_in_memory().unwrap();

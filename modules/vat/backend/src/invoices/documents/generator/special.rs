@@ -1,28 +1,33 @@
-//! Special events: the tax invoices of type 15 for the minimum base (п. 188.1 ПКУ) and their
-//! returns, and the consolidated tax invoices of type 13 (п. 198.5 ПКУ) and type 08 (пп. «а»
-//! п. 198.5, ст. 199 ПКУ).
+//! Special events: the tax invoices of type 15 of the minimum base (п. 188.1 ПКУ) and their
+//! returns, the consolidated tax invoices of type 13 (п. 198.5 ПКУ), of type 08 (пп. «а» п. 198.5,
+//! ст. 199 ПКУ) and of type 09 (пп. «б» п. 198.5, ст. 199 ПКУ).
 
 use engine::notice::Notice;
 use engine::prelude::*;
 use engine::typed::{AnyDocRef, Ref, TypedRow};
 
 use super::lookup::{
-    existing_for, special_consolidated, special_invoices_for, special_reason, total_of,
+    existing_for, special_consolidated, special_invoices_for, special_invoices_of_month,
+    special_reason, total_of,
 };
 use super::rows::{build_rows, set_sums};
 use super::templates::{Template, conditional_templates, invoice_templates, templates_of};
-use super::{Generator, Skipped};
+use super::{Generator, Skipped, partial};
 
 use crate::invoices::documents::incoming_tax_invoice::IncomingTaxInvoiceHeader;
 use crate::invoices::documents::rows::{self as doc_rows, AdjustmentRow, InvoiceRow, ROWS};
 use crate::invoices::documents::tax_adjustment::TaxAdjustmentHeader;
 use crate::invoices::documents::tax_invoice::TaxInvoiceHeader;
 use crate::invoices::documents::{TAX_ADJUSTMENT, TAX_INVOICE};
+use crate::invoices::queries::compensating::UntaxedKinds;
 use crate::invoices::queries::first_event::{self, SpecialEvent, SpecialKind};
 use crate::model::codes::{AdjustmentKind, AdjustmentReason, FirstEvent, RowReason};
 use crate::model::rates::{money, ua_date};
 use crate::model::reasons::{self, ReasonType};
 use crate::rules::VatRunNotice;
+
+/// A document the liabilities come from and its events.
+type Source = (Document, Vec<SpecialEvent>);
 
 impl Generator<'_, '_> {
     /// Draws up the tax invoices of type 15 for the minimum base of п. 188.1 ПКУ (one per source
@@ -37,10 +42,10 @@ impl Generator<'_, '_> {
         for e in events {
             by_doc.entry((e.kind, e.recorder)).or_default().push(e);
         }
-        let mut consolidated: std::collections::BTreeMap<
-            SpecialKind,
-            Vec<(Document, Vec<SpecialEvent>)>,
-        > = Default::default();
+        let mut consolidated: std::collections::BTreeMap<(SpecialKind, ReasonType), Vec<Source>> =
+            Default::default();
+        // The volumes by kind the liabilities of ст. 199 were divided by in this run.
+        let mut kinds = None;
         for ((kind, recorder), list) in by_doc {
             let gross: Amount = list.iter().map(|e| e.gross).sum();
             let vat: Amount = list.iter().map(|e| e.vat).sum();
@@ -51,35 +56,41 @@ impl Generator<'_, '_> {
             if !gross.is_positive() {
                 continue;
             }
+            if kind == SpecialKind::PartialUse {
+                let (parts, existing) = partial::missing_parts(
+                    self.ctx,
+                    &self.org,
+                    AnyDocRef(recorder),
+                    period,
+                    &list,
+                )?;
+                if parts.is_empty() {
+                    self.already_drawn(recorder, &existing)?;
+                    continue;
+                }
+                if kinds.is_none() {
+                    kinds = Some(partial::kinds_for(
+                        self.ctx,
+                        &self.org,
+                        AnyDocRef(recorder),
+                        period,
+                    )?);
+                }
+                let source = self.ctx.document(&recorder)?;
+                for (reason, events) in parts {
+                    consolidated
+                        .entry((kind, reason))
+                        .or_default()
+                        .push((source.clone(), events));
+                }
+                continue;
+            }
             // A sale has its first-event invoice too, so only an invoice with the special reason
-            // (type 15 or the consolidated type 13) counts here. The compensating liabilities of
-            // one incoming tax invoice may fall in several months (the parts of its credit on the
-            // dates of the first event), and each month has its own consolidated tax invoice.
-            let existing: Vec<Document> =
-                special_invoices_for(self.ctx, &self.org, kind, &AnyDocRef(recorder))?
-                    .into_iter()
-                    .filter(|d| {
-                        // The liabilities of an exempt use whose credit was pending fall in the
-                        // month when the tax invoice is registered.
-                        !matches!(
-                            kind,
-                            SpecialKind::NotObjectUse
-                                | SpecialKind::PartialUse
-                                | SpecialKind::ExemptUse
-                        ) || period.contains(d.date)
-                    })
-                    .collect();
+            // (type 15 or the consolidated type 13) counts here.
+            let existing =
+                special_invoices_of_month(self.ctx, &self.org, kind, &AnyDocRef(recorder), period)?;
             if !existing.is_empty() {
-                let numbers: Vec<String> = existing.iter().map(|d| d.number.clone()).collect();
-                self.result.skipped.push(Skipped {
-                    reason: format!(
-                        "Податкову накладну {} уже складено на {}",
-                        numbers.join(", "),
-                        money(existing.iter().map(total_of).sum::<Result<Amount>>()?)
-                    ),
-                    source_document: recorder,
-                    doc_id: existing.first().map(|d| d.id),
-                });
+                self.already_drawn(recorder, &existing)?;
                 continue;
             }
             let source = self.ctx.document(&recorder)?;
@@ -162,15 +173,55 @@ impl Generator<'_, '_> {
                 SpecialKind::Conditional
                 | SpecialKind::ExemptUse
                 | SpecialKind::NotObjectUse
-                | SpecialKind::PartialUse => {
-                    consolidated.entry(kind).or_default().push((source, list))
-                }
+                | SpecialKind::PartialUse => consolidated
+                    .entry((kind, special_reason(kind)))
+                    .or_default()
+                    .push((source, list)),
             }
         }
-        for (kind, sources) in consolidated {
-            self.consolidated_special(period, kind, &sources)?;
+        for ((kind, reason), sources) in consolidated {
+            self.consolidated_special(period, kind, reason, &sources)?;
+        }
+        if let Some(kinds) = kinds {
+            self.partial_kinds_note(period, &kinds);
         }
         Ok(())
+    }
+
+    /// «Податкову накладну … уже складено»: the source `recorder` has its tax invoices.
+    fn already_drawn(&mut self, recorder: Id, existing: &[Document]) -> Result<()> {
+        let numbers: Vec<String> = existing.iter().map(|d| d.number.clone()).collect();
+        self.result.skipped.push(Skipped {
+            reason: format!(
+                "Податкову накладну {} уже складено на {}",
+                numbers.join(", "),
+                money(existing.iter().map(total_of).sum::<Result<Amount>>()?)
+            ),
+            source_document: recorder,
+            doc_id: existing.first().map(|d| d.id),
+        });
+        Ok(())
+    }
+
+    /// The remark on the division of the liabilities of ст. 199 ПКУ between the types 08 and 09
+    /// when the base does not have the volumes of the period of the share (the share entered).
+    fn partial_kinds_note(&mut self, period: Period, kinds: &UntaxedKinds) {
+        if !kinds.other_period || (!kinds.both() && !kinds.total().is_zero()) {
+            return;
+        }
+        let how = if kinds.total().is_zero() {
+            "неоподатковуваних операцій у базі немає, тож усю суму віднесено до типу 08 («не є об'єктом оподаткування»)".to_string()
+        } else {
+            format!(
+                "суму поділено за обсягами в базі: звільнені — {}, не об'єкт — {}",
+                money(kinds.exempt),
+                money(kinds.not_object)
+            )
+        };
+        self.result.warnings.put(Notice::new(VatRunNotice::PartialUseKindsUnknown, format!(
+            "Зведені ПН за {} (ст. 199 ПКУ): частку оподатковуваних операцій введено в обліковій політиці, а обсягів неоподатковуваних операцій того року за видами програма не має; {how}. Перевірте суми ПН типу 09 (звільнені операції) і типу 08 (не об'єкт): їх ділять пропорційно обсягам кожного виду за період частки (п. 11 Порядку № 1307)",
+            period.label_ua()
+        )));
     }
 
     /// The type 05 tax invoice for a fixed asset liquidated by the payer's decision (п. 189.9 ПКУ;
@@ -264,15 +315,16 @@ impl Generator<'_, '_> {
         self.save(doc)
     }
 
-    /// The consolidated tax invoice of a month, dated its last day (Порядок № 1307, п. 11): type
-    /// 13, code 1, for the conditional supplies of п. 198.5 ПКУ; type 08, code 1, for the purchases
-    /// used in supplies that are not an object (пп. «а» п. 198.5 ПКУ), and code 2 for the partial
-    /// use of ст. 199 ПКУ ([`crate::invoices::queries::compensating`]); type 09, code 1, for the
-    /// goods and non-current assets used in exempt supplies (пп. «б» п. 198.5 ПКУ).
+    /// The consolidated tax invoice of a month on the last day (Порядок № 1307, п. 11): type 13,
+    /// code 1 for the conditional supplies of п. 198.5 ПКУ; type 08, code 1 for the purchases used
+    /// in supplies that are not an object (пп. «а» п. 198.5 ПКУ); type 09, code 1 for the goods and
+    /// the non-current assets used in exempt supplies (пп. «б» п. 198.5 ПКУ); types 08 and 09,
+    /// code 2 for the partial use of ст. 199 ПКУ ([`super::partial`]).
     pub(super) fn consolidated_special(
         &mut self,
         period: Period,
         kind: SpecialKind,
+        reason: ReasonType,
         conditional: &[(Document, Vec<SpecialEvent>)],
     ) -> Result<()> {
         if conditional.is_empty() {
@@ -282,8 +334,7 @@ impl Generator<'_, '_> {
         // For types 08 (codes 1, 2), графа 2 of every row is the date and number of the invoice
         // that the liabilities are charged on (Порядок № 1307 п. 16 пп. 1); type 13 keeps the
         // description of the goods (the same п. 16, «тип причини 13»).
-        let by_invoices =
-            reasons::by_invoices(Some(special_consolidated(kind)), Some(special_reason(kind)));
+        let by_invoices = reasons::by_invoices(Some(special_consolidated(kind)), Some(reason));
         let mut rows = Vec::new();
         for (source, events) in conditional {
             // For non-current assets (the documents of «Необоротні активи»), there is a row per
@@ -353,7 +404,7 @@ impl Generator<'_, '_> {
         let h = TaxInvoiceHeader::F;
         let mut doc = Document::new(TAX_INVOICE, self.org, period.last_day());
         doc_rows::set(&mut doc.header, h.first_event, FirstEvent::Other);
-        doc_rows::set_taken(&mut doc.header, h.reason_type, special_reason(kind));
+        doc_rows::set_taken(&mut doc.header, h.reason_type, reason);
         doc_rows::set(&mut doc.header, h.consolidated, special_consolidated(kind));
         doc_rows::set(
             &mut doc.header,
@@ -370,6 +421,9 @@ impl Generator<'_, '_> {
         );
         let names: Vec<String> = conditional.iter().map(|(d, _)| d.number.clone()).collect();
         let norm = match kind {
+            SpecialKind::PartialUse if reason == ReasonType::ExemptSupplies => {
+                "ст. 199 ПКУ, звільнені операції"
+            }
             SpecialKind::PartialUse => "ст. 199 ПКУ",
             SpecialKind::NotObjectUse => "пп. «а» п. 198.5 ПКУ",
             SpecialKind::Conditional | SpecialKind::MinBase => "п. 198.5 ПКУ",
@@ -435,6 +489,7 @@ impl Generator<'_, '_> {
                 if d.doc_type != crate::invoices::documents::INCOMING
                     || d.status != DocStatus::Posted
                     || d.deletion_mark
+                    || crate::invoices::documents::incoming_tax_invoice::awaits(&d)?
                 {
                     continue;
                 }
@@ -643,7 +698,7 @@ fn advance_credit_reference(ctx: &ReadCtx<'_>, source: &Document) -> Result<Opti
         where_: keys,
         ..Default::default()
     })? {
-        if !d.is_posted() {
+        if !d.is_posted() || crate::invoices::documents::incoming_tax_invoice::awaits(&d)? {
             continue;
         }
         let drawn = match d.header.read(h.supplier_date)? {

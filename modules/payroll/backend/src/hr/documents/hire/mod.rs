@@ -144,10 +144,11 @@ const CARD_TERMS: [&str; 4] = [
     HireHeader::F.work_schedule.name(),
 ];
 
-/// The terms of a hire derived from what is already known. Like the BAS order, they take the
-/// division, the position, the rate and the work schedule from the card of the chosen employee,
-/// until the accountant sets them; the salary is derived separately ([`derive_salary`]). Without a
-/// rate on the card, the full rate of a new order applies.
+/// The terms of a hire from what is already known (QA it-diia-demo-c-10): like the order
+/// of BAS, the division, the position, the rate and the work schedule of the card of the employee
+/// chosen, until the accountant sets them; the salary is derived on its own ([`derive_salary`]).
+/// The rate without one on the card is the full rate of a new order. An offer: a written order
+/// keeps the terms it was written with (ст. 9 Закону № 996-XIV), whatever the card says today.
 pub(crate) fn derive_card_terms(
     ctx: &engine::ReadCtx<'_>,
     scope: &engine::meta::derived::DeriveScope<'_>,
@@ -177,10 +178,12 @@ pub(crate) const SALARY_RULE: &str = "payroll.hireSalary";
 /// The fields the salary of a hire is derived from.
 const SALARY_FROM: [&str; 4] = ["employee", "position", "division", "startDate"];
 
-/// The derived «Оклад» of a hire, as in the BAS order: the salary on the employee's card; else the
-/// salary of the position in the staffing table in force on the start date (hr-full §5.4), for the
-/// division if the order names one; else the «Оклад за штатним розписом» of the position card. It
-/// applies until the accountant enters the salary.
+/// The derived «Оклад» of a hire (QA it-diia-demo-c-10): like the order of BAS — the
+/// salary of the card of the employee; else the salary of the position in the staffing table in
+/// force on the start date (hr-full §5.4), of the division when the order names one; else
+/// «Оклад за штатним розписом» of the position card; until the accountant enters the salary.
+/// An offer: the salary of the card is in force only «доки немає кадрових документів», so a
+/// written order keeps its own.
 pub(crate) fn derive_salary(
     ctx: &engine::ReadCtx<'_>,
     scope: &engine::meta::derived::DeriveScope<'_>,
@@ -287,13 +290,10 @@ impl DocInvariants for Hire {
 /// Registers the document type and its print forms.
 pub fn register(m: &mut ModuleBuilder<'_>) {
     // Registers the rule that derives the salary of a hire.
-    m.derive_rule(
-        SALARY_RULE,
-        engine::meta::derived::or_undecided(derive_salary),
-    );
+    m.derive_rule(SALARY_RULE, engine::meta::derived::offers(derive_salary));
     m.derive_rule(
         CARD_TERMS_RULE,
-        engine::meta::derived::or_undecided(derive_card_terms),
+        engine::meta::derived::offers(derive_card_terms),
     );
     m.document(Hire)
         .print(print::hire_order::HireOrder)

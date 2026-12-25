@@ -43,7 +43,11 @@ pub const CONDITIONAL: ConditionalSupply = ConditionalSupply {
     registers: &[AgentStockRecord::CODE],
     // The classes its runs read (`Calculator::reads`, checked by the run).
     reads: engine::Reads {
-        info: &["accounting_policy", "tax_status"],
+        info: &[
+            "accounting_policy",
+            engine::rule_start::RULE_START,
+            "tax_status",
+        ],
         cards: &["counterparty", "organization"],
         posted_cards: &["tax"],
         tables: &[],

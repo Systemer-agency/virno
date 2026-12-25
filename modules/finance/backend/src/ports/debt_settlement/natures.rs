@@ -16,14 +16,13 @@ use engine::ports::PartNatures;
 use super::FinanceOp;
 use crate::model::fin_kind::FinKind;
 
-/// How a ФОП on the general system treats a finance lessor's reward (an open question of the
-/// method: пп. 177.4.4 ПКУ «на оплату оренди»; пп. 14.1.97: a finance lease is finance rent; ЗІР
-/// № 28316: loan interest is not an expense of a ФОП).
+/// What the reward of the lessor of a finance lease is to a ФОП on the general system (пп. 177.4.4 ПКУ «на оплату оренди», пп. 14.1.97 — the finance lease is the finance rent; ЗІР
+/// № 28316 — no interest of a loan in the expenses of a ФОП).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum LessorReward {
     /// (б) an expense on the date it is paid, as the payment of a rent.
     Expense,
-    /// (а), (в): no expense. (а) is the cautious variant, provisional (unverified).
+    /// (а), (в) no expense: it is not included without an individual tax ruling.
     NotExpense,
 }
 
@@ -42,9 +41,10 @@ impl LessorReward {
 // The variant the program follows is a variant of the record that can be chosen.
 const _: () = assert!(matches!(LESSOR_REWARD_VARIANT, 'а' | 'б' | 'в'));
 
-/// The variant the program follows: provisionally (а), the cautious one (net income is not
-/// understated); choosing another changes only this letter.
-pub(crate) const LESSOR_REWARD_VARIANT: char = 'а';
+/// The variant the program follows; another choice changes only this letter. The depreciation of the
+/// object is the option `fop.financeLeaseDepreciationStart` of the single tax module.
+/// The letter is the one an accounting expert chose.
+pub(crate) const LESSOR_REWARD_VARIANT: char = 'в';
 
 /// The reward of the lessor of a finance lease the program follows ([`LESSOR_REWARD_VARIANT`]).
 pub(crate) const LESSOR_REWARD: LessorReward = LessorReward::of_variant(LESSOR_REWARD_VARIANT);
@@ -84,10 +84,10 @@ pub(crate) fn part_natures(
 mod tests {
     use super::*;
 
-    /// Under the variant (а) that the program follows, no part of a lessee's payment under a
-    /// finance lease is an expense.
+    /// The variant the program follows: nothing of a payment under a finance lease
+    /// of a lessee is an expense.
     #[test]
-    fn the_cautious_variant_makes_no_expense_of_a_finance_lease() {
+    fn the_followed_variant_makes_no_expense_of_a_finance_lease() {
         let n = part_natures(
             FinanceOp::LeasePayment,
             FinKind::LeaseInFinance,

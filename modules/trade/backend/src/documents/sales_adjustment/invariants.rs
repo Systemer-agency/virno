@@ -110,6 +110,7 @@ impl DocInvariants for SalesAdjustment {
         };
         if let Some(sale) = &sale {
             check_sale(ctx, &doc.doc, sale, errors)?;
+            super::equivalent::check(ctx, &doc.doc, sale, errors)?;
         }
         collect(
             errors,

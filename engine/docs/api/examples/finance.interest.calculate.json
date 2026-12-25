@@ -41,6 +41,7 @@
               "base": "60000.00",
               "rate": "15",
               "yearDays": "360",
+              "periodDays": null,
               "amount": "375.00",
               "overdue": false
             }

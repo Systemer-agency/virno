@@ -162,6 +162,26 @@ impl PrintForm for SalesReportForm {
             format::amount(pay.returns()),
             format::amount(pay.sales() - pay.returns()),
         ]);
+        if !pay.sales_rounding.is_zero() || !pay.returns_rounding.is_zero() {
+            // Постанова НБУ № 25 п. 5: the sums before and after the rounding
+            let due = pay.sales() - pay.sales_rounding;
+            let returned = pay.returns() - pay.returns_rounding;
+            for (label, s, r) in [
+                (
+                    "у тому числі заокруглення готівки",
+                    pay.sales_rounding,
+                    pay.returns_rounding,
+                ),
+                ("Сума чеків до заокруглення", due, returned),
+            ] {
+                forms.row(vec![
+                    label.into(),
+                    format::amount(s),
+                    format::amount(r),
+                    format::amount(s - r),
+                ]);
+            }
+        }
         forms.fit_width(data::LANDSCAPE_WIDTH_MM);
         sections.push(section(Some("Підсумки за формами оплати"), &forms, vec![]));
         // A shift across the end of a day, booked by the days of its checks.

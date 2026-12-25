@@ -17,7 +17,7 @@ use kernel::{Days, Rounding};
 use serde::Serialize;
 
 use super::{
-    Advance, Due, Kept, STATE, State, Who, earned_days, employed, month_rounding, of_employee, pay,
+    Advance, Due, Kept, STATE, State, Who, employed, month_rounding, of_employee, pay, unused_days,
     update, working_days,
 };
 use crate::hr::documents::dismissal::Dismissal;
@@ -65,13 +65,13 @@ pub(super) fn advance_pay_day(p: Period) -> Result<NaiveDate> {
     working_day_by(p, ADVANCE_PAY_DAY)
 }
 
-/// What happens on [`advance_day`]: the month's dismissals at the employees' own request, then the
-/// first-half accrual for the whole staff (`payroll.preview {firstHalf}`, the program's own
-/// calculation: the working days of the 1st–15th without absences; for those dismissed today, the
-/// days up to the dismissal). Everything due to the people leaving is paid today (ст. 116 КЗпП):
-/// their accrual row and the compensation for the unused days of the year (24 a year in proportion
-/// to the days of the year passed, less the days taken; ст. 83 КЗпП, ст. 24 Закону «Про
-/// відпустки»). The others are paid on [`advance_pay_day`].
+/// The work of [`advance_day`]: the dismissals of the month by the employees' own wish, then the
+/// accrual of the first half of the month for the whole staff (`payroll.preview {firstHalf}`, the
+/// program's own calculation: the working days of the 1st–15th without the absences; the people
+/// dismissed today — the days to the dismissal). Everything due to the people leaving is paid
+/// today (ст. 116 КЗпП): their row of the accrual and the compensation of all the unused days of
+/// the vacation, as the program counts them ([`unused_days`]; ст. 83 КЗпП, ст. 24 Закону «Про
+/// відпустки»: «за всі не використані ним дні»); the others are paid on [`advance_pay_day`].
 pub(super) fn advance(
     demo: &mut Demo<'_, '_>,
     profile: &Profile,
@@ -81,21 +81,21 @@ pub(super) fn advance(
 ) -> Result<()> {
     let mut orders = Vec::new();
     for &employee in employees {
-        let Some(s) = employed(demo, employee, today)? else {
+        if employed(demo, employee, today)?.is_none() {
             continue;
-        };
-        let unused =
-            earned_days(s.hired, today).saturating_sub(state.used_in(employee, today.year()));
+        }
+        let unused = unused_days(demo, employee, today)?.max(0);
         let order = demo.post(
             Dismissal::CODE,
             today,
-            dismissal_header(employee, today, Days::new(i64::from(unused))).into(),
+            dismissal_header(employee, today, Days::new(unused)).into(),
             Body::new().into(),
         )?;
         update(demo, employee, |s| s.dismissed = Some(today))?;
         state.busy.remove(&employee);
         state.used.remove(&employee);
         orders.push((employee, id_of(&order)?));
+        crate::setup::demo::hand_over_warehouses(demo, employee, today)?;
     }
     // Notifies the ТЦК of the dismissals of the employees on the military registration.
     crate::setup::demo::military::notify_tck(demo, today)?;

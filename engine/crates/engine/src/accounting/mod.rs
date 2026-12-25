@@ -50,6 +50,7 @@ pub(crate) mod related_figures;
 pub mod reports;
 pub mod requisites;
 pub(crate) mod review;
+pub mod rule_start;
 pub mod sections;
 pub mod seeding;
 pub mod settlements;
@@ -163,6 +164,8 @@ pub(crate) fn register_engine(app: &mut CoreBuilder<'_>) {
     // The cost accounting scheme (classes 8 and 9): the option of the policy, the mapping of class
     // 8 and the transformation of the write path.
     costs::register(app);
+    // From what day a rule changed by a release acts in a database of an earlier release.
+    rule_start::register(app);
     analytics::register(app);
     reports::register(app);
     platform::report::register(app);
@@ -196,6 +199,10 @@ pub(crate) fn register_engine(app: &mut CoreBuilder<'_>) {
     .seed(crate::app::Seed::run(
         "engine.catalogs",
         catalogs::seed_catalogs,
+    ))
+    .seed(crate::app::Seed::run(
+        "engine.rule_start.fx_sold_asset_debt",
+        fx::revaluation::seed_rule_start,
     ))
     // The built-in norm versions of every module: the program's layer is brought in line with the
     // data files once per revision of the files; the accountant's layer is not touched.

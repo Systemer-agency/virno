@@ -285,7 +285,7 @@ macro_rules! estate_annex {
                 increase_other: Some(&mut f.R052G2),
                 decrease: Some(&mut f.R06G2),
             };
-            base = clarify(columns, years, c.prev, &c.fine, year);
+            base = clarify(columns, years, c.prev, &c.fine, year)?;
         }
         let totals = [f.$due_year, f.R05G3, f.R06G3, f.R07G3];
         Ok::<_, Error>((f, totals, base))

@@ -1,6 +1,6 @@
 //! Money between own holders: «кошти в дорозі» (`CASH_DEPOSIT`, `BANK_WITHDRAWAL`,
 //! `CASH_WITHDRAWAL`, `BANK_DEPOSIT` through 333 / 334), own transfers and the VAT account
-//! top-up (`OWN_TRANSFER`, `VAT_ACCOUNT_TOPUP`: Дт 311/СЕА Кт 311/поточний), and
+//! top-up (`OWN_TRANSFER`, `VAT_ACCOUNT_TOPUP`: Дт 315 Кт 311), and
 //! «Відшкодування за еквайрингом» (`ACQUIRING_SETTLEMENT`): the bank reimburses card sales kept
 //! on 333 less its commission — Дт 311 Кт 333 (the amount credited) and Дт 92 Кт 333 (the
 //! commission). 333 / 334 carry the cash-flow item.

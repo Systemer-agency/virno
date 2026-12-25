@@ -247,18 +247,7 @@ impl StatList {
     /// The day an employee whose last day of work is `last` leaves the list: the first working day
     /// after it (Інструкція № 286 п. 5.5; a dismissal on 31.12 falls in the next quarter).
     pub fn leaves_list_on(&self, last: NaiveDate) -> NaiveDate {
-        // saturate: calendar arithmetic on a date the program accepts (kernel::MIN_YEAR…MAX_YEAR)
-        // cannot fail; the fallback is never taken
-        let mut d = last.succ_opt().unwrap_or(last);
-        for _ in 0..31 {
-            if self.rules.calendar().is_working_day(d) {
-                return d;
-            }
-            // saturate: calendar arithmetic on a date the program accepts (kernel::MIN_YEAR…MAX_YEAR)
-            // cannot fail; the fallback is never taken
-            d = d.succ_opt().unwrap_or(d);
-        }
-        d
+        crate::hr::leaves_list_on(self.rules.calendar(), last)
     }
 }
 

@@ -18,7 +18,9 @@ pub fn decode(bytes: &[u8]) -> (String, &'static str) {
 }
 
 /// Splits the text into records per RFC 4180, handling a doubled quote inside a quoted field and
-/// line breaks inside quotes. `limit` is the number of records to read (`None` for all).
+/// line breaks inside quotes. `limit` is the number of records to read (`None` for all). Of a record
+/// longer than [`limits::MAX_COLS`] one field more is kept, which tells that it is longer: a file of
+/// separators alone is not a list of millions of empty texts.
 pub fn records(text: &str, delimiter: char, limit: Option<usize>) -> Vec<Vec<String>> {
     let mut out = Vec::new();
     let mut record: Vec<String> = Vec::new();
@@ -26,6 +28,13 @@ pub fn records(text: &str, delimiter: char, limit: Option<usize>) -> Vec<Vec<Str
     let mut quoted = false;
     let mut at_start = true;
     let mut chars = text.chars().peekable();
+    let end_field = |record: &mut Vec<String>, field: &mut String| {
+        if record.len() <= limits::MAX_COLS {
+            record.push(std::mem::take(field));
+        } else {
+            field.clear();
+        }
+    };
     while let Some(c) = chars.next() {
         if quoted {
             if c == '"' {
@@ -46,12 +55,12 @@ pub fn records(text: &str, delimiter: char, limit: Option<usize>) -> Vec<Vec<Str
                 at_start = false;
             }
             c if c == delimiter => {
-                record.push(std::mem::take(&mut field));
+                end_field(&mut record, &mut field);
                 at_start = true;
             }
             '\r' => {}
             '\n' => {
-                record.push(std::mem::take(&mut field));
+                end_field(&mut record, &mut field);
                 out.push(std::mem::take(&mut record));
                 at_start = true;
                 if limit.is_some_and(|l| out.len() >= l) {
@@ -65,7 +74,7 @@ pub fn records(text: &str, delimiter: char, limit: Option<usize>) -> Vec<Vec<Str
         }
     }
     if !field.is_empty() || !record.is_empty() {
-        record.push(field);
+        end_field(&mut record, &mut field);
         out.push(record);
     }
     out
@@ -190,6 +199,19 @@ mod tests {
     fn a_file_of_too_many_rows_is_refused() {
         let e = read("а;б\n".repeat(limits::MAX_ROWS + 1).as_bytes()).unwrap_err();
         assert_eq!(e, "too_many_rows");
+    }
+
+    /// The fields past the last column are not kept, whatever their number.
+    #[test]
+    fn a_line_of_separators_is_cut_while_it_is_read() {
+        let text = ";".repeat(1_000_000);
+        assert_eq!(
+            records(&text, ';', None).first().map(Vec::len),
+            Some(limits::MAX_COLS + 1)
+        );
+        let book = read(text.as_bytes()).unwrap();
+        assert_eq!(book.sheets[0].rows[0].cells.len(), limits::MAX_COLS);
+        assert_eq!(book.warnings.len(), 1);
     }
 
     #[test]

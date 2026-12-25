@@ -205,13 +205,11 @@ impl DocumentType for AssetReceipt {
         .facet("Підстава", &["incomingNumber", "incomingDate"])
         .facet(
             "Продавець — фізична особа",
-            &[
-                "personProperty",
-                "saleOrder",
-                "vehicleRegisteredOn",
-                "inherited",
-                "marketValue",
-            ],
+            engine::movable_sale::STATEMENT_FACET,
+        )
+        .facet(
+            "Продавець сплатив податки",
+            engine::movable_sale::PAID_HIMSELF_FACET,
         )
         .facet(
             "Податки",
@@ -246,8 +244,15 @@ impl DocumentType for AssetReceipt {
         doc.totals.write(totals.total, net + vat);
         // The taxes of a seller who is a natural person (п. 173.3 ПКУ) are computed on the price
         // with VAT.
-        let counterparty = h.counterparty.map(|r| r.id());
-        engine::movable_sale::fill(ctx, doc.date, counterparty, &mut doc.header, net + vat)?;
+        let org = doc.org;
+        engine::movable_sale::fill(
+            ctx,
+            &org,
+            doc.date,
+            h.counterparty,
+            &mut doc.header,
+            net + vat,
+        )?;
         // «Усього, грн» of a contract in a foreign currency is the debt that the posting books.
         doc.totals.unset(totals.total_uah);
         if put_contract_currency(ctx, doc, h.contract)?
@@ -280,15 +285,16 @@ impl DocumentType for AssetReceipt {
         // check on save reports a malformed field
         let lines = doc.table_draft(ReceiptTables::F.assets).value;
         // A natural person sells the asset, so the buyer is the tax agent (п. 173.3 ПКУ). A
-        // nonresident person and a ФОП selling a vehicle get warnings.
+        // nonresident person and a ФОП selling a vehicle get their notices.
         let purchase = engine::movable_sale::Purchase::of_rows(&lines, |l| match l.asset {
             Some(asset) => engine::movable_sale::is_vehicle_asset(ctx, asset.id()),
             None => Ok(false),
         })?;
         out.notices(engine::movable_sale::seller_warnings(
             ctx,
-            h.counterparty.map(|r| r.id()),
-            ReceiptHeader::F.counterparty.name(),
+            &doc.org,
+            doc.date,
+            (h.counterparty, ReceiptHeader::F.counterparty.name()),
             &doc.header,
             purchase,
         )?);
@@ -424,11 +430,18 @@ impl DocumentType for AssetReceipt {
             total += line.amount + vat;
         }
         // The ПДФО and the military levy of a seller who is a natural person (п. 173.3 ПКУ): Дт 631
-        // Кт 641 / 642 on the date of the purchase. The debt to the seller is the price less these
+        // (632 for a nonresident) Кт 641 / 642 on the date of the purchase. The debt to the seller is the price less these
         // taxes (the contract is in hryvnias: the invariants reject a foreign-currency one).
         let mut withheld = Amount::ZERO;
         let mut withholding = Vec::new();
-        match engine::movable_sale::withholding(ctx, doc.date, Some(cp), &doc.header, total)? {
+        match engine::movable_sale::withholding(
+            ctx,
+            &org,
+            doc.date,
+            Some(h.counterparty),
+            &doc.header,
+            total,
+        )? {
             None => {}
             Some(Err(e)) => {
                 let (field, message) = e.field_message();
@@ -571,12 +584,11 @@ impl DocInvariants for AssetReceipt {
         // (п. 173.2, 173.3 ПКУ).
         errors.extend(engine::movable_sale::check(
             ctx,
+            &doc.doc.org,
             doc.doc.date,
-            h.counterparty.map(|r| r.id()),
-            ReceiptHeader::F.counterparty.name(),
+            (h.counterparty, ReceiptHeader::F.counterparty.name()),
             &doc.doc.header,
-            lines.len(),
-            ASSETS,
+            (lines.len(), ASSETS),
         )?);
         if let (Some(cp), Some(contract)) = (h.counterparty, h.contract) {
             let contract_field = ReceiptHeader::F.contract.name();

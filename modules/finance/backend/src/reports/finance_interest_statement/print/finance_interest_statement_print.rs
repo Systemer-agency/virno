@@ -14,12 +14,12 @@ use print::format;
 use print::totals::CurrencyTotals;
 use serde::Serialize;
 
-use crate::domain::interest::DayCount;
+use crate::domain::interest::InterestMethod;
 use crate::model::accounts::accrual_accounts;
 use crate::print::common::{contract_info, num, signatures};
 use crate::queries::interest_calc::{InterestSegment, interest_calc};
 use crate::reports::finance_interest_statement::{
-    INTEREST_STATEMENT, StatementParams, interest_contracts,
+    Basis, INTEREST_STATEMENT, StatementParams, interest_contracts,
 };
 
 /// The data of the template `interest_statement.typ`.
@@ -33,7 +33,7 @@ struct StatementData<'a> {
     rows: Value,
     totals: Vec<[String; 2]>,
     words: Vec<String>,
-    note: &'a str,
+    note: String,
     signatures: Value,
 }
 
@@ -78,8 +78,10 @@ impl PrintForm for InterestStatementPrint {
         // across currencies (Закон № 996-XIV ст. 9 ч. 2: the unit of measure of the operation;
         // НП(С)БО 21 п. 4: a foreign amount becomes hryvnias only at a rate).
         let mut totals = CurrencyTotals::new();
+        let mut basis = Basis::default();
         for c in &contracts {
             let calc = interest_calc(&read, c, from, to)?;
+            basis.see(&calc);
             if contracts.len() > 1 && calc.periods.is_empty() {
                 // As in the report: a contract without interest in the period is not shown.
                 continue;
@@ -88,10 +90,10 @@ impl PrintForm for InterestStatementPrint {
                 info = contract_info(ctx, c);
                 info.push((
                     "База нарахування".into(),
-                    DayCount::parse(calc.day_count)
-                        .map(|d| d.label().to_string())
-                        // saturate: a convention that does not parse prints as факт/факт, the default of the field
-                        .unwrap_or_default(),
+                    match c.terms.interest_method {
+                        InterestMethod::Daily => c.terms.day_count.label().to_string(),
+                        method @ InterestMethod::Periodic => method.label().to_string(),
+                    },
                 ));
                 // Takes the correspondence from the contract's accrual entries in the period, not
                 // from the accounts in the code.
@@ -134,7 +136,7 @@ impl PrintForm for InterestStatementPrint {
                         t.row(segment_cells(
                             (n + 1).to_string(),
                             period,
-                            p.days.to_string(),
+                            segment_days(one),
                             one,
                             p.amount,
                         ));
@@ -153,7 +155,7 @@ impl PrintForm for InterestStatementPrint {
                             t.row(segment_cells(
                                 format!("{}.{}", n + 1, k + 1),
                                 format::date_range(s.from, s.to),
-                                s.days.to_string(),
+                                segment_days(s),
                                 s,
                                 s.amount,
                             ));
@@ -180,7 +182,8 @@ impl PrintForm for InterestStatementPrint {
             rows: t.to_json(),
             totals: total_rows,
             words: in_words,
-            note: "Відсотки за день — залишок основної суми на кінець дня × ставка / 100 / днів у році бази; день видачі враховується, день погашення — ні. Рядок — процентний період: його сума нараховується проводкою за ці дні й округлюється до копійки один раз; відрізки періоду зі зміною залишку чи ставки (1.1, 1.2…) округлено окремо, тож їхня сума може відрізнятися від суми періоду на копійку.",
+            // saturate: a statement without rows has nothing to explain
+            note: basis.note().unwrap_or_default(),
             signatures: signatures(&org),
         };
         Ok(PrintSource::new(
@@ -210,7 +213,17 @@ fn segment_cells(
             format::decimal(s.rate.value(), 0, 4),
             if s.overdue { " (простр.)" } else { "" }
         ),
-        s.year_days.to_string(),
+        // The constant periodic rate counts no days of a year.
+        s.year_days.map_or_else(|| "—".into(), |d| d.to_string()),
         format::amount(amount),
     ]
+}
+
+/// The days of a segment; of a part of a period of the constant periodic rate — with the days of
+/// the whole period its interest is shared over («15 з 31»).
+fn segment_days(s: &InterestSegment) -> String {
+    match s.period_days {
+        Some(all) if all != s.days => format!("{} з {all}", s.days),
+        _ => s.days.to_string(),
+    }
 }

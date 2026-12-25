@@ -22,6 +22,22 @@ use engine::typed::InfoParts;
 /// of that document ([`crate::extensions::tax_status`]).
 pub use engine::tax_profile::status_doc::{Group, StatusReason, System, ThirdGroupRate};
 
+/// What a ФОП of the 1st or the 2nd group does not pay for the months its tax address is on a
+/// territory of combat actions or occupation. Both are a right, not a duty: the single tax under
+/// п. 11 підрозд. 8 розд. XX ПКУ, the military levy under пп. 1.12 п. 16¹ підрозд. 10 розд. XX.
+#[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CombatRelief {
+    #[value(
+        code = "SINGLE_TAX_AND_LEVY",
+        label = "Єдиний податок і військовий збір"
+    )]
+    Both,
+    #[value(code = "SINGLE_TAX", label = "Лише єдиний податок")]
+    SingleTax,
+    #[value(code = "MILITARY_LEVY", label = "Лише військовий збір")]
+    Levy,
+}
+
 /// The exemption from ЄСВ за себе of a status or of a month before the start of
 /// accounting.
 #[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -185,6 +201,8 @@ pub struct FopStatus {
     pub esv_exempt_span: Span,
     pub mobilized: Span,
     pub combat_territory: Span,
+    /// What is not paid within `combat_territory`.
+    pub combat_relief: CombatRelief,
     pub registration_date: Option<Date>,
     pub termination_date: Option<Date>,
 }
@@ -224,6 +242,8 @@ impl FopStatus {
             esv_exempt_span: Span::of(h.esv_exempt_from, h.esv_exempt_to),
             mobilized: Span::of(h.mobilized_from, h.mobilized_to),
             combat_territory: Span::of(h.combat_territory_from, h.combat_territory_to),
+            // saturate: a status of virno 0.23.0 has no choice: it released from the levy only
+            combat_relief: h.combat_relief.unwrap_or(CombatRelief::Levy),
             registration_date: h.registration_date,
             termination_date: h.termination_date,
         }
@@ -247,6 +267,13 @@ impl FopStatus {
     /// (пп. 7 пп. 298.2.3 ПКУ, LAW).
     pub fn outside_register_at_15(&self, kved: Option<Ref<Kved>>) -> bool {
         self.group.is_some_and(Group::is_fixed) && self.outside_register(kved)
+    }
+
+    /// Whether the income book takes the proceeds of a commission agent that came by no money (the
+    /// withheld fee, an offset): an entrepreneur on the single tax. A legal
+    /// entity — unverified, the answer of the expert does not name it.
+    pub fn commission_income(&self, kind: engine::core_catalogs::OrgKind) -> bool {
+        self.is_single() && kind != engine::core_catalogs::OrgKind::Legal
     }
 
     /// Rate class of income within the limit.

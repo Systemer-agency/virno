@@ -14,6 +14,16 @@ use crate::payroll::calc::{AccrualRow, Env, PayrollDocs};
 use crate::payroll::model::catalogs::accrual_kind::{Method, kind_codes};
 use crate::payroll::registers::payroll_accruals::AccrualFact;
 
+/// What the document being filled adds to the wage of a past month that is compared with the minimum
+/// wage.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Added {
+    /// All its rows: those of the accountant, the regular allowances, the extra pays.
+    pub total: Amount,
+    /// The rows the accountant entered (the difference for a lower-paid work).
+    pub by_hand: Amount,
+}
+
 /// The rows of the recalculation of past months with, when `on`, the trace of each amount
 /// (`payroll.retro_recalc`: `salary + topup − accrued`). `pending` is what the rows of this
 /// document for a past month add to the wage compared with the minimum wage (the difference for a
@@ -32,7 +42,7 @@ pub(crate) fn retro_rows(
     tl: &Timeline,
     p: Period,
     (facts, docs): (&[AccrualFact], &PayrollDocs),
-    pending: &dyn Fn(Period) -> Amount,
+    pending: &dyn Fn(Period) -> Added,
     on: bool,
 ) -> Result<Vec<(AccrualRow, RowTraces)>> {
     let recalc_kind = env.kinds.by_code(kind_codes::RECALC)?;
@@ -42,14 +52,14 @@ pub(crate) fn retro_rows(
         if !docs.by_period.contains_key(&a) {
             continue;
         }
-        let m = month_due_t(env, emp, tl, a, (facts, docs), pending(a), on)?;
+        let m = month_due_t(env, emp, tl, a, (facts, docs), pending(a).total, on)?;
         if !m.has_salary && m.accrued.is_zero() {
             continue;
         }
         if m.due() == m.accrued {
             continue;
         }
-        let (base, steps) = causes(env, emp, tl, a, (facts, docs), pending(a), on, &m)?;
+        let (base, steps) = causes(env, emp, tl, a, (facts, docs), pending(a).total, on, &m)?;
         let new_row = |amount: Amount| {
             let mut row = AccrualRow::new(emp.reference(), recalc_kind.reference(), a, amount);
             row.from = Some(a.first_day());
@@ -115,18 +125,18 @@ pub(crate) fn retro_rows(
                 );
             }
             let added = pending(a);
-            if added.is_positive() {
+            if added.total.is_positive() {
                 // Why the top-up of the month falls.
                 row.note = format!(
                     "{}; до заробітної плати для порівняння з мінімальною зарплатою додано {} цього документа (ст. 3-1 Закону «Про оплату праці»)",
                     row.note,
-                    fmt_amount(added)
+                    fmt_amount(added.total)
                 );
                 // Even with what was added the month stays below the minimum wage, so the top-up
                 // absorbs it. A difference for a lower-paid work entered net of the top-up would
                 // leave the worker below the previous average earnings that ст. 114 КЗпП
                 // guarantees, so the note says so.
-                if base.topup.is_positive() {
+                if added.by_hand.is_positive() && base.topup.is_positive() {
                     row.note = format!(
                         "{}. Увага: і з цією сумою заробітна плата за {} нижча за мінімальну — доплата до мінімальної зарплати лишається {}. Різницю за нижчеоплачувану роботу (ст. 114 КЗпП) вводять повністю — попередній середній заробіток мінус фактичний, без доплати до мінімальної зарплати: її програма перераховує сама",
                         row.note,
@@ -348,7 +358,9 @@ fn recorded_time(
             | Method::Gph
             | Method::Overtime
             | Method::Night
+            | Method::Evening
             | Method::Weekend
+            | Method::Allowance
             | Method::AverageOther
             | Method::Severance
             | Method::Idle

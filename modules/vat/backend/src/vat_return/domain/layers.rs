@@ -269,13 +269,11 @@ pub fn distribute(layers: &mut [Layer], debt_offset: Amount, refund: Amount) {
 }
 
 /// Layers from the rows of filed Д2 files (summed by key).
-pub fn from_forms<'a>(forms: impl IntoIterator<Item = &'a regforms::FormData>) -> Vec<Layer> {
-    let rows = crate::vat_return::domain::tables::merge(
-        forms
-            .into_iter()
-            .flat_map(|f| crate::vat_return::domain::tables::table_rows(f, D2_TABLE)),
-    );
-    rows.iter().filter_map(Layer::from_row).collect()
+pub fn from_forms<'a>(
+    forms: impl IntoIterator<Item = &'a regforms::FormData>,
+) -> Result<Vec<Layer>> {
+    let rows = crate::vat_return::domain::tables::merged_rows(forms, D2_TABLE)?;
+    Ok(rows.iter().filter_map(Layer::from_row).collect())
 }
 
 /// The ІПН of a layer for the file (an unknown supplier is the payer itself, unverified).

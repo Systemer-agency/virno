@@ -1,3 +1,4 @@
+pub mod allowance_order;
 pub mod average_check;
 pub mod business_trip;
 pub mod common;

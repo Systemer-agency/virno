@@ -515,8 +515,11 @@ fn check_transfer(
 }
 
 /// Checks the operation of a payment from the VAT electronic administration account (СЕА ПДВ): it
-/// allows VAT payments to the budget, transfers to own accounts and the other income and expense
-/// (`Op::OtherIncome`, `Op::OtherExpense`), and rejects the rest.
+/// allows VAT payments to the budget, transfers to own accounts (п. 200¹.5 ПКУ) and the other income
+/// and expense (`Op::OtherIncome`, `Op::OtherExpense`), and rejects the rest. The other income has
+/// lawful sources without an operation of their own (п. 200¹.4 ПКУ: the settlement of the tariff
+/// difference, the VAT overpaid that the budget returns, the money seized for the VAT debt). An
+/// account the law does not know there gives a warning (`controls::vat_account_other_warning`).
 fn check_vat_account_op(
     ctx: &dyn engine::BoundedReads,
     doc: &Document,

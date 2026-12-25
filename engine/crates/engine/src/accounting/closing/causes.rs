@@ -131,20 +131,7 @@ pub fn causes(
     sections: Option<&str>,
 ) -> Result<Vec<RecloseCause>> {
     let mut out = Vec::new();
-    for s in &stale.steps {
-        let label = ctx
-            .app()
-            .closing_steps()
-            .iter()
-            .find(|step| step.code() == s.step)
-            .map_or_else(|| s.step.clone(), |step| step.label().to_string());
-        out.push(RecloseCause::StepVersion {
-            step: s.step.clone(),
-            label,
-            from: s.from,
-            to: s.to,
-        });
-    }
+    out.extend(stale.steps.iter().map(|s| step_cause(ctx, s)));
     for n in &stale.norms {
         out.push(RecloseCause::NormChanged {
             norm: n.code.clone(),
@@ -522,6 +509,25 @@ fn who_when(by: Option<&str>, at: Option<&str>) -> String {
         (Some(b), None) => format!(" ({b})"),
         (None, Some(d)) => format!(" ({d})"),
         (None, None) => String::new(),
+    }
+}
+
+/// The cause of a closing step the program changed, with the label of the step.
+pub(super) fn step_cause(
+    ctx: &ReadCtx<'_>,
+    change: &super::fingerprint::StepVersionChange,
+) -> RecloseCause {
+    let label = ctx
+        .app()
+        .closing_steps()
+        .iter()
+        .find(|step| step.code() == change.step)
+        .map_or_else(|| change.step.clone(), |step| step.label().to_string());
+    RecloseCause::StepVersion {
+        step: change.step.clone(),
+        label,
+        from: change.from,
+        to: change.to,
     }
 }
 

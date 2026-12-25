@@ -11,9 +11,7 @@ use engine::prelude::*;
 use kernel::{Days, Percent};
 
 /// What the penalty for late registration of a document is computed on (п. 120-1.1 ПКУ): the scale
-/// applied to its VAT, its volume (2 % of the supply without VAT, at most the cap, абз. 7–12), or
-/// the larger of the two. These are the variants of the norm `vat.late_penalty_min_base`
-/// (`crate::model::norms::MIN_BASE_PENALTY`).
+/// applied to its VAT, or its volume (2 % of the supply without VAT, at most the cap, абз. 7–12).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PenaltyBase {
     /// A share of the VAT that depends on the delay (п. 120-1.1 абз. 2–6; п. 90 підрозд. 2
@@ -21,12 +19,30 @@ pub enum PenaltyBase {
     Vat,
     /// 2 % of the volume of the supply without VAT, at most 1 020 грн (п. 120-1.1 абз. 7–12).
     Volume,
-    /// The larger of [`Self::Vat`] and [`Self::Volume`]. This is a temporary reading for the
-    /// consolidated tax invoice on the excess of the base over the actual price drawn up from
-    /// 28.11.2026, while п. 120-1.1 still names «абзац одинадцятий» of п. 201.4, which Закон
-    /// № 5064-IX renumbered (a provisional decision: a forecast that never understates the
-    /// penalty).
-    LargerOfTwo,
+}
+
+/// How the consolidated tax invoice on the excess of the tax base over the actual price is fined:
+/// the variants of the norm `vat.late_penalty_min_base` (`crate::model::norms::MIN_BASE_PENALTY`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MinBasePenalty {
+    /// By the scale from the VAT, as any document (before Закон № 466-IX).
+    Vat,
+    /// By the volume (п. 120-1.1 абз. 12).
+    Volume,
+    /// By the volume, and the texts also name the penalty by the scale: п. 120-1.1 refers to
+    /// «абзац одинадцятий» of п. 201.4, which Закон № 5064-IX renumbered, so the tax authority may
+    /// apply the scale.
+    VolumeDisputed,
+}
+
+impl MinBasePenalty {
+    /// What the penalty is computed on.
+    pub fn base(self) -> PenaltyBase {
+        match self {
+            MinBasePenalty::Vat => PenaltyBase::Vat,
+            MinBasePenalty::Volume | MinBasePenalty::VolumeDisputed => PenaltyBase::Volume,
+        }
+    }
 }
 
 /// Regime of the registration deadlines: the variants of the norm `vat.reg_deadline_regime`
@@ -317,35 +333,23 @@ impl DeadlineRules {
 
     /// The article of the penalty that [`Self::penalty`] gives for the same arguments: that of the
     /// scale version applied to the delay (its rows and its article are one record) or of the
-    /// penalty by the volume. For the larger of the two, it is the article of whichever is larger;
-    /// `None` if there is no penalty.
+    /// penalty by the volume; `None` if there is no penalty.
     pub fn penalty_basis(
         &self,
         date: NaiveDate,
         registered_on: NaiveDate,
         vat: Amount,
-        base: Amount,
         by: PenaltyBase,
     ) -> Option<&str> {
         if !self.supported() || self.days_late(date, registered_on) <= 0 {
             return None;
         }
-        let by = match by {
-            _ if vat.is_zero() => PenaltyBase::Volume,
-            PenaltyBase::LargerOfTwo => {
-                let volume = self.penalty(date, registered_on, vat, base, PenaltyBase::Volume);
-                let scale = self.penalty(date, registered_on, vat, base, PenaltyBase::Vat);
-                if volume >= scale {
-                    PenaltyBase::Volume
-                } else {
-                    PenaltyBase::Vat
-                }
-            }
-            by @ (PenaltyBase::Vat | PenaltyBase::Volume) => by,
-        };
         let basis = match by {
-            PenaltyBase::Vat => self.scale_on(registered_on).map(|s| s.basis.as_str()),
-            PenaltyBase::Volume | PenaltyBase::LargerOfTwo => {
+            PenaltyBase::Vat if !vat.is_zero() => {
+                self.scale_on(registered_on).map(|s| s.basis.as_str())
+            }
+            // A document without VAT is fined by its volume.
+            PenaltyBase::Vat | PenaltyBase::Volume => {
                 self.zero_rate.and(self.bases.zero_rate.as_deref())
             }
         };
@@ -361,8 +365,7 @@ impl DeadlineRules {
     /// `vat` and the volume of supply without VAT `base`, computed according to `by`: a share of
     /// the VAT that depends on the delay; for a document without VAT (zero rate, exempt supplies)
     /// and for [`PenaltyBase::Volume`], 2 % of the volume, at most 1 020 грн (п. 120-1.1 абз. 7–12
-    /// ПКУ); for [`PenaltyBase::LargerOfTwo`], the larger of the two. There is no penalty for the
-    /// transitional period of 2022 ([`TRANSITIONAL_NOTE`]).
+    /// ПКУ). There is no penalty for the transitional period of 2022 ([`TRANSITIONAL_NOTE`]).
     pub fn penalty(
         &self,
         date: NaiveDate,
@@ -384,10 +387,6 @@ impl DeadlineRules {
         match by {
             PenaltyBase::Volume => self.by_volume(base),
             PenaltyBase::Vat => self.by_vat(vat, days, registered_on),
-            PenaltyBase::LargerOfTwo => {
-                self.by_volume(base)
-                    .max_of(self.by_vat(vat, days, registered_on))
-            }
         }
     }
 
@@ -574,10 +573,9 @@ mod tests {
     /// The consolidated tax invoice on the excess of the base (type 15, code 3), drawn up
     /// 31.03.2026 with the deadline 18.04.2026 (п. 89) and registered 08.05.2026, is 20 days late.
     /// By the volume it is 2 % × 5 000,00 = 100,00 (the scale would give 5 % × 1 000,00 = 50,00)
-    /// and 2 % × 500 000,00 = 10 000,00 → 1 020,00 (the scale gives 5 000,00). The larger of the
-    /// two (from 28.11.2026, a provisional decision) is 100,00 and 5 000,00.
+    /// and 2 % × 500 000,00 = 10 000,00 → 1 020,00 (the scale gives 5 000,00).
     #[test]
-    fn the_min_base_invoice_by_the_volume_or_the_larger_of_two() {
+    fn the_min_base_invoice_by_the_volume_and_by_the_scale() {
         let r = martial();
         let (doc, on) = (date("2026-03-31"), date("2026-05-08"));
         assert_eq!(r.days_late(doc, on), 20);
@@ -586,7 +584,6 @@ mod tests {
         for (by, small_penalty, large_penalty) in [
             (PenaltyBase::Vat, "50", "5000"),
             (PenaltyBase::Volume, "100", "1020"),
-            (PenaltyBase::LargerOfTwo, "100", "5000"),
         ] {
             assert_eq!(
                 r.penalty(doc, on, small.0, small.1, by),
@@ -597,15 +594,14 @@ mod tests {
                 amount(large_penalty)
             );
         }
-        // The article of the larger one: by the volume for 5 000,00, the scale for 500 000,00.
-        assert_eq!(
-            r.penalty_basis(doc, on, small.0, small.1, PenaltyBase::LargerOfTwo),
-            Some("п. 120-1.1 абз. 7–12 ПКУ")
-        );
-        assert_eq!(
-            r.penalty_basis(doc, on, large.0, large.1, PenaltyBase::LargerOfTwo),
-            Some("п. 90 підрозд. 2 розд. XX ПКУ")
-        );
+        for (by, basis) in [
+            (PenaltyBase::Volume, "п. 120-1.1 абз. 7–12 ПКУ"),
+            (PenaltyBase::Vat, "п. 90 підрозд. 2 розд. XX ПКУ"),
+        ] {
+            assert_eq!(r.penalty_basis(doc, on, large.0, by), Some(basis));
+        }
+        // The volume stays the base when the texts also name the scale.
+        assert_eq!(MinBasePenalty::VolumeDisputed.base(), PenaltyBase::Volume);
     }
 
     /// The citation of an article is the reference up to its explanation.
@@ -647,11 +643,11 @@ mod tests {
             amount("50")
         );
         assert_eq!(
-            r.penalty_basis(doc, date("2026-11-15"), vat, Amount::ZERO, PenaltyBase::Vat),
+            r.penalty_basis(doc, date("2026-11-15"), vat, PenaltyBase::Vat),
             Some("п. 90 підрозд. 2 розд. XX ПКУ")
         );
         assert_eq!(
-            r.penalty_basis(doc, date("2026-11-05"), vat, Amount::ZERO, PenaltyBase::Vat),
+            r.penalty_basis(doc, date("2026-11-05"), vat, PenaltyBase::Vat),
             None
         );
         // The buyer: received 02.11.2026, deadline 20.11.2026 (18 days), registered 25.11.2026.
@@ -664,13 +660,7 @@ mod tests {
             None
         );
         assert_eq!(
-            r.penalty_basis(
-                doc,
-                date("2026-11-15"),
-                vat,
-                Amount::ZERO,
-                PenaltyBase::Volume
-            ),
+            r.penalty_basis(doc, date("2026-11-15"), vat, PenaltyBase::Volume),
             Some("п. 120-1.1 абз. 7–12 ПКУ")
         );
         assert_eq!(

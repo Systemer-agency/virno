@@ -1,14 +1,15 @@
 //! `infobase.restore {id, backup, confirm}` → `{backup, restored}`: replaces a database with one of
 //! its backups. The current state is backed up first (`…_before-restore.db`), so the restore itself
 //! can be undone. A backup made by an older version is upgraded when the database is opened (with
-//! its own `before-upgrade` copy); if the restored file cannot be opened, the previous state is put
-//! back. The database is closed in the pool for the whole restore: its requests wait and then open
+//! its own `before-upgrade` copy). The restored file is made ready beside the database and takes its
+//! place only then ([`Staged`]): until that moment the database is the previous one, whatever fails
+//! or stops. The database is closed in the pool for the whole restore: its requests wait and then open
 //! the restored file, so no connection ever sees the file replaced under it. All sessions in the
 //! restored copy are ended except the restorer's. The database's users keep the rights they have
 //! today: a revoked agent token stays revoked, a disabled user stays disabled, and the roles are as
 //! they are now (`engine::users::keep_withdrawn`).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use engine::Error;
 use engine::usecase::{Consent, Irreversibility};
@@ -90,7 +91,7 @@ impl ServerUseCase for Restore {
         };
         let failed = |e: Error| {
             Error::business(format!(
-                "Базу не відновлено: копію «{}» не вдалося відкрити ({e}). Попередній стан повернуто",
+                "Базу не відновлено: копію «{}» не вдалося відкрити ({e}). База лишилася в попередньому стані",
                 input.backup
             ))
         };
@@ -142,16 +143,14 @@ impl ServerUseCase for Restore {
                     "Резервну копію поточного стану не створено ({e}); базу не відновлено"
                 ))
             })?;
-            let previous = layout.backups_dir(&input.id).join(&before);
-            replace_database(&source, &target)?;
-            // Opening the copy now checks its schema (and upgrades an older one).
-            let mut conn = match dir.open_base(app, &input.id) {
-                Ok(conn) => conn,
-                Err(e) => {
-                    replace_database(&previous, &target)?;
-                    return Err(failed(e));
-                }
-            };
+            // The file may have been changed or brought from elsewhere: its triggers and views go
+            // before the first write. Opening the copy then sets the guards of the program and
+            // checks its schema (and upgrades an older one).
+            let staged = Staged::copy(&source, &target)?;
+            let mut conn = staged
+                .clean()
+                .and_then(|()| dir.open_file(app, &entry, &staged.file))
+                .map_err(failed)?;
             let me_user = me.as_ref().map(|s| s.user_id);
             let event = json!({"backup": input.backup, "before": before});
             // Writes the users, the sessions and their presence marks, the journal, and the new
@@ -181,14 +180,18 @@ impl ServerUseCase for Restore {
                 Ok::<_, Error>(withdrawn)
             });
             close(conn);
-            let withdrawn = match done {
-                Ok(withdrawn) => withdrawn,
-                // The copy without these writes would serve its old sessions.
-                Err(e) => {
-                    replace_database(&previous, &target)?;
-                    return Err(failed(e));
-                }
-            };
+            // Whatever the process remembers of the copy belongs to its temporary name.
+            app.forget_base(&staged.file.to_string_lossy());
+            // Without these writes the copy would serve its old sessions.
+            let withdrawn = done.map_err(failed)?;
+            staged.take_place(&target)?;
+            app.forget_base(&target.to_string_lossy());
+            // The catalog learns the version of the schema, as at any opening. The database is in
+            // place already: if it does not open now, its next opening says why.
+            match dir.open_base(app, &input.id) {
+                Ok(conn) => close(conn),
+                Err(e) => tracing::warn!(base = %input.id, "відновлену базу ще не відкрито: {e}"),
+            }
             Ok::<_, Error>((before, withdrawn))
         })?;
         let (before, withdrawn) = before;
@@ -216,33 +219,88 @@ impl ServerUseCase for Restore {
     }
 }
 
-/// Replaces the closed database `target` with `source`: writes the copy next to the target and
-/// renames it over the target. Stale `-wal` / `-shm` files of the old database are removed first,
-/// since another database's WAL must never be applied to the copy.
-fn replace_database(source: &Path, target: &Path) -> Result<(), Error> {
-    let with_suffix = |s: &str| {
-        let mut p = target.as_os_str().to_owned();
-        p.push(s);
-        std::path::PathBuf::from(p)
-    };
-    let tmp = with_suffix(".restore");
-    std::fs::copy(source, &tmp).map_err(|e| io_error("копіювання резервної копії", &e))?;
-    // Flush the copy to disk before it replaces the database: a crash after the rename must not
-    // leave a database of unwritten pages.
-    if let Err(e) = std::fs::File::open(&tmp).and_then(|f| f.sync_all()) {
-        crate::paths::discard_file(&tmp);
-        return Err(io_error("запис резервної копії на диск", &e));
+/// A copy of a backup beside the database it is to replace: `<file>.restore`. It becomes the
+/// database by one rename, after everything it needs is written into it. Dropped before that, it is
+/// removed; one left by a process that stopped is overwritten by the next restore.
+struct Staged {
+    file: PathBuf,
+}
+
+impl Staged {
+    fn copy(source: &Path, target: &Path) -> Result<Staged, Error> {
+        let staged = Staged {
+            file: beside(target, ".restore"),
+        };
+        // The WAL of an interrupted restore must not be applied to this copy.
+        remove_wal(&staged.file)?;
+        std::fs::copy(source, &staged.file)
+            .map_err(|e| io_error("копіювання резервної копії", &e))?;
+        Ok(staged)
     }
-    for stale in [with_suffix("-wal"), with_suffix("-shm")] {
-        match std::fs::remove_file(&stale) {
-            Ok(()) => {}
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => {
-                crate::paths::discard_file(&tmp);
-                return Err(io_error("видалення журналу WAL старої бази", &e));
-            }
+
+    /// [`crate::catalog::drop_foreign_code`] on the copy.
+    fn clean(&self) -> Result<(), Error> {
+        let mut conn = store::open_with(&self.file, store::OpenOptions::durable())?;
+        let dropped = crate::catalog::drop_foreign_code(&mut conn);
+        close(conn);
+        dropped
+    }
+
+    /// Puts the closed copy in the place of the closed database `target`.
+    fn take_place(self, target: &Path) -> Result<(), Error> {
+        // Closing the last connection moves the WAL into the file and removes it. What is left of
+        // it is a part of the copy that the rename would lose.
+        if std::fs::metadata(beside(&self.file, "-wal")).is_ok_and(|m| m.len() > 0) {
+            return Err(Error::internal(
+                "відновлену копію не дописано у файл: базу не замінено",
+            ));
+        }
+        // Flush the copy to disk before it replaces the database: a crash after the rename must
+        // not leave a database of unwritten pages. (Windows flushes only a file open for writing.)
+        std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&self.file)
+            .and_then(|f| f.sync_all())
+            .map_err(|e| io_error("запис резервної копії на диск", &e))?;
+        // Another database's WAL must never be applied to the copy.
+        remove_wal(target)?;
+        std::fs::rename(&self.file, target).map_err(|e| io_error("заміна файлу бази", &e))
+    }
+}
+
+impl Drop for Staged {
+    fn drop(&mut self) {
+        // After `take_place` there is nothing under this name.
+        crate::paths::discard_file(&self.file);
+        for left in wal_of(&self.file) {
+            crate::paths::discard_file(&left);
         }
     }
-    std::fs::rename(&tmp, target).map_err(|e| io_error("заміна файлу бази", &e))?;
+}
+
+/// `<path><suffix>`.
+fn beside(path: &Path, suffix: &str) -> PathBuf {
+    let mut p = path.as_os_str().to_owned();
+    p.push(suffix);
+    PathBuf::from(p)
+}
+
+/// The files SQLite keeps beside the database `file`.
+fn wal_of(file: &Path) -> [PathBuf; 2] {
+    [beside(file, "-wal"), beside(file, "-shm")]
+}
+
+/// Removes the `-wal` and `-shm` of the closed database `file`.
+fn remove_wal(file: &Path) -> Result<(), Error> {
+    for stale in wal_of(file) {
+        match std::fs::remove_file(&stale) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                return Err(io_error("видалення журналу WAL старої бази", &e));
+            }
+            // saturate: there is no such file, which is what is wanted
+            Ok(()) | Err(_) => {}
+        }
+    }
     Ok(())
 }

@@ -34,7 +34,9 @@ pub fn withdrawal_role(kind: Option<WithdrawalKind>) -> Option<PartyRole> {
     use WithdrawalKind as K;
     Some(match kind {
         Some(K::Dividends | K::ParticipantExit) => PartyRole::PARTICIPANT,
-        Some(K::InterestNonresidentRelated | K::LoanNotCreditedNonresident) => PartyRole::LENDER,
+        Some(K::InterestNonresidentRelated | K::InterestOther | K::LoanNotCreditedNonresident) => {
+            PartyRole::LENDER
+        }
         Some(K::FinanceLeaseNotImported) => PartyRole::LESSOR,
         Some(
             K::FinAidNonresident
@@ -56,6 +58,7 @@ pub fn withdrawal_role(kind: Option<WithdrawalKind>) -> Option<PartyRole> {
             | K::OwnSecuritiesRedemption
             | K::JointActivityPayment
             | K::PenaltiesNonresident
+            | K::ServicesNonresident
             | K::CommissionNonresident
             | K::Other,
         )

@@ -5,12 +5,12 @@
 //! * XML: a `<!DOCTYPE>` is refused (no DTD, so no external entities and no entity expansion —
 //!   OWASP XXE), only the five predefined entities and character references, depth ≤ 64, at most
 //!   256 attributes per element, attribute values ≤ 1 MB;
-//! * the size in memory: the rows of a sheet and the cells and text of a workbook are limited
-//!   ([`limits`]);
+//! * the size in memory: the rows, the cells and the text of a workbook are limited ([`limits`]), a
+//!   row without cells is not kept, and a sheet has a part of its own;
 //! * cells: shared strings, inline strings, cached formula values (never evaluated), numbers with a
 //!   date format → dates (1900 or 1904 system), booleans; the `outlineLevel` of rows.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use chrono::{Duration, NaiveDate};
 use quick_xml::events::Event;
@@ -296,6 +296,8 @@ struct SheetCtx<'a> {
     text_chars: std::cell::Cell<usize>,
     /// Cells of the workbook so far ([limits::MAX_BOOK_CELLS]).
     cells: std::cell::Cell<usize>,
+    /// Rows of the workbook so far ([limits::MAX_ROWS]).
+    rows: std::cell::Cell<usize>,
     dates: &'a [bool],
     date1904: bool,
 }
@@ -318,6 +320,15 @@ impl SheetCtx<'_> {
             return Err("xlsx_too_large");
         }
         self.cells.set(total);
+        Ok(())
+    }
+
+    /// Counts a row that is kept against the workbook budget.
+    fn keep_row(&self) -> R<()> {
+        if self.rows.get() >= limits::MAX_ROWS {
+            return Err("too_many_rows");
+        }
+        self.rows.set(self.rows.get() + 1);
         Ok(())
     }
 }
@@ -362,10 +373,10 @@ fn sheet(
                 });
             }
             Ev::End(n) if n == "row" => {
-                if let Some(r) = row.take() {
-                    if out.rows.len() >= limits::MAX_ROWS {
-                        return Err("too_many_rows");
-                    }
+                // A row without cells says nothing: Excel writes one only for its height or style,
+                // and leaves it out otherwise. The rows after it keep their numbers.
+                if let Some(r) = row.take().filter(|r| !r.cells.is_empty()) {
+                    cx.keep_row()?;
                     out.rows.push(r);
                 }
             }
@@ -515,11 +526,13 @@ pub fn read(bytes: &[u8]) -> R<Workbook> {
         strings: &strings,
         text_chars: std::cell::Cell::new(0),
         cells: std::cell::Cell::new(0),
+        rows: std::cell::Cell::new(0),
         dates: &dates,
         date1904,
     };
     let mut warnings = Vec::new();
     let mut out = Vec::new();
+    let mut read_parts: HashSet<String> = HashSet::new();
     for (i, (title, rid)) in sheets.iter().enumerate() {
         let path = targets
             .get(rid)
@@ -528,6 +541,11 @@ pub fn read(bytes: &[u8]) -> R<Workbook> {
         let Some(xml) = pkg.part(&path)? else {
             continue;
         };
+        // Excel gives every sheet a part of its own: one read again for another sheet would make a
+        // small file large in the memory.
+        if !read_parts.insert(path) {
+            return Err("xlsx_corrupt");
+        }
         let mut s = sheet(&xml, &cx, &mut warnings)?;
         s.title = title.clone();
         out.push(s);
@@ -616,6 +634,7 @@ mod tests {
             strings: &ss,
             text_chars: std::cell::Cell::new(0),
             cells: std::cell::Cell::new(0),
+            rows: std::cell::Cell::new(0),
             dates: &[],
             date1904: false,
         };
@@ -669,8 +688,7 @@ mod tests {
         buf
     }
 
-    /// The cells of a workbook have a budget, the empty ones before a filled one included, and a
-    /// part named by several sheets counts for each of them.
+    /// The cells of a workbook have a budget, the empty ones before a filled one included.
     #[test]
     fn the_cells_of_a_workbook_are_bounded() {
         let rows = 20_000;
@@ -678,19 +696,11 @@ mod tests {
             "<worksheet><sheetData>{}</sheetData></worksheet>",
             r#"<row><c r="IV1"/></row>"#.repeat(rows)
         );
-        let one = r#"<sheet name="А" sheetId="1" r:id="rId1"/>"#;
         let fits = limits::MAX_BOOK_CELLS / (rows * limits::MAX_COLS);
-        assert_eq!(
-            read(&book_of(&one.repeat(fits), &xml, &[]))
-                .unwrap()
-                .sheets
-                .len(),
-            fits
-        );
-        assert_eq!(
-            read(&book_of(&one.repeat(fits + 1), &xml, &[])).unwrap_err(),
-            "xlsx_too_large"
-        );
+        let read_sheets = |n: usize| read(&book_of_parts(&vec![xml.as_str(); n]));
+        assert_eq!(read_sheets(fits).unwrap().sheets.len(), fits);
+        assert_eq!(read_sheets(fits + 1).unwrap_err(), "xlsx_too_large");
+        let one = r#"<sheet name="А" sheetId="1" r:id="rId1"/>"#;
         assert_eq!(
             read(&book_of(
                 &one.repeat(limits::MAX_SHEETS + 1),
@@ -827,5 +837,78 @@ mod tests {
         assert_eq!(column_of("Z9"), Some(25));
         assert_eq!(column_of("AA10"), Some(26));
         assert_eq!(column_of("12"), None);
+    }
+
+    /// A workbook of `parts` as its sheets, one after another, stored without compression.
+    fn book_of_parts(parts: &[&str]) -> Vec<u8> {
+        let sheets: String = (1..=parts.len())
+            .map(|i| format!(r#"<sheet name="А{i}" sheetId="{i}"/>"#))
+            .collect();
+        let mut z = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let o = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Stored);
+        let workbook = format!("<workbook><sheets>{sheets}</sheets></workbook>");
+        let mut put = |name: &str, data: &str| {
+            z.start_file(name, o).unwrap();
+            z.write_all(data.as_bytes()).unwrap();
+        };
+        put("[Content_Types].xml", "<Types/>");
+        put("xl/workbook.xml", &workbook);
+        for (i, part) in parts.iter().enumerate() {
+            put(&format!("xl/worksheets/sheet{}.xml", i + 1), part);
+        }
+        z.finish().unwrap().into_inner()
+    }
+
+    fn sheet_of(rows: &str) -> String {
+        format!("<worksheet><sheetData>{rows}</sheetData></worksheet>")
+    }
+
+    /// The rows of all the sheets share one budget.
+    #[test]
+    fn the_rows_of_a_workbook_are_bounded() {
+        let half = sheet_of(&"<row><c><v>1</v></c></row>".repeat(limits::MAX_ROWS / 2));
+        let one = sheet_of("<row><c><v>1</v></c></row>");
+        let fits = read(&book_of_parts(&[&half, &half])).unwrap();
+        assert_eq!(fits.sheets[1].rows.len(), limits::MAX_ROWS / 2);
+        assert_eq!(
+            read(&book_of_parts(&[&half, &half, &one])).unwrap_err(),
+            "too_many_rows"
+        );
+    }
+
+    /// A row without cells is not kept, however many there are; the numbers and the outline of the
+    /// rows around it stay as in the file.
+    #[test]
+    fn rows_without_cells_are_not_kept() {
+        let xml = sheet_of(
+            r#"<row/><row r="3" outlineLevel="1"/><row><c><v>1</v></c></row><row r="9"/><row outlineLevel="2"><c><v>2</v></c></row>"#,
+        );
+        let wb = read(&book_of_parts(&[&xml])).unwrap();
+        let rows: Vec<_> = wb.sheets[0].rows.iter().map(|r| (r.num, r.level)).collect();
+        assert_eq!(rows, [(4, 0), (10, 2)]);
+        assert!(wb.sheets[0].has_levels);
+        let grouped = sheet_of(r#"<row outlineLevel="1"/><row><c><v>1</v></c></row>"#);
+        assert!(read(&book_of_parts(&[&grouped])).unwrap().sheets[0].has_levels);
+
+        engine::testing::in_own_process(module_path!(), "rows_without_cells_are_not_kept", || {
+            let empty = sheet_of(&"<row/>".repeat(limits::MAX_ROWS));
+            let bytes = book_of_parts(&vec![empty.as_str(); 20]);
+            let (wb, peak) = engine::testing::peak_memory_of(|| read(&bytes).unwrap());
+            eprintln!("file {} KiB, peak {peak:?}", bytes.len() / 1024);
+            assert!(wb.sheets.iter().all(|s| s.rows.is_empty()));
+            assert!(peak.is_none_or(|p| p < 50 * 1024 * 1024), "{peak:?}");
+        });
+    }
+
+    #[test]
+    fn a_part_of_two_sheets_is_refused() {
+        let xml = sheet_of("<row><c><v>1</v></c></row>");
+        let one = r#"<sheet name="А" sheetId="1" r:id="rId1"/>"#;
+        assert_eq!(read(&book_of(one, &xml, &[])).unwrap().sheets.len(), 1);
+        assert_eq!(
+            read(&book_of(&one.repeat(2), &xml, &[])).unwrap_err(),
+            "xlsx_corrupt"
+        );
     }
 }

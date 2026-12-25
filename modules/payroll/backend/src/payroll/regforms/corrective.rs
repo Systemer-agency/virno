@@ -87,6 +87,9 @@ const D1_PERSON: [&str; 5] = [
 /// суму єдиного внеску»; «3 — … самостійно зменшено зайво нараховану суму єдиного внеску».
 const KTN_INCREASE: u32 = 2;
 const KTN_DECREASE: u32 = 3;
+/// «13 — сума різниці між розміром мінімальної заробітної плати та фактично нарахованою заробітною
+/// платою».
+const KTN_DIFFERENCE: u32 = 13;
 /// «Усього» of Д1 and 4ДФ: the total and its column.
 const D1_TOTALS: [(&str, &str); 4] = [
     ("R01G16", "T1RXXXXG16"),
@@ -418,6 +421,43 @@ fn pair(
     out
 }
 
+/// The rows with the difference up to the minimum wage (КТН 13) added back to the row of the same
+/// person, category and month. A «Уточнюючий» has one КТН 2 / 3 row for them ([`fold`] reads it
+/// back so), and a Д1 filed by virno 0.23.0, with the difference in the wage row, holds the same
+/// sums: nothing to correct.
+fn with_differences(rows: &[Row]) -> Vec<Row> {
+    let who = |r: &Row| {
+        ["T1RXXXXG7S", "T1RXXXXG8", "T1RXXXXG101", "T1RXXXXG102"]
+            .iter()
+            .map(|t| r.text(t))
+            .collect::<Vec<_>>()
+    };
+    let is_difference = |r: &Row| r.ktn() == Some(KTN_DIFFERENCE);
+    let mut out: Vec<Row> = rows.iter().filter(|r| !is_difference(r)).cloned().collect();
+    for d in rows.iter().filter(|r| is_difference(r)) {
+        // The row of the wages first: a month with vacation pay has a КТН 10 row too.
+        let to = out
+            .iter()
+            .position(|r| r.ktn().is_none() && who(r) == who(d))
+            .or_else(|| {
+                out.iter()
+                    .position(|r| !r.is_adjustment() && !is_difference(r) && who(r) == who(d))
+            });
+        match to {
+            Some(i) => {
+                for t in D1_SUMS {
+                    let sum = out[i].amount(t) + d.amount(t);
+                    if !sum.is_zero() {
+                        out[i] = out[i].clone().with(t, sum);
+                    }
+                }
+            }
+            None => out.push(d.clone()),
+        }
+    }
+    out
+}
+
 /// Д1 of a «Уточнюючий» (п. 7 абз. 7, п. 10 пп. 5–7):
 /// * a row where only the ESV sums changed gives rows of КТН 2 / 3 with the differences, without
 ///   marks;
@@ -432,6 +472,7 @@ fn d1_clarifying(current: &[Row], held: &[Row]) -> (Vec<Row>, Vec<String>) {
     let all = |t: &str| t == MARK_D1;
     let requisites = |t: &str| t == MARK_D1 || D1_SUMS.contains(&t);
     let person = |r: &Row| D1_PERSON.iter().map(|t| r.text(t)).collect::<Vec<_>>();
+    let (current, held) = (&with_differences(current), &with_differences(held));
     let mut cur: Vec<Option<&Row>> = current.iter().map(Some).collect();
     let mut hel: Vec<Option<&Row>> = held.iter().map(Some).collect();
     // The same row: there is nothing to correct.

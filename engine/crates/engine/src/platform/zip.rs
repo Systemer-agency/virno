@@ -2,9 +2,10 @@
 //! Електронний кабінет or M.E.Doc. A 24 MB container can unpack into gigabytes (a «zip bomb»), and
 //! reading it whole would consume the memory of the process that serves every database. So a
 //! container is opened only with [`read_zip`], and every part is read within [`Limits`] (the number
-//! of parts, the size of one part and of all of them, the compression ratio), checked against the
-//! bytes actually unpacked, not the sizes the container declares. `zip::ZipArchive::new` is a
-//! disallowed method of the workspace (`clippy.toml`): only this module opens a container.
+//! of parts, the size of one part and of all of them, the compression ratio of a part and of the
+//! whole container), checked against the bytes actually unpacked, not the sizes the container
+//! declares. `zip::ZipArchive::new` is a disallowed method of the workspace (`clippy.toml`): only
+//! this module opens a container.
 
 use std::io::{Cursor, Read as _};
 
@@ -15,11 +16,14 @@ pub struct Limits {
     pub entries: usize,
     /// Unpacked bytes of one part.
     pub entry_bytes: u64,
-    /// Unpacked bytes of all the parts read.
+    /// Unpacked bytes of all the reads of parts: a part read twice counts twice, and one that was
+    /// refused counts too.
     pub total_bytes: u64,
-    /// Unpacked bytes per packed byte of a part of [`Limits::ratio_from`] bytes and more.
+    /// Unpacked bytes per packed byte: of a part of [`Limits::ratio_from`] bytes and more, and of
+    /// everything read from the container once that is as much, so many small parts do not get past
+    /// it.
     pub ratio: u64,
-    /// The part size from which its compression ratio is checked.
+    /// The unpacked bytes from which the compression ratio is checked.
     pub ratio_from: u64,
 }
 
@@ -60,6 +64,9 @@ pub enum ZipError {
 pub struct ZipReader<'a> {
     zip: ::zip::ZipArchive<Cursor<&'a [u8]>>,
     limits: Limits,
+    /// The bytes of the container itself.
+    packed: u64,
+    /// The bytes unpacked by every read so far.
     total: u64,
 }
 
@@ -77,6 +84,7 @@ pub fn read_zip(bytes: &[u8], limits: Limits) -> Result<ZipReader<'_>, ZipError>
     Ok(ZipReader {
         zip,
         limits,
+        packed: u64::try_from(bytes.len()).map_err(|_| ZipError::TooLarge)?,
         total: 0,
     })
 }
@@ -126,18 +134,20 @@ impl ZipReader<'_> {
             .entry_bytes
             .min(self.limits.total_bytes.saturating_sub(self.total));
         let mut out = Vec::new();
-        file.take(room.saturating_add(1))
-            .read_to_end(&mut out)
-            .map_err(|_| ZipError::Corrupt)?;
+        let read = file.take(room.saturating_add(1)).read_to_end(&mut out);
         let n = u64::try_from(out.len()).map_err(|_| ZipError::TooLarge)?;
-        if n > room {
+        // Counted before anything is refused: the bytes of a damaged part were unpacked too.
+        self.total = self.total.saturating_add(n);
+        read.map_err(|_| ZipError::Corrupt)?;
+        if n > room || self.over_ratio(n, compressed) || self.over_ratio(self.total, self.packed) {
             return Err(ZipError::TooLarge);
         }
-        if n >= self.limits.ratio_from && n > compressed.saturating_mul(self.limits.ratio) {
-            return Err(ZipError::TooLarge);
-        }
-        self.total += n;
         Ok(Some((name, out)))
+    }
+
+    /// Whether `unpacked` bytes are too many for `packed` ones ([`Limits::ratio`]).
+    fn over_ratio(&self, unpacked: u64, packed: u64) -> bool {
+        unpacked >= self.limits.ratio_from && unpacked > packed.saturating_mul(self.limits.ratio)
     }
 
     /// Every file in the container (no directories), in container order.
@@ -228,6 +238,48 @@ mod tests {
         assert_eq!(
             read_zip(b"PK\x03\x04 not a zip", Limits::XLSX).err(),
             Some(ZipError::Corrupt)
+        );
+    }
+
+    /// Parts below [`Limits::ratio_from`] do not get past the ratio together: 20 parts of 900 KiB
+    /// of zeros are 18 MiB from a container of some 20 KiB.
+    #[test]
+    fn many_small_parts_of_a_bomb_are_refused() {
+        let zeros = vec![0u8; 900 * 1024];
+        let names: Vec<String> = (0..20).map(|i| format!("{i}.xml")).collect();
+        let parts: Vec<(&str, &[u8])> = names.iter().map(|n| (n.as_str(), &zeros[..])).collect();
+        let bomb = zip_of(&parts);
+        assert_eq!(
+            read_zip(&bomb, Limits::XLSX).unwrap().files().unwrap_err(),
+            ZipError::TooLarge
+        );
+        // One part read again and again counts every time.
+        let one = zip_of(&parts[..1]);
+        let mut z = read_zip(&one, Limits::XLSX).unwrap();
+        assert!(z.part("0.xml").is_ok());
+        assert_eq!(z.part("0.xml").unwrap_err(), ZipError::TooLarge);
+    }
+
+    /// The bytes of a refused part are unpacked bytes too.
+    #[test]
+    fn a_refused_part_counts_in_the_total() {
+        let limits = Limits {
+            total_bytes: 1500,
+            ratio: 2,
+            ratio_from: 1000,
+            ..Limits::XLSX
+        };
+        let noise: Vec<u8> = (0u8..=255).cycle().take(600).collect();
+        let bytes = zip_of(&[("zeros.xml", &[0u8; 1000]), ("noise.xml", &noise)]);
+        let mut z = read_zip(&bytes, limits).unwrap();
+        assert_eq!(z.part("zeros.xml").unwrap_err(), ZipError::TooLarge);
+        assert_eq!(z.part("noise.xml").unwrap_err(), ZipError::TooLarge);
+        assert!(
+            read_zip(&bytes, limits)
+                .unwrap()
+                .part("noise.xml")
+                .unwrap()
+                .is_some()
         );
     }
 }

@@ -264,6 +264,8 @@ pub fn build_samples(
                     qty: q(300),
                     product: None,
                     expense_item: None,
+                    above_norm_reason: None,
+                    above_norm_note: None,
                     amount_estimate: None,
                 }],
             );

@@ -20,7 +20,7 @@ use std::mem::{align_of, size_of};
 
 use engine::accounting::cash::register::HolderRef;
 use engine::typed::{Account, AnyDocRef, CapRef, Code, PostingAccount, Ref};
-use kernel::values::unit_codes::{UnitCode, UnitCodes};
+use kernel::values::unit_codes::{CodedUnit, UnitCodes};
 use kernel::*;
 
 macro_rules! laid_out_as {
@@ -114,7 +114,7 @@ fn value_types_of_typed_are_laid_out_as_their_primitive() {
         PostalCode => [u8; 5],
         Currency => [u8; 3],
         DocNumber => String,
-        UnitCodes => Vec<UnitCode>,
+        UnitCodes => Vec<CodedUnit>,
         // decimal_value!, plain_decimal_value!
         Percent => Decimal,
         Discount => Decimal,

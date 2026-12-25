@@ -15,6 +15,8 @@ pub const SHORTAGE_ITEM: &str = "shortage";
 /// The income item for the recovery of losses (716). Its code belongs to the core, and
 /// mod-inventory seeds it too.
 pub const RECOVERY_ITEM: &str = engine::seeding::LOSS_RECOVERY_ITEM;
+/// Expense and income item of the rounding of cash in the checks (949, 719).
+pub const CASH_ROUNDING_ITEM: &str = "cash_rounding";
 /// Income item of surpluses (719, seeded by the engine).
 pub const SURPLUS_ITEM: &str = "surplus";
 /// Cash flow item of the revenue (Ф3 line 3000).

@@ -395,6 +395,8 @@ struct Counting {
     /// Statements running on the connection: pointer → VM steps at their start.
     running: HashMap<usize, i32>,
     counted: Counted,
+    /// The texts of the counted statements in the order they ended ([`count_texts_on`]).
+    texts: Option<Vec<String>>,
 }
 
 /// The SQL work on `conn` from now until [`Counter::finish`] (a separate trace on the connection,
@@ -406,7 +408,24 @@ pub struct Counter(std::sync::Arc<Mutex<Counting>>);
 /// threads running meanwhile, and a profile that another test switches on or off, do not affect it.
 /// [`Counter::finish`] returns the count and installs the process profile again.
 pub fn count_on(conn: &mut Connection) -> rusqlite::Result<Counter> {
-    let state = std::sync::Arc::new(Mutex::new(Counting::default()));
+    counter(conn, Counting::default())
+}
+
+/// [`count_on`] that also keeps the text of every counted statement
+/// ([`Counter::finish_with_texts`]): a test of the count names the statements that made the
+/// difference.
+pub fn count_texts_on(conn: &mut Connection) -> rusqlite::Result<Counter> {
+    counter(
+        conn,
+        Counting {
+            texts: Some(Vec::new()),
+            ..Counting::default()
+        },
+    )
+}
+
+fn counter(conn: &mut Connection, counting: Counting) -> rusqlite::Result<Counter> {
+    let state = std::sync::Arc::new(Mutex::new(counting));
     let counting = std::sync::Arc::clone(&state);
     conn.trace_v2(
         TraceEventCodes::SQLITE_TRACE_STMT
@@ -427,6 +446,9 @@ pub fn count_on(conn: &mut Connection) -> rusqlite::Result<Counter> {
                             u64::try_from(stmt.get_status(StatementStatus::VmStep) - steps0)
                                 .unwrap_or_default();
                         c.counted.statements += 1;
+                        if let Some(texts) = &mut c.texts {
+                            texts.push(stmt.sql().to_string());
+                        }
                         c.counted.vm_steps += steps;
                     }
                 }
@@ -449,9 +471,19 @@ impl Counter {
     /// The work counted on `conn` (the connection of [`count_on`]); the trace of the count is
     /// taken off and the profile of the process installed again if it is on.
     pub fn finish(self, conn: &mut Connection) -> rusqlite::Result<Counted> {
+        Ok(self.finish_with_texts(conn)?.0)
+    }
+
+    /// [`Counter::finish`] and the texts of the statements ([`count_texts_on`]; [`count_on`]
+    /// keeps none).
+    pub fn finish_with_texts(
+        self,
+        conn: &mut Connection,
+    ) -> rusqlite::Result<(Counted, Vec<String>)> {
         conn.trace_v2(TraceEventCodes::empty(), None::<fn(TraceEvent<'_>)>)?;
         install(conn)?;
-        Ok(self.0.lock().unwrap_or_else(|e| e.into_inner()).counted)
+        let mut state = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        Ok((state.counted, state.texts.take().unwrap_or_default()))
     }
 }
 

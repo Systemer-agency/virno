@@ -12,8 +12,10 @@ use rust_decimal::RoundingStrategy;
 use crate::domain::count::Tally;
 use crate::domain::text::fmt_date;
 use crate::hr::documents::dismissal::model::{DismissalBasis, DismissalHeader};
+use crate::hr::model::calendar::Calendar;
 use crate::hr::model::catalogs::employee::{Employee, EmploymentType};
 use crate::hr::queries::employment::Timeline;
+use crate::hr::queries::headcount::leaves_list_on;
 use crate::hr::registers::payroll_hr::{HR_REGISTER, HrTermsRecord, TermsEvent};
 use crate::hr::reports::common::{OrgParams, check_range, read_params};
 
@@ -181,11 +183,10 @@ pub fn leaving_group(basis: Option<DismissalBasis>, good_reason: bool) -> Leavin
         B::Art36P1 => LeavingGroup::Good,
         B::Art38 | B::Law2136Art4 if good_reason => LeavingGroup::Good,
         B::Art38 | B::Law2136Art4 => LeavingGroup::Voluntary,
-        // ч. 3 ст. 38 і ст. 39 КЗпП: the employee leaves because the employer breaks the law or the
-        // contract. П. 5.4 Інструкції № 286 does not name them, and its list ends with «інших
-        // поважних причин», so whether they are good reasons is open. For now the safer reading
-        // applies, a provisional decision: «за власним бажанням», counted in the turnover.
-        B::Art38Violation | B::Art39Violation => LeavingGroup::Voluntary,
+        // ч. 3 ст. 38 і ст. 39 КЗпП — the employee leaves because the employer breaks the law or
+        // the contract. П. 5.4 Інструкції № 286 does not name them, but its list is open («інших
+        // поважних причин»): they are good reasons, not in the turnover, whatever the mark says.
+        B::Art38Violation | B::Art39Violation => LeavingGroup::Good,
         // «за прогул та інші порушення трудової дисципліни, невідповідність займаній посаді»:
         // unfitness found during the probation (п. 11 ст. 40) is also unfitness, and mobbing
         // established by a court (п. 12 ст. 40, п. 1-2 ст. 41) is a breach of discipline.
@@ -289,6 +290,7 @@ impl Report for Turnover {
         // Hires and dismissals of main records (external combined jobs and civil-law contracts are
         // not counted, п. 5.6): (effective date, event, leaving group).
         let mut moves: Vec<(NaiveDate, Move)> = Vec::new();
+        let calendar = Calendar::load(ctx)?;
         for emp in Employee::list(ctx, &org)? {
             if emp.employment != EmploymentType::Main {
                 continue;
@@ -328,7 +330,14 @@ impl Report for Turnover {
                 } else {
                     Move::Hire
                 };
-                moves.push((date, kind));
+                // п. 5.5: a dismissed employee is among those who left from the first working day after
+                // the last day of work.
+                let counted = if dismissal {
+                    leaves_list_on(&calendar, date)
+                } else {
+                    date
+                };
+                moves.push((counted, kind));
             }
         }
         let mut total = Counts::default();
@@ -401,9 +410,9 @@ mod tests {
             |code: &str, good| super::leaving_group(DismissalBasis::parse(code), good);
         assert_eq!(leaving_group("ART38", false), Voluntary);
         assert_eq!(leaving_group("ART38", true), Good);
-        // A provisional decision: ч. 3 ст. 38 і ст. 39 count in the turnover (у плинності).
-        assert_eq!(leaving_group("ART38_VIOLATION", false), Voluntary);
-        assert_eq!(leaving_group("ART39_VIOLATION", false), Voluntary);
+        // ч. 3 ст. 38 і ст. 39 — поважні причини, не в плинності
+        assert_eq!(leaving_group("ART38_VIOLATION", false), Good);
+        assert_eq!(leaving_group("ART39_VIOLATION", false), Good);
         assert_eq!(leaving_group("LAW2136_ART4", false), Voluntary);
         // The agreement of the parties (угода сторін) is voluntary leaving for a good reason
         // (п. 5.4), never in the turnover.

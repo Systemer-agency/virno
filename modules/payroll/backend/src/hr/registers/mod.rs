@@ -1,8 +1,8 @@
 //! Registers of the HR records: the information registers of the employment terms, the staffing
-//! table, the notices to the ТЦК, the disciplinary actions and the reservations; the turnovers of
-//! the worked time, the vacation days and the planned accruals of the incentive orders. Each
-//! register has one file with its code and its definition.
+//! table, the regular allowances, the notices to the ТЦК, the disciplinary actions and the reservations, the turnovers of the worked time, the vacation days and the
+//! planned accruals of the incentive orders. One file per register: its code and its definition.
 
+pub mod hr_allowances;
 pub mod hr_disciplinary;
 pub mod hr_reservations;
 pub mod hr_staff_schedule;
@@ -83,6 +83,8 @@ pub fn register_info(m: &mut ModuleBuilder<'_>) {
     // for `engine.info_written_by_owner`).
     m.register(hr_disciplinary::def());
     m.register(hr_reservations::def());
+    // The regular allowances of the orders.
+    m.register(hr_allowances::def());
 }
 
 /// Registers the accumulation registers.

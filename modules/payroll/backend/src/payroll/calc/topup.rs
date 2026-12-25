@@ -315,7 +315,9 @@ pub(crate) fn round_rows(env: &Env<'_>, doc: &mut Document, p: Period) -> Result
             | Method::Gph
             | Method::Overtime
             | Method::Night
+            | Method::Evening
             | Method::Weekend
+            | Method::Allowance
             | Method::Severance
             | Method::Idle
             | Method::Manual

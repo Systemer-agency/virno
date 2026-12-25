@@ -163,11 +163,11 @@ fn assets_invoice(demo: &mut Demo<'_, '_>, on: chrono::NaiveDate) -> Result<()> 
     Ok(())
 }
 
-/// 28th: tax invoices by the first event (drafts reviewed: the car gets its УКТЗЕД), the incoming
-/// tax invoices for the month's receipts (`vat.incoming`: the goods `{m}/1`, the rent `ОР-{mm}`,
-/// the goods of the shop `{m}/2`) and for the fixed assets, and the VAT payable left for the top-up
-/// of СЕА. The corrections of the story (the car, the tea of March and September) belong to the
-/// story year; the receipts of the volume suppliers are left to the volume part.
+/// The 28th: tax invoices by the first event (drafts reviewed: the car gets its УКТЗЕД), the
+/// incoming tax invoices of the receipts of the month (`vat.incoming`; a number of digits only,
+/// п. 6 Порядку № 1307: the goods `{m}05`, the goods of the shop of the same supplier `{m}04`,
+/// the rent `{m}`) and of the fixed assets, the VAT payable left for the top-up of СЕА. The corrections of the story (the car, the tea of March and September)
+/// are of the story year; the receipts of the volume suppliers are left to the volume part.
 fn invoices(demo: &mut Demo<'_, '_>) -> Result<()> {
     let month = demo.month;
     let story_year = demo.year == demo.story_year();
@@ -210,9 +210,9 @@ fn invoices(demo: &mut Demo<'_, '_>) -> Result<()> {
     }
     for receipt in &incoming {
         let number = match Some(receipt.kind.as_str()) {
-            Some("rent") => format!("ОР-{month:02}"),
-            Some("shop") => format!("{month}/2"),
-            _ => format!("{month}/1"),
+            Some("rent") => month.to_string(),
+            Some("shop") => format!("{month}04"),
+            _ => format!("{month}05"),
         };
         let mut inv = super::incoming_invoice(demo, receipt.doc, d28, number, None, false)?;
         let is_tea =
@@ -234,7 +234,7 @@ fn invoices(demo: &mut Demo<'_, '_>) -> Result<()> {
             // invoice (`returned_tea`), so the supplier's tax invoice of the supply is for the part
             // above it, 241 800.00 (tea 250 kg × 150.00 net; п. 187.1 ПКУ).
             inv["comment"] = json!(
-                "ПН постачальника — на перевищення поставки над авансом 1 800,00 з ПДВ (оплату повернутого 03.09 чаю зараховано в аванс, ПН № 903/1)"
+                "ПН постачальника — на перевищення поставки над авансом 1 800,00 з ПДВ (оплату повернутого 03.09 чаю зараховано в аванс, ПН № 903)"
             );
             // The «на підставі» fill gives every row its share of the part of the supply above the
             // advance; the supplier's invoice of this story names the whole sugar and coffee and
@@ -316,13 +316,13 @@ fn returned_tea(demo: &mut Demo<'_, '_>) -> Result<()> {
         .set(a.contract, Ref::new(contract))
         .set(a.kind, AdjustmentKind::Decrease)
         .set(a.reason, AdjustmentReason::Return)
-        .set(a.supplier_number, "8/1-1".into())
+        .set(a.supplier_number, "904".into())
         .set(a.supplier_date, returned)
         .set(a.registration_date, on);
     demo.post_commented(
         IncomingTaxAdjustment::CODE,
         on,
-        "РК постачальника до ПН № 8/1: повернення 03.09 10 кг чаю (пошкоджена упаковка)",
+        "РК постачальника до ПН № 805: повернення 03.09 10 кг чаю (пошкоджена упаковка)",
         adjustment.into(),
         rows.clone().into(),
     )?;
@@ -330,7 +330,7 @@ fn returned_tea(demo: &mut Demo<'_, '_>) -> Result<()> {
     let invoice = Body::new()
         .set(f.counterparty, Ref::new(cp))
         .set(f.contract, Ref::new(contract))
-        .set(f.supplier_number, "903/1".into())
+        .set(f.supplier_number, "903".into())
         .set(f.supplier_date, returned)
         .set(f.registration_date, on);
     demo.post_commented(

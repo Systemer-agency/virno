@@ -74,7 +74,7 @@
 
 Рядки митної декларації з товарів обраного надходження, ще не оформлених іншими деклараціями, без запису
 
-> Замінює рядки митної декларації товарами надходження `receipt` (проведеного, імпортного) з кількістю, ще не оформленою іншими проведеними деклараціями, фактурною вартістю й ставкою ПДВ; кожен рядок називає надходження. Документ не записується.  Будує рядки документа з даних обліку, не зберігаючи; записати й провести — doc.save {doc, post: true}.
+> Заповнює рядки митної декларації товарами надходження `receipt` (проведеного, імпортного), лишаючи рядки інших надходжень того самого договору, з кількістю, ще не оформленою іншими проведеними деклараціями, фактурною вартістю й ставкою ПДВ; кожен рядок називає надходження. Документ не записується.  Будує рядки документа з даних обліку, не зберігаючи; записати й провести — doc.save {doc, post: true}.
 
 вид `QUERY`; ефект `NONE`; швидкість `SLOW_ON_LARGE_DATA`; заповнює документ `trade.customs_declaration`.
 
@@ -89,11 +89,11 @@
 |---|---:|---|
 | `VALIDATION` | 1001 | Виправте поля з data.messages (pointer) і повторіть |
 
-Приклад (Сценарій «Митна декларація — рядки з надходження за вибором у рядку й командою «Заповнити»», крок 7):
+Приклад (Сценарій «Той самий товар у двох надходженнях однієї митної декларації: залишок Н-1 до оформлення — 90 шт. і 4 500 USD, а не 40 шт.», крок 4):
 
 ```json
-{"receipt":"$import","doc":{"header":{"counterparty":"$customs"},"tables":{"goods":[{"item":"$coffee","invoiceValue":10}]},"type":"trade.customs_declaration","org":"$org","date":"2026-03-12"}}
-→ {"id":"$id9","type":"trade.customs_declaration","org":"$org","number":"","date":"2026-03-12","seq":0,"status":"DRAFT","deletionMark":false,"version":0,"basedOn":null,"comment":"","header":{"counterparty":"$customs","customsAccount":"377","warehouse":"$wh","currency":"$currency:USD","rate":"41.0000","counterparty$":"Київська митниця","customsAccount$":"Розрахунки з іншими дебіторами","warehouse$":"Основний склад","currency$":"USD Долар США","counterparty$role":"CUSTOMS","counterparty$role$":"Митниця"},"tables":{"goods":[{"receipt":"$import","item":"$coffee","qty":"100.000","invoiceValue":"200.0…
+{"receipt":"$n1","doc":{"type":"trade.customs_declaration","org":"$org","date":"2026-11-20","header":{"declarationNumber":"26UA1001500078172A","counterparty":"$customs","contract":"$customs_c"},"tables":{"goods":[]}}}
+→ {"id":"$id4","type":"trade.customs_declaration","org":"$org","number":"","date":"2026-11-20","seq":0,"status":"DRAFT","deletionMark":false,"version":0,"basedOn":null,"comment":"","header":{"declarationNumber":"26UA1001500078172A","counterparty":"$customs","contract":"$customs_c","customsAccount":"377","warehouse":"$wh1","currency":"$currency:USD","rate":"41.0000","counterparty$":"Митниця «Тестова»","contract$":"Митні платежі","customsAccount$":"Розрахунки з іншими дебіторами","warehouse$":"Основний склад","currency$":"USD Долар США","counterparty$role":"CUSTOMS","counterparty$role$":"Митниця"}…
 ```
 
 Помилки з випадків:

@@ -137,9 +137,7 @@ pub fn employer_contributions(
     }
     let mut out = Vec::new();
     for m in ctx.movements(&q)? {
-        let Ok(t) = TaxMove::from_reg_row(&m.row) else {
-            continue;
-        };
+        let t = TaxMove::from_reg_row(&m.row)?;
         let amount = signed(m.sign, t.amount);
         if t.tax != PayrollTax::Esv || amount.is_zero() {
             continue;
@@ -175,11 +173,11 @@ pub fn employee_esv_facts(
         ))
     })?;
     let list = ctx.key_movements(TAXES, org, &key, None, Some(bound))?;
-    Ok(tax_facts_of(
+    tax_facts_of(
         list.into_iter()
             .filter(|m| exclude.is_none_or(|x| m.recorder_id != x.id()))
             .collect(),
-    ))
+    )
 }
 
 /// Tax movements visible at `bound`, without the movements of `exclude`.
@@ -198,7 +196,7 @@ pub fn tax_facts(
         query = query.exclude_recorder(x.id());
     }
     let list = ctx.movements(&query)?;
-    Ok(tax_facts_of(list))
+    tax_facts_of(list)
 }
 
 /// One employee's tax movements visible at `bound`, excluding the movements of `exclude`: a read by
@@ -211,19 +209,20 @@ pub fn employee_tax_facts(
     exclude: Option<AnyDocRef>,
 ) -> Result<Vec<TaxFact>> {
     let list = ctx.key_movements(TAXES, org, &RegKey::of(employee), None, Some(bound))?;
-    Ok(tax_facts_of(
+    tax_facts_of(
         list.into_iter()
             .filter(|m| exclude.is_none_or(|x| m.recorder_id != x.id()))
             .collect(),
-    ))
+    )
 }
 
-/// The facts of tax movements.
-fn tax_facts_of(list: Vec<StoredMovement>) -> Vec<TaxFact> {
+/// The facts of tax movements. A movement that does not read is an error: left out, it would be
+/// charged for the second time.
+fn tax_facts_of(list: Vec<StoredMovement>) -> Result<Vec<TaxFact>> {
     list.into_iter()
-        .filter_map(|m| {
-            let t = TaxMove::from_reg_row(&m.row).ok()?;
-            Some(TaxFact {
+        .map(|m| {
+            let t = TaxMove::from_reg_row(&m.row)?;
+            Ok(TaxFact {
                 recorder: m.recorder_id,
                 employee: t.employee.id(),
                 tax: t.tax,
@@ -246,9 +245,7 @@ pub fn posted_parts(
     use crate::payroll::domain::rules::{PdfoByFeature, TaxPart};
     let mut by_emp: BTreeMap<Id, BTreeMap<IncomeFeature, TaxPart>> = BTreeMap::new();
     for m in ctx.movements(&MovementQuery::new(TAXES, *org).recorder(recorder.id()))? {
-        let Ok(t) = TaxMove::from_reg_row(&m.row) else {
-            continue;
-        };
+        let t = TaxMove::from_reg_row(&m.row)?;
         if !matches!(t.tax, PayrollTax::Pdfo | PayrollTax::MilitaryLevy) {
             continue;
         }

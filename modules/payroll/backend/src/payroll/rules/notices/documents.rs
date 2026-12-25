@@ -311,6 +311,63 @@ engine::notices! {
             },
             fix: Fix::method("doc.save", "Запишіть акт, щоб оновити суми зарахування авансу"),
         },
+        /// The idle time of a timesheet posted after the payroll of its month: no decision yet.
+        LateIdleOverpayment = "payroll.late_idle_overpayment" => NoticeSpec {
+            label: "Простій внесено після розрахунку зарплати: немає рішення про переплату",
+            kind: NoticeKind::Warning,
+            condition: "Табель минулого місяця з днями простою (код П) проведено після розрахунку \
+                        зарплати за цей місяць, оклад за ці дні більший за оплату простою, а графа                         «Переплата за дні простою» порожня",
+            norm: NoticeNorm::law("КЗпП", "ч. 1 ст. 113, ст. 127"),
+            fix: Fix::field("hr.time_sheet", "rows.idleOverpayment", "Запишіть у табелі рішення: утримується за згодою працівника чи залишено працівникові; далі розрахуйте зарплату поточного місяця"),
+        },
+        /// The first month a database of an earlier release pays the salary of a longer week by
+        /// ч. 7 ст. 6 Закону № 2136-IX: the accountant may have raised it in the card already.
+        LongerWeekAfterUpdate = "payroll.longer_week_after_update" => NoticeSpec {
+            label: "Оклади за тиждень понад 40 годин тепер збільшує програма",
+            kind: NoticeKind::Warning,
+            condition: "Перша зарплата після оновлення з версії 0.23.0: працівники графіка об'єкта \
+                        критичної інфраструктури з тижнем понад 40 годин, оклад яких програма \
+                        вперше збільшила сама",
+            norm: NoticeNorm::law("Закон № 2136-IX", "ч. 7 ст. 6"),
+            fix: Fix::catalog("hr.work_schedule", "Якщо оклад у картці вже збільшено, позначте в графіку «Оклади вже збільшено за нормою понад 40 год» і розрахуйте зарплату ще раз"),
+        },
+        /// A dismissal posted after the payroll of its month: the vacation pay of the days granted in
+        /// advance is not reversed.
+        LateDismissalStorno = "payroll.late_dismissal_storno" => NoticeSpec {
+            label: "Зарплату місяця звільнення нараховано без сторно оплати відпустки",
+            kind: NoticeKind::Warning,
+            condition: "Звільнення з днями відпустки, наданими авансом, проведено після розрахунку \
+                        зарплати місяця звільнення, і жодна проведена зарплата їх не сторнувала",
+            norm: NoticeNorm::law("КЗпП", "п. 2 ч. 2 ст. 127"),
+            fix: Fix::method("payroll.calculate", "Розрахуйте зарплату місяця звільнення ще раз; виплату скасовувати не потрібно"),
+        },
+        /// The per diem above the norm of an advance report posted after the payroll of its month.
+        LatePerDiemIncome = "payroll.late_per_diem_income" => NoticeSpec {
+            label: "Добові понад норму минулого місяця нараховано в цьому",
+            kind: NoticeKind::Info,
+            condition: "Авансовий звіт минулого місяця проведено після розрахунку зарплати за його \
+                        місяць, тож дохід нараховує ця зарплата",
+            norm: NoticeNorm::law("ПКУ", "пп. 164.1.2, 170.9.1, 169.4.3; п. 125-1.1"),
+            fix: Fix::method("payroll.calculate", "Якщо дохід фактично нараховано в місяці авансового звіту, розрахуйте зарплату того місяця ще раз"),
+        },
+        /// The days of the annual break of a gig specialist above the contract and the law.
+        GigBreakDaysOver = "payroll.gig_break_days_over" => NoticeSpec {
+            label: "Щорічна перерва гіг-спеціаліста довша за передбачену",
+            kind: NoticeKind::Warning,
+            condition: "Робочих днів перерви в проведених актах виконавця за календарний рік більше, \
+                        ніж у картці гіг-контракту, а коли в ній порожньо — ніж за законом",
+            norm: NoticeNorm::law("Закон № 1667-IX", "ч. 4 ст. 21"),
+            fix: Fix::field("payroll.gph_act", "breaks.days", "Перевірте дні перерви або вкажіть довшу перерву в картці гіг-контракту"),
+        },
+        /// The annual break of a gig specialist before the months of continuous work.
+        GigBreakTooEarly = "payroll.gig_break_too_early" => NoticeSpec {
+            label: "Щорічна перерва гіг-спеціаліста раніше строку",
+            kind: NoticeKind::Warning,
+            condition: "Перерва починається раніше, ніж минуло місяців безперервної роботи за \
+                        гіг-контрактом (за карткою договору, а коли в ній порожньо — за законом)",
+            norm: NoticeNorm::law("Закон № 1667-IX", "ч. 5 ст. 21"),
+            fix: Fix::field("payroll.gph_act", "breaks.dateFrom", "Перевірте дати перерви або вкажіть коротший строк у картці гіг-контракту"),
+        },
         /// Overtime over two consecutive days exceeds the norm.
         OvertimeTwoDaysMax = "payroll.overtime_two_days_max" => NoticeSpec {
             label: "Надурочні понад межу за два дні підряд",

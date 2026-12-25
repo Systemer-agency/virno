@@ -327,12 +327,15 @@ pub fn values(
 /// The messages of the check of a file for ЄРПН (J1201016, J1201216) about the obligatory details
 /// missing in the rows of its document ([`crate::invoices::documents::rows::missing_requisites`]).
 pub fn requisite_warnings(ctx: &ReadCtx<'_>, doc: &Document) -> Result<Vec<Notice>> {
-    Ok(
-        crate::invoices::documents::rows::missing_requisites(ctx, doc)?
-            .into_iter()
-            .map(|m| Notice::new(m.requisite.notice(), m.message()))
-            .collect(),
-    )
+    let mut out: Vec<Notice> = crate::invoices::documents::rows::missing_requisites(ctx, doc)?
+        .into_iter()
+        .map(|m| Notice::new(m.requisite.notice(), m.message()))
+        .collect();
+    // The IMEI of a phone that the item card expects and the row does not name.
+    out.extend(crate::invoices::documents::unit_codes::imei_warnings(
+        ctx, doc,
+    )?);
+    Ok(out)
 }
 
 #[cfg(test)]

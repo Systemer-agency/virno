@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,10 +107,11 @@ class _PeriodRangeDialogState extends State<PeriodRangeDialog> {
 
   final _grid = FocusNode(debugLabel: 'period-calendar');
 
-  /// The last click on a day: which day and how long ago. A second click on the
-  /// same day within [kDoubleTapTimeout] is a double click.
+  /// The day clicked last, while a second click on it still makes a double click
+  /// ([kDoubleTapTimeout]). A timer, not a stopwatch: a widget test moves it, so
+  /// the load of the machine does not turn a double click into two.
   DateTime? _lastClicked;
-  final _sinceClick = Stopwatch();
+  Timer? _doubleClick;
 
   /// From this width of the window content, the calendar shows two months side
   /// by side; if narrower, one month under the presets.
@@ -133,6 +136,7 @@ class _PeriodRangeDialogState extends State<PeriodRangeDialog> {
 
   @override
   void dispose() {
+    _doubleClick?.cancel();
     _grid
       ..removeListener(_repaint)
       ..dispose();
@@ -156,14 +160,10 @@ class _PeriodRangeDialogState extends State<PeriodRangeDialog> {
   /// period; a quick second click on the same day takes just that day
   /// immediately.
   void _click(DateTime day) {
-    final double =
-        _lastClicked == day &&
-        _sinceClick.isRunning &&
-        _sinceClick.elapsed <= kDoubleTapTimeout;
+    final double = _lastClicked == day && (_doubleClick?.isActive ?? false);
     _lastClicked = day;
-    _sinceClick
-      ..reset()
-      ..start();
+    _doubleClick?.cancel();
+    _doubleClick = Timer(kDoubleTapTimeout, () {});
     if (double) {
       _apply(PeriodRange(day, day));
       return;

@@ -28,83 +28,79 @@ Future<void> main() async {
       year = await server.demoYear();
     });
 
-    test(
-      'norms of the legislation: seeded values and a new draft value',
-      () async {
-        // The states on a date of the minimum wage of 2026.
-        const asOf = '2026-06-30';
-        final params = [
-          for (final code in ['min_wage', 'esv_rate'])
-            ...await api.normVersions(code, asOf),
-        ];
-        NormVersion find(String code, String from, BasisKind status) =>
-            params.firstWhere(
-              (p) =>
-                  p.code == code && p.validFrom == from && p.status == status,
-            );
-        // Spec §4.10: minimum wage 8 647.00 from 2026-01-01; draft 9 546.00
-        // from 2027-01-01.
-        expect(
-          find('min_wage', '2026-01-01', BasisKind.enacted).value,
-          '8647.00',
-        );
-        expect(
-          find('min_wage', '2027-01-01', BasisKind.proposed).value,
-          '9546.00',
-        );
-        expect(
-          find(
-            'esv_rate',
-            params.firstWhere((p) => p.code == 'esv_rate').validFrom,
-            BasisKind.enacted,
-          ).value,
-          '0.22',
-        );
-        // «Дія» on the date of the states: one value of an act is in force; a
-        // draft is never «Діє зараз».
-        final current = params
-            .where(
-              (p) => p.code == 'min_wage' && p.effectCode == NormEffect.current,
-            )
-            .single;
-        expect(current.status, BasisKind.enacted);
-        expect(current.effect?.label, 'Діє зараз');
-        expect(current.basis?.label, 'Нормативний акт');
-        for (final p in params) {
-          expect(p.effectCode, isNotNull, reason: '${p.code} ${p.validFrom}');
-          if (p.status == BasisKind.proposed) {
-            expect(p.effectCode, isNot(NormEffect.current));
-            expect(p.basis?.label, 'Проєкт акта');
-          }
+    test('norms of the legislation: seeded values and a new draft value', () async {
+      // The states on a date of the minimum wage of 2026.
+      const asOf = '2026-06-30';
+      final params = [
+        for (final code in ['min_wage', 'esv_rate'])
+          ...await api.normVersions(code, asOf),
+      ];
+      NormVersion find(String code, String from, BasisKind status) =>
+          params.firstWhere(
+            (p) => p.code == code && p.validFrom == from && p.status == status,
+          );
+      // Minimum wage 8 647.00 from 2026-01-01; 9 546.00 from 2027-01-01, by the
+      // signed budget act of 2027.
+      expect(
+        find('min_wage', '2026-01-01', BasisKind.enacted).value,
+        '8647.00',
+      );
+      expect(
+        find('min_wage', '2027-01-01', BasisKind.enacted).value,
+        '9546.00',
+      );
+      expect(
+        find(
+          'esv_rate',
+          params.firstWhere((p) => p.code == 'esv_rate').validFrom,
+          BasisKind.enacted,
+        ).value,
+        '0.22',
+      );
+      // «Дія» on the date of the states: one value of an act is in force; a
+      // draft is never «Діє зараз».
+      final current = params
+          .where(
+            (p) => p.code == 'min_wage' && p.effectCode == NormEffect.current,
+          )
+          .single;
+      expect(current.status, BasisKind.enacted);
+      expect(current.effect?.label, 'Діє зараз');
+      expect(current.basis?.label, 'Нормативний акт');
+      for (final p in params) {
+        expect(p.effectCode, isNotNull, reason: '${p.code} ${p.validFrom}');
+        if (p.status == BasisKind.proposed) {
+          expect(p.effectCode, isNot(NormEffect.current));
+          expect(p.basis?.label, 'Проєкт акта');
         }
-        // Every norm has its name and area from the server (the client has no
-        // table of labels).
-        for (final n in await api.norms(asOf)) {
-          expect(n.label, isNotEmpty, reason: n.code);
-          expect(n.groupLabel, isNotEmpty, reason: n.code);
-        }
+      }
+      // Every norm has its name and area from the server (the client has no
+      // table of labels).
+      for (final n in await api.norms(asOf)) {
+        expect(n.label, isNotEmpty, reason: n.code);
+        expect(n.groupLabel, isNotEmpty, reason: n.code);
+      }
 
-        const draft = NormVersion(
-          code: 'min_wage',
-          validFrom: '2030-01-01',
-          value: '12000.00',
-          status: BasisKind.proposed,
-          legalRef: 'Інтеграційний тест: проєкт закону',
-        );
-        final trial = await api.setNormVersion(draft, trial: true);
-        expect(trial.ok, isFalse);
-        expect(trial.touchesClosed, isFalse);
-        expect((await api.setNormVersion(draft)).ok, isTrue);
-        final after = await api.normVersions('min_wage', asOf);
-        final saved = after.firstWhere(
-          (p) => p.sameRow(draft) && p.origin == Origin.user,
-        );
-        expect(saved.value, '12000.00');
-        expect(saved.legalRef, draft.legalRef);
-        expect(saved.effectCode, NormEffect.future);
-        expect(saved.effect?.label, 'Діятиме з 01.01.2030');
-      },
-    );
+      const draft = NormVersion(
+        code: 'min_wage',
+        validFrom: '2030-01-01',
+        value: '12000.00',
+        status: BasisKind.proposed,
+        legalRef: 'Інтеграційний тест: проєкт закону',
+      );
+      final trial = await api.setNormVersion(draft, trial: true);
+      expect(trial.ok, isFalse);
+      expect(trial.touchesClosed, isFalse);
+      expect((await api.setNormVersion(draft)).ok, isTrue);
+      final after = await api.normVersions('min_wage', asOf);
+      final saved = after.firstWhere(
+        (p) => p.sameRow(draft) && p.origin == Origin.user,
+      );
+      expect(saved.value, '12000.00');
+      expect(saved.legalRef, draft.legalRef);
+      expect(saved.effectCode, NormEffect.future);
+      expect(saved.effect?.label, 'Діятиме з 01.01.2030');
+    });
 
     test('period lock: move and restore', () async {
       final original = await api.getLock(org);

@@ -120,6 +120,7 @@ impl Module for PayrollModule {
         hd::staff_schedule::register(m);
         hd::vacation_opening::register(m);
         hd::salary_change::register(m);
+        hd::allowance_order::register(m);
         hd::vacation_schedule::register(m);
         hd::tck_notice::register(m);
         hd::disciplinary_action::register(m);

@@ -40,14 +40,20 @@ const NON_BANK_LOAN_ACCOUNTS: &[&str] = &[
 
 /// The ledger accounts a contract's accrual goes to, as (debit, credit): Дт 951 Кт 684 for interest
 /// on a bank credit, Дт 952 Кт 684 for interest on a finance lease or a non-bank loan, Дт 373 Кт
-/// 732 for interest receivable. Інструкція № 291, рахунок 95: 951 — «відсотків ... за користування
-/// кредитами банків»; 952 — «нарахуванням відсотків за договорами кредитування (крім банківських
-/// кредитів), фінансової оренди тощо».
+/// 732 for interest receivable on a loan issued, and Дт 373 Кт 733 for interest on a bank deposit.
+/// Інструкція № 291: рахунок 73, 733 — «відсотки, отримані за строковими депозитними вкладами»;
+/// рахунок 95, 951 — «відсотків ... за користування кредитами банків»; 952 — «нарахуванням
+/// відсотків за договорами кредитування (крім банківських кредитів), фінансової оренди тощо».
 pub fn accrual_accounts(c: &FinContract) -> (&'static str, &'static str) {
     if c.kind.is_liability() {
         (interest_expense_account(c), acc::ACCRUED_INTEREST.code())
     } else {
-        (acc::ACCRUED_INCOME.code(), acc::INTEREST_RECEIVED.code())
+        let income = if c.kind == FinKind::Deposit {
+            acc::OTHER_FINANCIAL_OPERATIONS_INCOME.code()
+        } else {
+            acc::INTEREST_RECEIVED.code()
+        };
+        (acc::ACCRUED_INCOME.code(), income)
     }
 }
 

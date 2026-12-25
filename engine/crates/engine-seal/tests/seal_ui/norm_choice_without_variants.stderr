@@ -15,6 +15,11 @@ help: the trait `NormVariants` is not implemented for `Regime`
    |
  7 | enum Regime {
    | ^^^^^^^^^^^
+help: the trait `NormVariants` is implemented for `ImeiRule`
+  --> $WORKSPACE/engine/crates/engine/src/accounting/vat/unit_codes.rs
+   |
+   | impl NormVariants for ImeiRule {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 note: required by a bound in `NormChoice::<E>::new`
   --> $WORKSPACE/engine/crates/engine/src/accounting/norms/keys.rs
    |

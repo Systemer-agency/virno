@@ -34,8 +34,27 @@ pub const HELD_FOR_DISTRIBUTION: NormSwitch = NormSwitch::new(
     .group(NormGroup::Assets),
 );
 
+/// The useful life, the residual value and the method of a fixed asset are reviewed at the end of a
+/// reporting year (НП(С)БО 7 п. 25, 28 in the edition of the order of the Ministry of Finance
+/// № 148, in force from 29.07.2022). A switch: no version — «не діє» (before it п. 25 and
+/// п. 28 named no date). The intangible assets have their own rule, НП(С)БО 8 п. 31, without this
+/// switch (the edition of the order № 18 of 12.01.2023 and, unverified, the ones before it).
+pub const ESTIMATES_REVIEWED_AT_YEAR_END: NormSwitch = NormSwitch::new(
+    def(
+        "assets.estimates_reviewed_at_year_end",
+        "Перегляд строку, ліквідаційної вартості й методу ОЗ на кінець звітного року",
+        NormKind::Integer,
+        None,
+    )
+    .group(NormGroup::Assets),
+);
+
 /// The norms of [`self`] (`m.norms`).
-pub const NORM_DEFS: &[NormDef] = &[TAX_PRODUCTION_METHOD.def(), HELD_FOR_DISTRIBUTION.def()];
+pub const NORM_DEFS: &[NormDef] = &[
+    TAX_PRODUCTION_METHOD.def(),
+    HELD_FOR_DISTRIBUTION.def(),
+    ESTIMATES_REVIEWED_AT_YEAR_END.def(),
+];
 
 /// Whether the production method may be used for a tax depreciation that starts on `on`
 /// ([`TAX_PRODUCTION_METHOD`]).

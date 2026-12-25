@@ -1,36 +1,38 @@
-//! The exchange difference accounts of a monetary item: one rule for the balance sheet date (the
-//! closing step `fx_revaluation`) and for the date of an operation (a payment, a return, an offset,
-//! a refund of an overpayment, money written off), so the difference of one item always goes to the
-//! same account (a temporary decision).
+//! The accounts of the exchange difference of a monetary item — one rule for the balance sheet
+//! date (the closing step `fx_revaluation`) and the date of an operation (a payment, a return, an
+//! offset, a refund of an overpayment, the money written off), so that the difference of one item
+//! always goes to the same account (a temporary decision).
 //!
-//! Law: НП(С)БО 21 п. 8 абз. 2: «Курсові різниці від перерахунку грошових коштів в іноземній валюті
-//! та інших монетарних статей про операційну діяльність відображаються у складі інших операційних
-//! доходів (витрат)» (714 / 945); абз. 3: «Курсові різниці від перерахунку монетарних статей про
-//! інвестиційну і фінансову діяльність відображаються у складі інших доходів (витрат)» (744 / 974);
-//! the kinds of activity are in НП(С)БО 1 розд. I п. 3 (operating is everything that is neither
-//! investing nor financing); the accounts are in Інструкція № 291 (714, 744, 945, 974).
+//! Law: НП(С)БО 21 п. 8 абз. 2 — «Курсові різниці від перерахунку грошових коштів в іноземній
+//! валюті та інших монетарних статей про операційну діяльність відображаються у складі інших
+//! операційних доходів (витрат)» (714 / 945); абз. 3 — «Курсові різниці від перерахунку
+//! монетарних статей про інвестиційну і фінансову діяльність відображаються у складі інших
+//! доходів (витрат)» (744 / 974); the kinds of activity — НП(С)БО 1 розд. I п. 3 (operating is
+//! what is neither investing nor financing); the accounts — Інструкція № 291 (714, 744, 945, 974).
 //!
-//! The rule ([`item_activity`]), in order:
-//! 1. money (30, 31, 33) is always operating: п. 8 абз. 2 names it without conditions, so neither
-//!    the contract nor the list of the policy changes it;
-//! 2. an account on the policy list «Рахунки неопераційних монетарних статей»
-//!    (`fxNonOperatingAccounts`, by default 14, 35, 50, 51, 53, 60, 61, 684) is non-operating
-//!    whatever its subconto: the account itself names the activity;
-//! 3. an account with a contract in its subconto (361, 362, 631, 632, 377, 685, …) takes the
-//!    activity of the contract ([`contract_activity`]): the «Вид діяльності» field of the contract
-//!    or, if blank, of its kind of financial contract (a loan, aid, a deposit, a lease); investing
-//!    or financing means non-operating, operating or none means operating;
-//! 4. an account without a contract (372, 66x) is operating.
+//! The rule ([`item_activity`]), in this order:
+//! 1. money (30, 31, 33) — always operating: п. 8 абз. 2 names it with no condition, so neither
+//!    the contract nor the policy list moves it;
+//! 2. an account of the policy list «Рахунки неопераційних монетарних статей»
+//!    (`fxNonOperatingAccounts`, by default 14, 35, 50, 51, 53, 60, 61, 684) — always
+//!    non-operating: the account itself names the activity;
+//! 3. an account with a contract in its subconto (361, 362, 631, 632, 377, 685, …) — the
+//!    activity of the contract ([`contract_activity`]): its field «Вид діяльності», when blank —
+//!    the activity of its kind of a financial contract (a loan, aid, a deposit, a lease);
+//!    investing or financing — non-operating, operating or none — operating. But for the debt of
+//!    a buyer (36) under an investing contract: a sold non-current asset held for sale (286) is an
+//!    income of operating activity (712, НП(С)БО 15 п. 7), so its exchange difference is operating
+//!    too (714 / 945) — the option of the policy `fxSoldAssetDebt` ([`SoldAssetDebt`]);
+//! 4. an account without a contract (372, 66x) — operating.
 //!
 //! The advances (371, 681, the debit of 685, the credit of 377) are non-monetary and have no
-//! difference (п. 6, 7 «б»), so callers do not ask about them.
+//! difference (п. 6, 7 «б»): the callers do not ask for them.
 
 use kernel::{Date, Id};
 
-use super::revaluation::non_operating_prefixes;
+use super::revaluation::FxPolicy;
 use crate::accounting::catalogs::{CashFlowActivity, ContractData};
 use crate::accounting::chart::acc;
-use crate::accounting::policy::PolicyReadExt;
 use crate::accounting::ports::DebtSettlement;
 use crate::error::Result;
 use crate::posting::PostingReads;
@@ -43,6 +45,24 @@ pub enum FxActivity {
     Operating,
     /// 744 / 974 — інші доходи і витрати (п. 8 абз. 3).
     NonOperating,
+}
+
+/// Where the exchange difference of the debt of a buyer for a non-current asset sold goes (the
+/// option `fxSoldAssetDebt` of the accounting policy). НП(С)БО 21 п. 8 does not say what activity
+/// the debt is of, and two standards differ: the income of the sale of assets held for sale is of
+/// operating activity (НП(С)БО 15 п. 7), the sale of non-current assets — investing (НП(С)БО 1
+/// розд. I п. 3).
+#[derive(crate::typed::FieldEnum, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SoldAssetDebt {
+    /// With the income of the sale (712).
+    #[value(code = "OPERATING", label = "Операційні — 714 і 945")]
+    Operating,
+    /// By the activity of the contract, as every other item.
+    #[value(
+        code = "BY_CONTRACT",
+        label = "За видом діяльності договору — для «Інвестиційної» 744 і 974"
+    )]
+    ByContract,
 }
 
 /// The accounts and the catalog items (income and expense items) of a gain and a loss.
@@ -108,22 +128,31 @@ pub fn fx_activity(account: &str, non_operating: &[String]) -> FxActivity {
     }
 }
 
-/// The exchange difference activity of a monetary item on `account` (the module's rule): money is
-/// operating, the accounts of the policy list `non_operating` are non-operating, otherwise the
-/// activity of the item's contract (`None` if there is no contract or the field is not set).
+/// The activity of the exchange difference of a monetary item on `account` (the rule of the
+/// module): money — operating; the list of the policy — non-operating; else the activity of the
+/// contract of the item (`None`: no contract, or the field is not set), but for the debt of a buyer
+/// for an asset sold ([`SoldAssetDebt`]).
 pub fn item_activity(
     chart: &crate::Chart,
     account: &str,
-    non_operating: &[String],
+    policy: &FxPolicy,
     contract: Option<CashFlowActivity>,
 ) -> FxActivity {
     if is_money(chart, account) {
         return FxActivity::Operating;
     }
-    if fx_activity(account, non_operating) == FxActivity::NonOperating {
+    if fx_activity(account, &policy.non_operating) == FxActivity::NonOperating {
         return FxActivity::NonOperating;
     }
     match contract {
+        // 36 — the buyers of goods, assets held for sale among them (Інструкція № 291: 286); a
+        // sale of financial investments is on 377 and follows its contract
+        Some(CashFlowActivity::Investing)
+            if policy.sold_asset_debt == SoldAssetDebt::Operating
+                && chart.is_under(account, acc::CUSTOMERS.code()) =>
+        {
+            FxActivity::Operating
+        }
         Some(CashFlowActivity::Investing | CashFlowActivity::Financing) => FxActivity::NonOperating,
         Some(CashFlowActivity::Operating) | None => FxActivity::Operating,
     }
@@ -169,12 +198,12 @@ pub fn difference_targets(
     if is_money(&chart, account) {
         return Ok(FxActivity::Operating.targets());
     }
-    let non_operating = non_operating_prefixes(&ctx.policy(org, date)?)?;
+    let policy = FxPolicy::on(ctx, org, date)?;
     let activity = match contract {
         Some(c) => contract_activity(ctx, &c.id())?,
         None => None,
     };
-    Ok(item_activity(&chart, account, &non_operating, activity).targets())
+    Ok(item_activity(&chart, account, &policy, activity).targets())
 }
 
 #[cfg(test)]
@@ -189,7 +218,10 @@ mod tests {
     #[test]
     fn money_is_operating_whatever_the_list_and_the_contract() {
         let chart = chart();
-        let list: Vec<String> = ["30", "31", "33", "14"].map(String::from).to_vec();
+        let list = FxPolicy {
+            non_operating: ["30", "31", "33", "14"].map(String::from).to_vec(),
+            sold_asset_debt: SoldAssetDebt::Operating,
+        };
         for a in ["302", "312", "314", "334"] {
             assert_eq!(
                 item_activity(&chart, a, &list, Some(CashFlowActivity::Financing)),
@@ -203,7 +235,7 @@ mod tests {
     fn the_policy_list_wins_over_the_contract() {
         let chart = chart();
         let policy = AccountingPolicy::default();
-        let list = non_operating_prefixes(&policy).unwrap();
+        let list = FxPolicy::of(&policy).unwrap();
         for a in ["502", "602", "612", "684"] {
             assert_eq!(
                 item_activity(&chart, a, &list, Some(CashFlowActivity::Operating)),
@@ -216,11 +248,17 @@ mod tests {
     #[test]
     fn settlements_follow_the_activity_of_the_contract() {
         let chart = chart();
-        let list = non_operating_prefixes(&AccountingPolicy::default()).unwrap();
+        let list = FxPolicy::of(&AccountingPolicy::default()).unwrap();
         for a in ["361", "362", "631", "632", "377", "685"] {
+            // The debt of a buyer for a sold asset goes with the income of the sale, 712.
+            let investing = if a.starts_with("36") {
+                FxActivity::Operating
+            } else {
+                FxActivity::NonOperating
+            };
             assert_eq!(
                 item_activity(&chart, a, &list, Some(CashFlowActivity::Investing)),
-                FxActivity::NonOperating,
+                investing,
                 "{a}"
             );
             assert_eq!(
@@ -239,6 +277,20 @@ mod tests {
                 "{a}"
             );
         }
+        // The other choice of the policy: the contract decides.
+        let by_contract = FxPolicy {
+            sold_asset_debt: SoldAssetDebt::ByContract,
+            ..list.clone()
+        };
+        assert_eq!(
+            item_activity(
+                &chart,
+                "362",
+                &by_contract,
+                Some(CashFlowActivity::Investing)
+            ),
+            FxActivity::NonOperating
+        );
         // No contract in the subconto (372, 66x) means operating.
         assert_eq!(
             item_activity(&chart, "372", &list, None),

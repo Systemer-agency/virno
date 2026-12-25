@@ -30,7 +30,7 @@
             }
           ],
           "all": false,
-          "count": 1506,
+          "count": 1513,
           "permissions": [
             {
               "code": "document:assets.commissioning:READ",
@@ -90,7 +90,7 @@
           "givenBy": []
         },
         "x-truncated": {
-          "/permissions": 1503
+          "/permissions": 1510
         }
       },
       "x-source": {

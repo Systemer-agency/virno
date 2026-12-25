@@ -126,6 +126,7 @@ pub fn import(
     edition: &str,
     link_positions: bool,
 ) -> Result<ImportResult> {
+    engine::platform::text_list::check_length("file", text)?;
     let mut out = ImportResult::default();
     for (line, raw) in (1_u32..).zip(text.lines()) {
         let raw = raw.trim();

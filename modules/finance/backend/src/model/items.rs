@@ -9,5 +9,5 @@ pub const INTEREST_ITEM: &str = "interest";
 pub const LEASE_INTEREST_ITEM: &str = "lease_interest";
 /// «Комісії за кредитами» (952 «Інші фінансові витрати»).
 pub const LOAN_FEES_ITEM: &str = "loan_fees";
-/// «Відсотки одержані» (732; П(С)БО 15 п. 20).
+/// «Відсотки одержані» (732, a bank deposit — 733; П(С)БО 15 п. 20).
 pub const INTEREST_INCOME_ITEM: &str = "interest";

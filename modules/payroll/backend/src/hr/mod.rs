@@ -49,7 +49,9 @@ pub(crate) use model::catalogs::employee::{wage_dims_of, wage_hidden_parts};
 // regardless of the tenure (п. 5 ч. 1 ст. 17 Закону № 1105-XIV) is known from them.
 pub(crate) use model::catalogs::employee::{VacationRightKind, vacation_right_rows};
 pub(crate) use model::catalogs::position::{POSITION, SEEDED_POSITIONS};
-pub(crate) use model::catalogs::work_schedule::{NormBasis, ScheduleKind, Schedules};
+pub(crate) use model::catalogs::work_schedule::{
+    NormBasis, ScheduleKind, Schedules, critical_infrastructure_week,
+};
 // The night window in force on a date and its length (ст. 54 КЗпП): the most night hours of a day
 // of «Робота понад норму».
 pub(crate) use documents::shift_roster::night_of_day;
@@ -74,10 +76,12 @@ pub(crate) use queries::employment_dims::{PayBasis, WageDims, WagePlaces};
 pub(crate) use queries::staff_days::{Card, ListRule, StaffRules};
 // The sick pay percentage that the insurance tenure of the person card gives.
 pub(crate) use queries::card::offered_sick_percent;
-// The headcount, the vacation rights, the personnel diagnostics of the closing check.
+// The headcount, the vacation rights, the personnel diagnostics of the closing check, the regular
+// allowances of the orders.
 pub(crate) use queries::advance_vacation::{AdvanceDismissal, advance_dismissals, vacation_months};
+pub(crate) use queries::allowances::{AllowanceSize, AllowanceSpan, allowances};
 pub(crate) use queries::diagnostics::collect as collect_diagnostics;
-pub(crate) use queries::headcount::{Headcount, headcount};
+pub(crate) use queries::headcount::{Headcount, headcount, leaves_list_on};
 pub(crate) use queries::vacation_rights::{
     Rights as VacationRights, rights as vacation_rights, round_days,
 };
@@ -88,7 +92,9 @@ pub(crate) use registers::hr_vacation_days::VACATION_DAYS;
 pub(crate) use registers::hr_worked_time::{WORKED_TIME, WorkedTimeMove};
 pub(crate) use registers::payroll_hr::{HR_REGISTER, TermsEvent};
 // The personnel documents the calculation reads: their codes, the data of the timesheet, the shared
-// preview of a document that pays by the average.
+// preview of a document that pays by the average (the decision on an overpayment is the one of the
+// documents paid by the average and of the row of the timesheet with idle days).
+pub(crate) use documents::average_check::OverpaymentDecision;
 pub(crate) use documents::business_trip::BUSINESS_TRIP;
 pub(crate) use documents::common::{
     Preview, average_gap_warning, check_absence, document_average_100, load_employee_opt,

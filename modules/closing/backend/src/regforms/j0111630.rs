@@ -12,6 +12,7 @@ use regforms::forms::{self as form, Dec0, Fixed};
 use regforms::{Check, FieldSpec, Filled, FormPackage};
 use serde::Serialize;
 
+use crate::extensions::dividend_payment::{Payment, not_computed};
 use crate::regforms::j0100130::{ReturnValues, rate_percent};
 use crate::registers::dividend_advance::{AdvanceOp, Turnovers, turnovers};
 
@@ -36,9 +37,9 @@ pub struct AvValues {
     pub r4: Dec0,
     pub r5: Dec0,
     pub r6: Dec0,
-    /// Dividends paid without the object of the year of the profit (a payment with the field blank,
-    /// a manual operation) to participants on whose dividends the advance is levied. No advance can
-    /// be computed from them: the appendix warns about them, and they are not a line of it.
+    /// The dividends paid to the participants the advance is levied from by payments without the
+    /// object of the year of the profit (a payment with the field blank, a manual operation) or
+    /// without a decision when the debt on 671 does not tell its dividends: no advance can be computed from them — the warning of the appendix, not a line of it.
     #[serde(skip)]
     pub without_object: Amount,
 }
@@ -89,13 +90,30 @@ pub fn dividend_advance_values(
                 && crate::extensions::dividend_payment::natural_person(ctx, &cp)?
             {
                 individuals += p.gross;
-            } else if ctx
-                .document(&p.payment)?
-                .header
-                .get(object)
-                .is_none_or(Value::is_null)
-            {
-                without_object += p.gross;
+            } else {
+                let blank = ctx
+                    .document(&p.payment)?
+                    .header
+                    .get(object)
+                    .is_none_or(Value::is_null);
+                // Paid with the object, but the debt on 671 does not tell the dividends of the
+                // decision.
+                let unknown = match p.counterparty {
+                    Some(counterparty) if !blank => not_computed(
+                        ctx,
+                        &Payment {
+                            id: p.payment,
+                            org: *org,
+                            date: p.date,
+                            counterparty,
+                        },
+                    )?
+                    .is_some(),
+                    _ => false,
+                };
+                if blank || unknown {
+                    without_object += p.gross;
+                }
             }
         }
     }
@@ -164,7 +182,7 @@ pub(crate) fn with_advance_annexes(mut filled: Filled, v: &ReturnValues, rate: P
         // warning.
         if a.r4.is_zero() && a.without_object.is_positive() {
             filled = filled.notice(Notice::new(ClosingFormNotice::AdvanceWithoutAdvance, format!(
-                "Додаток АВ: у періоді виплачено дивіденди {} (крім фізичних осіб), але авансового внеску з них не нараховано — виплата без «Об'єкта оподаткування року прибутку» або ручною операцією. Перевірте рядки 4–6 додатка АВ (пп. 57.1-1.2 ПКУ)",
+                "Додаток АВ: у періоді виплачено дивіденди {} (крім фізичних осіб), але авансового внеску з них не нараховано — виплата без «Об'єкта оподаткування року прибутку», без проведеного рішення про дивіденди чи ручною операцією. Перевірте рядки 4–6 додатка АВ (пп. 57.1-1.2 ПКУ)",
                 crate::domain::format::money(a.without_object)
             )));
         }

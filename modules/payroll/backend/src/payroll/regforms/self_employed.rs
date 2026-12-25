@@ -100,22 +100,18 @@ pub fn self_employed_flows(
     };
     let pdfo = pdfo_tax.as_ref().map(|t| t.id().to_string());
     let levy = levy_tax.as_ref().map(|t| t.id().to_string());
-    let mut kinds: BTreeMap<String, bool> = BTreeMap::new();
-    let mut is_fop = |cp: &str| -> Result<bool> {
-        if let Some(v) = kinds.get(cp) {
+    let mut kinds: BTreeMap<Id, bool> = BTreeMap::new();
+    let mut is_fop = |cp: Id| -> Result<bool> {
+        if let Some(v) = kinds.get(&cp) {
             return Ok(*v);
         }
-        let v = match Id::parse(cp) {
-            Ok(id) => match ctx.catalog_item_opt(&id)? {
-                Some(c) if c.catalog_type == Counterparty::CODE => {
-                    c.data_draft::<CounterpartyData>().strict()?.kind == Some(CounterpartyKind::Fop)
-                }
-                _ => false,
-            },
-            // saturate: a subconto value that is not an id is not a counterparty card, so not a ФОП
-            Err(_) => false,
+        let v = match ctx.catalog_item_opt(&cp)? {
+            Some(c) if c.catalog_type == Counterparty::CODE => {
+                c.data_draft::<CounterpartyData>().strict()?.kind == Some(CounterpartyKind::Fop)
+            }
+            _ => false,
         };
-        kinds.insert(cp.to_string(), v);
+        kinds.insert(cp, v);
         Ok(v)
     };
     let mut out: BTreeMap<(String, Period), SelfEmployedFlow> = BTreeMap::new();
@@ -141,13 +137,14 @@ pub fn self_employed_flows(
                 if !under(acc, &settlement) {
                     continue;
                 }
-                let Some(cp) = subs[0].clone().filter(|s| !s.is_empty()) else {
+                // An analytics that does not read is an error, not a flow left out of the return.
+                let what = "аналітика рахунку розрахунків";
+                let Some(cp) = engine::stored_id(subs[0].as_deref(), what)? else {
                     continue;
                 };
-                if !is_fop(&cp)? {
+                if !is_fop(cp)? {
                     continue;
                 }
-                let Ok(cp_id) = Id::parse(&cp) else { continue };
                 let money = under_set(other, acc::MONEY.members());
                 let tax_of = || {
                     chart
@@ -156,9 +153,9 @@ pub fn self_employed_flows(
                         .and_then(|i| other_subs[i].clone())
                 };
                 let row = out
-                    .entry((cp.clone(), period))
+                    .entry((cp.to_string(), period))
                     .or_insert_with(|| SelfEmployedFlow {
-                        counterparty: cp_id,
+                        counterparty: cp,
                         period,
                         accrued: Amount::ZERO,
                         paid: Amount::ZERO,

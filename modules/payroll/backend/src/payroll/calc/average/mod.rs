@@ -24,7 +24,8 @@
 //!   before the month of the event, each month limited by the maximum ESV base, divided by the
 //!   calendar days of the period without days of sickness, maternity, child care and leave without
 //!   pay; a month whose working days were all missed for these reasons is excluded entirely (п. 3
-//!   абз. 2). The daily average is capped by the maximum ESV base of the last month of the base
+//!   абз. 2). In the first year of work the period is the full calendar months, from the 1st to the
+//!   1st (п. 26): a month of the hire that did not start on the 1st is not in it. The daily average is capped by the maximum ESV base of the last month of the base
 //!   period / 30,44 and, for an insurance tenure of less than 6 months in the last 12 months, by
 //!   the minimum wage of the month of the event / 30,44 (п. 1 ч. 4 ст. 12 Закону № 1105-XIV, until
 //!   31.12.2022 — ч. 4 ст. 19, in force from 01.01.2015; Порядок № 1266, п. 29 абз. 2, п. 5). The
@@ -375,8 +376,20 @@ impl AverageInputs<'_> {
                 let candidate = if first_working_day { month_start } else { next };
                 if candidate > last { start } else { candidate }
             }
-            // A hire before the base period (Порядок № 100) or a calculation under Порядок № 1266
-            // takes this arm.
+            // Порядок № 1266, п. 26: in the first year of work the period is «фактично відпрацьовані
+            // календарні місяці (з першого до першого числа)», so a month of the hire that did not
+            // start on the 1st is outside it. The Порядок makes no exception for a hire on the
+            // first working day of the month, unlike Порядок № 100. With no full month
+            // yet, it is the time actually worked (п. 27).
+            Order::O1266 if start > first => {
+                let candidate = if start == Period::of(start).first_day() {
+                    start
+                } else {
+                    Period::of(start).next().first_day()
+                };
+                if candidate > last { start } else { candidate }
+            }
+            // A hire before the base period takes this arm.
             Order::O100 | Order::O100Other | Order::O1266 => first.max(start),
         };
         let months = first_month

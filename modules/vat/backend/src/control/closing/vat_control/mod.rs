@@ -14,14 +14,15 @@ use checks::{control_diagnostics, filed_differs};
 use crate::control::queries::ratios::{
     ContractControl, adjustment_expected, compute, credit_at_risk, key_label,
 };
+use crate::invoices::documents::incoming_tax_invoice::{self, RegistrationState, Term, Waiting};
 use crate::invoices::documents::{INCOMING, INCOMING_ADJUSTMENT, TAX_INVOICE};
-use crate::invoices::registers::erpn::simulator::{
-    issued_documents, penalty_forecast, status_line,
-};
+use crate::invoices::queries::input_credit::schedule;
+use crate::invoices::registers::erpn::penalty::penalty_forecast;
+use crate::invoices::registers::erpn::simulator::{issued_documents, status_line};
 use crate::invoices::registers::erpn::{self, ErpnStatus, Submitted};
 use crate::model::rates::{money, ua_date};
 use crate::rules::notices::VatNotice;
-use crate::vat_return::queries::declaration::line15::InvoiceTerm;
+use crate::vat_return::queries::declaration::line15::{Decrease, InvoiceTerm};
 use engine::notice::Notice;
 
 /// Diagnostics of the VAT controls for a period as of `today`.
@@ -43,8 +44,12 @@ pub fn diagnostics(
         ..Default::default()
     })?;
     let risk = credit_at_risk(ctx, org, period)?;
+    let waiting = incoming_tax_invoice::waiting(ctx, org, period.last_day(), today)?;
     let expected = adjustment_expected(ctx, org, period)?;
     let extra = control_diagnostics(ctx, org, period)?;
+    // A month may have no document of VAT but the payable written off.
+    let mut written_off = refund_self_invoice_missing(ctx, org, period)?;
+    written_off.extend(write_off_without_liability(ctx, org, period)?);
     let active = controls.iter().any(|c| {
         *c != ContractControl {
             key: c.key,
@@ -53,8 +58,10 @@ pub fn diagnostics(
     }) || !docs.is_empty()
         || incoming
         || !risk.is_empty()
+        || !waiting.is_empty()
         || !expected.is_empty()
-        || !extra.is_empty();
+        || !extra.is_empty()
+        || !written_off.is_empty();
     if !active {
         return Ok((out, false));
     }
@@ -87,6 +94,33 @@ pub fn diagnostics(
                 ));
             }
             continue;
+        }
+        // The IMEI of a phone that its item card expects and the documents do not name: a tax invoice
+        // is judged with its adjustments, an adjustment of an invoice of the month with that invoice.
+        let imei = if d.doc_type == TAX_INVOICE {
+            crate::invoices::documents::unit_codes::imei_warnings_now(ctx, d)?
+        } else if d
+            .header
+            .read(TaxAdjustmentHeader::F.tax_invoice)?
+            .is_some_and(|ti| docs.iter().any(|x| x.id == ti.id()))
+        {
+            Vec::new()
+        } else {
+            crate::invoices::documents::unit_codes::imei_warnings(ctx, d)?
+        };
+        for w in imei {
+            out.push(
+                Diagnostic::from(crate::rules::notices::retold(
+                    &w,
+                    format!(
+                        "{what} {} від {}: {}",
+                        d.number,
+                        ua_date(d.date),
+                        w.message()
+                    ),
+                )?)
+                .link(Link::Document { id: d.id }),
+            );
         }
         let line = status_line(ctx, d, today)?;
         match line.status {
@@ -176,11 +210,10 @@ pub fn diagnostics(
                         cured.clone().unwrap_or_default()
                     ),
                     Some(reason) if line.days_late > 0 => format!(
-                        "{reason}. Строк реєстрації минув {} (прострочення {} дн.), {}: {}",
+                        "{reason}. Строк реєстрації минув {} (прострочення {} дн.), {}",
                         ua_date(line.deadline),
                         line.days_late,
-                        penalty_forecast(line.penalty_basis.as_deref()),
-                        money(line.penalty)
+                        penalty_forecast(&line)
                     ),
                     Some(reason) => reason.clone(),
                     None => "Реєстр не прийняв документ: причину наведено в квитанції".to_string(),
@@ -220,6 +253,17 @@ pub fn diagnostics(
         }
     }
     for (key, cover, registered) in risk {
+        // The part that an invoice in the books already covers has its own remark below, by its
+        // term; within the term there is nothing to remark.
+        let mut entered = Amount::ZERO;
+        for w in &waiting {
+            if schedule::key_of(&w.doc)? == key {
+                entered += w.gross;
+            }
+        }
+        if cover - registered <= entered {
+            continue;
+        }
         out.push(
             Diagnostic::from(Notice::new(VatNotice::CreditAtRisk, format!(
                     "Податковий кредит під ризиком: за {} перша подія закупівель {}, зареєстровано вхідних ПН на {}",
@@ -230,6 +274,9 @@ pub fn diagnostics(
             )
             .cause("Постачальник ще не зареєстрував податкову накладну або її не внесено в облік")),
         );
+    }
+    for w in &waiting {
+        out.extend(registration_term(w));
     }
     for (key, cover, registered) in expected {
         // Finds the tax invoices whose adjustment can no longer be registered (п. 192.1 абз. 2
@@ -242,7 +289,7 @@ pub fn diagnostics(
         // adjustment; the check of their tax invoice «на себе» is below.
         if !without_invoice
             && !terms.is_empty()
-            && terms.iter().all(|t| t.late() && t.refund && t.self_invoice)
+            && terms.iter().all(|t| t.late() && t.compensated())
         {
             continue;
         }
@@ -279,10 +326,49 @@ pub fn diagnostics(
             ))),
         );
     }
-    out.extend(refund_self_invoice_missing(ctx, org, period)?);
+    out.extend(written_off);
     out.extend(extra);
     out.extend(filed_differs(ctx, org, period)?);
     Ok((out, true))
+}
+
+/// The remark on an invoice of a supplier that waits for the registration in ЄРПН: none within the
+/// supplier's term, a warning after it, and a warning that asks for a decision once the right to the
+/// credit is lost. The month still closes, and the workplace of the section shows the lost right as
+/// an error (`crate::review::signals::AWAITING`). The program does not write the VAT off itself:
+/// the invoice may still have been registered in time.
+fn registration_term(w: &Waiting) -> Option<Diagnostic> {
+    let name = format!("Вхідна ПН {} від {}", w.doc.number, ua_date(w.drawn));
+    let notice = match w.term {
+        Term::InTerm => return None,
+        Term::Overdue => {
+            let reason = match w.state {
+                RegistrationState::Suspended => "реєстрацію зупинено".to_string(),
+                RegistrationState::Refused => "у реєстрації відмовлено".to_string(),
+                RegistrationState::NotRegistered | RegistrationState::Registered => {
+                    format!("не зареєстровано, строк — {}", ua_date(w.deadline))
+                }
+            };
+            Notice::new(
+                VatNotice::CreditRegistrationOverdue,
+                format!("{name}: {reason}, ПДВ {} без кредиту", money(w.vat)),
+            )
+            .cause(format!(
+                "ПДВ залишається на рахунку 644. Кредит можна отримати, якщо накладну зареєструють не пізніше {} (п. 198.6 ПКУ)",
+                ua_date(w.last_day)
+            ))
+        }
+        Term::Lost => Notice::new(
+            VatNotice::CreditRightLost,
+            format!(
+                "{name}: право на податковий кредит {} втрачено {}",
+                money(w.vat),
+                ua_date(w.last_day)
+            ),
+        )
+        .cause("Накладну не зареєстровано в ЄРПН протягом 365 днів з дати складання (п. 198.6 ПКУ), тож ПДВ на рахунку 644 уже не є активом. Потрібне ваше рішення: внести дату реєстрації, якщо накладну зареєстровано в строк, або списати ПДВ — Дт 949 Кт 644"),
+    };
+    Some(Diagnostic::from(notice).link(Link::Document { id: w.doc.id }))
 }
 
 /// The option `SELF_INVOICE`: finds a refund of a prepayment in the month, past the term of the
@@ -330,6 +416,23 @@ fn refund_self_invoice_missing(
             ),
             None => "ПН на аванс".to_string(),
         };
+        if part.written_off {
+            out.push(
+                Diagnostic::from(Notice::new(VatNotice::RefundSelfInvoiceMissing, format!(
+                        "Не складено ПН за списанням кредиторської заборгованості: {}, {invoice} — зобов'язання за механізмом п. 198.5 ПКУ: база {}, ПДВ {}",
+                        key_label(ctx, key)?,
+                        money(part.base),
+                        money(part.vat)
+                    ),
+                )
+                .cause(format!(
+                    "ПДВ за {invoice} був у податковому кредиті, а борг постачальникові списано на дохід: за обліковою політикою кредит компенсують зобов'язання за механізмом п. 198.5 ПКУ (ЗІР 101.24 № 43482), рядок 4.1 декларації. «Сформувати ПН» за {}: зведена ПН «на себе» з типом причини 13 останнім днем місяця, зареєструйте її в ЄРПН",
+                    period.label_ua()
+                ))
+                .link(Link::Document { id: part.recorder })),
+            );
+            continue;
+        }
         out.push(
             Diagnostic::from(Notice::new(VatNotice::RefundSelfInvoiceMissing, format!(
                     "Не складено ПН за поверненням передоплати: {}, {invoice} — зобов'язання за механізмом п. 198.5 ПКУ: база {}, ПДВ {}",
@@ -348,6 +451,37 @@ fn refund_self_invoice_missing(
     Ok(out)
 }
 
+/// The payables written off whose VAT was in the tax credit under the option
+/// `vat.payableWriteOffLiability` = `NONE`: neither liabilities nor a correction — the risk with
+/// its sources.
+fn write_off_without_liability(
+    ctx: &ReadCtx<'_>,
+    org: &Id,
+    period: Period,
+) -> Result<Vec<Diagnostic>> {
+    use crate::model::policy::PayableWriteOff;
+    let mut out = Vec::new();
+    for w in crate::vat_return::queries::declaration::write_off::of_period(ctx, org, period)? {
+        let (base, vat) = w.sums();
+        if w.mode != PayableWriteOff::None || !vat.is_positive() {
+            continue;
+        }
+        out.push(
+            Diagnostic::from(Notice::new(VatNotice::PayableWriteOffWithoutLiability, format!(
+                    "Списано борг {}: {} з ПДВ, у податковому кредиті було {} (база {}) — ні зобов'язань, ні зменшення кредиту немає",
+                    key_label(ctx, w.key)?,
+                    money(w.gross),
+                    money(vat),
+                    money(base)
+                ),
+            )
+            .cause("Так задано в обліковій політиці. Пункт 198.5 ПКУ списання боргу не називає, але ДПС вимагає податкових зобов'язань за його механізмом і зведеної ПН (ЗІР 101.24 № 43482), а Верховний Суд — зменшення податкового кредиту за п. 192.1 ПКУ (постанова від 11.09.2018 у справі № 804/4180/17). Ризик: донарахування ПДВ, штраф 10 % (п. 123.1 ПКУ) і штраф за нескладену ПН".to_string())
+            .link(Link::Document { id: w.recorder })),
+        );
+    }
+    Ok(out)
+}
+
 /// The cause and the fix of `vat.credit_adjustment_expected` for an excess of the registered credit
 /// over the first event. The supplier's adjustment is asked for the tax invoices it can still be
 /// registered to (with its last day when the ordinary deadline would fall after it). For those
@@ -361,7 +495,7 @@ fn expected_advice(
     today: NaiveDate,
 ) -> (String, String) {
     let mut cause = format!(
-        "Після повернення товарів постачальнику або повернення ним авансу податковий кредит зменшується на {} (з ПДВ): у декларації — рядком 15 у місяці повернення, навіть без РК (пп. «б» пп. 192.1.1 ПКУ); РК постачальника потрібен для обліку на рахунку 641",
+        "Після повернення товарів постачальнику, зниження ним ціни або повернення авансу податковий кредит зменшується на {} (з ПДВ): у декларації — рядком 15 у місяці повернення чи зниження ціни, навіть без РК (пп. «б» пп. 192.1.1 ПКУ); РК постачальника потрібен для обліку на рахунку 641",
         money(excess)
     );
     let ask = "Отримайте від постачальника РК на зменшення, зареєструйте його в ЄРПН і проведіть документ «Вхідний розрахунок коригування»";
@@ -394,13 +528,13 @@ fn expected_advice(
     let late: Vec<&InvoiceTerm> = closed
         .iter()
         .copied()
-        .filter(|t| t.late() && !(t.refund && t.self_invoice))
+        .filter(|t| t.late() && !t.compensated())
         .collect();
     // A refund compensated by the liabilities of п. 198.5 ПКУ.
     let compensated: Vec<&InvoiceTerm> = closed
         .iter()
         .copied()
-        .filter(|t| t.late() && t.refund && t.self_invoice)
+        .filter(|t| t.late() && t.compensated())
         .collect();
     if !compensated.is_empty() {
         fix.push(format!(
@@ -411,20 +545,28 @@ fn expected_advice(
     if !late.is_empty() {
         let mut authority: Vec<String> = Vec::new();
         for t in &late {
-            let a = if t.refund {
-                "ДПС радить інше: зобов'язання й податкова накладна за механізмом п. 198.5 ПКУ (ЗІР 101.15 № 41571)"
-            } else {
-                "ДПС вважає таке повернення постачанням покупця — потрібна податкова накладна на постачальника (ЗІР 101.15 № 44888); без неї можливий штраф 50 % суми ПДВ (п. 120-1.2 ПКУ)"
+            let a = match t.what {
+                Decrease::Refund => {
+                    "ДПС радить інше: зобов'язання й податкова накладна за механізмом п. 198.5 ПКУ (ЗІР 101.15 № 41571)"
+                }
+                Decrease::Return => {
+                    "ДПС вважає таке повернення постачанням покупця — потрібна податкова накладна на постачальника (ЗІР 101.15 № 44888); без неї можливий штраф 50 % суми ПДВ (п. 120-1.2 ПКУ)"
+                }
+                // No position of the tax authority on a decrease of the price past the term.
+                Decrease::Price => continue,
             };
             if !authority.iter().any(|x| x == a) {
                 authority.push(a.to_string());
             }
         }
-        fix.push(format!(
-            "Розрахунку коригування до {} не буде: повернення — після граничного строку, податковий кредит уже зменшено рядком 15. {}",
-            labels(&late),
-            authority.join(". ")
-        ));
+        let mut text = format!(
+            "Розрахунку коригування до {} не буде: повернення чи зниження ціни — після граничного строку, податковий кредит уже зменшено рядком 15",
+            labels(&late)
+        );
+        for a in authority {
+            text.push_str(&format!(". {a}"));
+        }
+        fix.push(text);
     }
     // For the returns within the term whose adjustment was not registered in time, line 15 stands.
     let expired: Vec<&InvoiceTerm> = closed.iter().copied().filter(|t| !t.late()).collect();

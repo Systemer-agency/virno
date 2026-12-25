@@ -1,9 +1,11 @@
 //! `ledgerd bases adopt <файл чи тека>` brings copies of databases kept elsewhere (backups, the
 //! files of another data directory) into this one. Each copy is copied (`VACUUM INTO`, the source
 //! is only read) into `bases/<id>/oblik.db` and registered under the id, the name and the template
-//! it says it has. A copy whose id another database of the catalog already has gets a new id and a
-//! new generation (two databases with one id would be one database for the clients that poll them);
-//! a name another database has gets « (2)».
+//! it says it has. A copy whose id another database of the catalog already has, or a deleted one had
+//! whose backups are still here, gets a new id and a new generation (two databases with one id
+//! would be one database for the clients that poll them, and the backups of one would be offered to
+//! the other); a name another database has gets « (2)». Only the data of the copy are taken: its triggers and
+//! views are dropped first ([`super::drop_foreign_code`]).
 
 use std::path::{Path, PathBuf};
 
@@ -69,13 +71,7 @@ pub fn adopt_file(catalog: &Catalog, layout: &Layout, file: &Path) -> Result<Ado
     // without it.
     let (id, name) = catalog.with_registry(|r| {
         let id = match identity.id.as_deref() {
-            Some(id)
-                if crate::slug::is_valid_id(id)
-                    && r.get(id).is_none()
-                    && !layout.base_dir(id).exists() =>
-            {
-                id.to_string()
-            }
+            Some(id) if crate::slug::is_valid_id(id) && r.is_free(layout, id) => id.to_string(),
             Some(_) | None => r.fresh_id(layout, &said_name),
         };
         std::fs::create_dir_all(layout.base_dir(&id))
@@ -147,6 +143,7 @@ fn write_identity(
 ) -> Result<(), Error> {
     let mut conn = store::open_with(file, store::OpenOptions::durable())?;
     let written = (|| -> Result<(), Error> {
+        super::drop_foreign_code(&mut conn)?;
         // The sessions of the copy end: its tokens belong to the server that was lost.
         super::end_sessions_of_copy(&mut conn)?;
         let has_meta = store::table_exists(&conn, engine::storage::tables::BASE_META)?;

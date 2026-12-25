@@ -38,7 +38,7 @@
 
 ```json
 {"through":"2025-02"}
-→ {"org":"$organization:00002","template":"demo_fop3","year":2025,"lastMonth":"2025-02","yearClosed":false,"documents":60,"closedMonths":2,"volume":"SMOKE","from":"2025-01","through":"2025-02","cursor":"2025-02-28","complete":true,"monthEnd":false,"counts":{"documents":60,"counterparties":15,"items":16,"employees":5}}
+→ {"org":"$organization:00002","template":"demo_fop3","year":2025,"lastMonth":"2025-02","yearClosed":false,"documents":61,"closedMonths":2,"volume":"SMOKE","from":"2025-01","through":"2025-02","cursor":"2025-02-28","complete":true,"monthEnd":false,"counts":{"documents":61,"counterparties":15,"items":16,"employees":5}}
 ```
 
 Помилки з випадків:

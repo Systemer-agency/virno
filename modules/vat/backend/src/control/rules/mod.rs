@@ -476,6 +476,7 @@ fn expected_644(
             | VatEventKind::ExemptUse
             | VatEventKind::PriceIncrease
             | VatEventKind::AssetLiquidation
+            | VatEventKind::PayableWriteOff
             | VatEventKind::DocumentCredit
             | VatEventKind::AgentHeld
             | VatEventKind::AgentCredit => vat,

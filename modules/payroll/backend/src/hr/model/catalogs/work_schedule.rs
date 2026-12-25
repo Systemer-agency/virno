@@ -148,6 +148,15 @@ pub struct WorkScheduleData {
         facet = F_TERMS
     )]
     pub critical_infrastructure: bool,
+    /// ч. 7 ст. 6 Закону № 2136-IX: the pay of a longer week grows in proportion to the working
+    /// time. The mark says that the salaries of the cards and orders already have it.
+    #[field(
+        label = "Оклади вже збільшено за нормою понад 40 год",
+        default_value(json!(false)),
+        hint = "Без позначки оклад у картці — за 40 год, і програма збільшує його пропорційно нормі: 20 000,00 × 60 / 40 = 30 000,00 (ч. 7 ст. 6 Закону № 2136-IX). З позначкою оклад нараховується, як у картці",
+        facet = F_TERMS
+    )]
+    pub salary_covers_week: bool,
     #[field(
         label = "Годин у робочий день",
         hint = "П'ятиденка — годин на тиждень / 5; шестиденка — 7",
@@ -267,6 +276,10 @@ pub struct Schedule {
     pub summarized: bool,
     pub accounting_period: AccountingPeriod,
     pub norm_basis: NormBasis,
+    /// Workers at a critical infrastructure object (ч. 1 ст. 6 Закону № 2136-IX).
+    pub critical_infrastructure: bool,
+    /// The salaries already have the increase of ч. 7 ст. 6 Закону № 2136-IX.
+    pub salary_covers_week: bool,
 }
 
 impl Schedule {
@@ -286,6 +299,8 @@ impl Schedule {
             summarized: false,
             accounting_period: AccountingPeriod::Month,
             norm_basis: NormBasis::Calendar40,
+            critical_infrastructure: false,
+            salary_covers_week: false,
         }
     }
 
@@ -340,6 +355,8 @@ impl Schedule {
                 .unwrap_or(AccountingPeriod::Month),
             // saturate: a blank value means it was not entered (none / 0 / empty), as the form shows it
             norm_basis: d.read(f.norm_basis)?.unwrap_or(NormBasis::Calendar40),
+            critical_infrastructure: d.read(f.critical_infrastructure)?.is_some_and(|b| b),
+            salary_covers_week: d.read(f.salary_covers_week)?.is_some_and(|b| b),
         })
     }
 
@@ -470,6 +487,17 @@ pub struct Schedules {
     /// The versions of the normal working time `hr.week_hours_normal` (ч. 1 ст. 50 КЗпП): the
     /// week of the norm basis `calendar40` on the date of a period.
     week_normal: Vec<engine::NormVersion>,
+}
+
+/// Whether the longer week of martial law on `d` is that of the workers at critical infrastructure
+/// objects (ч. 2 ст. 6 Закону № 2136-IX as amended by Закон № 2352-IX, which also added the pay in
+/// proportion of ч. 7).
+pub(crate) fn critical_infrastructure_week(
+    ctx: &dyn engine::BoundedReads,
+    d: NaiveDate,
+) -> Result<bool> {
+    Ok(norms::MARTIAL_WEEK_HOURS_SCOPE.on(ctx, d)?
+        == Some(norms::MartialWeekHoursScope::CriticalInfrastructure))
 }
 
 impl Schedules {

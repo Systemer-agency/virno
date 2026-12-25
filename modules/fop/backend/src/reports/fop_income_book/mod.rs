@@ -189,6 +189,9 @@ impl Report for IncomeBook {
             BookRow::columns(),
         );
         let (from, to) = year_range(year);
+        r.notices(crate::queries::commission_twice::notices(
+            ctx, &org, from, to,
+        )?);
         let rows = income::income_rows(ctx, &org, from, to)?;
         let names = ctx.names();
         let mut year_sum = BookSums::default();

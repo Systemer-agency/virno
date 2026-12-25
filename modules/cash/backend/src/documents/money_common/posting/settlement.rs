@@ -450,9 +450,25 @@ pub(super) fn payment(
     // The advance received is the first event (п. 187.1 ПКУ): its VAT is the liability of the
     // payment, Дт 643 Кт 641, which the shipment that offsets the advance closes later
     // (`engine::vat::liability`). The part that closes a debt bears none (the shipment booked it).
-    if op == Op::CustomerPayment
-        && !vat.is_zero()
-        && direction.is_some()
+    // Goods at a commission agent have booked theirs too, though no debt shows them before the
+    // report: only the money above them is a new first event.
+    let rest = split.rest.uah();
+    let first_event =
+        if op == Op::CustomerPayment && rest.is_positive() && !vat.is_zero() && direction.is_some()
+        {
+            engine::vat::liability::first_event_of_payment(
+                ctx,
+                &doc.org,
+                (&cp, &contract, invoice),
+                MomentBound::Before(doc.moment()),
+                vat_base,
+            )?
+            // saturate: no supply ahead of its revenue: the whole advance is a first event
+            .map_or(rest, |new| new.min_of(rest))
+        } else {
+            Amount::ZERO
+        };
+    if first_event.is_positive()
         && let Some(e) = engine::vat::liability::advance(
             // «ПДВ авансу»
             engine::vat::balance_kind::subs(
@@ -465,7 +481,7 @@ pub(super) fn payment(
                 doc,
                 goods.as_ref(),
                 vat,
-                split.rest.uah(),
+                first_event,
                 total.uah(),
             )?,
             engine::vat::liability::vat_tax_id(ctx)?.as_deref(),

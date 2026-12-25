@@ -27,6 +27,8 @@ module-sdk = { workspace = true }
 module-host = { workspace = true }
 rusqlite = { workspace = true }
 axum = { workspace = true }
+hyper = { workspace = true }
+hyper-util = { workspace = true }
 tokio = { workspace = true }
 tower-http = { workspace = true }
 flate2 = { workspace = true }
@@ -53,6 +55,9 @@ ureq = { workspace = true }
 rustls = { workspace = true }
 zstd = { workspace = true }
 fs4 = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { workspace = true }
 
 [features]
 # The clock of the delegated agent tokens a test moves (`Services::set_clock_offset`) and at least

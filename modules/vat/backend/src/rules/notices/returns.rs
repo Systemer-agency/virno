@@ -35,14 +35,38 @@ engine::notices! {
                 "Подайте декларацію після реєстрації РК або виправте її уточнюючим розрахунком",
             ),
         },
-        /// Line 15: a return or a refund without the supplier's registered adjustment.
+        /// Line 15: a return, a decrease of the price or a refund without the supplier's
+        /// adjustment registered by the filing.
         Line15Decrease = "vat.line15_decrease" => NoticeSpec {
             label: "Рядок 15: кредит зменшено без РК постачальника",
             kind: NoticeKind::Info,
-            condition: "Повернення товару постачальнику чи повернення передоплати періоду не має \
-                        зареєстрованого розрахунку коригування постачальника: кредит зменшено \
-                        рядком 15",
+            condition: "Повернення товару постачальнику, зниження ним ціни чи повернення передоплати \
+                        періоду не має розрахунку коригування постачальника, зареєстрованого до \
+                        подання декларації: кредит зменшено рядком 15",
             norm: NoticeNorm::law("ПКУ", "пп. «б» пп. 192.1.1"),
+            fix: Fix::Informational,
+        },
+        /// Line 15: a payable to the supplier written off, the credit corrected by the option of the
+        /// policy.
+        Line15PayableWriteOff = "vat.line15_payable_write_off" => NoticeSpec {
+            label: "Рядок 15: списано кредиторську заборгованість",
+            kind: NoticeKind::Warning,
+            condition: "Кредиторську заборгованість, ПДВ з якої був у податковому кредиті, списано \
+                        на дохід (717), а облікова політика зменшує кредит рядком 15",
+            norm: NoticeNorm::law("ПКУ", "п. 192.1"),
+            fix: Fix::policy(
+                "vat.payableWriteOffLiability",
+                "Складіть бухгалтерську довідку до рядка 15; позицію ДПС (зведена ПН, рядок 4.1) вибирає п. 7.12 облікової політики",
+            ),
+        },
+        /// Line 14: the supplier's adjustment registered after the period, but by the filing.
+        Line14RegisteredByFiling = "vat.line14_registered_by_filing" => NoticeSpec {
+            label: "Рядок 14: РК постачальника зареєстровано до подання декларації",
+            kind: NoticeKind::Info,
+            condition: "Розрахунок коригування постачальника на зменшення складено в періоді \
+                        декларації, а зареєстровано після його кінця, але до дня подання \
+                        декларації (без поданої — до граничного строку подання)",
+            norm: NoticeNorm::law("Порядок № 21", "розд. V п. 4 пп. 3"),
             fix: Fix::Informational,
         },
         /// Line 15: a change of the nomenclature after an advance without the supplier's adjustment

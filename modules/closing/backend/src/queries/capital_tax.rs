@@ -749,6 +749,17 @@ pub fn dia_rows() -> &'static [DiaRow] {
             credit_column: true,
             deductions: &[],
         },
+        // 22.4 «придбанням робіт (послуг)»; 23 = 22.1 + 22.2 + … + (22.4 − 22.4.1 − 22.4.2 − 22.4.3)
+        // (пп. 135.2.1.9.4, 141.9¹.2.7 «г»). The document states the taxed purchases only, so the
+        // rows of the exclusions 22.4.1–22.4.3 stay blank.
+        DiaRow {
+            kind: WithdrawalKind::ServicesNonresident,
+            total: Some("22"),
+            detail: Some("22.4"),
+            taxable: "23",
+            credit_column: true,
+            deductions: &[],
+        },
         // 26 — transferred to a non-resident under a commission or agency contract; 27 — taxable
         // «позитивне значення (рядок 26 − 26.1 − 26.2 − 26.3 − 26.4)» (пп. 135.2.1.11, 141.9¹.2.9)
         DiaRow {
@@ -771,6 +782,16 @@ pub fn dia_rows() -> &'static [DiaRow] {
             kind: WithdrawalKind::InterestNonresidentRelated,
             total: Some("14"),
             detail: Some("14.4"),
+            taxable: "15",
+            credit_column: true,
+            deductions: &[(Deduction::Resident, "14.1"), (Deduction::Banks, "14.3")],
+        },
+        // The interest of the same rows 14 and 15 without 14.4, which is for a related non-resident
+        // only (пп. 135.2.1.4, 135.2.1.5 «б», «в»).
+        DiaRow {
+            kind: WithdrawalKind::InterestOther,
+            total: Some("14"),
+            detail: None,
             taxable: "15",
             credit_column: true,
             deductions: &[(Deduction::Resident, "14.1"), (Deduction::Banks, "14.3")],

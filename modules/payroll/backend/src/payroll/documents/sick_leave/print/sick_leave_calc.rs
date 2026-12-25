@@ -33,6 +33,7 @@ use crate::payroll::domain::rules;
 use crate::payroll::model::catalogs::accrual_kind::{
     Kinds, SICK_PERCENTS, SickPercent, kind_codes, sick_pay_percent_of,
 };
+use crate::payroll::model::rates;
 use crate::payroll::print::common::{average_lines, base_period_text, month_cell};
 use crate::payroll::print::traced;
 use crate::print::common::{
@@ -433,6 +434,12 @@ impl PrintForm for SickLeaveCalc {
             None => String::new(),
         };
         let employee = person(ctx, &emp, &terms)?;
+        // The first days of the employer: five, seventeen for an accident at work, or none.
+        let cause = doc.header.read_code(SickLeaveHeader::F.cause)?;
+        let payers = match rates::sick_employer_days_for(ctx, start, &cause)? {
+            0 => "з першого дня —".to_string(),
+            n => format!("за перші {n} днів — своїм коштом, з {}-го дня —", n + 1),
+        };
         let data = json!({
             "frame": data::document_frame(ctx, doc, title),
             "title": title,
@@ -473,7 +480,7 @@ impl PrintForm for SickLeaveCalc {
             "employerTotal": employer_text,
             "pfuTotal": pfu_text,
             "words": words_text,
-            "taxNote": format!("Допомогу призначає і виплачує роботодавець за основним місцем роботи: за перші 5 днів — своїм коштом, з 6-го дня — коштом Пенсійного фонду України, який фінансує її за заявою-розрахунком протягом 3 робочих днів (ч. 1 і 3 ст. 22, ст. 26 Закону № 1105-XIV). Допомогу нараховують у заробітній платі за місяць, у якому листок непрацездатності закрито, і виплачують у найближчий строк виплати заробітної плати (п. 1 ч. 2 ст. 24): з усієї суми утримуються ПДФО і військовий збір, на всю суму роботодавець своїм коштом нараховує єдиний внесок 22 %. Частину коштом ПФУ ({}) зазначають у заяві-розрахунку до ПФУ.", kind_text(&Kinds::load(ctx)?, kind_codes::SICK_PFU)?),
+            "taxNote": format!("Допомогу призначає і виплачує роботодавець за основним місцем роботи: {payers} коштом Пенсійного фонду України, який фінансує її за заявою-розрахунком протягом 3 робочих днів (ч. 1 і 3 ст. 22, ст. 26 Закону № 1105-XIV). Допомогу нараховують у заробітній платі за місяць, у якому листок непрацездатності закрито, і виплачують у найближчий строк виплати заробітної плати (п. 1 ч. 2 ст. 24): з усієї суми утримуються ПДФО і військовий збір, на всю суму роботодавець своїм коштом нараховує єдиний внесок 22 %. Частину коштом ПФУ ({}) зазначають у заяві-розрахунку до ПФУ.", kind_text(&Kinds::load(ctx)?, kind_codes::SICK_PFU)?),
             "signatures": accountant_signatures(&org),
         });
         Ok(source(TEMPLATE, data, data::document_file_name(title, doc)))

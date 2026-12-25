@@ -417,7 +417,7 @@ fn d13_incoming_decrease_registered_late_is_fined() {
         w.org,
         "2026-09-01",
         json!({"counterparty": w.supplier, "contract": w.purchase, "supplierNumber": "7",
-               "supplierDate": "2026-09-01"}),
+               "supplierDate": "2026-09-01", "registrationDate": "2026-09-01"}),
         json!({"goods": [{"item": w.sugar, "qty": "10", "price": "150"}]}),
     );
     let ti = w.t.save_doc(doc, true);

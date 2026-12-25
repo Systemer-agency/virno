@@ -745,3 +745,169 @@ fn a_call_of_an_old_session_never_succeeds_after_the_change() {
         );
     }
 }
+
+/// `user.setPassword` of one's own password with `current` as the current one.
+fn own_change(user: &str, current: Value, password: &str) -> Value {
+    json!({"id": user, "currentPassword": current, "password": password})
+}
+
+/// The answer of a paused login: 1006 with the seconds to wait.
+#[track_caller]
+fn paused(v: Value) {
+    let e = error(v);
+    assert_eq!(e["code"], 1006, "{e}");
+    assert!(e["message"].as_str().unwrap().contains("спроб"), "{e}");
+}
+
+/// An open session does not let anyone try the current password of its user again and again: the
+/// attempts are counted with those of the login, and the pause is the same. A value that is not a
+/// text is refused unchecked.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_wrong_current_password_is_paused_like_a_login() {
+    let dir = data_dir();
+    let s = start(dir.path());
+    let (base, anna, id) = base_with_anna(&s, "Паузи").await;
+    for guess in [
+        json!(12345),
+        json!("здогад-1"),
+        json!("здогад-2"),
+        json!("здогад-3"),
+        json!("здогад-4"),
+        json!("здогад-5"),
+    ] {
+        let e = error(
+            call(
+                &s,
+                Some(&anna),
+                "user.setPassword",
+                own_change(&id, guess, "новий-пароль-1"),
+            )
+            .await,
+        );
+        assert_eq!(e["code"], 1001, "{e}");
+        assert_eq!(e["data"]["messages"][0]["field"], "currentPassword", "{e}");
+    }
+    // The right one is not checked during the pause, here or at the login.
+    paused(
+        call(
+            &s,
+            Some(&anna),
+            "user.setPassword",
+            own_change(&id, json!(PASSWORD), "новий-пароль-1"),
+        )
+        .await,
+    );
+    paused(
+        call(
+            &s,
+            None,
+            "auth.login",
+            json!({"baseId": base, "userId": id, "password": PASSWORD}),
+        )
+        .await,
+    );
+    assert!(alive(&s, &anna).await, "the session itself goes on");
+}
+
+/// The calls of a batch count one by one: the sixth is not checked.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_batch_does_not_get_around_the_pause() {
+    let dir = data_dir();
+    let s = start(dir.path());
+    let (_, anna, id) = base_with_anna(&s, "Пакет").await;
+    let batch: Vec<Value> = (0..10)
+        .map(|n| {
+            let guess = if n == 9 {
+                PASSWORD.to_string()
+            } else {
+                format!("здогад-{n}")
+            };
+            json!({"jsonrpc": "2.0", "id": n, "method": "user.setPassword",
+                   "params": own_change(&id, json!(guess), "новий-пароль-1")})
+        })
+        .collect();
+    let answers = s
+        .dispatch_as(Value::Array(batch).to_string(), caller(Some(&anna)))
+        .await
+        .response
+        .expect("a response");
+    let codes: Vec<i64> = answers
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| a["error"]["code"].as_i64().unwrap_or(0))
+        .collect();
+    assert_eq!(
+        codes,
+        [1001, 1001, 1001, 1001, 1001, 1006, 1006, 1006, 1006, 1006]
+    );
+}
+
+/// The right password clears the count; a new password the rules refuse and another user's
+/// password are no attempts.
+#[tokio::test(flavor = "multi_thread")]
+async fn only_wrong_current_passwords_in_a_row_count() {
+    let dir = data_dir();
+    let s = start(dir.path());
+    let (_, anna, id) = base_with_anna(&s, "Без паузи").await;
+    let mut current = PASSWORD.to_string();
+    for round in 0..3 {
+        for n in 0..4 {
+            let guess = json!(format!("здогад-{n}"));
+            let e = error(
+                call(
+                    &s,
+                    Some(&anna),
+                    "user.setPassword",
+                    own_change(&id, guess, "новий-пароль-1"),
+                )
+                .await,
+            );
+            assert_eq!(e["code"], 1001, "{e}");
+        }
+        let next = format!("новий-пароль-{round}");
+        result(
+            call(
+                &s,
+                Some(&anna),
+                "user.setPassword",
+                own_change(&id, json!(current), &next),
+            )
+            .await,
+        );
+        current = next;
+    }
+    for _ in 0..7 {
+        // No current password is no attempt.
+        let e = error(
+            call(
+                &s,
+                Some(&anna),
+                "user.setPassword",
+                json!({"id": id, "password": "новий-пароль-9"}),
+            )
+            .await,
+        );
+        assert_eq!(e["code"], 1001, "{e}");
+        let e = error(
+            call(
+                &s,
+                Some(&anna),
+                "user.setPassword",
+                own_change(&id, json!(current), "1"),
+            )
+            .await,
+        );
+        assert_eq!(e["code"], 1001, "{e}");
+        assert_eq!(e["data"]["messages"][0]["field"], "password", "{e}");
+    }
+    result(
+        call(
+            &s,
+            Some(&anna),
+            "user.setPassword",
+            own_change(&id, json!(current), "новий-пароль-9"),
+        )
+        .await,
+    );
+}

@@ -377,40 +377,49 @@ pub struct Filter {
 pub fn list(reads: &dyn engine::BoundedReads, f: &Filter) -> engine::Result<Vec<Submission>> {
     own(|| {
         let mut sql =
-            format!("SELECT {COLUMNS} FROM pri_regforms_tax_submissions WHERE origin = ?1");
-        let mut args: Vec<Box<dyn rusqlite::ToSql>> = vec![Box::new(Origin::Export.sql())];
-        if let Some(org) = f.org {
-            args.push(Box::new(org));
-            sql.push_str(&format!(" AND org = ?{}", args.len()));
-        }
+            format!("SELECT {COLUMNS} FROM pri_regforms_tax_submissions WHERE origin = :origin");
+        let mut args: Vec<(&str, Box<dyn rusqlite::ToSql>)> =
+            vec![(":origin", Box::new(Origin::Export.sql()))];
         if let Some(form) = &f.form {
-            args.push(Box::new(form.clone()));
-            sql.push_str(&format!(
-                " AND (form = ?{0} OR package_form = ?{0})",
-                args.len()
-            ));
+            args.push((":form", Box::new(form.clone())));
+            sql.push_str(" AND (form = :form OR package_form = :form)");
         }
         if let Some(y) = f.year {
-            args.push(Box::new(y));
-            sql.push_str(&format!(" AND period_year = ?{}", args.len()));
+            args.push((":year", Box::new(y)));
+            sql.push_str(" AND period_year = :year");
         }
         if let Some(s) = f.status {
-            args.push(Box::new(s.code()));
-            sql.push_str(&format!(" AND status = ?{}", args.len()));
+            args.push((":status", Box::new(s.code())));
+            sql.push_str(" AND status = :status");
         }
         if let Some(d) = f.doc_id {
-            args.push(Box::new(d));
-            sql.push_str(&format!(" AND doc_id = ?{}", args.len()));
+            args.push((":doc", Box::new(d)));
+            sql.push_str(" AND doc_id = :doc");
         }
         if f.main_only {
-            args.push(Box::new(Role::Annex.sql()));
-            sql.push_str(&format!(" AND role <> ?{} AND id = package_id", args.len()));
+            args.push((":annex", Box::new(Role::Annex.sql())));
+            sql.push_str(" AND role <> :annex AND id = package_id");
         }
-        sql.push_str(" ORDER BY seq DESC");
-        let mut stmt = reads.own_tables().prepare_cached(&sql)?;
-        let refs: Vec<&dyn rusqlite::ToSql> = args.iter().map(|b| b.as_ref()).collect();
-        let rows = stmt.query_map(refs.as_slice(), row_to)?;
-        Ok(rows.collect::<rusqlite::Result<_>>()?)
+        let params: Vec<(&str, &dyn rusqlite::ToSql)> =
+            args.iter().map(|(name, v)| (*name, v.as_ref())).collect();
+        // The files of one organization are read as its rows: a remembered read that asked for
+        // them (the day a return was filed) is kept until the journal of that organization changes.
+        let order = " ORDER BY seq DESC";
+        Ok(match f.org {
+            Some(org) => {
+                sql.push_str(" AND org = :org");
+                sql.push_str(order);
+                let mut stmt = reads.own_tables_of(&org).prepare_cached(&sql)?;
+                let rows = stmt.query_map(&params, row_to)?;
+                rows.collect::<rusqlite::Result<_>>()?
+            }
+            None => {
+                sql.push_str(order);
+                let mut stmt = reads.own_tables().prepare_cached(&sql)?;
+                let rows = stmt.query_map(params.as_slice(), row_to)?;
+                rows.collect::<rusqlite::Result<_>>()?
+            }
+        })
     })
 }
 

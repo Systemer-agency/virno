@@ -15,6 +15,16 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
         m.predefined(catalog, [code]);
     }
     m.seed(Seed::run("inventory.expense_items", seed::seed));
+    m.seed(Seed::run(
+        "inventory.rule_start.earlier_year_cover",
+        |ctx| {
+            engine::rule_start::adopt(
+                ctx,
+                &crate::calculators::costing::EARLIER_YEAR_COVER,
+                |_, _| Ok(None),
+            )
+        },
+    ));
     samples::register(m);
     demo::register(m);
 }

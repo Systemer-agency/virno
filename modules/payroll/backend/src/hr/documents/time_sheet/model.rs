@@ -211,6 +211,14 @@ pub struct TimesheetRow {
     pub available_days: Option<WorkingDays>,
     #[field(label = "Причина неявок", ctor = text)]
     pub note: Option<String>,
+    /// The decision about the salary paid for idle days the timesheet brought after the payroll of
+    /// its month (the salary paid is not withheld without the consent of the
+    /// employee — ст. 127 КЗпП); while it is blank the payroll only shows the calculation.
+    #[field(
+        label = "Переплата за дні простою",
+        hint = "Заповнюється, коли табель з простоєм проведено після розрахунку зарплати місяця: оклад за ці дні вже нараховано, а належить оплата простою (ст. 113 КЗпП). «Утримується за згодою працівника» — наступна зарплата сторнує оклад і нараховує простій; «Залишено працівникові» — сума лишається. Порожньо — зарплата лише показує розрахунок"
+    )]
+    pub idle_overpayment: Option<crate::hr::documents::average_check::OverpaymentDecision>,
     /// The employee was added to the timesheet by hand (Ins, «Підбір», F9 in the timesheet). The
     /// row stays through the recalculation even without cells, and «Заповнити» keeps it even
     /// outside the division of the header (with a warning), like the cells «Змінено вручну».
@@ -260,6 +268,7 @@ mod tests {
                 "normHours",
                 "availableDays",
                 "note",
+                "idleOverpayment",
                 "manual"
             ]
         );

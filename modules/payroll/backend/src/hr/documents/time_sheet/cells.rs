@@ -26,6 +26,7 @@ use rust_decimal_macros::dec;
 
 use crate::domain::count::Tally;
 use crate::domain::text::fmt_date;
+use crate::hr::documents::average_check::OverpaymentDecision;
 use crate::hr::documents::time_sheet::{
     T_ROWS, TimesheetCell, TimesheetHeader, TimesheetMode, TimesheetRow, TimesheetTables,
     TimesheetTotals,
@@ -603,21 +604,60 @@ fn derived_row(r: Row, id: Id) -> Row {
     fill::derived(r, RowKey::of([id]), ROW_RULE)
 }
 
-/// Reads the «Працівники» rows of the document: the employee, the «Додано вручну» flag (true if it
-/// is set, or if the row has no origin because the accountant chose its employee) and the reason
-/// for absences. A row without an employee is skipped; a malformed value is an error on its field.
-fn read_rows(doc: &Document) -> Result<Vec<(Id, bool, Option<String>)>> {
+/// What the accountant entered in a row of «Працівники»: the recalculation and «Заповнити» keep
+/// it.
+#[derive(Debug, Clone)]
+struct EnteredRow {
+    employee: Id,
+    /// The flag «Додано вручну» is set, or the row has no origin — the accountant chose its
+    /// employee.
+    manual: bool,
+    /// The reason of absences.
+    note: Option<String>,
+    /// The decision about the salary paid for idle days.
+    idle_overpayment: Option<OverpaymentDecision>,
+}
+
+impl EnteredRow {
+    /// The row of an employee the accountant entered nothing in.
+    fn of(employee: Id) -> Self {
+        EnteredRow {
+            employee,
+            manual: false,
+            note: None,
+            idle_overpayment: None,
+        }
+    }
+
+    /// A fresh row of the employee with what the accountant entered.
+    fn to_row(&self) -> Row {
+        let f = TimesheetRow::F;
+        let mut r = Row::new();
+        r.write(f.employee, Ref::new(self.employee));
+        if self.manual {
+            r.write(f.manual, true);
+        }
+        r.write_opt(f.note, self.note.clone().filter(|n| !n.is_empty()));
+        r.write_opt(f.idle_overpayment, self.idle_overpayment);
+        r
+    }
+}
+
+/// The rows of «Працівники» of the document ([`EnteredRow`]); a row without an employee is none (a
+/// malformed value is the error of its field).
+fn read_rows(doc: &Document) -> Result<Vec<EnteredRow>> {
     let f = TimesheetRow::F;
     let mut out = Vec::new();
     for r in doc.rows(T_ROWS) {
         let Some(employee) = r.read(f.employee)? else {
             continue;
         };
-        out.push((
-            employee.id(),
-            r.read(f.manual)? == Some(true) || ROWS_FILLED.is_entered(r)?,
-            r.read(f.note)?,
-        ));
+        out.push(EnteredRow {
+            employee: employee.id(),
+            manual: r.read(f.manual)? == Some(true) || ROWS_FILLED.is_entered(r)?,
+            note: r.read(f.note)?,
+            idle_overpayment: r.read(f.idle_overpayment)?,
+        });
     }
     Ok(out)
 }
@@ -792,35 +832,29 @@ pub fn recalc(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> 
     doc.header.write(h.norm_hours, hours_of(five.hours.value()));
     let cells = effective_cells(ctx, doc)?;
     let f = TimesheetRow::F;
-    // The timesheet's employees: first the rows of the document (those with cells and those added
-    // by hand that have no cells yet), then the employees that have only cells. A row keeps its
-    // «Додано вручну» flag and its «Причина неявок».
-    let mut order: Vec<(Id, bool, Option<String>)> = Vec::new();
-    for (id, manual, note) in read_rows(doc)? {
-        let has_cells = cells.iter().any(|c| c.employee == id);
-        if (manual || has_cells) && !order.iter().any(|(e, _, _)| *e == id) {
-            order.push((id, manual, note));
+    // The employees of the timesheet: the rows of the document — the ones with cells and the ones
+    // added by hand without cells yet — then the employees that have only cells; a row keeps what
+    // the accountant entered in it ([`EnteredRow`]).
+    let mut order: Vec<EnteredRow> = Vec::new();
+    for row in read_rows(doc)? {
+        let has_cells = cells.iter().any(|c| c.employee == row.employee);
+        if (row.manual || has_cells) && !order.iter().any(|e| e.employee == row.employee) {
+            order.push(row);
         }
     }
     for c in &cells {
-        if !order.iter().any(|(e, _, _)| *e == c.employee) {
-            order.push((c.employee, false, None));
+        if !order.iter().any(|e| e.employee == c.employee) {
+            order.push(EnteredRow::of(c.employee));
         }
     }
     let mut rows = Vec::new();
     let mut total_days = WorkingDays::ZERO;
-    for (id, manual, note) in order {
+    for entered in order {
+        let (id, manual) = (entered.employee, entered.manual);
         let mine: Vec<&Cell> = cells.iter().filter(|c| c.employee == id).collect();
         let t = totals(&mine);
         let worked = WorkingDays::new(i64::from(t.worked_days));
-        let mut r = Row::new();
-        r.write(f.employee, Ref::new(id));
-        if manual {
-            r.write(f.manual, true);
-        }
-        if let Some(n) = note.filter(|n| !n.is_empty()) {
-            r.write(f.note, n);
-        }
+        let mut r = entered.to_row();
         write_totals(&mut r, &t);
         if let Some(emp) = employee_opt(ctx, &id)? {
             let tl = Timeline::load(ctx, &doc.org, &emp)?;
@@ -1176,7 +1210,6 @@ pub fn fill(
     only: Option<&[Id]>,
 ) -> Result<()> {
     let h = TimesheetHeader::F;
-    let f = TimesheetRow::F;
     let p = doc.header.read(h.period)?.ok_or_else(|| {
         Error::field(
             format!("doc.header.{}", h.period.name()),
@@ -1185,7 +1218,7 @@ pub fn fill(
     })?;
     let division = doc.header.read(h.division)?.map(|r| r.id());
     let planner = Planner::load(ctx, &doc.org, p)?;
-    // The document rows: the employee, the flag «Додано вручну», the reason of absences.
+    // What the accountant entered in the document rows.
     let old_rows = read_rows(doc)?;
     // The fill leaves an employee unplanned only by a rule: no such card, or a civil-law contractor
     // (the summary names the reason, `staff::fill_summary`). Any other read failure is an error of
@@ -1214,8 +1247,8 @@ pub fn fill(
         None => {
             let mut by_hand: BTreeSet<Id> = old_rows
                 .iter()
-                .filter(|(_, manual, _)| *manual)
-                .map(|(id, _, _)| *id)
+                .filter(|row| row.manual)
+                .map(|row| row.employee)
                 .collect();
             if keep_manual {
                 for r in doc.rows(T_CELLS) {
@@ -1277,7 +1310,7 @@ pub fn fill(
     doc.rows_mut(T_CELLS).extend(others);
     let mut order: Vec<Id> = Vec::new();
     if only.is_some() {
-        order.extend(old_rows.iter().map(|(id, _, _)| *id));
+        order.extend(old_rows.iter().map(|row| row.employee));
     }
     for (e, _) in &emps {
         if !order.contains(&e.id) {
@@ -1322,20 +1355,17 @@ pub fn fill(
     let rows = order
         .iter()
         .map(|id| {
-            let old = old_rows.iter().find(|(e, _, _)| e == id);
-            let mut r = Row::new();
-            r.write(f.employee, Ref::new(*id));
-            let manual = by_hand.contains(id) || old.is_some_and(|(_, m, _)| *m);
-            if manual {
-                r.write(f.manual, true);
+            let mut entered = match old_rows.iter().find(|row| row.employee == *id) {
+                Some(row) => row.clone(),
+                None => EnteredRow::of(*id),
+            };
+            entered.manual |= by_hand.contains(id);
+            let r = entered.to_row();
+            if entered.manual {
+                r
+            } else {
+                derived_row(r, *id)
             }
-            if let Some(n) = old
-                .and_then(|(_, _, n)| n.clone())
-                .filter(|n| !n.is_empty())
-            {
-                r.write(f.note, n);
-            }
-            if manual { r } else { derived_row(r, *id) }
         })
         .collect();
     doc.tables.insert(T_ROWS.into(), rows);
@@ -1350,6 +1380,8 @@ pub struct SheetHours {
     /// Night, overtime and day-off hours not covered by «Робота понад норму» (no source):
     /// `(date, code, hours)`.
     pub extras: Vec<(NaiveDate, String, Decimal)>,
+    /// The evening hours («ВЧ»), a part of the hours worked on the day: `(date, hours)`.
+    pub evening: Vec<(NaiveDate, Hours)>,
     /// Number of the timesheet.
     pub number: String,
     pub doc: Option<Id>,
@@ -1399,6 +1431,7 @@ fn sheet_hours_of(
                         e.extras.push((c.date, c.code.clone(), h.value()));
                     }
                 }
+                "ВЧ" if h.is_positive() => e.evening.push((c.date, h)),
                 "РН" | "НУ" if c.source.is_none() => {
                     e.extras.push((c.date, c.code.clone(), h.value()))
                 }

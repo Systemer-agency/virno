@@ -43,15 +43,17 @@ impl CostingRun<'_, '_, '_> {
         Ok(())
     }
 
-    /// Builds the rows of the cost correction that the document `by` makes to the issue `req` by
-    /// covering `c.qty` of its shortage at `at` (НП(С)БО 6 п. 6–8: dated at the receipt). The key
-    /// of the issue changes by the difference, without quantity. The other side is where the cost
-    /// of the issue went: the debit of the request (Дт 902, 23, 91–93 with its subconto: situations
-    /// 1–3 of a cover); for a transfer or a receipt valued by the issue, the stock of the key that
-    /// received the goods, which changes too; for the shortage of a regrading at a fixed amount,
-    /// its loss account. If the issue belongs to an earlier year than the receipt, its cost is in
-    /// the result of a closed year, so the other side is Дт 949 (an additional charge) or Кт 719 (a
-    /// reversal) (situation 2). Positive is an additional charge, negative a red reversal.
+    /// The rows of the correction of the cost of the issue `req` the document `by` made at `at` by
+    /// covering `c.qty` of its shortage (НП(С)БО 6 п. 6–8 — the date of the receipt):
+    /// the key of the issue changes by the difference without quantity, and the other side is
+    /// where the cost of the issue went — the debit of the request (Дт 902, 23, 91–93 with its
+    /// subconto: situations 1–3 of a cover); a transfer or a receipt valued by the
+    /// issue — the stock of the key that received the goods, which changes too; the shortage of a
+    /// regrading at a fixed amount — its loss account. An issue of an earlier year is corrected
+    /// the same way (situation 2): a receipt of the new year is a new operation, its difference is
+    /// the cost of the goods sold of the current period (НП(С)БО 6 п. 6–8). Positive —
+    /// an additional charge, negative — a red reversal. In a period closed before the update that
+    /// brought this rule it stays on Дт 949 or Кт 719 ([`super::super::EARLIER_YEAR_COVER`]).
     fn cover_rows(
         &self,
         key: &StockKey,
@@ -75,10 +77,12 @@ impl CostingRun<'_, '_, '_> {
         } else {
             RegMovement::receipt(key.register)
         };
-        let earlier_year = target_is_expense(target) && c.issue.moment.date.year() < at.date.year();
-        // A reversal within the year is a red storno of the cost (Дт 902 Кт 281 −): the card of the
-        // key shows it as a negative issue, as the turnovers of the account do.
-        let storno = delta.is_negative() && !earlier_year;
+        // A reversal is a red storno of the cost (Дт 902 Кт 281 −): the card of the key shows it as
+        // a negative issue, as the turnovers of the account have it.
+        let former = c.issue.moment.date.year() < at.date.year()
+            && target_is_expense(target)
+            && self.former_cover_rule(at.date)?;
+        let storno = delta.is_negative() && !former;
         let mut own_attrs = attr(COVER_OF, json!(by));
         if storno {
             own_attrs[STORNO] = json!(true);
@@ -163,7 +167,7 @@ impl CostingRun<'_, '_, '_> {
             },
             None => (r.dr_account.clone(), r.dr_sub.clone()),
         };
-        let e = if !earlier_year {
+        let e = if !former {
             let mut e = self.entry(&dr, &r.cr_account, delta)?;
             e.dr_sub = dr_sub;
             e.cr_sub = stock_sub;
@@ -267,8 +271,7 @@ impl CostingRun<'_, '_, '_> {
 }
 
 /// Whether the cost of an issue to `target` is an expense of its period rather than the stock of a
-/// key that received the goods. If so, a correction of an issue of an earlier year goes to 949 /
-/// 719.
+/// key that received the goods.
 fn target_is_expense(target: Option<&Target>) -> bool {
     match target {
         None => true,

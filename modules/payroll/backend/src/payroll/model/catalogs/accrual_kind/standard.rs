@@ -336,6 +336,31 @@ pub const STANDARD_KINDS: &[KindSeed] = &[
         min_wage_compare: false,
         ..WAGE
     },
+    // The extra pay a collective agreement sets for the evening hours; ст. 3¹ names the work «у
+    // нічний та надурочний час» only, the evening is not there: compared with the minimum wage.
+    KindSeed {
+        code: kind_codes::EVENING,
+        // 811: доплата (Інструкція № 5 п. 2.2.1)
+        class8: LaborAccount::Salaries,
+        // Інструкція № 5 п. 2.2.1 (доплати до тарифних ставок) — ряд. 5040
+        wage_fund: WageFund::Additional,
+        wage_fund_row: Some(WageFundRow::Supplements),
+        name: "Доплата за роботу у вечірній час",
+        method: Method::Evening,
+        ..WAGE
+    },
+    // ст. 97 КЗпП; the own kinds of the enterprise («Надбавка за класність») take the same method
+    KindSeed {
+        code: kind_codes::ALLOWANCE,
+        // 811: доплати й надбавки (Інструкція № 5 п. 2.2.1)
+        class8: LaborAccount::Salaries,
+        // Інструкція № 5 п. 2.2.1 — ряд. 5040
+        wage_fund: WageFund::Additional,
+        wage_fund_row: Some(WageFundRow::Supplements),
+        name: "Доплата (надбавка) за наказом",
+        method: Method::Allowance,
+        ..WAGE
+    },
     // ст. 72 КЗпП
     KindSeed {
         code: kind_codes::WEEKEND,
@@ -571,6 +596,29 @@ pub const STANDARD_KINDS: &[KindSeed] = &[
         esv_row: EsvRow::CivilContract,
         ..WAGE
     },
+    // The pay for the annual break of a gig specialist the contract sets apart from the fee (ст. 21
+    // ч. 4–7 Закону № 1667-IX): not a fee for the works, so ПДФО 18 % (п. 167.1 ПКУ; ЗІР 103.03
+    // № 44206), the military levy 5 %, no ЄСВ (ЗІР 201.04.01 № 43717), 4ДФ — the feature 102 of the
+    // fee («інших виплат за цивільно-правовим договором»). Not in the earnings of Порядок № 1266
+    // (п. 3: the pay with ЄСВ); the wage fund and the class 8 account — as of the fee (unverified).
+    KindSeed {
+        code: kind_codes::GIG_BREAK,
+        class8: LaborAccount::Salaries,
+        diia: false,
+        name: "Оплата щорічної перерви гіг-спеціаліста",
+        method: Method::Gph,
+        credit: engine::acc::OTHER_EMPLOYEE_PAYMENTS.any(),
+        esv: false,
+        avg100: false,
+        avg1266: false,
+        min_wage_compare: false,
+        indexation_base: false,
+        avg100_other: false,
+        psp_income: false,
+        income_code: "102",
+        esv_row: EsvRow::CivilContract,
+        ..WAGE
+    },
     // Закон № 2050-III, ст. 2–4; Порядок № 159, п. 4: accrued by the payroll of the month in which
     // the debt is paid (ст. 4: «у тому ж місяці, у якому здійснюється виплата заборгованості»).
     // Інструкція № 5 пп. 2.2.8 («Суми компенсації працівникам втрати частини заробітної плати у
@@ -748,11 +796,27 @@ pub fn predefined() -> Vec<(&'static str, &'static str)> {
     out
 }
 
-/// Seeder: standard accrual kinds and positions.
-pub fn seed(ctx: &mut WriteCtx<'_>) -> Result<()> {
+/// The kinds added to [`STANDARD_KINDS`] after the first release: databases seeded before get them
+/// from the seeder `payroll.accrual_kinds_allowance_evening_gig_break` ([`seed_kinds`]).
+pub const ADDED_KINDS: [&str; 3] = [
+    kind_codes::ALLOWANCE,
+    kind_codes::EVENING,
+    kind_codes::GIG_BREAK,
+];
+
+/// Creates the standard accrual kinds the database does not have. The seeder
+/// `payroll.accrual_kinds_allowance_evening_gig_break` runs it on the databases that were seeded
+/// before [`ADDED_KINDS`] existed: the calculation finds a kind by its code.
+pub fn seed_kinds(ctx: &mut WriteCtx<'_>) -> Result<()> {
     for k in STANDARD_KINDS.iter().chain([&PER_DIEM_SEED]) {
         engine::seeding::ensure_catalog_item(ctx, ACCRUAL_KIND, k.code, k.name, kind_data(k))?;
     }
+    Ok(())
+}
+
+/// Seeder: standard accrual kinds and positions.
+pub fn seed(ctx: &mut WriteCtx<'_>) -> Result<()> {
+    seed_kinds(ctx)?;
     for (code, name, classifier) in SEEDED_POSITIONS {
         let data = Body::new().set(PositionData::F.classifier_code, classifier.to_string());
         engine::seeding::ensure_catalog_item(ctx, POSITION, code, name, data.into())?;

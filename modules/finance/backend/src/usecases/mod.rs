@@ -125,7 +125,8 @@ mod tests {
             days: BaseDays(10),
             base: a("100000"),
             rate: kernel::Percent::new(dec!(18)),
-            year_days: BaseDays(365),
+            year_days: Some(BaseDays(365)),
+            period_days: None,
             amount: a("493.15"),
             overdue: false,
         }

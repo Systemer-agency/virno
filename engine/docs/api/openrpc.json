@@ -2,7 +2,7 @@
   "openrpc": "1.4.1",
   "info": {
     "title": "virno — JSON-RPC API",
-    "version": "0.23.0",
+    "version": "0.24.0",
     "description": "Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.\n\nЗ чого почати: api.overview — поняття, конвенції, модулі й рецепти (кілька КБ); далі api.module {code}, api.method {name}, api.schema {ref}, api.search {query}, api.guide {topic}. Параметри — завжди об'єкт з іменованими полями; суми — рядки «1200.50»; дати — «РРРР-ММ-ДД»; тексти — українською."
   },
   "servers": [
@@ -273,7 +273,7 @@
           "result": {
             "name": "result",
             "value": {
-              "count": 1514,
+              "count": 1521,
               "sections": [
                 {
                   "code": "main",
@@ -445,7 +445,7 @@
               "/bricks": 36,
               "/kinds": 3,
               "/sections": 13,
-              "/kinds/0/objects": 134,
+              "/kinds/0/objects": 135,
               "/kinds/1/objects": 47,
               "/kinds/2/objects": 107,
               "/kinds/0/objects/0/actions": 4,
@@ -470,7 +470,7 @@
           "result": {
             "name": "result",
             "value": {
-              "count": 1514,
+              "count": 1521,
               "sections": [
                 {
                   "code": "main",
@@ -642,7 +642,7 @@
               "/bricks": 36,
               "/kinds": 3,
               "/sections": 13,
-              "/kinds/0/objects": 134,
+              "/kinds/0/objects": 135,
               "/kinds/1/objects": 47,
               "/kinds/2/objects": 107,
               "/kinds/0/objects/0/actions": 4,
@@ -865,7 +865,7 @@
                   "known": true
                 }
               ],
-              "permissions": 1506,
+              "permissions": 1513,
               "assigned": [
                 {
                   "id": "$user:Ганна Литвиненко",
@@ -1095,7 +1095,7 @@
                 }
               ],
               "all": false,
-              "count": 1506,
+              "count": 1513,
               "permissions": [
                 {
                   "code": "document:assets.commissioning:READ",
@@ -1155,7 +1155,7 @@
               "givenBy": []
             },
             "x-truncated": {
-              "/permissions": 1503
+              "/permissions": 1510
             }
           }
         }
@@ -3629,7 +3629,7 @@
               "/guides": 1,
               "/methods": 25,
               "/model/catalogTypes": 4,
-              "/model/documentTypes": 30,
+              "/model/documentTypes": 31,
               "/model/processors": 4,
               "/model/regforms": 4,
               "/model/registers": 4,
@@ -3806,7 +3806,7 @@
               "system": {
                 "name": "virno",
                 "summary": "Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.",
-                "version": "0.23.0",
+                "version": "0.24.0",
                 "openrpc": "1.4.1",
                 "transport": "…"
               },
@@ -7241,7 +7241,7 @@
               "objects": 5,
               "entries": [
                 {
-                  "id": 1117,
+                  "id": 1125,
                   "action": "POST",
                   "actionLabel": "Проведено",
                   "entity": "DOCUMENT",
@@ -7259,7 +7259,7 @@
                   }
                 },
                 {
-                  "id": 1118,
+                  "id": 1126,
                   "action": "SET_LOCK",
                   "actionLabel": "Змінено дату заборони змін",
                   "entity": "ORGANIZATION",
@@ -7281,7 +7281,7 @@
                   }
                 },
                 {
-                  "id": 1119,
+                  "id": 1127,
                   "action": "SYSTEM_UPDATE",
                   "actionLabel": "Оновлено службовий документ",
                   "entity": "DOCUMENT",
@@ -7295,7 +7295,7 @@
                     "fields": 0,
                     "tables": {
                       "steps": {
-                        "added": 48,
+                        "added": 49,
                         "removed": 0,
                         "changed": 0
                       }
@@ -7310,7 +7310,7 @@
                       "fields": 0,
                       "tables": {
                         "steps": {
-                          "added": 48,
+                          "added": 49,
                           "removed": 0,
                           "changed": 0
                         }
@@ -7726,12 +7726,12 @@
             "name": "result",
             "value": {
               "ops": 6,
-              "entries": 332,
+              "entries": 339,
               "docVersions": 1,
-              "catalogVersions": 325,
+              "catalogVersions": 332,
               "oldestAt": "2026-03-31T10:00:00Z",
               "retentionDays": 1825,
-              "dbBytes": 5001216
+              "dbBytes": 5038080
             }
           }
         }
@@ -8978,7 +8978,7 @@
               "name": "context",
               "value": {
                 "route": "/documents",
-                "appVersion": "0.23.0"
+                "appVersion": "0.24.0"
               }
             }
           ],
@@ -11332,36 +11332,35 @@
       "x-since": "0.6.0",
       "examples": [
         {
-          "name": "Злотий з іншим кодом при редагуванні — не записується",
-          "description": "Сценарій «Довідник валют — літерний і цифровий коди за ISO 4217», крок 8",
+          "name": "Одиниця «послуга»",
+          "description": "Сценарій «Одиниця «послуга» без коду КСПОВО; штучний або фасований товар», крок 1",
           "params": [
             {
               "name": "type",
-              "value": "currency"
+              "value": "unit"
             },
             {
               "name": "id",
-              "value": "$pln"
+              "value": "$unit:service"
             }
           ],
           "result": {
             "name": "result",
             "value": {
-              "id": "$pln",
-              "type": "currency",
-              "code": "PLN",
-              "name": "Злотий",
+              "id": "$unit:service",
+              "type": "unit",
+              "code": "service",
+              "name": "послуга",
               "parent": null,
               "parent$": null,
               "isGroup": false,
               "org": null,
               "deletionMark": false,
               "data": {
-                "numericCode": "985",
-                "fullName": "Польський злотий"
+                "fullName": "послуга"
               },
-              "createdAt": "2026-11-20T10:00:00Z",
-              "updatedAt": "2026-11-20T10:00:00Z",
+              "createdAt": "2026-03-15T10:00:00Z",
+              "updatedAt": "2026-03-15T10:00:00Z",
               "version": 1,
               "createdBy": {
                 "id": "$user:Система",
@@ -11371,6 +11370,7 @@
                 "id": "$user:Система",
                 "name": "Система"
               },
+              "internalCode": true,
               "availableActions": [
                 {
                   "id": "create",
@@ -15716,9 +15716,9 @@
               "diagnosed": true,
               "diagnosedAt": "2026-04-30T10:00:00Z",
               "summary": {
-                "steps": 42,
+                "steps": 43,
                 "done": 2,
-                "skipped": 35,
+                "skipped": 36,
                 "failed": 1,
                 "pending": 4,
                 "errors": 1,
@@ -15762,7 +15762,7 @@
               ]
             },
             "x-truncated": {
-              "/steps": 39
+              "/steps": 40
             }
           }
         },
@@ -15813,9 +15813,9 @@
               "diagnosed": true,
               "diagnosedAt": "2026-03-15T10:00:00Z",
               "summary": {
-                "steps": 42,
+                "steps": 43,
                 "done": 5,
-                "skipped": 37,
+                "skipped": 38,
                 "failed": 0,
                 "pending": 0,
                 "errors": 0,
@@ -16202,9 +16202,9 @@
                   "diagnosed": true,
                   "diagnosedAt": "2027-01-15T10:00:00Z",
                   "summary": {
-                    "steps": 42,
+                    "steps": 43,
                     "done": 6,
-                    "skipped": 36,
+                    "skipped": 37,
                     "failed": 0,
                     "pending": 0,
                     "errors": 0,
@@ -16230,9 +16230,9 @@
                   "diagnosed": true,
                   "diagnosedAt": "2027-01-15T10:00:00Z",
                   "summary": {
-                    "steps": 42,
+                    "steps": 43,
                     "done": 6,
-                    "skipped": 36,
+                    "skipped": 37,
                     "failed": 0,
                     "pending": 0,
                     "errors": 0,
@@ -16258,9 +16258,9 @@
                   "diagnosed": true,
                   "diagnosedAt": "2027-01-15T10:00:00Z",
                   "summary": {
-                    "steps": 45,
+                    "steps": 46,
                     "done": 7,
-                    "skipped": 38,
+                    "skipped": 39,
                     "failed": 0,
                     "pending": 0,
                     "errors": 0,
@@ -16340,9 +16340,9 @@
                   "diagnosed": true,
                   "diagnosedAt": "2026-03-15T10:00:00Z",
                   "summary": {
-                    "steps": 42,
+                    "steps": 43,
                     "done": 5,
-                    "skipped": 37,
+                    "skipped": 38,
                     "failed": 0,
                     "pending": 0,
                     "errors": 0,
@@ -16364,11 +16364,11 @@
                   "diagnosed": false,
                   "diagnosedAt": null,
                   "summary": {
-                    "steps": 42,
+                    "steps": 43,
                     "done": 0,
                     "skipped": 0,
                     "failed": 0,
-                    "pending": 42,
+                    "pending": 43,
                     "errors": 0,
                     "warnings": 0,
                     "infos": 0
@@ -16389,11 +16389,11 @@
                   "diagnosed": false,
                   "diagnosedAt": null,
                   "summary": {
-                    "steps": 45,
+                    "steps": 46,
                     "done": 0,
                     "skipped": 0,
                     "failed": 0,
-                    "pending": 45,
+                    "pending": 46,
                     "errors": 0,
                     "warnings": 0,
                     "infos": 0
@@ -16461,9 +16461,9 @@
                   "diagnosed": true,
                   "diagnosedAt": "2027-01-15T10:00:00Z",
                   "summary": {
-                    "steps": 42,
+                    "steps": 43,
                     "done": 6,
-                    "skipped": 36,
+                    "skipped": 37,
                     "failed": 0,
                     "pending": 0,
                     "errors": 0,
@@ -16494,9 +16494,9 @@
                   "diagnosed": true,
                   "diagnosedAt": "2027-01-15T10:00:00Z",
                   "summary": {
-                    "steps": 42,
+                    "steps": 43,
                     "done": 6,
-                    "skipped": 36,
+                    "skipped": 37,
                     "failed": 0,
                     "pending": 0,
                     "errors": 0,
@@ -16527,9 +16527,9 @@
                   "diagnosed": true,
                   "diagnosedAt": "2027-01-15T10:00:00Z",
                   "summary": {
-                    "steps": 45,
+                    "steps": 46,
                     "done": 7,
-                    "skipped": 38,
+                    "skipped": 39,
                     "failed": 0,
                     "pending": 0,
                     "errors": 0,
@@ -16562,9 +16562,9 @@
             },
             "x-truncated": {
               "/months": 9,
-              "/months/0/steps": 39,
-              "/months/1/steps": 39,
-              "/months/2/steps": 42,
+              "/months/0/steps": 40,
+              "/months/1/steps": 40,
+              "/months/2/steps": 43,
               "/months/0/availableActions/0": 3,
               "/months/0/availableActions/1": 3,
               "/months/0/availableActions/2": 2,
@@ -16917,7 +16917,7 @@
               ]
             },
             "x-truncated": {
-              "/steps": 39
+              "/steps": 40
             }
           }
         }
@@ -19049,7 +19049,7 @@
               "year": 2025,
               "lastMonth": "2025-02",
               "yearClosed": false,
-              "documents": 60,
+              "documents": 61,
               "closedMonths": 2,
               "volume": "SMOKE",
               "from": "2025-01",
@@ -19058,7 +19058,7 @@
               "complete": true,
               "monthEnd": false,
               "counts": {
-                "documents": 60,
+                "documents": 61,
                 "counterparties": 15,
                 "items": 16,
                 "employees": 5
@@ -19087,7 +19087,7 @@
               "year": 2025,
               "lastMonth": "2025-01",
               "yearClosed": false,
-              "documents": 33,
+              "documents": 34,
               "closedMonths": 1,
               "volume": "SMOKE",
               "from": "2025-01",
@@ -19096,7 +19096,7 @@
               "complete": false,
               "monthEnd": false,
               "counts": {
-                "documents": 33,
+                "documents": 34,
                 "counterparties": 15,
                 "items": 16,
                 "employees": 5
@@ -19828,6 +19828,12 @@
               "fieldStates": {
                 "number": {
                   "readOnly": true
+                },
+                "goods/0/unitCodes": {
+                  "visible": false
+                },
+                "goods/0/unitCodesConfirmed": {
+                  "visible": false
                 }
               }
             },
@@ -21130,7 +21136,7 @@
                 {
                   "code": "engine",
                   "label": "Ядро",
-                  "version": "0.23.0"
+                  "version": "0.24.0"
                 }
               ]
             }
@@ -21452,7 +21458,7 @@
                     "rowOrigin": {
                       "key": "$ivanenko|661|",
                       "rule": "payroll.payment_due",
-                      "stamp": "e94406ef017593fc"
+                      "stamp": "bce9a11b528921db"
                     },
                     "employee$": "Іваненко Іван Іванович",
                     "account$": "Заробітна плата (661)",
@@ -24152,7 +24158,7 @@
                 "module": {
                   "code": "engine",
                   "label": "Ядро",
-                  "version": "0.23.0"
+                  "version": "0.24.0"
                 }
               }
             ]
@@ -24711,7 +24717,7 @@
               }
             },
             "segments": {
-              "description": "Segments of equal balance, rate and year base. A segment never crosses the start of an\ninterest period. Each is rounded on its own, so the segments of a period may differ from its\namount by a kopeck.",
+              "description": "How the periods are computed. The interest of days: segments of equal balance, rate and\nyear base, never across the start of an interest period, each rounded on its own, so the\nsegments of a period may differ from its amount by a kopeck. The constant periodic rate:\none segment of every period part with the amount of the part.",
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/FinanceInterestSegment"
@@ -24795,6 +24801,7 @@
                   "base": "60000.00",
                   "rate": "15",
                   "yearDays": "360",
+                  "periodDays": null,
                   "amount": "375.00",
                   "overdue": false
                 }
@@ -25886,7 +25893,7 @@
         },
         {
           "name": "Декларація J0103509 за I квартал",
-          "description": "Сценарій «Відсотки банку 1 200,00 у ТОВ на ЄП групи 3 — дохід, ЄП 60,00», крок 4",
+          "description": "Сценарій «Відсотки банку 1 160,00 у ТОВ на ЄП групи 3 — дохід, ЄП 58,00», крок 4",
           "params": [
             {
               "name": "org",
@@ -25911,27 +25918,27 @@
               "legal": true,
               "edition": "наказ Мінфіну № 578 у ред. наказу № 57 від 31.01.2025 (J0103509)",
               "rows": {
-                "01": "1200.00",
+                "01": "1160.00",
                 "02": "0.00",
                 "03": "0.00",
                 "04": "0.00",
-                "05": "1200.00",
-                "06": "60.00",
+                "05": "1160.00",
+                "06": "58.00",
                 "07": "0.00",
-                "08": "60.00",
+                "08": "58.00",
                 "09": "0.00",
-                "10": "60.00",
+                "10": "58.00",
                 "11": "0.00",
-                "12": "60.00",
-                "19": "12.00",
+                "12": "58.00",
+                "19": "11.60",
                 "20": "0.00",
-                "21": "12.00"
+                "21": "11.60"
               },
               "lines": [
                 {
                   "code": "01",
                   "label": "Сума доходу за податковий (звітний) період",
-                  "value": "1200.00"
+                  "value": "1160.00"
                 },
                 {
                   "code": "02",
@@ -26087,6 +26094,9 @@
                 "null"
               ],
               "format": "date"
+            },
+            "platformIncomeNote": {
+              "$ref": "#/components/schemas/field:platformIncomeNote"
             }
           },
           "required": [
@@ -32624,8 +32634,8 @@
       "x-since": "0.6.0",
       "examples": [
         {
-          "name": "На 08.05.2021 — коло «жінка», права немає",
-          "description": "Сценарій «Відпустка на дітей батькові: на 08.05.2021 права немає (коло — жінка), на 09.05.2021 — 10 днів (один з батьків)», крок 1",
+          "name": "Права гіг-спеціаліста за робочими роками — порожньо",
+          "description": "Сценарій «Залишок відпустки гіг-спеціаліста й особи за договором ЦПХ — 0 днів, а не 20», крок 3",
           "params": [
             {
               "name": "org",
@@ -32633,48 +32643,20 @@
             },
             {
               "name": "employee",
-              "value": "$father"
+              "value": "$gig"
             },
             {
               "name": "date",
-              "value": "2021-05-08"
+              "value": "2026-10-31"
             }
           ],
           "result": {
             "name": "result",
             "value": {
-              "employee": "$father",
-              "date": "2021-05-08",
-              "workYears": [
-                {
-                  "from": "2021-01-04",
-                  "to": "2022-01-03",
-                  "excluded": 0,
-                  "counted": 125,
-                  "kinds": [
-                    {
-                      "kind": "ANNUAL",
-                      "kindLabel": "Щорічна основна",
-                      "entitled": "24",
-                      "accrued": "8",
-                      "opening": "0",
-                      "used": "0",
-                      "compensated": "0",
-                      "balance": "8",
-                      "deferredMartial": "0"
-                    }
-                  ]
-                }
-              ],
-              "totals": [
-                {
-                  "kind": "ANNUAL",
-                  "kindLabel": "Щорічна основна",
-                  "balance": "8",
-                  "deferredMartial": "0",
-                  "advance": "0"
-                }
-              ]
+              "employee": "$gig",
+              "date": "2026-10-31",
+              "workYears": [],
+              "totals": []
             }
           }
         }
@@ -33145,7 +33127,7 @@
                   "file": "$backup",
                   "createdAt": "2026-11-02T10:00:00Z",
                   "reason": "manual",
-                  "sizeBytes": 4935680
+                  "sizeBytes": 4947968
                 }
               ]
             }
@@ -38049,8 +38031,8 @@
       },
       "examples": [
         {
-          "name": "Календар на 2026 рік",
-          "description": "Сценарій «Податковий календар 2026 — строки декларацій і сплати землі, майна (аванс до 29-го), транспорту, екоподатку; сплачено і прострочено», крок 6",
+          "name": "До позначки — строк сьогодні, декларації не подано",
+          "description": "Сценарій «Річні декларації з землі, нерухомості й транспорту за 2026 рік позначають поданими 20.02.2026 — календар «виконано»; нова ділянка травня лишається окремим обов'язком», крок 1",
           "params": [
             {
               "name": "org",
@@ -38079,7 +38061,7 @@
                 "accrued": "0.00",
                 "paid": "0.00",
                 "balance": "0.00",
-                "status": "OVERDUE"
+                "status": "DUE"
               },
               {
                 "key": "declaration:J0303604:2026",
@@ -38096,7 +38078,7 @@
                 "accrued": "0.00",
                 "paid": "0.00",
                 "balance": "0.00",
-                "status": "OVERDUE"
+                "status": "DUE"
               },
               {
                 "key": "declaration:J0602008:2026",
@@ -38113,11 +38095,11 @@
                 "accrued": "0.00",
                 "paid": "0.00",
                 "balance": "0.00",
-                "status": "OVERDUE"
+                "status": "DUE"
               }
             ],
             "x-truncated": {
-              "": 28
+              "": 20
             }
           }
         }
@@ -39121,7 +39103,7 @@
               "/1/quick": 6,
               "/1/related": 11,
               "/1/searchBy": 3,
-              "/2/fields": 48,
+              "/2/fields": 49,
               "/2/quick": 6,
               "/2/related": 4,
               "…": 40
@@ -39229,7 +39211,7 @@
               }
             ],
             "x-truncated": {
-              "": 45,
+              "": 46,
               "/2/postsTo": 8
             }
           }
@@ -39473,17 +39455,17 @@
               }
             ],
             "x-truncated": {
-              "": 134,
+              "": 135,
               "/0/actions": 4,
-              "/0/fields": 17,
+              "/0/fields": 18,
               "/0/standardFields": 1,
               "/1/actions": 4,
-              "/1/related": 11,
+              "/1/related": 12,
               "/1/standardFields": 1,
               "/1/tables": 2,
               "/1/totalLabels": 1,
               "/2/actions": 4,
-              "/2/related": 11,
+              "/2/related": 12,
               "/2/standardFields": 1,
               "…": 54
             }
@@ -39628,7 +39610,7 @@
               }
             ],
             "x-truncated": {
-              "": 23
+              "": 26
             }
           }
         }
@@ -40401,11 +40383,11 @@
             "x-truncated": {
               "/catalogTypes": 47,
               "/choicePredicates": 14,
-              "/closingSteps": 45,
-              "/documentTypes": 134,
-              "/infoRegisters": 23,
+              "/closingSteps": 46,
+              "/documentTypes": 135,
+              "/infoRegisters": 26,
               "/livrRules": 54,
-              "/policyOptions": 106,
+              "/policyOptions": 113,
               "/processors": 63,
               "/registers": 41,
               "/reports": 108,
@@ -40547,7 +40529,7 @@
               }
             ],
             "x-truncated": {
-              "": 102
+              "": 108
             }
           }
         },
@@ -40609,7 +40591,7 @@
                   "required": false,
                   "readOnly": false,
                   "default": false,
-                  "hint": "Діє лише на складах виду «Роздрібний» і в магазинах: на оптовому складі документ, що списує більше за залишок, не проводиться за будь-якої політики. Продавати можна лише товари, відображені в обліку (Закон № 265/95-ВР, ст. 3 п. 12)"
+                  "hint": "Діє на всіх складах. На кінець звітного періоду від'ємних залишків бути не повинно. У роздріб продають лише товари, відображені в обліку (Закон № 265/95-ВР, ст. 3 п. 12)"
                 },
                 "flat": true,
                 "clause": {
@@ -40645,7 +40627,7 @@
               }
             ],
             "x-truncated": {
-              "": 106
+              "": 113
             }
           }
         }
@@ -44576,7 +44558,7 @@
               }
             ],
             "x-truncated": {
-              "": 383,
+              "": 394,
               "/0/readBy": 3,
               "/0/effective": 12,
               "/0/availableActions": 1,
@@ -44653,7 +44635,7 @@
               }
             ],
             "x-truncated": {
-              "": 383,
+              "": 394,
               "/0/readBy": 3,
               "/0/effective": 16,
               "/0/availableActions": 1,
@@ -46545,7 +46527,7 @@
               }
             ],
             "x-truncated": {
-              "": 863
+              "": 906
             }
           }
         },
@@ -46624,7 +46606,7 @@
               }
             ],
             "x-truncated": {
-              "": 90
+              "": 95
             }
           }
         },
@@ -46892,7 +46874,7 @@
               ]
             },
             "x-truncated": {
-              "/rows": 103
+              "/rows": 104
             }
           }
         }
@@ -48598,7 +48580,7 @@
                     "rowOrigin": {
                       "key": "$dev|$payroll.accrual_kind:salary|2026-11|2026-11-01|2026-11-15|",
                       "rule": "payroll.accrual_fill",
-                      "stamp": "4fab9af73d87749a"
+                      "stamp": "9af19cbd9b4e259d"
                     },
                     "employee$": "Литвин Олексій Петрович",
                     "kind$": "Оплата за окладом",
@@ -48886,6 +48868,27 @@
           }
         },
         {
+          "name": "Розрахунок каже, який вид відновити",
+          "description": "Сценарій «Надурочні за підсумованим обліком, а їхній вид позначено на вилучення: розрахунок називає вид, який відновити; після відновлення — 16 год × 120,00 = 1 920,00», крок 4",
+          "params": [
+            {
+              "name": "org",
+              "value": "$org"
+            },
+            {
+              "name": "period",
+              "value": "2026-10"
+            }
+          ],
+          "error": {
+            "code": 1006,
+            "message": "У довіднику «Види нарахувань» немає елемента з кодом «overtime_summarized». Відновіть стандартні види нарахувань.",
+            "data": {
+              "kind": "BUSINESS"
+            }
+          }
+        },
+        {
           "name": "Утримання 10 000,00 більші за 6 930,00 до виплати",
           "description": "Сценарій «Добровільні утримання понад суму до виплати — помилка проведення», крок 2",
           "params": [
@@ -48917,27 +48920,6 @@
                   "pointer": "/deductions"
                 }
               ]
-            }
-          }
-        },
-        {
-          "name": "Грудень 2017 — відмова (максимальна база ЄСВ у прожиткових мінімумах)",
-          "description": "Сценарій «Зарплата за грудень 2015 і грудень 2017 — відмова (ЄСВ за класами ризику, дві ставки ПДФО, максимальна база в прожиткових мінімумах); січень 2018 — ЄСВ 11 000,00, ПДФО 9 000,00, ВЗ 750,00», крок 2",
-          "params": [
-            {
-              "name": "org",
-              "value": "$org"
-            },
-            {
-              "name": "period",
-              "value": "2017-12"
-            }
-          ],
-          "error": {
-            "code": 1006,
-            "message": "Максимальну величину бази нарахування єдиного внеску за періоди до 01.01.2018 програма не визначає: до цієї дати її встановлювали в прожиткових мінімумах для працездатних осіб — п'ятнадцять, з 01.10.2011 — сімнадцять, з 01.01.2016 — двадцять п'ять (п. 4 ч. 1 ст. 1 Закону № 2464-VI в редакції до Закону № 2148-VIII).",
-            "data": {
-              "kind": "BUSINESS"
             }
           }
         }
@@ -50124,7 +50106,7 @@
                     "rowOrigin": {
                       "key": "$melnyk|$payroll.accrual_kind:salary|2026-10|2026-10-01|2026-10-31|",
                       "rule": "payroll.accrual_fill",
-                      "stamp": "b3f9565e5865f5ef"
+                      "stamp": "46c858a6ce6f86cd"
                     },
                     "employee$": "Мельник Тарас Олегович",
                     "kind$": "Оплата за окладом",
@@ -50662,8 +50644,8 @@
       },
       "examples": [
         {
-          "name": "Розрахунок зарплати за грудень без табеля — години графіка змінності",
-          "description": "Сценарій «Графік змінності переносить зміни розкладу 2/2: «Заповнити» табель — 15 змін (180 год) за графіком змінності, а не 16 за циклом; оплата 180 × 110,00 = 19 800,00», крок 3",
+          "name": "Березень — за окладом наказу, 20 000,00",
+          "description": "Сценарій «Повторне проведення наказу про прийняття: у картці вже інші оклад 26 000,00, посада й підрозділ — наказ і зарплата лишаються з окладом 20 000,00», крок 6",
           "params": [
             {
               "name": "org",
@@ -50671,17 +50653,17 @@
             },
             {
               "name": "period",
-              "value": "2026-12"
+              "value": "2026-03"
             }
           ],
           "result": {
             "name": "result",
             "value": {
-              "id": "$id5",
+              "id": "$id4",
               "type": "payroll.accrual",
               "org": "$org",
               "number": "",
-              "date": "2026-12-31",
+              "date": "2026-03-31",
               "seq": 0,
               "status": "DRAFT",
               "deletionMark": false,
@@ -50689,7 +50671,7 @@
               "basedOn": null,
               "comment": "",
               "header": {
-                "period": "2026-12",
+                "period": "2026-03",
                 "manualFields": [
                   "period"
                 ]
@@ -50697,24 +50679,23 @@
               "tables": {
                 "accruals": [
                   {
-                    "employee": "$tkachuk",
+                    "employee": "$novak",
                     "kind": "$payroll.accrual_kind:salary",
-                    "actionPeriod": "2026-12",
-                    "dateFrom": "2026-12-01",
-                    "dateTo": "2026-12-31",
-                    "days": 15,
-                    "normDays": 16,
+                    "actionPeriod": "2026-03",
+                    "dateFrom": "2026-03-01",
+                    "dateTo": "2026-03-31",
+                    "days": 22,
+                    "normDays": 22,
                     "workRate": "1",
-                    "base": "110.00",
-                    "amount": "19800.00",
-                    "note": "Погодинна оплата: 180 год × 110,00 грн",
-                    "hours": "180",
+                    "base": "20000.00",
+                    "amount": "20000.00",
+                    "note": "Оклад 20 000,00 × ставка 1 × 22 / 22 роб. дн.",
                     "rowOrigin": {
-                      "key": "$tkachuk|$payroll.accrual_kind:salary|2026-12|2026-12-01|2026-12-31|",
+                      "key": "$novak|$payroll.accrual_kind:salary|2026-03|2026-03-01|2026-03-31|",
                       "rule": "payroll.accrual_fill",
-                      "stamp": "decd9041ba7ec1e4"
+                      "stamp": "e3dfbefce8b9dc7a"
                     },
-                    "employee$": "Ткачук Остап Тестович",
+                    "employee$": "Новак Наталія Олегівна",
                     "kind$": "Оплата за окладом",
                     "employee$role": "EMPLOYEE",
                     "employee$role$": "Працівник"
@@ -50722,34 +50703,34 @@
                 ],
                 "taxes": [
                   {
-                    "employee": "$tkachuk",
-                    "accrued": "19800.00",
+                    "employee": "$novak",
+                    "accrued": "20000.00",
                     "otherAccrued": "0.00",
                     "benefit": "0.00",
-                    "pdfoBase": "19800.00",
+                    "pdfoBase": "20000.00",
                     "psp": "0.00",
                     "otherPdfo": "0.00",
                     "otherMilitaryLevy": "0.00",
-                    "pdfo": "3564.00",
-                    "militaryLevy": "990.00",
-                    "esv": "4356.00",
-                    "toPay": "15246.00",
-                    "employee$": "Ткачук Остап Тестович",
+                    "pdfo": "3600.00",
+                    "militaryLevy": "1000.00",
+                    "esv": "4400.00",
+                    "toPay": "15400.00",
+                    "employee$": "Новак Наталія Олегівна",
                     "employee$role": "EMPLOYEE",
                     "employee$role$": "Працівник"
                   }
                 ],
                 "esv": [
                   {
-                    "employee": "$tkachuk",
-                    "actionPeriod": "2026-12",
-                    "base": "19800.00",
-                    "accrued": "19800.00",
-                    "totalBase": "19800.00",
-                    "baseDelta": "19800.00",
+                    "employee": "$novak",
+                    "actionPeriod": "2026-03",
+                    "base": "20000.00",
+                    "accrued": "20000.00",
+                    "totalBase": "20000.00",
+                    "baseDelta": "20000.00",
                     "ratePercent": "22",
-                    "esv": "4356.00",
-                    "employee$": "Ткачук Остап Тестович",
+                    "esv": "4400.00",
+                    "employee$": "Новак Наталія Олегівна",
                     "employee$role": "EMPLOYEE",
                     "employee$role$": "Працівник"
                   }
@@ -50757,14 +50738,14 @@
                 "deductions": []
               },
               "totals": {
-                "total": "19800.00",
-                "accrued": "19800.00",
+                "total": "20000.00",
+                "accrued": "20000.00",
                 "benefit": "0.00",
                 "psp": "0.00",
-                "pdfo": "3564.00",
-                "militaryLevy": "990.00",
-                "esv": "4356.00",
-                "toPay": "15246.00"
+                "pdfo": "3600.00",
+                "militaryLevy": "1000.00",
+                "esv": "4400.00",
+                "toPay": "15400.00"
               },
               "parties": [
                 {
@@ -50775,8 +50756,8 @@
                   "role$": "Працівник",
                   "side": null,
                   "settles": false,
-                  "id": "$tkachuk",
-                  "name": "Ткачук Остап Тестович"
+                  "id": "$novak",
+                  "name": "Новак Наталія Олегівна"
                 },
                 {
                   "field": "employee",
@@ -50786,8 +50767,8 @@
                   "role$": "Працівник",
                   "side": null,
                   "settles": false,
-                  "id": "$tkachuk",
-                  "name": "Ткачук Остап Тестович"
+                  "id": "$novak",
+                  "name": "Новак Наталія Олегівна"
                 },
                 {
                   "field": "employee",
@@ -50797,8 +50778,8 @@
                   "role$": "Працівник",
                   "side": null,
                   "settles": false,
-                  "id": "$tkachuk",
-                  "name": "Ткачук Остап Тестович"
+                  "id": "$novak",
+                  "name": "Новак Наталія Олегівна"
                 }
               ],
               "typeLabel": "Нарахування зарплати",
@@ -50830,6 +50811,27 @@
           }
         },
         {
+          "name": "Розрахунок зарплати відмовляє й називає лікарняний і працівника",
+          "description": "Сценарій «Зарплата відмовляє, коли відсотка лікарняного немає ні в документі, ні в картці», крок 3",
+          "params": [
+            {
+              "name": "org",
+              "value": "$org"
+            },
+            {
+              "name": "period",
+              "value": "2026-10"
+            }
+          ],
+          "error": {
+            "code": 1006,
+            "message": "Вкажіть відсоток оплати за страховим стажем (ст. 17 Закону № 1105-XIV) у лікарняному № ЛН-000001 від 12.10.2026 або в картці працівника: Тимошенко Ігор Петрович",
+            "data": {
+              "kind": "BUSINESS"
+            }
+          }
+        },
+        {
           "name": "Розрахунок зарплати з місяцем словами",
           "description": "Сценарій «Параметри методів модулів — місяць, рік, перелік, список, булеві», крок 8",
           "params": [
@@ -50857,27 +50859,6 @@
                   "pointer": "/period"
                 }
               ]
-            }
-          }
-        },
-        {
-          "name": "Попередній розрахунок грудня 2017 — та сама відмова",
-          "description": "Сценарій «Зарплата за грудень 2015 і грудень 2017 — відмова (ЄСВ за класами ризику, дві ставки ПДФО, максимальна база в прожиткових мінімумах); січень 2018 — ЄСВ 11 000,00, ПДФО 9 000,00, ВЗ 750,00», крок 3",
-          "params": [
-            {
-              "name": "org",
-              "value": "$org"
-            },
-            {
-              "name": "period",
-              "value": "2017-12"
-            }
-          ],
-          "error": {
-            "code": 1006,
-            "message": "Максимальну величину бази нарахування єдиного внеску за періоди до 01.01.2018 програма не визначає: до цієї дати її встановлювали в прожиткових мінімумах для працездатних осіб — п'ятнадцять, з 01.10.2011 — сімнадцять, з 01.01.2016 — двадцять п'ять (п. 4 ч. 1 ст. 1 Закону № 2464-VI в редакції до Закону № 2148-VIII).",
-            "data": {
-              "kind": "BUSINESS"
             }
           }
         }
@@ -51022,7 +51003,7 @@
                     "rowOrigin": {
                       "key": "$b|661|",
                       "rule": "payroll.payment_due",
-                      "stamp": "f9ddb07d097c8c80"
+                      "stamp": "86514c842dd2a17c"
                     },
                     "employee$": "Петренко Олег Васильович",
                     "account$": "Заробітна плата (661)",
@@ -51228,8 +51209,8 @@
       "x-since": "0.6.0",
       "examples": [
         {
-          "name": "Залишок відпустки на 31.10.2026: належить 20 днів, використано 10, залишок 10",
-          "description": "Сценарій «Залишок відпустки на 31.10.2026: належить 20 днів, використано 10, залишок 10», крок 2",
+          "name": "Гіг-спеціаліст — відпустки немає",
+          "description": "Сценарій «Залишок відпустки гіг-спеціаліста й особи за договором ЦПХ — 0 днів, а не 20», крок 1",
           "params": [
             {
               "name": "org",
@@ -51237,7 +51218,7 @@
             },
             {
               "name": "employee",
-              "value": "$zhuk"
+              "value": "$gig"
             },
             {
               "name": "date",
@@ -51247,10 +51228,10 @@
           "result": {
             "name": "result",
             "value": {
-              "countedDays": 304,
-              "entitled": 20,
-              "used": 10,
-              "unused": 10
+              "countedDays": 0,
+              "entitled": 0,
+              "used": 0,
+              "unused": 0
             }
           }
         }
@@ -52831,7 +52812,7 @@
               }
             ],
             "x-truncated": {
-              "": 62
+              "": 64
             }
           }
         }
@@ -54328,12 +54309,12 @@
                 "label": "Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ)"
               },
               {
-                "code": "FIN_AID_NONRESIDENT",
-                "label": "Фінансова допомога особі, яка не є резидентом Дія Сіті на особливих умовах"
+                "code": "INTEREST_OTHER",
+                "label": "Проценти особі, яка не є резидентом Дія Сіті на особливих умовах: резиденту України, крім банку (пп. 135.2.1.4 ПКУ), або непов'язаному нерезиденту (пп. 135.2.1.5 «б», «в» ПКУ)"
               }
             ],
             "x-truncated": {
-              "": 23
+              "": 25
             }
           }
         }
@@ -58044,7 +58025,7 @@
                   "cDocType": 1,
                   "cDocCnt": 1,
                   "state": "NEW",
-                  "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"S0220104.xsd\"><DECLARHEAD><TIN>38710018</TIN><C_DOC>S02</C_DOC><C_DOC_SUB>201</C_DOC_SUB><C_DOC_VER>04</C_DOC_VER><C_DOC_TYPE>1</C_DOC_TYPE><C_DOC_CNT>1</C_DOC_CNT><C_REG>80</C_REG><C_RAJ>007</C_RAJ><PERIOD_MONTH>10</PERIOD_MONTH><PERIOD_TYPE>1</PERIOD_TYPE><PERIOD_YEAR>2026</PERIOD_YEAR><D_FILL>20112026</D_FILL><SOFTWARE>virno 0.23.0</SOFTWARE></DECLARHEAD><DECLARBODY><FIRM_EDRPOU>38710018</FIRM_EDRPOU><FIRM_NAME>ТОВ «Тестова організація»</FIRM_NAME><OBL>80</OBL><RAY>007</RAY><A2010_1>15.4</A2010_1><A2020_1>0.0</A2020_1><A2030_1>1</A2030_1><A2040_1>0.0</A2040_1><A2050_1>0.0</A2050_1><KATOTTG_FACT>80000000000719633</KATOTTG_FACT><YY>2026</YY><MY_DATE>листопада</MY_DATE></DECLARBODY></DECLAR>"
+                  "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"S0220104.xsd\"><DECLARHEAD><TIN>38710018</TIN><C_DOC>S02</C_DOC><C_DOC_SUB>201</C_DOC_SUB><C_DOC_VER>04</C_DOC_VER><C_DOC_TYPE>1</C_DOC_TYPE><C_DOC_CNT>1</C_DOC_CNT><C_REG>80</C_REG><C_RAJ>007</C_RAJ><PERIOD_MONTH>10</PERIOD_MONTH><PERIOD_TYPE>1</PERIOD_TYPE><PERIOD_YEAR>2026</PERIOD_YEAR><D_FILL>20112026</D_FILL><SOFTWARE>virno 0.24.0</SOFTWARE></DECLARHEAD><DECLARBODY><FIRM_EDRPOU>38710018</FIRM_EDRPOU><FIRM_NAME>ТОВ «Тестова організація»</FIRM_NAME><OBL>80</OBL><RAY>007</RAY><A2010_1>15.4</A2010_1><A2020_1>0.0</A2020_1><A2030_1>1</A2030_1><A2040_1>0.0</A2040_1><A2050_1>0.0</A2050_1><KATOTTG_FACT>80000000000719633</KATOTTG_FACT><YY>2026</YY><MY_DATE>листопада</MY_DATE></DECLARBODY></DECLAR>"
                 }
               ],
               "packageId": "$id5",
@@ -58568,8 +58549,8 @@
           }
         },
         {
-          "name": "У документі — «подано» з квитанцією 9271503348",
-          "description": "Сценарій «Декларацію ЄП позначено поданою в документі — «подано» в «Регламентованій звітності», у податковому календарі ФОП і на панелі», крок 5",
+          "name": "Декларація з податку на нерухоме майно — подано 20.02.2026",
+          "description": "Сценарій «Річні декларації з землі, нерухомості й транспорту за 2026 рік позначають поданими 20.02.2026 — календар «виконано»; нова ділянка травня лишається окремим обов'язком», крок 4",
           "params": [
             {
               "name": "org",
@@ -58577,15 +58558,15 @@
             },
             {
               "name": "form",
-              "value": "F0103309"
+              "value": "J0302108"
             },
             {
               "name": "period",
-              "value": "2026-Y"
+              "value": "2026"
             },
             {
-              "name": "document",
-              "value": "$y"
+              "name": "key",
+              "value": "$kyiv"
             },
             {
               "name": "filed",
@@ -58593,27 +58574,21 @@
             },
             {
               "name": "filedOn",
-              "value": "2027-02-02"
-            },
-            {
-              "name": "receipt",
-              "value": "9271503348"
+              "value": "2026-02-20"
             }
           ],
           "result": {
             "name": "result",
             "value": {
-              "form": "F0103309",
+              "form": "J0302108",
               "period": "2026-Y",
+              "key": "$kyiv",
               "state": "FILED",
               "stateLabel": "подано",
-              "filedOn": "2027-02-02",
-              "receipt": "9271503348",
+              "filedOn": "2026-02-20",
               "filedBy": "MARK",
               "docState": "ORIGINAL",
-              "documents": [
-                "$y"
-              ],
+              "marked": true,
               "filings": 1
             }
           }
@@ -59265,7 +59240,7 @@
                   "cDocType": 0,
                   "cDocCnt": 2,
                   "state": "ORIGINAL",
-                  "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"J1201016.xsd\"><DECLARHEAD><TIN>38710018</TIN><C_DOC>J12</C_DOC><C_DOC_SUB>010</C_DOC_SUB><C_DOC_VER>16</C_DOC_VER><C_DOC_TYPE>0</C_DOC_TYPE><C_DOC_CNT>2</C_DOC_CNT><C_REG>26</C_REG><C_RAJ>50</C_RAJ><PERIOD_MONTH>3</PERIOD_MONTH><PERIOD_TYPE>1</PERIOD_TYPE><PERIOD_YEAR>2026</PERIOD_YEAR><C_STI_ORIG>2650</C_STI_ORIG><C_DOC_STAN>1</C_DOC_STAN><D_FILL>10042026</D_FILL><SOFTWARE>virno 0.23.0</SOFTWARE></DECLARHEAD><DECLARBODY><HFILL>06032026</HFILL><HNUM>2</HNUM><HNAMESEL>ТОВ «Тестова організація»</HNAMESEL><HNAMEBUY>ТОВ «Покупець»</HNAMEBUY><HKSEL>387100180126</HKSEL><HTINSEL>38710018</HTINSEL><HKS>1</HKS><HKBUY>410000070001</HKBUY><HTINBUY>41000007</HTINBUY><HKB>1</HKB><R04G11>3000.00</R04G11><R01G8>3000.00</R01G8><RXXXXG3S ROWNUM=\"1\">Товар</RXXXXG3S><RXXXXG4 ROWNUM=\"1\">1701</RXXXXG4><RXXXXG4S ROWNUM=\"1\">шт</RXXXXG4S><RXXXXG105_2S ROWNUM=\"1\">2009</RXXXXG105_2S><RXXXXG008 ROWNUM=\"1\">902</RXXXXG008><RXXXXG010 ROWNUM=\"1\">3000.00</RXXXXG010><HBOS>Іван ПЕТРЕНКО</HBOS><HKBOS>1234567890</HKBOS></DECLARBODY></DECLAR>",
+                  "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"J1201016.xsd\"><DECLARHEAD><TIN>38710018</TIN><C_DOC>J12</C_DOC><C_DOC_SUB>010</C_DOC_SUB><C_DOC_VER>16</C_DOC_VER><C_DOC_TYPE>0</C_DOC_TYPE><C_DOC_CNT>2</C_DOC_CNT><C_REG>26</C_REG><C_RAJ>50</C_RAJ><PERIOD_MONTH>3</PERIOD_MONTH><PERIOD_TYPE>1</PERIOD_TYPE><PERIOD_YEAR>2026</PERIOD_YEAR><C_STI_ORIG>2650</C_STI_ORIG><C_DOC_STAN>1</C_DOC_STAN><D_FILL>10042026</D_FILL><SOFTWARE>virno 0.24.0</SOFTWARE></DECLARHEAD><DECLARBODY><HFILL>06032026</HFILL><HNUM>2</HNUM><HNAMESEL>ТОВ «Тестова організація»</HNAMESEL><HNAMEBUY>ТОВ «Покупець»</HNAMEBUY><HKSEL>387100180126</HKSEL><HTINSEL>38710018</HTINSEL><HKS>1</HKS><HKBUY>410000070001</HKBUY><HTINBUY>41000007</HTINBUY><HKB>1</HKB><R04G11>3000.00</R04G11><R01G8>3000.00</R01G8><RXXXXG3S ROWNUM=\"1\">Товар</RXXXXG3S><RXXXXG4 ROWNUM=\"1\">1701</RXXXXG4><RXXXXG4S ROWNUM=\"1\">шт</RXXXXG4S><RXXXXG105_2S ROWNUM=\"1\">2009</RXXXXG105_2S><RXXXXG008 ROWNUM=\"1\">902</RXXXXG008><RXXXXG010 ROWNUM=\"1\">3000.00</RXXXXG010><HBOS>Іван ПЕТРЕНКО</HBOS><HKBOS>1234567890</HKBOS></DECLARBODY></DECLAR>",
                   "data": {
                     "code": "J1201016",
                     "values": {
@@ -63164,8 +63139,8 @@
       "x-since": "0.6.0",
       "examples": [
         {
-          "name": "Нічна зміна 20.11–21.11 з розбивкою за днями чеків — виручка кожного дня його датою",
-          "description": "Сценарій «Імпорт Z-звітів ПРРО — розпізнавання товарів, повторний імпорт без дублів, номер ПКО», крок 9",
+          "name": "13.11 Імпорт Z-звіту — чек 59,72, отримано 59,50",
+          "description": "Сценарій «Заокруглення готівки до 50 копійок у Z-звіті — різниця чека до 25 копійок, повернення заокруглено окремо», крок 4",
           "params": [
             {
               "name": "org",
@@ -63177,7 +63152,7 @@
             },
             {
               "name": "json",
-              "value": "[{\"prroFiscalNumber\":\"4000123456\",\"zFiscalNumber\":\"Z-3\",\"shiftNumber\":18,\n  \"openedAt\":\"2026-12-01T10:00:00Z\",\"closedAt\":\"2026-12-01T10:00:00Z\",\n  \"payments\":{\"cash\":\"150.00\"},\n  \"days\":[{\"date\":\"2026-11-20\",\"payments\":{\"cash\":\"100.00\"}},{\"date\":\"2026-11-21\",\"payments\":{\"cash\":\"50.00\"}}],\n  \"goods\":[{\"sku\":\"B-1\",\"name\":\"Товар Б\",\"qty\":\"2\",\"amount\":\"100.00\",\"rate\":\"20\",\"checkDate\":\"2026-11-20\"},\n           {\"sku\":\"B-1\",\"name\":\"Товар Б\",\"qty\":\"1\",\"amount\":\"50.00\",\"rate\":\"20\",\"checkDate\":\"2026-11-21\"}]}]"
+              "value": "[{\"prroFiscalNumber\":\"4000123456\",\"zFiscalNumber\":\"4\",\"closedAt\":\"2026-12-01T10:00:00Z\",\n  \"payments\":{\"cash\":\"59.50\",\"rounding\":\"-0.22\"},\n  \"goods\":[{\"sku\":\"\",\"name\":\"Кава мелена\",\"qty\":\"1\",\"amount\":\"59.72\",\"rate\":\"20\"}]}]"
             }
           ],
           "result": {
@@ -63186,31 +63161,30 @@
               "created": [
                 {
                   "index": 0,
-                  "id": "$retail.sales_report:ЗРП-000003:2026-11-21",
-                  "number": "ЗРП-000003",
-                  "date": "2026-11-21",
+                  "id": "$retail.sales_report:ЗРП-000004:2026-11-13",
+                  "number": "ЗРП-000004",
+                  "date": "2026-11-13",
                   "prroFiscalNumber": "4000123456",
-                  "zFiscalNumber": "Z-3",
+                  "zFiscalNumber": "4",
                   "status": "POSTED",
-                  "shiftNumber": 18,
-                  "cash": "150.00",
+                  "cash": "59.50",
                   "card": "0.00",
                   "other": "0.00",
-                  "sales": "150.00",
+                  "sales": "59.50",
                   "returns": "0.00",
-                  "goods": 2,
+                  "goods": 1,
                   "returnGoods": 0,
-                  "goodsTotal": "150.00",
+                  "goodsTotal": "59.72",
                   "returnGoodsTotal": "0.00"
                 }
               ],
               "skipped": [],
               "totals": {
                 "reports": 1,
-                "cash": "150.00",
+                "cash": "59.50",
                 "card": "0.00",
                 "other": "0.00",
-                "sales": "150.00",
+                "sales": "59.50",
                 "returns": "0.00"
               }
             }
@@ -65168,7 +65142,7 @@
               "openrpc": "1.4.1",
               "info": {
                 "title": "virno — JSON-RPC API",
-                "version": "0.23.0",
+                "version": "0.24.0",
                 "description": "Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.\n\nЗ чого почати: api.overview — поняття, конвенції, модулі й рецепти (кілька КБ); далі api.module {code}, api.method {name}, api.schema {ref}, api.search {query}, api.guide {topic}. Параметри — завжди об'єкт з іменованими полями; суми — рядки «1200.50»; дати — «РРРР-ММ-ДД»; тексти — українською."
               },
               "servers": [
@@ -65247,7 +65221,7 @@
               "/x-modules": 19,
               "/x-namespaces": 57,
               "/components/errors": 16,
-              "/components/schemas": 1593,
+              "/components/schemas": 1600,
               "/components/tags": 63,
               "/methods/0": 17,
               "/methods/1": 17,
@@ -66499,7 +66473,7 @@
             "name": "result",
             "value": {
               "status": "WAITING",
-              "currentVersion": "0.23.0",
+              "currentVersion": "0.24.0",
               "postponed": false,
               "mayChange": true
             }
@@ -73378,7 +73352,7 @@
           "result": {
             "name": "result",
             "value": {
-              "version": "0.23.0",
+              "version": "0.24.0",
               "dbPath": ":memory:",
               "modules": [
                 {
@@ -73828,7 +73802,7 @@
     {
       "name": "trade.customsDeclaration.fill",
       "summary": "Рядки митної декларації з товарів обраного надходження, ще не оформлених іншими деклараціями, без запису",
-      "description": "Замінює рядки митної декларації товарами надходження `receipt` (проведеного, імпортного) з кількістю, ще не оформленою іншими проведеними деклараціями, фактурною вартістю й ставкою ПДВ; кожен рядок називає надходження. Документ не записується.\n\nБудує рядки документа з даних обліку, не зберігаючи; записати й провести — doc.save {doc, post: true}.",
+      "description": "Заповнює рядки митної декларації товарами надходження `receipt` (проведеного, імпортного), лишаючи рядки інших надходжень того самого договору, з кількістю, ще не оформленою іншими проведеними деклараціями, фактурною вартістю й ставкою ПДВ; кожен рядок називає надходження. Документ не записується.\n\nБудує рядки документа з даних обліку, не зберігаючи; записати й провести — doc.save {doc, post: true}.",
       "tags": [
         {
           "$ref": "#/components/tags/trade"
@@ -73917,41 +73891,38 @@
       ],
       "examples": [
         {
-          "name": "«Заповнити за надходженням» (Alt+F) замінює рядки рядками надходження з вікна команди",
-          "description": "Сценарій «Митна декларація — рядки з надходження за вибором у рядку й командою «Заповнити»», крок 7",
+          "name": "МД-2 за Н-1 — решта 90 шт., 4 500 USD",
+          "description": "Сценарій «Той самий товар у двох надходженнях однієї митної декларації: залишок Н-1 до оформлення — 90 шт. і 4 500 USD, а не 40 шт.», крок 4",
           "params": [
             {
               "name": "receipt",
-              "value": "$import"
+              "value": "$n1"
             },
             {
               "name": "doc",
               "value": {
-                "header": {
-                  "counterparty": "$customs"
-                },
-                "tables": {
-                  "goods": [
-                    {
-                      "item": "$coffee",
-                      "invoiceValue": 10
-                    }
-                  ]
-                },
                 "type": "trade.customs_declaration",
                 "org": "$org",
-                "date": "2026-03-12"
+                "date": "2026-11-20",
+                "header": {
+                  "declarationNumber": "26UA1001500078172A",
+                  "counterparty": "$customs",
+                  "contract": "$customs_c"
+                },
+                "tables": {
+                  "goods": []
+                }
               }
             }
           ],
           "result": {
             "name": "result",
             "value": {
-              "id": "$id9",
+              "id": "$id4",
               "type": "trade.customs_declaration",
               "org": "$org",
               "number": "",
-              "date": "2026-03-12",
+              "date": "2026-11-20",
               "seq": 0,
               "status": "DRAFT",
               "deletionMark": false,
@@ -73959,12 +73930,15 @@
               "basedOn": null,
               "comment": "",
               "header": {
+                "declarationNumber": "26UA1001500078172A",
                 "counterparty": "$customs",
+                "contract": "$customs_c",
                 "customsAccount": "377",
-                "warehouse": "$wh",
+                "warehouse": "$wh1",
                 "currency": "$currency:USD",
                 "rate": "41.0000",
-                "counterparty$": "Київська митниця",
+                "counterparty$": "Митниця «Тестова»",
+                "contract$": "Митні платежі",
                 "customsAccount$": "Розрахунки з іншими дебіторами",
                 "warehouse$": "Основний склад",
                 "currency$": "USD Долар США",
@@ -73974,52 +73948,33 @@
               "tables": {
                 "goods": [
                   {
-                    "receipt": "$import",
-                    "item": "$coffee",
-                    "qty": "100.000",
-                    "invoiceValue": "200.00",
+                    "receipt": "$n1",
+                    "item": "$drill",
+                    "qty": "90.000",
+                    "invoiceValue": "4500.00",
                     "vatRate": "20",
                     "derivedValues": {
-                      "receipt": "$import",
-                      "qty": "100.000",
+                      "receipt": "$n1",
+                      "qty": "90.000",
                       "vatRate": "20"
                     },
-                    "customsValue": "8200.00",
+                    "customsValue": "184500.00",
                     "duty": "0.00",
-                    "vatBase": "8200.00",
-                    "vat": "1640.00",
-                    "receipt$": "Надходження товарів і послуг НТ-000001 від 10.03.2026",
-                    "item$": "Кава в зернах",
+                    "vatBase": "184500.00",
+                    "vat": "36900.00",
+                    "receipt$": "Надходження товарів і послуг НТ-000001 від 05.11.2026",
+                    "item$": "Дриль",
                     "vatRate$": "20%"
-                  },
-                  {
-                    "receipt": "$import",
-                    "item": "$corn",
-                    "qty": "50.000",
-                    "invoiceValue": "150.00",
-                    "vatRate": "14",
-                    "derivedValues": {
-                      "receipt": "$import",
-                      "qty": "50.000",
-                      "vatRate": "14"
-                    },
-                    "customsValue": "6150.00",
-                    "duty": "0.00",
-                    "vatBase": "6150.00",
-                    "vat": "861.00",
-                    "receipt$": "Надходження товарів і послуг НТ-000001 від 10.03.2026",
-                    "item$": "Кукурудза зернова",
-                    "vatRate$": "14%"
                   }
                 ]
               },
               "totals": {
-                "customsValue": "14350.00",
+                "customsValue": "184500.00",
                 "duty": "0.00",
                 "excise": "0.00",
-                "vatBase": "14350.00",
-                "vat": "2501.00",
-                "total": "2501.00"
+                "vatBase": "184500.00",
+                "vat": "36900.00",
+                "total": "36900.00"
               },
               "parties": [
                 {
@@ -74031,7 +73986,7 @@
                   "side": null,
                   "settles": true,
                   "id": "$customs",
-                  "name": "Київська митниця"
+                  "name": "Митниця «Тестова»"
                 }
               ],
               "typeLabel": "Митна декларація (імпорт)",
@@ -74039,7 +73994,7 @@
               "warnings": [
                 {
                   "field": "rate",
-                  "message": "Курс НБУ валюти USD на 12.03.2026 не завантажено: митну вартість перераховано за останнім відомим курсом 41,0000 від 01.03.2026. Задайте курс НБУ на дату 12.03.2026 у розділі «Банк і каса» → «Курси валют».",
+                  "message": "Курс НБУ валюти USD на 20.11.2026 не завантажено: митну вартість перераховано за останнім відомим курсом 41,0000 від 01.11.2026. Задайте курс НБУ на дату 20.11.2026 у розділі «Банк і каса» → «Курси валют».",
                   "code": "trade.customs_rate_stale",
                   "fix": {
                     "kind": "ACTION",
@@ -77041,8 +76996,8 @@
           }
         },
         {
-          "name": "План — переплата 2 000, штрафу немає",
-          "description": "Сценарій «Уточнюючий розрахунок: р. 18.2 введено 1 000,50 — у файлі 1 001 (цілі гривні, половина від нуля)», крок 17",
+          "name": "Після першого УР уточнювати нічого — рядок 15 подано −3 000 / −600",
+          "description": "Сценарій «Другий УР за місяць із рядком 15: графа 4 рядка 15.1 — графа 5 першого УР (−3 000 / −600), різниця −1 500 / −300», крок 15",
           "params": [
             {
               "name": "org",
@@ -77057,24 +77012,25 @@
             "name": "result",
             "value": {
               "period": "2026-09",
-              "date": "2026-11-10",
+              "date": "2026-11-05",
               "deadline": "2026-10-20",
-              "action": "CORRECTION",
+              "action": "NONE",
               "filed": {
-                "source": "DECLARATION",
-                "fileName": "26500012345678J0200126100000000110920262650.xml",
-                "filedAt": "2026-10-15"
+                "source": "CORRECTION",
+                "fileName": "26500012345678J0217026300000000111120262650.xml",
+                "document": "$ur1",
+                "filedAt": "2026-11-05"
               },
               "lines": [
                 {
                   "code": "1.1",
                   "label": "Операції на митній території України, що оподатковуються за основною ставкою",
-                  "baseBefore": "60000.00",
-                  "baseAfter": "50000.00",
-                  "baseDiff": "-10000.00",
-                  "vatBefore": "12000.00",
-                  "vatAfter": "10000.00",
-                  "vatDiff": "-2000.00"
+                  "baseBefore": "100000.00",
+                  "baseAfter": "100000.00",
+                  "baseDiff": "0.00",
+                  "vatBefore": "20000.00",
+                  "vatAfter": "20000.00",
+                  "vatDiff": "0.00"
                 },
                 {
                   "code": "1.2",
@@ -77098,7 +77054,7 @@
                 }
               ],
               "underpayment": "0.00",
-              "overpayment": "2000.00",
+              "overpayment": "0.00",
               "carryDiff": "0.00",
               "carryMode": "NONE",
               "routedAmount": "0.00",
@@ -77108,11 +77064,11 @@
               "penaltyNote": "Податкові зобов'язання не занижено: штраф не нараховується",
               "interestForecast": "0.00",
               "paymentShortfall": "0.00",
-              "unpaidLiabilities": "3000.00",
-              "liabilityReduction": "2000.00",
+              "unpaidLiabilities": "0.00",
+              "liabilityReduction": "0.00",
               "seaAmount": "0.00",
-              "alreadyCorrected": false,
-              "basis": "декларація за вересень 2026, подана 15.10.2026",
+              "alreadyCorrected": true,
+              "basis": "уточнюючий розрахунок УР-000001 від 05.11.2026",
               "notes": [],
               "d2": []
             },
@@ -80806,13 +80762,14 @@
                 "contract": "$usd_c",
                 "derivedValues": {
                   "supplierDate": "2026-10-05",
-                  "registrationDate": "2026-10-07"
+                  "registrationState": "NOT_REGISTERED"
                 },
                 "supplierDate": "2026-10-05",
-                "registrationDate": "2026-10-07",
+                "registrationState": "NOT_REGISTERED",
                 "counterparty$": "ТОВ «Імпорт-Трейд»",
                 "contract$": "Договір постачання № 12-USD",
                 "purchase$": "Надходження товарів і послуг НТ-000001 від 05.10.2026",
+                "registrationState$": "Не зареєстровано",
                 "counterparty$role": "SUPPLIER",
                 "counterparty$role$": "Постачальник"
               },
@@ -81844,6 +81801,7 @@
                       "daysLeft": 5,
                       "daysLate": 0,
                       "penalty": "0.00",
+                      "penaltyByScale": null,
                       "external": false
                     }
                   },
@@ -84006,6 +83964,21 @@
             },
             "then": {
               "$ref": "#/components/schemas/doc:hr.salary_change"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "hr.allowance_order"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "$ref": "#/components/schemas/doc:hr.allowance_order"
             }
           },
           {
@@ -103114,6 +103087,9 @@
             "description": "Penalty for a registered document, or a forecast as of today for a pending one.",
             "$ref": "#/components/schemas/Amount"
           },
+          "penaltyByScale": {
+            "$ref": "#/components/schemas/field:penaltyByScale"
+          },
           "regNumber": {
             "type": [
               "string",
@@ -105298,6 +105274,9 @@
               "null"
             ],
             "format": "date"
+          },
+          "platformIncomeNote": {
+            "$ref": "#/components/schemas/field:platformIncomeNote"
           }
         },
         "required": [
@@ -105828,7 +105807,7 @@
         ]
       },
       "FinanceInterestSegment": {
-        "description": "Days `[from, to]` of an equal base, rate and year base.",
+        "description": "Days `[from, to]` of an equal base, rate and year base, or the days of an interest period of\nthe constant periodic rate.",
         "type": "object",
         "properties": {
           "from": {
@@ -105840,11 +105819,11 @@
             "format": "date"
           },
           "days": {
-            "description": "Days of the segment under the day count (30/360 gives the 31st a weight of 0 and counts the\nend of February up to 30).",
+            "description": "Days of the segment by the day count (30/360 weighs the 31st 0, the end of February up\nto 30); calendar days for the constant periodic rate.",
             "$ref": "#/components/schemas/FinanceBaseDays"
           },
           "base": {
-            "description": "The principal the interest is charged on.",
+            "description": "The principal the interest is charged on: of the days, for the constant periodic rate —\nat the start of the interest period.",
             "$ref": "#/components/schemas/Amount"
           },
           "rate": {
@@ -105852,8 +105831,26 @@
             "$ref": "#/components/schemas/Percent"
           },
           "yearDays": {
-            "description": "Days in the year of the base.",
-            "$ref": "#/components/schemas/FinanceBaseDays"
+            "description": "Days in the year of the base: the interest is base × rate / 100 × days / year days.\n`None` — the constant periodic rate: the interest of a period is base × rate / 100 / 12.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FinanceBaseDays"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periodDays": {
+            "description": "Days of the whole interest period of the constant periodic rate: a part of it accrues days /\nperiod days of its interest. `None`: the interest of days.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FinanceBaseDays"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "amount": {
             "description": "The interest of the segment rounded to a kopeck.",
@@ -105871,6 +105868,7 @@
           "base",
           "rate",
           "yearDays",
+          "periodDays",
           "amount",
           "overdue"
         ]
@@ -107141,6 +107139,13 @@
           "cr": {
             "description": "Line of the credit part of the balance.",
             "type": "string"
+          },
+          "nonCurrent": {
+            "description": "Line of the part of the balance to be written off later than twelve months after the\nbalance date, by the schedule of the deferral object (39; НП(С)БО 1 розд. I п. 3).",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "sub": {
             "anyOf": [
@@ -111259,6 +111264,25 @@
                 ],
                 "title": "Територія бойових дій / окупації по"
               },
+              "combatRelief": {
+                "x-enumLabels": {
+                  "SINGLE_TAX_AND_LEVY": "Єдиний податок і військовий збір",
+                  "SINGLE_TAX": "Лише єдиний податок",
+                  "MILITARY_LEVY": "Лише військовий збір"
+                },
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "SINGLE_TAX_AND_LEVY",
+                  "SINGLE_TAX",
+                  "MILITARY_LEVY",
+                  null
+                ],
+                "title": "Не сплачується на території бойових дій",
+                "description": "Групи 1–2 за ці місяці мають право не сплачувати єдиний податок і військовий збір (п. 11 підрозд. 8, пп. 1.12 п. 16¹ підрозд. 10 розд. XX ПКУ). Місяці, за які ви податок сплачуєте, у період не включайте"
+              },
               "vatPeriod": {
                 "x-enumLabels": {
                   "MONTH": "Календарний місяць (п. 202.1 ПКУ)",
@@ -112983,7 +113007,7 @@
                         "null"
                       ],
                       "title": "VIN / IMEI",
-                      "description": "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому. Потрапляють у податкову накладну (пп. «е» п. 201.1 ПКУ)",
+                      "description": "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому; кілька IMEI одного телефона — через «/». Потрапляють у податкову накладну (пп. «е» п. 201.1 ПКУ)",
                       "x-visibleWhen": {
                         "field": "unitCodesShown",
                         "in": [
@@ -113429,6 +113453,68 @@
                 "title": "Переплату зараховано в аванс",
                 "description": "Покупець уже заплатив більше за нову ціну, і сторони документально зарахували переплату в оплату наступних поставок: переплата стає авансом одержаним, тією ж датою — податкова накладна на аванс (п. 187.1 «а» ПКУ) і розрахунок коригування. Без позначки переплата — борг перед покупцем до її повернення, розрахунок коригування складається датою повернення"
               },
+              "equivalentDifference": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "title": "Різниця курсу еквівалента ціни",
+                "description": "Договір у гривні, ціна — в еквіваленті валюти, оплата — за курсом дня платежу: різниця між відвантаженням і оплатою — інший операційний дохід (Дт 361 Кт 719) або витрати (Дт 949 Кт 361) на дату оплати, а не дохід від реалізації. Документ складають датою оплати, до документа оплати"
+              },
+              "equivalentRateShipment": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Курс на дату реалізації",
+                "description": "Курс, за яким ціну перераховано у відвантаженні. Порожньо — курс НБУ на дату реалізації",
+                "x-visibleWhen": {
+                  "field": "equivalentDifference",
+                  "in": [
+                    "true"
+                  ]
+                }
+              },
+              "equivalentRatePayment": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Курс на дату оплати",
+                "description": "Курс, за яким покупець платить за договором. Порожньо — курс НБУ на дату документа",
+                "x-visibleWhen": {
+                  "field": "equivalentDifference",
+                  "in": [
+                    "true"
+                  ]
+                }
+              },
+              "equivalentPaid": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Amount"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Сплачено, грн",
+                "description": "Сума оплати з ПДВ, якщо покупець платить частинами: різниця рахується лише на оплачену частину. Порожньо — оплачено всю реалізацію",
+                "x-visibleWhen": {
+                  "field": "equivalentDifference",
+                  "in": [
+                    "true"
+                  ]
+                }
+              },
               "basis": {
                 "type": [
                   "string",
@@ -113748,6 +113834,15 @@
                 "readOnly": true,
                 "x-hidden": true
               },
+              "sellerNonresident": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "title": "Продавець — нерезидент",
+                "readOnly": true,
+                "x-hidden": true
+              },
               "personProperty": {
                 "$ref": "#/components/schemas/field:personProperty"
               },
@@ -113762,6 +113857,68 @@
               },
               "marketValue": {
                 "$ref": "#/components/schemas/field:marketValue"
+              },
+              "treatyExemption": {
+                "$ref": "#/components/schemas/field:treatyExemption"
+              },
+              "residenceCertificateCountry": {
+                "$ref": "#/components/schemas/field:residenceCertificateCountry"
+              },
+              "residenceCertificateDate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Дата довідки про резидентство",
+                "x-visibleWhen": {
+                  "field": "treatyExemption",
+                  "in": [
+                    "true"
+                  ]
+                }
+              },
+              "sellerPaidTaxes": {
+                "$ref": "#/components/schemas/field:sellerPaidTaxes"
+              },
+              "sellerTaxPaymentDate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Дата платежу продавця",
+                "x-visibleWhen": {
+                  "field": "sellerPaidTaxes",
+                  "in": [
+                    "true"
+                  ]
+                }
+              },
+              "sellerTaxPaymentNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "title": "Номер платежу продавця",
+                "x-visibleWhen": {
+                  "field": "sellerPaidTaxes",
+                  "in": [
+                    "true"
+                  ]
+                }
+              },
+              "sellerPaidPdfo": {
+                "$ref": "#/components/schemas/field:sellerPaidPdfo"
+              },
+              "sellerPaidMilitaryLevy": {
+                "$ref": "#/components/schemas/field:sellerPaidMilitaryLevy"
               },
               "sellerIncome": {
                 "$ref": "#/components/schemas/field:sellerIncome"
@@ -115625,7 +115782,7 @@
                         }
                       ],
                       "title": "Надходження товарів",
-                      "description": "Надходження імпортних товарів рядка: до собівартості його партії належать мито й акциз. Якщо не змінено вручну — надходження першого рядка",
+                      "description": "Надходження імпортних товарів рядка: до собівартості його партії належать мито й акциз. Одна декларація — надходження одного зовнішньоекономічного договору. Якщо не змінено вручну — надходження першого рядка",
                       "x-choice": true,
                       "x-required": "POST"
                     },
@@ -117746,6 +117903,39 @@
                     },
                     "expenseItem": {
                       "$ref": "#/components/schemas/field:expenseItem-2"
+                    },
+                    "aboveNormReason": {
+                      "x-enumLabels": {
+                        "DEFECT": "Брак",
+                        "SPOILAGE": "Псування",
+                        "ACCIDENT": "Аварія",
+                        "OPERATOR_ERROR": "Помилка оператора",
+                        "TECHNOLOGY_BREACH": "Порушення технології",
+                        "OTHER": "Інша причина"
+                      },
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "DEFECT",
+                        "SPOILAGE",
+                        "ACCIDENT",
+                        "OPERATOR_ERROR",
+                        "TECHNOLOGY_BREACH",
+                        "OTHER",
+                        null
+                      ],
+                      "title": "Понад норму: причина",
+                      "description": "Заповніть, лише якщо підприємство визнало витрату рядка наднормативною: закриття місяця віднесе її на собівартість реалізації (901), а не до собівартості продукту. Перевитрата проти специфікації без позначки лишається в собівартості продукту"
+                    },
+                    "aboveNormNote": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "title": "Понад норму: пояснення",
+                      "description": "Обставини; обов'язково для причини «Інша причина»"
                     },
                     "amountEstimate": {
                       "anyOf": [
@@ -119869,6 +120059,18 @@
                 ],
                 "title": "Продажі: інша форма"
               },
+              "salesRounding": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Amount"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Продажі: заокруглення готівки",
+                "description": "Зі знаком, як у Z-звіті: отримано готівкою мінус сума чеків до заокруглення (−0,01 — отримано менше). Рядки продажу — до заокруглення; різниця — на 719 або 949"
+              },
               "returnsCash": {
                 "anyOf": [
                   {
@@ -119901,6 +120103,18 @@
                   }
                 ],
                 "title": "Повернення: інша форма"
+              },
+              "returnsRounding": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Amount"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Повернення: заокруглення готівки",
+                "description": "Зі знаком: видано готівкою мінус сума чеків повернення до заокруглення"
               },
               "serviceIn": {
                 "anyOf": [
@@ -119966,6 +120180,9 @@
                 "title": "Договір",
                 "description": "Договір «Роздрібна торгівля» з контрагентом «Неплатник»",
                 "x-choice": true
+              },
+              "unitCodesShown": {
+                "$ref": "#/components/schemas/field:unitCodesShown"
               },
               "analytics": {
                 "$ref": "#/components/schemas/field:analytics"
@@ -120059,6 +120276,12 @@
                     "checkDate": {
                       "$ref": "#/components/schemas/field:checkDate"
                     },
+                    "unitCodes": {
+                      "$ref": "#/components/schemas/field:unitCodes-2"
+                    },
+                    "unitCodesConfirmed": {
+                      "$ref": "#/components/schemas/field:unitCodesConfirmed"
+                    },
                     "sale": {
                       "anyOf": [
                         {
@@ -120102,6 +120325,12 @@
                     },
                     "checkDate": {
                       "$ref": "#/components/schemas/field:checkDate"
+                    },
+                    "unitCodes": {
+                      "$ref": "#/components/schemas/field:unitCodes-2"
+                    },
+                    "unitCodesConfirmed": {
+                      "$ref": "#/components/schemas/field:unitCodesConfirmed"
                     },
                     "saleDate": {
                       "anyOf": [
@@ -120260,6 +120489,30 @@
                         }
                       ],
                       "title": "Повернення: інша форма"
+                    },
+                    "salesRounding": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Amount"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Продажі: заокруглення готівки",
+                      "description": "Заокруглення готівки в чеках продажу цього дня, зі знаком"
+                    },
+                    "returnsRounding": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Amount"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Повернення: заокруглення готівки",
+                      "description": "Заокруглення готівки в чеках повернення цього дня, зі знаком"
                     }
                   },
                   "additionalProperties": true
@@ -124076,7 +124329,18 @@
                 "description": "Розраховується: сума валюти × курс купівлі"
               },
               "nbuRate": {
-                "$ref": "#/components/schemas/field:nbuRate"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Курс НБУ",
+                "description": "Курс НБУ валюти на дату зарахування валюти",
+                "readOnly": true,
+                "x-computed": true
               },
               "nbuAmount": {
                 "anyOf": [
@@ -124116,6 +124380,38 @@
                   }
                 ],
                 "title": "Комісія банку, грн"
+              },
+              "settlementDate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Дата зарахування",
+                "description": "Порожньо — того самого дня, що й списання гривні. Інша дата: до неї гривня — в дорозі (рахунок 333), валюта й результат купівлі — за курсом НБУ дати зарахування"
+              },
+              "inTransit": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "title": "Кошти ще не зараховано",
+                "description": "Проводиться лише списання гривні (Дт 333 Кт 311). Коли банк зарахує валюту, зніміть позначку і вкажіть дату зарахування"
+              },
+              "commissionChargeDate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Дата утримання комісії",
+                "description": "За документом банку, коли гривню списано й валюту зараховано різними днями. День списання гривні — Дт 92 Кт 311; пізніший день — із суми в дорозі, Дт 92 Кт 333"
               },
               "expenseItem": {
                 "x-ref": {
@@ -124304,7 +124600,18 @@
                 "description": "Розраховується: сума валюти × курс продажу"
               },
               "nbuRate": {
-                "$ref": "#/components/schemas/field:nbuRate"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Курс НБУ",
+                "description": "Курс НБУ валюти на дату зарахування гривні",
+                "readOnly": true,
+                "x-computed": true
               },
               "nbuAmount": {
                 "anyOf": [
@@ -124344,6 +124651,38 @@
                   }
                 ],
                 "title": "Комісія банку, грн"
+              },
+              "settlementDate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Дата зарахування",
+                "description": "Порожньо — того самого дня, що й списання валюти. Інша дата: до неї валюта — в дорозі (рахунок 334), на цю дату визначається курсова різниця (714 / 945) і результат продажу"
+              },
+              "inTransit": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "title": "Кошти ще не зараховано",
+                "description": "Проводиться лише списання валюти (Дт 334 Кт 312). Коли банк зарахує гривню, зніміть позначку і вкажіть дату зарахування"
+              },
+              "commissionChargeDate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Дата утримання комісії",
+                "description": "За документом банку, коли валюту списано й гривню зараховано різними днями. День списання валюти — Дт 92 Кт 311; пізніший день — із суми в дорозі, Дт 92 Кт 334"
               },
               "incomeItem": {
                 "x-ref": {
@@ -124591,7 +124930,7 @@
                   }
                 ],
                 "title": "Використання придбання",
-                "description": "Порожнє — лише в оподатковуваних операціях, податковий кредит повністю. Для операцій, що не є об'єктом оподаткування (послуги з місцем постачання за межами України, пп. «а» п. 198.5 ПКУ), або змішаного використання (оренда офісу, зв'язок, програмне забезпечення компанії з експортом послуг — ст. 199 ПКУ) нараховуються ПЗ за п. 198.5, 199.1 ПКУ: Дт 949 Кт 641 (ПДВ; за схемою витрат «Класи 8 і 9» — Дт 84 Кт 641 з подальшим списанням на 949), «Сформувати ПН» складає зведену ПН типу 08 (для звільнених операцій — 09) останнім днем місяця",
+                "description": "Порожнє — лише в оподатковуваних операціях, податковий кредит повністю. Для операцій, що не є об'єктом оподаткування (послуги з місцем постачання за межами України, пп. «а» п. 198.5 ПКУ), або змішаного використання (оренда офісу, зв'язок, програмне забезпечення компанії з експортом послуг — ст. 199 ПКУ) нараховуються ПЗ за п. 198.5, 199.1 ПКУ: Дт 949 Кт 641 (ПДВ; за схемою витрат «Класи 8 і 9» — Дт 84 Кт 641 з подальшим списанням на 949), «Сформувати ПН» складає зведену ПН типу 08 (для звільнених операцій — 09; якщо є і ті, і ті — дві ПН) останнім днем місяця",
                 "x-visibleWhen": {
                   "field": "reasonType",
                   "in": [
@@ -125176,7 +125515,28 @@
                   }
                 ],
                 "title": "Дата реєстрації в ЄРПН",
-                "description": "Поки документ не записано — дата документа; потім — та, що записана. Період податкового кредиту — це дата документа: ПН, зареєстровану в строк у наступному місяці, можна провести місяцем складення, а зареєстровану із запізненням — не раніше реєстрації"
+                "description": "З квитанції або витягу з ЄРПН; порожньо, поки накладну не зареєстровано. Період податкового кредиту — це дата документа: ПН, зареєстровану в строк у наступному місяці, можна провести місяцем складення, а зареєстровану із запізненням — не раніше реєстрації"
+              },
+              "registrationState": {
+                "x-enumLabels": {
+                  "NOT_REGISTERED": "Не зареєстровано",
+                  "REGISTERED": "Зареєстровано",
+                  "SUSPENDED": "Реєстрацію зупинено",
+                  "REFUSED": "У реєстрації відмовлено"
+                },
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "NOT_REGISTERED",
+                  "REGISTERED",
+                  "SUSPENDED",
+                  "REFUSED",
+                  null
+                ],
+                "title": "Стан в ЄРПН",
+                "description": "Податковий кредит дає лише зареєстрована накладна (п. 198.6 ПКУ). Поки її не зареєстровано, документ проводиться без кредиту: ПДВ залишається на рахунку 644. Коли вказати «Дату реєстрації в ЄРПН», стан стане «Зареєстровано»"
               },
               "suspendedFrom": {
                 "$ref": "#/components/schemas/field:suspendedFrom"
@@ -125188,7 +125548,7 @@
                   }
                 ],
                 "title": "Використання придбання",
-                "description": "Порожнє — лише в оподатковуваних операціях, податковий кредит повністю. Для операцій, що не є об'єктом оподаткування (послуги з місцем постачання за межами України, пп. «а» п. 198.5 ПКУ), або змішаного використання (оренда офісу, зв'язок, програмне забезпечення компанії з експортом послуг — ст. 199 ПКУ) нараховуються ПЗ за п. 198.5, 199.1 ПКУ: Дт 949 Кт 641 (ПДВ; за схемою витрат «Класи 8 і 9» — Дт 84 Кт 641 з подальшим списанням на 949), «Сформувати ПН» складає зведену ПН типу 08 (для звільнених операцій — 09) останнім днем місяця"
+                "description": "Порожнє — лише в оподатковуваних операціях, податковий кредит повністю. Для операцій, що не є об'єктом оподаткування (послуги з місцем постачання за межами України, пп. «а» п. 198.5 ПКУ), або змішаного використання (оренда офісу, зв'язок, програмне забезпечення компанії з експортом послуг — ст. 199 ПКУ) нараховуються ПЗ за п. 198.5, 199.1 ПКУ: Дт 949 Кт 641 (ПДВ; за схемою витрат «Класи 8 і 9» — Дт 84 Кт 641 з подальшим списанням на 949), «Сформувати ПН» складає зведену ПН типу 08 (для звільнених операцій — 09; якщо є і ті, і ті — дві ПН) останнім днем місяця"
               },
               "unitCodesShown": {
                 "$ref": "#/components/schemas/field:unitCodesShown"
@@ -125253,6 +125613,22 @@
                       ],
                       "title": "Придбання необоротних активів",
                       "description": "«+» у графі 5 т. 2.1 (3.2 т. 2.2) Д1"
+                    },
+                    "asset": {
+                      "x-ref": {
+                        "kind": "CATALOG",
+                        "type": "fixed_asset"
+                      },
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Необоротний актив",
+                      "description": "Для авансу за необоротний актив: картка майбутнього об'єкта. ПЗ за ст. 199 ПКУ йдуть у його первісну вартість (Дт 15 Кт 641), а не у витрати. ПН на підставі надходження необоротних активів бере активи з нього"
                     }
                   },
                   "additionalProperties": true
@@ -126155,7 +126531,7 @@
                           "type": "null"
                         }
                       ],
-                      "title": "Зведена ПН (тип 08, код 2)",
+                      "title": "Зведена ПН (тип 08 чи 09, код 2)",
                       "readOnly": true
                     },
                     "vatRate": {
@@ -126568,6 +126944,15 @@
                 "readOnly": true,
                 "x-hidden": true
               },
+              "sellerNonresident": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "title": "Продавець — нерезидент",
+                "readOnly": true,
+                "x-hidden": true
+              },
               "personProperty": {
                 "$ref": "#/components/schemas/field:personProperty"
               },
@@ -126582,6 +126967,68 @@
               },
               "marketValue": {
                 "$ref": "#/components/schemas/field:marketValue"
+              },
+              "treatyExemption": {
+                "$ref": "#/components/schemas/field:treatyExemption"
+              },
+              "residenceCertificateCountry": {
+                "$ref": "#/components/schemas/field:residenceCertificateCountry"
+              },
+              "residenceCertificateDate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Дата довідки про резидентство",
+                "x-visibleWhen": {
+                  "field": "treatyExemption",
+                  "in": [
+                    "true"
+                  ]
+                }
+              },
+              "sellerPaidTaxes": {
+                "$ref": "#/components/schemas/field:sellerPaidTaxes"
+              },
+              "sellerTaxPaymentDate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Дата платежу продавця",
+                "x-visibleWhen": {
+                  "field": "sellerPaidTaxes",
+                  "in": [
+                    "true"
+                  ]
+                }
+              },
+              "sellerTaxPaymentNumber": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "title": "Номер платежу продавця",
+                "x-visibleWhen": {
+                  "field": "sellerPaidTaxes",
+                  "in": [
+                    "true"
+                  ]
+                }
+              },
+              "sellerPaidPdfo": {
+                "$ref": "#/components/schemas/field:sellerPaidPdfo"
+              },
+              "sellerPaidMilitaryLevy": {
+                "$ref": "#/components/schemas/field:sellerPaidMilitaryLevy"
               },
               "sellerIncome": {
                 "$ref": "#/components/schemas/field:sellerIncome"
@@ -131042,6 +131489,15 @@
                       ],
                       "title": "Причина неявок"
                     },
+                    "idleOverpayment": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/enum:overpaymentDecision-or-idleOverpayment"
+                        }
+                      ],
+                      "title": "Переплата за дні простою",
+                      "description": "Заповнюється, коли табель з простоєм проведено після розрахунку зарплати місяця: оклад за ці дні вже нараховано, а належить оплата простою (ст. 113 КЗпП). «Утримується за згодою працівника» — наступна зарплата сторнує оклад і нараховує простій; «Залишено працівникові» — сума лишається. Порожньо — зарплата лише показує розрахунок"
+                    },
                     "manual": {
                       "type": [
                         "boolean",
@@ -132809,6 +133265,49 @@
                   },
                   "additionalProperties": true
                 }
+              },
+              "executorDebts": {
+                "type": "array",
+                "title": "Заборгованість за розрахунком виконавця (аліменти)",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "asOf": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Станом на",
+                      "description": "Дата, на яку виконавець обчислив заборгованість: з наступного місяця (станом на 1-ше число — з цього самого місяця) програма виходить із цієї суми, а не з власного підрахунку за попередні місяці",
+                      "x-required": "POST"
+                    },
+                    "debtAmount": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Amount"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Сума заборгованості",
+                      "description": "За розрахунком виконавця; 0,00 — заборгованості немає"
+                    },
+                    "executorDocument": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "title": "Документ виконавця (номер, дата)",
+                      "description": "Розрахунок заборгованості зі сплати аліментів (Закон № 1404-VIII, ст. 71)"
+                    }
+                  },
+                  "additionalProperties": true
+                }
               }
             }
           }
@@ -132937,6 +133436,20 @@
                 "readOnly": true,
                 "x-computed": true
               },
+              "breakPay": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Amount"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Оплата перерви",
+                "description": "Рахується: сума рядків таблиці «Оплата щорічної перерви гіг-спеціаліста»; ПДФО 18 %, без ЄСВ",
+                "readOnly": true,
+                "x-computed": true
+              },
               "pdfo": {
                 "anyOf": [
                   {
@@ -133056,7 +133569,7 @@
                   }
                 ],
                 "title": "До виплати",
-                "description": "Рахується: сума винагороди мінус ПДФО і військовий збір",
+                "description": "Рахується: сума винагороди й оплати перерви мінус ПДФО і військовий збір",
                 "readOnly": true,
                 "x-computed": true
               }
@@ -133113,6 +133626,62 @@
                     },
                     "amount": {
                       "$ref": "#/components/schemas/field:amount-3"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "breaks": {
+                "type": "array",
+                "title": "Оплата щорічної перерви гіг-спеціаліста",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "dateFrom": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "З",
+                      "x-required": "POST"
+                    },
+                    "dateTo": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "По",
+                      "x-required": "POST"
+                    },
+                    "days": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "title": "Днів",
+                      "description": "Робочі дні перерви за календарем; змініть, якщо гіг-контракт рахує їх інакше",
+                      "x-required": "POST"
+                    },
+                    "amount": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Amount"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Сума",
+                      "description": "За умовами гіг-контракту (ч. 7 ст. 21 Закону № 1667-IX)",
+                      "x-required": "POST"
                     }
                   },
                   "additionalProperties": true
@@ -133851,6 +134420,199 @@
         ],
         "x-printForms": [
           "hr.salary_change_order",
+          "generic_document"
+        ]
+      },
+      "doc:hr.allowance_order": {
+        "type": "object",
+        "title": "Призначення / припинення доплати",
+        "description": "Тіло документа «Призначення / припинення доплати» для doc.save і doc.recalculate {doc}; обов'язкові для проведення поля — x-required: POST (api.schema з purpose: POST робить їх required)",
+        "required": [
+          "type",
+          "org",
+          "date"
+        ],
+        "properties": {
+          "type": {
+            "const": "hr.allowance_order"
+          },
+          "id": {
+            "$ref": "#/components/schemas/type:Id-or-null"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "number": {
+            "$ref": "#/components/schemas/field:number"
+          },
+          "date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "comment": {
+            "$ref": "#/components/schemas/field:comment"
+          },
+          "basedOn": {
+            "$ref": "#/components/schemas/type:Id-or-null"
+          },
+          "version": {
+            "$ref": "#/components/schemas/field:version"
+          },
+          "header": {
+            "type": "object",
+            "properties": {
+              "basis": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "title": "Підстава",
+                "description": "Колективний договір, положення про оплату праці, подання керівника підрозділу (ст. 97 КЗпП)"
+              }
+            },
+            "title": "Шапка",
+            "additionalProperties": true
+          },
+          "tables": {
+            "type": "object",
+            "title": "Табличні частини",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "title": "Працівники",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "employee": {
+                      "$ref": "#/components/schemas/field:employee"
+                    },
+                    "operation": {
+                      "x-enumLabels": {
+                        "ASSIGN": "Встановити",
+                        "STOP": "Припинити"
+                      },
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "ASSIGN",
+                        "STOP",
+                        null
+                      ],
+                      "title": "Операція",
+                      "default": "ASSIGN",
+                      "x-required": "POST"
+                    },
+                    "accrualKind": {
+                      "x-ref": {
+                        "kind": "CATALOG",
+                        "type": "payroll.accrual_kind"
+                      },
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Вид нарахування",
+                      "x-choice": true,
+                      "x-required": "POST"
+                    },
+                    "percent": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Decimal"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Відсоток",
+                      "description": "Відсоток посадового окладу. Зазначте або відсоток, або суму на місяць",
+                      "x-semantic": "PERCENT",
+                      "x-visibleWhen": {
+                        "field": "operation",
+                        "in": [
+                          "ASSIGN"
+                        ]
+                      }
+                    },
+                    "amount": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Amount"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Сума на місяць",
+                      "x-visibleWhen": {
+                        "field": "operation",
+                        "in": [
+                          "ASSIGN"
+                        ]
+                      }
+                    },
+                    "dateFrom": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "З",
+                      "description": "Припинення: перший день без доплати",
+                      "x-required": "POST"
+                    },
+                    "dateTo": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "По",
+                      "description": "Останній день; порожньо — до припинення чи зміни іншим наказом",
+                      "x-visibleWhen": {
+                        "field": "operation",
+                        "in": [
+                          "ASSIGN"
+                        ]
+                      }
+                    },
+                    "fullMonth": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ],
+                      "title": "Повна сума за неповний місяць",
+                      "description": "Типово доплата за неповний місяць — пропорційно відпрацьованим дням; повна сума — лише якщо так сказано в наказі",
+                      "default": false,
+                      "x-visibleWhen": {
+                        "field": "operation",
+                        "in": [
+                          "ASSIGN"
+                        ]
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "x-module": "payroll",
+        "x-postable": true,
+        "x-printForms": [
+          "hr.allowance_order_print",
           "generic_document"
         ]
       },
@@ -140592,6 +141354,7 @@
                 "x-enumLabels": {
                   "DIVIDENDS": "Виплата дивідендів",
                   "INTEREST_NONRESIDENT_RELATED": "Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ)",
+                  "INTEREST_OTHER": "Проценти особі, яка не є резидентом Дія Сіті на особливих умовах: резиденту України, крім банку (пп. 135.2.1.4 ПКУ), або непов'язаному нерезиденту (пп. 135.2.1.5 «б», «в» ПКУ)",
                   "FIN_AID_NONRESIDENT": "Фінансова допомога особі, яка не є резидентом Дія Сіті на особливих умовах",
                   "FREE_TRANSFER_NONRESIDENT": "Безоплатне надання товарів, робіт, послуг особі, яка не є резидентом Дія Сіті на особливих умовах",
                   "INVESTMENT_ABROAD": "Інвестиції за кордон",
@@ -140602,7 +141365,7 @@
                   "TRUST_MANAGEMENT": "Кошти, майно в довірче управління особі, яка не є резидентом Дія Сіті на особливих умовах (пп. 141.9¹.2.11 ПКУ)",
                   "SINGLE_TAX_PAYMENTS_EXCESS": "Оплата платникам єдиного податку понад 20 % витрат попереднього року (пп. 141.9¹.2.12 ПКУ)",
                   "OWN_ACCOUNTS_ABROAD": "Переказ коштів на власні рахунки за кордоном (пп. 141.9¹.2.13 ПКУ)",
-                  "PENALTIES_RELATED": "Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі (пп. 141.9¹.2.14 ПКУ)",
+                  "PENALTIES_RELATED": "Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі або платникові податку на прибуток, прибуток якого звільнено від оподаткування (пп. 141.9¹.2.14 ПКУ)",
                   "FINANCE_LEASE_NOT_IMPORTED": "Лізингові платежі нерезиденту за об'єкт, не ввезений в Україну за 365 днів (пп. 137.10.6 ПКУ)",
                   "ARM_LENGTH_SALE": "Продаж нижче ціни «витягнутої руки» — сума перевищення (пп. 141.9¹.2.15, 141.9¹.3 ПКУ, 18 %)",
                   "ARM_LENGTH_PURCHASE": "Придбання вище ціни «витягнутої руки» — сума перевищення (пп. 141.9¹.2.15, 141.9¹.3 ПКУ, 18 %)",
@@ -140614,6 +141377,7 @@
                   "JOINT_ACTIVITY_PAYMENT": "Виплата в межах спільної діяльності — перевищення над внеском (пп. 141.9¹.2.3 ПКУ)",
                   "LOAN_NOT_CREDITED_NONRESIDENT": "Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ)",
                   "PENALTIES_NONRESIDENT": "Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ)",
+                  "SERVICES_NONRESIDENT": "Придбання робіт (послуг) у нерезидента, результат яких не отримано за 365 днів, — без виключень пп. 135.2.1.9.4 «а»–«в» (пп. 141.9¹.2.7 «г» ПКУ)",
                   "COMMISSION_NONRESIDENT": "Кошти нерезиденту за договором комісії, доручення, агентським — без виключень пп. 135.2.1.11 «а»–«г» (пп. 141.9¹.2.9 ПКУ)",
                   "OTHER": "Інша операція, прирівняна до виведення капіталу"
                 },
@@ -140624,6 +141388,7 @@
                 "enum": [
                   "DIVIDENDS",
                   "INTEREST_NONRESIDENT_RELATED",
+                  "INTEREST_OTHER",
                   "FIN_AID_NONRESIDENT",
                   "FREE_TRANSFER_NONRESIDENT",
                   "INVESTMENT_ABROAD",
@@ -140646,6 +141411,7 @@
                   "JOINT_ACTIVITY_PAYMENT",
                   "LOAN_NOT_CREDITED_NONRESIDENT",
                   "PENALTIES_NONRESIDENT",
+                  "SERVICES_NONRESIDENT",
                   "COMMISSION_NONRESIDENT",
                   "OTHER",
                   null
@@ -140666,6 +141432,7 @@
                     "": "CAPITAL_RECIPIENT",
                     "DIVIDENDS": "PARTICIPANT",
                     "INTEREST_NONRESIDENT_RELATED": "LENDER",
+                    "INTEREST_OTHER": "LENDER",
                     "FIN_AID_NONRESIDENT": "CAPITAL_RECIPIENT",
                     "FREE_TRANSFER_NONRESIDENT": "CAPITAL_RECIPIENT",
                     "INVESTMENT_ABROAD": "CAPITAL_RECIPIENT",
@@ -140688,6 +141455,7 @@
                     "JOINT_ACTIVITY_PAYMENT": "CAPITAL_RECIPIENT",
                     "LOAN_NOT_CREDITED_NONRESIDENT": "LENDER",
                     "PENALTIES_NONRESIDENT": "CAPITAL_RECIPIENT",
+                    "SERVICES_NONRESIDENT": "CAPITAL_RECIPIENT",
                     "COMMISSION_NONRESIDENT": "CAPITAL_RECIPIENT",
                     "OTHER": "CAPITAL_RECIPIENT"
                   },
@@ -140741,6 +141509,7 @@
                     "JOINT_ACTIVITY_PAYMENT",
                     "COMMISSION_NONRESIDENT",
                     "INTEREST_NONRESIDENT_RELATED",
+                    "INTEREST_OTHER",
                     "FIN_AID_NONRESIDENT",
                     "FREE_TRANSFER_NONRESIDENT",
                     "NONRESIDENT_OVERDUE_365",
@@ -140767,6 +141536,7 @@
                     "OWN_SECURITIES_REDEMPTION",
                     "JOINT_ACTIVITY_PAYMENT",
                     "INTEREST_NONRESIDENT_RELATED",
+                    "INTEREST_OTHER",
                     "FIN_AID_NONRESIDENT",
                     "NONRESIDENT_OVERDUE_365",
                     "ROYALTY_EXCESS"
@@ -140843,7 +141613,8 @@
                 "x-visibleWhen": {
                   "field": "kind",
                   "in": [
-                    "INTEREST_NONRESIDENT_RELATED"
+                    "INTEREST_NONRESIDENT_RELATED",
+                    "INTEREST_OTHER"
                   ]
                 }
               },
@@ -142540,6 +143311,28 @@
               "currency": {
                 "$ref": "#/components/schemas/field:currency-2"
               },
+              "priceCurrency": {
+                "x-ref": {
+                  "kind": "CATALOG",
+                  "type": "currency"
+                },
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Валюта еквівалента ціни",
+                "description": "Договір і оплата — у гривні, а ціну визначено в еквіваленті валюти (ЦКУ ст. 524, 533). Борг лишається гривневим, без переоцінки; різницю за курсом дня оплати відображає «Коригування реалізації» з позначкою «Різниця курсу еквівалента ціни»",
+                "x-visibleWhen": {
+                  "field": "kind",
+                  "in": [
+                    "SALE"
+                  ]
+                }
+              },
               "bankAccount": {
                 "x-ref": {
                   "kind": "CATALOG",
@@ -142703,7 +143496,7 @@
                   }
                 ],
                 "title": "Вид діяльності (для звіту про рух грошових коштів і курсових різниць)",
-                "description": "Інвестиційна — придбання або продаж необоротних активів, фінансових інвестицій; фінансова — позики, внески до капіталу. Визначає розділ звіту про рух грошових коштів і рахунок курсових різниць боргу у валюті за договором: інвестиційна і фінансова — 744 / 974, операційна — 714 / 945 (НП(С)БО 21 п. 8)"
+                "description": "Інвестиційна — придбання або продаж необоротних активів, фінансових інвестицій; фінансова — позики, внески до капіталу. Визначає розділ звіту про рух грошових коштів і рахунок курсових різниць боргу у валюті за договором: інвестиційна і фінансова — 744 / 974, операційна — 714 / 945 (НП(С)БО 21 п. 8); борг покупця за проданий необоротний актив — за обліковою політикою (п. 1.7)"
               },
               "documentLanguage": {
                 "x-enumLabels": {
@@ -143504,6 +144297,22 @@
                 "title": "Код УКТ ЗЕД",
                 "description": "Для товарів: 4–10 цифр",
                 "x-semantic": "CODE"
+              },
+              "imeiPerUnit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "title": "IMEI на одиницю",
+                "description": "Скільки IMEI має один телефон: з двома SIM-картами — зазвичай 2. Порожньо — 1. За цим числом програма перевіряє IMEI в реалізації та податковій накладній",
+                "x-visibleWhen": {
+                  "field": "uktzed",
+                  "in": [
+                    "8517130000",
+                    "8517140000"
+                  ]
+                }
               },
               "dkpp": {
                 "type": [
@@ -147863,6 +148672,29 @@
                 "title": "Допомога по тимчасовій непрацездатності за стажем",
                 "description": "За страховим стажем (ч. 1 ст. 17 Закону № 1105-XIV). Порожньо — відсоток вказують у лікарняному"
               },
+              "sickPayGround": {
+                "x-enumLabels": {
+                  "TENURE": "Страховий стаж понад 8 років",
+                  "PRIVILEGE": "Пільгова категорія, незалежно від стажу"
+                },
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "TENURE",
+                  "PRIVILEGE",
+                  null
+                ],
+                "title": "Підстава 100 %",
+                "description": "Чому 100 %: стаж понад 8 років або пільгова категорія (п. 4, 5 ч. 1 ст. 17 Закону № 1105-XIV). Порожньо — закриття місяця нагадає перевірити, якщо стаж не внесено",
+                "x-visibleWhen": {
+                  "field": "sickPayPercent",
+                  "in": [
+                    "100"
+                  ]
+                }
+              },
               "indexationBaseMonth": {
                 "anyOf": [
                   {
@@ -148229,6 +149061,26 @@
             "properties": {
               "org": {
                 "$ref": "#/components/schemas/field:org-2"
+              },
+              "writeOffStart": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Списання з",
+                "description": "Місяць, за який списують (визнають) першу частку"
+              },
+              "writeOffMonths": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "title": "Строк списання, міс.",
+                "description": "Кількість місяців, на які рівними частками розподілено суму. За ним баланс відносить до необоротних активів частину, яку спишуть пізніше ніж через 12 місяців після дати балансу"
               }
             },
             "title": "Поля довідника",
@@ -149370,10 +150222,12 @@
                   "GPH": "Винагорода за цивільно-правовим договором",
                   "OVERTIME": "Надурочна робота (ст. 106 КЗпП)",
                   "NIGHT": "Робота в нічний час (ст. 108 КЗпП)",
+                  "EVENING": "Робота у вечірній час (за обліковою політикою)",
                   "WEEKEND": "Робота у вихідний день (ст. 72 КЗпП)",
                   "AVERAGE_OTHER": "Оплата за середнім за 2 місяці (Порядок № 100: відрядження тощо)",
                   "SEVERANCE": "Вихідна допомога (ст. 44 КЗпП)",
                   "IDLE": "Оплата часу простою за табелем (ст. 113 КЗпП)",
+                  "ALLOWANCE": "Постійна доплата чи надбавка за наказом (ст. 97 КЗпП)",
                   "MANUAL": "Вводиться вручну",
                   "DELAY_COMPENSATION": "Компенсація втрати частини заробітної плати через порушення строків її виплати (Закон № 2050-III)",
                   "FORCED_ABSENCE": "Середній заробіток за час вимушеного прогулу (за періодом, частками за місяцями)",
@@ -149398,10 +150252,12 @@
                   "GPH",
                   "OVERTIME",
                   "NIGHT",
+                  "EVENING",
                   "WEEKEND",
                   "AVERAGE_OTHER",
                   "SEVERANCE",
                   "IDLE",
+                  "ALLOWANCE",
                   "MANUAL",
                   "DELAY_COMPENSATION",
                   "FORCED_ABSENCE",
@@ -149897,6 +150753,34 @@
                   ]
                 }
               },
+              "breakDays": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "title": "Щорічна перерва, робочих днів",
+                "description": "Порожньо — за законом: 17 робочих днів (ч. 4 ст. 21 Закону № 1667-IX)",
+                "x-visibleWhen": {
+                  "field": "kind",
+                  "in": [
+                    "GIG"
+                  ]
+                }
+              },
+              "breakAfterMonths": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "title": "Право на перерву через, міс.",
+                "description": "Порожньо — за законом: після шести місяців безперервної роботи (ч. 5 ст. 21 Закону № 1667-IX); 0 — одразу",
+                "x-visibleWhen": {
+                  "field": "kind",
+                  "in": [
+                    "GIG"
+                  ]
+                }
+              },
               "price": {
                 "anyOf": [
                   {
@@ -150221,6 +151105,15 @@
                 ],
                 "title": "Об'єкт критичної інфраструктури (ч. 1 ст. 6 Закону № 2136-IX)",
                 "description": "Працівники, зайняті на об'єктах критичної інфраструктури: під час воєнного стану нормальна тривалість — до 60 год на тиждень",
+                "default": false
+              },
+              "salaryCoversWeek": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "title": "Оклади вже збільшено за нормою понад 40 год",
+                "description": "Без позначки оклад у картці — за 40 год, і програма збільшує його пропорційно нормі: 20 000,00 × 60 / 40 = 30 000,00 (ч. 7 ст. 6 Закону № 2136-IX). З позначкою оклад нараховується, як у картці",
                 "default": false
               },
               "dayHours": {
@@ -157104,6 +157997,7 @@
               "AGENT_CREDIT",
               "OTHER_INCOME",
               "PASSIVE_INCOME",
+              "DIVIDENDS_RECEIVED",
               "OWN_FUNDS",
               "INTERNAL_TRANSFER",
               "EXCHANGE",
@@ -157113,6 +158007,7 @@
               "ACCOUNTABLE",
               "SALARY",
               "TAX",
+              "STATE_FUNDS",
               "BANK_FEE",
               "DIVIDENDS",
               "OTHER_EXPENSE",
@@ -157126,7 +158021,8 @@
               "ACQUIRER_CREDIT": "Відшкодування за еквайрингом",
               "AGENT_CREDIT": "Зарахування від платіжного агента (післяплата)",
               "OTHER_INCOME": "Інший дохід",
-              "PASSIVE_INCOME": "Пасивний дохід (відсотки, дивіденди, роялті)",
+              "PASSIVE_INCOME": "Пасивний дохід (відсотки, роялті)",
+              "DIVIDENDS_RECEIVED": "Одержані дивіденди",
               "OWN_FUNDS": "Власні кошти",
               "INTERNAL_TRANSFER": "Переміщення між власними рахунками",
               "EXCHANGE": "Обмін валюти",
@@ -157136,6 +158032,7 @@
               "ACCOUNTABLE": "Підзвітні суми",
               "SALARY": "Заробітна плата",
               "TAX": "Податки і збори",
+              "STATE_FUNDS": "Кошти державних фондів на допомогу працівникам",
               "BANK_FEE": "Комісія банку",
               "DIVIDENDS": "Дивіденди учасникам",
               "OTHER_EXPENSE": "Інші витрати",
@@ -157258,7 +158155,8 @@
               "ASSET_LIQUIDATION",
               "CREDIT_DOCUMENT",
               "AGENT_HELD",
-              "AGENT_CREDIT"
+              "AGENT_CREDIT",
+              "PAYABLE_WRITE_OFF"
             ],
             "x-enumLabels": {
               "SHIPMENT": "Відвантаження",
@@ -157274,7 +158172,8 @@
               "ASSET_LIQUIDATION": "Ліквідація основних засобів за рішенням платника (п. 189.9 ПКУ)",
               "CREDIT_DOCUMENT": "Податковий кредит без податкової накладної (п. 201.11 ПКУ)",
               "AGENT_HELD": "Оплата покупця платіжному агенту (кошти ще не зараховано на рахунок продавця)",
-              "AGENT_CREDIT": "Зарахування коштів покупця від платіжного агента"
+              "AGENT_CREDIT": "Зарахування коштів покупця від платіжного агента",
+              "PAYABLE_WRITE_OFF": "Списання кредиторської заборгованості на дохід (717)"
             },
             "title": "Подія",
             "x-dimension": true
@@ -158205,7 +159104,8 @@
               "ACCRUAL",
               "DISPOSAL",
               "HELD_FOR_SALE",
-              "IMPROVEMENT"
+              "IMPROVEMENT",
+              "ACQUISITION_TAX"
             ],
             "x-enumLabels": {
               "COMMISSIONING": "Введення в експлуатацію",
@@ -158213,7 +159113,8 @@
               "ACCRUAL": "Нарахування амортизації",
               "DISPOSAL": "Вибуття",
               "HELD_FOR_SALE": "Переведення до утримуваних для продажу",
-              "IMPROVEMENT": "Поліпшення"
+              "IMPROVEMENT": "Поліпшення",
+              "ACQUISITION_TAX": "ПЗ за ст. 199 ПКУ у первісній вартості"
             },
             "title": "Операція",
             "x-dimension": true
@@ -158858,6 +159759,7 @@
               "SALARY",
               "TAXES",
               "FEES",
+              "DEPRECIATION",
               "OTHER"
             ],
             "x-enumLabels": {
@@ -158865,6 +159767,7 @@
               "SALARY": "Заробітна плата",
               "TAXES": "Податки і внески за працівників",
               "FEES": "Банківські послуги",
+              "DEPRECIATION": "Амортизація",
               "OTHER": "Інші витрати"
             },
             "title": "Вид витрат",
@@ -159234,6 +160137,7 @@
             "enum": [
               "DIVIDENDS",
               "INTEREST_NONRESIDENT_RELATED",
+              "INTEREST_OTHER",
               "FIN_AID_NONRESIDENT",
               "FREE_TRANSFER_NONRESIDENT",
               "INVESTMENT_ABROAD",
@@ -159256,12 +160160,14 @@
               "JOINT_ACTIVITY_PAYMENT",
               "LOAN_NOT_CREDITED_NONRESIDENT",
               "PENALTIES_NONRESIDENT",
+              "SERVICES_NONRESIDENT",
               "COMMISSION_NONRESIDENT",
               "OTHER"
             ],
             "x-enumLabels": {
               "DIVIDENDS": "Виплата дивідендів",
               "INTEREST_NONRESIDENT_RELATED": "Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ)",
+              "INTEREST_OTHER": "Проценти особі, яка не є резидентом Дія Сіті на особливих умовах: резиденту України, крім банку (пп. 135.2.1.4 ПКУ), або непов'язаному нерезиденту (пп. 135.2.1.5 «б», «в» ПКУ)",
               "FIN_AID_NONRESIDENT": "Фінансова допомога особі, яка не є резидентом Дія Сіті на особливих умовах",
               "FREE_TRANSFER_NONRESIDENT": "Безоплатне надання товарів, робіт, послуг особі, яка не є резидентом Дія Сіті на особливих умовах",
               "INVESTMENT_ABROAD": "Інвестиції за кордон",
@@ -159272,7 +160178,7 @@
               "TRUST_MANAGEMENT": "Кошти, майно в довірче управління особі, яка не є резидентом Дія Сіті на особливих умовах (пп. 141.9¹.2.11 ПКУ)",
               "SINGLE_TAX_PAYMENTS_EXCESS": "Оплата платникам єдиного податку понад 20 % витрат попереднього року (пп. 141.9¹.2.12 ПКУ)",
               "OWN_ACCOUNTS_ABROAD": "Переказ коштів на власні рахунки за кордоном (пп. 141.9¹.2.13 ПКУ)",
-              "PENALTIES_RELATED": "Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі (пп. 141.9¹.2.14 ПКУ)",
+              "PENALTIES_RELATED": "Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі або платникові податку на прибуток, прибуток якого звільнено від оподаткування (пп. 141.9¹.2.14 ПКУ)",
               "FINANCE_LEASE_NOT_IMPORTED": "Лізингові платежі нерезиденту за об'єкт, не ввезений в Україну за 365 днів (пп. 137.10.6 ПКУ)",
               "ARM_LENGTH_SALE": "Продаж нижче ціни «витягнутої руки» — сума перевищення (пп. 141.9¹.2.15, 141.9¹.3 ПКУ, 18 %)",
               "ARM_LENGTH_PURCHASE": "Придбання вище ціни «витягнутої руки» — сума перевищення (пп. 141.9¹.2.15, 141.9¹.3 ПКУ, 18 %)",
@@ -159284,6 +160190,7 @@
               "JOINT_ACTIVITY_PAYMENT": "Виплата в межах спільної діяльності — перевищення над внеском (пп. 141.9¹.2.3 ПКУ)",
               "LOAN_NOT_CREDITED_NONRESIDENT": "Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ)",
               "PENALTIES_NONRESIDENT": "Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ)",
+              "SERVICES_NONRESIDENT": "Придбання робіт (послуг) у нерезидента, результат яких не отримано за 365 днів, — без виключень пп. 135.2.1.9.4 «а»–«в» (пп. 141.9¹.2.7 «г» ПКУ)",
               "COMMISSION_NONRESIDENT": "Кошти нерезиденту за договором комісії, доручення, агентським — без виключень пп. 135.2.1.11 «а»–«г» (пп. 141.9¹.2.9 ПКУ)",
               "OTHER": "Інша операція, прирівняна до виведення капіталу"
             },
@@ -159454,6 +160361,24 @@
             "title": "Строк сплати — від граничного строку подання декларації, перенесеного з вихідного",
             "description": "Для всіх строків сплати від граничного строку подання декларації: єдиний податок і ВЗ ФОП, податки з невиплаченого доходу (пп. 168.1.5 ПКУ), податок на виведений капітал, екоподаток і рентна плата. Типово — від неперенесеного дня, як календар ДПС (п. 57.1, 49.20 ПКУ)",
             "default": false
+          },
+          "nonresidentMovableSale": {
+            "x-enumLabels": {
+              "GENERAL_RATE": "18 % з кожного продажу",
+              "RESIDENT_RELIEF": "Пільги як резидентові"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "GENERAL_RATE",
+              "RESIDENT_RELIEF",
+              null
+            ],
+            "title": "Продаж рухомого майна фізичною особою — нерезидентом",
+            "description": "18 % з кожного продажу (типово) — податковий агент не ризикує; нерезидент, який вважає пільгу своєю, повертає податок сам. Пільги п. 173.2 як резидентові — перший за рік продаж автомобіля не оподатковується; якщо перевірка читає п. 173.6 інакше, податок, штраф 10 % і пеня — на підприємстві",
+            "default": "GENERAL_RATE"
           }
         },
         "additionalProperties": false
@@ -160272,6 +161197,25 @@
             "title": "ПЗ за п. 198.5 ПКУ до реєстрації ПН",
             "default": "CREDIT_RIGHT"
           },
+          "payableWriteOffLiability": {
+            "x-enumLabels": {
+              "SELF_INVOICE": "ПН за п. 198.5",
+              "LINE_15": "Рядок 15",
+              "NONE": "Без зобов'язань"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "SELF_INVOICE",
+              "LINE_15",
+              "NONE",
+              null
+            ],
+            "title": "Списання боргу постачальникові, ПДВ з якого був у кредиті",
+            "default": "SELF_INVOICE"
+          },
           "untaxedPurchasesLine": {
             "type": [
               "boolean",
@@ -160375,6 +161319,19 @@
             "default": "20",
             "x-semantic": "PERCENT"
           },
+          "eveningPercent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/field:percent.anyOf.0-or-completion.anyOf.0-etc"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Доплата за вечірні години, %",
+            "description": "Порожньо — доплати немає: закон її не встановлює. Ставку беруть з колективного договору або угоди, у сфері дії якої підприємство (Генеральна угода на 2019–2021 роки — 20 % за багатозмінного режиму; її чинність перевірте)",
+            "x-semantic": "PERCENT"
+          },
           "gphSettlementAccount": {
             "x-enumLabels": {
               "663": "663",
@@ -160391,6 +161348,26 @@
             ],
             "title": "Рахунок ЦПД",
             "default": "663"
+          },
+          "gphCostAccount": {
+            "x-enumLabels": {
+              "811": "811 — оплата праці",
+              "816": "816 — інші витрати на оплату праці",
+              "84": "84 — придбані послуги"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "811",
+              "816",
+              "84",
+              null
+            ],
+            "title": "Клас 8 для винагород за ЦПД",
+            "description": "За схеми «Класи 8 і 9». 84 — лише якщо договір є придбанням послуг, а не оплатою праці: рядок 2520 ф. № 2 замість 2505",
+            "default": "811"
           },
           "indexationPartialMonth": {
             "x-enumLabels": {
@@ -160691,6 +161668,42 @@
             "title": "Дата доходу від продажу з оплатою карткою",
             "description": "Програма діє за позицією ДПС — дата фіскального чека (ЗІР 107.01.03 № 44181); буква п. 292.6 ПКУ називає дату надходження коштів. Оплата без фіскального чека й післяплата — дохід датою зарахування за будь-якого вибору",
             "default": "CHECK_DATE"
+          },
+          "commissionWithheldIncomeDate": {
+            "x-enumLabels": {
+              "RECEIPT_DATE": "Дата першого надходження коштів від комісіонера",
+              "REPORT_DATE": "Дата звіту комісіонера"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "RECEIPT_DATE",
+              "REPORT_DATE",
+              null
+            ],
+            "title": "Дата доходу утриманої комісіонером винагороди",
+            "description": "Доходом ФОП-комітента є вся виручка разом з утриманою винагородою (пп. 1 п. 292.1 ПКУ; допоміжно — ЗІР 107.01.03 № 43022); дати утриманої частини закон окремо не називає",
+            "default": "RECEIPT_DATE"
+          },
+          "financeLeaseDepreciationStart": {
+            "x-enumLabels": {
+              "AFTER_OWNERSHIP": "Після переходу права власності",
+              "FROM_COMMISSIONING": "З місяця після введення в експлуатацію"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "AFTER_OWNERSHIP",
+              "FROM_COMMISSIONING",
+              null
+            ],
+            "title": "Амортизація об'єкта фінансового лізингу у витратах ФОП на загальній системі",
+            "description": "Амортизація — право підприємця (пп. 177.4.6 ПКУ). Тіло лізингового платежу й винагорода лізингодавця до витрат не входять за будь-якого вибору",
+            "default": "AFTER_OWNERSHIP"
           },
           "selfPenaltyExempt": {
             "type": [
@@ -161096,7 +162109,7 @@
             "type": "boolean",
             "default": false,
             "title": "Дозволити від'ємні залишки запасів",
-            "description": "Діє лише на складах виду «Роздрібний» і в магазинах: на оптовому складі документ, що списує більше за залишок, не проводиться за будь-якої політики. Продавати можна лише товари, відображені в обліку (Закон № 265/95-ВР, ст. 3 п. 12)"
+            "description": "Діє на всіх складах. На кінець звітного періоду від'ємних залишків бути не повинно. У роздріб продають лише товари, відображені в обліку (Закон № 265/95-ВР, ст. 3 п. 12)"
           },
           "close79Monthly": {
             "type": "boolean",
@@ -161184,6 +162197,24 @@
               "61",
               "684"
             ]
+          },
+          "fxSoldAssetDebt": {
+            "x-enumLabels": {
+              "OPERATING": "Операційні — 714 і 945",
+              "BY_CONTRACT": "За видом діяльності договору — для «Інвестиційної» 744 і 974"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "OPERATING",
+              "BY_CONTRACT",
+              null
+            ],
+            "title": "Курсові різниці боргу за проданий необоротний актив",
+            "description": "Борг покупця у валюті за договором з видом діяльності «Інвестиційна». Дохід від продажу — операційний (712; НП(С)БО 15 п. 7), тож типово і різниці операційні. Інший варіант — за визначенням інвестиційної діяльності (НП(С)БО 1)",
+            "default": "OPERATING"
           }
         },
         "required": [],
@@ -166950,22 +167981,25 @@
                     "title": "Рядок 13 гр. 6 — Виплата в межах спільної діяльності — перевищення над внеском (пп. 141.9¹.2.3 ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5)"
                   },
                   "R022G3": {
-                    "title": "Рядок 22 — Кілька видів операцій: Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ); Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ); Інвестиції за кордон"
+                    "title": "Рядок 22 — Кілька видів операцій: Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ); Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ); Придбання робіт (послуг) у нерезидента, результат яких не отримано за 365 днів, — без виключень пп. 135.2.1.9.4 «а»–«в» (пп. 141.9¹.2.7 «г» ПКУ); Інвестиції за кордон"
                   },
                   "R0221G3": {
                     "title": "Рядок 22.1 — у тому числі: Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ)"
                   },
                   "R023G3": {
-                    "title": "Рядок 23 — Кілька видів операцій: Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ) — сума, яка підлягає оподаткуванню; Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ) — сума, яка підлягає оподаткуванню; Інвестиції за кордон — сума, яка підлягає оподаткуванню"
+                    "title": "Рядок 23 — Кілька видів операцій: Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ) — сума, яка підлягає оподаткуванню; Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ) — сума, яка підлягає оподаткуванню; Придбання робіт (послуг) у нерезидента, результат яких не отримано за 365 днів, — без виключень пп. 135.2.1.9.4 «а»–«в» (пп. 141.9¹.2.7 «г» ПКУ) — сума, яка підлягає оподаткуванню; Інвестиції за кордон — сума, яка підлягає оподаткуванню"
                   },
                   "R023G5": {
-                    "title": "Рядок 23 гр. 5 — Кілька видів операцій: Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ): податок на доходи нерезидента (п. 141.4 ПКУ); Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ): податок на доходи нерезидента (п. 141.4 ПКУ); Інвестиції за кордон: податок на доходи нерезидента (п. 141.4 ПКУ)"
+                    "title": "Рядок 23 гр. 5 — Кілька видів операцій: Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ): податок на доходи нерезидента (п. 141.4 ПКУ); Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ): податок на доходи нерезидента (п. 141.4 ПКУ); Придбання робіт (послуг) у нерезидента, результат яких не отримано за 365 днів, — без виключень пп. 135.2.1.9.4 «а»–«в» (пп. 141.9¹.2.7 «г» ПКУ): податок на доходи нерезидента (п. 141.4 ПКУ); Інвестиції за кордон: податок на доходи нерезидента (п. 141.4 ПКУ)"
                   },
                   "R023G6": {
-                    "title": "Рядок 23 гр. 6 — Кілька видів операцій: Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5); Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5); Інвестиції за кордон: сума податку (графа 3 × графа 4 / 100 − графа 5)"
+                    "title": "Рядок 23 гр. 6 — Кілька видів операцій: Погашення нерезиденту боргу за кредитом (позикою), не зарахованим на рахунок в українському банку (пп. 141.9¹.2.7 «а» ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5); Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5); Придбання робіт (послуг) у нерезидента, результат яких не отримано за 365 днів, — без виключень пп. 135.2.1.9.4 «а»–«в» (пп. 141.9¹.2.7 «г» ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5); Інвестиції за кордон: сума податку (графа 3 × графа 4 / 100 − графа 5)"
                   },
                   "R0222G3": {
                     "title": "Рядок 22.2 — у тому числі: Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ)"
+                  },
+                  "R0224G3": {
+                    "title": "Рядок 22.4 — у тому числі: Придбання робіт (послуг) у нерезидента, результат яких не отримано за 365 днів, — без виключень пп. 135.2.1.9.4 «а»–«в» (пп. 141.9¹.2.7 «г» ПКУ)"
                   },
                   "R026G3": {
                     "title": "Рядок 26 — Кошти нерезиденту за договором комісії, доручення, агентським — без виключень пп. 135.2.1.11 «а»–«г» (пп. 141.9¹.2.9 ПКУ)"
@@ -166992,25 +168026,25 @@
                     "title": "Рядок 27 гр. 6 — Кошти нерезиденту за договором комісії, доручення, агентським — без виключень пп. 135.2.1.11 «а»–«г» (пп. 141.9¹.2.9 ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5)"
                   },
                   "R014G3": {
-                    "title": "Рядок 14 — Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ)"
+                    "title": "Рядок 14 — Кілька видів операцій: Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ); Проценти особі, яка не є резидентом Дія Сіті на особливих умовах: резиденту України, крім банку (пп. 135.2.1.4 ПКУ), або непов'язаному нерезиденту (пп. 135.2.1.5 «б», «в» ПКУ)"
                   },
                   "R0141G3": {
-                    "title": "Рядок 14.1 — Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ): У т. ч. резиденту Дія Сіті на особливих умовах"
+                    "title": "Рядок 14.1 — Кілька видів операцій: Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ): У т. ч. резиденту Дія Сіті на особливих умовах; Проценти особі, яка не є резидентом Дія Сіті на особливих умовах: резиденту України, крім банку (пп. 135.2.1.4 ПКУ), або непов'язаному нерезиденту (пп. 135.2.1.5 «б», «в» ПКУ): У т. ч. резиденту Дія Сіті на особливих умовах"
                   },
                   "R0143G3": {
-                    "title": "Рядок 14.3 — Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ): Банкам-резидентам"
+                    "title": "Рядок 14.3 — Кілька видів операцій: Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ): Банкам-резидентам; Проценти особі, яка не є резидентом Дія Сіті на особливих умовах: резиденту України, крім банку (пп. 135.2.1.4 ПКУ), або непов'язаному нерезиденту (пп. 135.2.1.5 «б», «в» ПКУ): Банкам-резидентам"
                   },
                   "R0144G3": {
                     "title": "Рядок 14.4 — у тому числі: Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ)"
                   },
                   "R015G3": {
-                    "title": "Рядок 15 — Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ) — сума, яка підлягає оподаткуванню"
+                    "title": "Рядок 15 — Кілька видів операцій: Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ) — сума, яка підлягає оподаткуванню; Проценти особі, яка не є резидентом Дія Сіті на особливих умовах: резиденту України, крім банку (пп. 135.2.1.4 ПКУ), або непов'язаному нерезиденту (пп. 135.2.1.5 «б», «в» ПКУ) — сума, яка підлягає оподаткуванню"
                   },
                   "R015G5": {
-                    "title": "Рядок 15 гр. 5 — Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ): податок на доходи нерезидента (п. 141.4 ПКУ)"
+                    "title": "Рядок 15 гр. 5 — Кілька видів операцій: Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ): податок на доходи нерезидента (п. 141.4 ПКУ); Проценти особі, яка не є резидентом Дія Сіті на особливих умовах: резиденту України, крім банку (пп. 135.2.1.4 ПКУ), або непов'язаному нерезиденту (пп. 135.2.1.5 «б», «в» ПКУ): податок на доходи нерезидента (п. 141.4 ПКУ)"
                   },
                   "R015G6": {
-                    "title": "Рядок 15 гр. 6 — Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5)"
+                    "title": "Рядок 15 гр. 6 — Кілька видів операцій: Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5); Проценти особі, яка не є резидентом Дія Сіті на особливих умовах: резиденту України, крім банку (пп. 135.2.1.4 ПКУ), або непов'язаному нерезиденту (пп. 135.2.1.5 «б», «в» ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5)"
                   },
                   "R018G3": {
                     "title": "Рядок 18 — Фінансова допомога особі, яка не є резидентом Дія Сіті на особливих умовах"
@@ -167169,13 +168203,13 @@
                     "title": "Рядок 34 гр. 6 — Переказ коштів на власні рахунки за кордоном (пп. 141.9¹.2.13 ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5)"
                   },
                   "R035G3": {
-                    "title": "Рядок 35 — Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі (пп. 141.9¹.2.14 ПКУ)"
+                    "title": "Рядок 35 — Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі або платникові податку на прибуток, прибуток якого звільнено від оподаткування (пп. 141.9¹.2.14 ПКУ)"
                   },
                   "R035G5": {
-                    "title": "Рядок 35 гр. 5 — Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі (пп. 141.9¹.2.14 ПКУ): податок на доходи нерезидента (п. 141.4 ПКУ)"
+                    "title": "Рядок 35 гр. 5 — Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі або платникові податку на прибуток, прибуток якого звільнено від оподаткування (пп. 141.9¹.2.14 ПКУ): податок на доходи нерезидента (п. 141.4 ПКУ)"
                   },
                   "R035G6": {
-                    "title": "Рядок 35 гр. 6 — Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі (пп. 141.9¹.2.14 ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5)"
+                    "title": "Рядок 35 гр. 6 — Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі або платникові податку на прибуток, прибуток якого звільнено від оподаткування (пп. 141.9¹.2.14 ПКУ): сума податку (графа 3 × графа 4 / 100 − графа 5)"
                   },
                   "R036G3": {
                     "title": "Рядок 36 — Лізингові платежі нерезиденту за об'єкт, не ввезений в Україну за 365 днів (пп. 137.10.6 ПКУ)"
@@ -167529,7 +168563,7 @@
           null
         ]
       },
-      "enum:overpaymentDecision": {
+      "enum:overpaymentDecision-or-idleOverpayment": {
         "x-enumLabels": {
           "LEFT_TO_EMPLOYEE": "Залишено працівникові",
           "WITHHELD_BY_CONSENT": "Утримується за згодою працівника"
@@ -168288,7 +169322,8 @@
           "NON_MONETARY",
           "VIOLATION",
           "REFUND",
-          "PASSIVE"
+          "PASSIVE",
+          "AGENT_FEE"
         ],
         "x-enumLabels": {
           "SALE": "Оплата від покупця",
@@ -168298,7 +169333,8 @@
           "NON_MONETARY": "Дохід у негрошовій формі",
           "VIOLATION": "Дохід з порушенням умов ЄП (за підвищеною ставкою)",
           "REFUND": "Повернення коштів покупцю",
-          "PASSIVE": "Пасивний дохід (не включається)"
+          "PASSIVE": "Пасивний дохід (не включається)",
+          "AGENT_FEE": "Винагорода, утримана комісіонером з виручки"
         }
       },
       "enum:cashLimitControl-or-accountableControl-etc": {
@@ -168753,6 +169789,82 @@
           "additionalProperties": true
         }
       },
+      "result:vat.erpn.explain-or-vat.erpn.record-etc": {
+        "title": "VatErpnSubmitResult",
+        "description": "Result of `vat.erpn.submit` (and of the other state changes).",
+        "type": "object",
+        "properties": {
+          "docId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VatErpnStatus"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysLate": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "penalty": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "penaltyByScale": {
+            "$ref": "#/components/schemas/field:penaltyByScale"
+          },
+          "regNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registeredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "seaShortage": {
+            "description": "Missing registration limit of СЕА ПДВ when the document was rejected for it.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Amount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "description": "The call's notices with their catalog codes (`crate::rules::VatRunNotice`): the late\nregistration with its penalty, the СЕА ПДВ limit after it.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldWarning"
+            }
+          }
+        },
+        "required": [
+          "docId",
+          "status",
+          "statusLabel",
+          "deadline",
+          "daysLate",
+          "penalty",
+          "warnings"
+        ]
+      },
       "field:tables": {
         "type": "object",
         "title": "Табличні частини",
@@ -168865,7 +169977,7 @@
                     "null"
                   ],
                   "title": "VIN / IMEI",
-                  "description": "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому (пп. «е» п. 201.1 ПКУ). Друкуються й передаються в графі 2 після опису товару",
+                  "description": "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому; кілька IMEI одного телефона — через «/» (пп. «е» п. 201.1 ПКУ). Друкуються й передаються в графі 2 після опису товару",
                   "x-visibleWhen": {
                     "field": "unitCodesShown",
                     "in": [
@@ -168914,79 +170026,6 @@
           }
         ],
         "title": "Початок періоду"
-      },
-      "result:vat.erpn.explain-or-vat.erpn.record-etc": {
-        "title": "VatErpnSubmitResult",
-        "description": "Result of `vat.erpn.submit` (and of the other state changes).",
-        "type": "object",
-        "properties": {
-          "docId": {
-            "$ref": "#/components/schemas/Id"
-          },
-          "status": {
-            "$ref": "#/components/schemas/VatErpnStatus"
-          },
-          "statusLabel": {
-            "type": "string"
-          },
-          "reason": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "deadline": {
-            "type": "string",
-            "format": "date"
-          },
-          "daysLate": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "penalty": {
-            "$ref": "#/components/schemas/Amount"
-          },
-          "regNumber": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "registeredAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date"
-          },
-          "seaShortage": {
-            "description": "Missing registration limit of СЕА ПДВ when the document was rejected for it.",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Amount"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "warnings": {
-            "description": "The call's notices with their catalog codes (`crate::rules::VatRunNotice`): the late\nregistration with its penalty, the СЕА ПДВ limit after it.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FieldWarning"
-            }
-          }
-        },
-        "required": [
-          "docId",
-          "status",
-          "statusLabel",
-          "deadline",
-          "daysLate",
-          "penalty",
-          "warnings"
-        ]
       },
       "field:vatRate": {
         "allOf": [
@@ -169314,6 +170353,20 @@
         "title": "Організація",
         "x-required": "ITEM"
       },
+      "field:unitCodesConfirmed": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "title": "Нестандартні коди підтверджено",
+        "description": "Позначте, якщо VIN-код чи IMEI справді не має стандартного формату: старий чи саморобний транспортний засіб, телефон з нестандартним IMEI",
+        "x-visibleWhen": {
+          "field": "unitCodesShown",
+          "in": [
+            "true"
+          ]
+        }
+      },
       "field:showInternal": {
         "type": [
           "boolean",
@@ -169561,7 +170614,7 @@
       "field:overpaymentDecision": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/enum:overpaymentDecision"
+            "$ref": "#/components/schemas/enum:overpaymentDecision-or-idleOverpayment"
           }
         ],
         "title": "Переплата після перерахунку середнього",
@@ -169638,20 +170691,6 @@
           "derived"
         ]
       },
-      "field:unitCodesConfirmed": {
-        "type": [
-          "boolean",
-          "null"
-        ],
-        "title": "Нестандартні коди підтверджено",
-        "description": "Позначте, якщо VIN-код чи IMEI справді не має стандартного формату: старий чи саморобний транспортний засіб, телефон з нестандартним IMEI",
-        "x-visibleWhen": {
-          "field": "unitCodesShown",
-          "in": [
-            "true"
-          ]
-        }
-      },
       "field:amount": {
         "anyOf": [
           {
@@ -169681,6 +170720,20 @@
         "title": "Необоротний актив",
         "x-choice": true,
         "x-required": "POST"
+      },
+      "field:unitCodes": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "VIN / IMEI",
+        "description": "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому; кілька IMEI одного телефона — через «/» (пп. «е» п. 201.1 ПКУ). Друкуються й передаються в графі 2 після опису товару",
+        "x-visibleWhen": {
+          "field": "unitCodesShown",
+          "in": [
+            "true"
+          ]
+        }
       },
       "result:demo.extend-or-demo.seed": {
         "title": "DemoSeedSummary",
@@ -169938,20 +170991,6 @@
         ],
         "title": "Договір",
         "x-choice": true
-      },
-      "field:unitCodes": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "title": "VIN / IMEI",
-        "description": "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому (пп. «е» п. 201.1 ПКУ). Друкуються й передаються в графі 2 після опису товару",
-        "x-visibleWhen": {
-          "field": "unitCodesShown",
-          "in": [
-            "true"
-          ]
-        }
       },
       "field:comment": {
         "type": [
@@ -170472,6 +171511,31 @@
         "description": "Порожнє — «Основний договір», коли за іншими договорами немає розрахунків",
         "x-choice": true
       },
+      "field:sellerPdfoRate": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Ставка ПДФО продавця, %",
+        "description": "Легковий автомобіль, мотоцикл, мопед: перший продаж у році — 0, другий — 5 %, третій і наступні — 5 %, з 23.05.2020 — 18 %, з 01.01.2027 менше 183 днів у власності — 18 %; інший транспортний засіб — 5 %, з 23.05.2020 третій і наступні продажі — 18 %; інше майно — 5 %; нерезидент — 18 % (п. 167.1, 167.2, 173.1, 173.2, 173.6 ПКУ)",
+        "readOnly": true,
+        "x-computed": true,
+        "x-semantic": "PERCENT",
+        "x-visibleWhen": {
+          "field": "personProperty",
+          "in": [
+            "PASSENGER_CAR",
+            "MOTORCYCLE",
+            "MOPED",
+            "OTHER_VEHICLE",
+            "OTHER_MOVABLE"
+          ]
+        }
+      },
       "field:contract-4": {
         "x-ref": {
           "kind": "CATALOG",
@@ -170688,31 +171752,6 @@
       "field:R61GA-or-R61GB": {
         "title": "Рядок 6.1 — Послуги, отримані від нерезидента на митній території України, за основною ставкою (ПН отримувача, тип 14, і розрахунки коригування до неї)"
       },
-      "field:sellerPdfoRate": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/Decimal"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Ставка ПДФО продавця, %",
-        "description": "Легковий автомобіль, мотоцикл, мопед: перший продаж у році — 0, другий — 5 %, третій і наступні — 5 %, з 23.05.2020 — 18 %, з 01.01.2027 менше 183 днів у власності — 18 %; інший транспортний засіб — 5 %, з 23.05.2020 третій і наступні продажі — 18 %; інше майно — 5 % (п. 167.1, 167.2, 173.1, 173.2 ПКУ)",
-        "readOnly": true,
-        "x-computed": true,
-        "x-semantic": "PERCENT",
-        "x-visibleWhen": {
-          "field": "personProperty",
-          "in": [
-            "PASSENGER_CAR",
-            "MOTORCYCLE",
-            "MOPED",
-            "OTHER_VEHICLE",
-            "OTHER_MOVABLE"
-          ]
-        }
-      },
       "field:total-or-amount": {
         "anyOf": [
           {
@@ -170816,6 +171855,20 @@
       "field:R411GA-or-R411GB": {
         "title": "Рядок 4.1.1 — Коригування податкових зобов'язань за п. 198.5 і п. 199.1 ПКУ за основною ставкою (розрахунки коригування до таких ПН)"
       },
+      "field:treatyExemption": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "title": "Міжнародний договір (ст. 103 ПКУ)",
+        "description": "Продавець подав довідку про резидентство країни, з якою Україна має договір про уникнення подвійного оподаткування, і договір віддає право оподатковувати дохід від продажу рухомого майна країні резидентства: ПДФО не утримується, військовий збір утримується",
+        "x-visibleWhen": {
+          "field": "sellerNonresident",
+          "in": [
+            "true"
+          ]
+        }
+      },
       "field:amount-2": {
         "anyOf": [
           {
@@ -170847,6 +171900,18 @@
         "default": {
           "account": "92"
         }
+      },
+      "field:suspendedFrom": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Date"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Реєстрацію зупинено з",
+        "description": "Якщо реєстрацію документа постачальника в ЄРПН зупиняли (п. 201.16 ПКУ): дата зупинення. Коли накладну зареєструють за рішенням, вкажіть «Дату реєстрації в ЄРПН». Дні зупинення (з дати зупинення до дня перед реєстрацією) подовжують строк права на податковий кредит (п. 198.6 ПКУ)"
       },
       "field:saleOrder": {
         "allOf": [
@@ -170919,18 +171984,6 @@
         "required": [
           "ok"
         ]
-      },
-      "field:suspendedFrom": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/Date"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Реєстрацію зупинено з",
-        "description": "Якщо реєстрацію документа постачальника в ЄРПН зупиняли (п. 201.16 ПКУ): дата зупинення, а «Дата реєстрації в ЄРПН» — дата реєстрації за рішенням. Дні зупинення (з дати зупинення до дня перед реєстрацією) подовжують строк права на податковий кредит (п. 198.6 ПКУ)"
       },
       "field:division-2": {
         "x-ref": {
@@ -171120,6 +172173,15 @@
         "title": "Ставка ПДВ",
         "description": "Береться з картки номенклатури й статусу продавця; змінену вручну програма не перезаписує"
       },
+      "field:percent.anyOf.0-or-completion.anyOf.0-etc": {
+        "x-maximum": 100,
+        "x-minimum": 0,
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Decimal"
+          }
+        ]
+      },
       "field:vehicleRegisteredOn": {
         "anyOf": [
           {
@@ -171257,14 +172319,19 @@
           "ceiling"
         ]
       },
-      "field:percent.anyOf.0-or-completion.anyOf.0-etc": {
-        "x-maximum": 100,
-        "x-minimum": 0,
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Decimal"
-          }
-        ]
+      "field:unitCodes-2": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "VIN / IMEI",
+        "description": "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому; кілька IMEI одного телефона — через «/». Потрапляють у податкову накладну за щоденними підсумками (пп. «е» п. 201.1, п. 201.4 ПКУ)",
+        "x-visibleWhen": {
+          "field": "unitCodesShown",
+          "in": [
+            "true"
+          ]
+        }
       },
       "field:sub1": {
         "x-ref": {
@@ -171639,6 +172706,30 @@
         "x-choice": true,
         "x-required": "POST"
       },
+      "field:sellerMilitaryLevy": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Amount"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Військовий збір продавця",
+        "description": "5 % доходу, що оподатковується ПДФО (п. 16¹ підрозд. 10 розд. XX ПКУ): Дт 631 (632 — нерезидент) Кт 642",
+        "readOnly": true,
+        "x-computed": true,
+        "x-visibleWhen": {
+          "field": "personProperty",
+          "in": [
+            "PASSENGER_CAR",
+            "MOTORCYCLE",
+            "MOPED",
+            "OTHER_VEHICLE",
+            "OTHER_MOVABLE"
+          ]
+        }
+      },
       "field:split": {
         "type": [
           "object",
@@ -171711,6 +172802,24 @@
           "in": [
             "SUPPLIER_PAYMENT",
             "CUSTOMER_REFUND"
+          ]
+        }
+      },
+      "field:sellerPaidTaxes": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "title": "Продавець сам сплатив податки",
+        "description": "Довідково: сум документа позначка не змінює — підприємство однаково утримує податки як податковий агент (п. 173.3 ПКУ)",
+        "x-visibleWhen": {
+          "field": "personProperty",
+          "in": [
+            "PASSENGER_CAR",
+            "MOTORCYCLE",
+            "MOPED",
+            "OTHER_VEHICLE",
+            "OTHER_MOVABLE"
           ]
         }
       },
@@ -171834,30 +172943,6 @@
         ],
         "title": "По"
       },
-      "field:sellerMilitaryLevy": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/Amount"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Військовий збір продавця",
-        "description": "5 % доходу, що оподатковується ПДФО (п. 16¹ підрозд. 10 розд. XX ПКУ): Дт 631 Кт 642",
-        "readOnly": true,
-        "x-computed": true,
-        "x-visibleWhen": {
-          "field": "personProperty",
-          "in": [
-            "PASSENGER_CAR",
-            "MOTORCYCLE",
-            "MOPED",
-            "OTHER_VEHICLE",
-            "OTHER_MOVABLE"
-          ]
-        }
-      },
       "field:validTo": {
         "description": "Explicit end of validity; when absent the value is valid until the next enacted value.",
         "type": [
@@ -171959,6 +173044,30 @@
         ],
         "title": "До виплати продавцю",
         "description": "Ціна договору мінус утримані ПДФО і військовий збір",
+        "readOnly": true,
+        "x-computed": true,
+        "x-visibleWhen": {
+          "field": "personProperty",
+          "in": [
+            "PASSENGER_CAR",
+            "MOTORCYCLE",
+            "MOPED",
+            "OTHER_VEHICLE",
+            "OTHER_MOVABLE"
+          ]
+        }
+      },
+      "field:sellerPdfo": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Amount"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "ПДФО продавця",
+        "description": "Утримується з доходу продавця: Дт 631 (632 — нерезидент) Кт 641",
         "readOnly": true,
         "x-computed": true,
         "x-visibleWhen": {
@@ -172211,30 +173320,6 @@
           "values"
         ]
       },
-      "field:sellerPdfo": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/Amount"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "ПДФО продавця",
-        "description": "Утримується з доходу продавця: Дт 631 Кт 641",
-        "readOnly": true,
-        "x-computed": true,
-        "x-visibleWhen": {
-          "field": "personProperty",
-          "in": [
-            "PASSENGER_CAR",
-            "MOTORCYCLE",
-            "MOPED",
-            "OTHER_VEHICLE",
-            "OTHER_MOVABLE"
-          ]
-        }
-      },
       "field:item-or-group-etc": {
         "description": "Схема LIVR: {поле: правила}",
         "type": "object",
@@ -172254,6 +173339,15 @@
       },
       "field:R007G3": {
         "title": "Рядок 07 — Обсяг доходу, що оподаткований за ставкою 15 відсотків (згідно з пунктом 293.4 статті 293 глави 1 розділу XIV Податкового кодексу України), у звітному (податковому) періоді"
+      },
+      "field:unitCodesShown": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "title": "Товари з VIN-кодом або IMEI",
+        "readOnly": true,
+        "x-hidden": true
       },
       "field:fundsDate": {
         "anyOf": [
@@ -172784,15 +173878,6 @@
           ],
           "additionalProperties": false
         }
-      },
-      "field:unitCodesShown": {
-        "type": [
-          "boolean",
-          "null"
-        ],
-        "title": "Товари з VIN-кодом або IMEI",
-        "readOnly": true,
-        "x-hidden": true
       },
       "field:validFrom-or-dateFrom": {
         "anyOf": [
@@ -173515,6 +174600,22 @@
         "title": "Адреса",
         "x-semantic": "ADDRESS"
       },
+      "field:residenceCertificateCountry": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 3,
+        "title": "Країна довідки про резидентство",
+        "description": "Код країни: F4 — вибір і пошук за назвою",
+        "x-semantic": "CODE",
+        "x-visibleWhen": {
+          "field": "treatyExemption",
+          "in": [
+            "true"
+          ]
+        }
+      },
       "field:T1RXXXXG6": {
         "title": "Таблиця 1, графа 06 — Працює й за трудовим договором (для категорії 3)"
       },
@@ -173686,20 +174787,6 @@
       },
       "field:T1RXXXXG21": {
         "title": "Таблиця 1, графа 21 — Ознака основного місця роботи (1 — так, 0 — ні)"
-      },
-      "field:nbuRate": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/Rate"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "title": "Курс НБУ",
-        "description": "Курс НБУ валюти на дату документа",
-        "readOnly": true,
-        "x-computed": true
       },
       "field:to-2": {
         "anyOf": [
@@ -174209,6 +175296,13 @@
           "$ref": "#/components/schemas/Id"
         }
       },
+      "field:platformIncomeNote": {
+        "description": "What the income leaves out: the income through digital platforms outside the business\n([`platform_income_notice`]). Only for a ФОП from 01.01.2027.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "field:expenseItem-2": {
         "x-ref": {
           "kind": "CATALOG",
@@ -174255,6 +175349,23 @@
       "field:R202GB": {
         "title": "Рядок 20.2 — Від'ємне значення, що підлягає бюджетному відшкодуванню (р. 20.2.1 + 20.2.2)"
       },
+      "field:sellerPaidMilitaryLevy": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Amount"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Сплачено продавцем військового збору",
+        "x-visibleWhen": {
+          "field": "sellerPaidTaxes",
+          "in": [
+            "true"
+          ]
+        }
+      },
       "field:T1RXXXXG02": {
         "title": "Таблиця 1, графа 2 — РНОКПП або серія й номер паспорта"
       },
@@ -174262,6 +175373,23 @@
         "type": "string",
         "x-valuesFrom": {
           "method": "statements.edition.list"
+        }
+      },
+      "field:sellerPaidPdfo": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Amount"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Сплачено продавцем ПДФО",
+        "x-visibleWhen": {
+          "field": "sellerPaidTaxes",
+          "in": [
+            "true"
+          ]
         }
       },
       "field:HNACTL": {
@@ -174574,6 +175702,17 @@
         ],
         "title": "Працівник",
         "readOnly": true
+      },
+      "field:penaltyByScale": {
+        "description": "The penalty by the general scale from the VAT, for a document that the tax authority may fine\nby it instead of `penalty` ([`super::penalty::ScaleRisk`]).",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Amount"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "field:counterparty-8": {
         "description": "Контрагент: id або новий контрагент",
@@ -175821,7 +176960,7 @@
         }
       ],
       "methods": 28,
-      "documentTypes": 33,
+      "documentTypes": 34,
       "catalogTypes": 7,
       "reports": 29
     },
@@ -177280,6 +178419,22 @@
           }
         ],
         "area": "hr"
+      },
+      {
+        "code": "hr.allowance_order",
+        "label": "Призначення / припинення доплати",
+        "module": "payroll",
+        "postable": true,
+        "commands": [],
+        "area": "hr",
+        "keywords": [
+          "надбавка",
+          "постійна доплата",
+          "доплата за суміщення",
+          "надбавка за класність",
+          "вислуга років",
+          "наказ про встановлення надбавки"
+        ]
       },
       {
         "code": "hr.vacation_schedule",
@@ -179566,7 +180721,7 @@
       }
     ]
   },
-  "x-apiHash": "sha256:5e56d4ad41d9e68e",
+  "x-apiHash": "sha256:bdebc04f9592aa94",
   "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
   "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
 }

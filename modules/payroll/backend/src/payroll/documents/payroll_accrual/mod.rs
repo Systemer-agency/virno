@@ -407,6 +407,46 @@ impl DocumentType for PayrollAccrualType {
                 }
             }
         }
+        // The first payroll after the update of a database where the salary of a longer week was
+        // raised by hand.
+        if env
+            .longer_week_fixed_through()?
+            .is_some_and(|last| Period::of(last).next() == p)
+        {
+            let mut raised: BTreeMap<Id, String> = BTreeMap::new();
+            for r in accrual_rows(doc, p)? {
+                if raised.contains_key(&r.employee) {
+                    continue;
+                }
+                let emp = Employee::load(ctx, &r.employee)?;
+                let tl = crate::hr::Timeline::load(ctx, &doc.org, &emp)?;
+                if crate::payroll::calc::salary::raised_for_longer_week(
+                    &env,
+                    &emp,
+                    &tl,
+                    p.last_day(),
+                )? {
+                    raised.insert(r.employee, emp.name);
+                }
+            }
+            if !raised.is_empty() {
+                out.notice(Notice::on(N::LongerWeekAfterUpdate, FieldError::new(
+                    T_ACCRUALS,
+                    format!(
+                        "{}: оклад збільшено пропорційно тижню понад 40 годин (ч. 7 ст. 6 Закону № 2136-IX). Попередня версія програми цього не робила. Якщо оклад у картці вже збільшено, позначте в графіку «Оклади вже збільшено за нормою понад 40 год» і розрахуйте зарплату ще раз",
+                        raised.into_values().collect::<Vec<_>>().join(", ")
+                    ),
+                )));
+            }
+        }
+        // The documents of earlier months entered after their payroll: what the accountant decides.
+        out.notices(crate::payroll::rules::late_documents::payroll_notices(
+            ctx,
+            &env,
+            doc,
+            p,
+            &accrual_rows(doc, p)?,
+        )?);
         for (r, sheet) in crate::payroll::documents::extra_work::unconfirmed_weekend(&env, p)? {
             let name = Employee::load(ctx, &r.employee)?.name;
             out.notice(Notice::on(N::ExtraWorkWeekendNotInTimesheet, FieldError::new(

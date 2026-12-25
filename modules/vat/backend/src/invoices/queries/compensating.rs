@@ -15,11 +15,15 @@
 //! * `MIXED`: used in taxable supplies and in supplies that are not an object or are exempt
 //!   (ст. 199); the liabilities are VAT × (100 − share) / 100, the share by [`taxable_share`].
 //!
-//! The posting books Dt 949 (expense item [`EXPENSE_ITEM`]) Ct 641 for the liabilities and a
-//! `vat_events` movement (`direction = OUT`, event `NOT_OBJECT_USE` / `PARTIAL_USE`). «Сформувати
-//! ПН» draws up the consolidated tax invoice of type 08 (code 1 / 2) on the last day of the month
-//! (line 4.1–4.3 of the return). Its posting books nothing more: the scheme where it books Dt 643
-//! Ct 641 is not in force (`engine::vat::liability`).
+//! The liabilities of ст. 199 of a purchase of non-current assets are a part of their initial cost
+//! (НП(С)БО 7 п. 8, [`capitalized`]). Otherwise the posting books Dt 949 (expense item
+//! [`EXPENSE_ITEM`]) Ct 641 for the liabilities, and in both cases a `vat_events` movement
+//! (`direction = OUT`, event `NOT_OBJECT_USE` / `PARTIAL_USE`); «Сформувати ПН» draws up the
+//! consolidated tax invoice of type 08 (code 1 / 2) on the last day of the month (line 4.1–4.3 of
+//! the return). The liabilities of ст. 199 of a payer with both kinds of untaxed supplies go to two
+//! of them — type 09 for the exempt supplies and type 08 for those that are not an object (Порядок
+//! № 1307 п. 11) — in proportion to the untaxed volumes of each kind of the period of the share
+//! ([`untaxed_kinds`]); one kind only — one tax invoice of its type.
 //!
 //! **Temporary decision «(перевірити)».** The share of ст. 199 counts the supplies that are not an
 //! object of VAT (line 5 without 5.1) as untaxed in the denominator together with the exempt ones,
@@ -30,6 +34,8 @@
 //! (п. 199.3 ПКУ). The volumes are columns 4 and 5 of table 1 of Д5 (J0215726): the adjustments of
 //! line 7.1 count. The annual recalculation of п. 199.4 ПКУ is the document «Річний перерахунок
 //! частки ПДВ» ([`crate::vat_return::share_recalc`]).
+
+pub mod capitalized;
 
 use std::collections::BTreeMap;
 
@@ -46,7 +52,7 @@ use kernel::{Percent, Rounding, VatCreditCoef, Year};
 use crate::invoices::documents::incoming_tax_invoice::IncomingTaxInvoiceHeader;
 use crate::model::codes::CreditUsage;
 use crate::vat_return::domain::lines::{
-    L1_1, L1_2, L1_3, L2_1, L2_2, L2_3_1, L2_3_2, L2_3_3, L3, L5, L7_1, Line,
+    L1_1, L1_2, L1_3, L2_1, L2_2, L2_3_1, L2_3_2, L2_3_3, L3, L5, L5_1, L7_1, Line,
 };
 use crate::vat_return::queries::declaration;
 
@@ -74,7 +80,7 @@ pub const CREDIT_DOCUMENTS: &[&str] = &[
 /// [`CREDIT_DOCUMENTS`] (a [`CreditUsage`] in their headers).
 pub const USAGE_LABEL: &str = "Використання придбання";
 /// The hint of the field [`USAGE_FIELD`].
-pub const USAGE_HINT: &str = "Порожнє — лише в оподатковуваних операціях, податковий кредит повністю. Для операцій, що не є об'єктом оподаткування (послуги з місцем постачання за межами України, пп. «а» п. 198.5 ПКУ), або змішаного використання (оренда офісу, зв'язок, програмне забезпечення компанії з експортом послуг — ст. 199 ПКУ) нараховуються ПЗ за п. 198.5, 199.1 ПКУ: Дт 949 Кт 641 (ПДВ; за схемою витрат «Класи 8 і 9» — Дт 84 Кт 641 з подальшим списанням на 949), «Сформувати ПН» складає зведену ПН типу 08 (для звільнених операцій — 09) останнім днем місяця";
+pub const USAGE_HINT: &str = "Порожнє — лише в оподатковуваних операціях, податковий кредит повністю. Для операцій, що не є об'єктом оподаткування (послуги з місцем постачання за межами України, пп. «а» п. 198.5 ПКУ), або змішаного використання (оренда офісу, зв'язок, програмне забезпечення компанії з експортом послуг — ст. 199 ПКУ) нараховуються ПЗ за п. 198.5, 199.1 ПКУ: Дт 949 Кт 641 (ПДВ; за схемою витрат «Класи 8 і 9» — Дт 84 Кт 641 з подальшим списанням на 949), «Сформувати ПН» складає зведену ПН типу 08 (для звільнених операцій — 09; якщо є і ті, і ті — дві ПН) останнім днем місяця";
 
 /// Warns about a document of the tax credit without [`USAGE_FIELD`] in an organization with untaxed
 /// supplies: the share of ст. 199 ПКУ on its date is below 100 % (by the supplies of the previous
@@ -170,6 +176,112 @@ fn month_volumes(ctx: &dyn PostingReads, org: &Id, p: Period) -> Result<(Amount,
     })
 }
 
+/// The untaxed volumes ([`UNTAXED_LINES`]) by the kind of the supplies: Порядок № 1307 п. 11 wants
+/// a consolidated tax invoice of its own for the supplies that are not an object of VAT (type 08)
+/// and for the exempt ones (type 09), and the one amount of the liabilities of п. 199.1 ПКУ is
+/// divided between the two in proportion to these volumes.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct UntaxedKinds {
+    /// The exempt supplies: line 5.1 and the exempt export of line 2.2.
+    pub exempt: Amount,
+    /// The supplies that are not an object of VAT: line 5 less line 5.1.
+    pub not_object: Amount,
+    /// The volumes are not of the period of the share: the share of the previous year is entered
+    /// and the base has no untaxed supplies of that year ([`untaxed_kinds`]).
+    pub other_period: bool,
+}
+
+impl UntaxedKinds {
+    /// The volumes of `periods`.
+    pub fn of_periods(ctx: &dyn PostingReads, org: &Id, periods: &[Period]) -> Result<Self> {
+        let mut out = UntaxedKinds::default();
+        for p in periods {
+            let m = month_kinds(ctx, org, *p)?;
+            out.exempt += m.exempt;
+            out.not_object += m.not_object;
+        }
+        // A kind the adjustments of the period outweigh takes no part.
+        out.exempt = out.exempt.max_of(Amount::ZERO);
+        out.not_object = out.not_object.max_of(Amount::ZERO);
+        Ok(out)
+    }
+
+    pub fn total(&self) -> Amount {
+        self.exempt + self.not_object
+    }
+
+    /// Whether the volumes are of both kinds.
+    pub fn both(&self) -> bool {
+        self.exempt.is_positive() && self.not_object.is_positive()
+    }
+
+    /// The part of `vat` of the exempt supplies, to the kopeck; the rest is of the supplies that
+    /// are not an object. Without the volumes the whole is of the latter.
+    pub fn exempt_part(&self, vat: Amount) -> Amount {
+        if self.total().is_zero() {
+            return Amount::ZERO;
+        }
+        kernel::Exact::new(vat.decimal() * self.exempt.decimal() / self.total().decimal())
+            .round(Rounding::Kopeck)
+    }
+
+    /// [`Self::exempt_part`] of the VAT and of the base that goes with it: `(base, vat)`.
+    pub fn exempt_sums(&self, base: Amount, vat: Amount) -> (Amount, Amount) {
+        let part = self.exempt_part(vat);
+        let of_base = if vat.is_zero() {
+            self.exempt_part(base)
+        } else {
+            kernel::Exact::new(base.decimal() * part.decimal() / vat.decimal())
+                .round(Rounding::Kopeck)
+        };
+        (of_base, part)
+    }
+}
+
+/// The key of [`month_kinds`] in the memo of the call: the organization and the month.
+#[derive(Hash, PartialEq, Eq)]
+struct KindsKey(Id, Period);
+
+/// [`UntaxedKinds`] of one month, signed; by the lines [`volumes`] reads.
+fn month_kinds(ctx: &dyn PostingReads, org: &Id, p: Period) -> Result<UntaxedKinds> {
+    remember(ctx, KindsKey(*org, p), || {
+        let f = declaration::supply_figures(ctx, org, p)?;
+        let of_line_5 = f.exact(&L5_1).0;
+        Ok(UntaxedKinds {
+            exempt: of_line_5 + f.exact(&L2_2).0,
+            not_object: f.exact(&L5).0 - of_line_5,
+            other_period: false,
+        })
+    })
+}
+
+/// The untaxed volumes by kind the liabilities of п. 199.1 ПКУ of a purchase dated `on` are
+/// divided by: of the period its share comes from ([`Share::periods`] — the previous year, or the
+/// first month with untaxed supplies, п. 199.2, 199.3). An entered share has no volumes by kind:
+/// then the untaxed supplies of the previous year the base has, else those of the current year
+/// through the month of the purchase ([`UntaxedKinds::other_period`], unverified).
+pub fn untaxed_kinds(ctx: &dyn PostingReads, org: &Id, on: Date) -> Result<UntaxedKinds> {
+    let _memo = CallMemo::enter(ctx);
+    let Some(share) = taxable_share(ctx, org, on)? else {
+        return Ok(UntaxedKinds::default());
+    };
+    let kinds = UntaxedKinds::of_periods(ctx, org, &share.periods)?;
+    if share.source != ShareSource::Entered {
+        return Ok(kinds);
+    }
+    let kinds = if kinds.total().is_zero() {
+        let month = Period::of(on);
+        let year: Vec<Period> = month.year_start().through(month).collect();
+        UntaxedKinds::of_periods(ctx, org, &year)?
+    } else {
+        kinds
+    };
+    Ok(UntaxedKinds {
+        other_period: true,
+        ..kinds
+    })
+}
+
 /// The twelve months of a calendar year.
 pub fn year_periods(year: Year) -> Vec<Period> {
     year.first_period().through(year.last_period()).collect()
@@ -195,6 +307,8 @@ pub struct Share {
     /// Percent, 2 decimals (п. 199.2 ПКУ; column 6 of table 1 of Д5).
     pub percent: VatCreditCoef,
     pub source: ShareSource,
+    /// The months the share is of (the previous year for an entered one).
+    pub periods: Vec<Period>,
     /// What the accountant is told about how the share is computed, with the codes of the
     /// catalogue: the previous year is incomplete in the database, the entered share differs from
     /// the database (the database wins), or the volumes include exempt supplies of benefits to
@@ -298,6 +412,7 @@ fn share_of(
             return Ok(Some(Share {
                 percent: e,
                 source: ShareSource::Entered,
+                periods: year_periods(previous),
                 notes: Vec::new(),
             }));
         }
@@ -327,6 +442,7 @@ fn share_of(
                 Share {
                     percent: base,
                     source: ShareSource::PreviousYear,
+                    periods: year_periods(previous),
                     notes,
                 },
             )
@@ -336,6 +452,7 @@ fn share_of(
         return Ok(Some(Share {
             percent: e,
             source: ShareSource::Entered,
+            periods: year_periods(previous),
             notes: Vec::new(),
         }));
     }
@@ -354,6 +471,7 @@ fn share_of(
                         Share {
                             percent,
                             source: ShareSource::FirstUntaxedPeriod,
+                            periods: vec![p],
                             notes,
                         },
                     )
@@ -372,6 +490,7 @@ fn share_of(
                 Share {
                     percent,
                     source: ShareSource::PurchaseMonth,
+                    periods: vec![purchase],
                     notes,
                 },
             )
@@ -517,7 +636,8 @@ pub fn compensated_goods(
         if !matches!(
             usage_of(&doc)?,
             Some(CreditUsage::Exempt | CreditUsage::NotObject)
-        ) {
+        ) || crate::invoices::documents::incoming_tax_invoice::awaits(&doc)?
+        {
             continue;
         }
         for row in doc.rows(crate::invoices::documents::rows::ROWS) {
@@ -539,14 +659,14 @@ pub fn compensated_goods(
     Ok(out)
 }
 
-/// The compensating liabilities of a tax-credit document of a purchase (an incoming tax invoice or
-/// a tax invoice of type 14: [`CREDIT_DOCUMENTS`]) by its [`USAGE_FIELD`]. Use in supplies that are
-/// not an object of VAT (пп. «а» п. 198.5 ПКУ) or partly in taxable supplies (ст. 199 ПКУ) books Dt
-/// 949 Ct 641 and the `vat_events` event of the consolidated tax invoice of type 08. `what` names
-/// the document in the content of the entry («за ПН №12»). The calculator `vat.input_credit` takes
-/// back, with its compensating liabilities, the part of an incoming tax invoice's credit that the
-/// first event does not cover on its date, and gives it on the date of the first event
-/// ([`add_part_liabilities`]).
+/// The compensating liabilities of a document of the tax credit of a purchase (an incoming tax
+/// invoice, a tax invoice of type 14 — [`CREDIT_DOCUMENTS`]) by its [`USAGE_FIELD`]: used in
+/// supplies that are not an object of VAT (пп. «а» п. 198.5 ПКУ) or partly in taxable supplies
+/// (ст. 199 ПКУ) — Dt 949 (non-current assets: 10x, 11x, 12x, 15x) Ct 641 and the `vat_events`
+/// event of the consolidated tax invoice of type 08. `what` names the document in the content of the entry («за ПН №12»).
+/// The part of the credit of an incoming tax invoice the first event does not cover on its date
+/// is taken back with its compensating liabilities and given on the date of the first event by
+/// the calculator `vat.input_credit` ([`add_part_liabilities`]).
 pub fn post_liabilities(
     ctx: &PostingCtx<'_>,
     doc: &Document,
@@ -560,28 +680,28 @@ pub fn post_liabilities(
         doc,
         &sums_by_rate(doc.rows(ROWS))?,
         what,
-        None,
+        (ctx.at(), None),
         set,
     )
 }
 
 /// The compensating liabilities of a part of the credit of `doc` (`sums` by rate, signed: a part
-/// taken back is negative, a red storno of Dt 949 Ct 641 and an expense of `vat_events`), at `at`:
-/// `(moment, line)` of a part written by the calculator `vat.input_credit`, `None` for the
-/// document's own posting. The compensating liabilities follow the parts of the credit recognized
-/// on the dates of the first event, because ПКУ п. 198.5 determines the liabilities for goods and
-/// services «придбаних для використання в неоподатковуваних операціях - на дату їх придбання», and
-/// п. 199.1 for «частки сплаченого (нарахованого) податку під час їх придбання». For example, an
-/// invoice of 50 000,00 + 10 000,00 whose first event is 30 000,00 + 6 000,00, at the share of 12
-/// %, books 6 000 × 88 % = 5 280,00 on its date and 4 000 × 88 % = 3 520,00 on the date of the
-/// first event that covers the rest, not 8 800,00 at once. The share is that of the document's
-/// date.
+/// taken back is negative — a red storno of Dt 949 Ct 641 and an expense of `vat_events`), at `at`
+/// — the bound the assets of the purchase are read at and `(moment, line)` of a part written by the
+/// calculator `vat.input_credit`, `None` for the document's own posting. ПКУ п. 198.5: the
+/// liabilities are determined by the goods and services «придбаних для використання в
+/// неоподатковуваних операціях - на дату їх придбання»; п. 199.1: «частки сплаченого (нарахованого)
+/// податку під час їх придбання»): the compensating liabilities follow the parts of the credit
+/// recognized on the dates of the first event — of the invoice of 50 000,00 + 10 000,00 whose first
+/// event is 30 000,00 + 6 000,00 at the share of 12 %, 6 000 × 88 % = 5 280,00 on its date and 4
+/// 000 × 88 % = 3 520,00 on the date of the first event that covers the rest, not 8 800,00 at once.
+/// The share is the one of the document date.
 pub fn add_part_liabilities(
     ctx: &dyn PostingReads,
     doc: &Document,
     sums: &std::collections::BTreeMap<String, crate::domain::rows::RateSums>,
     what: &str,
-    at: Option<(Moment, i64)>,
+    (before, at): (MomentBound, Option<(Moment, i64)>),
     set: &mut MovementSet,
 ) -> Result<()> {
     let Some(usage) = usage_of(doc)? else {
@@ -620,6 +740,18 @@ pub fn add_part_liabilities(
     };
     let tax = engine::vat::liability::vat_tax_id(ctx)?;
     let rates = engine::vat::VatRates::on(ctx, doc.date)?;
+    // An invoice of a month closed or filed before the update that brought the rule keeps its
+    // liabilities on 949.
+    let in_cost = usage == CreditUsage::Mixed
+        && engine::rule_start::acts_on(
+            ctx,
+            &doc.org,
+            &crate::model::changed_rules::ASSET_LIABILITY_IN_COST,
+            doc.date,
+        )?;
+    // The VAT of the invoice at every rate: a part of it is of its assets and other goods alike.
+    let whole =
+        crate::domain::rows::sums_by_rate(doc.rows(crate::invoices::documents::rows::ROWS))?;
     for (rate, sums) in sums {
         let Some(bp) = VatRate::parse(rate)
             .filter(|r| r.is_taxed())
@@ -636,11 +768,6 @@ pub fn add_part_liabilities(
         } else {
             Amount::new(sums.base.decimal() * vat.decimal() / sums.vat.decimal())
         };
-        let entry = acc::entry(
-            acc::OTHER_OPERATING_EXPENSE_ITEMS.with(item.as_ref().map(|i| Ref::new(i.id))),
-            acc::TAX_LIABILITIES.with((None, None, scheme_kind)),
-            vat,
-        );
         let words = match at {
             None => format!("Податкові зобов'язання ({note}) {what}"),
             Some((m, _)) if vat.is_negative() => format!(
@@ -652,9 +779,43 @@ pub fn add_part_liabilities(
                 crate::model::rates::ua_date(m.date)
             ),
         };
+        let (capitalized, expense) = if in_cost {
+            let whole = match whole.get(rate) {
+                Some(s) => s.vat,
+                None => sums.vat.abs(),
+            };
+            capitalized::parts(ctx, doc, (rate, whole), vat, (before, &set.gl))?
+        } else {
+            (Vec::new(), vat)
+        };
         // The event itself books the compensating liabilities on 641; the consolidated tax invoice
         // of type 08 books nothing (`engine::vat::liability`).
-        let mut entry = engine::vat::liability::direct(entry.content(words), tax.as_deref());
+        let mut entries = Vec::new();
+        if !expense.is_zero() {
+            entries.push(
+                acc::entry(
+                    acc::OTHER_OPERATING_EXPENSE_ITEMS.with(item.as_ref().map(|i| Ref::new(i.id))),
+                    acc::TAX_LIABILITIES.with((None, None, scheme_kind)),
+                    expense,
+                )
+                .content(words.clone()),
+            );
+        }
+        for (asset, part, c) in capitalized {
+            entries.push(
+                GlEntry::between(c.account, acc::TAX_LIABILITIES.account(), part)
+                    .dr_subs([asset])
+                    .content(format!("{words} — у первісну вартість (НП(С)БО 7 п. 8)")),
+            );
+            // The calculator writes the part of a later first event without the tax register of the
+            // assets: an asset is in use only after its receipt, the first event of it. The
+            // exception is an invoice of several assets received on different dates, one of them in
+            // use before the last came: every part is split between all of them, so the tax cost of
+            // that one lacks its share (a known limitation, `docs/help/09-assets.md`).
+            if at.is_none() {
+                set.extend(c.movements);
+            }
+        }
         let record = VatEventRecord {
             counterparty: None,
             contract: None,
@@ -677,10 +838,15 @@ pub fn add_part_liabilities(
             None => json!({"vatRate": rate, "docType": doc.doc_type, "base": base.abs()}),
         });
         if let Some((m, line)) = at {
-            entry = entry.at(m).line(line);
             movement = movement.at(m).line(line);
         }
-        set.entry(entry);
+        for entry in entries {
+            let entry = engine::vat::liability::direct(entry, tax.as_deref());
+            set.entry(match at {
+                Some((m, line)) => entry.at(m).line(line),
+                None => entry,
+            });
+        }
         set.movement(movement);
     }
     Ok(())

@@ -9,8 +9,8 @@
 //!   the ПДФО and the military levy that the document withheld from it (the computed fields of
 //!   [`super::PersonSaleFields`], the same numbers as in the entries Дт 631 Кт 641 / 642);
 //! * **графи 3, 4, 5**: the month of the payment. The money paid to the seller under the contract
-//!   of the purchase (Дт 631 / 371 Кт 30 / 31 / 33 with the seller and the contract in the
-//!   subconto; a refund Дт 30 / 31 / 33 Кт 631 / 371 reduces it) settles the purchases of the
+//!   of the purchase (Дт 631 / 632 / 371 Кт 30 / 31 / 33 with the seller and the contract in the
+//!   subconto; a refund Дт 30 / 31 / 33 Кт 631 / 632 / 371 reduces it) settles the purchases of the
 //!   contract in date order (FIFO). A payment of the part `p` of what is due to the seller pays the
 //!   income `p × income / net` with its taxes `p × ПДФО / net` and `p × військовий збір / net` (net
 //!   is the price less the taxes). The last part of a purchase takes the remainder, so the paid
@@ -125,8 +125,8 @@ struct Payment {
     amount: Amount,
 }
 
-/// The money paid to the sellers of `purchases` under their contracts up to `to` (Дт 631 / 371 Кт
-/// money; a refund, Дт money Кт 631 / 371, is negative), in date order.
+/// The money paid to the sellers of `purchases` under their contracts up to `to` (Дт 631 / 632 / 371
+/// Кт money; a refund, Дт money Кт 631 / 632 / 371, is negative), in date order.
 fn payments(
     ctx: &dyn PostingReads,
     org: &Id,
@@ -135,7 +135,11 @@ fn payments(
 ) -> Result<Vec<Payment>> {
     let chart = ctx.chart()?;
     let accounts = SettlementAccounts::for_org(ctx, org, to)?;
-    let settle = [accounts.suppliers.clone(), accounts.advances_issued.clone()];
+    let settle = [
+        accounts.suppliers.clone(),
+        accounts.suppliers_foreign.clone(),
+        accounts.advances_issued.clone(),
+    ];
     let deals: std::collections::BTreeSet<(Id, Option<Id>)> = purchases
         .iter()
         .map(|p| (p.counterparty, p.contract))

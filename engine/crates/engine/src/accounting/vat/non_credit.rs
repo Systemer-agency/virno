@@ -14,12 +14,12 @@
 //! the stock (the batch in a warehouse under FIFO, the item in a warehouse under the average,
 //! НП(С)БО 9 п. 16), the part of its cost that came from such costs. A cost added without units to
 //! a batch of goods bought with VAT, by a document that recorded no input VAT
-//! ([`super::compensated::purchase_without_vat`]), raises that part. Every issue takes its share by
-//! units (q / Q: the units of a batch are alike, and under the average it takes the share q / Q of
-//! every part of the pool). A transfer carries the share it took to the receiving warehouse
-//! (НП(С)БО 9 п. 20: the batch keeps its receipt): under FIFO each batch carries its own share, not
-//! the share of the whole transfer spread over its batches by units. The use then charges the
-//! liabilities on the cost written off less its share ([`NonCredit::share`]).
+//! ([`super::goods_vat`]), raises that part. Every issue takes its share by units (q / Q: the units
+//! of a batch are alike, and under the average it takes the share q / Q of every part of the pool).
+//! A transfer carries the share it took to the receiving warehouse (НП(С)БО 9 п. 20: the batch
+//! keeps its receipt): under FIFO each batch carries its own share, not the share of the whole
+//! transfer spread over its batches by units. The use then charges the liabilities on the cost
+//! written off less its share ([`NonCredit::share`]).
 //!
 //! A delivery added to a batch bought without VAT is not counted: the goods of such a batch are
 //! already excluded from the base by their units ([`super::conditional::Covered::without_vat`]).
@@ -31,7 +31,8 @@ use std::collections::BTreeMap;
 
 use kernel::{Exact, Id, MomentBound, Qty};
 
-use super::compensated::{is_fifo, purchase_without_vat};
+use super::compensated::is_fifo;
+use super::goods_vat::{goods_vat, purchase_without_vat};
 use crate::accounting::stock::register::StockRecord;
 use crate::error::Result;
 use crate::platform::document::Document;
@@ -107,10 +108,11 @@ impl<'a> NonCredit<'a> {
     }
 
     /// Returns whether a cost added without units by `recorder` to `batch` bore no input VAT: the
-    /// recorder is not the receipt of the batch, recorded no input VAT, and the goods of the batch
-    /// were bought with VAT.
+    /// recorder is not the receipt of the batch, recorded no input VAT, and the goods of `item` in
+    /// the batch were bought with VAT, wholly or in part.
     fn non_credit_cost(
         &mut self,
+        item: &str,
         recorder: Id,
         batch: Option<crate::typed::AnyDocRef>,
     ) -> Result<bool> {
@@ -121,7 +123,9 @@ impl<'a> NonCredit<'a> {
         if batch == recorder {
             return Ok(false);
         }
-        Ok(self.without_vat(recorder)? && !self.without_vat(batch)?)
+        Ok(self.without_vat(recorder)?
+            && !goods_vat(self.ctx, &batch, crate::typed::Ref::new(Id::parse(item)?))?
+                .is_without_vat())
     }
 
     /// Returns the pools of `item` just before the use, built from every earlier movement of
@@ -144,7 +148,7 @@ impl<'a> NonCredit<'a> {
             {
                 i += 1;
             }
-            self.step(&moves[start..i], &mut pools)?;
+            self.step(item, &moves[start..i], &mut pools)?;
         }
         Ok(pools)
     }
@@ -154,6 +158,7 @@ impl<'a> NonCredit<'a> {
     /// added without units, then the receipts.
     fn step(
         &mut self,
+        item: &str,
         group: &[StoredMovement],
         pools: &mut BTreeMap<PoolKey, Pool>,
     ) -> Result<()> {
@@ -204,7 +209,7 @@ impl<'a> NonCredit<'a> {
             if !qty.is_zero() || amount.is_zero() {
                 continue;
             }
-            if self.non_credit_cost(recorder, (*batch).map(crate::typed::AnyDocRef))? {
+            if self.non_credit_cost(item, recorder, (*batch).map(crate::typed::AnyDocRef))? {
                 pools.entry(key.clone()).or_default().non_credit += *amount;
             }
         }

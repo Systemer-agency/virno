@@ -7,6 +7,7 @@ use engine::caps::refs::SupplySupplier;
 use engine::core_catalogs::SUPPLIER_SIDE;
 use engine::kinds::{Contract, Counterparty};
 use engine::links::TaxDocument;
+use engine::meta::ValueOutcome;
 use engine::typed::{ByCap, DocFields, Link, Ref};
 
 use crate::invoices::documents::rows::{IncomingInvoiceTables, InvoiceTotals};
@@ -17,7 +18,7 @@ use crate::model::codes::CreditUsage;
 pub const SUSPENDED_FROM_LABEL: &str = "Реєстрацію зупинено з";
 /// The hint of [`SUSPENDED_FROM_LABEL`]: the days of the suspension lengthen the right to the tax
 /// credit (п. 198.6 ПКУ).
-pub const SUSPENDED_FROM_HINT: &str = "Якщо реєстрацію документа постачальника в ЄРПН зупиняли (п. 201.16 ПКУ): дата зупинення, а «Дата реєстрації в ЄРПН» — дата реєстрації за рішенням. Дні зупинення (з дати зупинення до дня перед реєстрацією) подовжують строк права на податковий кредит (п. 198.6 ПКУ)";
+pub const SUSPENDED_FROM_HINT: &str = "Якщо реєстрацію документа постачальника в ЄРПН зупиняли (п. 201.16 ПКУ): дата зупинення. Коли накладну зареєструють за рішенням, вкажіть «Дату реєстрації в ЄРПН». Дні зупинення (з дати зупинення до дня перед реєстрацією) подовжують строк права на податковий кредит (п. 198.6 ПКУ)";
 
 engine::document_kind!(
     /// «Вхідна податкова накладна» (`vat.incoming_tax_invoice`). Confirms the tax
@@ -64,13 +65,23 @@ pub struct IncomingTaxInvoiceHeader {
         derived(crate::invoices::documents::derived::SUPPLIER_DATE, &["purchase"])
     )]
     pub supplier_date: NaiveDate,
-    // Defaults to the date of the document until the accountant changes it.
     #[field(
         label = "Дата реєстрації в ЄРПН",
-        hint = "Поки документ не записано — дата документа; потім — та, що записана. Період податкового кредиту — це дата документа: ПН, зареєстровану в строк у наступному місяці, можна провести місяцем складення, а зареєстровану із запізненням — не раніше реєстрації",
-        derived(crate::invoices::documents::derived::REGISTRATION_DATE, &["date"])
+        hint = "З квитанції або витягу з ЄРПН; порожньо, поки накладну не зареєстровано. Період податкового кредиту — це дата документа: ПН, зареєстровану в строк у наступному місяці, можна провести місяцем складення, а зареєстровану із запізненням — не раніше реєстрації"
     )]
     pub registration_date: Option<NaiveDate>,
+    #[field(
+        label = "Стан в ЄРПН",
+        hint = "Податковий кредит дає лише зареєстрована накладна (п. 198.6 ПКУ). Поки її не зареєстровано, документ проводиться без кредиту: ПДВ залишається на рахунку 644. Коли вказати «Дату реєстрації в ЄРПН», стан стане «Зареєстровано»",
+        derived(crate::invoices::documents::derived::REGISTRATION_STATE, &["registrationDate"]),
+        outcomes(&[
+            (super::RegistrationState::NotRegistered.code(), ValueOutcome::Pending),
+            (super::RegistrationState::Registered.code(), ValueOutcome::Done),
+            (super::RegistrationState::Suspended.code(), ValueOutcome::Attention),
+            (super::RegistrationState::Refused.code(), ValueOutcome::Failed),
+        ])
+    )]
+    pub registration_state: Option<super::RegistrationState>,
     #[field(
         label = SUSPENDED_FROM_LABEL,
         hint = SUSPENDED_FROM_HINT

@@ -96,18 +96,21 @@ impl Registry {
 
     /// A new, unused database id for `name`: the slug of the name the user typed plus four random
     /// digits, never based on the template, so any number of databases from one template (or with
-    /// names that share a slug) get their own directories. An id whose directory or backups remain
-    /// on disk (a deleted database keeps its backups) is not reused.
+    /// names that share a slug) get their own directories ([`Self::is_free`]).
     pub fn fresh_id(&self, layout: &crate::paths::Layout, name: &str) -> String {
         loop {
             let id = crate::slug::new_base_id(name);
-            if self.get(&id).is_none()
-                && !layout.base_dir(&id).exists()
-                && !layout.backups_dir(&id).exists()
-            {
+            if self.is_free(layout, &id) {
                 return id;
             }
         }
+    }
+
+    /// Whether a new database may have the id `id`: no database of the registry has it, and neither
+    /// its directory nor its backups remain on disk. A deleted database keeps its backups, and they
+    /// would become the backups of the new one.
+    pub fn is_free(&self, layout: &crate::paths::Layout, id: &str) -> bool {
+        self.get(id).is_none() && !layout.base_dir(id).exists() && !layout.backups_dir(id).exists()
     }
 
     pub fn remove(&mut self, id: &str) -> Option<BaseEntry> {

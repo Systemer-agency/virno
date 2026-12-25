@@ -168,7 +168,7 @@ pub struct SaleGoodsRow {
     /// `sales_invoice::unit_codes`).
     #[field(
         label = "VIN / IMEI",
-        hint = "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому. Потрапляють у податкову накладну (пп. «е» п. 201.1 ПКУ)",
+        hint = "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому; кілька IMEI одного телефона — через «/». Потрапляють у податкову накладну (пп. «е» п. 201.1 ПКУ)",
         visible_when(Condition::field_in(SalesInvoiceHeader::F.unit_codes_shown, &["true"]))
     )]
     pub unit_codes: Option<UnitCodes>,

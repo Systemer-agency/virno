@@ -81,6 +81,15 @@ pub(super) fn invoice_draft_with(
     let basis = step.basis();
     let (mut templates, origin) = templates_for(ctx, step, steps, &source)?;
     let from_source = origin == TemplateSource::Own;
+    // The units the advances paid for are named by the adjustments of their tax invoices, the rest
+    // — here (пп. «е» п. 201.1 ПКУ, [`super::advance_units`]).
+    if from_source
+        && basis == EventKind::Shipment
+        && let Some(split) =
+            super::advance_units::split(ctx, org, key, steps, step, &source, &templates)?
+    {
+        templates = split.of_rest(templates);
+    }
     // Export of goods: type 07 and the zero rate, code 901 (пп. 195.1.1 ПКУ); services sold to a
     // nonresident are not «вивезення товарів» and keep their rate.
     let export = first_event::is_export(ctx, key)?
@@ -398,6 +407,19 @@ pub fn draft_for_source(
             .map(first_event::walk)
             // saturate: a contract with no events: no steps of the first event
             .unwrap_or_default();
+            // An increase of the price entered after the payment on its date takes the money first
+            // (`first_event::price_increase`): it gets an adjustment, and the payment is no
+            // advance.
+            if all
+                .iter()
+                .find(|s| s.group.recorder == source.id)
+                .is_some_and(|s| !s.delta().is_positive())
+            {
+                return Err(Error::business(format!(
+                    "Оплата «{name}» покриває збільшення ціни того самого дня за {}: податкова накладна на аванс не потрібна, «Сформувати ПН» складе розрахунок коригування до накладної реалізації (п. 192.1 ПКУ)",
+                    contract_name(ctx, key)?
+                )));
+            }
             if let Some(mine) = all
                 .iter()
                 .find(|s| s.group.recorder == source.id && s.delta() == step.delta())

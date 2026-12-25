@@ -82,13 +82,15 @@ pub enum MoneyNature {
     /// Another income declared as such (a rent received, a fine received, a compensation …).
     #[value(code = "OTHER_INCOME", label = "Інший дохід")]
     OtherIncome,
-    /// Interest, dividends and royalties received are passive income: not income of an individual
-    /// entrepreneur on the single tax, but income of a legal entity (ПКУ п. 292.1).
-    #[value(
-        code = "PASSIVE_INCOME",
-        label = "Пасивний дохід (відсотки, дивіденди, роялті)"
-    )]
+    /// Interest and royalties received are passive income: not income of an individual entrepreneur
+    /// on the single tax, but income of a legal entity (ПКУ п. 292.1).
+    #[value(code = "PASSIVE_INCOME", label = "Пасивний дохід (відсотки, роялті)")]
     PassiveIncome,
+    /// Dividends received (Кт 731): passive income of an individual entrepreneur (ПКУ пп. 1
+    /// п. 292.1), and not income of a legal entity on the single tax either, when they come from
+    /// another taxpayer and are taxed under the Code (ПКУ пп. 10 п. 292.11).
+    #[value(code = "DIVIDENDS_RECEIVED", label = "Одержані дивіденди")]
+    DividendsReceived,
     /// The owner's own funds: a contribution (`+`) or a withdrawal (`−`).
     #[value(code = "OWN_FUNDS", label = "Власні кошти")]
     OwnFunds,
@@ -121,6 +123,14 @@ pub enum MoneyNature {
     /// A tax or a fee paid (`−`) or returned by the budget (`+`).
     #[value(code = "TAX", label = "Податки і збори")]
     Tax,
+    /// Settlements with the state social funds (378): the money of the Pension Fund for sick pay and
+    /// maternity benefits (`+`) and its return (`−`); earmarked, never income of a single tax payer
+    /// (ПКУ пп. 4 п. 292.11).
+    #[value(
+        code = "STATE_FUNDS",
+        label = "Кошти державних фондів на допомогу працівникам"
+    )]
+    StateFunds,
     /// The commission of a bank.
     #[value(code = "BANK_FEE", label = "Комісія банку")]
     BankFee,
@@ -204,11 +214,18 @@ impl MoneyNature {
         if under(a, acc::TAX_SETTLEMENTS) || under(a, acc::INSURANCE_SETTLEMENTS) {
             return MoneyNature::Tax;
         }
+        if under(a, acc::STATE_FUNDS_RECEIVABLE) {
+            return MoneyNature::StateFunds;
+        }
         if under(a, acc::EMPLOYEE_PAYMENTS) {
             return MoneyNature::Salary;
         }
         if under(a, acc::DIVIDENDS_PAYABLE) {
             return MoneyNature::Dividends;
+        }
+        // Before the rest of 73: a legal entity on the single tax tells dividends from interest.
+        if under(a, acc::DIVIDENDS_RECEIVED) {
+            return MoneyNature::DividendsReceived;
         }
         if under(a, acc::OTHER_FINANCIAL_INCOME) {
             return MoneyNature::PassiveIncome;

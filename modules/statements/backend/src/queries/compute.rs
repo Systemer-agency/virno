@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use chrono::NaiveDate;
+use engine::accounting::deferrals::{DEFERRAL, DeferralData, WriteOffSchedule};
 use engine::core_catalogs::{ExpenseItemData, ItemData};
 use engine::gl::CorrQuery;
 use engine::notice::Notice;
@@ -377,6 +378,64 @@ pub fn signed_by(normal: Side, dr: Amount, cr: Amount) -> Amount {
     }
 }
 
+/// The balance of a deferral account (39) by the schedules of its objects.
+struct DeferralTerms {
+    /// Written off later than twelve months after the balance date.
+    non_current: Amount,
+    /// The balance of the objects without a schedule and of the entries that name no object: all of
+    /// it stays in the current assets.
+    unscheduled: Amount,
+}
+
+/// The balance of `account` at the end of `date` by the schedules of its deferral objects
+/// ([`WriteOffSchedule`]). The expense items of one object are one amount: a share may be written off under another item than the payment.
+fn deferral_terms(
+    ctx: &dyn PostingReads,
+    chart: &Chart,
+    account: &str,
+    date: NaiveDate,
+    balance: &Balances<'_>,
+) -> Result<DeferralTerms> {
+    let mut out = DeferralTerms {
+        non_current: Amount::ZERO,
+        unscheduled: Amount::ZERO,
+    };
+    let Some(at) = chart.get(account).and_then(|a| a.subconto_index(DEFERRAL)) else {
+        return Ok(out);
+    };
+    let mut objects: BTreeMap<Option<String>, Amount> = BTreeMap::new();
+    for r in balance(
+        &AccountQuery::new(account).by_subconto(at + 1),
+        MomentBound::end_of_day(date),
+    )? {
+        if r.account == account {
+            *objects.entry(r.sub.get(at).cloned().flatten()).or_default() += r.dr - r.cr;
+        }
+    }
+    for (object, amount) in objects {
+        if !amount.is_positive() {
+            continue;
+        }
+        let card = match engine::stored_id(object.as_deref(), "об'єкт розподілу в часі")?
+        {
+            Some(id) => ctx.catalog_item_opt(&id)?,
+            None => None,
+        };
+        let schedule = match card {
+            Some(item) => {
+                let card = item.data_draft::<DeferralData>().strict()?;
+                WriteOffSchedule::of(card.write_off_start, card.write_off_months)
+            }
+            None => None,
+        };
+        match schedule {
+            Some(s) => out.non_current += s.non_current(amount, date),
+            None => out.unscheduled += amount,
+        }
+    }
+    Ok(out)
+}
+
 /// Balance sheet values at the end of `date` by the edition `ed`.
 pub fn balance(
     ctx: &dyn PostingReads,
@@ -403,6 +462,7 @@ pub fn balance_by(
     let mut fallback: BTreeMap<String, (String, Amount)> = BTreeMap::new();
     let mut remarks: BTreeMap<String, Amount> = BTreeMap::new();
     let mut negative: BTreeMap<String, Amount> = BTreeMap::new();
+    let mut unscheduled: BTreeMap<String, Amount> = BTreeMap::new();
     for p in &parts {
         let account = chart.get(&p.account);
         if account.is_some_and(|a| a.off_balance) {
@@ -431,7 +491,20 @@ pub fn balance_by(
             }
             // saturate: a line of the mapping outside the edition has the normal side of `Side::default()`
             let normal = ed.line(line_code).map(|l| l.normal).unwrap_or_default();
-            let v = signed_by(normal, dr, cr);
+            let mut v = signed_by(normal, dr, cr);
+            // НП(С)БО 1 розд. I п. 3: what is written off later than twelve months after the
+            // balance date is a non-current asset
+            if let Some(line) = &rule.non_current
+                && dr.is_positive()
+            {
+                let terms = deferral_terms(ctx, &chart, &p.account, date, balance)?;
+                let later = terms.non_current.min_of(v);
+                col.add(line, &p.account, later);
+                v -= later;
+                if terms.unscheduled.is_positive() {
+                    *unscheduled.entry(p.account.clone()).or_default() += terms.unscheduled;
+                }
+            }
             col.add(line_code, &p.account, v);
             if rule.fallback {
                 let e = fallback
@@ -508,6 +581,19 @@ pub fn balance_by(
             "правило мапи видання {} для {prefix} має примітку, якої видання не мають",
             ed.id()
         )));
+    }
+    for (account, amount) in unscheduled {
+        col.diagnostics.push(Diagnostic::from(
+            Notice::new(
+                StatementsNotice::DeferredWithoutTerm,
+                format!(
+                    "Рахунок {account}: {} на {} без строку списання — уся сума в оборотних активах",
+                    money(amount),
+                    kernel::format_date_ua(date)
+                ),
+            )
+            .cause("Частину, яку спишуть пізніше ніж через 12 місяців після дати балансу, показують у рядку 1090 (НП(С)БО 1 розд. I п. 3); програма рахує її за карткою «Об'єкт розподілу в часі»"),
+        ));
     }
     for (account, amount) in negative {
         col.diagnostics.push(Diagnostic::from(

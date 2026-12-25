@@ -72,7 +72,7 @@ pub use document::{
 };
 pub use filed_year::{FiledYear, filed_year_reason};
 pub use fingerprint::{
-    KeptClosing, Staleness, any_month_with_changed_norms, fingerprint, fingerprints,
+    KeptClosing, Staleness, any_month_changed_by_the_program, fingerprint, fingerprints,
     months_with_changed_norms, staleness, stalenesses,
 };
 pub use hooks::{
@@ -84,8 +84,9 @@ pub use impact::{ImpactReport, MonthSnapshot, ReasonKind, ReclosingReason, reaso
 pub use invariants::{CLOSED_MONTH_IS_CURRENT, closing_months, closing_months_in};
 pub use orchestrator::{
     EntryView, JournalEntry, MonthReport, MonthState, MonthStatus, ReopenReport, StatusReport,
-    StepResult, StepStatus, YearReport, close_month, close_year, journal, month_state,
-    preview_month, recorded_closed_months, regulated_current, reopen_month, states_of, status,
+    StepResult, StepStatus, YearReport, close_month, close_year, journal, kept_figures,
+    month_state, preview_month, recorded_closed_months, regulated_current, reopen_month, states_of,
+    status, step_result_current,
 };
 pub use recompute::StepRecompute;
 
