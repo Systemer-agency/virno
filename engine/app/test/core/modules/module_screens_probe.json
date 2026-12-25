@@ -1,6 +1,7 @@
 {
  "dashboard-vat": {
   "wide": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -165,6 +166,7 @@
    "call vat.deadline.list {\"org\":\"0192f000-0000-7000-8000-000000000001\",\"from\":\"2026-02-01\",\"to\":\"2026-03-31\"}"
   ],
   "refresh": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -319,6 +321,7 @@
    "call doc.list {\"org\":\"0192f000-0000-7000-8000-000000000001\",\"from\":\"2026-04-01\",\"status\":\"DRAFT\",\"limit\":1,\"offset\":0,\"ascending\":false}"
   ],
   "closing-change": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -475,6 +478,7 @@
  },
  "dashboard-fop": {
   "wide": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -617,6 +621,7 @@
    "call fop.calendar.get {\"org\":\"0192f000-0000-7000-8000-000000000002\",\"year\":2026}"
   ],
   "refresh": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -749,6 +754,7 @@
    "call doc.list {\"org\":\"0192f000-0000-7000-8000-000000000002\",\"from\":\"2026-04-01\",\"status\":\"DRAFT\",\"limit\":1,\"offset\":0,\"ascending\":false}"
   ],
   "period-change": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -883,6 +889,7 @@
  },
  "closing": {
   "page": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -1073,6 +1080,7 @@
    "call closing.month.get {\"org\":\"0192f000-0000-7000-8000-000000000001\",\"period\":\"2026-03\"}"
   ],
   "reports": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -1259,6 +1267,7 @@
    "text Звіт про фінансові результати (форма 2-м)"
   ],
   "depreciation-step": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -1433,6 +1442,7 @@
    "text Зауважень немає"
   ],
   "depreciation-preview": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -1499,6 +1509,7 @@
    "call assets.depreciation.preview {\"org\":\"0192f000-0000-7000-8000-000000000001\",\"period\":\"2026-03\"}"
   ],
   "costing-check": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -1559,6 +1570,7 @@
  },
  "section": {
   "page": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -1602,6 +1614,7 @@
    "call meta.sections {\"org\":\"0192f000-0000-7000-8000-000000000001\"}"
   ],
   "costing-check": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",
@@ -1633,6 +1646,7 @@
    "call inventory.costing.check {\"org\":\"0192f000-0000-7000-8000-000000000001\"}"
   ],
   "depreciation-preview": [
+   "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
    "id action:period-previous",

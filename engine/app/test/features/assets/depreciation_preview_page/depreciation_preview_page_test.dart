@@ -217,6 +217,7 @@ void main() {
         rpc,
         location: AppRoutes.section('assets'),
       );
+      await app.shell.openSectionIndex();
       await app.shell
           .sectionItem('processor', 'assets.depreciation.preview')
           .tap();
@@ -237,6 +238,7 @@ void main() {
       expect(app.screen.has(DepreciationPreviewPageHarness.kind), isFalse);
       expect(app.location, AppRoutes.section('assets'));
 
+      await app.shell.openSectionIndex();
       await app.shell
           .sectionItem('processor', 'assets.depreciation.preview')
           .tap();

@@ -62,6 +62,15 @@ class AppShellHarness extends Harness {
   ButtonHarness get navMenuButton =>
       byKey(ButtonHarness.kind, const Key('nav-menu'));
 
+  /// The pin beside the logo of the side menu: of the pinned panel or of the
+  /// one slid out over the page (`nav-pin`).
+  ButtonHarness get pinMenuButton =>
+      byKey(ButtonHarness.kind, const Key('nav-pin'));
+
+  /// The logo of the strip of icons, which slides the menu out (`nav-expand`).
+  ButtonHarness get expandMenuButton =>
+      byKey(ButtonHarness.kind, const Key('nav-expand'));
+
   /// The «☰» drawer with the side menu (`nav-drawer`).
   WidgetHarness get navDrawer =>
       byKey(WidgetHarness.kind, const Key('nav-drawer'));
@@ -453,6 +462,14 @@ extension ShellLookups on Harness {
   /// section page shown (`section-item-<kind>-<code>`).
   WidgetHarness sectionItem(String kind, String code) =>
       screen.byKey(WidgetHarness.kind, Key('section-item-$kind-$code'));
+
+  /// Opens «Усе в розділі» of the section page, where the list is behind its
+  /// button (a section with journals on a wider window).
+  Future<void> openSectionIndex() async {
+    final toggle = screen.button(const Key('ws-index-toggle'));
+    final card = screen.byKey(WidgetHarness.kind, const Key('ws-contents'));
+    if (toggle.exists && !card.exists) await toggle.tap();
+  }
 
   /// «+» of a document item of the section page (`section-create-<code>`).
   ButtonHarness sectionCreate(String code) =>

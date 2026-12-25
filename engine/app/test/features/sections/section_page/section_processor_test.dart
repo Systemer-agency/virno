@@ -72,6 +72,7 @@ void main() {
     (tester) async {
       final rpc = _rpc();
       final app = await pumpApp(tester, rpc, location: '/section/stock');
+      await app.shell.openSectionIndex();
       await app.shell.sectionItem('processor', 'inventory.costing.check').tap();
       expect(app.location, '/inventory/costing-check');
       expect(app.screen.has(CostingCheckPageHarness.kind), isTrue);
@@ -81,6 +82,7 @@ void main() {
       expect(app.location, '/section/stock');
 
       // The same page offers the full recalculation.
+      await app.shell.openSectionIndex();
       await app.shell
           .sectionItem('processor', 'inventory.costing.recalculate')
           .tap();
@@ -89,6 +91,7 @@ void main() {
       await app.screen.keys.escape();
 
       // Opens the depreciation preview for the working period.
+      await app.shell.openSectionIndex();
       await app.shell
           .sectionItem('processor', 'assets.depreciation.preview')
           .tap();
@@ -113,6 +116,7 @@ void main() {
       location: '/section/stock',
       modules: _without('inventory'),
     );
+    await app.shell.openSectionIndex();
     await app.shell.sectionItem('processor', 'inventory.costing.check').tap();
     expect(app.screen.has(CostingCheckPageHarness.kind), isFalse);
     expect(app.location, '/processor/stock/inventory.costing.check');
@@ -122,6 +126,7 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester, _rpc(), location: '/section/stock');
+    await app.shell.openSectionIndex();
     await app.shell.sectionItem('processor', 'stock.screen').tap();
     expect(
       app.screen,

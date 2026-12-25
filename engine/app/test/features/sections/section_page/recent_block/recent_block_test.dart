@@ -731,7 +731,7 @@ void main() {
   });
 
   testWidgets('a tablet held upright: the table as high as its rows (at '
-      'most ${DsWorkspace.recentBelowRows}), the index right under it; a '
+      'most ${DsWorkspace.recentBelowRows}); a '
       'finger on the table never scrolls the table', (tester) async {
     final (_, recent) = await _open(
       tester,

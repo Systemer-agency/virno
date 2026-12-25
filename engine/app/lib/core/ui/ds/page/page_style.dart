@@ -138,18 +138,9 @@ abstract final class DsWorkspace {
 
   // --- «Усе в розділі» ----------------------------------------------------
 
-  /// The page body width from which the index stands at the start of the page, as
-  /// the contents of the section; in a narrower body it goes below.
-  static const double sideFrom = 900;
-
-  /// The contents take this fraction of the body …
-  static const double sideFraction = 1 / 4;
-
-  /// … but never narrower …
-  static const double sideMinWidth = 256;
-
-  /// … nor wider.
-  static const double sideMaxWidth = 340;
+  /// The page body width from which «Нещодавні» take the rest of the window; in
+  /// a narrower body they are as high as their rows.
+  static const double recentFillFrom = 900;
 
   /// The least width of a column of groups of the index: the columns
   /// follow the width alone, never the number of the entries («"Усе
@@ -206,17 +197,6 @@ abstract final class DsWorkspace {
 
   // --- a phone and a tablet --------
 
-  /// The minimum number of «Нещодавні» rows on a tablet held upright, where the
-  /// index goes below them: the table takes the rest of the first screen, but
-  /// never fewer rows than this.
-  static const int recentTabletMinRows = 6;
-
-  /// The least height of «Нещодавні» on a tablet held upright.
-  static const double recentTabletMinHeight =
-      DsSize.touchTarget +
-      DsSize.gridHeader +
-      recentTabletMinRows * DsSize.gridRow;
-
   /// The latest documents a phone shows as cards.
   static const int recentPhoneCards = 5;
 
@@ -240,10 +220,4 @@ abstract final class DsWorkspace {
   /// The badge of a number shows at most four digits («1 234»); a larger
   /// number reads «9 999+».
   static const int signalCountMax = 9999;
-
-  /// How much of the index under «Нещодавні» shows at the bottom of the first
-  /// screen of a tablet held upright: the gap, the padding of its card and the
-  /// title «Усе в розділі», so a touch user sees there is more below the table.
-  static const double indexPeek =
-      DsWorkspace.blockGap + DsSpace.xl + DsSize.touchTarget;
 }

@@ -109,7 +109,8 @@ void main() {
       'is one stop of Tab; Enter opens; «+» creates', (tester) async {
     final rpc = standardRpc()..on('doc.list', (p) => page(const []));
     final app = await pumpApp(tester, rpc, location: '/section/sales');
-    final index = app.harness(SectionPageHarness.kind).index;
+    final section = app.harness(SectionPageHarness.kind);
+    final index = await section.openIndex();
     await index.item('document', 'trade.debt_offset').focus();
     await app.screen.keys.arrowDown();
     expect(index.focusedItem, 'section-item-catalog-counterparty');
@@ -117,14 +118,16 @@ void main() {
     expect(index.focusedItem, 'section-item-document-trade.debt_offset');
     await app.screen.keys.arrowDown();
     await app.screen.keys.tab();
-    // Off the index: Tab stops at it once.
-    expect(index.focusedItem, isNull);
+    // The open list lies over the page, so the keyboard stays in it; Tab stops
+    // at it once and does not walk its entries.
+    expect(index.focusedItem, 'section-item-catalog-counterparty');
     await app.screen.keys.shiftTab();
     expect(index.focusedItem, 'section-item-catalog-counterparty');
     await app.screen.keys.enter();
     expect(app.location, '/catalogs/counterparty');
     app.router.pop();
     await app.screen.settle();
+    await section.openIndex();
     await index.create('trade.customer_invoice').tap();
     expect(app.location, '/documents/new/trade.customer_invoice');
   });

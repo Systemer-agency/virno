@@ -132,6 +132,21 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   @override
+  void didUpdateWidget(AppShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.location == widget.location && oldWidget.uri == widget.uri) {
+      return;
+    }
+    // The slid-out menu of a wide window leads elsewhere from its head and foot
+    // too (the database, the user's menu): the page that opened is not left
+    // under it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final drawer = _drawer.currentState;
+      if (mounted && (drawer?.isOpen ?? false)) drawer!.close(navigates: true);
+    });
+  }
+
+  @override
   void dispose() {
     _altHold.dispose();
     super.dispose();
@@ -451,7 +466,19 @@ class _AppShellState extends ConsumerState<AppShell> {
     // A phone: the side menu is the drawer of «☰».
     final compact = CompactWindow.of(context);
     final drawer = compact && !bare;
-    Widget nav({bool? wide, bool whole = false}) => SideNavigation(
+    final collapsed = ref.watch(
+      interfacePrefsProvider.select((p) => p.navCollapsed),
+    );
+    Widget nav({
+      bool? wide,
+      bool whole = false,
+      bool pinned = false,
+      VoidCallback? onPin,
+      VoidCallback? onExpand,
+    }) => SideNavigation(
+      pinned: pinned,
+      onPin: onPin,
+      onExpand: onExpand,
       sections: sections,
       visible: visible,
       selected: code,
@@ -473,9 +500,15 @@ class _AppShellState extends ConsumerState<AppShell> {
     final body = Builder(
       builder: (context) {
         final beside = !bare && !compact;
-        final whole =
+        final roomy =
             beside &&
             MediaQuery.sizeOf(context).width >= SideNavigation.wideFrom;
+        // The panel with labels stands beside the page; otherwise the strip of
+        // icons does, and its logo slides the whole menu out over the page.
+        final whole = roomy && !collapsed;
+        void pin(bool value) => unawaited(
+          ref.read(interfacePrefsProvider.notifier).setNavCollapsed(!value),
+        );
         final page = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -504,9 +537,16 @@ class _AppShellState extends ConsumerState<AppShell> {
             ),
           ],
         );
-        return Row(
+        final row = Row(
           children: [
-            if (beside) nav(whole: whole),
+            if (beside)
+              nav(
+                wide: whole,
+                whole: whole,
+                pinned: true,
+                onPin: whole ? () => pin(false) : null,
+                onExpand: whole ? null : () => _drawer.currentState?.open(),
+              ),
             Expanded(
               key: const ValueKey('shell-beside'),
               // A surface, not a coloured box: the entries of a page draw their
@@ -515,15 +555,24 @@ class _AppShellState extends ConsumerState<AppShell> {
             ),
           ],
         );
+        // Built at every width, so the page keeps its place in the tree when
+        // the window is resized.
+        return ShellDrawer(
+          key: _drawer,
+          width: SideNavigation.wideWidth,
+          drawer: drawer
+              ? nav(wide: true)
+              : beside && !whole
+              // Only a window wide enough for the panel offers to pin it.
+              ? nav(
+                  wide: true,
+                  whole: true,
+                  onPin: roomy ? () => pin(true) : null,
+                )
+              : null,
+          child: row,
+        );
       },
-    );
-    // Built at every width, so the page keeps its place in the tree when the
-    // window is resized.
-    final withDrawer = ShellDrawer(
-      key: _drawer,
-      width: SideNavigation.wideWidth,
-      drawer: drawer ? nav(wide: true) : null,
-      child: body,
     );
     // Esc, Alt+← and the system «назад» of the pages: after the keys of
     // the page and of the shell.
@@ -550,11 +599,11 @@ class _AppShellState extends ConsumerState<AppShell> {
               // without one, nothing is built for them. The phone drawer is
               // under them: a panel covers it.
               body: modules.docks.isEmpty
-                  ? withDrawer
+                  ? body
                   : ShellDockArea(
                       key: _dockArea,
                       docks: modules.docks,
-                      child: withDrawer,
+                      child: body,
                     ),
             ),
           ),
@@ -565,8 +614,8 @@ class _AppShellState extends ConsumerState<AppShell> {
 }
 
 /// The panel of business sections; collapses to icons below 1100 px unless
-/// [wide] says otherwise (a phone's drawer). An entry is `section:<code>` in
-/// the semantics tree.
+/// [wide] says otherwise (a phone's drawer, the panel the user has unpinned).
+/// An entry is `section:<code>` in the semantics tree.
 ///
 /// The sections come from the server (`meta.sections`). Without any (the menu
 /// has not arrived yet and none was saved), the panel waits empty; it shows
@@ -585,7 +634,22 @@ class SideNavigation extends StatelessWidget {
     this.keyTips,
     this.loadError,
     this.onRetry,
+    this.pinned = false,
+    this.onPin,
+    this.onExpand,
   });
+
+  /// Whether the panel is pinned beside the page: what [onPin] changes.
+  final bool pinned;
+
+  /// The pin button beside the logo of the panel with labels: it shrinks the
+  /// pinned panel to icons (`action:nav-pin`), or pins the slid-out one; `null`
+  /// where there is no choice.
+  final VoidCallback? onPin;
+
+  /// Slides the menu out over the page: the logo of the panel of icons is then
+  /// a button (`action:nav-expand`).
+  final VoidCallback? onExpand;
 
   final List<SectionInfo> sections;
   final List<SectionInfo> visible;
@@ -654,17 +718,43 @@ class SideNavigation extends StatelessWidget {
           SizedBox(
             key: const Key('nav-brand'),
             height: wide ? 60 : DsSize.topBar,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: wide ? DsSpace.xl : 0),
-              child: Align(
-                alignment: wide
-                    ? AlignmentDirectional.centerStart
-                    : Alignment.center,
-                child: wide
-                    ? const BrandLogo(onPanel: true, writes: true)
-                    : const BrandLogo.mark(onPanel: true),
-              ),
-            ),
+            child: wide
+                ? Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: DsSpace.xl,
+                      end: DsSpace.md,
+                    ),
+                    child: Row(
+                      children: [
+                        const BrandLogo(onPanel: true, writes: true),
+                        const Spacer(),
+                        if (onPin case final onPin?)
+                          ToolbarIconButton(
+                            key: const Key('nav-pin'),
+                            tooltip: pinned
+                                ? 'Згорнути меню'
+                                : 'Закріпити меню',
+                            icon: pinned ? DsIcons.pinned : DsIcons.pin,
+                            color: colors.navForeground,
+                            dense: true,
+                            onPressed: onPin,
+                          ),
+                      ],
+                    ),
+                  )
+                : Center(
+                    child: onExpand == null
+                        ? const BrandLogo.mark(onPanel: true)
+                        : ToolbarIconButton(
+                            key: const Key('nav-expand'),
+                            tooltip: 'Розгорнути меню',
+                            icon: DsIcons.menu,
+                            face: const Center(
+                              child: BrandLogo.mark(onPanel: true),
+                            ),
+                            onPressed: onExpand,
+                          ),
+                  ),
           ),
           ?head,
           Expanded(

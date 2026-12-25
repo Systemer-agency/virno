@@ -336,8 +336,7 @@ void main() {
   group('a tablet', () {
     for (final (name, docs) in [('empty', <JsonMap>[]), ('full', _docs)]) {
       testWidgets('held upright, «Нещодавні» $name: as high as their rows, '
-          'the index right under them — no gap taller than the gap between '
-          'the blocks', (tester) async {
+          'the legend right under them', (tester) async {
         final (_, page) = await _open(
           tester,
           WindowSize.tablet,
@@ -357,32 +356,19 @@ void main() {
                 2,
           ),
         );
-        // Between them only the legend of the keys and the gap of the blocks.
-        final gap = page.index.rect.top - page.recentBlock.rect.bottom;
         expect(
-          gap,
-          lessThanOrEqualTo(
-            page.legend.size.height +
-                DsSpace.md +
-                DsWorkspace.blockGap +
-                DsWorkspace.indexPadding +
-                1,
-          ),
+          page.legend.rect.top - page.recentBlock.rect.bottom,
+          lessThanOrEqualTo(DsSpace.md + 1),
         );
-        expect(page.index.rect.top, lessThan(WindowSize.tablet.height));
+        expect(page.index.exists, isFalse);
       });
     }
 
     testWidgets('held upright: «Створити» at the top, two signals in a row, '
-        '«Нещодавні» on the rest of the screen, the index a grid of groups '
-        'under them; no floating button', (tester) async {
+        '«Нещодавні» under them, the index a grid of groups behind its button; '
+        'no floating button', (tester) async {
       final (_, page) = await _open(tester, WindowSize.tablet);
-      expect(page.blockTitles, [
-        'Створити',
-        'Потребує уваги',
-        'Нещодавні',
-        'Усе в розділі',
-      ]);
+      expect(page.blockTitles, ['Створити', 'Потребує уваги', 'Нещодавні']);
       expect(page.has(FloatingActionHarness.kind), isFalse);
       // A grid of at most two rows, or the grid of a phone when a row holds
       // fewer than two cells.
@@ -390,7 +376,7 @@ void main() {
       expect(page.actions.rowCount, lessThanOrEqualTo(DsWorkspace.actionRows));
       expect(page.attention.firstRowCount, 2);
       expect(page.recent.showsCards, isFalse);
-      expect(page.index.rect.top, greaterThan(page.recentBlock.rect.bottom));
+      await page.openIndex();
       expect(page.index.isAccordion, isFalse);
       // The width decides the number of columns, and the groups flow down them
       // as in newspaper columns: the next column starts at the same top.
@@ -404,12 +390,6 @@ void main() {
         next!.left > documents.right || next.top > documents.bottom,
         isTrue,
       );
-      // With a few documents, «Нещодавні» is only as high as their rows, with
-      // no empty card under them, and the index title is on the first screen.
-      expect(
-        page.index.rect.top + DsSize.touchTarget,
-        lessThanOrEqualTo(WindowSize.tablet.height),
-      );
     });
 
     testWidgets('a finger: no keys on the cards, no legend', (tester) async {
@@ -421,11 +401,12 @@ void main() {
       expect(page.legend.exists, isFalse);
     });
 
-    testWidgets('held on its side: the desktop layout, the contents at the '
-        'start of the page', (tester) async {
+    testWidgets('held on its side: the desktop layout, the index behind its '
+        'button', (tester) async {
       final (_, page) = await _open(tester, WindowSize.tabletLandscape);
       expect(page.has(FloatingActionHarness.kind), isFalse);
-      expect(page.index.rect.right, lessThan(page.recentBlock.rect.left));
+      expect(page.index.exists, isFalse);
+      expect(page.bar.toggle.rect.bottom, lessThan(page.actions.rect.top));
       // A grid of at most two rows, or the grid of a phone when a row holds
       // fewer than two cells.
       expect(page.actions.isCells || page.actions.isGrid, isTrue);

@@ -104,14 +104,14 @@ Future<int> _indexColumns(
     section: section,
     window: Size(width, 900),
   );
-  return page.index.columns;
+  return (await page.openIndex()).columns;
 }
 
 void main() {
   group('blocks', () {
     testWidgets('one title bar — the icon of the section, its name, the line '
         'of the area, the search —; «Створити», «Потребує уваги», '
-        '«Нещодавні»; «Усе в розділі» at the start of the page', (
+        '«Нещодавні»; «Усе в розділі» is a button under the title', (
       tester,
     ) async {
       final (_, page) = await _open(tester, _rpc(docs: [_doc]));
@@ -128,12 +128,10 @@ void main() {
         'покупців, розрахунки з покупцями',
       );
       expect(page.search.hint, 'Знайти в розділі «Продаж»');
-      expect(page.blockTitles, [
-        'Усе в розділі',
-        'Створити',
-        'Потребує уваги',
-        'Нещодавні',
-      ]);
+      expect(page.blockTitles, ['Створити', 'Потребує уваги', 'Нещодавні']);
+      expect(page.index.exists, isFalse);
+      expect(page.bar.toggle, isShown);
+      expect(page.bar.toggle.rect.bottom, lessThan(page.actions.rect.top));
       // The names of the actions come from the metadata.
       expect(page.actions.labels, [
         'Реалізація товарів і послуг',
@@ -176,11 +174,6 @@ void main() {
       );
       expect(page.recentBlock.caption.text, 'Останні в розділі');
       expect(page.recent.cell(0, 'Внутрішній №').text, 'РН-000042');
-      // The contents of the section stand at the start of the page over its
-      // whole height, the blocks beside them.
-      expect(page.index.rect.right, lessThan(page.attention.rect.left));
-      expect(page.index.rect.right, lessThan(page.actions.rect.left));
-      expect(page.index.rect.top, lessThan(page.actions.rect.bottom));
       expect(page.legend.text, contains('1–5 — створити'));
       // The zeros: one quiet line under the tiles, not tiles.
       expect(page.attention.zeroLine.text, contains('Борги покупців'));
@@ -203,6 +196,7 @@ void main() {
       final groups = [
         for (final g in asJsonList(sales['groups'], 'groups')) asJsonMap(g),
       ];
+      await page.openIndex();
       expect(page.index.groupLabels, [for (final g in groups) g['label']]);
       expect(page.index.itemKeys, [
         for (final g in groups)
@@ -213,8 +207,8 @@ void main() {
     });
 
     testWidgets(
-      '1280×700: the buttons, what needs attention in two columns and '
-      'the beginning of «Нещодавні» on the first screen; the index beside; '
+      '1280×700: the buttons, what needs attention in three columns and '
+      'the beginning of «Нещодавні» on the first screen over the whole width; '
       '«Нещодавні» keep five rows',
       (tester) async {
         final (_, page) = await _open(
@@ -222,8 +216,7 @@ void main() {
           _rpc(docs: [for (var i = 0; i < 12; i++) _doc]),
           window: const Size(1280, 700),
         );
-        expect(page.attention.firstRowCount, 2);
-        expect(page.index.rect.right, lessThan(page.attention.rect.left));
+        expect(page.attention.firstRowCount, 3);
         expect(page.recentTitle.rect.bottom, lessThan(700));
         expect(
           page.recentBlock.rect.height,
@@ -235,8 +228,7 @@ void main() {
     testWidgets('the columns of «Усе в розділі» follow the width alone, never '
         'the number of the entries', (tester) async {
       // A long index («Склад» has 30 entries or more) and a short one get the
-      // same columns at the same width: under the blocks as many as fit, at the
-      // start of the page one, as contents.
+      // same columns at the same width: as many as fit.
       const widths = [900.0, 1280.0, 1440.0, 1920.0, 2560.0];
       final long = {
         for (final w in widths) w: await _indexColumns(tester, 'inventory', w),
@@ -245,8 +237,7 @@ void main() {
         for (final w in widths) w: await _indexColumns(tester, 'sales', w),
       };
       expect(long, short);
-      expect(long.remove(900.0), greaterThan(1));
-      expect(long.values, everyElement(1));
+      expect(long.values, everyElement(greaterThan(1)));
     });
 
     testWidgets('2560×1440: what needs attention in more columns, the contents '
@@ -269,10 +260,11 @@ void main() {
         window: const Size(2560, 1440),
       );
       expect(page.attention.firstRowCount, 4);
+      await page.openIndex();
       expect(page.index.rect.bottom, lessThanOrEqualTo(1440));
     });
 
-    testWidgets('a narrow window: the index goes under the main column', (
+    testWidgets('a narrow window: the index stays behind its button', (
       tester,
     ) async {
       final (_, page) = await _open(
@@ -289,7 +281,8 @@ void main() {
             int.parse(page.actions.moreLabel!.replaceFirst('Ще ', '')),
         5,
       );
-      expect(page.index.rect.top, greaterThan(page.recentBlock.rect.top));
+      expect(page.index.exists, isFalse);
+      expect(page.bar.toggle.rect.bottom, lessThan(page.actions.rect.top));
     });
   });
 
@@ -355,6 +348,8 @@ void main() {
       await app.screen.keys.ctrl(LogicalKeyboardKey.keyF);
       expect(page.search.field.hasFocus, isTrue);
       await app.screen.keys.tab();
+      expect(page.bar.toggle.hasFocus, isTrue);
+      await app.screen.keys.tab();
       expect(page.actions.focusedLabel, 'Реалізація товарів і послуг');
       await app.screen.keys.arrowRight();
       await app.screen.keys.arrowRight();
@@ -375,10 +370,10 @@ void main() {
     });
 
     testWidgets('Tab and Shift+Tab go through the blocks in the order of the '
-        'page, whatever order they were built in: the search, «Створити», '
-        '«Потребує уваги», «Нещодавні», «Усе в розділі»', (tester) async {
+        'page, whatever order they were built in: the search, «Усе в розділі», '
+        '«Створити», «Потребує уваги», «Нещодавні»', (tester) async {
       final (app, page) = await _open(tester, _rpc(docs: [_doc]));
-      // The blocks come with the answers of the server after the index (the
+      // The blocks come with the answers of the server after the row (the
       // order their nodes join the tree), as on a live server.
       await app.screen.keys.ctrl(LogicalKeyboardKey.keyF);
       List<String?> walk(List<String?> stops) => [
@@ -393,10 +388,10 @@ void main() {
       }
       expect(walk(forward), [
         'search',
+        'bar',
         'actions',
         'attention',
         'recent',
-        'index',
         null,
       ]);
       await app.screen.keys.shiftTab();
@@ -406,7 +401,7 @@ void main() {
         back.add(page.focusedBlock);
         if (page.focusedBlock == 'search') break;
       }
-      expect(walk(back), ['index', 'recent', 'attention', 'actions', 'search']);
+      expect(walk(back), ['recent', 'attention', 'actions', 'bar', 'search']);
     });
 
     testWidgets('Ins: «Створити…» — the document types of the section, those '
@@ -424,6 +419,7 @@ void main() {
       tester,
     ) async {
       final (app, page) = await _open(tester, _rpc());
+      await page.openIndex();
       await page.index.item('document', 'trade.debt_offset').focus();
       await app.screen.keys.insertRow();
       expect(app.location, '/documents/new/trade.debt_offset');
