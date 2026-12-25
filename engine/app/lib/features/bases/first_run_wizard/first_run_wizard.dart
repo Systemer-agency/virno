@@ -26,6 +26,7 @@ import '../../../core/validation/validation_errors.dart';
 import '../../../shell/routes.dart';
 import '../../auth/auth_api.dart';
 import '../../auth/auth_controller.dart';
+import '../../auth/login_fields.dart';
 import '../../auth/new_password.dart';
 import '../../auth/server_admin.dart';
 import '../../auth/server_password_dialog/server_password_dialog.dart';
@@ -268,7 +269,7 @@ class _FirstRunWizardState extends ConsumerState<FirstRunWizard> {
   void initState() {
     super.initState();
     _userModel = FormModel(
-      fields: const [_userName, _userPassword],
+      fields: const [_userName, _userPassword, repeatPasswordField],
       // The signed-in user creating another database is its first user too: his
       // name is offered, the password of the new database is his to type.
       initial: {'name': ?ref.read(authProvider).user?.name},
@@ -630,6 +631,7 @@ class _FirstRunWizardState extends ConsumerState<FirstRunWizard> {
       ...newPasswordMessages(
         _text(_userModel, _userPassword),
         missing: 'Придумайте пароль: вхід — лише з паролем',
+        repeat: _text(_userModel, repeatPasswordField),
       ),
     ]);
   }
@@ -1383,21 +1385,18 @@ class _FirstRunWizardState extends ConsumerState<FirstRunWizard> {
   Widget _userBody(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      // Typed once and shown, so a slip is seen immediately and there is no
-      // second field to repeat it in; the field's eye button hides it.
-      RevealedPasswords(
-        child: FirstRunFields(
-          model: _userModel,
-          fields: const [_userName, _userPassword],
-          formOf: _formOf,
-          onSubmit: _runMain,
-        ),
+      // Hidden, so it is typed twice: a slip would lock the person out of the
+      // database.
+      FirstRunFields(
+        model: _userModel,
+        fields: const [_userName, _userPassword, repeatPasswordField],
+        formOf: _formOf,
+        onSubmit: _runMain,
       ),
       const SizedBox(height: DsSpace.xl),
       Text(
         [
-          'Це ваш щоденний пароль: з ним ви входитимете в цю базу. Він '
-              'видний, щоб не помилитися, — око праворуч його ховає.',
+          'Це ваш щоденний пароль: з ним ви входитимете в цю базу.',
           if (_hasBases)
             'У кожної бази паролі свої; узяти той самий, що в іншій, можна.',
           if (ref.watch(_onOwnComputer))

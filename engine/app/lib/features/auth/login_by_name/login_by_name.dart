@@ -87,12 +87,16 @@ class _LoginByNameState extends ConsumerState<LoginByName> {
   final _namesForm = GlobalKey<FormBuilderState>();
 
   _Given? _given;
+
+  /// The databases this client has signed in to before.
+  late final List<RecentBase> _recent;
   FormModel _own = FormModel(fields: loginPasswordFields(false));
   final _ownForm = GlobalKey<FormBuilderState>();
 
   @override
   void initState() {
     super.initState();
+    _recent = ref.read(authProvider.notifier).recentBases;
     final id = widget.baseId;
     final last = id == null
         ? (base: '', user: '')
@@ -114,6 +118,21 @@ class _LoginByNameState extends ConsumerState<LoginByName> {
     _names.dispose();
     _own.dispose();
     super.dispose();
+  }
+
+  /// A database signed in to before: its name and the user's, and only the
+  /// password is left to type.
+  void _pick(RecentBase chosen) {
+    // Off the fields first: a field being typed in keeps its own text.
+    _namesForm.currentState?.focusField(loginPasswordField.name);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _names
+        ..set(_baseField.name, chosen.base)
+        ..set(_userField.name, chosen.user)
+        ..set(loginPasswordField.name, '')
+        ..errors = null;
+    });
   }
 
   static String _text(FormModel model, FieldMeta field) =>
@@ -289,7 +308,15 @@ class _LoginByNameState extends ConsumerState<LoginByName> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Вхід у базу', style: theme.textTheme.headlineSmall),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: DsSpace.md,
+              children: [
+                Text('Вхід у базу', style: theme.textTheme.headlineSmall),
+                if (given == null && _recent.length > 1) _recentMenu(context),
+              ],
+            ),
             if (message != null) ...[
               const SizedBox(height: DsSpace.md),
               NoticeBanner(
@@ -334,6 +361,48 @@ class _LoginByNameState extends ConsumerState<LoginByName> {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _recentMenu(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.primary;
+    return withSemanticsId(
+      'action:login-recent',
+      PopupMenuButton<RecentBase>(
+        key: const Key('login-recent'),
+        tooltip: 'Бази, у які вже входили звідси',
+        borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
+        onSelected: _pick,
+        itemBuilder: (_) => [
+          ArrowMenu(
+            entries: [
+              for (final base in _recent)
+                PopupMenuItem(
+                  key: Key('login-recent-${base.id}'),
+                  value: base,
+                  child: withSemanticsId('option:${base.id}', Text(base.base)),
+                ),
+            ],
+          ),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.all(DsSpace.sm),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(DsIcons.database, size: DsSize.iconMd, color: color),
+              const SizedBox(width: DsSpace.sm),
+              Flexible(
+                child: Text(
+                  'Нещодавні бази',
+                  style: theme.textTheme.labelLarge?.copyWith(color: color),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

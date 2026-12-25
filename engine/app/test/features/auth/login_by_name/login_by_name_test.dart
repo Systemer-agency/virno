@@ -1,7 +1,10 @@
 // Tests the login on a server open to the internet
 // (`auth.status.get {loginByName: true}`): the first page asks for the name of
 // the database, the user's own name and the password, asks the server for no
-// list, and remembers the names, so that later only the password is typed.
+// list, and remembers the names, so that later only the password is typed, and
+// offers the databases it has signed in to before.
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/features/auth/auth_controller.dart';
@@ -26,6 +29,12 @@ final _remembered = {
   AuthStoreKeys.baseName(testServer, baseId): _base,
   AuthStoreKeys.userName(testServer, baseId): _oleg,
 };
+
+/// The database of [_remembered] and one more, the latest first.
+final _two = jsonEncode([
+  {'id': baseId, 'base': _base, 'user': _oleg},
+  {'id': 'other', 'base': 'ФОП Приклад', 'user': 'Ірина'},
+]);
 
 /// The server listed nothing: the client did not even ask.
 void _askedForNoList(FakeRpc rpc) {
@@ -82,6 +91,61 @@ void main() {
     expect(login.user.text, _oleg);
     expect(login.password.text, isEmpty);
     expect(login.password.hasFocus, isTrue);
+  });
+
+  testWidgets('one database known: nothing to choose from', (tester) async {
+    final app = await pumpApp(
+      tester,
+      withLoginByName(standardRpc()),
+      store: _remembered,
+    );
+    expect(app.loginByName.recentButton, isNotShown);
+  });
+
+  testWidgets('two databases signed in to before: «Нещодавні бази» fills the '
+      'names of the chosen one, and only its password is left', (tester) async {
+    final rpc = withLoginByName(standardRpc());
+    final app = await pumpApp(
+      tester,
+      rpc,
+      store: {..._remembered, AuthStoreKeys.recentBases(testServer): _two},
+    );
+    final login = app.loginByName;
+    _askedForNoList(rpc);
+    // Typed in the field that keeps the focus: the choice replaces it too.
+    await login.base.enterText('щось своє');
+    await login.password.enterText('чужий');
+    await login.base.focus();
+    await login.chooseRecent('other');
+    expect(login.base.text, 'ФОП Приклад');
+    expect(login.user.text, 'Ірина');
+    expect(login.password.text, isEmpty);
+    expect(login.password.hasFocus, isTrue);
+    await login.password.enterText('secret1');
+    await login.keys.enter();
+    expect(rpc.lastParams('auth.name.login'), {
+      'base': 'ФОП Приклад',
+      'user': 'Ірина',
+      'password': 'secret1',
+    });
+  });
+
+  testWidgets('a database signed in to joins «Нещодавні бази», the latest '
+      'first', (tester) async {
+    final app = await pumpApp(
+      tester,
+      withLoginByName(standardRpc()),
+      store: {
+        'session.period': '2026-03',
+        AuthStoreKeys.recentBases(testServer): jsonEncode([
+          {'id': 'other', 'base': 'ФОП Приклад', 'user': 'Ірина'},
+        ]),
+      },
+    );
+    await app.loginByName.logIn('приклад трейд', _oleg, 'secret1');
+    await app.screen.userChip.logOut();
+    await app.loginByName.recentButton.tap();
+    expect(MenuHarness(tester).labels, [_base, 'ФОП Приклад']);
   });
 
   testWidgets('a returning person goes back to the page the link names', (

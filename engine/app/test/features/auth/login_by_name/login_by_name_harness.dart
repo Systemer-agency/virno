@@ -26,6 +26,16 @@ class LoginByNameHarness extends Harness {
   /// «Повтор пароля» of the user's own password.
   FieldHarness get repeat => field('repeat');
 
+  /// «Нещодавні бази»: shown once this client knows two or more.
+  WidgetHarness get recentButton =>
+      byKey(WidgetHarness.kind, const Key('login-recent'));
+
+  /// Picks the database [baseId] under «Нещодавні бази».
+  Future<void> chooseRecent(String baseId) async {
+    await recentButton.tap();
+    await MenuHarness(tester).choose(Key('login-recent-$baseId'));
+  }
+
   /// «Увійти (Enter)».
   ButtonHarness get submitButton => button(const Key('action-login'));
 

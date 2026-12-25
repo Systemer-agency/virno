@@ -136,6 +136,9 @@ class FirstRunWizardHarness extends Harness {
   /// «Ваш пароль для входу».
   FieldHarness get userPassword => field('password');
 
+  /// «Повтор пароля».
+  FieldHarness get userRepeat => field('repeat');
+
   /// Whether a field of the wizard takes the keyboard while [act] runs,
   /// including a field of a screen that is leaving, under the new page.
   Future<bool> fieldTakesKeyboardDuring(Future<void> Function() act) async {
@@ -204,5 +207,6 @@ class FirstRunWizardHarness extends Harness {
   Future<void> fillUser(String name, String password) async {
     await userName.enterText(name);
     await userPassword.enterText(password);
+    await userRepeat.enterText(password);
   }
 }

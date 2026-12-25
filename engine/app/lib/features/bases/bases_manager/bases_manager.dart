@@ -15,6 +15,7 @@ import '../../../core/ui/app_dialog/app_dialog.dart';
 import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/input_mode/finger_long_press/finger_long_press.dart';
 import '../../../core/ui/input_mode/input_mode.dart';
+import '../../auth/auth_controller.dart';
 import '../../auth/auth_models.dart';
 import '../../auth/server_admin.dart';
 import '../../auth/server_admin_password_dialog/server_admin_password_dialog.dart';
@@ -183,7 +184,12 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
           return 'Базу «${b.name}» видалено';
         }),
       );
-      if (message != null) changed?.call(b.id);
+      if (message != null) {
+        if (mounted) {
+          await ref.read(authProvider.notifier).forgetRecentBase(b.id);
+        }
+        changed?.call(b.id);
+      }
       return message;
     });
   }
