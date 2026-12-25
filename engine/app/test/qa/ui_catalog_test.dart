@@ -1,7 +1,7 @@
 // This test keeps a catalog of the interface's words. It renders the main
 // screens of the program through the harnesses: the login screen with
 // «Керування базами…», the top bar and its «⋮», the workplace of a section
-// («Створити», «Нещодавні» and their «Колонки…»), a journal and its «Колонки…»,
+// («Створити», «Усе в розділі», «Нещодавні» and their «Колонки…»), a journal and its «Колонки…»,
 // a document form with «Провести ▾», its menu, «⋮» and the postings panel, and
 // a catalog card with «Записати і закрити ▾». It records what each says: the
 // semantics identifiers with their labels (what the driver's `o.action(…)` and
@@ -207,8 +207,11 @@ void main() {
       window: const Size(1440, 900),
     );
     _record('section', app);
-    final recent = app.harness(SectionPageHarness.kind).recentBlock;
-    await recent.table.openHeaderMenu();
+    final section = app.harness(SectionPageHarness.kind);
+    await section.openIndex();
+    _record('section.index', app);
+    await section.bar.toggle.tap();
+    await section.recentBlock.table.openHeaderMenu();
     _record('section.recent-columns', app, menu: MenuHarness(tester));
   });
 
