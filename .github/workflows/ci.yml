@@ -17,9 +17,12 @@
 #   - every `uses:` of an action is pinned to a full 40-character commit SHA,
 #     with the version in a comment (Dependabot updates both); only actions of
 #     GitHub itself (`actions/*`): the repository allows no others;
-#   - no secrets: CI of a public repository runs code from forks;
+#   - no secrets: CI of a public repository runs code from forks. The one
+#     exception is deploy.yml: a person starts it, and its job takes the
+#     environment `production`;
 #   - triggers `pull_request` and `push` to `main` only, and `workflow_dispatch` for a
-#     workflow that publishes (image.yml: a person starts it); never
+#     workflow that publishes or deploys (image.yml, deploy.yml: a person starts
+#     it); never
 #     `pull_request_target` or `workflow_run` (they run with the rights of
 #     this repository on code a fork controls);
 #   - `actions/checkout` with `persist-credentials: false`;
@@ -97,7 +100,18 @@ jobs:
               echo "::error file=$f::forbidden trigger (runs with this repository's rights on fork code)"
               fail=1
             fi
-            if grep -nE "^[^#]*\b$secrets_ref" "$f"; then
+            if [ "$f" = .github/workflows/deploy.yml ]; then
+              # secrets are allowed here only while nothing but a person can start it
+              triggers="$(awk '/^on:/ { on = 1; if ($0 != "on:") print; next } /^[^[:space:]#]/ { on = 0 } on && /^  [^[:space:]#]/' "$f")"
+              if [ "$triggers" != "  workflow_dispatch:" ]; then
+                echo "::error file=$f::only workflow_dispatch may start the deployment"
+                fail=1
+              fi
+              if ! grep -qE '^    environment: production$' "$f"; then
+                echo "::error file=$f::the job of the deployment takes the environment «production»"
+                fail=1
+              fi
+            elif grep -nE "^[^#]*\b$secrets_ref" "$f"; then
               echo "::error file=$f::secrets are not used in CI of the public repository"
               fail=1
             fi

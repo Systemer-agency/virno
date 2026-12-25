@@ -1,0 +1,57 @@
+# Updates the server of virno.com.ua to the current `main` (deploy/README.md, «Кнопка Deploy»).
+#
+# Only a person starts it: Actions → Deploy → Run workflow, on `main`, after Actions → Image. It
+# connects to the server over SSH with a key that may run one command there
+# (deploy/virno-update); the server takes the new image and the files of deploy/ itself.
+# The only workflow with secrets: the rules for workflow files are in ci.yml.
+
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # the key and the address of the server live in this environment: its settings say who
+    # approves a deployment and that only `main` may use it
+    environment: production
+    permissions:
+      actions: read
+    steps:
+      - name: The image of this commit is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          built="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/image.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')"
+          if [ "$built" != "$GITHUB_SHA" ]; then
+            echo "::error::the last image is of ${built::7}, main is ${GITHUB_SHA::7}: run Actions → Image first"
+            exit 1
+          fi
+      - name: Update the server
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          PORT: ${{ vars.DEPLOY_PORT || '22' }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$KNOWN_HOSTS" ] || [ -z "$HOST" ]; then
+            echo "::error::the environment «production» is not set up: deploy/README.md, «Кнопка Deploy»"
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$KEY" > key
+          printf '%s\n' "$KNOWN_HOSTS" > known_hosts
+          trap 'rm -f key known_hosts' EXIT
+          ssh -i key -p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts \
+            "root@$HOST" "$GITHUB_SHA"

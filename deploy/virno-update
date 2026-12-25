@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Updates this server to a commit of `main`: the files of deploy/, then the newest image.
+#
+# Installed once as /usr/local/sbin/virno-update (deploy/README.md, «Кнопка Deploy»): the only
+# command the key of the Deploy workflow may run. The installed copy does not change with `git
+# pull`, so a change of this file takes effect only when somebody installs it again.
+set -euo pipefail
+
+# the key passes the commit as its «command»
+commit="${SSH_ORIGINAL_COMMAND:-${1:-}}"
+if ! [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "virno-update: expected the full id of a commit of main" >&2
+  exit 2
+fi
+
+exec 9> /run/lock/virno-update.lock
+if ! flock -n 9; then
+  echo "virno-update: another update is running" >&2
+  exit 1
+fi
+
+cd /opt/virno
+git fetch --quiet origin main
+if ! git merge-base --is-ancestor "$commit" origin/main; then
+  echo "virno-update: $commit is not in main" >&2
+  exit 1
+fi
+before="$(git rev-parse HEAD)"
+git merge --quiet --ff-only "$commit"
+
+cd deploy
+docker compose pull --quiet
+docker compose up -d --wait
+# Caddy reads its file at its start and keeps the file it was started with
+if ! git diff --quiet "$before" HEAD -- Caddyfile; then
+  docker compose up -d --wait --no-deps --force-recreate caddy
+fi
+docker compose ps
+if grep -qE '^VIRNO_TAG=.+' .env && ! grep -qE '^VIRNO_TAG=latest[[:space:]]*$' .env; then
+  echo "virno-update: warning: VIRNO_TAG in deploy/.env keeps an older image"
+fi
