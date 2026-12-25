@@ -30,7 +30,7 @@ class BrandLogo extends StatelessWidget {
     this.writes = false,
   }) : markOnly = true;
 
-  /// The height of the logo in the side panel: the word is 87 px wide.
+  /// The height of the logo in the side panel: the word is 91 px wide.
   static const double panelHeight = 35;
 
   /// The height of the check mark in the narrow panel.
