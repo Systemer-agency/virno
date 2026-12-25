@@ -33101,6 +33101,17 @@
               "items": {
                 "$ref": "#/components/schemas/BackupInfo"
               }
+            },
+            "offsite": {
+              "description": "The copies outside this server; absent where the server knows of none.",
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/BaseOffsite"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -34252,7 +34263,26 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/result:infobase.list-or-infobase.listAll"
+          "title": "ListOutput",
+          "type": "object",
+          "properties": {
+            "dataDir": {
+              "description": "The data directory with the home directory shown as `~`; only for this computer.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/BaseView"
+              }
+            }
+          },
+          "required": [
+            "bases"
+          ]
         }
       },
       "errors": [],
@@ -34316,7 +34346,37 @@
       "result": {
         "name": "result",
         "schema": {
-          "$ref": "#/components/schemas/result:infobase.list-or-infobase.listAll"
+          "title": "ListAllOutput",
+          "type": "object",
+          "properties": {
+            "dataDir": {
+              "description": "The data directory with the home directory shown as `~`; only for this computer.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/BaseView"
+              }
+            },
+            "offsite": {
+              "description": "The copies outside this server; absent where the server knows of none.",
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/OffsiteCopies"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "bases"
+          ]
         }
       },
       "errors": [
@@ -109733,6 +109793,108 @@
           }
         ]
       },
+      "OffsiteCopies": {
+        "description": "The copies outside this server, for the program administrator.",
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/OffsiteState"
+          },
+          "successAt": {
+            "description": "When the copies were last sent (UTC).",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "attemptAt": {
+            "description": "When the last run reported (UTC).",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "error": {
+            "description": "Why the last run failed.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "everyMinutes": {
+            "description": "How often the copies are sent, minutes.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "snapshots": {
+            "description": "How many states of the copies the storage keeps.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "minimum": 0
+          },
+          "bytes": {
+            "description": "What they take in the storage, bytes.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "state",
+          "successAt",
+          "attemptAt",
+          "error",
+          "everyMinutes",
+          "snapshots",
+          "bytes"
+        ]
+      },
+      "OffsiteState": {
+        "description": "How the copies outside this server are doing.",
+        "oneOf": [
+          {
+            "description": "Not set up: the copies stay on this server only.",
+            "type": "string",
+            "const": "OFF"
+          },
+          {
+            "description": "The last run sent the copies.",
+            "type": "string",
+            "const": "OK"
+          },
+          {
+            "description": "A run is going on.",
+            "type": "string",
+            "const": "RUNNING"
+          },
+          {
+            "description": "No run has succeeded for a long time.",
+            "type": "string",
+            "const": "LATE"
+          },
+          {
+            "description": "The last run failed (`error`).",
+            "type": "string",
+            "const": "FAILED"
+          },
+          {
+            "description": "Set up, but nothing has reported yet, or its report cannot be read.",
+            "type": "string",
+            "const": "UNKNOWN"
+          }
+        ]
+      },
       "SessionView": {
         "description": "A session as the client sees it: the database, the user and the start time.",
         "type": "object",
@@ -109821,6 +109983,35 @@
           "createdAt",
           "reason",
           "sizeBytes"
+        ]
+      },
+      "BaseOffsite": {
+        "description": "The copies of one database outside this server, for its administrator.",
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/OffsiteState"
+          },
+          "successAt": {
+            "description": "When the copies were last sent (UTC).",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "file": {
+            "description": "The newest copy of the database that is outside this server; `null` if there is none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "successAt",
+          "file"
         ]
       },
       "DerivedRow": {
@@ -172976,28 +173167,6 @@
       "field:T1RXXXXG17": {
         "title": "Таблиця 1, графа 17 — Сума заробітної плати (доходу) у межах максимальної величини"
       },
-      "result:infobase.list-or-infobase.listAll": {
-        "title": "ListOutput",
-        "type": "object",
-        "properties": {
-          "dataDir": {
-            "description": "The data directory with the home directory shown as `~`; only for this computer.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "bases": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BaseView"
-            }
-          }
-        },
-        "required": [
-          "bases"
-        ]
-      },
       "field:note": {
         "description": "How the value was obtained, or the event its end is tied to.",
         "type": "string"
@@ -179566,7 +179735,7 @@
       }
     ]
   },
-  "x-apiHash": "sha256:5e56d4ad41d9e68e",
+  "x-apiHash": "sha256:78f570525a107b23",
   "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
   "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
 }

@@ -1,5 +1,5 @@
-//! `infobase.backup.list {id}` → `{id, backups:[{file, createdAt, reason, sizeBytes}]}`, newest
-//! first; for a session in database `id` only (1007 `WRONG_BASE` otherwise).
+//! `infobase.backup.list {id}` → `{id, backups:[{file, createdAt, reason, sizeBytes}], offsite?}`, newest
+//! first; `offsite` is the copy of the database outside this server (`crate::offsite`); for a session in database `id` only (1007 `WRONG_BASE` otherwise).
 
 use engine::Error;
 use serde::Serialize;
@@ -18,6 +18,9 @@ engine::input! {
 pub struct BackupsOutput {
     pub id: String,
     pub backups: Vec<BackupInfo>,
+    /// The copies outside this server; absent where the server knows of none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub offsite: Option<crate::offsite::BaseOffsite>,
 }
 
 #[derive(Default)]
@@ -46,9 +49,16 @@ impl ServerUseCase for InfobaseBackupList {
         dir.entry(&input.id)?;
         let backups = backups::list(dir.layout(), &input.id)
             .map_err(|e| io_error("читання теки резервних копій", &e))?;
+        let offsite = ctx
+            .services()
+            .server()
+            .offsite_status
+            .as_deref()
+            .map(|path| crate::offsite::copies_of(path, &input.id, crate::clock::now()));
         Ok(BackupsOutput {
             id: input.id,
             backups,
+            offsite,
         })
     }
 }

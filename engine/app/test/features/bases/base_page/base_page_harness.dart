@@ -77,6 +77,10 @@ class BasePageHarness extends Harness {
 class BackupsDialogHarness extends AppDialogHarness {
   BackupsDialogHarness(super.tester, super.root, super.description);
 
+  /// Whether the copies of the database reach the storage outside the server.
+  NoticeBannerHarness get offsiteNotice =>
+      byKey(NoticeBannerHarness.kind, const Key('base-offsite-notice'));
+
   ButtonHarness get backupNowButton =>
       first(ActionButtonsHarness.kind).action('backupNow');
 

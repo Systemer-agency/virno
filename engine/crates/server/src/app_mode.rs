@@ -481,6 +481,8 @@ pub struct ServerOptions {
     pub admin_password: Option<crate::config::Secret>,
     /// `OBLIK_LOGIN_BY_NAME`.
     pub login_names: LoginNames,
+    /// `OBLIK_OFFSITE_STATUS`.
+    pub offsite_status: Option<PathBuf>,
     /// Serves the web client from this directory instead of the embedded one (`serve --web-dir`: a
     /// developer build, or a driver session in the `server` profile).
     pub web_dir: Option<PathBuf>,
@@ -504,6 +506,8 @@ pub struct ServerConfig {
     pub admin_password: Option<crate::config::Secret>,
     /// `OBLIK_LOGIN_BY_NAME`.
     pub login_names: LoginNames,
+    /// `OBLIK_OFFSITE_STATUS` (`crate::offsite`).
+    pub offsite_status: Option<PathBuf>,
 }
 
 /// Builds the state of the `server` profile over a data directory: the database registry with the
@@ -529,6 +533,7 @@ pub fn server_state(
         s.network_env = config.network_env.clone();
         s.admin_password = config.admin_password.clone();
         s.login_names = config.login_names;
+        s.offsite_status = config.offsite_status.clone();
     });
     // `OBLIK_SESSION_IDLE_HOURS` > `settings.json` > 12
     let network = config.network_env.apply(&Settings::load(&layout).network);
@@ -622,6 +627,7 @@ pub fn run_server(opts: ServerOptions, composition: &Composition) -> Result<(), 
             network_env: opts.network_env.clone(),
             admin_password,
             login_names: opts.login_names,
+            offsite_status: opts.offsite_status.clone(),
         },
     )?
     .with_channels_of(composition)?

@@ -1130,6 +1130,9 @@ fn serve_plan(
     .map_err(bad)?
     .value;
     let login_names = crate::profile::LoginNames::of_switch(login_by_name);
+    let offsite_status = crate::config::value(env, names::OFFSITE_STATUS)
+        .map_err(bad)?
+        .map(PathBuf::from);
     let log_files = resolve(
         None,
         env,
@@ -1152,6 +1155,7 @@ fn serve_plan(
         network_env,
         admin_password,
         login_names,
+        offsite_status,
         web_dir: a.web_dir.clone(),
         skip_instance_lock_for_tests: a.test_only_skip_instance_lock,
         reclose_after_update,

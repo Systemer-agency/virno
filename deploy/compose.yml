@@ -15,8 +15,11 @@ services:
       OBLIK_ALLOW_ORIGINS: https://${VIRNO_DOMAIN:-virno.com.ua}
       # The port is not published, so only Caddy reaches the program, from a private address.
       OBLIK_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # What `backup` below reports, shown in «Керування базами».
+      OBLIK_OFFSITE_STATUS: /backup-status/status.json
     volumes:
       - data:/data
+      - backup_status:/backup-status:ro
     read_only: true
     tmpfs:
       - /tmp
@@ -25,6 +28,39 @@ services:
     security_opt:
       - no-new-privileges:true
     stop_grace_period: 1m
+
+  # Encrypted copies of the bases outside this server, in Cloudflare R2 (README.md, «Резервні копії»).
+  # It reads the copies the program makes and cannot change the data. Without the keys in .env it only
+  # reports that the copies stay here.
+  backup:
+    image: ghcr.io/restic/restic:0.20.0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/backup/virno-backup.sh"]
+    command: ["watch"]
+    environment:
+      VIRNO_R2_ACCOUNT_ID: ${VIRNO_R2_ACCOUNT_ID:-}
+      VIRNO_R2_BUCKET: ${VIRNO_R2_BUCKET:-virno-backups}
+      VIRNO_R2_ACCESS_KEY_ID: ${VIRNO_R2_ACCESS_KEY_ID:-}
+      VIRNO_R2_SECRET_ACCESS_KEY: ${VIRNO_R2_SECRET_ACCESS_KEY:-}
+      RESTIC_PASSWORD: ${VIRNO_BACKUP_PASSWORD:-}
+    volumes:
+      # the folder, not the file: git replaces a file, and a container keeps the old one
+      - ./backup:/backup:ro
+      - data:/data:ro
+      - backup_status:/status
+      - backup_cache:/cache
+    mem_limit: 512m
+    cpus: 1
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    # the files of the program belong to its own user
+    cap_add:
+      - DAC_READ_SEARCH
+    security_opt:
+      - no-new-privileges:true
 
   # The try-out of the website: sample companies without a password (../hosting/demo/README.md). Only
   # with COMPOSE_PROFILES=demo. A container of its own without access to `data`: a crowd or a bot
@@ -87,5 +123,7 @@ services:
 volumes:
   data:
   demo_data:
+  backup_status:
+  backup_cache:
   caddy_data:
   caddy_config:

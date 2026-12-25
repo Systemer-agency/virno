@@ -107,6 +107,10 @@ class BasesManagerHarness extends Harness {
   NoticeBannerHarness get upgradeNotice =>
       byKey(NoticeBannerHarness.kind, const Key('base-upgrade-notice'));
 
+  /// The state of the copies outside the server.
+  NoticeBannerHarness get offsiteNotice =>
+      byKey(NoticeBannerHarness.kind, const Key('offsite-notice'));
+
   /// «Створити базу…»: the steps of the first start with «Назад».
   Future<FirstRunWizardHarness> newBase() async {
     await newButton.tap();

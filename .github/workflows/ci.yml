@@ -9,7 +9,8 @@
 #             of the module clients)
 #   build     make build (the web client embedded in a release ledgerd), then make smoke
 #   audit     make audit (cargo deny: no known vulnerability, yanked or unmaintained crate)
-#   site      make site-check (the website: links, generated pages)
+#   site      make site-check (the website: links, generated pages) and make deploy-check (the
+#             script that sends the copies of the bases outside the server)
 #   licenses  make licenses (cargo deny: every Rust dependency is permissive; reuse lint)
 #
 # Rules for every workflow file here:
@@ -20,7 +21,7 @@
 #     GitHub itself (`actions/*`): the repository allows no others;
 #   - no secrets: CI of a public repository runs code from forks. The one
 #     exception is deploy.yml: a person starts it, and its job takes the
-#     environment `production`;
+#     environment `main`;
 #   - triggers `pull_request` and `push` to `main` only, and `workflow_dispatch` for a
 #     workflow that publishes or deploys (image.yml, deploy.yml: a person starts
 #     it); never
@@ -108,8 +109,8 @@ jobs:
                 echo "::error file=$f::only workflow_dispatch may start the deployment"
                 fail=1
               fi
-              if ! grep -qE '^    environment: production$' "$f"; then
-                echo "::error file=$f::the job of the deployment takes the environment «production»"
+              if ! grep -qE '^    environment: main$' "$f"; then
+                echo "::error file=$f::the job of the deployment takes the environment «main»"
                 fail=1
               fi
             elif grep -nE "^[^#]*\b$secrets_ref" "$f"; then
@@ -310,6 +311,7 @@ jobs:
         with:
           persist-credentials: false
       - run: make site-check
+      - run: make deploy-check
 
   licenses:
     name: licenses (cargo deny, reuse lint)
