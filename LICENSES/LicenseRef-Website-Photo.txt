@@ -1,0 +1,5 @@
+Фото людини на сайті virno (site/public/img/).
+
+Усі права належать Systemer. Фото лежить у цьому репозиторії лише для показу на сайті virno.com.ua. Ліцензія AGPL-3.0 на нього не поширюється: копіювати, змінювати чи використовувати його деінде можна лише з дозволу Systemer. Хто запускає власну копію сайту, має прибрати це фото.
+
+The photo of a person on the website of virno (site/public/img/). All rights reserved by Systemer. It is in this repository only to be shown on virno.com.ua and is not covered by the AGPL-3.0: no permission is given to copy, change or use it elsewhere. Remove it from a copy of the website you run yourself.

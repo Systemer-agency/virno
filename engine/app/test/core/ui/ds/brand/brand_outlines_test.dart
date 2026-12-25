@@ -100,8 +100,8 @@ void main() {
     expect(paths, hasLength(2));
     _same(BrandOutlines.letters, _outlineOf(paths.first), 'letters');
     _same(BrandOutlines.tick, _outlineOf(paths.last), 'tick');
-    expect(_viewBox('$_assets/logo.svg'), '0 0 372.9 150');
-    expect(BrandOutlines.logoSize, const Size(372.9, 150));
+    expect(_viewBox('$_assets/logo.svg'), '0 0 391 150');
+    expect(BrandOutlines.logoSize, const Size(391, 150));
   });
 
   test('the check mark of small sizes is check.svg', () {
@@ -127,7 +127,7 @@ void main() {
     final logo = letters.expandToInclude(tick);
     expect(logo.left, closeTo(0, 0.5));
     expect(logo.top, closeTo(0, 0.5));
-    expect(logo.right, closeTo(372.9, 0.5));
+    expect(logo.right, closeTo(391, 0.5));
     expect(logo.bottom, closeTo(150, 0.5));
     // Its end reaches over the first letter without touching it.
     expect(tick.left, lessThan(letters.left));

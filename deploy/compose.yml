@@ -1,4 +1,4 @@
-# virno on a server: the program and, before it, Caddy (HTTPS, the support page).
+# virno on a server: the program and, before it, Caddy (HTTPS, the support page, the website).
 # The settings are in deploy/.env, which is never committed; deploy/README.md explains each.
 name: virno
 
@@ -36,11 +36,14 @@ services:
       # The address Caddy serves: the domain, with its own certificate; `:80` behind another proxy.
       VIRNO_SITE: ${VIRNO_LISTEN:-${VIRNO_DOMAIN:-virno.com.ua}}
       VIRNO_SUPPORT_URL: ${VIRNO_SUPPORT_URL:?set it in deploy/.env}
+      # on: the website is the first page and the program opens at /login; off: the program alone.
+      VIRNO_WEBSITE: ${VIRNO_WEBSITE:-off}
     ports:
       - "${VIRNO_HTTP:-80}:80"
       - "${VIRNO_HTTPS:-443}:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../site/public:/srv/site:ro
       - caddy_data:/data
       - caddy_config:/config
 
