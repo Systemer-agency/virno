@@ -11,14 +11,16 @@ class PickedFile {
   final Uint8List bytes;
 
   /// `12,4 КБ`.
-  String get sizeLabel {
-    final n = bytes.length;
-    if (n < 1024) return '$n Б';
-    final kb = n * 10 ~/ 1024;
-    if (kb < 10240) return '${kb ~/ 10},${kb % 10} КБ';
-    final mb = n * 10 ~/ (1024 * 1024);
-    return '${mb ~/ 10},${mb % 10} МБ';
-  }
+  String get sizeLabel => fileSizeLabel(bytes.length);
+}
+
+/// [n] bytes as `12,4 КБ`.
+String fileSizeLabel(int n) {
+  if (n < 1024) return '$n Б';
+  final kb = n * 10 ~/ 1024;
+  if (kb < 10240) return '${kb ~/ 10},${kb % 10} КБ';
+  final mb = n * 10 ~/ (1024 * 1024);
+  return '${mb ~/ 10},${mb % 10} МБ';
 }
 
 /// Opens the platform file dialog (browser file input on web, GTK dialog on

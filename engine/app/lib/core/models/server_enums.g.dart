@@ -1847,6 +1847,37 @@ enum NoteTone implements ServerEnum {
   static NoteTone? parse(Object? wire) => parseWire(values, wire);
 }
 
+/// How the copies outside this server are doing.
+///
+/// `rpc.discover`: `components.schemas.OffsiteState`.
+enum OffsiteState implements ServerEnum {
+  /// Not set up: the copies stay on this server only.
+  off('OFF'),
+
+  /// The last run sent the copies.
+  ok('OK'),
+
+  /// A run is going on.
+  running('RUNNING'),
+
+  /// No run has succeeded for a long time.
+  late('LATE'),
+
+  /// The last run failed (`error`).
+  failed('FAILED'),
+
+  /// Set up, but nothing has reported yet, or its report cannot be read.
+  unknown('UNKNOWN');
+
+  const OffsiteState(this.wire);
+
+  @override
+  final String wire;
+
+  /// The value of the code [wire], else `null` (a code of a newer server).
+  static OffsiteState? parse(Object? wire) => parseWire(values, wire);
+}
+
 /// `rpc.discover`: `components.schemas.OptionClass`.
 enum OptionClass implements ServerEnum {
   element('ELEMENT'),

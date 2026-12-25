@@ -8,6 +8,7 @@ import '../../core/rpc/rpc_client.dart';
 import '../auth/auth_controller.dart';
 import '../auth/auth_models.dart';
 import '../auth/server_admin.dart';
+import 'offsite_copies.dart';
 
 // DemoVolume, the volume of a demo database (`infobase.create {volume}`), is
 // generated: the client offers [DemoVolume.full] and [DemoVolume.off]
@@ -115,13 +116,15 @@ class BaseInfo {
 /// the client itself chooses which database it works in
 /// ([clientBaseIdProvider]).
 class BaseRegistry {
-  const BaseRegistry({required this.bases, this.dataDir});
+  const BaseRegistry({required this.bases, this.dataDir, this.offsite});
 
   factory BaseRegistry.fromJson(JsonMap json) {
     final r = JsonReader(json);
+    final offsite = r.optMap('offsite');
     return BaseRegistry(
       bases: [for (final b in r.mapList('bases')) BaseInfo.fromJson(b)],
       dataDir: r.optString('dataDir'),
+      offsite: offsite == null ? null : OffsiteCopies.fromJson(offsite),
     );
   }
 
@@ -130,6 +133,10 @@ class BaseRegistry {
   /// Data directory as the server shows it (with `~` instead of the home
   /// directory), if it reports one.
   final String? dataDir;
+
+  /// The copies outside the server; only for the program administrator
+  /// (`infobase.listAll`).
+  final OffsiteCopies? offsite;
 
   /// The database [id], if the registry lists it.
   BaseInfo? byId(String? id) =>
@@ -511,6 +518,16 @@ class BackupInfo {
   final int? sizeBytes;
 }
 
+/// The copies of a database (`infobase.backup.list`), newest first.
+class BaseBackups {
+  const BaseBackups({required this.files, this.offsite});
+
+  final List<BackupInfo> files;
+
+  /// Its copies outside the server, where the server knows of them.
+  final BaseOffsite? offsite;
+}
+
 /// The first user of a new database (`infobase.create {firstUser}`).
 class FirstUserInput {
   const FirstUserInput({required this.name, this.position, this.password});
@@ -705,10 +722,17 @@ class BasesApi {
     return r is Map ? JsonReader(asJsonMap(r)).optString('trashPath') : null;
   }
 
-  Future<List<BackupInfo>> backups(String id) async {
+  Future<BaseBackups> backups(String id) async {
     final r = await rpc.call('infobase.backup.list', {'id': id});
-    final list = r is Map ? asJsonMap(r)['backups'] : r;
-    return [for (final b in asJsonList(list)) BackupInfo.fromJson(b)];
+    final map = r is Map ? asJsonMap(r) : null;
+    final offsite = map == null ? null : JsonReader(map).optMap('offsite');
+    return BaseBackups(
+      files: [
+        for (final b in asJsonList(map == null ? r : map['backups']))
+          BackupInfo.fromJson(b),
+      ],
+      offsite: offsite == null ? null : BaseOffsite.fromJson(offsite),
+    );
   }
 
   Future<String?> backup(String id) async {

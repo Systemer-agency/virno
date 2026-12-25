@@ -55,7 +55,7 @@ BUILD_MARK := $(shell git -C "$(ROOT)" describe --always --dirty 2>/dev/null || 
 
 .PHONY: help build build-demo build-web build-desktop smoke test rust-test app-deps app-test app-lint app-unit-test \
 	modules-client-test lint rust-lint rust-style arch check audit licenses api-docs print-samples \
-	module-check module-new-check site site-check
+	module-check module-new-check site site-check deploy-check
 
 help: ## Every target with its description
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | \
@@ -187,6 +187,9 @@ site: ## The pages of the website virno.com.ua: site/src into site/public (site/
 site-check: ## The website: its own tests, every link leads somewhere, site/public is built from site/src
 	python3 -B site/test_build.py
 	python3 -B site/build.py --check
+
+deploy-check: ## The script that sends the copies of the bases outside the server (deploy/backup)
+	python3 -B deploy/backup/test_backup.py
 
 api-docs: ## Regenerate engine/docs/api (the OpenRPC document and the method pages) from the build
 	$(CARGO) build --locked -p edition-community --bin ledgerd

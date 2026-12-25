@@ -71,6 +71,7 @@ mod login_by_name;
 mod login_refusals;
 mod not_a_request;
 mod object_ids;
+mod offsite;
 mod password_sessions;
 mod print;
 mod profile;

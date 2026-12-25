@@ -23,6 +23,7 @@ import '../base_session.dart';
 import '../bases_api.dart';
 import '../bases_manager/bases_manager.dart';
 import '../demo_fill.dart';
+import '../offsite_copies.dart';
 import '../other_sessions.dart';
 
 /// «Адміністрування → Ця база» (`/admin/base`): the database this client works
@@ -315,10 +316,9 @@ class _ActionBusyBar extends StatelessWidget {
 }
 
 /// `infobase.backup.list` of a database.
-final _backupsProvider = FutureProvider.autoDispose
-    .family<List<BackupInfo>, String>(
-      (ref, baseId) => ref.watch(basesApiProvider).backups(baseId),
-    );
+final _backupsProvider = FutureProvider.autoDispose.family<BaseBackups, String>(
+  (ref, baseId) => ref.watch(basesApiProvider).backups(baseId),
+);
 
 /// «Резервні копії»: the backups of [base], with «Створити копію зараз» and
 /// «Відновити…» of a backup after the database name is typed. While one of
@@ -375,7 +375,7 @@ class _BackupsDialog extends ConsumerWidget {
             return 'Резервну копію створено';
           },
         ),
-        for (final b in backups.value ?? const <BackupInfo>[])
+        for (final b in backups.value?.files ?? const <BackupInfo>[])
           AppAction(
             id: 'restore:${b.file}',
             label: 'Відновити…',
@@ -391,9 +391,14 @@ class _BackupsDialog extends ConsumerWidget {
         actions: const [
           ActionButtons(only: ['backupNow']),
         ],
-        child: AsyncView<List<BackupInfo>>(
+        child: AsyncView<BaseBackups>(
           value: backups,
-          data: (list) {
+          data: (copies) {
+            final list = copies.files;
+            final offsite = copies.offsite;
+            final notice = offsite == null
+                ? null
+                : baseOffsiteNotice(offsite, newest: list.firstOrNull?.file);
             if (list.isEmpty) {
               return const EmptyState(
                 icon: DsIcons.history,
@@ -404,6 +409,10 @@ class _BackupsDialog extends ConsumerWidget {
             }
             return ListView(
               children: [
+                if (notice != null) ...[
+                  notice,
+                  const SizedBox(height: DsSpace.md),
+                ],
                 for (final b in list)
                   ListTile(
                     dense: true,

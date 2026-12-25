@@ -491,7 +491,7 @@
 | `id` | string | так | База | `["trim","required","string"]` |
 
 Результат: об'єкт.
- Поля: `id`, `backups`.
+ Поля: `id`, `backups`, `offsite`.
 
 | Помилка | Код | Що робити |
 |---|---:|---|
@@ -710,7 +710,7 @@
 | `serverPassword` | string | так |  | `["required","string",{"max_length":128}]` |
 
 Результат: об'єкт.
- Поля: `dataDir`, `bases`.
+ Поля: `dataDir`, `bases`, `offsite`.
 
 | Помилка | Код | Що робити |
 |---|---:|---|

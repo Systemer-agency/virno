@@ -50,6 +50,7 @@ pub mod names {
     pub const CLIENT_CONNECTIONS: &str = "OBLIK_CLIENT_CONNECTIONS";
     pub const SESSION_IDLE_HOURS: &str = "OBLIK_SESSION_IDLE_HOURS";
     pub const LOGIN_BY_NAME: &str = "OBLIK_LOGIN_BY_NAME";
+    pub const OFFSITE_STATUS: &str = "OBLIK_OFFSITE_STATUS";
     pub const MIGRATIONS: &str = "OBLIK_MIGRATIONS";
     pub const RECLOSE_AFTER_UPDATE: &str = "OBLIK_RECLOSE_AFTER_UPDATE";
     pub const LOG_FORMAT: &str = "OBLIK_LOG_FORMAT";
@@ -272,6 +273,12 @@ pub const VARS: &[Var] = &[
         None,
         Scope::Serve,
         "`on` або `off` (типово): сервер з текою даних не показує назв баз та імен людей до входу, а екран входу просить їх ввести; після входу людина бачить лише свою базу. Для сервера, відкритого в інтернет",
+    ),
+    active(
+        names::OFFSITE_STATUS,
+        None,
+        Scope::Serve,
+        "файл зі станом резервних копій поза цим сервером, який пише скрипт копіювання (`deploy/backup/virno-backup.sh`); програма показує цей стан у «Керування базами» і в «Резервні копії» бази. Без змінної про такі копії не йдеться",
     ),
     active(
         names::MIGRATIONS,

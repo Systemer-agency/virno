@@ -23,6 +23,7 @@ import '../../settings/base_reset_card/base_reset_card.dart';
 import '../base_dialogs/base_dialogs.dart';
 import '../bases_api.dart';
 import '../demo_fill.dart';
+import '../offsite_copies.dart';
 import '../other_sessions.dart';
 import '../server_journal_dialog/server_journal_dialog.dart';
 
@@ -489,6 +490,10 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
               const SizedBox(height: DsSpace.lg),
               if (admin != null) ...[
                 _ServerAdminBar(entered: entered, refusal: serverRefusal),
+                const SizedBox(height: DsSpace.lg),
+              ],
+              if (widget.registry.offsite case final offsite?) ...[
+                offsiteNotice(offsite),
                 const SizedBox(height: DsSpace.lg),
               ],
               Text(

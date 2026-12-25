@@ -6,6 +6,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/storage/key_value_store.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/auth/auth_controller.dart';
 
 import '../../../harness_core/harness.dart';
@@ -159,6 +160,45 @@ void main() {
       'confirm': 'ТОВ «Приклад Трейд»',
     });
     expect(app.location, '/');
+  });
+
+  testWidgets('backups: whether the copies are outside the server too', (
+    tester,
+  ) async {
+    const newest = '2026-03-19_10-00-00_daily.db';
+    Future<BackupsDialogHarness> dialogOf(Map<String, Object?>? offsite) async {
+      final rpc = _signedIn()
+        ..onValue('infobase.backup.list', {
+          'id': baseId,
+          'backups': [
+            {'file': newest, 'createdAt': '2026-03-19T10:00:00Z'},
+          ],
+          'offsite': ?offsite,
+        });
+      await tester.pumpWidget(const SizedBox());
+      final app = await pumpApp(
+        tester,
+        rpc,
+        location: '/admin/base',
+        store: _store,
+      );
+      return page(app).backups();
+    }
+
+    final sent = await dialogOf({'state': 'OK', 'file': newest});
+    expect(sent.offsiteNotice.tone, StatusTone.success);
+    expect(sent.offsiteNotice.message, endsWith('Остання там: $newest'));
+
+    final failed = await dialogOf({'state': 'FAILED', 'file': newest});
+    expect(failed.offsiteNotice.tone, StatusTone.warning);
+    expect(
+      failed.offsiteNotice,
+      showsTextContaining('Повідомте адміністратора програми'),
+    );
+
+    // A server without such copies says nothing about them.
+    expect((await dialogOf(null)).offsiteNotice, isNotShown);
+    expect((await dialogOf({'state': 'OFF'})).offsiteNotice, isNotShown);
   });
 
   testWidgets('«Вийти й обрати іншу базу»: the session ends, the login '
