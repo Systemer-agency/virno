@@ -109,7 +109,8 @@ void main() {
       'is one stop of Tab; Enter opens; «+» creates', (tester) async {
     final rpc = standardRpc()..on('doc.list', (p) => page(const []));
     final app = await pumpApp(tester, rpc, location: '/section/sales');
-    final index = app.harness(SectionPageHarness.kind).index;
+    final section = app.harness(SectionPageHarness.kind);
+    final index = await section.openIndex();
     await index.item('document', 'trade.debt_offset').focus();
     await app.screen.keys.arrowDown();
     expect(index.focusedItem, 'section-item-catalog-counterparty');
@@ -125,6 +126,7 @@ void main() {
     expect(app.location, '/catalogs/counterparty');
     app.router.pop();
     await app.screen.settle();
+    await section.openIndex();
     await index.create('trade.customer_invoice').tap();
     expect(app.location, '/documents/new/trade.customer_invoice');
   });

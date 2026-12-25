@@ -329,12 +329,15 @@ void main() {
     final app = await pumpApp(tester, rpc, location: '/section/stock');
     final shell = app.harness(AppShellHarness.kind);
     check('section', 'page', _snapshot(app, rpc));
+    await shell.openSectionIndex();
     await shell.sectionItem('processor', 'inventory.costing.check').tap();
     check('section', 'costing-check', _snapshot(app, rpc));
     await app.screen.keys.escape();
+    await shell.openSectionIndex();
     await shell.sectionItem('processor', 'assets.depreciation.preview').tap();
     check('section', 'depreciation-preview', _snapshot(app, rpc));
     await app.screen.keys.escape();
+    await shell.openSectionIndex();
     await shell.sectionItem('processor', 'stock.revaluation').tap();
     check('section', 'generic', [app.location]);
   });

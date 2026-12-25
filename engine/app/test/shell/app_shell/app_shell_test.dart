@@ -77,6 +77,7 @@ void main() {
     final app = await pumpApp(tester, standardRpc());
     await app.shell.openSection('reporting');
     expect(app.location, '/section/reporting');
+    await app.shell.openSectionIndex();
     final trialBalance = app.screen.sectionItem('report', 'trial_balance');
     expect(trialBalance, showsText('Оборотно-сальдова відомість'));
     expect(app.screen, showsText('Оборотно-сальдова відомість'));

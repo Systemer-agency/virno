@@ -13,6 +13,7 @@ import '../../../harness_core/harness.dart';
 import 'attention_block/attention_block_harness.dart';
 import 'create_sheet/create_sheet_harness.dart';
 import 'recent_block/recent_block_harness.dart';
+import 'section_bar/section_bar_harness.dart';
 import 'section_index/section_index_harness.dart';
 import 'section_search/section_search_harness.dart';
 import 'workspace_actions/workspace_actions_harness.dart';
@@ -20,6 +21,7 @@ import 'workspace_actions/workspace_actions_harness.dart';
 export 'attention_block/attention_block_harness.dart';
 export 'create_sheet/create_sheet_harness.dart';
 export 'recent_block/recent_block_harness.dart';
+export 'section_bar/section_bar_harness.dart';
 export 'section_index/section_index_harness.dart';
 export 'section_search/section_search_harness.dart';
 export 'workspace_actions/workspace_actions_harness.dart';
@@ -62,6 +64,15 @@ class SectionPageHarness extends Harness {
 
   SectionIndexHarness get index => first(SectionIndexHarness.kind);
 
+  /// The row «Усе в розділі» under the title of a section with journals.
+  SectionBarHarness get bar => first(SectionBarHarness.kind);
+
+  /// The index of the section, opened from its row where it has one.
+  Future<SectionIndexHarness> openIndex() async {
+    if (bar.exists) await bar.open();
+    return index;
+  }
+
   /// The floating button «Створити» of a phone.
   FloatingActionHarness get createButton => first(FloatingActionHarness.kind);
 
@@ -99,6 +110,7 @@ class SectionPageHarness extends Harness {
   /// розділі»); `null` if none of them does (the shell, the title bar).
   String? get focusedBlock {
     if (search.field.hasFocus) return 'search';
+    if (bar.exists && bar.toggle.hasFocus) return 'bar';
     if (actions.exists && actions.hasFocus) return 'actions';
     if (attention.exists && attention.hasFocus) return 'attention';
     if (recentBlock.exists && recentBlock.hasFocus) return 'recent';

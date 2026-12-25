@@ -289,6 +289,7 @@ void main() {
     );
     // The server's menu for a ФОП (test/support/meta/sections_fop.json) is
     // longer than the window, so the test scrolls to the item.
+    await app.screen.openSectionIndex();
     final panel = sectionItem(app.screen, 'processor', 'fop.panelScreen');
     expect(panel, showsText('Панель ФОП: ліміт, податки, строки'));
     await panel.ensureVisible();

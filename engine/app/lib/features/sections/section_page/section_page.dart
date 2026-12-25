@@ -32,6 +32,7 @@ import '../sections_provider.dart';
 import 'attention_block/attention_block.dart';
 import 'create_sheet/create_sheet.dart';
 import 'recent_block/recent_block.dart';
+import 'section_bar/section_bar.dart';
 import 'section_index/section_index.dart';
 import 'section_search/section_search.dart';
 import 'workspace_actions/workspace_actions.dart';
@@ -122,6 +123,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   final _actionsKey = GlobalKey<WorkspaceActionsState>();
   final _attentionKey = GlobalKey<AttentionBlockState>();
   final _indexKey = GlobalKey<SectionIndexState>();
+  final _barKey = GlobalKey<SectionBarState>();
 
   /// The text the results are for (after the pause of the documents).
   String _query = '';
@@ -184,6 +186,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
       if (!mounted) return;
       if (!_shown) {
         _covered = true;
+        _barKey.currentState?.close(navigates: true);
         return;
       }
       if (_covered || _stale) {
@@ -211,7 +214,9 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   bool get _shown => ModalRoute.of(context)?.isCurrent ?? true;
 
   void _onSearchFocus() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (_searchFocus.hasFocus) _barKey.currentState?.close();
+    setState(() {});
   }
 
   // --- data ------------------------------------------------------------------
@@ -629,15 +634,22 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
     final phone = CompactWindow.isCompact(window);
     final summary = section.workspace?.summary;
 
-    SectionIndex index({int columns = 1}) => SectionIndex(
-      key: _indexKey,
-      section: section,
-      favourites: favourites,
-      onOpen: _openItem,
-      onCreate: (item) => unawaited(_go(AppRoutes.newDocument(item.code))),
-      onStar: ref.read(reportPrefsProvider.notifier).toggleFavourite,
-      columns: columns,
-    );
+    SectionIndex index({int columns = 1, VoidCallback? beforeLeaving}) =>
+        SectionIndex(
+          key: _indexKey,
+          section: section,
+          favourites: favourites,
+          onOpen: (item) {
+            beforeLeaving?.call();
+            _openItem(item);
+          },
+          onCreate: (item) {
+            beforeLeaving?.call();
+            unawaited(_go(AppRoutes.newDocument(item.code)));
+          },
+          onStar: ref.read(reportPrefsProvider.notifier).toggleFavourite,
+          columns: columns,
+        );
 
     void help() => context.go(
       AppRoutes.help(section.help ?? section.code, section: section.code),
@@ -713,45 +725,30 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
             );
           }
           final width = box.maxWidth;
-          // From [DsWorkspace.sideFrom] the index stands at the start of the
-          // page, right beside the side panel: the contents of the section the
-          // user has just opened, one step from its entry.
-          final side = width >= DsWorkspace.sideFrom
-              ? (width * DsWorkspace.sideFraction).clamp(
-                  DsWorkspace.sideMinWidth,
-                  DsWorkspace.sideMaxWidth,
-                )
-              : null;
+          final wide = width >= DsWorkspace.recentFillFrom;
           final top = _parts(_tabTop, _topBlocks(context, org));
           final lower = _parts(
             _tabAttention,
             _lowerBlocks(signals, signalValue),
           );
-          // The index under the blocks (a tablet, a narrow window): «Нещодавні»
-          // as high as their rows, the index right under them (no empty space
-          // under a short table).
+          // Beside the blocks «Нещодавні» take the rest of the window; on a
+          // narrow one they are as high as their rows.
           final block = org == null || !section.visible
               ? null
-              : _recent(org, fill: side != null);
+              : _recent(org, fill: wide);
           final recent = block == null ? null : _part(_tabRecent, block);
           final footer = _legend(context);
-          // A section without journals («Звітність», «Адміністрування») has
-          // nothing to fill the main column under the blocks, so the index
-          // takes the full width under them, in as many columns as that width
-          // allows.
-          final alone = recent == null;
-          if (side == null || alone) {
+          // A section without journals («Довідники», «Адміністрування») has
+          // nothing to fill the page under the blocks, so the index takes the
+          // full width under them, in as many columns as that width allows.
+          if (recent == null) {
             final inner =
                 width - 2 * DsPage.gutter - 2 * DsWorkspace.indexPadding;
             return RefreshIndicator(
               onRefresh: _pullRefresh,
               child: _MainColumn(
                 blocks: [...top, ...lower],
-                recent: recent,
                 footer: footer,
-                recentMin: side == null
-                    ? DsWorkspace.recentTabletMinHeight
-                    : DsWorkspace.recentMinHeight,
                 below: TabOrder.part(
                   _tabIndex,
                   index(columns: DsWorkspace.indexColumns(inner)),
@@ -759,37 +756,35 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
               ),
             );
           }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                key: const Key('ws-contents'),
-                width: side,
-                decoration: BoxDecoration(
-                  border: BorderDirectional(
-                    end: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant,
+          // With journals the index is one button under the title, so the page
+          // keeps its width for the blocks.
+          return SectionBar(
+            key: _barKey,
+            section: section,
+            favourites: favourites,
+            onOpen: _openItem,
+            order: _tabBar,
+            onShown: () => _indexKey.currentState?.focus(),
+            index: (context, inner) => index(
+              columns: DsWorkspace.indexColumns(inner),
+              beforeLeaving: () => _barKey.currentState?.close(navigates: true),
+            ),
+            child: wide
+                ? _MainColumn(
+                    blocks: [...top, ...lower],
+                    recent: recent,
+                    footer: footer,
+                  )
+                // A tablet held upright: a finger pulls the page to refresh it.
+                : RefreshIndicator(
+                    onRefresh: _pullRefresh,
+                    child: _MainColumn(
+                      blocks: [...top, ...lower],
+                      recent: recent,
+                      footer: footer,
+                      fill: false,
                     ),
                   ),
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    DsPage.gutter - DsSpace.sm,
-                    DsSpace.xs,
-                    DsSpace.md,
-                    DsPage.gutter,
-                  ),
-                  child: DsEnter(child: TabOrder.part(_tabIndex, index())),
-                ),
-              ),
-              Expanded(
-                child: _MainColumn(
-                  blocks: [...top, ...lower],
-                  recent: recent,
-                  footer: footer,
-                ),
-              ),
-            ],
           );
         },
       ),
@@ -904,9 +899,11 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
     return RefreshIndicator(onRefresh: _pullRefresh, child: page);
   }
 
-  /// The blocks' positions in Tab order ([TabOrder]): search, «Створити»,
-  /// «Потребує уваги», «Нещодавні», «Усе в розділі».
+  /// The blocks' positions in Tab order ([TabOrder]): search, the row «Усе в
+  /// розділі», «Створити», «Потребує уваги», «Нещодавні», and the index where
+  /// it stands under them.
   static const double _tabHeader = 0;
+  static const double _tabBar = 5;
   static const double _tabTop = 10;
   static const double _tabAttention = 20;
   static const double _tabRecent = 30;
@@ -1100,27 +1097,27 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
 }
 
 /// The workplace's main column: the blocks, «Нещодавні» filling the remaining
-/// height (at least [recentMin]: in a lower window the column scrolls), the key
-/// legend and, in a narrow window, the index below.
+/// height (at least [DsWorkspace.recentMinHeight]: in a lower window the column
+/// scrolls) or, without [fill], as high as their rows, and the key legend;
+/// without «Нещодавні», the index below.
 class _MainColumn extends StatelessWidget {
   const _MainColumn({
     required this.blocks,
     this.recent,
     this.footer,
     this.below,
-    this.recentMin = DsWorkspace.recentMinHeight,
+    this.fill = true,
   });
 
   final List<Widget> blocks;
   final Widget? recent;
   final Widget? footer;
 
-  /// The index under the main column (a narrow window, a section without
-  /// journals and signals), in its card after «Нещодавні».
+  /// The index under the blocks of a section without «Нещодавні», in its card.
   final Widget? below;
 
-  /// The least height of «Нещодавні»: in a lower window the column scrolls.
-  final double recentMin;
+  /// Whether «Нещодавні» take the rest of the window.
+  final bool fill;
 
   @override
   Widget build(BuildContext context) {
@@ -1130,7 +1127,9 @@ class _MainColumn extends StatelessWidget {
     const sides = EdgeInsets.symmetric(horizontal: DsPage.gutter);
     return CustomScrollView(
       // A finger pulls the page down to refresh it even when it fits.
-      physics: below == null ? null : const AlwaysScrollableScrollPhysics(),
+      physics: below == null && fill
+          ? null
+          : const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverPadding(
           padding: sides,
@@ -1146,9 +1145,7 @@ class _MainColumn extends StatelessWidget {
             ],
           ),
         ),
-        if (recent != null && below != null)
-          // The index under the blocks: «Нещодавні» as high as their rows, the
-          // legend and the index right under them, no reserved height.
+        if (recent != null && !fill)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               DsPage.gutter,
@@ -1165,8 +1162,6 @@ class _MainColumn extends StatelessWidget {
                     const SizedBox(height: DsSpace.md),
                     footer,
                   ],
-                  const SizedBox(height: DsWorkspace.blockGap),
-                  _WorkspacePageState._indexCard(below),
                 ],
               ),
             ),
@@ -1177,14 +1172,14 @@ class _MainColumn extends StatelessWidget {
               // The height is the rest of the window below the blocks, but at
               // least the minimum, so it is stable (it uses the extent
               // preceding it, not the paint extent, which changes as the column
-              // scrolls). With the index below, its title shows at the bottom
-              // of the first screen, so a finger sees there is more below.
+              // scrolls).
               final rest =
                   constraints.viewportMainAxisExtent -
                   constraints.precedingScrollExtent -
-                  DsPage.gutter -
-                  (below == null ? 0 : DsWorkspace.indexPeek);
-              final height = rest < recentMin ? recentMin : rest;
+                  DsPage.gutter;
+              final height = rest < DsWorkspace.recentMinHeight
+                  ? DsWorkspace.recentMinHeight
+                  : rest;
               return SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
                   DsPage.gutter,
@@ -1192,33 +1187,21 @@ class _MainColumn extends StatelessWidget {
                   DsPage.gutter,
                   DsPage.gutter,
                 ),
-                // The index under the main column is in the same box, so it is
-                // built immediately, like the blocks (Tab reaches it, and
-                // entries below the window keep their focus).
                 sliver: SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        height: height,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // As high as its rows: the legend right under a
-                            // short table, not at the bottom of the window.
-                            Flexible(child: recent),
-                            if (footer != null) ...[
-                              const SizedBox(height: DsSpace.md),
-                              footer,
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (below != null) ...[
-                        const SizedBox(height: DsWorkspace.blockGap),
-                        _WorkspacePageState._indexCard(below),
+                  child: SizedBox(
+                    height: height,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // As high as its rows: the legend right under a
+                        // short table, not at the bottom of the window.
+                        Flexible(child: recent),
+                        if (footer != null) ...[
+                          const SizedBox(height: DsSpace.md),
+                          footer,
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               );

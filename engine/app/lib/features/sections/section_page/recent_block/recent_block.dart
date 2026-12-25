@@ -79,8 +79,8 @@ class RecentBlock extends ConsumerWidget {
 
   /// Whether the table takes the height the page gives (as many rows as it
   /// holds); if `false`, it is as tall as its rows, at most
-  /// [DsWorkspace.recentBelowRows] (with the index under it: a tablet, a narrow
-  /// window; one row when empty).
+  /// [DsWorkspace.recentBelowRows] (a tablet, a narrow window; one row when
+  /// empty).
   final bool fill;
 
   final String org;
