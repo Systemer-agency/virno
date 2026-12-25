@@ -41,7 +41,11 @@ pub const CALCULATOR: ConditionalSupply = ConditionalSupply {
     registers: &[StockRecord::CODE],
     // The classes its runs read (`Calculator::reads`, checked by the run).
     reads: engine::Reads {
-        info: &["accounting_policy", "tax_status"],
+        info: &[
+            "accounting_policy",
+            engine::rule_start::RULE_START,
+            "tax_status",
+        ],
         // The organization, and the contracts of the supplies of a month (a service supplied abroad
         // is not an object of VAT, `supplyPlaceAbroad`). The ст. 199 ПКУ share computed from the
         // books reads them across the documents (`supply_figures`; a classified catalog, so a

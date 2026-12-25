@@ -22,6 +22,7 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
     // пп. «а» п. 198.5, ст. 199 ПКУ: the expense item of the compensating liabilities
     m.predefined(ExpenseItem::CODE, [EXPENSE_ITEM]);
     m.seed(Seed::run("vat.compensating", seed_compensating));
+    crate::model::changed_rules::register(m);
 }
 
 /// Seeder `vat.compensating`: the expense item of the compensating liabilities (Dt 949, пп. «а»

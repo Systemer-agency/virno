@@ -8,7 +8,7 @@
       "result": {
         "name": "result",
         "value": {
-          "count": 1514,
+          "count": 1521,
           "sections": [
             {
               "code": "main",
@@ -180,7 +180,7 @@
           "/bricks": 36,
           "/kinds": 3,
           "/sections": 13,
-          "/kinds/0/objects": 134,
+          "/kinds/0/objects": 135,
           "/kinds/1/objects": 47,
           "/kinds/2/objects": 107,
           "/kinds/0/objects/0/actions": 4,
@@ -210,7 +210,7 @@
       "result": {
         "name": "result",
         "value": {
-          "count": 1514,
+          "count": 1521,
           "sections": [
             {
               "code": "main",
@@ -382,7 +382,7 @@
           "/bricks": 36,
           "/kinds": 3,
           "/sections": 13,
-          "/kinds/0/objects": 134,
+          "/kinds/0/objects": 135,
           "/kinds/1/objects": 47,
           "/kinds/2/objects": 107,
           "/kinds/0/objects/0/actions": 4,

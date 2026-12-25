@@ -517,18 +517,16 @@ fn negative_stock_is_rejected_unless_policy_allows() {
         )
     });
     assert_eq!(bal.qty("qty").unwrap(), Qty::from_int(-5));
-    // The policy lifts the control only on a retail warehouse; a wholesale one stays controlled.
+    // The policy lifts the control on every warehouse, a wholesale one too.
     let wholesale = t.warehouse("Оптовий");
-    let err = post(
+    post(
         &mut t,
         "test_issue",
         org,
         "2026-03-08",
         json!({"warehouse": wholesale, "item": sugar, "qty": "1"}),
     )
-    .unwrap_err();
-    assert_eq!(err.code, 1003);
-    assert_eq!(err.data["register"], "stock");
+    .unwrap();
 }
 
 #[test]

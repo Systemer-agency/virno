@@ -25,6 +25,13 @@
 //! | 702 [item] | 643 [Неплатник, Роздрібна торгівля] | VAT_n (п. 187.1 ПКУ: the first event) |
 //! | 902 [item] | 282 [item, store] (qty) | sale_n, at the accounting sale value |
 //!
+//! The cash of the checks is rounded (Постанова НБУ № 25 п. 4, 4-1); the revenue and the VAT are
+//! not. The rounding is no discount, so the rows and the base of ПКУ п. 188.1 are the sums before
+//! it. Received less than due is Dt 949 Ct 702, more is Dt 301 Ct 719; for the returns, paid out
+//! less is Dt 704 (702) Ct 719, more is Dt 949 Ct 301. The Z-report gives one signed sum of the
+//! shift for the sales and one for the returns; the cash in the register is the sum after the
+//! rounding.
+//!
 //! A same-day return is a red storno of the same entries (the daily tax invoice is made on the net
 //! amount). A return of goods sold on an earlier day is Dt 704 Ct 301/333 (the refund), Dt 643 Ct
 //! 704 (VAT, reduced by an adjustment to the sale day's tax invoice, п. 192.1 ПКУ; past the 1 095
@@ -39,6 +46,10 @@
 //! п. 187.1 ПКУ for both; earlier-day returns: `return` and `payment` with sign −1, `saleDate` in
 //! the attributes). The VAT module makes the type 11 daily tax invoices from them.
 //!
+//! An own product of the organization (the kind of its card) keeps its nature in the revenue and
+//! the cost: 701 and 901 instead of 702 and 902 (`documents::common::is_own_product`), whichever
+//! way the store is kept.
+//!
 //! A store kept at cost (`priceAccounting = cost`) writes off the goods with a costing request Dt
 //! 902 Ct 281 instead of 282.
 
@@ -52,6 +63,7 @@ mod cash_order;
 mod lines;
 mod meta;
 mod posting;
+mod unit_codes;
 mod validate;
 
 pub use cash_order::{numbering_available, reserve_cash_order};
@@ -68,6 +80,7 @@ pub use validate::duplicates;
 use engine::document::Phase;
 use engine::prelude::*;
 use engine::typed::{FieldSet, Kind, TypedRow};
+use kernel::values::unit_codes::UnitCodes;
 
 use super::common::store_for_recalc;
 use super::fields::StoreField;
@@ -137,6 +150,7 @@ impl DocumentType for RetailSalesReportType {
 
     fn fill(&self, ctx: &dyn engine::InteractiveReads, doc: &mut Document) -> Result<()> {
         cash_order::write_kind(doc)?;
+        unit_codes::fill(ctx, doc)?;
         // saturate(input): `fill` reads a form, a card or a draft before it is saved; the generic
         // check on save reports a malformed field
         let h = ZReportHeader::read_draft(&doc.header).value;
@@ -200,6 +214,7 @@ impl DocumentType for RetailSalesReportType {
             Phase::Commit | Phase::Withdraw => return Ok(()),
         }
         out.notices(validate::warnings(ctx, doc)?);
+        out.notices(unit_codes::warnings(ctx, doc)?);
         Ok(())
     }
 
@@ -308,7 +323,8 @@ impl engine::vat::supply::SupplyLines for RetailSalesReport {
                     vat: Amount,
                     rate: engine::vat::VatRate,
                     change,
-                    date|
+                    date,
+                    codes: (UnitCodes, UnitCodes, bool)|
          -> Result<SupplyLine> {
             Ok(SupplyLine {
                 table: String::new(),
@@ -322,8 +338,9 @@ impl engine::vat::supply::SupplyLines for RetailSalesReport {
                 net_price,
                 weight: kernel::Exact::from(gross),
                 rate: rate.code().to_string(),
-                unit_codes: kernel::values::unit_codes::UnitCodes::EMPTY,
-                unit_codes_confirmed: false,
+                unit_codes: codes.0,
+                returned_codes: codes.1,
+                unit_codes_confirmed: codes.2,
                 change,
                 free: false,
                 date,
@@ -341,9 +358,13 @@ impl engine::vat::supply::SupplyLines for RetailSalesReport {
         for (day, rate) in groups {
             let mut checks = Vec::new();
             let mut vat = Amount::ZERO;
-            for l in lines.iter().filter(|l| {
-                l.day == day && l.rate == rate && l.kind != lines::LineKind::EarlierReturn
-            }) {
+            let of_day: Vec<&lines::ZLine> = lines
+                .iter()
+                .filter(|l| {
+                    l.day == day && l.rate == rate && l.kind != lines::LineKind::EarlierReturn
+                })
+                .collect();
+            for l in &of_day {
                 let sign = if l.kind == lines::LineKind::Sale {
                     1
                 } else {
@@ -364,6 +385,20 @@ impl engine::vat::supply::SupplyLines for RetailSalesReport {
                 });
             }
             for d in day_invoice_lines(&rates, rate, &checks, vat) {
+                // The units that stayed sold: the codes of the sales of the line without those of
+                // its same-day returns (пп. «е» п. 201.1 ПКУ).
+                let rows = |kind: lines::LineKind| {
+                    let of_day = &of_day;
+                    d.checks
+                        .iter()
+                        .filter_map(move |&n| of_day.get(n))
+                        .filter(move |l| l.kind == kind)
+                };
+                let (codes, returned) = unit_codes::sold(
+                    rows(lines::LineKind::Sale).map(|l| &l.unit_codes),
+                    rows(lines::LineKind::SameDayReturn).map(|l| &l.unit_codes),
+                );
+                let confirmed = rows(lines::LineKind::Sale).any(|l| l.unit_codes_confirmed);
                 out.push(line(
                     &d.key,
                     d.qty,
@@ -373,6 +408,7 @@ impl engine::vat::supply::SupplyLines for RetailSalesReport {
                     rate,
                     LineChange::Supply,
                     (day != doc.date).then_some(day),
+                    (codes, returned, confirmed),
                 )?);
             }
         }
@@ -390,6 +426,11 @@ impl engine::vat::supply::SupplyLines for RetailSalesReport {
                 l.rate,
                 LineChange::Quantity,
                 l.sale_date,
+                (
+                    l.unit_codes.clone(),
+                    UnitCodes::EMPTY,
+                    l.unit_codes_confirmed,
+                ),
             )?);
         }
         Ok(out)

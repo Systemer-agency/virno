@@ -102,6 +102,7 @@ mod tests {
             min_guaranteed: false,
             children: Vec::new(),
             notified_on: None,
+            executor_debts: Vec::new(),
         }
     }
 

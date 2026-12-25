@@ -70,6 +70,48 @@ fn the_dump_normalizes_spacing_comments_and_alter_columns() {
     );
 }
 
+/// The normalized text tells apart whatever SQLite reads differently: only the spaces of its own
+/// syntax are spacing, a literal is kept as it is, and a column is never the suffix of its table.
+#[test]
+fn texts_that_sqlite_reads_differently_stay_different() {
+    let declared = "CREATE TABLE t (a TEXT NOT NULL UNIQUE, b TEXT DEFAULT '') WITHOUT ROWID";
+    for other in [
+        // Any other space of Unicode is a letter of a name.
+        "CREATE TABLE t (a TEXT NOT\u{a0}NULL UNIQUE, b TEXT DEFAULT '') WITHOUT ROWID",
+        "CREATE TABLE t (a TEXT NOT NULL\u{2003}UNIQUE, b TEXT DEFAULT '') WITHOUT ROWID",
+        "CREATE TABLE t (a TEXT NOT NULL UNIQUE\u{a0}, b TEXT DEFAULT '') WITHOUT ROWID",
+        "CREATE TABLE t (a TEXT NOT NULL UNIQUE, b TEXT DEFAULT 'IF NOT EXISTS ') WITHOUT ROWID",
+        "CREATE TABLE t (a TEXT NOT NULL UNIQUE, b TEXT DEFAULT ' ') WITHOUT ROWID",
+        "CREATE TABLE t (a TEXT NOT NULL UNIQUE, b TEXT DEFAULT '', WITHOUT ROWID)",
+    ] {
+        assert_ne!(table_elements(other), table_elements(declared), "{other}");
+    }
+    assert_ne!(
+        table_elements("CREATE TABLE t (a TEXT, STRICT)"),
+        table_elements("CREATE TABLE t (a TEXT) STRICT")
+    );
+    let index = "CREATE INDEX i ON t(a) WHERE b <> ''";
+    for other in [
+        "CREATE INDEX i ON t(a) WHERE b <> 'IF NOT EXISTS '",
+        "CREATE INDEX i ON t(a) WHERE b <> ''\u{a0}",
+    ] {
+        assert_ne!(normalize(other), normalize(index), "{other}");
+    }
+    // The spacing of SQLite and the words of a statement that creates.
+    assert_eq!(
+        table_elements(
+            "CREATE TABLE IF NOT EXISTS t(\n\ta TEXT\r\n NOT\x0c NULL UNIQUE ,b TEXT DEFAULT '' )\nWITHOUT  ROWID ;"
+        ),
+        table_elements(declared)
+    );
+    for what in ["TABLE", "INDEX", "UNIQUE INDEX", "TRIGGER", "VIRTUAL TABLE"] {
+        assert_eq!(
+            normalize(&format!("CREATE  {what}\nIF NOT EXISTS  x y")),
+            format!("CREATE {what} x y")
+        );
+    }
+}
+
 /// A snapshot's text parses back to the same snapshot, and its DDL builds the same schema: a
 /// snapshot is a source that a database is created from, not only a reference to compare with.
 #[test]

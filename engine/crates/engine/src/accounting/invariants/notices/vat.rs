@@ -94,6 +94,31 @@ crate::notices! {
                 "Зазначте в картці товару повний код УКТ ЗЕД",
             ),
         },
+        /// A phone of a row has fewer IMEI than its item card says
+        /// ([`crate::accounting::vat::unit_codes::imei_findings`]).
+        ImeiFewerThanExpected = "engine.imei_fewer_than_expected" => NoticeSpec {
+            label: "Для телефона зазначено не всі IMEI",
+            kind: NoticeKind::Warning,
+            condition: "Для одиниці товару, податкова накладна на який містить IMEI, зазначено менше \
+                        IMEI, ніж «IMEI на одиницю» в картці товару",
+            norm: NoticeNorm::Reading,
+            fix: Fix::catalog(
+                "item",
+                "Додайте інші IMEI телефона через «/» або виправте «IMEI на одиницю» в картці товару",
+            ),
+        },
+        /// A phone of a row has more IMEI than its item card says.
+        ImeiMoreThanExpected = "engine.imei_more_than_expected" => NoticeSpec {
+            label: "Для телефона зазначено більше IMEI, ніж у картці товару",
+            kind: NoticeKind::Warning,
+            condition: "Для одиниці товару, податкова накладна на який містить IMEI, зазначено більше \
+                        IMEI, ніж «IMEI на одиницю» в картці товару",
+            norm: NoticeNorm::Reading,
+            fix: Fix::catalog(
+                "item",
+                "Перевірте IMEI в рядку або виправте «IMEI на одиницю» в картці товару",
+            ),
+        },
         /// A document charges the recipient's 7 % on services of a nonresident whose kind the
         /// core's list marks as a disputed reading
         /// ([`crate::accounting::vat::recipient_rate_disputed`]).

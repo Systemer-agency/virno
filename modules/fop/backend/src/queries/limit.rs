@@ -17,7 +17,7 @@ use crate::domain::calendar::{self, jan1};
 use crate::model::rates::YearRates;
 use crate::model::rates::{
     FOP_LIMIT_EXCESS_APPLICATION_DAY, FOP_LIMIT_PROPORTIONAL_AFTER_MARTIAL,
-    LEGAL_ENTITY_BEFORE_GROUP3, legal_entity_before_group3,
+    FOP_PLATFORM_INCOME_IN_LIMIT, LEGAL_ENTITY_BEFORE_GROUP3, legal_entity_before_group3,
 };
 use crate::model::settings::{INCOME_LIMIT_DOCUMENT_WARNING_PERCENT, INCOME_LIMIT_WARNING_PERCENT};
 use crate::model::status::{Group, RateClass, ThirdGroupRate, Timeline};
@@ -46,6 +46,10 @@ pub struct LimitState {
     #[serde(skip)]
     #[schemars(skip)]
     pub mobilized_excess: Amount,
+    /// What the income leaves out: the income through digital platforms outside the business
+    /// ([`platform_income_notice`]). Only for a ФОП from 01.01.2027.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub platform_income_note: Option<String>,
 }
 
 /// How much of a limit is used: the income as a percentage of the limit with 2 decimals, rounded
@@ -126,6 +130,26 @@ pub fn group_limit(
     Ok(Some(proportional.round(kernel::Rounding::Kopeck)))
 }
 
+/// The notice beside the income limit of a ФОП on `date`: from 01.01.2027 the income the person
+/// received through digital platforms outside the business counts toward the limit as well
+/// (п. 292.17 ПКУ), and chekchek does not keep it. `None` before the norm is in force and
+/// for a legal entity, which has no other income than that of its books. The caller checks that the
+/// payer is on the single tax.
+pub fn platform_income_notice(
+    ctx: &dyn engine::BoundedReads,
+    org: &Id,
+    date: Date,
+) -> Result<Option<Notice>> {
+    let legal = crate::model::status::org_kind(ctx, org)? == engine::core_catalogs::OrgKind::Legal;
+    if legal || !FOP_PLATFORM_INCOME_IN_LIMIT.in_force(ctx, date)? {
+        return Ok(None);
+    }
+    Ok(Some(Notice::new(
+        FopNotice::PlatformIncomeNotCounted,
+        "З 01.01.2027 до обсягу доходу, від якого залежить право на єдиний податок, входить і дохід, який ви отримали через цифрові платформи як фізична особа, не як підприємець: оренда нерухомості й транспорту, особисті послуги, продаж товарів (п. 292.17 ПКУ). Програма цього доходу не веде й у ліміті не враховує — додайте його до показника самі. Єдиним податком він не оподатковується: податок з нього утримує оператор платформи (ст. 178¹ ПКУ)",
+    )))
+}
+
 pub fn limit_state(
     ctx: &dyn engine::BoundedReads,
     org: &Id,
@@ -203,6 +227,10 @@ pub fn limit_state(
     let over = limit.map_or(Amount::ZERO, |l| (income - l).max_of(Amount::ZERO));
     let mobilized_excess = mobilized_excess.min_of(over);
     let share = limit.filter(|l| !l.is_zero()).map(|l| share_of(income, l));
+    let platform_income_note = match limit {
+        Some(_) => platform_income_notice(ctx, org, to)?.map(|n| n.message().to_string()),
+        None => None,
+    };
     Ok(LimitState {
         group: group.map(Group::number),
         limit,
@@ -212,6 +240,7 @@ pub fn limit_state(
         exceeded_on,
         transition_on: exceeded_on.map(calendar::next_quarter_start),
         mobilized_excess,
+        platform_income_note,
     })
 }
 

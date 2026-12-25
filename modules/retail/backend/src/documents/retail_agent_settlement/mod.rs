@@ -457,6 +457,7 @@ fn held_not_credited(
             | VatEventKind::ExemptUse
             | VatEventKind::PriceIncrease
             | VatEventKind::AssetLiquidation
+            | VatEventKind::PayableWriteOff
             | VatEventKind::DocumentCredit => {}
         }
     }

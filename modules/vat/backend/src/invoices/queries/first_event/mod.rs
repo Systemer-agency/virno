@@ -29,7 +29,8 @@
 //! (`engine::vat::VatRates::undeclared_code`). `attrs.saleDate` of a return (retail) names the day
 //! of the original sale: the adjustment goes to the tax invoice of that day. An event
 //! `PRICE_INCREASE` (a later increase of the price of a sale, `attrs.sale`) raises the shipments
-//! like a shipment.
+//! like a shipment; on the date the difference is paid it goes before the payment
+//! ([`price_increase`]).
 //!
 //! **Export** (п. 187.1 ПКУ, абзац про вивезення товарів): for a contract with `vatMode = EXPORT`
 //! the date of the liabilities is the date of the customs declaration, and a prepayment is not a
@@ -126,6 +127,7 @@ impl EventKind {
             | VatEventKind::PartialUse
             | VatEventKind::ExemptUse
             | VatEventKind::AssetLiquidation
+            | VatEventKind::PayableWriteOff
             | VatEventKind::DocumentCredit => None,
         }
     }
@@ -964,7 +966,8 @@ fn raw_of_key(
 
 /// What [`load`] and [`load_of_key`] add to the events of the register: the refund-first rule of a
 /// return to a non-payer, the dates of an export, the decrease of the price held until the
-/// settlement, and the nettings `nets` of the side.
+/// settlement, the nettings `nets` of the side, and an increase of the price before the payments of
+/// its date.
 fn finish(
     ctx: &dyn engine::BoundedReads,
     org: &Id,
@@ -1116,6 +1119,9 @@ fn finish(
         for events in out.values_mut() {
             events.sort_by_key(|e| e.moment);
         }
+    }
+    if direction == Direction::Out {
+        price_increase::before_payments(ctx, org, &mut out)?;
     }
     Ok(out)
 }
@@ -1281,6 +1287,7 @@ pub fn cover_moves_of(
 }
 
 mod preload;
+mod price_increase;
 mod special;
 
 pub(crate) use preload::Preload;

@@ -19,7 +19,9 @@ use super::meta::{
     ZReportHeader, ZReportTables,
 };
 use super::{CASH_ORDER_FIELD, RETAIL_SALES_REPORT};
-use crate::documents::common::{path, row_msg, store_for_recalc, store_for_validation};
+use crate::documents::common::{
+    bears_retail_excise, item_info, path, row_msg, store_for_recalc, store_for_validation,
+};
 use crate::model::policy::RetailPolicy;
 use crate::rules::notices::RetailNotice;
 use engine::notice::Notice;
@@ -64,6 +66,15 @@ pub fn duplicates(
         .collect())
 }
 
+/// The words of a total compared with the rows when the cash of the checks was rounded.
+fn before_rounding(rounding: Amount) -> &'static str {
+    if rounding.is_zero() {
+        ""
+    } else {
+        " до заокруглення"
+    }
+}
+
 /// The invariants of «Звіт про роздрібні продажі» (Z-звіт; `engine::typed::DocInvariants`).
 impl DocInvariants for RetailSalesReport {
     type Reading = DocDraft<RetailSalesReport>;
@@ -96,6 +107,29 @@ impl DocInvariants for RetailSalesReport {
         ] {
             if v.is_negative() {
                 errors.push(FieldError::new(field.name(), "Сума не може бути від'ємною"));
+            }
+        }
+        for (field, rounding, cash, what) in [
+            (
+                hf.sales_rounding,
+                pay.sales_rounding,
+                pay.sales_cash,
+                "продажів",
+            ),
+            (
+                hf.returns_rounding,
+                pay.returns_rounding,
+                pay.returns_cash,
+                "повернень",
+            ),
+        ] {
+            if !rounding.is_zero() && !cash.is_positive() {
+                errors.push(FieldError::new(
+                    field.name(),
+                    format!(
+                        "Заокруглюють лише готівку (Постанова НБУ № 25 п. 6), а {what} готівкою немає"
+                    ),
+                ));
             }
         }
         // saturate: a blank fiscal number fails the check right below as not ten digits
@@ -145,6 +179,7 @@ impl DocInvariants for RetailSalesReport {
         }
         let base = ZLineBase::F;
         check_days(draft, errors)?;
+        super::unit_codes::check(draft, ctx, errors)?;
         let rows = sales
             .iter()
             .map(|r| (&r.base, None))
@@ -174,12 +209,14 @@ impl DocInvariants for RetailSalesReport {
                                     it.name
                                 )),
                             ));
-                        } else if !matches!(ItemKind::of(&it)?, ItemKind::Goods | ItemKind::Service)
-                        {
+                        } else if matches!(
+                            ItemKind::of(&it)?,
+                            ItemKind::Material | ItemKind::LowValue
+                        ) {
                             errors.push(FieldError::new(
                                 path(table, i, base.item),
                                 msg(&format!(
-                                    "«{}» — не товар і не послуга. Облік власної продукції в магазині — у наступній версії",
+                                    "«{}» — не товар, не власна продукція і не послуга",
                                     it.name
                                 )),
                             ));
@@ -234,13 +271,14 @@ impl DocInvariants for RetailSalesReport {
         }
         // 1. the sales rows add up to the payment totals
         let sales_sum = super::lines::lines_total(sales.iter().map(|r| r.base.amount));
-        if sales_sum.amount() != pay.sales() {
+        if sales_sum.amount() != pay.sales_due() {
             errors.push(FieldError::new(
                 t.sales.name(),
                 format!(
-                    "Сума рядків продажу ({}) не дорівнює підсумку Z-звіту за формами оплати ({})",
+                    "Сума рядків продажу ({}) не дорівнює підсумку Z-звіту за формами оплати{} ({})",
                     kernel::format_amount_ua(sales_sum.amount()),
-                    kernel::format_amount_ua(pay.sales())
+                    before_rounding(pay.sales_rounding),
+                    kernel::format_amount_ua(pay.sales_due())
                 ),
             ));
         }
@@ -256,14 +294,15 @@ impl DocInvariants for RetailSalesReport {
                     .filter(|r| Pay::of(r.payment_form) == p)
                     .map(|r| r.base.amount),
             );
-            if s.amount() != pay.returns_of(p) {
+            if s.amount() != pay.returns_due(p) {
                 errors.push(FieldError::new(
                     field.name(),
                     format!(
-                        "Сума рядків повернень з формою оплати «{}» ({}) не дорівнює підсумку Z-звіту ({})",
+                        "Сума рядків повернень з формою оплати «{}» ({}) не дорівнює підсумку Z-звіту{} ({})",
                         p.label(),
                         kernel::format_amount_ua(s.amount()),
-                        kernel::format_amount_ua(pay.returns_of(p))
+                        before_rounding(pay.returns_due(p) - pay.returns_of(p)),
+                        kernel::format_amount_ua(pay.returns_due(p))
                     ),
                 ));
             }
@@ -481,6 +520,16 @@ fn check_days(draft: &DocDraft<RetailSalesReport>, errors: &mut Vec<FieldError>)
             pay.returns_other,
             sum(|p| p.returns_other),
         ),
+        (
+            hf.sales_rounding,
+            pay.sales_rounding,
+            sum(|p| p.sales_rounding),
+        ),
+        (
+            hf.returns_rounding,
+            pay.returns_rounding,
+            sum(|p| p.returns_rounding),
+        ),
     ] {
         if header != total {
             errors.push(FieldError::new(
@@ -528,14 +577,14 @@ fn check_days(draft: &DocDraft<RetailSalesReport>, errors: &mut Vec<FieldError>)
         // saturate: a blank value reads as its default; the document invariants reject
         // fields that must not be blank
         let rows = sales_of.get(day).copied().unwrap_or_default();
-        if rows.amount() != p.sales() {
+        if rows.amount() != p.sales_due() {
             errors.push(FieldError::new(
                 t.check_days.name(),
                 format!(
                     "Продажі дня {}: сума рядків {} не дорівнює підсумку дня за формами оплати {}",
                     kernel::format_date_ua(*day),
                     kernel::format_amount_ua(rows.amount()),
-                    kernel::format_amount_ua(p.sales())
+                    kernel::format_amount_ua(p.sales_due())
                 ),
             ));
         }
@@ -543,7 +592,7 @@ fn check_days(draft: &DocDraft<RetailSalesReport>, errors: &mut Vec<FieldError>)
             // saturate: a blank value reads as its default; the document invariants reject
             // fields that must not be blank
             let rows = returns_of.get(&(*day, form)).copied().unwrap_or_default();
-            if rows.amount() != p.returns_of(form) {
+            if rows.amount() != p.returns_due(form) {
                 errors.push(FieldError::new(
                     t.check_days.name(),
                     format!(
@@ -551,7 +600,7 @@ fn check_days(draft: &DocDraft<RetailSalesReport>, errors: &mut Vec<FieldError>)
                         kernel::format_date_ua(*day),
                         form.label(),
                         kernel::format_amount_ua(rows.amount()),
-                        kernel::format_amount_ua(p.returns_of(form))
+                        kernel::format_amount_ua(p.returns_due(form))
                     ),
                 ));
             }
@@ -668,7 +717,36 @@ pub(super) fn warnings(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result
                 .enumerate()
                 .map(|(i, b)| (t.returns.name(), RETURNS_LABEL, i, b)),
         );
+    // One notice for the report, at its first row of goods of the retail excise.
+    let mut excise_told = false;
     for (table, label, i, row) in bases {
+        if !excise_told
+            && let Some(item) = row.item
+            && ctx
+                .catalog_item_opt(&item.id())?
+                .is_some_and(|it| it.catalog_type == Item::CODE)
+        {
+            let info = item_info(ctx, item)?;
+            if bears_retail_excise(&info.uktzed) {
+                excise_told = true;
+                let vat = if ctx.is_vat_payer(&doc.org, doc.date)? {
+                    " ПДВ документа пораховано з ціни разом з акцизом, а п. 188.1 ПКУ виключає його з бази ПДВ: зменште на акциз дохід і базу ПДВ, у податковій накладній за щоденними підсумками — обсяг."
+                } else {
+                    ""
+                };
+                out.push(Notice::on(RetailNotice::RetailExciseNotAccrued, FieldError::new(
+                    path(table, i, base.item),
+                    row_msg(
+                        label,
+                        i,
+                        &format!(
+                            "«{}» — підакцизний товар: акцизний податок з роздрібного продажу (пп. 213.1.9, 215.3.10 ПКУ) програма не нараховує — нарахуйте його ручною операцією.{vat}",
+                            info.name
+                        ),
+                    ),
+                )));
+            }
+        }
         // saturate: a missing name is treated as blank and checked right here
         if row.item.is_none() && row.name.as_deref().unwrap_or("").trim().is_empty() {
             out.push(Notice::on(RetailNotice::RowWithoutName, FieldError::new(

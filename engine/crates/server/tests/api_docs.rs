@@ -1262,12 +1262,13 @@ fn fits_the_budgets(app: &engine::App) {
         texts.push((channel_text(&v), format!("api.schema {reference}")));
         // The draft of a new organization and the policy include every option of the accounting
         // policy with its labels and hints; the profit tax declaration includes the «у тому числі»
-        // rows of the appendix ДІЯ; the calculation rule of the indexation includes the schema of a
-        // trace with every kind of source.
+        // rows of the appendix ДІЯ, with the services of non-residents and the interest to other
+        // persons (пп. 135.2.1.4 and 135.2.1.9.4 ПКУ; measured 42 927 bytes); the calculation rule
+        // of the indexation includes the schema of a trace with every kind of source.
         let budget = match reference.as_str() {
             "schema:OrgSetupDraft" => 37,
             "schema:Policy" => 40,
-            "regform:J0100130" => 38,
+            "regform:J0100130" => 42,
             "calcRule:payroll.indexation" => 33,
             _ => 32,
         };

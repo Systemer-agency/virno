@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 
 use engine::acc;
+use engine::core_catalogs::ItemKind;
 use engine::kinds::Item;
 use engine::prelude::*;
 use engine::report::{ColumnKey, period_subtitle};
@@ -12,7 +13,7 @@ use engine::typed::{DocFields, FieldSet, Ref, RegisterRecord, ReportParams};
 use kernel::{Exact, Rounding};
 
 use super::{StorePeriodParams, Z_JOURNAL, account_card, store_params, stores_of, sub};
-use crate::documents::common::scope_of;
+use crate::documents::common::{cost_of_sales_of, item_info, scope_of};
 use crate::model::policy::RetailPolicy;
 use crate::queries::markup::own_entries;
 use crate::queries::month_markup::{markup_row, month_calc};
@@ -176,7 +177,9 @@ impl Report for SalesAnalysis {
                 // A store at cost: the cost of the goods sold is that of the costing calculator.
                 for (item, e) in by_item.iter_mut() {
                     if let Some(i) = item {
-                        let q = AccountQuery::new(acc::COST_OF_GOODS_SOLD.code()).sub(0, i);
+                        let q =
+                            AccountQuery::new(cost_of_sales_of(ctx, Some(*i))?.account().code())
+                                .sub(0, i);
                         for t in ctx.account_turnovers(&org, &q, from, to)? {
                             e.cost += t.dr;
                         }
@@ -197,6 +200,7 @@ impl Report for SalesAnalysis {
                     )
                 })
                 .collect();
+            let policy = RetailPolicy::for_org(ctx, &org, to)?;
             items.sort_by_cached_key(|a| engine::catalog::uk_sort_key(&a.0));
             for (name, item, v) in items {
                 store_total.qty += v.qty;
@@ -216,9 +220,18 @@ impl Report for SalesAnalysis {
                     .put(&PROFIT, &(v.gross - v.vat - v.cost))
                     .put(&STATUS, &status.to_string());
                 if let Some(i) = item {
+                    // The account the Z-report posts the revenue of the item to.
+                    let info = item_info(ctx, i)?;
+                    let revenue = if info.own_product() {
+                        acc::REVENUE_FINISHED_GOODS.code()
+                    } else if info.kind == ItemKind::Service {
+                        policy.services_revenue_account()
+                    } else {
+                        policy.revenue_account()
+                    };
                     row = row.drill(
                         GROSS.key(),
-                        account_card(&org, from, to, acc::REVENUE_GOODS.code(), sub(1, &i)),
+                        account_card(&org, from, to, revenue, sub(1, &i)),
                     );
                 }
                 children.push(row);

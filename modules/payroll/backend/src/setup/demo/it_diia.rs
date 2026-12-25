@@ -4,7 +4,8 @@
 
 use chrono::{Datelike, NaiveDate};
 use engine::acc;
-use engine::demo::vol::StaffKind;
+use engine::core_catalogs::ItemData;
+use engine::demo::vol::{StaffKind, VolService};
 use engine::demo::{Demo, DemoPart, TaxDue};
 use engine::kinds::{Item, Tax};
 use engine::people::position::PositionData;
@@ -38,6 +39,15 @@ pub(super) fn register(m: &mut ModuleBuilder<'_>) {
         professions,
     ))
     .demo(DemoPart::setup(T, 40, "Гіг-контракти року", gig_contracts))
+    .demo(
+        DemoPart::setup(
+            T,
+            56,
+            "Обсяг: вид діяльності послуг (ч. 4 ст. 5 Закону № 1667-IX)",
+            volume_activities,
+        )
+        .volume(),
+    )
     .demo(DemoPart::setup(
         T,
         50,
@@ -141,6 +151,33 @@ fn activities(demo: &mut Demo<'_, '_>) -> Result<()> {
         let mut data = item.data;
         data.insert(ACTIVITY_FIELD.into(), Value::String(kind.into()));
         super::save_card::<Item>(demo, Some(id), None, &item.name, &data)?;
+    }
+    Ok(())
+}
+
+/// The kind of activity of the services the volume layer sells, by the class of ДКПП of the card:
+/// class 62 «Комп'ютерне програмування, консультування та пов'язана з ними діяльність» is п. 1
+/// ч. 4 ст. 5 Закону № 1667-IX, another one (the design of the interfaces, 74.10) is not a kind of
+/// activity of the part. What the company only buys is never the subject of a sale: no value.
+fn volume_activities(demo: &mut Demo<'_, '_>) -> Result<()> {
+    use crate::payroll::queries::diia::qualified::{ACTIVITY_FIELD, NOT_QUALIFIED};
+    for s in demo.vol::<VolService>()? {
+        if !s.price.is_positive() {
+            continue;
+        }
+        let item = demo.ctx.read().catalog_item_of(Item::CODE, &s.item)?;
+        let programming = item
+            .data
+            .read(ItemData::F.dkpp)?
+            .is_some_and(|c| c.starts_with("62."));
+        let kind = if programming {
+            "IT_PROGRAMMING"
+        } else {
+            NOT_QUALIFIED
+        };
+        let mut data = item.data;
+        data.insert(ACTIVITY_FIELD.into(), Value::String(kind.into()));
+        super::save_card::<Item>(demo, Some(s.item), None, &item.name, &data)?;
     }
     Ok(())
 }

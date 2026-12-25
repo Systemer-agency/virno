@@ -28,14 +28,14 @@ pub struct DebtOffsetHeader {
     /// The contract under which the counterparty owes us, as our buyer.
     #[field(
         label = "Договір з покупцем",
-        ctor = fields::deal_contract(Self::F.counterparty.name(), Side::Customer),
+        ctor = fields::settled_contract(Self::F.counterparty.name(), Side::Customer),
         hint = "Договір, за яким контрагент винен нам (рахунок 361)"
     )]
     pub customer_contract: Ref<Contract>,
     /// The contract under which we owe the counterparty, as our supplier.
     #[field(
         label = "Договір з постачальником",
-        ctor = fields::deal_contract(Self::F.counterparty.name(), Side::Supplier),
+        ctor = fields::settled_contract(Self::F.counterparty.name(), Side::Supplier),
         hint = "Договір, за яким ми винні контрагенту (рахунок 631)"
     )]
     pub supplier_contract: Ref<Contract>,

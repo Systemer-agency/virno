@@ -61,7 +61,7 @@ impl ClosingStep for DiiaCityCheck {
     }
 
     fn code(&self) -> &str {
-        "payroll.diia_city_check"
+        crate::payroll::queries::diia::compliance::DIIA_CITY_CHECK
     }
 
     fn label(&self) -> &str {

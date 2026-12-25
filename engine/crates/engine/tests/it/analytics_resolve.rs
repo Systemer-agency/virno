@@ -3,6 +3,8 @@
 //! set of dimensions). The account, the ceiling of the core and the rules of the organization place
 //! the values, never their order.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use engine::prelude::*;
 use engine::testing::{FnDocument, TestApp, TestFields};
 use proptest::prelude::*;
@@ -474,25 +476,51 @@ fn an_entry_costs_the_same_statements_with_the_analytics_on() {
             "enabled": true, "accounts": [{"mask": "92", "presence": "ALLOWED"}]}]}),
     );
     let off = t.org("ТОВ «Вимкнено»");
-    fn statements(t: &mut TestApp, org: Id, n: usize) -> u64 {
+    fn statements(t: &mut TestApp, org: Id, n: usize) -> Vec<String> {
         let rows = vec![("92", "631", "10"); n];
-        let counter = store::perf::count_on(&mut t.conn).unwrap();
+        let counter = store::perf::count_texts_on(&mut t.conn).unwrap();
         t.manual(org, "2026-03-10", &rows);
-        counter.finish(&mut t.conn).unwrap().statements
+        let (counted, texts) = counter.finish_with_texts(&mut t.conn).unwrap();
+        assert_eq!(counted.statements, texts.len() as u64);
+        texts
     }
-    fn per_entry(t: &mut TestApp, org: Id) -> u64 {
-        let one = statements(t, org, 1);
-        let seven = statements(t, org, 7);
-        seven - one
+    /// How many times each statement ran for the 6 entries more.
+    fn per_entry(t: &mut TestApp, org: Id) -> BTreeMap<String, i64> {
+        let mut times = BTreeMap::new();
+        for sql in statements(t, org, 1) {
+            *times.entry(sql).or_insert(0) -= 1;
+        }
+        for sql in statements(t, org, 7) {
+            *times.entry(sql).or_insert(0) += 1;
+        }
+        times
     }
     // A first posting of each organization warms what is read once.
     statements(&mut t, on, 1);
     statements(&mut t, off, 1);
     let with = per_entry(&mut t, on);
     let without = per_entry(&mut t, off);
+    let total = |times: &BTreeMap<String, i64>| times.values().sum::<i64>();
+    // The statements by name: this count differed once (204 against 202) and the
+    // numbers alone did not tell which ones.
+    let differ: Vec<String> = with
+        .keys()
+        .chain(without.keys())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .filter_map(|sql| {
+            let of = |times: &BTreeMap<String, i64>| times.get(sql).copied().unwrap_or(0);
+            (of(&with) != of(&without))
+                .then(|| format!("{} on, {} off: {sql}", of(&with), of(&without)))
+        })
+        .collect();
     assert_eq!(
-        with, without,
-        "6 entries more: {with} statements on, {without} off"
+        total(&with),
+        total(&without),
+        "6 entries more: {} statements on, {} off\n{}",
+        total(&with),
+        total(&without),
+        differ.join("\n")
     );
 }
 

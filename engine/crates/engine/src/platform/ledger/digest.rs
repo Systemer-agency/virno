@@ -92,6 +92,51 @@ pub(crate) fn recorder_digests(
         .collect())
 }
 
+/// The digests of every recorder of `org` by source, of the rows dated after `after` whose source
+/// passes `keep`: what a full recalculation is compared by when the former rule keeps the earlier
+/// rows ([`crate::calc::Calculator::verified_after`]).
+pub(crate) fn org_digests_after(
+    conn: &Connection,
+    org: &Id,
+    after: chrono::NaiveDate,
+    keep: impl Fn(&str) -> bool,
+) -> Result<BTreeMap<Id, BTreeMap<String, String>>> {
+    let mut lines: BTreeMap<(Id, String), Vec<Vec<u8>>> = BTreeMap::new();
+    org_lines_into::<GlEntryRow<'static>>(conn, org, after, &keep, &mut lines)?;
+    org_lines_into::<RegMovementRow<'static>>(conn, org, after, &keep, &mut lines)?;
+    let mut out: BTreeMap<Id, BTreeMap<String, String>> = BTreeMap::new();
+    for ((recorder, source), l) in lines {
+        out.entry(recorder)
+            .or_default()
+            .insert(source, digest_lines(l));
+    }
+    Ok(out)
+}
+
+fn org_lines_into<C: BookColumns>(
+    conn: &Connection,
+    org: &Id,
+    after: chrono::NaiveDate,
+    keep: &impl Fn(&str) -> bool,
+    out: &mut BTreeMap<(Id, String), Vec<Vec<u8>>>,
+) -> Result<()> {
+    let mut stmt = conn.prepare_cached(&format!(
+        "SELECT recorder_id, source, {} FROM {} WHERE org_id = ?1 AND date > ?2",
+        C::GUARDED_COLUMNS,
+        C::TABLE
+    ))?;
+    let mut rows = stmt.query(rusqlite::params![org, after])?;
+    while let Some(r) = rows.next()? {
+        let source: String = r.get(1)?;
+        if keep(&source) {
+            out.entry((r.get(0)?, source))
+                .or_default()
+                .push(stored_line::<C>(r, 2)?);
+        }
+    }
+    Ok(())
+}
+
 fn entries_by_recorder_sql() -> &'static str {
     // One text per process: the statement is cached by its text.
     static SQL: std::sync::OnceLock<String> = std::sync::OnceLock::new();

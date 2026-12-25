@@ -180,11 +180,13 @@ fn derived_terms(fields: Vec<FieldMeta>) -> Vec<FieldMeta> {
         .collect()
 }
 
-/// Derives the division, position, salary and work schedule of a transfer, as «Кадрове переміщення»
-/// of BAS does: the terms in force on «Діє з», not counting the order being changed (the card's
-/// terms are their first version), until the accountant enters what the transfer changes. An
-/// employee not working on the date gives nothing (the choice and the invariants of the order say
-/// why).
+/// The derived division, position, salary and work schedule of a transfer:
+/// like «Кадрове переміщення» of BAS, the terms in force on «Діє з» (without this
+/// order: the order being changed does not count; the card's are their first version),
+/// until the accountant enters what the transfer changes; an employee not working on the date
+/// gives nothing (the choice and the invariants of the order say why). An offer: a written
+/// order keeps the terms it was written with (ст. 9 Закону № 996-XIV) — a card corrected or an
+/// earlier order entered later does not change it.
 pub(crate) fn derive_terms_in_force(
     ctx: &engine::ReadCtx<'_>,
     scope: &engine::meta::derived::DeriveScope<'_>,
@@ -226,12 +228,13 @@ pub(crate) fn derive_terms_in_force(
     })
 }
 
-/// Derives the wage account of a transfer: the «Типовий рахунок витрат» of the transfer's division
-/// if the division names one explicitly (one of the wage accounts: НП(С)БО 16 п. 11, 18), else the
-/// employee's account in force on «Діє з» (the transfer changes it from its date). It derives only
-/// the «account» part of the address (`derived_part`): the item of expenses and the types of R are
-/// typed, and a typed item does not make the account manual. An account the accountant chose stays
-/// (manual).
+/// The derived account of the wages of a transfer:
+/// the «Типовий рахунок витрат» of the division of the transfer when it names one explicitly (one
+/// of the accounts of the wages — НП(С)БО 16 п. 11, 18), else the account in force of the employee
+/// on «Діє з» (the transfer changes it from its date). The part «account» of the address
+/// (`derived_part`): the item of expenses and the types of R are typed, a typed item does not make
+/// the account manual. An account the accountant chose stays (manual). An offer: a written order
+/// keeps its account when the division gets another typical one.
 pub(crate) fn derive_transfer_expense(
     ctx: &engine::ReadCtx<'_>,
     scope: &engine::meta::derived::DeriveScope<'_>,
@@ -351,11 +354,11 @@ pub fn register(m: &mut ModuleBuilder<'_>) {
     // The terms in force of a transfer ([`derive_terms_in_force`]).
     m.derive_rule(
         TERMS_IN_FORCE_RULE,
-        engine::meta::derived::or_gone(derive_terms_in_force),
+        engine::meta::derived::offers(derive_terms_in_force),
     );
     m.derive_rule(
         EXPENSE_RULE,
-        engine::meta::derived::or_gone(derive_transfer_expense),
+        engine::meta::derived::offers(derive_transfer_expense),
     );
     m.document(HrTransfer)
         .print(print::transfer_order::TransferOrder)

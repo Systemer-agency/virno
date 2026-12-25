@@ -1,6 +1,8 @@
 //! Turnover register `fop.expense` «Витрати платника податку (облік доходів і витрат)»: paid
-//! expenses, written by the calculator `fop.income` from the register `cash`.
+//! expenses, written by the calculator `fop.income` from the register `money_nature`; the
+//! depreciation of a leased object — by the closing step `fop.lease_depreciation`.
 
+use engine::assets::FixedAsset;
 use engine::kinds::{Counterparty, Employee, Tax};
 use engine::prelude::*;
 use engine::typed::{FieldEnum, Ref, RegisterRecord};
@@ -22,6 +24,10 @@ pub enum ExpenseKind {
     Taxes,
     #[value(code = "FEES", label = "Банківські послуги")]
     Fees,
+    /// The depreciation of an object under a finance lease, by the choice of the entrepreneur
+    /// (пп. 177.4.6 ПКУ; the closing step `fop.lease_depreciation`): no payment.
+    #[value(code = "DEPRECIATION", label = "Амортизація")]
+    Depreciation,
     #[value(code = "OTHER", label = "Інші витрати")]
     Other,
 }
@@ -49,6 +55,10 @@ pub struct ExpenseRecord {
     pub gross: Amount,
     #[resource(label = "ПДВ, грн")]
     pub vat: Amount,
+    /// The object of the depreciation: «облік вартості, яка амортизується, ведеться за кожним
+    /// об'єктом» (пп. 177.4.8 ПКУ).
+    #[attr(rename = "asset")]
+    pub asset: Option<Ref<FixedAsset>>,
 }
 
 pub fn def() -> RegisterDef {

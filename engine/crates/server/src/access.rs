@@ -34,6 +34,7 @@ pub(crate) fn session_access(
         ServerAccess::InBase(special, _) | ServerAccess::InBaseOrServerAdmin(special)
             if !m.ext().access.by_password(server_password(params)) =>
         {
+            // An `id` that is not a text is refused by [`in_base`].
             let id = params.get("id").and_then(Value::as_str)?;
             if id != info.base {
                 return None;
@@ -258,9 +259,15 @@ fn in_base(
     checked: Option<Result<(), Error>>,
 ) -> Result<Admitted, Error> {
     let local_only = |message: &str| ctx.require_this_computer(m.name(), message);
-    let Some(id) = params.get("id").and_then(Value::as_str) else {
+    let id = match params.get("id") {
+        Some(Value::String(id)) => id.as_str(),
         // Input validation answers with 1001 (every `InBase` method requires `id`).
-        return Ok(Admitted::SESSION);
+        None | Some(Value::Null) => return Ok(Admitted::SESSION),
+        // The validation would turn a number into a text, and the method would run in a database
+        // this check has not seen.
+        Some(Value::Bool(_) | Value::Number(_) | Value::Array(_) | Value::Object(_)) => {
+            return Err(Error::field("id", "Параметр «id» має бути текстом"));
+        }
     };
     ctx.require_session_in(id)?;
     if origin == Origin::Local {

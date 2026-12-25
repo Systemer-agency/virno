@@ -1,40 +1,39 @@
-//! The part of the demo template `demo_production` that the module writes (`engine::demo`): the
+//! The part of the demo template `demo_production` written by the module (`engine::demo`): the
 //! division settings of the bakery, the specifications and the planned cost, the requisitions of
 //! flour and the outputs of every month (the timeline and the numbers are in
 //! `mod-demo/src/templates/production.rs`).
 //!
-//! The story's months are all alike, so its parts repeat in every year of a volume database
-//! (`multi_year`); they stay at the end of the month in `order`, after the flour of the 3rd,
+//! The story's months are the same every month, so its parts repeat in every year of a volume base
+//! (`multi_year`); they stay at the end of the month in `order`, after the flour of the 3rd
 //! whichever way the trade part runs it.
 //!
-//! **The volume layer** bakes the volume products of the second production division in two shifts
-//! each working day:
+//! **The volume layer** bakes the volume products of the second production division in two shifts a
+//! working day:
 //!
 //! * setup ([`volume_setup`]): the division settings of the volume division (the first
-//!   `division.vol.<n>` of kind `MAIN`), a specification per volume product (`vol.items` whose card
-//!   is a `PRODUCT`; the materials are the `MATERIAL` cards, the main one from the first group of
-//!   materials, one or two from the next, a package per piece when a group is counted in pieces)
-//!   and the planned cost of every product by the costing articles;
-//! * every day ([`volume_day`]): on the 1st of a quarter, the planned cost is revised from the
-//!   specifications at the last costs of the materials; on a working day, `spread(44 × scale)`
-//!   batches, each a requisition of the materials of one shift's products by the specifications and
-//!   the production report of the shift into the finished goods warehouse `wh.fg`; on the last
-//!   working day of a month, a defect act of a few pieces within the norms.
+//!   `division.vol.<n>` of kind `MAIN`), a specification per volume product by its recipe
+//!   (`vol.recipes` of the master data) and the planned cost of every product by the costing
+//!   articles;
+//! * every day ([`volume_day`]): on the 1st of a quarter the planned cost revised from the
+//!   specifications at the last costs of the materials; on a working day `spread(44 × scale)`
+//!   batches — a requisition of the materials of one shift's products by the specifications and the
+//!   production report of the shift into the finished goods warehouse `wh.fg`; on the last working
+//!   day of a month a defect act of a few pieces within the norms.
 //!
 //! A batch never issues more than the materials on hand (`demo.stock_on_hand` on the raw warehouses
-//! `wh.vol.<n>` and `wh.raw`): it is cut to what the stock allows and skipped when nothing is left.
-//! Without the purchases of the trade part, the bakery stops when the opening stock is used up.
-//! Without volume products or without the volume division, nothing is baked.
+//! `wh.vol.<n>` and `wh.raw`): it is cut to what the stock allows and skipped when nothing is left
+//! — without the purchases of the trade part the bakery stops when the opening stock is used up.
+//! Without volume products or without the volume division nothing is baked.
 
 use chrono::Datelike;
 use engine::analytics::CostAddress;
-use engine::core_catalogs::{DivisionData, DivisionKind, ItemData, Unit};
+use engine::core_catalogs::{DivisionData, DivisionKind};
 use engine::demo::generators::calendar;
-use engine::demo::vol::{self, MaterialDemand, VolItem};
+use engine::demo::vol::{self, MaterialDemand, VolItem, VolRecipe};
 use engine::demo::{Demo, DemoPart};
 use engine::kinds::{Division, Employee, ExpenseItem, Item};
 use engine::prelude::*;
-use engine::typed::{Body, Kind, Ref, TableId, TypedRow};
+use engine::typed::{Body, Kind, Ref, TableId};
 use kernel::Exact;
 use serde::{Deserialize, Serialize};
 
@@ -324,11 +323,6 @@ const PIECES_PER_BATCH: u32 = 3000;
 const MIN_PIECES: u32 = 50;
 /// Pieces are baked in trays of ten.
 const TRAY: u32 = 10;
-/// The materials' share of a product's cost, ‰ (the rest: wages, ЄСВ, overhead).
-const MATERIALS_SHARE: u32 = 450;
-/// The share of the main material (flour) in a product's materials, ‰; the rest goes to the other
-/// materials.
-const MAIN_SHARE: u32 = 750;
 /// The planned articles other than the materials, ‰ of the planned materials.
 const PLAN_ARTICLES: [(&str, u32); 4] = [
     ("salary", 450),
@@ -386,20 +380,6 @@ fn per_mille(value: Decimal, per_mille: u32) -> Decimal {
     value * Decimal::from(per_mille) / Decimal::from(1000)
 }
 
-/// The kind (`GOODS`, `MATERIAL`, `PRODUCT`, …) and the unit code of an item card.
-fn kind_and_unit(
-    demo: &Demo<'_, '_>,
-    item: Id,
-) -> Result<(Option<engine::core_catalogs::ItemKind>, String)> {
-    let card = demo.ctx.catalog_item_of(Item::CODE, &item)?;
-    let unit = match card.data.read(ItemData::F.unit)? {
-        Some(u) => demo.ctx.catalog_item_of(Unit::CODE, &u.id())?.code,
-        None => String::new(),
-    };
-    let kind = card.data.read(ItemData::F.kind)?;
-    Ok((kind, unit))
-}
-
 /// The first volume division of kind `MAIN`: the production division of the volume layer.
 fn volume_division(demo: &Demo<'_, '_>) -> Result<Option<Id>> {
     for n in 1.. {
@@ -429,36 +409,18 @@ fn raw_warehouses(demo: &Demo<'_, '_>) -> Vec<Id> {
     out
 }
 
-/// The volume setup: the settings of the volume division and the specifications and planned cost of
-/// the volume products (see the module documentation). Does nothing without volume products,
-/// materials or the volume division.
+/// The volume setup: the settings of the volume division, the specifications and the planned
+/// cost of the volume products (see the module documentation). Nothing without the recipes of the
+/// volume products or the volume division.
 fn volume_setup(demo: &mut Demo<'_, '_>) -> Result<()> {
     let items: Vec<VolItem> = demo.vol()?;
     let (Some(division), Some(fg)) = (volume_division(demo)?, demo.find_ref("wh.fg")) else {
         return Ok(());
     };
-    // The materials by group in the order of the list, the products.
-    let mut groups: Vec<(String, bool, Vec<&VolItem>)> = Vec::new();
-    let mut products: Vec<&VolItem> = Vec::new();
-    for item in &items {
-        let (kind, unit) = kind_and_unit(demo, item.item)?;
-        match kind {
-            Some(engine::core_catalogs::ItemKind::Product) => products.push(item),
-            Some(engine::core_catalogs::ItemKind::Material) => {
-                match groups.iter_mut().find(|g| g.0 == item.group) {
-                    Some(g) => g.2.push(item),
-                    None => groups.push((item.group.clone(), unit == "pcs", vec![item])),
-                }
-            }
-            _ => {}
-        }
-    }
-    let weighed: Vec<&(String, bool, Vec<&VolItem>)> = groups.iter().filter(|g| !g.1).collect();
-    let packages = groups.iter().find(|g| g.1).map(|g| &g.2);
-    if products.is_empty() || weighed.is_empty() {
+    let recipes: Vec<VolRecipe> = demo.vol()?;
+    if recipes.is_empty() {
         return Ok(());
     }
-    let mut rng = demo.rng("production.specifications");
     let org = demo.org;
     let materials = demo.by_code(ExpenseItem::CODE, "production_materials")?;
     let start = demo.plan().start.first_day();
@@ -469,54 +431,25 @@ fn volume_setup(demo: &mut Demo<'_, '_>) -> Result<()> {
         products: Vec::new(),
     };
     let hundred = Decimal::from(100);
-    for (i, p) in products.iter().enumerate() {
-        let budget = per_mille(p.cost.decimal(), MATERIALS_SHARE);
-        let mut norms = Vec::new();
-        let mut rest = budget;
-        if let Some(pack) = packages.and_then(|g| rng.pick(g)) {
-            // one package a piece
-            norms.push(Basis {
-                item: pack.item,
-                qty: Qty::new(hundred),
-                cost: pack.cost,
-            });
-            rest -= pack.cost.decimal();
-        }
-        let rest = rest.max(per_mille(budget, 300));
-        let main = weighed[0].2[rng.index(weighed[0].2.len())];
-        let mut chosen: Vec<(&VolItem, Decimal)> = vec![(main, per_mille(rest, MAIN_SHARE))];
-        if let Some(other) = weighed.get(1) {
-            let n = rng
-                .range_u32(1, 2)
-                // saturate: demo database: the generator's own value, not an accounting fact
-                .min(u32::try_from(other.2.len()).unwrap_or(1));
-            let mut picks = rng.permutation(other.2.len());
-            picks.truncate(usize::try_from(n).map_err(Error::internal)?);
-            let share = (rest - chosen[0].1) / Decimal::from(n.max(1));
-            for k in picks {
-                chosen.push((other.2[k], share));
-            }
-        } else {
-            chosen[0].1 = rest;
-        }
-        for (m, money) in chosen {
-            if !m.cost.is_positive() {
-                continue;
-            }
-            // The norm per 100 pieces: the money of the material over its unit cost.
-            let qty = Qty::new((money * hundred / m.cost.decimal()).max(Decimal::new(1, 3)));
-            norms.push(Basis {
-                item: m.item,
-                qty,
-                cost: m.cost,
-            });
-        }
-        let name = demo.ctx.catalog_item_of(Item::CODE, &p.item)?.name;
+    for (i, r) in recipes.into_iter().enumerate() {
+        let norms: Vec<Basis> = r
+            .materials
+            .iter()
+            .filter_map(|m| {
+                let card = items.iter().find(|v| v.item == m.item)?;
+                Some(Basis {
+                    item: m.item,
+                    qty: m.qty,
+                    cost: card.cost,
+                })
+            })
+            .collect();
+        let name = demo.ctx.catalog_item_of(Item::CODE, &r.product)?.name;
         let year = start.year();
         let m = BomMaterialRow::F;
         let card = Body::new()
             .set(BomData::F.org, Ref::new(org))
-            .set(BomData::F.product, Ref::new(p.item))
+            .set(BomData::F.product, Ref::new(r.product))
             .number(BomData::F.qty_base, Qty::from_int(100))
             .set(BomData::F.is_default, true)
             .set(BomData::F.valid_from, start)
@@ -535,7 +468,7 @@ fn volume_setup(demo: &mut Demo<'_, '_>) -> Result<()> {
             card.into(),
         )?;
         plan.products.push(Product {
-            item: p.item,
+            item: r.product,
             // saturate: demo database: the generator's own value, not an accounting fact
             shift: u32::try_from(i % 2).unwrap_or(0),
             pieces: 0,

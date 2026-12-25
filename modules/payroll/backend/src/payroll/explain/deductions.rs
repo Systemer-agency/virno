@@ -124,11 +124,12 @@ pub fn interim_withheld_note(interim: Amount, rest: Amount) -> String {
     )
 }
 
-/// Variant (а), a provisional decision: the note for an alimony line whose order has withheld above
-/// the amount due (this month or earlier).
+/// The note of a line of alimony whose order has withheld above the amount due (this month or
+/// before): the program sets it off neither against the current alimony nor against the arrears,
+/// the executor may (ЦК ст. 602 ч. 1 п. 2, ст. 1215; Закон № 1404-VIII ст. 71 ч. 4).
 pub fn alimony_overpaid_note(over: Amount) -> String {
     format!(
-        "за документом утримано аліментів понад належне {}: вони не повертаються (ст. 1215 ЦК) і не зменшують поточних аліментів, а покривають пізніше недоутримання за цим документом — звірте з розрахунком заборгованості виконавця (тимчасове рішення, правило уточнюється)",
+        "за документом утримано аліментів понад належне {}: вони не повертаються (ст. 1215 ЦК), і програма сама не зараховує їх ні в поточні аліменти, ні в заборгованість (ст. 602 ЦК); врахувати їх може виконавець — подайте звіт про відрахування й попросіть розрахунок заборгованості (ст. 71 ч. 4 Закону № 1404-VIII), а суму розрахунку внесіть у документ «Утримання з працівника»",
         kernel::format_amount_ua(over)
     )
 }
@@ -451,6 +452,8 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
             .norm(writs_law("ч. 1–3 ст. 70"))
             // The deductions at each payment, transferred in its term.
             .norm(writs_law("ч. 1 ст. 69"))
+            // The alimony not withheld is arrears; the executor calculates them.
+            .norm(writs_law("ч. 3, 4, 6 ст. 71"))
             .operand("due", "Належить за місяць", Unit::Money)
             .operand(
                 "carried",
@@ -466,6 +469,11 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
             .operand(
                 "dueBefore",
                 "Належало за документом у попередні місяці",
+                Unit::Money,
+            )
+            .operand(
+                "executorDebt",
+                "Заборгованість зі сплати аліментів за розрахунком виконавця",
                 Unit::Money,
             )
             .operand("amount", "Сума на місяць за документом", Unit::Money)

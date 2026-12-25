@@ -239,6 +239,7 @@ pub fn collect(
             );
         }
     }
+    out.extend(super::sick_percent_check::diagnostics(ctx, org, period)?);
     out.extend(f5(ctx, org, period)?);
     out.extend(crate::hr::documents::average_check::closing(
         ctx,

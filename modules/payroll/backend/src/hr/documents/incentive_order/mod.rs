@@ -23,6 +23,7 @@ pub use model::{
 use crate::hr::rules::notices::HrDocNotice as N;
 use chrono::NaiveDate;
 use engine::document::Phase;
+use engine::meta::derived::Derived;
 use engine::notice::Notice;
 use engine::prelude::*;
 use engine::typed::{DocDraft, DocInvariants, FieldSet, Ref, RegisterRecord, TypedRow};
@@ -57,38 +58,40 @@ pub fn kind_of(r: &Row) -> Result<Option<IncentiveKind>> {
 /// ([`derive_bonus`]).
 pub(crate) const BONUS_RULE: &str = "payroll.incentiveBonus";
 
-/// Derives «Вид нарахування» and «Місяць нарахування» of a bonus row: «Премія» and the month of the
-/// order, until the accountant chooses another kind with a manual amount or another month. A row of
-/// another kind of incentive accrues nothing, so there is nothing to derive.
+/// The derived «Вид нарахування» and «Місяць нарахування» of a bonus row: «Премія»
+/// and the month of the order, until the accountant chooses another kind with a manual amount or
+/// another month; a row of another kind of incentive accrues nothing — its kind and month go. A
+/// base without the standard kind (marked for deletion) decides nothing: a written row keeps its
+/// own.
 pub(crate) fn derive_bonus(
     ctx: &engine::ReadCtx<'_>,
     scope: &engine::meta::derived::DeriveScope<'_>,
-) -> Result<Option<Value>> {
+) -> Result<Derived> {
     let f = IncentiveLine::F;
     let bonus = match scope.row {
         Some(row) => is_bonus(row)?,
         None => false,
     };
     if !bonus {
-        return Ok(None);
+        return Ok(Derived::Gone);
     }
     if scope.field == f.accrual_kind.name() {
         let reads: &dyn engine::BoundedReads = ctx;
         let Some(kind) = reads.catalog_by_code(ACCRUAL_KIND, kind_codes::BONUS)? else {
-            return Ok(None);
+            return Ok(Derived::Undecided);
         };
-        return Ok(Some(engine::typed::FieldValue::write_value(
+        return Ok(Derived::Value(engine::typed::FieldValue::write_value(
             &AccrualKindRef(kind.id),
         )));
     }
     if scope.field == f.pay_period.name()
         && let Some(date) = scope.date
     {
-        return Ok(Some(engine::typed::FieldValue::write_value(&Period::of(
-            date,
-        ))));
+        return Ok(Derived::Value(engine::typed::FieldValue::write_value(
+            &Period::of(date),
+        )));
     }
-    Ok(None)
+    Ok(Derived::Undecided)
 }
 
 /// A bonus row: the only kind that plans an accrual.
@@ -427,7 +430,7 @@ impl DocInvariants for IncentiveOrder {
 /// Registers the document type and its print forms.
 pub fn register(m: &mut ModuleBuilder<'_>) {
     // The accrual kind and the month of a bonus row.
-    m.derive_rule(BONUS_RULE, engine::meta::derived::or_gone(derive_bonus));
+    m.derive_rule(BONUS_RULE, std::sync::Arc::new(derive_bonus));
     m.document(IncentiveOrder)
         .place("hr", 84)
         .print(print::incentive_order_print::IncentiveOrderPrint)

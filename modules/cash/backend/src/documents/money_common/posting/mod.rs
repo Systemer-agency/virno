@@ -120,6 +120,7 @@ fn nature_of(
         MoneyNature::CardSale
         | MoneyNature::AgentCredit
         | MoneyNature::PassiveIncome
+        | MoneyNature::DividendsReceived
         | MoneyNature::OwnFunds
         | MoneyNature::InternalTransfer
         | MoneyNature::Exchange
@@ -128,6 +129,7 @@ fn nature_of(
         | MoneyNature::Accountable
         | MoneyNature::Salary
         | MoneyNature::Tax
+        | MoneyNature::StateFunds
         | MoneyNature::BankFee
         | MoneyNature::Dividends
         | MoneyNature::OtherExpense

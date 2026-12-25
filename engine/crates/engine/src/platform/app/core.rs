@@ -128,18 +128,6 @@ impl<'a> CoreBuilder<'a> {
         self
     }
 
-    /// Narrows the keys of an `unless_policy` register on which the policy flag lifts the control:
-    /// the accounting core lets stock go below zero only at a retail warehouse. The function gets
-    /// the key's organization and control dimensions; without a scope the flag lifts the control on
-    /// every key.
-    pub fn negative_scope(&mut self, register: &str, scope: NegativeScope) -> &mut Self {
-        let app = self.app();
-        if declare::unique(app, "negative_scope", register) {
-            app.negative_scopes.insert(register.to_string(), scope);
-        }
-        self
-    }
-
     /// The standard chart the accounting core seeds: `build` checks the keys of the mirrors
     /// against it.
     pub fn standard_chart(&mut self, chart: fn() -> Vec<Account>) -> &mut Self {

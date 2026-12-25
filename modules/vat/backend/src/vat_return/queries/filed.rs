@@ -11,7 +11,11 @@
 //! line 21 difference went to line 16.2 of its month's return (розд. VI п. 5, `carryMode = routed`)
 //! does not change line 16.1.
 
+use std::borrow::Cow;
+use std::collections::BTreeMap;
+
 use engine::prelude::*;
+use kernel::Exact;
 use regforms::FormData;
 use regforms::journal::Submission;
 use schemars::JsonSchema;
@@ -20,7 +24,7 @@ use serde::Serialize;
 use engine::typed::{AnyDocRef, TypedRow};
 
 use crate::vat_return::documents::vat_correction::{CarryMode, CorrectionFigures};
-use crate::vat_return::domain::lines::{L20_2, LineRef, def_of};
+use crate::vat_return::domain::lines::{L20_2, LINES, Line, LineRef};
 
 /// Main forms of the VAT return (legal entity, individual).
 pub const DECLARATION_FORMS: &[&str] = &["J0200126", "F0200126"];
@@ -52,36 +56,55 @@ pub struct Revision {
     pub document: Option<Id>,
     /// `carryMode` of the calculation (`NONE`, `CHAIN`, `ROUTED`); blank for a return.
     pub carry_mode: Option<CarryMode>,
-    /// Values of the main file (of a calculation: column 5 under the tags of the return).
-    pub main: FormData,
+    /// The lines of the main file (of a calculation: column 5), `(base, vat)`.
+    lines: BTreeMap<Line, (Amount, Amount)>,
     pub annexes: Vec<FormData>,
 }
 
-fn amount_of(d: &FormData, tag: &str) -> Amount {
-    regforms::filed::number(d, tag)
-        .map(Amount::new)
-        // saturate: a tag missing from the filed form is zero (the form leaves a zero blank)
-        .unwrap_or(Amount::ZERO)
+/// The tag of column 5 of a line in J0217026 by its tag in J0200126: the same name, but line 15 of
+/// the return is line 15.1 of the calculation (`R150G…` → `R151G…`; the form of наказ № 400).
+pub fn clarified_tag(of_return: &str) -> Cow<'_, str> {
+    match of_return.strip_prefix("R150G") {
+        Some(rest) => Cow::Owned(format!("R151G{rest}")),
+        None => Cow::Borrowed(of_return),
+    }
+}
+
+/// The lines of a filed main file. A value that is not a number is an error of the file: a zero in
+/// its place would be column 4 of the next clarifying calculation.
+fn lines_of_main(
+    main: &FormData,
+    source: Source,
+) -> std::result::Result<BTreeMap<Line, (Amount, Amount)>, String> {
+    let amount = |tag: Option<&str>| -> std::result::Result<Amount, String> {
+        let Some(tag) = tag else {
+            return Ok(Amount::ZERO);
+        };
+        let tag = match source {
+            Source::Declaration => Cow::Borrowed(tag),
+            Source::Correction => clarified_tag(tag),
+        };
+        Ok(match regforms::filed::number(main, &tag)? {
+            Some(d) => Amount::new(d.decimal()),
+            None => Amount::ZERO,
+        })
+    };
+    let mut out = BTreeMap::new();
+    for def in LINES {
+        let base = amount(def.tag_base.map(|t| t.name()))?;
+        let vat = amount(def.tag_vat.map(|t| t.name()))?;
+        out.insert(def.line.clone(), (base, vat));
+    }
+    Ok(out)
 }
 
 impl Revision {
     /// `(base, vat)` of a line of the form (whole hryvnias, zero when absent).
     pub fn line(&self, code: &(impl LineRef + ?Sized)) -> (Amount, Amount) {
-        let Some(def) = code.line().and_then(|l| def_of(&l)) else {
-            return (Amount::ZERO, Amount::ZERO);
-        };
-        (
-            def.tag_base
-                .map(|t| amount_of(&self.main, t.name()))
-                // saturate: a tag missing from the filed form is zero (the form leaves a zero
-                // blank)
-                .unwrap_or(Amount::ZERO),
-            def.tag_vat
-                .map(|t| amount_of(&self.main, t.name()))
-                // saturate: a tag missing from the filed form is zero (the form leaves a zero
-                // blank)
-                .unwrap_or(Amount::ZERO),
-        )
+        code.line()
+            .and_then(|l| self.lines.get(&l).copied())
+            // saturate: a line the form of the return does not have was filed as nothing
+            .unwrap_or((Amount::ZERO, Amount::ZERO))
     }
 
     pub fn vat(&self, code: &(impl LineRef + ?Sized)) -> Amount {
@@ -130,18 +153,37 @@ pub struct Filed {
     pub revisions: Vec<Revision>,
 }
 
-fn period_of_main(s: &Submission, data: &FormData, source: Source) -> Option<Period> {
+/// The period of a filed main file. A calculation whose period does not read is an error: left out
+/// it would be a calculation never filed.
+fn period_of_main(
+    s: &Submission,
+    data: &FormData,
+    source: Source,
+) -> std::result::Result<Period, String> {
     match source {
-        Source::Declaration => Some(s.period.end()),
+        Source::Declaration => Ok(s.period.end()),
         Source::Correction => {
-            let y = regforms::filed::number(data, "HZYP")?;
-            let m = regforms::filed::number(data, "HZMP")?;
-            Period::new(
-                y.normalize().to_string().parse().ok()?,
-                m.normalize().to_string().parse().ok()?,
-            )
-            // saturate: a filed calculation without a valid period is none
-            .ok()
+            let part = |tag: &str| -> std::result::Result<Exact, String> {
+                regforms::filed::number(data, tag)?.ok_or_else(|| {
+                    format!(
+                        "у файлі {} немає періоду, що уточнюється ({tag})",
+                        data.code
+                    )
+                })
+            };
+            let (y, m) = (
+                part("HZYP")?.decimal().normalize(),
+                part("HZMP")?.decimal().normalize(),
+            );
+            let wrong = || {
+                format!(
+                    "у файлі {} хибний період, що уточнюється: {m}.{y}",
+                    data.code
+                )
+            };
+            let year: i32 = y.to_string().parse().map_err(|_| wrong())?;
+            let month: u32 = m.to_string().parse().map_err(|_| wrong())?;
+            Period::new(year, month).map_err(|_| wrong())
         }
     }
 }
@@ -175,11 +217,12 @@ impl Filed {
             } else {
                 Source::Declaration
             };
-            let main = regforms::filed::read_form(&main_sub.form, main_bytes)
-                .map_err(|e| Error::internal(format!("файл журналу подань: {e}")))?;
-            let Some(period) = period_of_main(main_sub, &main, source) else {
-                continue;
+            let damaged = |e: String| {
+                Error::internal(format!("файл журналу подань {}: {e}", main_sub.file_name))
             };
+            let main = regforms::filed::read_form(&main_sub.form, main_bytes).map_err(damaged)?;
+            let period = period_of_main(main_sub, &main, source).map_err(damaged)?;
+            let lines = lines_of_main(&main, source).map_err(damaged)?;
             let mut annexes = Vec::new();
             for (s, b) in files.iter().skip(1) {
                 if s.role == regforms::Role::Annex {
@@ -202,7 +245,7 @@ impl Filed {
                 submission: main_sub.clone(),
                 document: main_sub.doc_id,
                 carry_mode,
-                main,
+                lines,
                 annexes,
             });
         }
@@ -265,5 +308,51 @@ impl Filed {
             by_period.insert(r.period, r.vat(&L20_2));
         }
         by_period.values().copied().sum()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::vat_return::domain::lines::{L15, L17};
+    use regforms::FieldValue;
+
+    fn form(code: &str, values: &[(&str, &str)]) -> FormData {
+        let mut d = FormData::new(code);
+        for (tag, text) in values {
+            d.set(tag, FieldValue::Text((*text).to_string()));
+        }
+        d
+    }
+
+    fn a(n: i64) -> Amount {
+        Amount::from_int(n)
+    }
+
+    #[test]
+    fn line_15_of_a_calculation_is_its_line_15_1() {
+        let ret = form(
+            "J0200126",
+            &[("R150GA", "-3000"), ("R150GB", "-600"), ("R170GB", "5400")],
+        );
+        let lines = lines_of_main(&ret, Source::Declaration).unwrap();
+        assert_eq!(lines[&L15], (a(-3000), a(-600)));
+        assert_eq!(lines[&L17], (a(0), a(5400)));
+        let calc = form(
+            "J0217026",
+            &[("R151GA", "-3000"), ("R151GB", "-600"), ("R170GB", "5400")],
+        );
+        let lines = lines_of_main(&calc, Source::Correction).unwrap();
+        assert_eq!(lines[&L15], (a(-3000), a(-600)));
+        assert_eq!(lines[&L17], (a(0), a(5400)));
+    }
+
+    #[test]
+    fn a_line_that_is_no_number_is_an_error_of_the_file() {
+        let d = form("J0200126", &[("R170GB", "5 400")]);
+        assert_eq!(
+            lines_of_main(&d, Source::Declaration),
+            Err("у файлі J0200126 в полі R170GB не число: «5 400»".to_string())
+        );
     }
 }

@@ -152,6 +152,7 @@ fn fuel_item(ctx: &mut WriteCtx<'_>, name: &str, unit: Ref<Unit>) -> Result<Ref<
         unit: Some(unit),
         stock_account: Some(acc::FUEL.account()),
         uktzed: Some("2710".into()),
+        imei_per_unit: None,
         dkpp: None,
         imported: false,
         vat_rate: Some(engine::vat::VatRate::Twenty),

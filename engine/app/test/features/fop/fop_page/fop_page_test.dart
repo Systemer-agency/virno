@@ -48,6 +48,7 @@ FakeRpc _rpc({
   int group = 3,
   bool? employees,
   String kind = 'FOP',
+  String? platformNote,
 }) {
   final rpc = standardRpc();
   rpc.on('catalog.list', (p) {
@@ -92,6 +93,7 @@ FakeRpc _rpc({
           'share': exceeded ? '100.69' : '66.41',
           if (exceeded) 'exceededOn': '2026-03-12',
           if (exceeded) 'transitionOn': '2026-04-01',
+          'platformIncomeNote': ?platformNote,
         },
       },
     )
@@ -244,6 +246,23 @@ void main() {
     expect(app.screen, showsTextContaining('з 01.04.2026'));
     expect(fop.limitExceeded.value, contains('Ліміт перевищено 12.03.2026'));
     expect(fop.limitExceeded.value, contains('з 01.04.2026'));
+  });
+
+  testWidgets('the limit names the income through digital platforms it does '
+      'not count (ПКУ п. 292.17), only when the server says so', (
+    tester,
+  ) async {
+    const note = 'Програма цього доходу не веде й у ліміті не враховує';
+    var app = await pumpApp(
+      tester,
+      _rpc(platformNote: note),
+      location: '/fop',
+      store: _store,
+    );
+    expect(app.harness(FopPageHarness.kind).limitPlatformNote.value, note);
+
+    app = await pumpApp(tester, _rpc(), location: '/fop', store: _store);
+    expect(app.harness(FopPageHarness.kind).limitPlatformNote, isNotShown);
   });
 
   // A legal entity on the single tax is not a ФОП. The title is the label of

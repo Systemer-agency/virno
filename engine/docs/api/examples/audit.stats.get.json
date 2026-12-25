@@ -9,12 +9,12 @@
         "name": "result",
         "value": {
           "ops": 6,
-          "entries": 332,
+          "entries": 339,
           "docVersions": 1,
-          "catalogVersions": 325,
+          "catalogVersions": 332,
           "oldestAt": "2026-03-31T10:00:00Z",
           "retentionDays": 1825,
-          "dbBytes": 5001216
+          "dbBytes": 5038080
         }
       },
       "x-source": {

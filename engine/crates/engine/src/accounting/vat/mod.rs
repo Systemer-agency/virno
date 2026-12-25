@@ -19,6 +19,8 @@
 //!   ст. 199 ПКУ (the norm-list `vat_benefit_exclusions`, [`benefits::exclusion`]);
 //! * [`compensated`]: the goods whose input VAT was compensated at the purchase: the part of an
 //!   untaxed use they cover does not charge the liabilities again ([`compensated::Compensated`]);
+//! * [`goods_vat`]: what a purchase says about the input VAT of the goods of one item, by the rows
+//!   of that item: one source for the liabilities of п. 198.5 ПКУ and column 8 of table 2 of Д4;
 //! * [`input`]: the input VAT of a document that is not a purchase of its rows (`Cap::VatInput`:
 //!   the fee of a commission agent, the services of a processor);
 //! * [`daily_invoice`]: which Z-reports of a day share a tax invoice of type 11
@@ -33,8 +35,8 @@
 //!   event on 641, the VAT of advances on the debit of 643), with one switch for every module;
 //! * [`balance_kind`]: «Вид залишку ПДВ», the third analytics of 643: the VAT of an advance, of a
 //!   decrease waiting for its adjustment, of the goods at a commission agent;
-//! * [`invariants`]: the rules of the books over `vat_events`: the events = the totals of the
-//!   document, the rate in force on the date, the VAT = the amount × the rate;
+//! * [`invariants`]: the rules of the books over `vat_events`: the events = the document totals,
+//!   the rate in force on the date, the VAT = the amount × the rate;
 //! * [`treatment`]: the VAT treatment of an operation, from the status of the seller on the date
 //!   (`NON_PAYER` for a non-payer) and the regime of the operation (exempt, export, not an object),
 //!   [`vat_treatment`], and the single VAT clause of print forms and payment purposes,
@@ -57,6 +59,7 @@ pub mod cover;
 pub mod customs;
 pub mod daily_invoice;
 pub mod event;
+pub mod goods_vat;
 pub mod input;
 pub mod invariants;
 pub mod liability;

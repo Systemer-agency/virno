@@ -4,8 +4,9 @@
 use engine::acc;
 use engine::demo::{Demo, DemoPart, TaxDue};
 use engine::kinds::Tax;
+use engine::people::EmployeeData;
 use engine::prelude::*;
-use engine::typed::{AnyDocRef, Ref};
+use engine::typed::{AnyDocRef, Ref, TypedRow};
 
 use super::{opening_cr, push_opening, tax};
 
@@ -18,6 +19,15 @@ pub(super) fn register(m: &mut ModuleBuilder<'_>) {
         "Зарплата грудня і податки з неї на початок року",
         opening,
     ))
+    .demo(
+        DemoPart::setup(
+            T,
+            61,
+            "Обсяг: залишки відпусток на початок обліку",
+            vacation_opening,
+        )
+        .volume(),
+    )
     .demo(
         DemoPart::month(
             T,
@@ -57,6 +67,33 @@ fn opening(demo: &mut Demo<'_, '_>) -> Result<()> {
         Amount::from_int(6_800),
         Amount::from_int(29_920),
     )
+}
+
+/// The days of the running working year (01.03.2024–28.02.2025) used by the start of the calendar.
+const USED_IN_CURRENT_YEAR: i64 = 18;
+
+/// «Введення залишків відпусток» of the people of the story on the day of the opening balances
+/// ([`super::vacation_used_before`]): with the volume on the calendar is several years, and the
+/// years of work before it would only add up.
+fn vacation_opening(demo: &mut Demo<'_, '_>) -> Result<()> {
+    let on = demo.today_of_run();
+    let mut rows = Vec::new();
+    for s in super::staff(demo)? {
+        let card = demo
+            .ctx
+            .catalog_item_of(engine::people::EMPLOYEE, &s.employee)?;
+        let Some(hired) = card.data.read(EmployeeData::F.hire_date)? else {
+            continue;
+        };
+        rows.extend(super::vacation_used_before(
+            Ref::new(s.employee),
+            hired,
+            on,
+            0,
+            USED_IN_CURRENT_YEAR,
+        )?);
+    }
+    super::post_vacation_opening(demo, on, &rows)
 }
 
 /// 5th: the previous month's wages with ПДФО and ВЗ (пп. 168.1.2 ПКУ); ЄСВ is paid by the 20th (on

@@ -687,6 +687,7 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
     // are the cases that the fund pays from the first day.
     .norm_of(law1105("ст. 15 ч. 2 абз. 2"), r::SICK_EMPLOYER_DAYS)
     .norm_of(p1266("п. 2 абз. 1"), r::SICK_EMPLOYER_DAYS)
+    .norm_of(law1105("ст. 36 ч. 3 абз. 3"), r::SICK_EMPLOYER_DAYS)
     .norm_of(law1105("ст. 15 ч. 3–5"), r::SICK_FUND_FROM_FIRST_DAY)
     .norm_of(law1105("ст. 15 ч. 3, 4"), r::SICK_CARE_DAYS_LIMIT)
     .norm_of(law1105("ст. 17 ч. 1 п. 1–6"), "percent")

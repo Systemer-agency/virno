@@ -241,6 +241,12 @@ impl ClosingStep for IncomeCheck {
                 );
             }
         }
+        // A record made by hand before the program booked the sales of a commission agent itself.
+        out.diagnostics.extend(
+            crate::queries::commission_twice::notices(&ctx, org, from, to)?
+                .into_iter()
+                .map(Into::into),
+        );
         // The book = the money (п. 292.1, 296.1 ПКУ) and the settlements only in money (п. 291.6
         // ПКУ): the rules of the registry `fop.income_book_matches_receipts`,
         // `fop.non_cash_settlement` (one check).

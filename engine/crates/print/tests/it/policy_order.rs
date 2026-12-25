@@ -179,14 +179,14 @@ fn the_order_prints_its_requisites_and_the_numbered_clauses() {
         json!({"name": "Товариство з обмеженою відповідальністю «Наказ»", "code": "12345678", "codeLabel": "ЄДРПОУ"})
     );
     // Sections by their numbers; the section the order does not print is left out, the appendix
-    // goes after the signatures.
+    // goes after the signatures. The block of the tax decisions comes last and has no number.
     let numbers: Vec<&str> = src.data["sections"]
         .as_array()
         .unwrap()
         .iter()
         .map(|s| s["no"].as_str().unwrap())
         .collect();
-    assert_eq!(numbers, ["1", "2", "20"]);
+    assert_eq!(numbers, ["1", "2", "20", ""]);
     assert_eq!(src.data["appendices"].as_array().unwrap().len(), 1);
     assert_eq!(src.data["appendixOf"], "до наказу від 02.01.2026 № 1-ОП");
     assert_eq!(
@@ -543,7 +543,7 @@ fn an_option_that_is_not_set_is_left_out_of_the_order() {
     let src = report_source(&t, "accounting_policy", params(org, "2026-01-31"), None);
     let sections = src.data["sections"].as_array().unwrap();
     let numbers: Vec<&str> = sections.iter().map(|s| s["no"].as_str().unwrap()).collect();
-    assert_eq!(numbers, ["1", "2", "40"]);
+    assert_eq!(numbers, ["1", "2", "40", ""]);
     assert_eq!(
         sections[2]["clauses"],
         json!([{"number": "40.2", "text": "Опція з правилом для незаданого значення: за правилом програми", "norm": null}])

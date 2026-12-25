@@ -13,8 +13,8 @@
 //!
 //! 1. open (the database list and the login screen of each database: migrations, no rejection),
 //!    stop: every row of the previous release is still there unchanged (except the system roles,
-//!    which an upgrade synchronizes), every migration of this build is applied, and the epoch is
-//!    the same;
+//!    which an upgrade synchronizes), every migration of this build is applied, every item a fresh
+//!    database of this build is seeded with is there, and the epoch is the same;
 //! 2. open again, stop: no table changed (idempotence);
 //! 3. open, the user logs in with the same password (a wrong one is rejected), and so does the
 //!    administrator; every probe gives byte for byte the same text (canonical JSON; the program
@@ -24,8 +24,10 @@
 //!    build; **no closed month became «потребує перезакриття»** ([`closed_months`]): a month whose
 //!    used norm changed its value on a date it read it on is `stale norm <code> <period>` (a
 //!    deliberate correction of a past value needs a line of `upgrade.allow` with the reason the
-//!    release notes give the accountants), other inputs give `stale inputs <period>`; a reason
-//!    whose value is the same before and after is a defect of the stamp and is never allowed.
+//!    release notes give the accountants), a new or corrected closing step is `stale step <code>
+//!    <period>` (a line of `upgrade.allow` names it), other inputs give `stale inputs <period>`; a
+//!    reason whose value is the same before and after is a defect of the stamp and is never
+//!    allowed.
 //!
 //! Two more tests run a demo database with volume of the previous release, closed up to its cutoff
 //! like the testers' databases: this build closes its months that became «потребує перезакриття»
@@ -64,12 +66,15 @@ const ADMIN: (&str, &str) = ("Адміністратор Оновлення", "�
 const SERVER_PASSWORD: &str = "Сервер-оновлення-1";
 /// The user added by the scenario.
 const PERSON: (&str, &str) = ("Олена Перевірна", "Пароль-оновлення-1");
-/// The role copy: (source, code, name).
+/// The role copy: (source, code, name). Only an edition with its own roles makes it
+/// ([`copies_roles`]); in the others the user of the scenario gets [`OPEN_ROLE`].
 const COPY: (&str, &str, &str) = (
     "chief_accountant",
     "upgrade_chief_copy",
     "Головний бухгалтер (копія для оновлення)",
 );
+/// The accountant's role every edition has.
+const OPEN_ROLE: &str = "accountant";
 /// A program setting changed from its default.
 const SETTING: (&str, i64) = ("attachment.max_kb", 10240);
 /// A norm version in the accountant's layer: (code, from, value). It is in the future, so it
@@ -448,6 +453,8 @@ struct Base {
     file: PathBuf,
     admin: String,
     person: String,
+    /// The role copy was made: the previous release has roles of its own.
+    copied_role: bool,
     orgs: Vec<String>,
     /// The documents of the scenario: one in the closed month, one in the open month.
     docs: Vec<String>,
@@ -482,11 +489,20 @@ fn first_item(s: &Server, ty: &str, pred: impl Fn(&Value) -> bool) -> String {
     str_of(&item["id"])
 }
 
+/// Whether the server makes copies of the system roles: the method is of the Enterprise edition.
+fn copies_roles(s: &Server) -> bool {
+    s.ok("rpc.discover", json!({}))["methods"]
+        .as_array()
+        .expect("the methods of rpc.discover")
+        .iter()
+        .any(|m| m["name"] == "access.role.copy")
+}
+
 /// A posted «Ручна операція» Дт 92 Кт 641 (a typical correspondence, so it raises no warnings
 /// itself).
 fn post_manual(s: &Server, org: &str, date: &str, what: &str) -> String {
     let expense = first_item(s, "expense_item", |i| i["data"]["account"] == "92");
-    let tax = first_item(s, "tax", |_| true);
+    let tax = first_item(s, "tax", |i| i["data"]["account"] == "641");
     let mut d = s.ok(
         "doc.new",
         json!({"type": "manual_operation", "org": org, "date": date}),
@@ -524,14 +540,22 @@ fn scenario(s: &Server, data: &Path, template: &str) -> Base {
     let org = orgs.first().cloned().expect("an organization");
 
     // The people and the roles.
-    s.ok(
-        "access.role.copy",
-        json!({"code": COPY.0, "newCode": COPY.1, "newName": COPY.2}),
-    );
+    let copied_role = copies_roles(s);
+    if copied_role {
+        s.ok(
+            "access.role.copy",
+            json!({"code": COPY.0, "newCode": COPY.1, "newName": COPY.2}),
+        );
+    } else {
+        eprintln!(
+            "upgrade: {template}: the edition has no roles of its own, no role copy to check"
+        );
+    }
+    let role = if copied_role { COPY.1 } else { OPEN_ROLE };
     let person = str_of(
         &s.ok(
             "user.create",
-            json!({"name": PERSON.0, "password": PERSON.1, "roles": [COPY.1]}),
+            json!({"name": PERSON.0, "password": PERSON.1, "roles": [role]}),
         )["id"],
     );
 
@@ -596,6 +620,7 @@ fn scenario(s: &Server, data: &Path, template: &str) -> Base {
         id,
         admin,
         person,
+        copied_role,
         orgs,
         docs: vec![in_closed, in_open],
         open,
@@ -720,9 +745,35 @@ fn text_of(kind: Kind, v: &Value) -> String {
             }
             a
         }
-        Kind::Same | Kind::Control | Kind::ByCode => a,
+        Kind::Same | Kind::Control | Kind::ByCode => without_file_hash(a),
     };
     without_program_version(&serde_json::to_string_pretty(&canon(&a)).unwrap())
+}
+
+/// The preview of a regulatory form without the hash of its files. The hash covers the name and the
+/// bytes of every file, and the files name the release ([`without_program_version`]), so it differs
+/// with every release number. The same answer holds the name and the whole XML of those files, and
+/// they are compared; an answer without them keeps its hash.
+fn without_file_hash(mut a: Value) -> Value {
+    let shown = |f: &Value| f["fileName"].is_string() && f["xml"].is_string();
+    let whole = a["files"]
+        .as_array()
+        .is_some_and(|files| !files.is_empty() && files.iter().all(shown));
+    if whole && let Some(m) = a.as_object_mut() {
+        m.remove("fingerprint");
+    }
+    a
+}
+
+/// The hash of the files is left out only of an answer that shows every file.
+#[test]
+fn the_hash_of_the_files_is_not_compared_beside_the_files() {
+    let answer = |files: Value| json!({"files": files, "fingerprint": "9635"});
+    let shown = without_file_hash(answer(json!([{"fileName": "a.xml", "xml": "<DECLAR/>"}])));
+    assert_eq!(shown.get("fingerprint"), None);
+    for files in [json!([]), json!([{"fileName": "a.xml"}]), Value::Null] {
+        assert_eq!(without_file_hash(answer(files))["fingerprint"], "9635");
+    }
 }
 
 /// The XML of a regulatory form names the program that made it with its number
@@ -950,18 +1001,20 @@ fn probes(s: &Server, base: &Base) -> Vec<Probe> {
             json!({"code": NORM.0}),
         ),
         Probe::new(
-            Role,
-            format!("access.role.get {}", COPY.1),
-            "access.role.get",
-            json!({"code": COPY.1}),
-        ),
-        Probe::new(
             People,
             "user.list",
             "user.list",
             json!({"includeDisabled": true}),
         ),
     ];
+    if base.copied_role {
+        out.push(Probe::new(
+            Role,
+            format!("access.role.get {}", COPY.1),
+            "access.role.get",
+            json!({"code": COPY.1}),
+        ));
+    }
     let reports = s.ok("meta.reports", json!({}));
     let doc_types: BTreeSet<String> = s
         .ok("meta.documentTypes", json!({}))
@@ -1293,11 +1346,33 @@ fn synced(table: &str, cols: &[String], row: &[String], system_roles: &BTreeSet<
 }
 
 /// The columns an upgrade rewrites by design: the catalog of the data directory records which
-/// migration a database has and when it was opened (`server::registry`).
+/// migration a database has and when it was opened (`server::registry`), a closed month the
+/// versions it is current for.
 const REWRITTEN: &[(&str, &str)] = &[
     ("pri_server_bases", "schema_version"),
     ("pri_server_bases", "last_opened_at"),
+    // The trial closing gives a kept month the versions of the steps it was tried with, and keeps
+    // the answer of the month it could not keep.
+    ("pri_core_closing_periods", "versions"),
+    ("pri_core_closing_periods", "trial"),
 ];
+
+/// Whether a table holds nothing of its own: the derived data (`drv_…`) are built again from the
+/// books after every upgrade, and the change counter and
+/// the numbers of the rows of the change feed grow with it. What they give is compared by the
+/// answers of the program ([`probes`]).
+fn derived(table: &str) -> bool {
+    table.starts_with("drv_") || matches!(table, "sys_core_change_seq" | "sqlite_sequence")
+}
+
+/// Whether a row records the program the database is current for.
+fn of_the_program(table: &str, cols: &[String], row: &[String]) -> bool {
+    table == "sys_core_base_meta"
+        && cols
+            .iter()
+            .position(|c| c == "key")
+            .is_some_and(|i| matches!(row[i].as_str(), "'revision'" | "'release'"))
+}
 
 /// The tables whose changed rows are named by a column (`table <table> <value>`): the built-in norm
 /// versions that a release synchronizes are named by the norm code.
@@ -1324,7 +1399,7 @@ fn kept(before: &Tables, after: &Tables) -> Vec<(String, String)> {
             });
     let mut out = Vec::new();
     for (name, b) in before {
-        if name == "(schema)" {
+        if name == "(schema)" || derived(name) {
             continue;
         }
         let Some(a) = after.get(name) else {
@@ -1376,7 +1451,7 @@ fn kept(before: &Tables, after: &Tables) -> Vec<(String, String)> {
             .and_then(|(_, c)| b.cols.iter().position(|x| x == c));
         let mut missing: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for r in &b.rows {
-            if synced(name, &b.cols, r, &system_roles) {
+            if synced(name, &b.cols, r, &system_roles) || of_the_program(name, &b.cols, r) {
                 continue;
             }
             match have.get_mut(&project(r, false)) {
@@ -1499,9 +1574,11 @@ fn org_of(key: &str) -> &str {
 }
 
 /// The `now` response of `closing.month.list` with the months that became «потребує перезакриття»
-/// (`became`, `org<N> <period>`) given the status they had before (`was`): such a month is judged
-/// by the reasons of [`closed_months`] (a stale norm that a line of `upgrade.allow` names, or a
-/// failure), not by the list again. Every other response is returned as it came.
+/// (`became`, `org<N> <period>`) given what they had before (`was`): the status, its note and the
+/// actions it opens, the counts of the year, and the actions of the year closed by such a month.
+/// Such a month is judged by the reasons of [`closed_months`] (a stale norm or step that a line of
+/// `upgrade.allow` names, or a failure), not by the list again. Every other response, and every
+/// other field, is returned as it came.
 fn stale_as_before(
     key: &str,
     method: &str,
@@ -1513,22 +1590,113 @@ fn stale_as_before(
         return now.clone();
     }
     let org = org_of(key);
-    let status_was: BTreeMap<String, Value> = was["result"]["months"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .map(|m| (str_of(&m["period"]), m["status"].clone()))
-        .collect();
+    let months_was = months_by_period(was);
     let mut now = now.clone();
+    let mut restored = 0;
     for m in now["result"]["months"].as_array_mut().into_iter().flatten() {
         let period = str_of(&m["period"]);
         if became.contains(&format!("{org} {period}"))
-            && let Some(s) = status_was.get(&period)
+            && let Some(w) = months_was.get(&period)
         {
-            m["status"] = s.clone();
+            restored += 1;
+            for field in ["status", "note", "availableActions"] {
+                restore(m, w, field);
+            }
+        }
+    }
+    if let Some(counts) = now
+        .pointer_mut("/result/counts")
+        .and_then(Value::as_object_mut)
+    {
+        for (field, by) in [("closed", restored), ("needsReclose", -restored)] {
+            if let Some(n) = counts.get(field).and_then(Value::as_i64) {
+                counts.insert(field.to_string(), json!(n + by));
+            }
+        }
+    }
+    if became.iter().any(|b| org_of(&format!("- {b}")) == org) {
+        let actions_was = was["result"]["availableActions"].clone();
+        for a in now
+            .pointer_mut("/result/availableActions")
+            .and_then(Value::as_array_mut)
+            .into_iter()
+            .flatten()
+        {
+            let by_stale = a["reason"]
+                .as_str()
+                .is_some_and(|r| r.contains("потребує перезакриття"));
+            let w = actions_was
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|w| w["id"] == a["id"]);
+            if let (true, Some(w)) = (by_stale, w) {
+                *a = w.clone();
+            }
         }
     }
     now
+}
+
+/// The months of a response of `closing.month.list` by period.
+fn months_by_period(v: &Value) -> BTreeMap<String, Value> {
+    v["result"]["months"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|m| (str_of(&m["period"]), m.clone()))
+        .collect()
+}
+
+/// Gives `field` of `m` the value it has in `was`, or takes it away when `was` has none.
+fn restore(m: &mut Value, was: &Value, field: &str) {
+    let Some(m) = m.as_object_mut() else { return };
+    match was.get(field) {
+        Some(v) => m.insert(field.to_string(), v.clone()),
+        None => m.remove(field),
+    };
+}
+
+/// The `now` response of `closing.month.list` without the closing steps this build added to the
+/// months that are not closed, and those months: `<period> +<steps>` (a check of its own, `new steps
+/// of an open month <org> <period>`). A step is added when the month counts as many more steps as it
+/// counts more waiting ones, its status the same; in the list of the steps it is a waiting step the
+/// month did not have.
+fn without_new_steps(method: &str, was: &Value, now: &Value) -> (Value, Vec<(String, i64)>) {
+    let mut now = now.clone();
+    let mut added = Vec::new();
+    if method != "closing.month.list" {
+        return (now, added);
+    }
+    let months_was = months_by_period(was);
+    for m in now["result"]["months"].as_array_mut().into_iter().flatten() {
+        let period = str_of(&m["period"]);
+        let Some(w) = months_was.get(&period) else {
+            continue;
+        };
+        let grown = |m: &Value, field: &str| {
+            m["summary"][field].as_i64().unwrap_or_default()
+                - w["summary"][field].as_i64().unwrap_or_default()
+        };
+        let by = grown(m, "steps");
+        if by > 0 && by == grown(m, "pending") && m["status"] == w["status"] {
+            m["summary"]["steps"] = w["summary"]["steps"].clone();
+            m["summary"]["pending"] = w["summary"]["pending"].clone();
+            let codes_was: BTreeSet<String> = w["steps"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|step| str_of(&step["code"]))
+                .collect();
+            if let Some(steps) = m.get_mut("steps").and_then(Value::as_array_mut) {
+                steps.retain(|step| {
+                    step["status"] != "PENDING" || codes_was.contains(&str_of(&step["code"]))
+                });
+            }
+            added.push((period, by));
+        }
+    }
+    (now, added)
 }
 
 /// The `now` response of the control without its `engine.closed_month_is_current` findings about
@@ -1552,9 +1720,11 @@ fn without_stale(key: &str, now: &Value, became: &BTreeSet<String>) -> Value {
 /// If a norm that the month used changed its value on a date the month read it on, the reason is
 /// `stale norm <code> <period>`, which a line of `upgrade.allow` allows for a deliberate correction
 /// of a past value (the text of the reason is what the accountant sees: the norm, the day, both
-/// values, the source); other inputs give `stale inputs <period>`. A norm reason with the same
-/// value before and after is a defect of the comparison, not a correction: it fails whatever
-/// `upgrade.allow` says.
+/// values, the source). A closing step this build added, corrected or removed is `stale step <code>
+/// <period>`, allowed the same way: the step is the change of the program, and the other tests hold
+/// that such months are current again. Other inputs give `stale inputs <period>`. A norm reason with
+/// the same value before and after is a defect of the comparison, not a correction: it fails
+/// whatever `upgrade.allow` says.
 fn closed_months(s: &Server, b: &Base, before: &Answers, report: &mut Report) {
     let t = b.template.as_str();
     let was_stale = stale_months(before);
@@ -1600,6 +1770,9 @@ fn stale_month(t: &str, period: &str, reasons: &Value, report: &mut Report) {
             } else {
                 report.fail(t, &format!("stale norm {code} {period}"), text);
             }
+        } else if x["kind"] == "STEP" {
+            let step = str_of(&x["cause"]["step"]);
+            report.fail(t, &format!("stale step {step} {period}"), text);
         } else {
             report.fail(t, &format!("stale inputs {period}"), text);
         }
@@ -1672,8 +1845,19 @@ fn files(data: &Path, bases: &[Base]) -> Vec<(String, PathBuf)> {
     out
 }
 
-/// A fresh database of this build (`ledgerd init`): its migrations and schema.
-fn fresh(home: &Path) -> (BTreeSet<String>, Table) {
+/// The items the program finds by their codes: `<catalog> <code>` of every item that has one.
+fn coded_items(file: &Path) -> BTreeSet<String> {
+    strings(
+        &read_only(file),
+        "SELECT type || ' ' || code FROM pri_core_catalog_items WHERE code <> ''",
+    )
+    .into_iter()
+    .collect()
+}
+
+/// A fresh database of this build (`ledgerd init`): its migrations, its schema and the items it is
+/// seeded with ([`coded_items`]).
+fn fresh(home: &Path) -> (BTreeSet<String>, Table, BTreeSet<String>) {
     let file = home.join("fresh.db");
     let out = Command::new(this_build())
         .args(["init", "--db"])
@@ -1692,7 +1876,7 @@ fn fresh(home: &Path) -> (BTreeSet<String>, Table) {
         .into_iter()
         .collect();
     let schema = tables(&file).remove("(schema)").expect("the schema");
-    (migrations, schema)
+    (migrations, schema, coded_items(&file))
 }
 
 /// The composition of a role, which a fresh database and an upgraded one must agree on.
@@ -1780,7 +1964,7 @@ fn a_base_of_the_previous_release_opens_with_its_data_unchanged() {
         .into_iter()
         .map(|(n, f)| (n, tables(&f)))
         .collect();
-    let (fresh, fresh_schema) = fresh(&home);
+    let (fresh, fresh_schema, fresh_items) = fresh(&home);
     for (n, t) in &tables_1 {
         write_tables(&dumps, &format!("tables-upgraded-{n}"), t);
         for (table, what) in kept(&tables_before[n], t) {
@@ -1797,6 +1981,20 @@ fn a_base_of_the_previous_release_opens_with_its_data_unchanged() {
         let missing: Vec<&String> = fresh.difference(&applied).collect();
         if !missing.is_empty() {
             report.fail(n, "migrations", format!("not applied: {missing:?}"));
+        }
+        // What this build seeds is in the upgraded database too: an item added to a seeder that has
+        // already run needs a seeder of its own (`Seed::run` runs once per database).
+        let file = &bases
+            .iter()
+            .find(|b| b.template == *n)
+            .expect("a base")
+            .file;
+        for item in fresh_items.difference(&coded_items(file)) {
+            report.fail(
+                n,
+                &format!("seeded item {item}"),
+                "a fresh base has it, the upgraded one does not".into(),
+            );
         }
         // The schema of an upgraded database is the schema of a fresh one: a migration that was
         // edited after the tag, and that the old database already has, shows here.
@@ -1931,7 +2129,13 @@ fn a_base_of_the_previous_release_opens_with_its_data_unchanged() {
                     }
                 }
             } else {
-                let v = &stale_as_before(key, method, w, v, &became_stale);
+                let v = stale_as_before(key, method, w, v, &became_stale);
+                let (v, added) = without_new_steps(method, w, &v);
+                for (period, by) in added {
+                    let check = format!("new steps of an open month {} {period}", org_of(key));
+                    report.fail(t, &check, format!("+{by}"));
+                }
+                let v = &v;
                 let (x, y) = (text_of(*kind, w), text_of(*kind, v));
                 if x != y {
                     report.fail(t, key, first_difference(&x, &y));
@@ -2231,6 +2435,205 @@ fn a_volume_demo_base_of_the_previous_release_goes_on_after_the_upgrade() {
 /// How long this build's server may take after starting to upgrade the volume database and close
 /// its months again (a debug build in the gate, on a loaded machine).
 const AFTER_START: Duration = Duration::from_secs(40 * 60);
+
+/// A document of `ty` on `date` made by the scenario of the changed rules: created (`basedOn` a
+/// document, if any), its header fields and tables set, posted.
+#[track_caller]
+fn post_doc(
+    s: &Server,
+    org: &str,
+    (ty, date): (&str, &str),
+    based_on: Option<&str>,
+    header: &Value,
+    tables: Value,
+) -> String {
+    let mut params = json!({"type": ty, "org": org, "date": date});
+    if let Some(b) = based_on {
+        params["basedOn"] = json!(b);
+    }
+    let mut d = s.ok("doc.new", params);
+    for (k, v) in header.as_object().into_iter().flatten() {
+        d["header"][k] = v.clone();
+    }
+    for (k, v) in tables.as_object().into_iter().flatten() {
+        d["tables"][k] = v.clone();
+    }
+    let saved = s.ok("doc.save", json!({"doc": d, "post": true}));
+    assert_eq!(saved["status"], "POSTED", "{}: {ty} {saved:#}", s.name);
+    str_of(&saved["id"])
+}
+
+/// An item of the catalog `ty` made by the scenario.
+fn catalog_item(s: &Server, ty: &str, name: &str, data: Value) -> String {
+    let saved = s.ok(
+        "catalog.save",
+        json!({"type": ty, "item": {"name": name, "data": data}}),
+    );
+    str_of(&saved["id"])
+}
+
+/// The value of a line of the VAT return of a month.
+fn vat_line(s: &Server, org: &str, period: &str, code: &str) -> f64 {
+    let d = s.ok("vat.declaration.get", json!({"org": org, "period": period}));
+    let line = d["lines"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|l| l["code"] == code)
+        .unwrap_or_else(|| panic!("{}: no line {code}: {d:#}", s.name));
+    match &line["vat"] {
+        Value::String(t) => t.parse().unwrap(),
+        v => v.as_f64().unwrap_or_default(),
+    }
+}
+
+/// A closed month keeps the rule it was closed by (`engine::rule_start`): the supplier lowered the
+/// price, the adjustment is not registered, the previous release books no line 15 for it and
+/// closes the month. This build books line 15 for such a decrease, but not in that month: its
+/// entries and its return stay as they were, a payment of the same contract in the next month is
+/// posted, and the rule acts from that month on.
+#[test]
+#[ignore = "needs the binary of the previous release: OBLIK_UPGRADE_FROM_BIN"]
+fn a_month_closed_by_the_previous_release_keeps_its_rule_and_does_not_stop_the_next_one() {
+    let old = previous();
+    let work = tempfile::Builder::new()
+        .prefix("oblik-upgrade-rules-")
+        .tempdir()
+        .unwrap();
+    let home = work.path().join("home");
+    let data = work.path().join("data");
+    std::fs::create_dir_all(&home).unwrap();
+    let s = Server::start(&old, &data, &home, "previous-rules", &[]);
+    let server_password = s.set_server_password();
+    let created = s.ok(
+        "infobase.create",
+        s.as_server_admin(json!({"name": "Змінені правила", "template": "empty",
+               "firstUser": {"name": ADMIN.0, "password": ADMIN.1}})),
+    );
+    let id = str_of(&created["id"]);
+    s.set_token(created["token"].as_str());
+    let org = catalog_item(
+        &s,
+        "organization",
+        "ТОВ «Оновлення»",
+        json!({"kind": "LEGAL", "edrpou": "12345678", "ipn": "123456789012", "vatPayer": true,
+               "taxSystem": "GENERAL", "accountingStartDate": "2026-01-01"}),
+    );
+    let supplier = catalog_item(
+        &s,
+        "counterparty",
+        "ТОВ «Постачальник»",
+        json!({"kind": "LEGAL", "edrpou": "42000008", "ipn": "420000080001", "vatPayer": true}),
+    );
+    let contract = catalog_item(
+        &s,
+        "contract",
+        "Договір постачання №1",
+        json!({"counterparty": supplier, "kind": "PURCHASE", "vatMode": "EXCLUDED", "org": org}),
+    );
+    let bank = catalog_item(
+        &s,
+        "bank_account",
+        "Поточний рахунок",
+        json!({"org": org, "iban": "UA933000010000026001000000001", "kind": "CURRENT"}),
+    );
+    let warehouse = catalog_item(
+        &s,
+        "warehouse",
+        "Основний склад",
+        json!({"kind": "WHOLESALE"}),
+    );
+    let pieces = first_item(&s, "unit", |i| i["code"] == "pcs");
+    let sugar = catalog_item(
+        &s,
+        "item",
+        "Цукор",
+        json!({"kind": "GOODS", "unit": pieces, "vatRate": "20", "uktzed": "1701"}),
+    );
+    // the money of the payment of April
+    post_doc(
+        &s,
+        &org,
+        ("cash.bank_receipt", "2026-01-15"),
+        None,
+        &json!({"bankAccount": bank, "operation": "OTHER", "corrAccount": "401",
+                "amount": "20000"}),
+        json!({}),
+    );
+    let receipt = post_doc(
+        &s,
+        &org,
+        ("trade.purchase_receipt", "2026-03-10"),
+        None,
+        &json!({"counterparty": supplier, "contract": contract, "warehouse": warehouse,
+                "vatMode": "EXCLUDED"}),
+        json!({"goods": [{"item": sugar, "qty": "100", "price": "100"}]}),
+    );
+    post_doc(
+        &s,
+        &org,
+        ("vat.incoming_tax_invoice", "2026-03-10"),
+        Some(&receipt),
+        &json!({"supplierNumber": "41", "registrationDate": "2026-03-10"}),
+        json!({}),
+    );
+    let adjustment = post_doc(
+        &s,
+        &org,
+        ("trade.purchase_adjustment", "2026-03-25"),
+        Some(&receipt),
+        &json!({"kind": "PRICE_DECREASE", "supplierNumber": "ДУ-1", "supplierDate": "2026-03-25"}),
+        json!({"goods": [{"item": sugar, "qty": "100", "newPrice": "90"}]}),
+    );
+    for period in ["2026-01", "2026-02", "2026-03"] {
+        let r = s.ok(
+            "closing.month.close",
+            json!({"org": org, "period": period, "lock": true}),
+        );
+        assert_eq!(r["closed"], true, "previous: {period}: {r:#}");
+    }
+    let entries = |s: &Server| s.ok("doc.movements.get", json!({"id": adjustment}))["gl"].clone();
+    let (entries_before, line_before) = (entries(&s), vat_line(&s, &org, "2026-03", "15"));
+    assert_eq!(
+        line_before, 0.0,
+        "the previous release books line 15 already"
+    );
+    s.stop();
+
+    let s = Server::start(&this_build(), &data, &home, "upgraded-rules", &[]);
+    if server_password {
+        s.use_server_password();
+    }
+    s.login_admin(&id);
+    assert_eq!(entries(&s), entries_before, "the entries of March changed");
+    // The payment of April runs the calculators of the contract from its first month.
+    post_doc(
+        &s,
+        &org,
+        ("cash.bank_payment", "2026-04-10"),
+        None,
+        &json!({"bankAccount": bank, "operation": "SUPPLIER_PAYMENT", "counterparty": supplier,
+                "contract": contract, "amount": "10800"}),
+        json!({}),
+    );
+    // The rule acts from April: −500,00, VAT −100,00 without a registered adjustment.
+    post_doc(
+        &s,
+        &org,
+        ("trade.purchase_adjustment", "2026-04-20"),
+        Some(&receipt),
+        &json!({"kind": "PRICE_DECREASE", "supplierNumber": "ДУ-2", "supplierDate": "2026-04-20"}),
+        json!({"goods": [{"item": sugar, "qty": "100", "newPrice": "85"}]}),
+    );
+    assert_eq!(entries(&s), entries_before, "the entries of March changed");
+    assert_eq!(vat_line(&s, &org, "2026-03", "15"), 0.0);
+    assert_eq!(vat_line(&s, &org, "2026-04", "15"), -100.0);
+    let march = month_statuses(&s, &org, &[2026])
+        .remove("2026-03")
+        .unwrap_or_default();
+    assert_eq!(march, "CLOSED", "March is not closed after the upgrade");
+    s.stop();
+}
 
 /// The test stand after an upgrade (accountants do not notice that the databases are upgraded):
 /// this build's `ledgerd serve --data-dir`, with `OBLIK_RECLOSE_AFTER_UPDATE=1`, starts on the
@@ -2672,6 +3075,8 @@ fn a_stale_closed_month_is_named_by_its_reasons_and_the_same_value_is_never_allo
             norm("vat.tax_credit_days", json!("365"), json!("180")),
             norm("vat.reg_max_days", json!("1095"), Value::Null),
             norm("vat.tax_credit_days", json!("365"), json!("365")),
+            {"kind": "STEP", "norm": null, "cause": {"step": "fop.new_step"},
+             "text": "Оновлення програми додало крок закриття «Новий крок»"},
             {"kind": "INPUTS", "norm": null, "text": "Змінилися дані місяця після закриття"},
         ]),
         &mut report,
@@ -2688,6 +3093,7 @@ fn a_stale_closed_month_is_named_by_its_reasons_and_the_same_value_is_never_allo
         [
             "stale norm vat.reg_max_days 2025-03",
             "stale norm vat.tax_credit_days 2025-03",
+            "stale step fop.new_step 2025-03",
             "stale inputs 2025-03"
         ],
         "{:#?}",
@@ -2778,6 +3184,61 @@ fn the_allowed_differences_are_named_narrowly() {
     assert_eq!(text_of(Kind::Same, &masked), text_of(Kind::Same, &was));
     let masked = stale_as_before(key, m, &was, &list("NEEDS_RECLOSE", "OPEN"), &became);
     assert_ne!(text_of(Kind::Same, &masked), text_of(Kind::Same, &was));
+    // The fields the status brings: the note, the actions of the month and of the year, the counts.
+    let year = |april: Value, closed: i64, stale: i64, action: Value, steps: i64| {
+        json!({"result": {
+            "counts": {"closed": closed, "needsReclose": stale, "open": 1},
+            "availableActions": [action],
+            "months": [april, {"period": "2025-05", "status": "OPEN",
+                               "summary": {"steps": steps, "pending": steps, "errors": 0}}]}})
+    };
+    let was = year(
+        json!({"period": "2025-04", "status": "CLOSED", "availableActions": ["reopen"]}),
+        1,
+        0,
+        json!({"id": "closeYear", "enabled": true}),
+        42,
+    );
+    let stale = |closed: i64, reason: &str, steps: i64| {
+        year(
+            json!({"period": "2025-04", "status": "NEEDS_RECLOSE",
+                   "availableActions": ["close"], "note": {"short": "Змінилося закриття"}}),
+            closed,
+            1,
+            json!({"id": "closeYear", "enabled": false, "reason": reason}),
+            steps,
+        )
+    };
+    let by_april = "Квітень 2025 потребує перезакриття";
+    let text = |v: &Value| text_of(Kind::Same, v);
+    let masked = |now: &Value| stale_as_before(key, m, &was, now, &became);
+    assert_eq!(text(&masked(&stale(0, by_april, 42))), text(&was));
+    // another count, another reason of the year: a difference
+    assert_ne!(text(&masked(&stale(1, by_april, 42))), text(&was));
+    assert_ne!(text(&masked(&stale(0, "Немає прав", 42))), text(&was));
+    // a step the release added to an open month: a check of its own; other counts stay
+    let (now, added) = without_new_steps(m, &was, &masked(&stale(0, by_april, 43)));
+    assert_eq!(text(&now), text(&was));
+    assert_eq!(added, [("2025-05".to_string(), 1)]);
+    // … and the step itself, when the months are asked with their steps
+    let steps = |codes: &[(&str, &str)], n: i64| {
+        let list: Vec<Value> = codes
+            .iter()
+            .map(|(code, status)| json!({"code": code, "status": status}))
+            .collect();
+        json!({"result": {"months": [{"period": "2025-05", "status": "OPEN", "steps": list,
+                                      "summary": {"steps": n, "pending": n}}]}})
+    };
+    let one = steps(&[("a", "PENDING")], 1);
+    let (now, _) = without_new_steps(m, &one, &steps(&[("a", "PENDING"), ("b", "PENDING")], 2));
+    assert_eq!(text(&now), text(&one));
+    let (now, _) = without_new_steps(m, &one, &steps(&[("a", "PENDING"), ("b", "DONE")], 2));
+    assert_ne!(text(&now), text(&one));
+    let mut other = was.clone();
+    other["result"]["months"][1]["summary"]["steps"] = json!(43);
+    let (now, added) = without_new_steps(m, &was, &other);
+    assert_eq!(added, []);
+    assert_ne!(text(&now), text(&was));
     let control = |periods: &[&str]| {
         let v: Vec<Value> = periods
             .iter()

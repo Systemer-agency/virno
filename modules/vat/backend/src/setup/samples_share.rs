@@ -164,6 +164,7 @@ pub fn build(ctx: &mut WriteCtx<'_>, org: Id, year: i32) -> Result<BTreeMap<Stri
         .set(f.contract, Ref::new(lease))
         .set(f.supplier_number, "41".into())
         .set(f.supplier_date, day(2)?)
+        .set(f.registration_date, day(2)?)
         .set(f.credit_usage, CreditUsage::Mixed);
     let rows = Body::new().table(
         InvoiceTables::F.goods,

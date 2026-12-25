@@ -1,6 +1,7 @@
 //! The parts of the model shared by the areas: the module code, the section `payroll` of the
 //! accounting policy and who files the regulated forms of both areas.
 
+pub mod changed_rules;
 pub mod policy;
 pub mod settings;
 

@@ -213,7 +213,7 @@ pub fn draft_for(
 
 /// The policy options that change the figures of a return (which lines a period shows), with their
 /// names in the policy. A change dated into a filed month changes what was filed.
-fn figure_options(policy: &AccountingPolicy) -> Result<[(&'static str, String); 5]> {
+fn figure_options(policy: &AccountingPolicy) -> Result<[(&'static str, String); 6]> {
     let p = crate::model::policy::VatPolicy::from_policy(policy)?;
     Ok([
         ("Дата РК на знижку", format!("{:?}", p.price_decrease_date)),
@@ -232,6 +232,10 @@ fn figure_options(policy: &AccountingPolicy) -> Result<[(&'static str, String); 
         (
             "ПЗ за п. 198.5 ПКУ до реєстрації ПН",
             format!("{:?}", p.compensating_timing()),
+        ),
+        (
+            "Списання боргу постачальникові, ПДВ з якого був у кредиті",
+            format!("{:?}", p.payable_write_off),
         ),
     ])
 }

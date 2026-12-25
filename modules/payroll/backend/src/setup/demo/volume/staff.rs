@@ -22,7 +22,9 @@ use serde::{Deserialize, Serialize};
 
 use super::{Profile, Spec, Taxes, per_mille, profile};
 use crate::hr::documents::staff_schedule::StaffUnits;
-use crate::hr::model::catalogs::employee::{EmployeeJob, EmployeeTerms, EmploymentType};
+use crate::hr::model::catalogs::employee::{
+    EmployeeJob, EmployeeTerms, EmploymentType, SickPayGround,
+};
 use crate::hr::model::catalogs::position::{POSITION, PositionHr};
 use crate::hr::model::work_rate::WorkRate as TermsRate;
 use crate::payroll::documents::payroll_history::{
@@ -74,6 +76,7 @@ pub(super) fn setup(demo: &mut Demo<'_, '_>) -> Result<()> {
         demo.vol_set(&staff)?;
     }
     opening_salaries(demo, profile, &staff, opening, reserve)?;
+    vacation_opening(demo, &staff, opening)?;
     history(demo, &staff, opening)?;
     contracts(demo, &staff, demo.plan().start.first_day())
 }
@@ -217,7 +220,8 @@ pub(super) fn card(demo: &mut Demo<'_, '_>, c: Card) -> Result<(Id, Id)> {
         StaffKind::Staff => {
             data = data
                 .set(job.employment_type, EmploymentType::Main)
-                .set(terms.sick_pay_percent, "100".to_string());
+                .set(terms.sick_pay_percent, "100".to_string())
+                .set(terms.sick_pay_ground, SickPayGround::Tenure);
             data = if hired_before {
                 data.set(core.hire_date, on)
                     .set(core.position, Ref::new(position))
@@ -367,6 +371,42 @@ fn opening_salaries(
             esv,
         },
     )
+}
+
+/// The days of the last whole working year a person has not used by the opening date, at most.
+const LEFT_OF_LAST_YEAR: i64 = 10;
+/// The days of the running working year used by the opening date, at most (none in its first
+/// half).
+const USED_THIS_YEAR: i64 = 14;
+
+/// The vacations used before the calendar of the people on the staff
+/// ([`crate::setup::demo::vacation_used_before`]): everything but up to [`LEFT_OF_LAST_YEAR`] days
+/// of the last whole working year, and up to [`USED_THIS_YEAR`] days of the running one from its
+/// second half on.
+fn vacation_opening(demo: &mut Demo<'_, '_>, staff: &[VolStaff], opening: NaiveDate) -> Result<()> {
+    let mut rng = demo.rng("payroll.vacation_opening");
+    let mut rows = Vec::new();
+    for s in staff
+        .iter()
+        .filter(|s| s.kind == StaffKind::Staff && s.hired <= opening)
+    {
+        let left = rng.range(0, LEFT_OF_LAST_YEAR);
+        let used = rng.range(0, USED_THIS_YEAR);
+        // The running working year: the last anniversary of the hire by the opening date.
+        let mut year = s.hired;
+        while let Some(next) = kernel::dates::checked_add_years(year, 1).filter(|d| *d <= opening) {
+            year = next;
+        }
+        let half = (opening - year).num_days() >= 183;
+        rows.extend(crate::setup::demo::vacation_used_before(
+            Ref::new(s.employee),
+            s.hired,
+            opening,
+            left,
+            if half { used } else { 0 },
+        )?);
+    }
+    crate::setup::demo::post_vacation_opening(demo, opening, &rows)
 }
 
 /// Enters the salaries of the twelve months before the calendar (starting from the month of the

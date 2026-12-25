@@ -10,8 +10,13 @@
 //!   subtract) by the ERPN registration date;
 //! * `customs`: VAT paid at customs by customs declarations (register `trade.customs_vat`, plus
 //!   legacy entries Dt 641 Ct 377 of other documents), see [`crate::queries::customs`];
-//! * `topups`: transfers to a СЕА ПДВ bank account from other own accounts, that is, entries Dt 31x
-//!   (СЕА account) Ct 31x (other account). A СЕА account is a `bank_account` catalog item whose
+//! * `topups`: ΣПопРах, the transfers to a СЕА ПДВ bank account from other own accounts (entries Dt
+//!   31x (СЕА account) Ct 31x (other account)) less the money returned from it to them (Dt 31x
+//!   (other account) Ct 31x (СЕА account)). П. 200¹.6 ПКУ, абз. 3: the sum that the payer's
+//!   application asks to transfer to the account in a bank lowers ΣПопРах. The law lowers it when
+//!   the application is filed (with the return); the program keeps no such application and takes the
+//!   day of the transfer. Each transfer is one entry, whichever document books it. Money from the
+//!   budget (Dt 31x Ct 641, пп. «г» п. 200¹.4) is no top-up from an own account. A СЕА account is a `bank_account` catalog item whose
 //!   `kind` is one of [`SEA_KINDS`];
 //! * `outgoing`: VAT of tax invoices and increasing adjustments registered in the ERPN minus
 //!   decreasing adjustments registered by buyers (the tax invoices of type 14 of the recipient of a
@@ -249,6 +254,10 @@ fn balance_of(
         ..Default::default()
     })?;
     for d in incoming {
+        // A supplier's tax invoice not registered yet adds nothing to the limit.
+        if crate::invoices::documents::incoming_tax_invoice::awaits(&d)? {
+            continue;
+        }
         // It is registered on the date of its registration in the ЄРПН (on the document date
         // without one).
         let registered = match d.header.get("registrationDate") {
@@ -274,7 +283,7 @@ fn balance_of(
     }
     // Customs VAT (customs declarations; legacy entries Dt 641 Ct 377).
     c.customs = crate::queries::customs::customs_vat(ctx, org, None, date)?.vat;
-    // Top-ups of the СЕА account.
+    // Top-ups of the СЕА account less the money returned from it (п. 200¹.6 ПКУ).
     let sea = sea_accounts(ctx, org)?;
     if !sea.is_empty() {
         for e in ctx.gl_entries(&EntryQuery {
@@ -286,8 +295,10 @@ fn balance_of(
         })? {
             let to_sea = e.entry.dr_sub[0].as_ref().is_some_and(|s| sea.contains(s));
             let from_sea = e.entry.cr_sub[0].as_ref().is_some_and(|s| sea.contains(s));
-            if to_sea && !from_sea {
-                c.topups += e.entry.amount;
+            match (to_sea, from_sea) {
+                (true, false) => c.topups += e.entry.amount,
+                (false, true) => c.topups -= e.entry.amount,
+                (true, true) | (false, false) => {}
             }
         }
     }

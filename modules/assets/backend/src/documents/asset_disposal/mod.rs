@@ -369,6 +369,7 @@ impl engine::vat::supply::SupplyLines for AssetDisposal {
                 weight: kernel::Exact::from(gross),
                 rate: rate.code().to_string(),
                 unit_codes: kernel::values::unit_codes::UnitCodes::EMPTY,
+                returned_codes: kernel::values::unit_codes::UnitCodes::EMPTY,
                 unit_codes_confirmed: false,
                 change: LineChange::Supply,
                 free: false,

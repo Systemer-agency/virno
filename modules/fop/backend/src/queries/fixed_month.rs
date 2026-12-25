@@ -8,7 +8,7 @@ use serde::Serialize;
 
 use crate::model::dated::{MonthStatus, PreStartFacts, PreStartMonth};
 use crate::model::rates::YearRates;
-use crate::model::status::{self, FopStatus, Group, StatusReason, Timeline};
+use crate::model::status::{self, CombatRelief, FopStatus, Group, StatusReason, Timeline};
 use crate::queries::income::income_by_rows_as_of;
 use crate::registers::fop_holiday::HolidayKind;
 
@@ -26,10 +26,9 @@ pub struct FixedMonth {
     /// Why the tax or the levy of the month is not due.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub holiday: Option<String>,
-    /// Why the single tax of the month is not due besides a holiday: `mobilized` (п. 25
-    /// підрозд. 10 розд. XX ПКУ), `first_period` (month of registration, п. 294.4 ПКУ).
+    /// Why the single tax of the month is not due besides a holiday: [`TaxExempt`].
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub tax_exempt: Option<String>,
+    pub tax_exempt: Option<TaxExempt>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub levy_exempt: Option<LevyExempt>,
 }
@@ -56,6 +55,34 @@ impl LevyExempt {
 }
 
 impl Serialize for LevyExempt {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> std::result::Result<S::Ok, S::Error> {
+        s.serialize_str(self.code())
+    }
+}
+
+/// Why the single tax of a month is not due besides a holiday. Serialized as its code
+/// (`MOBILIZED`, `FIRST_PERIOD`, `COMBAT_TERRITORY`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaxExempt {
+    /// п. 25 підрозд. 10 розд. XX ПКУ.
+    Mobilized,
+    /// The month of the registration (п. 294.4 ПКУ).
+    FirstPeriod,
+    /// п. 11 підрозд. 8 розд. XX ПКУ.
+    CombatTerritory,
+}
+
+impl TaxExempt {
+    pub const fn code(self) -> &'static str {
+        match self {
+            TaxExempt::Mobilized => "MOBILIZED",
+            TaxExempt::FirstPeriod => "FIRST_PERIOD",
+            TaxExempt::CombatTerritory => "COMBAT_TERRITORY",
+        }
+    }
+}
+
+impl Serialize for TaxExempt {
     fn serialize<S: serde::Serializer>(&self, s: S) -> std::result::Result<S::Ok, S::Error> {
         s.serialize_str(self.code())
     }
@@ -143,11 +170,12 @@ pub fn fixed_month_as_of(
         .map(|(_, k, _)| *k);
     let holiday = holiday_kind.map(|k| k.code().to_string());
     let (a, b) = (period.first_day(), period.last_day());
+    let in_combat = s.combat_territory.days_within(a, b) > 0;
     let levy_exempt = if let Some(k) = holiday_kind {
         Some(LevyExempt::Holiday(k))
     } else if s.mobilized.days_within(a, b) > 0 {
         Some(LevyExempt::Mobilized)
-    } else if s.combat_territory.days_within(a, b) > 0 {
+    } else if in_combat && s.combat_relief != CombatRelief::SingleTax {
         Some(LevyExempt::CombatTerritory)
     } else {
         None
@@ -159,11 +187,16 @@ pub fn fixed_month_as_of(
     // next month (the military levy for the registration month is charged: пп. 1.15 п. 16¹ підрозд.
     // 10 розд. XX).
     let tax_exempt = if s.mobilized.days_within(a, b) > 0 {
-        Some("MOBILIZED".to_string())
+        Some(TaxExempt::Mobilized)
     } else if s.reason == Some(StatusReason::Registration)
         && s.registration_date.is_some_and(|r| a <= r && r <= b)
     {
-        Some("FIRST_PERIOD".to_string())
+        Some(TaxExempt::FirstPeriod)
+    } else if in_combat && s.combat_relief != CombatRelief::Levy {
+        // п. 11 підрозд. 8 розд. XX ПКУ: from the first day of the month the combat actions began
+        // to the last day of the month they ended. The 15 % on the income over the limit stays, as
+        // for the mobilized (a reading, not a text of the norm).
+        Some(TaxExempt::CombatTerritory)
     } else {
         None
     };

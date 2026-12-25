@@ -13,6 +13,7 @@ use engine::review::{
 };
 use serde_json::json;
 
+use crate::invoices::registers::erpn::penalty::scale_note;
 use crate::invoices::registers::erpn::simulator::{
     StatusLine, final_registration_day, status_line,
 };
@@ -53,11 +54,14 @@ pub fn deadline_of(l: &StatusLine, ends: Option<Date>) -> Option<Deadline> {
         days_left,
         days_late,
         penalty,
+        penalty_by_scale,
         reg_number,
         registered_at,
         external,
         deadline_basis,
         penalty_basis,
+        // Named in the reason below ([`scale_note`]).
+        scale_basis: _,
     } = l;
     if *status == ErpnStatus::Registered {
         return None;
@@ -89,6 +93,7 @@ pub fn deadline_of(l: &StatusLine, ends: Option<Date>) -> Option<Deadline> {
         "daysLeft": days_left,
         "daysLate": days_late,
         "penalty": penalty,
+        "penaltyByScale": penalty_by_scale,
         "regNumber": reg_number,
         "registeredAt": registered_at,
         "external": external,
@@ -115,8 +120,9 @@ pub fn deadline_of(l: &StatusLine, ends: Option<Date>) -> Option<Deadline> {
             None => String::new(),
         };
         why.push(format!(
-            "Штраф за реєстрацію з порушенням строку на сьогодні — {} грн{basis}",
-            engine::format::amount(*penalty)
+            "Штраф за реєстрацію з порушенням строку на сьогодні — {} грн{basis}{}",
+            engine::format::amount(*penalty),
+            scale_note(l)
         ));
     }
     if !why.is_empty() {
@@ -257,11 +263,13 @@ mod tests {
             days_left: Some(-10),
             days_late: 10,
             penalty: Amount::from_int(40),
+            penalty_by_scale: Some(Amount::from_int(55)),
             reg_number: Some("9000000001".into()),
             registered_at: Some(Date::from_ymd_opt(2026, 11, 16).unwrap()),
             external: true,
             deadline_basis: Some("ПКУ п. 89 підрозд. 2 розд. XX абз. 4".into()),
-            penalty_basis: Some("п. 90 підрозд. 2 розд. XX ПКУ".into()),
+            penalty_basis: Some("п. 120-1.1 абз. 7, 12 ПКУ".into()),
+            scale_basis: Some("п. 90 підрозд. 2 розд. XX ПКУ".into()),
         }
     }
 
@@ -297,7 +305,8 @@ mod tests {
             "2029-09-30",
             "реєструє покупець",
             "Строк реєстрації покупцем — ПКУ п. 89 підрозд. 2 розд. XX абз. 4",
-            "40,00 грн (п. 90 підрозд. 2 розд. XX ПКУ)",
+            "\"penaltyByScale\":\"55.00\"",
+            "40,00 грн (п. 120-1.1 абз. 7, 12 ПКУ); якщо контролюючий орган застосує загальну шкалу від суми ПДВ (п. 90 підрозд. 2 розд. XX ПКУ) — 55,00\u{a0}грн",
         ] {
             assert!(v.contains(needle), "«{needle}» is lost: {v}");
         }

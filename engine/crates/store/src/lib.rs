@@ -127,6 +127,22 @@ pub enum Error {
         "Базу створено попередньою тестовою версією програми, і формат її даних ця версія не відкриває. Дані в базі не змінено. Створіть нову базу (екран входу → «Керування базами…» → «Створити базу…») або відкрийте цю базу версією програми, якою її створено"
     )]
     EarlierTestBuild,
+    /// A trigger or a view of a file taken in from outside that could not be dropped
+    /// ([`drop_triggers_and_views`]).
+    #[error("У файлі бази є сторонній об'єкт «{0}», який не вдалося прибрати: файл не прийнято")]
+    ForeignCode(String),
+    /// A row of the schema catalog that this program (and SQLite itself) never writes
+    /// ([`check_catalog`]): the file is damaged or was changed outside the program.
+    #[error(
+        "Файл бази пошкоджено або змінено поза програмою: опис її таблиць містить запис «{0}», якого програма не створює. Базу з цього файлу не відкрито. Візьміть іншу резервну копію"
+    )]
+    DamagedCatalog(String),
+    /// A table or an index of a file taken in from outside is not the one this build declares
+    /// (`engine::App::init`). What differs goes to the server log, not to the user.
+    #[error(
+        "Таблиці бази не такі, як їх створює програма: файл пошкоджено або змінено поза програмою. Базу не відкрито, дані в ній не змінено. Візьміть іншу резервну копію"
+    )]
+    AlteredSchema,
     /// `VACUUM INTO` cannot overwrite an existing file, so the user must give the copy another name
     /// (a user error, 1006 in the engine, not an internal failure).
     #[error("Резервна копія з такою назвою вже є ({0}): змініть назву")]
@@ -585,6 +601,43 @@ fn discard_partial(partial: &Path) {
 // the storage layer stays in standard SQL and a second dialect (PostgreSQL) adds one implementation
 // of these functions (`cargo xtask check-deps sqlite-dialect`).
 
+/// The condition of a row of the schema catalog that is a trigger, or of a kind nobody knows: a
+/// query for triggers must not miss one ([`check_catalog`]).
+macro_rules! trigger_row {
+    () => {
+        "coalesce(type NOT IN ('table', 'index', 'view'), 1)"
+    };
+}
+
+/// The condition of a row of the schema catalog that SQLite does not write ([`PLAIN_CATALOG`]).
+macro_rules! strange_row {
+    () => {
+        "NOT coalesce(
+            typeof(name) = 'text' AND typeof(tbl_name) = 'text'
+            AND instr(CAST(name AS BLOB), x'00') = 0
+            AND instr(CAST(tbl_name AS BLOB), x'00') = 0
+            AND (sql IS NULL OR (typeof(sql) = 'text' AND instr(CAST(sql AS BLOB), x'00') = 0))
+            AND CASE type
+                WHEN 'table' THEN tbl_name = name
+                    AND (substr(sql, 1, 13) = 'CREATE TABLE '
+                         OR substr(sql, 1, 21) = 'CREATE VIRTUAL TABLE ')
+                    AND (lower(substr(name, 1, 7)) <> 'sqlite_'
+                         OR name IN ('sqlite_sequence', 'sqlite_stat1', 'sqlite_stat2',
+                                     'sqlite_stat3', 'sqlite_stat4'))
+                WHEN 'index' THEN
+                    tbl_name IN (SELECT t.name FROM sqlite_master t WHERE t.type = 'table')
+                    AND CASE WHEN sql IS NULL THEN substr(name, 1, 17) = 'sqlite_autoindex_'
+                        ELSE lower(substr(name, 1, 7)) <> 'sqlite_'
+                             AND (substr(sql, 1, 13) = 'CREATE INDEX '
+                                  OR substr(sql, 1, 20) = 'CREATE UNIQUE INDEX ')
+                        END
+                WHEN 'trigger' THEN substr(sql, 1, 15) = 'CREATE TRIGGER '
+                WHEN 'view' THEN tbl_name = name AND substr(sql, 1, 12) = 'CREATE VIEW '
+                ELSE 0
+            END, 0)"
+    };
+}
+
 /// Whether the schema has the declared table (a database of an older version may lack it). It takes
 /// a [`table::Table`], never a name as text: a name outside the declarations would silently answer
 /// `false`. For the names of an older program, see [`legacy::old_table_exists`].
@@ -608,14 +661,67 @@ fn schema_object_exists(conn: &Connection, kind: &str, name: &str) -> Result<boo
         .query_row([kind, name], |r| r.get(0))?)
 }
 
+/// The expression «every row of the schema catalog is one that SQLite writes», for a statement that
+/// reads it with something else.
+///
+/// The rest of the program selects the objects of a schema by the kind, the name and the table
+/// written in the catalog. SQLite is more lenient when it loads a schema (the case of the letters,
+/// for one), so an edited or damaged row could be in force and yet be missed by such a query. SQL
+/// itself never leaves such a row: the kind is one of four words, the text begins as SQLite writes
+/// it, the names are plain text, an index names its table as the table names itself, and
+/// `sqlite_…` is only what SQLite keeps for itself.
+pub const PLAIN_CATALOG: &str = concat!(
+    "NOT EXISTS(SELECT 1 FROM sqlite_master WHERE ",
+    strange_row!(),
+    ")"
+);
+
+/// Refuses a database file whose schema catalog has a row that SQLite does not write
+/// ([`PLAIN_CATALOG`]). Read-only; it comes before anything else is asked of the schema.
+pub fn check_catalog(conn: &Connection) -> Result<()> {
+    use rusqlite::OptionalExtension as _;
+    // The name may be anything, even bytes that are not a text.
+    let strange: Option<Option<Vec<u8>>> = conn
+        .prepare_cached(concat!(
+            "SELECT CAST(name AS BLOB) FROM sqlite_master WHERE ",
+            strange_row!(),
+            " LIMIT 1"
+        ))?
+        .query_row([], |r| r.get(0))
+        .optional()?;
+    match strange {
+        None => Ok(()),
+        Some(name) => {
+            // saturate: a row without a name is shown with an empty one
+            let name = name.unwrap_or_default();
+            Err(Error::DamagedCatalog(shown(&String::from_utf8_lossy(
+                &name,
+            ))))
+        }
+    }
+}
+
+/// A name from a damaged file, fit for a message: short and without control characters.
+fn shown(name: &str) -> String {
+    name.chars().filter(|c| !c.is_control()).take(60).collect()
+}
+
 /// The triggers in the schema, as `(name, table, text)` ordered by name: those of `main`, then
 /// those of `temp` (where no trigger is allowed). A trigger always has its text in the catalog
-/// (only the automatic indexes have none).
+/// (only the automatic indexes have none). A row of an unknown kind counts as a trigger.
 pub fn triggers(conn: &Connection) -> rusqlite::Result<Vec<(String, String, String)>> {
     let mut out = Vec::new();
     for sql in [
-        "SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'trigger' ORDER BY name",
-        "SELECT name, tbl_name, sql FROM sqlite_temp_master WHERE type = 'trigger' ORDER BY name",
+        concat!(
+            "SELECT name, tbl_name, sql FROM sqlite_master WHERE ",
+            trigger_row!(),
+            " ORDER BY name"
+        ),
+        concat!(
+            "SELECT name, tbl_name, sql FROM sqlite_temp_master WHERE ",
+            trigger_row!(),
+            " ORDER BY name"
+        ),
     ] {
         let mut stmt = conn.prepare(sql)?;
         let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
@@ -624,6 +730,21 @@ pub fn triggers(conn: &Connection) -> rusqlite::Result<Vec<(String, String, Stri
         }
     }
     Ok(out)
+}
+
+/// The expression «the schema of the database file has a trigger», for a statement that reads it
+/// with something else.
+pub const HAS_TRIGGERS: &str = concat!(
+    "EXISTS(SELECT 1 FROM sqlite_master WHERE ",
+    trigger_row!(),
+    ")"
+);
+
+/// Whether the schema of the database file has any trigger ([`HAS_TRIGGERS`]).
+pub fn has_triggers(conn: &Connection) -> rusqlite::Result<bool> {
+    // sql-text: a const of this module
+    conn.prepare_cached(&format!("SELECT {HAS_TRIGGERS}"))?
+        .query_row([], |r| r.get(0))
 }
 
 /// Drops the trigger `name` if the schema has it. The name comes from the schema catalog
@@ -635,6 +756,48 @@ pub fn drop_trigger(conn: &Connection, name: &str) -> rusqlite::Result<()> {
         "DROP TRIGGER IF EXISTS \"{}\"",
         name.replace('"', "\"\"")
     ))
+}
+
+/// Drops the index `name` of the schema catalog, quoted as in [`drop_trigger`].
+pub fn drop_index(conn: &Connection, name: &str) -> rusqlite::Result<()> {
+    conn.execute_batch(&format!(
+        // sql-text: an index name from the schema catalog, quoted with a doubled «"»
+        "DROP INDEX IF EXISTS \"{}\"",
+        name.replace('"', "\"\"")
+    ))
+}
+
+/// Drops every trigger and every view of a database file that the program takes in from outside,
+/// in one transaction: a trigger runs its SQL inside the first write of the server, and a view can
+/// answer in the name of a table. It runs before anything is written into the file, on a connection
+/// of the bare file; the engine sets its own triggers again when it opens the database. Returns how
+/// many were dropped, or an error if one is left or the schema catalog has a row nobody can judge
+/// ([`check_catalog`]).
+pub fn drop_triggers_and_views(conn: &mut Connection) -> Result<usize> {
+    let tx = conn.transaction()?;
+    check_catalog(&tx)?;
+    let held = |tx: &Connection| -> rusqlite::Result<Vec<(String, String)>> {
+        tx.prepare("SELECT type, name FROM sqlite_master WHERE type IN ('trigger', 'view')")?
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect()
+    };
+    let found = held(&tx)?;
+    for (kind, name) in &found {
+        if kind == "view" {
+            tx.execute_batch(&format!(
+                // sql-text: a view name from the schema catalog, quoted with a doubled «"»
+                "DROP VIEW IF EXISTS \"{}\"",
+                name.replace('"', "\"\"")
+            ))?;
+        } else {
+            drop_trigger(&tx, name)?;
+        }
+    }
+    if let Some((_, name)) = held(&tx)?.first() {
+        return Err(Error::ForeignCode(name.clone()));
+    }
+    tx.commit()?;
+    Ok(found.len())
 }
 
 /// The size of the database file in bytes (page count × page size).
@@ -960,7 +1123,7 @@ fn in_declared_order(table: &table::Table, mut ddl: Vec<String>) -> Vec<String> 
 fn schema_objects(conn: &Connection) -> rusqlite::Result<Vec<(String, String, String, String)>> {
     let mut stmt = conn.prepare(
         "SELECT tbl_name, type, name, sql FROM sqlite_master
-          WHERE type NOT IN ('view', 'trigger') AND name NOT LIKE 'sqlite_%'
+          WHERE type NOT IN ('view', 'trigger') AND lower(substr(name, 1, 7)) <> 'sqlite_'
           ORDER BY tbl_name, type, name",
     )?;
     let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?;
@@ -1122,13 +1285,15 @@ pub fn pending_migrations(conn: &Connection, known: &[Migration]) -> Result<Vec<
 /// savepoint. Foreign keys must be disabled by the caller (`PRAGMA foreign_keys` cannot change
 /// inside a transaction), otherwise dropping a referenced table fails.
 pub fn drop_objects(conn: &Connection) -> Result<()> {
+    // Selected by the kind below: a row of another kind would stay.
+    check_catalog(conn)?;
     // Virtual tables (a text search index, FTS5) first: dropping one also drops its shadow tables,
     // which cannot be dropped by their own names; a table without pages (`rootpage = 0`) is
     // virtual.
     let objects: Vec<(String, String)> = {
         let mut stmt = conn.prepare(
             "SELECT type, name FROM sqlite_master
-             WHERE name NOT LIKE 'sqlite_%' AND type IN ('table','view','trigger')
+             WHERE lower(substr(name, 1, 7)) <> 'sqlite_' AND type IN ('table','view','trigger')
              ORDER BY type = 'table' AND rootpage = 0 DESC",
         )?;
         let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
@@ -1363,6 +1528,93 @@ mod tests {
         tier: Primary, owner: probe, entity: a,
         columns: { id: Integer [pk] },
     };
+
+    /// A file with the text search, an index of each kind, a trigger, a view and the tables SQLite
+    /// makes for itself.
+    fn ordinary(path: &Path) -> Connection {
+        let conn = Connection::open(path).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE IF NOT EXISTS a(id INTEGER PRIMARY KEY AUTOINCREMENT, x TEXT UNIQUE);
+             CREATE TABLE log(what TEXT);
+             CREATE INDEX a_x ON a(x);
+             CREATE UNIQUE INDEX a_low ON a(lower(x));
+             CREATE VIEW v AS SELECT x FROM a;
+             CREATE VIRTUAL TABLE s USING fts5(x);
+             CREATE TRIGGER t AFTER INSERT ON a BEGIN INSERT INTO log VALUES ('ran'); END;
+             INSERT INTO a(x) VALUES ('one');
+             DELETE FROM log;
+             ANALYZE;
+             ALTER TABLE a ADD COLUMN y;
+             ALTER TABLE a RENAME TO b;",
+        )
+        .unwrap();
+        conn
+    }
+
+    /// The catalog SQLite writes itself passes, whatever the schema has.
+    #[test]
+    fn an_ordinary_catalog_passes() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut conn = ordinary(&dir.path().join("b.db"));
+        check_catalog(&conn).unwrap();
+        assert_eq!(triggers(&conn).unwrap().len(), 1);
+        assert_eq!(drop_triggers_and_views(&mut conn).unwrap(), 2);
+        assert!(!has_triggers(&conn).unwrap());
+        check_catalog(&conn).unwrap();
+        drop_objects(&conn).unwrap();
+    }
+
+    /// A row of the catalog that SQLite would load and a query by kind, name or table would miss:
+    /// the file is refused before anything in it changes, and the row still counts as a trigger.
+    #[test]
+    fn a_catalog_with_a_row_nobody_can_judge_is_refused() {
+        for change in [
+            "type = 'TRIGGER' WHERE name = 't'",
+            "type = X'74726967676572' WHERE name = 't'",
+            "type = CAST(X'747269676765720078' AS TEXT) WHERE name = 't'",
+            "type = 'table' WHERE name = 't'",
+            "type = NULL WHERE name = 't'",
+            "name = CAST(X'740078' AS TEXT) WHERE name = 't'",
+            "sql = sql || char(0) || 'x' WHERE name = 't'",
+            "type = 'INDEX' WHERE name = 'a_low'",
+            "tbl_name = 'B' WHERE name = 'a_low'",
+            "name = 'sqlite_low', sql = replace(sql, 'a_low', 'sqlite_low') WHERE name = 'a_low'",
+            "type = 'Table' WHERE name = 'log'",
+            "type = 'VIEW' WHERE name = 'v'",
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("b.db");
+            let conn = ordinary(&path);
+            conn.set_db_config(DbConfig::SQLITE_DBCONFIG_DEFENSIVE, false)
+                .unwrap();
+            conn.pragma_update(None, "writable_schema", true).unwrap();
+            assert_eq!(
+                conn.execute(&format!("UPDATE sqlite_master SET {change}"), [])
+                    .unwrap(),
+                1,
+                "{change}"
+            );
+            drop(conn);
+
+            let mut conn = Connection::open(&path).unwrap();
+            // SQLite itself refuses some of these files.
+            let Err(e) = drop_triggers_and_views(&mut conn) else {
+                panic!("accepted: {change}");
+            };
+            assert!(
+                matches!(e, Error::DamagedCatalog(_) | Error::Sqlite(_)),
+                "{change}: {e}"
+            );
+            if matches!(e, Error::Sqlite(_)) {
+                continue;
+            }
+            assert!(check_catalog(&conn).is_err(), "{change}");
+            assert!(drop_objects(&conn).is_err(), "{change}");
+            if !change.contains("type = 'table'") {
+                assert!(has_triggers(&conn).unwrap(), "{change}");
+            }
+        }
+    }
 
     /// The test of the migration framework: a migration that declares what it changes
     /// (`Touches::Schema`, `Touches::Inputs`) but changes the DDL of another table is rejected and

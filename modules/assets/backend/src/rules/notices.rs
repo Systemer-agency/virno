@@ -235,14 +235,29 @@ engine::notices! {
                 "Введіть фактичний податковий знос; помилку минулих податкових періодів виправляють уточнюючим розрахунком (п. 50.1 ПКУ)",
             ),
         },
-        /// The card: the last change of the estimates decided not on the end of a year.
+        /// The card: a change of the estimates decided not on the end of a reporting year.
         EstimateDecisionMidYear = "assets.estimate_decision_mid_year" => NoticeSpec {
             label: "Рішення про зміну оцінок прийнято не на кінець року",
-            kind: NoticeKind::Warning,
-            condition: "Остання зміна строку, ліквідаційної вартості чи методу в картці має дату \
-                        рішення не 31 грудня і ще не діє в нарахованому місяці",
-            norm: NoticeNorm::Reading,
+            kind: NoticeKind::Error,
+            condition: "Картку записують з новим строком, ліквідаційною вартістю чи методом \
+                        амортизації об'єкта, за яким уже нараховано амортизацію, а дата рішення — \
+                        не 31 грудня",
+            norm: NoticeNorm::law("НП(С)БО 7; НП(С)БО 8", "НП(С)БО 7 п. 25, 28; НП(С)БО 8 п. 31"),
             fix: CARD_FIX,
+        },
+        /// The card: the last change of the estimates, recorded before the rule above, was decided
+        /// not on the end of a reporting year.
+        EstimateDecisionRecordedMidYear = "assets.estimate_decision_recorded_mid_year" => NoticeSpec {
+            label: "Раніше записане рішення про зміну оцінок прийнято не на кінець року",
+            kind: NoticeKind::Warning,
+            condition: "Остання зміна строку, ліквідаційної вартості чи методу вже записана в \
+                        картці, а дата її рішення — не 31 грудня; зміна діє далі, суми \
+                        амортизації не змінюються",
+            norm: NoticeNorm::law("НП(С)БО 7; НП(С)БО 8", "НП(С)БО 7 п. 25, 28; НП(С)БО 8 п. 31"),
+            fix: Fix::catalog(
+                "fixed_asset",
+                "Нічого не змінюйте, якщо рішення справді прийнято того дня: воно діє далі. Наступне рішення про строк, ліквідаційну вартість чи метод датуйте 31 грудня",
+            ),
         },
         /// The card: a tax method other than the accounting one.
         TaxMethodDiffers = "assets.tax_method_differs" => NoticeSpec {

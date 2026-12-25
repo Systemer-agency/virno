@@ -459,10 +459,10 @@ fn sales_deductions_pending(ctx: &ReadCtx<'_>, org: &Id) -> Result<Vec<Period>> 
     super::steps::months_with_deductions_closed_to_revenue(ctx, org)
 }
 
-/// Some closed month of `org` waits for a chain: a changed built-in norm, the write-off of class 8
-/// or the closing of 704 of an older release ([`plan`] would begin one).
+/// Some closed month of `org` waits for a [`step`]: a changed built-in norm or version of a closing
+/// step, the write-off of class 8 or the closing of 704 of an older release.
 pub fn pending(ctx: &ReadCtx<'_>, org: &Id) -> Result<bool> {
-    Ok(!super::months_with_changed_norms(ctx, org)?.is_empty()
+    Ok(super::fingerprint::changed_by_the_program(ctx, org)?
         || !class8_pending(ctx, org)?.is_empty()
         || !sales_deductions_pending(ctx, org)?.is_empty())
 }

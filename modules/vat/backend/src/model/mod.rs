@@ -4,6 +4,7 @@
 //! the module's own tables.
 
 pub mod benefit_codes;
+pub mod changed_rules;
 pub mod codes;
 pub mod norms;
 pub mod policy;

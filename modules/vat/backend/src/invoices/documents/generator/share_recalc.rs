@@ -1,17 +1,16 @@
-//! The adjustments of the annual recalculation of the share under ст. 199 ПКУ (п. 199.4, 199.5;
+//! The adjustments of the annual recalculation of the share of ст. 199 ПКУ (п. 199.4, 199.5;
 //! `crate::vat_return::share_recalc`): one adjustment to every consolidated tax invoice of type 08
-//! code 2 of a posted recalculation of the period, dated with the recalculation. A decrease and an
-//! increase of the same invoice (rows of different rates with differently applied shares) are two
-//! adjustments. The rows change the volume of the invoice rows: the rows of every purchase (графа 2
-//! holds the date and number of its tax invoice, Порядок № 1307 п. 16 пп. 1) change by the change
-//! of that purchase (п. 199.4, 199.5 ПКУ: the liabilities of п. 199.1 charged on each purchase),
-//! and otherwise the change is distributed by the rows of the rate. Either way the adjustment rows
-//! have no quantity and no price, since the rows of the consolidated invoice have none («РК до
-//! зведеної ПН … заповнювати як саму зведену ПН … лише обсяг і ПДВ з одиницею «грн»»). The reason
-//! code is 202 «Коригування зведеної податкової накладної, складеної відповідно до пункту 199.1
-//! статті 199 ПКУ» (the directory of the conventional codes of the reasons of adjustment of ДПС,
-//! Порядок № 1307 п. 23; the directory was read in the text of «Дебет-Кредит» 24.09.2021,
-//! unverified: check on tax.gov.ua).
+//! or 09 code 2 of a posted recalculation of the period, dated with the recalculation; a decrease
+//! and an increase of the same invoice (rows of different rates with differently applied shares)
+//! are two adjustments. The rows change the volume of the rows of the invoice: the rows of every
+//! purchase (графа 2 — the date and the number of its tax invoice, Порядок № 1307 п. 16 пп. 1) by
+//! the change of that purchase (п. 199.4, 199.5 ПКУ — the liabilities of п. 199.1 charged on each
+//! purchase), else distributed by the rows of the rate, without a quantity and a price — the rows
+//! of the consolidated invoice have none («РК до зведеної ПН … заповнювати як саму зведену ПН …
+//! лише обсяг і ПДВ з одиницею «грн»»), with the reason code 202 «Коригування зведеної податкової
+//! накладної, складеної відповідно до пункту 199.1 статті 199 ПКУ» (the directory of the
+//! conventional codes of the reasons of adjustment of ДПС, Порядок № 1307 п. 23 — the directory
+//! read in the text of «Дебет-Кредит» 24.09.2021, перевірити на tax.gov.ua).
 
 use engine::prelude::*;
 use engine::typed::{AnyDocRef, TypedRow};

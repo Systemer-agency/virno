@@ -186,7 +186,7 @@
     {"prefix": "38", "dr": "1120", "cr": "1120", "sub": {"kind": "receivable_item", "codes": ["bills"]}},
     {"prefix": "38", "dr": "1140", "cr": "1140", "sub": {"kind": "receivable_item", "codes": ["accrued_income"]}},
     {"prefix": "38", "dr": "1155", "cr": "1155", "sub": {"kind": "receivable_item", "codes": ["other"]}},
-    {"prefix": "39", "dr": "1170", "cr": "1170"},
+    {"prefix": "39", "dr": "1170", "cr": "1170", "nonCurrent": "1090"},
     {"prefix": "40", "dr": "1400", "cr": "1400"},
     {"prefix": "404", "dr": "1401", "cr": "1401"},
     {"prefix": "41", "dr": "1405", "cr": "1405"},

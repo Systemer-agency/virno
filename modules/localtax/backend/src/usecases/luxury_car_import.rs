@@ -167,6 +167,7 @@ impl Command for LuxuryCarImport {
             )
         })?;
         let text = text.trim_start_matches('\u{feff}');
+        engine::platform::text_list::check_length("file", text)?;
         let mut lines = text
             .lines()
             .enumerate()

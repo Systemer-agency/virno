@@ -47,13 +47,16 @@
 //! disability and not to an exempted record, and no absence makes the month incomplete. The PSP
 //! limit counts income by months of action.
 
+pub mod allowances;
 pub mod average;
 pub mod deductions;
 pub mod delay_compensation;
 pub mod esv;
+pub mod evening;
 pub mod fill;
 pub mod indexation;
 pub mod late;
+pub mod late_idle;
 pub mod retro;
 pub mod rows;
 pub mod salary;
@@ -127,11 +130,18 @@ pub struct Env<'a> {
     /// ([`Env::without_absences`]): the recalculation of a past month asks what was due before the
     /// absences entered after its payroll ([`retro::retro_rows`]).
     masked_absences: RefCell<BTreeSet<Id>>,
+    /// The employees and the months whose idle days the salary by days counts as worked for a
+    /// while ([`Env::with_idle_as_worked`]): the idle time entered after the payroll of its month
+    /// without a decision of the accountant ([`late_idle`]).
+    idle_as_worked: RefCell<BTreeSet<(Id, Period)>>,
     /// An employee's «Початкові дані для середнього заробітку», read by the index of parties at
     /// their first average in the calculation ([`Env::initial`]).
     initial: RefCell<HashMap<Id, Rc<InitialData>>>,
     /// The accruals of the organization dated in a month ([`Env::month_facts`]).
     month_facts: MonthFactsCache,
+    /// The last day the salary of a longer week is paid as in the card
+    /// ([`Env::longer_week_fixed_through`]).
+    longer_week_fixed: std::cell::OnceCell<Option<chrono::NaiveDate>>,
 }
 
 /// The accruals of a month by (month, bound, the document left out) ([`Env::month_facts`]).
@@ -164,9 +174,25 @@ impl<'a> Env<'a> {
             schedules: RefCell::default(),
             sheets: RefCell::default(),
             masked_absences: RefCell::default(),
+            idle_as_worked: RefCell::default(),
             initial: RefCell::default(),
             month_facts: RefCell::default(),
+            longer_week_fixed: std::cell::OnceCell::new(),
         })
+    }
+
+    /// The last day of the months closed before the program raised the salary of a longer week
+    /// itself ([`crate::model::changed_rules::LONGER_WEEK_SALARY`]), read once.
+    pub fn longer_week_fixed_through(&self) -> Result<Option<chrono::NaiveDate>> {
+        if let Some(last) = self.longer_week_fixed.get() {
+            return Ok(*last);
+        }
+        let last = engine::rule_start::fixed_through(
+            self.ctx,
+            &self.org,
+            &crate::model::changed_rules::LONGER_WEEK_SALARY,
+        )?;
+        Ok(*self.longer_week_fixed.get_or_init(|| last))
     }
 
     /// The organization's employee records, in the order of the person keys.
@@ -247,6 +273,28 @@ impl<'a> Env<'a> {
         let out = f();
         self.masked_absences.replace(before);
         out
+    }
+
+    /// Runs `f` with the salary by days as if the employee had worked on the idle days of the
+    /// timesheets of `months`.
+    pub(crate) fn with_idle_as_worked<T>(
+        &self,
+        employee: &Id,
+        months: &[Period],
+        f: impl FnOnce() -> T,
+    ) -> T {
+        let before = self
+            .idle_as_worked
+            .replace(months.iter().map(|a| (*employee, *a)).collect());
+        let out = f();
+        self.idle_as_worked.replace(before);
+        out
+    }
+
+    /// Whether the salary by days counts the idle days of the month as worked
+    /// ([`Env::with_idle_as_worked`]).
+    pub(crate) fn is_idle_as_worked(&self, employee: &Id, p: Period) -> bool {
+        self.idle_as_worked.borrow().contains(&(*employee, p))
     }
 
     /// The initial data of the employee `employee` (his rows of «Початкові дані для середнього
@@ -380,7 +428,8 @@ impl History {
 /// past month. The following are instead distributed over the months they are for: the vacation pay
 /// (КТН 10 for later months), the sick pay and the maternity benefit of earlier months (rows of
 /// their months, КЗО 29 / 36, without a КТН) and the civil-law fee for work longer than a month
-/// (ч. 2 ст. 7 Закону № 2464-VI, КТН 1).
+/// (ч. 2 ст. 7 Закону № 2464-VI, КТН 1). The wages accrued after a dismissal are distributed too
+/// ([`assign_esv_months`]).
 pub fn back_dated_wage(method: Method, action: Period, doc_month: Period) -> bool {
     action < doc_month
         && !method.esv_by_months()
@@ -472,11 +521,35 @@ fn split_period_rows(env: &Env<'_>, doc: &mut Document) -> Result<()> {
 /// of its row, [`retro::retro_rows`]) is netted, together with the pay of that absence (the same
 /// source), apart from the rest of the month. So a back-dated raise goes to `p` even when an
 /// absence of the same month decreases it.
-pub fn assign_esv_months(kinds: &Kinds, rows: &mut [AccrualRow], p: Period) {
+///
+/// The wages of a person dismissed before `p` keep their month: the Порядок has a rule of its own
+/// for them, КТН 1 «для осіб, яким після звільнення з роботи нараховано заробітну плату (дохід) за
+/// відпрацьований час» (Д1 графа 09), and абз. 2 ч. 2 ст. 7 Закону № 2464-VI charges the ESV on
+/// such sums by the months they are for.
+pub fn assign_esv_months(
+    ctx: &dyn engine::BoundedReads,
+    org: &Id,
+    kinds: &Kinds,
+    rows: &mut [AccrualRow],
+    p: Period,
+) -> Result<()> {
     let back = |r: &AccrualRow| {
         kinds
             .get(&r.kind)
             .is_some_and(|k| back_dated_wage(k.method, r.action, p))
+    };
+    let mut dismissed: BTreeMap<Id, bool> = BTreeMap::new();
+    for r in rows.iter().filter(|r| back(r)) {
+        if let std::collections::btree_map::Entry::Vacant(e) = dismissed.entry(r.employee) {
+            let employee = Employee::load(ctx, &r.employee)?;
+            e.insert(dismissed_before(&Timeline::load(ctx, org, &employee)?, p));
+        }
+    }
+    let own_month = |r: &AccrualRow| {
+        dismissed.get(&r.employee) == Some(&true)
+            && kinds
+                .get(&r.kind)
+                .is_some_and(|k| for_time_worked(k.method))
     };
     // The late absences behind the recalculations (their sources), by employee and month of action.
     // The pay of such an absence (a business trip paid by the contract) has the same source and
@@ -502,19 +575,36 @@ pub fn assign_esv_months(kinds: &Kinds, rows: &mut [AccrualRow], p: Period) {
     }
     for r in rows.iter_mut() {
         r.esv_month =
-            (back(r) && !net.get(&cause(r)).is_some_and(|a| a.is_negative())).then_some(p);
+            (back(r) && !own_month(r) && !net.get(&cause(r)).is_some_and(|a| a.is_negative()))
+                .then_some(p);
     }
+    Ok(())
+}
+
+/// Whether the employment ended before month `p` and there is no new one in it: the wages accrued
+/// in `p` are accrued after the dismissal.
+pub fn dismissed_before(tl: &Timeline, p: Period) -> bool {
+    !tl.employed_any(p.first_day(), p.last_day())
+        && tl
+            .employment_end(p.first_day())
+            .is_some_and(|end| end < p.first_day())
+}
+
+/// Whether the kind of a wage is «за відпрацьований час» for КТН 1 after a dismissal: every wage but
+/// the compensation for unused vacation.
+pub fn for_time_worked(method: Method) -> bool {
+    method != Method::Compensation
 }
 
 /// [`assign_esv_months`] over the accrual table of a document (`esvPeriod`).
-fn assign_esv_periods(kinds: &Kinds, doc: &mut Document, p: Period) -> Result<()> {
+fn assign_esv_periods(env: &Env<'_>, doc: &mut Document, p: Period) -> Result<()> {
     let parsed: Vec<Option<AccrualRow>> = doc
         .rows(T_ACCRUALS)
         .iter()
         .map(|r| AccrualRow::from_row(r, p))
         .collect::<Result<_>>()?;
     let mut typed: Vec<AccrualRow> = parsed.iter().flatten().cloned().collect();
-    assign_esv_months(kinds, &mut typed, p);
+    assign_esv_months(env.ctx, &env.org, &env.kinds, &mut typed, p)?;
     let mut months = typed.into_iter().map(|r| r.esv_month);
     for (row, parsed) in doc.rows_mut(T_ACCRUALS).iter_mut().zip(parsed) {
         let month = parsed.and_then(|_| months.next().flatten());
@@ -908,10 +998,9 @@ pub struct MonthFill {
     /// Compensation, for all employees, for wages of earlier months paid late in this month (Закон
     /// № 2050-III, [`delay_compensation::month_rows_t`]).
     delay: Vec<(AccrualRow, RowTraces)>,
-    /// The posted dismissals with days of vacation granted in advance
-    /// ([`vacation_storno::month_dismissals`]) of this month and of the past months with a posted
-    /// payroll ([`late`]), by month. Read once for all the employees.
-    dismissals: BTreeMap<Period, Vec<vacation_storno::Dismissal>>,
+    /// The posted dismissals of the month with the days of a vacation granted in advance
+    /// ([`vacation_storno::month_dismissals`]), read once for all the employees.
+    dismissals: Vec<vacation_storno::Dismissal>,
     /// The rows the accountant entered in this document for past months whose kinds are compared
     /// with the minimum wage (the difference for a lower-paid work), by employee and month of
     /// action ([`pending_compared`]). The recalculation of a past month compares them too, so its
@@ -945,16 +1034,13 @@ impl MonthFill {
         let late = late::Late::load(env, p, &docs)?;
         // With the documents of the past months posted after their payroll ([`late`]): the advance
         // reports, the extra work.
-        let benefits = late.rows(p, |a| benefit_rows_t(env, a, on))?;
-        let extra = late.rows(p, |a| {
+        let benefits = late.rows(env, p, |a| benefit_rows_t(env, a, on))?;
+        let mut extra = late.rows(env, p, |a| {
             crate::payroll::documents::extra_work::month_rows_t(env, a, on)
         })?;
+        extra.extend(late.rows(env, p, |a| evening::month_rows_t(env, a, on))?);
         let delay = delay_compensation::month_rows_t(env, p, on)?;
-        // Reads the dismissals of the month and of the past months with a posted payroll.
-        let mut dismissals = BTreeMap::new();
-        for &a in late.months().iter().chain([&p]) {
-            dismissals.insert(a, vacation_storno::month_dismissals(env, a)?);
-        }
+        let dismissals = vacation_storno::month_dismissals(env, p)?;
         let pending = pending_compared(env, doc, p)?;
         Ok(MonthFill {
             period: p,
@@ -1022,36 +1108,70 @@ impl MonthFill {
             )?,
         );
         let salary = salary_calc_t(env, self.salary_kind, emp, &tl, p, on)?;
-        // Idle time of the month and of a past month whose timesheet was posted after its payroll.
-        // The norm of a past month is read only when it has idle days.
-        let idle = self.late.rows(p, |a| {
+        // The idle time of the month and of a past month whose timesheet was posted after its
+        // payroll — by the decision of the accountant about the salary already accrued
+        // ([`late_idle`]); a month without the decision stays as it was accrued.
+        let idle = self.late.rows(env, p, |a| {
             if a == p {
-                return idle_rows(env, emp, &tl, p, salary.norm, on);
+                idle_rows(env, emp, &tl, p, salary.norm, on)
+            } else {
+                late_idle::late_rows(
+                    env,
+                    emp,
+                    &tl,
+                    a,
+                    (&self.late, facts.moves(), &self.docs),
+                    on,
+                )
             }
-            if env.sheets(a)?.timesheets.idle(&emp.id, a).is_empty() {
-                return Ok(Vec::new());
-            }
-            let norm = salary_calc_t(env, self.salary_kind, emp, &tl, a, false)?.norm;
-            idle_rows(env, emp, &tl, a, norm, on)
         })?;
-        let pending = |a: Period| match self.pending.get(&(emp.id, a)) {
-            Some(v) => *v,
-            None => Amount::ZERO,
+        let waiting =
+            late_idle::waiting_months(env, emp, &tl, (&self.late, facts.moves(), &self.docs))?;
+        let kept: Vec<Period> = waiting
+            .iter()
+            .copied()
+            .chain(late_idle::left_months(env, &self.late, emp, &tl)?)
+            .collect();
+        let allowances = allowances::Allowances::load(env, (emp, &tl), self.salary_kind, on)?
+            .rows(&self.late, p, &kept)?;
+        // What this payroll accrues for past months of the kinds compared with the minimum wage:
+        // the rows of the accountant, the allowances and the extra pays by the timesheets and the
+        // orders entered later.
+        let mut added: BTreeMap<Period, Amount> = BTreeMap::new();
+        for (r, _) in allowances
+            .iter()
+            .chain(self.extra.iter().filter(|(r, _)| r.employee == emp.id))
+        {
+            if r.action < p && env.kinds.require(&r.kind)?.min_wage_compare {
+                *added.entry(r.action).or_insert(Amount::ZERO) += r.amount;
+            }
+        }
+        let pending = |a: Period| {
+            // saturate: a month with no row to add: nothing is added
+            let sum = |v: Option<&Amount>| v.copied().unwrap_or(Amount::ZERO);
+            let by_hand = sum(self.pending.get(&(emp.id, a)));
+            retro::Added {
+                total: by_hand + sum(added.get(&a)),
+                by_hand,
+            }
         };
-        let mut retro = retro_rows(env, emp, &tl, p, (facts.moves(), &self.docs), &pending, on)?;
-        retro.extend(retro_indexation_rows_t(
-            env, emp, &tl, p, &facts, &self.docs, bound, doc_ref, on,
-        )?);
+        let retro = env.with_idle_as_worked(&emp.id, &waiting, || -> Result<_> {
+            let mut rows = retro_rows(env, emp, &tl, p, (facts.moves(), &self.docs), &pending, on)?;
+            rows.extend(retro_indexation_rows_t(
+                env, emp, &tl, p, &facts, &self.docs, bound, doc_ref, on,
+            )?);
+            Ok(rows)
+        })?;
         facts.extend(retro.iter().map(|(r, _)| r.as_fact(doc)));
         // The documents of the month and those of past months their payroll did not pay (a sick
         // leave closed in a month already calculated).
         let sick = self
             .late
-            .rows(p, |a| sick_rows_t(env, emp, &tl, a, &facts, on))?;
-        let maternity = self.late.rows(p, |a| {
+            .rows(env, p, |a| sick_rows_t(env, emp, &tl, a, &facts, on))?;
+        let maternity = self.late.rows(env, p, |a| {
             crate::payroll::documents::maternity_leave::payroll_rows_t(env, emp, a, on)
         })?;
-        let average = self.late.rows(p, |a| {
+        let average = self.late.rows(env, p, |a| {
             crate::payroll::documents::average_payment::payroll_rows_t(env, emp, &tl, a, &facts, on)
         })?;
         let mut out = Vec::new();
@@ -1064,6 +1184,7 @@ impl MonthFill {
                 .map(|r| (r, traces.next().unwrap_or_default())),
         );
         out.extend(idle);
+        out.extend(allowances);
         out.extend(advance_offsets(env, emp, p, &self.advances, on)?);
         out.extend(
             self.extra
@@ -1075,21 +1196,19 @@ impl MonthFill {
         out.extend(sick);
         out.extend(maternity);
         out.extend(retro);
-        // Reverses the vacation pay for the days granted in advance, in the month of the dismissal
-        // (п. 2 ч. 2 ст. 127 КЗпП; Порядок № 4 розд. II підрозд. 2 п. 1). A dismissal posted after
-        // the payroll of its month is reversed by this one ([`late`]).
-        out.extend(self.late.rows(p, |a| {
-            // No dismissals are read for a month without a posted payroll, so there is nothing to
-            // reverse.
-            let month: &[vacation_storno::Dismissal] = match self.dismissals.get(&a) {
-                Some(d) => d,
-                None => &[],
-            };
-            Ok(vacation_storno::storno_rows(env, emp, month)?
-                .into_iter()
-                .map(|r| (r, RowTraces::default()))
-                .collect())
-        })?);
+        // The storno of the vacation pay for the days granted in advance, in the month of the
+        // dismissal (п. 2 ч. 2 ст. 127 КЗпП; Порядок № 4 розд. II підрозд. 2 п. 1); a dismissal
+        // posted after the payroll of its month — by that payroll calculated again, not by this one
+        // (ПКУ пп. 169.4.2 «в», 169.4.3).
+        out.extend(
+            self.late.of_month(
+                env,
+                vacation_storno::storno_rows(env, emp, &self.dismissals)?
+                    .into_iter()
+                    .map(|r| (r, RowTraces::default()))
+                    .collect(),
+            )?,
+        );
         // ст. 4 Закону № 2050-III: the compensation is accrued in the month the debt is paid.
         out.extend(
             self.delay
@@ -1106,10 +1225,9 @@ impl MonthFill {
         // Bonuses planned by incentive orders (`payroll.planned`). An order for a month already
         // calculated, posted after its payroll, is paid by this one ([`late`]), and its ESV base
         // and Д1 row are this month's (back-dated wages, [`assign_esv_months`]).
-        out.extend(
-            self.late
-                .rows(p, |a| crate::hr::incentive_payroll_rows_t(env, emp, a, on))?,
-        );
+        out.extend(self.late.rows(env, p, |a| {
+            crate::hr::incentive_payroll_rows_t(env, emp, a, on)
+        })?);
         Ok(out)
     }
 }
@@ -1194,7 +1312,7 @@ pub fn recompute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<(
     let indexed = crate::payroll::calc::indexation::rebuild(&env, doc, p)?;
     let min_wage = rates::min_wage(ctx, p.first_day())?;
     rebuild_topups(&env, doc, p, min_wage)?;
-    assign_esv_periods(&env.kinds, doc, p)?;
+    assign_esv_periods(&env, doc, p)?;
     apply_annual_exempt(&env, doc, p)?;
     put_row_traces(ctx.explain(), &env, doc, p, min_wage)?;
     let taxes = compute_taxes(&env, doc, p)?;

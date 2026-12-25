@@ -1,7 +1,8 @@
 //! «Довідка-розрахунок відсотків» (`finance.interest_statement`) of a contract (or of every
-//! interest-bearing one) for a period, the primary document of the accrual (951/732). It goes by
-//! interest periods (the accruals of the closing, so that the rows add up to its entries) and,
-//! within a period, by segments of equal balance and rate. Its print form is in `print/`.
+//! interest-bearing one) for a period: the primary document of the accrual (951/732), by interest
+//! periods — the accruals of the closing, so that the rows add up to its entries — and, within a
+//! period, by segments of equal balance and rate (a contract of the constant periodic rate has one
+//! basis for the whole period: the balance at its start); its print form is in `print/`.
 
 /// Print forms of the report.
 pub mod print {
@@ -21,7 +22,7 @@ use crate::documents::finance_schedule::financial_contract;
 use crate::domain::interest::BaseDays;
 use crate::model::SECTION;
 use crate::model::contract::{self, FinContract};
-use crate::queries::interest_calc::{InterestSegment, interest_calc};
+use crate::queries::interest_calc::{InterestCalc, InterestSegment, interest_calc};
 use crate::rules::notices::FinanceNotice;
 
 /// Code of the report.
@@ -126,11 +127,13 @@ impl Report for InterestStatement {
         );
         let f = StatementRow::F;
         let mut totals = CurrencyTotals::new();
+        let mut basis = Basis::default();
         for c in &contracts {
             let calc = interest_calc(ctx, c, from, to)?;
             if calc.periods.is_empty() {
                 continue;
             }
+            basis.see(&calc);
             let mut group = ReportRow::new(0)
                 .style(RowStyle::Group)
                 .cell(f.contract.name(), &c.name)
@@ -175,31 +178,75 @@ impl Report for InterestStatement {
             });
         }
         // How a row is computed: only when there is a row to explain.
-        if !r.rows.is_empty() {
-            r.notice(Notice::new(
-                FinanceNotice::InterestStatementRounding,
-                "Відсотки за день — залишок тіла на кінець дня × ставка / 100 / днів у році бази. Рядок — процентний період: його сума — нарахування закриття за ці дні, округлене до копійки один раз. Якщо в періоді змінювався залишок чи ставка, під ним — відрізки, кожен округлено окремо, тож їхня сума може відрізнятися від суми періоду на копійку.",
-            ));
+        if let Some(note) = basis.note() {
+            r.notice(Notice::new(FinanceNotice::InterestStatementRounding, note));
         }
         Ok(r)
     }
 }
 
-/// The cells of a segment of equal balance, rate and year base: the principal, the rate, the
-/// year base and whether the principal is overdue.
+/// The cells of a segment: the principal, the rate, the year base (blank for the constant periodic
+/// rate — no days are counted) and what the principal is.
 fn segment_cells(row: ReportRow, s: &InterestSegment) -> ReportRow {
     let f = StatementRow::F;
-    row.state(f.base.name(), s.base)
+    let row = row
+        .state(f.base.name(), s.base)
         .cell(f.rate.name(), s.rate.value().normalize().to_string())
-        .cell(f.year_days.name(), s.year_days.to_string())
-        .cell(
-            f.kind.name(),
-            if s.overdue {
-                "прострочене"
-            } else {
-                "строкове"
-            },
-        )
+        .cell(f.kind.name(), principal_label(s));
+    match s.year_days {
+        Some(year) => row.cell(f.year_days.name(), year.to_string()),
+        None => row,
+    }
+}
+
+/// What the principal of a segment is: not yet due or overdue on its days, or the liability at
+/// the start of the interest period — with the share of the period a part of it accrues.
+fn principal_label(s: &InterestSegment) -> String {
+    match s.period_days {
+        Some(all) if all != s.days => format!("на початок періоду; {} з {all} дн.", s.days),
+        Some(_) => "на початок періоду".to_string(),
+        None if s.overdue => "прострочене".to_string(),
+        None => "строкове".to_string(),
+    }
+}
+
+/// How the interest of the contracts of a statement is computed: the note of the report and of
+/// its print form says only what its rows are.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Basis {
+    daily: bool,
+    periodic: bool,
+}
+
+/// The interest of days (`DAILY`).
+const DAILY_NOTE: &str = "Відсотки за день — залишок тіла на кінець дня × ставка / 100 / днів у році бази; день видачі враховується, день погашення — ні. Рядок — процентний період: його сума — нарахування закриття за ці дні, округлене до копійки один раз. Якщо в періоді змінювався залишок чи ставка, під ним — відрізки, кожен округлено окремо, тож їхня сума може відрізнятися від суми періоду на копійку.";
+
+/// The constant periodic rate (`PERIODIC`): НП(С)БО 14 розд. II п. 1 — «із застосуванням незмінної
+/// ставки відсотка в оренді на залишок зобов'язань на початок звітного періоду».
+const PERIODIC_NOTE: &str = "Незмінна періодична ставка: відсотки процентного періоду — залишок зобов'язання на початок періоду × ставка / 100 / 12, дні в році не застосовуються; останній період — різниця між платежем і залишком. Платіж зменшує залишок наступного періоду. Відсотки першого періоду повні, навіть якщо днів у ньому менше за місяць: перший платіж дисконтовано на один період. Частина періоду — його відсотки пропорційно дням (рядок показує, скільки днів із скількох).";
+
+impl Basis {
+    /// Takes in the rows of a contract.
+    pub fn see(&mut self, calc: &InterestCalc) {
+        for s in &calc.segments {
+            match s.period_days {
+                Some(_) => self.periodic = true,
+                None => self.daily = true,
+            }
+        }
+    }
+
+    /// The note of the statement (`None`: no rows to explain).
+    pub fn note(self) -> Option<String> {
+        let parts: Vec<&str> = [
+            self.daily.then_some(DAILY_NOTE),
+            self.periodic.then_some(PERIODIC_NOTE),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
+        (!parts.is_empty()).then(|| parts.join(" "))
+    }
 }
 
 /// Contracts of the interest statement: the chosen one, otherwise every interest-bearing one.

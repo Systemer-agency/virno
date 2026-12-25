@@ -34,7 +34,9 @@ use crate::domain::text::fmt_date;
 use crate::hr::Calendar;
 use crate::hr::Employee;
 use crate::hr::Timeline;
-use crate::payroll::calc::salary::{RowTraces, calc_of, doc_source};
+use crate::payroll::calc::salary::{
+    RowTraces, calc_of, doc_source, hourly_of_salary_t, month_salary,
+};
 use crate::payroll::calc::{AccrualRow, Env, MonthSheets};
 use crate::payroll::domain::rules;
 use crate::payroll::domain::rules::pay_reasons as why;
@@ -304,16 +306,16 @@ fn mult_percent_t(c: &mut Calc, mult: &(Multiple, Source)) -> Val {
     c.as_unit(p, Unit::Percent)
 }
 
-/// The key of a group of hours: employee, kind, compensation, salary, norm hours, whether the hours
-/// are already paid once by the hours of an hourly employee, and the document. There is a row per
-/// document, so that a document of a month posted after its payroll is paid once by a later one
-/// (`crate::payroll::calc::late`).
+/// Employee, kind, compensation, salary, norm hours of the month (`None` — hourly pay: the salary
+/// is the tariff of an hour), whether the hours are already paid once by the hours of an hourly
+/// employee, and the document: a row per document, so that a document of a month posted after its payroll is paid once by
+/// a later one (`crate::payroll::calc::late`).
 type GroupKey = (
     Id,
     Option<ExtraKind>,
     Option<Compensation>,
     Amount,
-    Decimal,
+    Option<Decimal>,
     bool,
     Id,
 );
@@ -383,11 +385,18 @@ pub fn month_rows_t(env: &Env<'_>, p: Period, on: bool) -> Result<Vec<(AccrualRo
         let salary = terms_on(tl, emp, r.date).salary;
         // Takes the system of pay from the terms in force on the day of the work.
         let hourly = tl.dims_on(emp, r.date).into_value().pay_basis.is_hourly();
-        let norm = if hourly {
-            Decimal::ZERO
+        let salary = if hourly {
+            salary
         } else {
-            env.schedules(&emp.id)?
-                .month_hours(&env.cal, emp, tl, p, r.date)?
+            month_salary(env, emp, tl, r.date, salary)?.amount
+        };
+        let norm = if hourly {
+            None
+        } else {
+            Some(
+                env.schedules(&emp.id)?
+                    .month_hours(&env.cal, emp, tl, p, r.date)?,
+            )
         };
         // An hourly employee is paid for the hours of the v2 timesheet, the РВ hours included
         // (`posted_hours`): the hours of a day off are then already paid once.
@@ -429,21 +438,25 @@ pub fn month_rows_t(env: &Env<'_>, p: Period, on: bool) -> Result<Vec<(AccrualRo
         let mut c = calc_of(on);
         let order = employees[&employee].1.source_on(first);
         let salary_v = c.amount(
-            if norm.is_zero() { "tariff" } else { "salary" },
+            match norm {
+                None => "tariff",
+                Some(_) => "salary",
+            },
             salary,
             || match order {
                 Some(id) => doc_source(env.ctx, &id),
                 None => Source::catalog(engine::people::EMPLOYEE, employee, "salary"),
             },
         );
-        let hourly_v = if norm.is_zero() {
-            salary_v
-        } else {
-            let n = c.operand("normHours", norm, Unit::Hours, || {
-                Source::calendar(p.first_day(), p.last_day())
-            });
-            // saturate: a step of a calculation trace that has no result (a zero divisor) keeps the value before it
-            rules::hourly_rate_t(&mut c, &salary_v, &n).unwrap_or(salary_v)
+        let hourly_v = match norm {
+            None => salary_v,
+            Some(norm) => {
+                let n = c.operand("normHours", norm, Unit::Hours, || {
+                    Source::calendar(p.first_day(), p.last_day())
+                });
+                let name = &employees[&employee].0.name;
+                hourly_of_salary_t(&mut c, &salary_v, &n, name, &p.label_ua())?
+            }
         };
         let hourly = hourly_v.decimal();
         let (night, night_src) = policy.night_percent_on(env.ctx, &env.org, p.last_day())?;
@@ -475,7 +488,11 @@ pub fn month_rows_t(env: &Env<'_>, p: Period, on: bool) -> Result<Vec<(AccrualRo
             "{}: годинна ставка {} / {} год = {}; {} год × {} %{} (документи {})",
             k.name,
             crate::domain::text::fmt_amount(salary),
-            if norm.is_zero() { Decimal::ONE } else { norm }.normalize(),
+            // Hourly pay: the tariff of one hour.
+            match norm {
+                None => Decimal::ONE,
+                Some(norm) => norm.normalize(),
+            },
             crate::domain::text::fmt_amount(Amount::new(hourly)),
             hours.normalize(),
             percent.normalize(),
@@ -511,9 +528,6 @@ pub fn month_rows_t(env: &Env<'_>, p: Period, on: bool) -> Result<Vec<(AccrualRo
 pub fn summarized_rows(env: &Env<'_>, p: Period, on: bool) -> Result<Vec<(AccrualRow, RowTraces)>> {
     use crate::hr::{NormBasis, days};
     let mut out = Vec::new();
-    let Ok(kind) = env.kinds.by_code(kind_codes::OVERTIME_SUMMARIZED) else {
-        return Ok(out);
-    };
     // The employees with the hours of a posted v2 timesheet of a month of the year.
     let mut ids: Vec<Id> = Vec::new();
     for m in Period::new(p.year(), 1)?.through(Period::new(p.year(), 12)?) {
@@ -574,6 +588,8 @@ pub fn summarized_rows(env: &Env<'_>, p: Period, on: bool) -> Result<Vec<(Accrua
         if overtime.is_zero() {
             continue;
         }
+        // Hours to pay without their kind (marked for deletion) are the error of the payroll.
+        let kind = env.kinds.by_code(kind_codes::OVERTIME_SUMMARIZED)?;
         let tariff = terms_on(&tl, &emp, p.last_day()).salary;
         let mut c = calc_of(on);
         let order = tl.source_on(p.last_day());
@@ -582,6 +598,11 @@ pub fn summarized_rows(env: &Env<'_>, p: Period, on: bool) -> Result<Vec<(Accrua
             .into_value()
             .pay_basis
             .is_hourly();
+        let tariff = if hourly {
+            tariff
+        } else {
+            month_salary(env, &emp, &tl, p.last_day(), tariff)?.amount
+        };
         let tariff_v = c.amount(
             if hourly { "tariff" } else { "salary" },
             tariff,
@@ -602,8 +623,12 @@ pub fn summarized_rows(env: &Env<'_>, p: Period, on: bool) -> Result<Vec<(Accrua
                     sch.month_hours(&env.cal, &emp, &tl, m, m.last_day())
                         .map(Hours::new)
                 })?;
-            // saturate: a step of a calculation trace that has no result (a zero divisor) keeps the value before it
-            let hourly = rules::hourly_rate_t(&mut c, &tariff_v, &n).unwrap_or(tariff_v);
+            let span = format!(
+                "період {}–{}",
+                fmt_date(months[0].first_day()),
+                fmt_date(to)
+            );
+            let hourly = hourly_of_salary_t(&mut c, &tariff_v, &n, &emp.name, &span)?;
             // ч. 3 ст. 106 КЗпП: the overtime of the summarized accounting is paid as overtime
             let overtime = PayMults::on(env.ctx, p.last_day())?.overtime;
             (hourly, mult_percent_t(&mut c, &overtime))

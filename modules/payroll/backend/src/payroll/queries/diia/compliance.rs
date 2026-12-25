@@ -15,11 +15,16 @@ use crate::domain::count::Tally;
 use crate::hr::{Employee, EmploymentType};
 use crate::payroll::domain::diia_decisions;
 use crate::payroll::model::catalogs::accrual_kind::Kinds;
+use crate::payroll::model::catalogs::accrual_kind::standard::ADDED_KINDS;
 use crate::payroll::queries::diia::{EUR, PersonPay, is_specialist, preferential_pay};
 use crate::payroll::registers::diia_city_compliance::{COMPLIANCE, def as compliance_def};
 use crate::payroll::registers::diia_city_surcharge::SURCHARGES;
 use crate::payroll::registers::diia_city_tax_debt::{TAX_DEBT, def as tax_debt_def};
 use crate::payroll::registers::info_mark;
+
+/// The code of the closing step «Перевірка вимог Дія Сіті», which writes [`COMPLIANCE`] and
+/// [`SURCHARGES`].
+pub const DIIA_CITY_CHECK: &str = "payroll.diia_city_check";
 
 /// A person's surcharges in a month: `(PDFO, ESV, ordinary ESV base)` ([`month_surcharges`]).
 pub type PersonSurcharge = (Amount, Amount, Option<Amount>);
@@ -84,8 +89,9 @@ pub fn month_surcharges(
 ///
 /// **The record is as current as the closed month**: the closing of the month writes the records,
 /// and it tells from the marks «змінено з дати» that no GL entry, register movement or other input
-/// of the closing up to the end of the month has changed since (`engine::closing::month_state`, a
-/// few rows). The closing's fingerprint does not see what else the step reads: the employee cards
+/// of the closing up to the end of the month has changed since
+/// (`engine::closing::step_result_current`, a few rows; a release that adds or corrects another
+/// step changes nothing here). The closing's fingerprint does not see what else the step reads: the employee cards
 /// (the employment type, because a civil-law contract is not a specialist) and the accrual kind
 /// cards (which pay is preferential). So the step writes the digest of the month's cards into its
 /// record ([`CARDS_DIGEST`], the rule is [`month_cards`]: the employees and gig contracts that
@@ -114,9 +120,7 @@ pub fn computed_outdated(ctx: &ReadCtx<'_>, org: &Id, p: Period) -> Result<bool>
     let Some(stored) = stored_digest else {
         return Ok(true);
     };
-    if engine::closing::month_state(ctx, org, p.year_of(), p)?.status
-        != engine::closing::MonthStatus::Closed
-    {
+    if !engine::closing::step_result_current(ctx, org, p, DIIA_CITY_CHECK)? {
         return Ok(true);
     }
     let employees = ctx.catalog_items(engine::people::EMPLOYEE, Some(org))?;
@@ -141,7 +145,9 @@ pub const CARDS_READ: &str = "cardsRead";
 /// * the gig contracts (`payroll.gph_contract`, kind GIG) whose term meets the month, and the cards
 ///   of the gig specialists they name. These are the gig specialists of the headcount (Закон
 ///   № 1667-IX, ст. 5 ч. 1 п. 3);
-/// * the accrual kinds (they say which pay is preferential).
+/// * the accrual kinds (they say which pay is preferential), without the kinds the program added
+///   later while their cards are as it seeded them ([`ADDED_KINDS`]): the upgrade that seeds them
+///   changes nothing in the closed months.
 ///
 /// The card of a person taken on later than the month is not part of it. If a card of the month is
 /// created, changed or removed after the closing, the set or the digest changes: the digest has
@@ -185,13 +191,21 @@ fn month_cards(
             of_month.push(item.clone());
         }
     }
+    let kinds: Vec<CatalogItem> = kinds
+        .iter()
+        .filter(|k| {
+            let as_seeded = k.version == 1 && !k.deletion_mark;
+            !(as_seeded && ADDED_KINDS.contains(&k.code.as_str()))
+        })
+        .cloned()
+        .collect();
     let codes = of_month
         .iter()
         .map(|c| format!("e {}", c.code))
         .chain(contracts.iter().map(|c| format!("c {}", c.code)))
         .collect();
     Ok(CardsRead {
-        digest: digest_of(&[("e", &of_month), ("c", &contracts), ("k", kinds)]),
+        digest: digest_of(&[("e", &of_month), ("c", &contracts), ("k", &kinds)]),
         codes,
     })
 }

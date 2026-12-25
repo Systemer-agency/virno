@@ -14,13 +14,13 @@ mod volume;
 
 use chrono::NaiveDate;
 use engine::acc;
-use engine::accounting::catalogs::Predefined;
+use engine::accounting::catalogs::{Predefined, WarehouseData};
 use engine::accounting::chart::ChartAccount;
 use engine::accounting::docs::AccountLine;
 use engine::accounting::people::EmployeeData;
 use engine::demo::vol::StaffKind;
 use engine::demo::{Demo, DemoPart, TaxDue};
-use engine::kinds::{BankAccount, Employee, Tax};
+use engine::kinds::{BankAccount, Employee, Tax, Warehouse};
 use engine::people::position::Position;
 use engine::prelude::*;
 use engine::typed::{
@@ -37,7 +37,12 @@ use crate::hr::documents::staff_schedule::{
     StaffSchedule, StaffScheduleHeader, StaffScheduleTables, StaffUnitRow, StaffUnits,
 };
 use crate::hr::documents::vacation::{VacationHeader, VacationKind};
-use crate::hr::model::catalogs::employee::{EmployeeJob, EmploymentType};
+use crate::hr::documents::vacation_opening::{
+    VacationOpening, VacationOpeningRow, VacationOpeningTables,
+};
+use crate::hr::model::catalogs::employee::{
+    EmployeeJob, EmployeeTerms, EmploymentType, SickPayGround,
+};
 use crate::hr::model::work_rate::WorkRate as TermsRate;
 use crate::payroll::calc::T_TAXES;
 use crate::payroll::documents::gph_act::{GphAct, GphActHeader, GphActTables, WorkLine};
@@ -47,6 +52,7 @@ use crate::payroll::documents::salary_payment::{
     PaymentAccount, PaymentLine, PaymentMethod, SalaryPayment, SalaryPaymentHeader,
     SalaryPaymentTables,
 };
+use crate::payroll::model::catalogs::accrual_kind::SickPercent;
 use crate::payroll::model::catalogs::gph_contract::{GphContractData, GphContractKind};
 
 pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
@@ -77,9 +83,14 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
 
 /// Sets the employment kind on an employee card that a template saves after naming the person's
 /// kind (`Demo::leave` of [`StaffKind`]), because the templates of `mod-demo` do not see this
-/// module's codes (xtask `coupling-enum-code`). A card without such a kind is left as the part
-/// wrote it.
+/// module's codes (xtask `coupling-enum-code`). A card without such a kind keeps the kind the part
+/// wrote. The ground of the full sick pay is written for the same reason: a card a template saves
+/// with 100 % is of an employee with a tenure of more than eight years.
 fn employee_card(demo: &mut Demo<'_, '_>, row: &mut Row) -> Result<()> {
+    let terms = EmployeeTerms::F;
+    if row.read(terms.sick_pay_percent)?.as_deref() == Some(SickPercent::Full.code()) {
+        row.write(terms.sick_pay_ground, SickPayGround::Tenure);
+    }
     let Some(kind) = demo.take_handover::<StaffKind>()? else {
         return Ok(());
     };
@@ -145,7 +156,7 @@ fn staff_schedule(demo: &mut Demo<'_, '_>) -> Result<()> {
             (date, effective)
         }
     };
-    let one = StaffUnits::new(Decimal::ONE);
+    let one = one_unit();
     let mut rows: Vec<(Id, Id, StaffUnits, Amount)> = Vec::new();
     for s in staff(demo)? {
         let card = demo.ctx.catalog_item_of(Employee::CODE, &s.employee)?;
@@ -350,6 +361,131 @@ pub(crate) fn take_slack(demo: &mut Demo<'_, '_>, date: NaiveDate) -> Result<(Am
     }
     Ok((pdfo, levy))
 }
+
+/// The annual main vacation of a working year (ст. 6 ч. 1 Закону «Про відпустки»): the demo
+/// employees have no other right.
+pub(crate) const ANNUAL_DAYS: i64 = 24;
+
+/// The rows of «Введення залишків відпусток» of `employee` hired on `hired`, on the day `on` of
+/// the opening balances: every working year that ended by it is used in full but for the last one
+/// with `left` days unused, and `used_now` days of the running one are used (ст. 6, 10, 11 Закону
+/// «Про відпустки»: the annual vacation is given every year). Without the rows the rights of the
+/// program count every working year since the hire as unused.
+pub(crate) fn vacation_used_before(
+    employee: Ref<Employee>,
+    hired: NaiveDate,
+    on: NaiveDate,
+    left: i64,
+    used_now: i64,
+) -> Result<Vec<VacationOpeningRow>> {
+    let mut rows = Vec::new();
+    let mut from = hired;
+    while from <= on {
+        let next = |d: NaiveDate| {
+            kernel::dates::checked_add_years(d, 1)
+                .ok_or_else(|| Error::internal("робочий рік поза календарем"))
+        };
+        let to = next(from)?;
+        let (days, note) = if to > on {
+            (
+                used_now,
+                "Використано в поточному робочому році до початку обліку",
+            )
+        } else if next(to)? > on {
+            (
+                ANNUAL_DAYS - left,
+                "Використано до початку обліку в програмі",
+            )
+        } else {
+            (ANNUAL_DAYS, "Використано до початку обліку в програмі")
+        };
+        if days > 0 {
+            rows.push(VacationOpeningRow {
+                employee,
+                kind: "ANNUAL".to_string(),
+                work_year: from,
+                days: kernel::FractionalDays::from(Days::new(-days)),
+                note: Some(note.to_string()),
+            });
+        }
+        from = to;
+    }
+    Ok(rows)
+}
+
+/// Posts «Введення залишків відпусток» of `rows` on the day of the opening balances (nothing
+/// without rows).
+pub(crate) fn post_vacation_opening(
+    demo: &mut Demo<'_, '_>,
+    on: NaiveDate,
+    rows: &[VacationOpeningRow],
+) -> Result<()> {
+    if rows.is_empty() {
+        return Ok(());
+    }
+    demo.post_commented(
+        VacationOpening::CODE,
+        on,
+        "Залишки відпусток на початок обліку за даними попередньої облікової системи",
+        Value::Object(Row::new()),
+        table(VacationOpeningTables::F.rows, rows),
+    )?;
+    Ok(())
+}
+
+/// Hands the warehouses `leaving` answers for over to another employee who works on the day after
+/// `on`, the day of the dismissal (the full material responsibility is of a person on the staff,
+/// ст. 135-1 КЗпП): a storekeeper of the volume layer when there is one, the sales manager of the
+/// story, anybody else. The card of a warehouse has one responsible person, the one now.
+pub(crate) fn hand_over_warehouses(
+    demo: &mut Demo<'_, '_>,
+    leaving: Id,
+    on: NaiveDate,
+) -> Result<()> {
+    let next = on
+        .succ_opt()
+        .ok_or_else(|| Error::internal("день після звільнення"))?;
+    let mut warehouses: Vec<(Id, String, Row)> = Vec::new();
+    for w in demo.ctx.read().catalog_items(Warehouse::CODE, None)? {
+        if w.data
+            .read(WarehouseData::F.responsible)?
+            .is_some_and(|r| r.id() == leaving)
+        {
+            warehouses.push((w.id, w.name, w.data));
+        }
+    }
+    if warehouses.is_empty() {
+        return Ok(());
+    }
+    let storekeeper = demo
+        .ctx
+        .catalog_by_code(engine::people::POSITION, STOREKEEPER)?
+        .map(|p| p.id);
+    let mut preferred: Vec<Id> = demo
+        .vol::<engine::demo::vol::VolStaff>()?
+        .into_iter()
+        .filter(|s| Some(s.position) == storekeeper && s.employee != leaving)
+        .map(|s| s.employee)
+        .collect();
+    preferred.extend(demo.find_ref("employee.manager"));
+    let new = engine::people::working_mvo(&demo.ctx.read(), &demo.org, &preferred, next)?;
+    for (id, name, mut data) in warehouses {
+        match new {
+            Some(mvo) => data.write(WarehouseData::F.responsible, mvo),
+            None => data.unset(WarehouseData::F.responsible),
+        };
+        save_card::<Warehouse>(demo, Some(id), None, &name, &data)?;
+    }
+    Ok(())
+}
+
+/// One unit of the staffing table: a person at the full rate.
+pub(crate) fn one_unit() -> StaffUnits {
+    StaffUnits::new(Decimal::ONE)
+}
+
+/// The code of the position «Комірник» of the templates.
+const STOREKEEPER: &str = "storekeeper";
 
 /// The employees of the volume layer (`vol.staff`; none with the volume off).
 pub(crate) fn volume_people(demo: &Demo<'_, '_>) -> Result<Vec<Id>> {

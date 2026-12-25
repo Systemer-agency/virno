@@ -286,6 +286,7 @@ fn by_rate(
                 | VatEventKind::ExemptUse
                 | VatEventKind::AssetLiquidation
                 | VatEventKind::DocumentCredit
+                | VatEventKind::PayableWriteOff
                 | VatEventKind::AgentHeld,
             )
             | None => {}

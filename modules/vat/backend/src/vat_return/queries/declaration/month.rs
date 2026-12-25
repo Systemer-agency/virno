@@ -187,7 +187,7 @@ pub fn carry_into(
     if let Some(rev) = filed.for_carry(prev) {
         let r21 = rev.vat(&L21);
         let layers =
-            crate::vat_return::domain::layers::from_forms(filed.annexes_of(prev, D2_FORMS, true));
+            crate::vat_return::domain::layers::from_forms(filed.annexes_of(prev, D2_FORMS, true))?;
         let sum: Amount = layers.iter().map(|l| l.carry).sum();
         let incomplete = (round(sum) - r21).abs() > Amount::from_int(1);
         return Ok((r21, layers, incomplete));

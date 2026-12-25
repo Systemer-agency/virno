@@ -49,9 +49,7 @@ pub struct ChoiceLinksCalculate;
 /// record (its fields are references, and each list the picker reads checks its own access). For a
 /// form that does not parse, the handler answers 1001.
 fn form_access(_: &ReadCtx<'_>, params: &serde_json::Value) -> Result<Vec<PermCode>> {
-    let form = params
-        .get("form")
-        .and_then(serde_json::Value::as_str)
+    let form = crate::platform::api::access::check::text_param(params, "form")?
         .and_then(ChoiceForm::parse);
     Ok(match form {
         Some(ChoiceForm::Document(t)) => vec![PermCode::document(&t, DocAction::Read)],

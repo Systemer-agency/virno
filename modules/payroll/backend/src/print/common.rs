@@ -292,7 +292,9 @@ impl Category {
             | Method::Gph
             | Method::Overtime
             | Method::Night
+            | Method::Evening
             | Method::Weekend
+            | Method::Allowance
             | Method::AverageOther
             | Method::Severance
             | Method::Idle

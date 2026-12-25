@@ -61,6 +61,72 @@ fn fee_expense(
 /// with VAT and its VAT.
 type PriceChange = (Ref<ConsignmentTransfer>, Option<VatRate>, Amount, Amount);
 
+/// The money the agent paid above the goods transferred to it, whose VAT the payments booked (Дт 643
+/// Кт 641, «ПДВ авансу»).
+struct PaidAhead {
+    /// The money not taken yet, with VAT.
+    gross: Amount,
+    /// Its VAT on 643 not taken yet.
+    held: Amount,
+    /// The VAT taken by the increases of the price.
+    taken: Amount,
+}
+
+impl PaidAhead {
+    fn read(
+        ctx: &PostingCtx<'_>,
+        doc: &Document,
+        agent: &crate::documents::common::Agent,
+        payer: bool,
+    ) -> Result<Self> {
+        let mut ahead = PaidAhead {
+            gross: Amount::ZERO,
+            held: Amount::ZERO,
+            taken: Amount::ZERO,
+        };
+        if !payer {
+            return Ok(ahead);
+        }
+        let before = kernel::MomentBound::Before(doc.moment());
+        let (counterparty, contract) = (agent.counterparty.id(), agent.contract.id());
+        ahead.held = engine::vat::balance_kind::kind_balance(
+            ctx,
+            &doc.org,
+            &counterparty.to_string(),
+            &contract.to_string(),
+            engine::vat::Kind643::Advance,
+            before,
+        )?
+        .max_of(Amount::ZERO);
+        if ahead.held.is_positive() {
+            ahead.gross = engine::vat::liability::first_event_advance(
+                ctx,
+                &doc.org,
+                (
+                    &counterparty,
+                    &contract,
+                    engine::settlements::invoice_key(ctx, doc, agent.counterparty)?,
+                ),
+                before,
+            )?;
+        }
+        Ok(ahead)
+    }
+
+    /// Takes an increase `gross` with the VAT `vat`: the VAT that the money of the agent bore.
+    fn take(&mut self, gross: Amount, vat: Amount, vat_in: impl Fn(Amount) -> Amount) -> Amount {
+        let part = gross.min_of(self.gross);
+        if !part.is_positive() {
+            return Amount::ZERO;
+        }
+        let covered = if part == gross { vat } else { vat_in(part) }.min_of(self.held);
+        self.gross -= part;
+        self.held -= covered;
+        self.taken += covered;
+        covered
+    }
+}
+
 pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> {
     let h = ConsignmentReportHeader::read(&doc.header)?;
     let goods = ConsignmentReportTables::read(&doc.tables)?.goods;
@@ -97,6 +163,9 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
     let mut increase: Vec<PriceChange> = Vec::new();
     let mut decrease: Vec<PriceChange> = Vec::new();
     let mut min_base = ByRate::new();
+    // The money of the agent above the transferred goods was a first event on its date (п. 187.1 «а»
+    // ПКУ): an increase of the price takes it first, and only the rest is a new liability.
+    let mut paid_ahead = PaidAhead::read(ctx, doc, &agent, payer)?;
     for l in &lines {
         let mut line_increase = Amount::ZERO;
         let item = ctx.catalog_item_of(Item::CODE, &l.item.id())?;
@@ -168,7 +237,8 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
                     &mut decrease
                 };
                 if diff.is_positive() {
-                    line_increase += vat;
+                    line_increase +=
+                        vat - paid_ahead.take(diff, vat, |g| Prices::vat_in(&vat_rates, g, l.rate));
                 }
                 target.push((t.transfer, l.rate, diff.abs(), vat));
             }
@@ -197,6 +267,21 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
                 set.entry(e);
             }
         }
+    }
+    // The VAT of the agent's money that the increase took becomes «товари в комісіонера», which the
+    // entries of the proceeds close.
+    if let Some(e) = engine::vat::balance_kind::transition(
+        ctx,
+        [Some(parties[0].to_string()), Some(parties[1].to_string())],
+        engine::vat::Kind643::Advance,
+        engine::vat::Kind643::Consignment,
+        paid_ahead.taken,
+        format!(
+            "ПДВ авансу комісіонера — на збільшення ціни проданих товарів, {}",
+            doc.number
+        ),
+    )? {
+        set.entry(e);
     }
     // The advance of the agent covers the proceeds first (Інструкція № 291, субрах. 681).
     let balance =

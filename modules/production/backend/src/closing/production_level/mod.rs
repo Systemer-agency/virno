@@ -298,6 +298,7 @@ impl LevelStep {
                     div.move23(p, &Some(articles.defects.to_string()), *n, true);
                 }
             }
+            div.above_norm_to_sales(read, &mut out)?;
             div.run(read, &articles, &mut attrs, &mut out)?;
         }
         let mut written = Within::new();

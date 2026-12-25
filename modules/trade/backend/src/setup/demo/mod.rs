@@ -182,23 +182,21 @@ pub(crate) fn leave_incoming(demo: &mut Demo<'_, '_>, doc: Id, kind: &str) -> Re
     demo.push_handover(&engine::demo::IncomingInvoice {
         doc,
         kind: kind.to_string(),
-        number: None,
         date: None,
     })
 }
 
-/// Leaves the volume receipt `doc` for the VAT part, with the number and date of its supplier's tax
-/// invoice ([`engine::demo::IncomingInvoice`]).
-pub(crate) fn leave_numbered_incoming(
+/// Leaves the receipt `doc` of the volume with the date of its supplier's tax invoice for the VAT
+/// part ([`engine::demo::IncomingInvoice`]). The number of the tax invoice is the supplier's own,
+/// not the one of the consignment note: the VAT part gives it.
+pub(crate) fn leave_dated_incoming(
     demo: &mut Demo<'_, '_>,
     doc: Id,
-    number: &str,
     date: NaiveDate,
 ) -> Result<()> {
     demo.push_handover(&engine::demo::IncomingInvoice {
         doc,
         kind: "vol".to_string(),
-        number: Some(number.to_string()),
         date: Some(date),
     })
 }

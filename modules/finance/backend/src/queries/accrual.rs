@@ -1,6 +1,6 @@
 //! Interest accrual: what each interest period still lacks up to a given day (its target by the
 //! timeline minus what `finance.accrual` already has), and the entries and movements that post it
-//! (Дт 951/952 Кт 684 by [`accrual_accounts`], Дт 373 Кт 732). The closing step `finance.interest`,
+//! (Дт 951/952 Кт 684 by [`accrual_accounts`], Дт 373 Кт 732 / 733). The closing step `finance.interest`,
 //! the payments of the `DebtSettlement` port and the contract state share it.
 
 use chrono::NaiveDate;

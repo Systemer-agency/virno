@@ -17,29 +17,36 @@
 //! pointing to it in `sourceDocument` (or `sourceDocuments`) is skipped with a reason.
 //!
 //! Special cases:
-//! * **export** (contract `vatMode = export` or a nonresident buyer; п. 187.1, пп. 195.1.1 ПКУ): a
-//!   tax invoice of type 07 at the zero rate `0_export` (код 901), dated with the customs
+//! * **export** (contract `vatMode = export`, whatever the residence of the buyer; a nonresident
+//!   under another contract — [`nonresident`]; п. 187.1, пп. 195.1.1 ПКУ):
+//!   the tax invoice of type 07 at the zero rate `0_export` (код 901), dated with the customs
 //!   declaration; prepayments give none (see [`crate::invoices::queries::first_event`]);
-//! * **retail** (`retail.sales_report`; п. 201.4 ПКУ, п. 12, 14, 17 Порядку № 1307): one tax
-//!   invoice of type 11 per day for all Z-reports of the day (per organization, per store or per
-//!   Z-report: the module of the Z-report picks the group by its policy,
-//!   `engine::vat::daily_invoice`), and a separate one for exempt supplies; a return of an earlier
-//!   day is adjusted against the invoice of the sale day (`attrs.saleDate`);
-//! * **minimum base** (event `min_base`, п. 188.1 ПКУ): a tax invoice of type 15 for the excess of
-//!   the purchase price over the price of supply, with the payer itself as the recipient;
-//! * **conditional supply** (event `conditional`, п. 198.5 ПКУ): one consolidated tax invoice of
-//!   type 13 dated the last day of the month;
-//! * **refund of a prepayment past the term** (п. 192.1 абз. 2, п. 198.5 ПКУ): one consolidated tax
-//!   invoice of type 13 «на себе» dated the last day of the month ([`refund_self`]);
+//! * **retail** (`retail.sales_report`; п. 201.4 ПКУ, п. 12, 14, 17 Порядку № 1307): one
+//!   tax invoice of type 11 per day (per organization, per store or per Z-report — the group the
+//!   module of the Z-report tells by its policy, `engine::vat::daily_invoice`) for all Z-reports
+//!   of the day, a separate one for exempt supplies; a return of an earlier day is adjusted
+//!   against the invoice of the day of the sale (`attrs.saleDate`);
+//! * **minimum base** (event `min_base`, п. 188.1 ПКУ): a tax invoice of type 15 for the
+//!   excess of the purchase price over the price of supply, the payer is its recipient;
+//! * **conditional supply** (event `conditional`, п. 198.5 ПКУ): one consolidated tax
+//!   invoice of type 13 dated with the last day of the month;
+//! * **the units an advance paid for** (пп. «е» п. 201.1 ПКУ, from 01.01.2027): the adjustment
+//!   with the code 104 and no change of the sums that names the VIN codes or IMEI of the shipment in
+//!   the tax invoice on its advance ([`advance_units`]);
+//! * **refund of a prepayment past the term** (п. 192.1 абз. 2, п. 198.5 ПКУ): one
+//!   consolidated tax invoice of type 13 «на себе» dated with the last day of the month
+//!   ([`refund_self`]);
 //! * **annual recalculation of the share** (п. 199.4 ПКУ, `crate::vat_return::share_recalc`): an
 //!   adjustment to every consolidated tax invoice of type 08 code 2 of the recalculation, dated
 //!   with the recalculation.
 
 mod adjustments;
+mod advance_units;
 mod continuous;
 mod draft;
 mod lookup;
 mod nonresident;
+pub(crate) mod partial;
 mod rate_change;
 mod refund_self;
 mod retail;
@@ -53,7 +60,7 @@ pub(crate) use adjustments::{pending_adjustment_for, pending_decreases};
 pub use draft::{draft_for_source, rows_for_document, rows_for_part};
 pub(crate) use lookup::{
     decrease_order, exempt_part_pending, existing_for, kept, posted_of_contract,
-    special_invoices_for, tax_invoice_sources,
+    special_invoices_for, special_invoices_of_month, tax_invoice_sources,
 };
 
 use engine::prelude::*;
@@ -67,8 +74,9 @@ use draft::invoice_draft;
 use lookup::reason_type_for;
 use retail::{RetailKey, split_retail};
 
-use crate::invoices::documents::TAX_INVOICE;
 use crate::invoices::documents::rows::{InvoiceRow, ROWS};
+use crate::invoices::documents::tax_adjustment::TaxAdjustmentHeader;
+use crate::invoices::documents::{TAX_ADJUSTMENT, TAX_INVOICE};
 use crate::invoices::queries::first_event::{self, ContractKey, Direction, Step};
 use crate::model::reasons::ReasonType;
 use crate::model::sources::is_retail_report;
@@ -215,7 +223,51 @@ struct Generator<'c, 'a> {
 
 impl Generator<'_, '_> {
     fn save(&mut self, doc: Document) -> Result<()> {
-        let saved = self.ctx.save_document(doc, self.post)?;
+        // A tax invoice of the daily totals without the codes of its units is not posted: the run
+        // keeps it as a draft and says what to fill, the other documents are posted.
+        let without_codes =
+            crate::invoices::documents::unit_codes::daily_without_codes(self.ctx, &doc)?;
+        // An adjustment is posted after its tax invoice (the check of its form), so one to a draft
+        // stays a draft too: a run never fails for the invoice somebody has yet to complete.
+        let to_draft = if doc.doc_type == TAX_ADJUSTMENT {
+            match doc.header.read(TaxAdjustmentHeader::F.tax_invoice)? {
+                Some(ti) => self.ctx.document_opt(&ti.id())?.filter(|d| !d.is_posted()),
+                None => None,
+            }
+        } else {
+            None
+        };
+        let saved = self.ctx.save_document(
+            doc,
+            self.post && without_codes.is_empty() && to_draft.is_none(),
+        )?;
+        if let Some(ti) = to_draft.filter(|_| self.post) {
+            self.result.warnings.put(Notice::new(
+                VatRunNotice::AdjustmentOfDraftInvoice,
+                format!(
+                    "РК {} від {} — чернетка: ПН {} від {}, яку він коригує, ще не проведено. Доповніть і проведіть ПН, потім проведіть розрахунок коригування",
+                    saved.number,
+                    crate::model::rates::ua_date(saved.date),
+                    ti.number,
+                    crate::model::rates::ua_date(ti.date)
+                ),
+            ));
+        }
+        if !without_codes.is_empty() {
+            self.result.warnings.put(Notice::new(
+                VatRunNotice::DailyTotalsWithoutUnitCodes,
+                format!(
+                    "ПН {} від {} за щоденними підсумками — чернетка: немає VIN-коду чи IMEI кожної проданої одиниці (рядки {}), а без них її не проводять (пп. «е» п. 201.1 ПКУ, з 01.01.2027). Впишіть коди в «VIN / IMEI» рядка Z-звіту, позначте чернетку на вилучення й сформуйте ПН ще раз або впишіть їх у рядку ПН",
+                    saved.number,
+                    crate::model::rates::ua_date(saved.date),
+                    without_codes
+                        .iter()
+                        .map(|(i, _, _)| (i + 1).to_string())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ),
+            ));
+        }
         if saved.doc_type == TAX_INVOICE {
             self.invoices.push(saved.id);
         }
@@ -242,6 +294,12 @@ impl Generator<'_, '_> {
                     &saved,
                 )?);
             }
+            w.extend(crate::invoices::documents::unit_codes::imei_warnings(
+                &self.ctx.read(),
+                &saved,
+            )?);
+            // The adjustment that names the units of an advance: not confirmed by the ДПС.
+            w.extend(crate::invoices::documents::unit_codes::unconfirmed_adjustment(&saved)?);
             w
         };
         // Adds the notices of the saved document's form, each with its code and prefixed with the
@@ -332,8 +390,6 @@ impl Generator<'_, '_> {
         part: Amount,
         correct: Id,
     ) -> Result<()> {
-        use crate::invoices::documents::TAX_ADJUSTMENT;
-        use crate::invoices::documents::tax_adjustment::TaxAdjustmentHeader;
         use crate::model::codes::{AdjustmentKind, AdjustmentReason};
         let total = lookup::total_of(invoice)?;
         if part != total {
@@ -547,9 +603,11 @@ pub fn generate(ctx: &mut WriteCtx<'_>, org: &Id, period: Period, post: bool) ->
                 }
                 g.adjustments(key, step)?;
             }
-            // A shipment that offsets an advance at a rate other than that of its goods gets the
-            // adjustment with the code 104 of the tax invoice on that advance.
+            // A shipment that offsets an advance: the adjustment that names the units the advance
+            // paid for in its tax invoice, and — of an advance at another rate than the goods — the
+            // adjustment with the code 104 of the rate.
             if !delta.is_negative() && step.group.has(first_event::EventKind::Shipment) {
+                g.advance_units(key, step, &steps)?;
                 g.rate_change(key, step, offsetting[i].take())?;
             }
         }

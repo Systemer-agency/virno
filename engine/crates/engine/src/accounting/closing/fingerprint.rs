@@ -875,9 +875,9 @@ pub fn stalenesses(
     Ok(out)
 }
 
-/// Whether any organization in the database has a closed month with a used norm whose value changed
-/// on a date the month read it on ([`months_with_changed_norms`]).
-pub fn any_month_with_changed_norms(ctx: &ReadCtx<'_>) -> Result<bool> {
+/// Whether any organization in the database has a closed month the program itself made stale
+/// ([`changed_by_the_program`]).
+pub fn any_month_changed_by_the_program(ctx: &ReadCtx<'_>) -> Result<bool> {
     let orgs: Vec<Id> = {
         let mut stmt = ctx.conn().prepare_cached(
             "SELECT DISTINCT org_id FROM pri_core_closing_periods WHERE state = ?1 ORDER BY 1",
@@ -886,7 +886,32 @@ pub fn any_month_with_changed_norms(ctx: &ReadCtx<'_>) -> Result<bool> {
             .collect::<rusqlite::Result<_>>()?
     };
     for org in orgs {
-        if !months_with_changed_norms(ctx, &org)?.is_empty() {
+        if changed_by_the_program(ctx, &org)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Whether an upgrade alone made a closed month of `org` stale: a norm it used changed its value
+/// ([`months_with_changed_norms`]), or the closing steps have other versions than the month was
+/// closed with ([`version_changes`]: a corrected, a new or a removed step). It reads a few rows per
+/// month, not the ledger.
+pub fn changed_by_the_program(ctx: &ReadCtx<'_>, org: &Id) -> Result<bool> {
+    if !months_with_changed_norms(ctx, org)?.is_empty() {
+        return Ok(true);
+    }
+    let mut stmt = ctx.conn().prepare_cached(
+        "SELECT DISTINCT versions FROM pri_core_closing_periods
+          WHERE org_id = ?1 AND state = ?2 AND versions IS NOT NULL",
+    )?;
+    let kept: Vec<String> = stmt
+        .query_map(rusqlite::params![org, ClosingState::Closed.sql()], |r| {
+            r.get(0)
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    for versions in kept {
+        if !version_changes(ctx.app(), &versions)?.is_empty() {
             return Ok(true);
         }
     }

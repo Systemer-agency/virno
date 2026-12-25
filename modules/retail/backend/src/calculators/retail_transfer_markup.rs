@@ -15,6 +15,12 @@
 //! So 282 of the item is always the sale value, and a back-dated change of the cost on the
 //! wholesale warehouse rewrites the markup automatically.
 //!
+//! A transfer beyond the stock of the wholesale warehouse is valued provisionally; the receipt that
+//! covers the shortage corrects the cost at its own date (НП(С)БО 6 п. 6–8). The markup follows by
+//! the same dates: the row of the transfer keeps the markup of its provisional cost, each
+//! correction gets a row of its own (Dt 282 Ct 285 or Dt 946 Ct 282 by the difference, a red
+//! storno for a decrease), so 282 is the sale value on any date.
+//!
 //! The source differs from the closing step `retail.markup` on purpose: the step's average
 //! percentage must exclude the step's own entries but keep the markup of the receipts.
 
@@ -40,6 +46,12 @@ engine::calculator_kind!(
 pub const TRANSFER_MARKUP: &str =
     <RetailTransferMarkup as engine::platform::ledger::calc::CalculatorKind>::CODE;
 
+/// The correction of the cost by a receipt that covers the shortage of the transfer changes the
+/// markup at the date of the receipt. Formerly the markup of the transfer itself was rewritten.
+pub const MARKUP_BY_COVER_DATE: engine::rule_start::ChangedRule = engine::rule_start::ChangedRule {
+    code: "retail.markup_by_cover_date",
+};
+
 /// See the module documentation.
 pub struct TransferMarkup;
 
@@ -52,7 +64,7 @@ impl Calculator for TransferMarkup {
     /// run is checked against them.
     fn reads(&self) -> engine::Reads {
         engine::Reads {
-            info: &["accounting_policy"],
+            info: &["accounting_policy", engine::rule_start::RULE_START],
             cards: &[],
             posted_cards: &["expense_item", "retail.store"],
             tables: &[],
@@ -116,6 +128,12 @@ impl Calculator for TransferMarkup {
                 *slot = *moment;
             }
         }
+        if dirty.is_empty() {
+            return Ok(());
+        }
+        // Read once, and only when a transfer into a store is found: most changes of the stock are
+        // of other warehouses.
+        let mut former: Option<Option<chrono::NaiveDate>> = None;
         for ((wh, item), from) in dirty {
             let requests = tx.read().costing_requests(
                 org,
@@ -127,7 +145,15 @@ impl Calculator for TransferMarkup {
                 if acc::GOODS_IN_RETAIL.is(&req.request.dr_account)
                     && let Some(attrs) = transfer_attrs(&req)?
                 {
-                    write_markup(tx, org, &req, &attrs)?;
+                    let former = match former {
+                        Some(last) => last,
+                        None => *former.insert(engine::rule_start::fixed_through(
+                            &tx.read(),
+                            org,
+                            &MARKUP_BY_COVER_DATE,
+                        )?),
+                    };
+                    write_markup(tx, org, &req, &attrs, former)?;
                 }
             }
         }
@@ -152,24 +178,45 @@ fn transfer_attrs(req: &StoredCostingRequest) -> Result<Option<TransferAttrs>> {
         })
 }
 
+/// The cost of the transfer row by date: at the transfer, then after each correction of it.
+/// Corrections within the days `former` of the former rule belong to the transfer itself.
+fn costs_by_moment(
+    costing: &[StoredGlEntry],
+    at: Moment,
+    former: Option<chrono::NaiveDate>,
+) -> BTreeMap<Moment, Amount> {
+    let mut out = BTreeMap::from([(at, Amount::ZERO)]);
+    for e in costing {
+        let own = former.is_some_and(|last| e.moment.date <= last);
+        *out.entry(if own { at } else { e.moment })
+            .or_insert(Amount::ZERO) += e.entry.amount;
+    }
+    out
+}
+
+/// The markup (282/285) and the write-down (946/282) of goods of the sale value `sale` and `cost`.
+fn split(sale: Amount, cost: Amount) -> (Amount, Amount) {
+    let markup = sale - cost;
+    (markup.max(Amount::ZERO), (-markup).max(Amount::ZERO))
+}
+
 /// Rewrites the markup entries of one transfer row.
 fn write_markup(
     tx: &mut DerivedTx<'_, '_>,
     org: &Id,
     req: &StoredCostingRequest,
     attrs: &TransferAttrs,
+    former: Option<chrono::NaiveDate>,
 ) -> Result<()> {
     let line = req.request.line_no;
     tx.delete_gl_entries(&req.recorder_id, Some(line))?;
     let read = tx.read();
-    let sale = attrs.sale;
     let store = Store::load(
         &read,
         org,
         &attrs.store,
         crate::documents::common::store_field_name(),
     )?;
-    let policy = RetailPolicy::for_org(&read, org, req.moment.date)?;
     let costing: Vec<StoredGlEntry> = read
         .gl_entries(&EntryQuery {
             org: Some(*org),
@@ -180,32 +227,58 @@ fn write_markup(
         .into_iter()
         .filter(|e| e.line_no == line)
         .collect();
-    let cost: Amount = costing.iter().map(|e| e.entry.amount).sum();
     // A store without item accounting keeps 282 by amount only, so the transfer asks the costing
     // for no quantity on the debit (`attrs.debitQty: false`).
     let item = Some(Ref::<Item>::new(req.request.item));
-    let markup = sale - cost;
-    let content = format!(
-        "Торгова націнка на товари, передані в магазин «{}»",
-        store.name
-    );
-    let entry = if markup.is_negative() {
-        let expense = read.require_catalog_by_code(ExpenseItem::CODE, WRITEDOWN_ITEM)?;
-        acc::entry(
-            acc::INVENTORY_IMPAIRMENT.with(Some(Ref::<ExpenseItem>::new(expense.id))),
-            s282(&store, item),
-            -markup,
-        )
-        .content(format!(
-            "Роздрібна ціна нижча за собівартість: уцінка до ціни продажу (НП(С)БО 9 п. 25), «{}»",
-            store.name
-        ))
-    } else {
-        acc::entry(s282(&store, item), s285(&store, &policy, item), markup).content(content)
-    };
-    let entry = entry.line(line).at(req.moment);
+    let mut entries = Vec::new();
+    let mut cost = Amount::ZERO;
+    let mut booked = (Amount::ZERO, Amount::ZERO);
+    for (at, change) in costs_by_moment(&costing, req.moment, former) {
+        let correction = at != req.moment;
+        let policy = RetailPolicy::for_org(&read, org, at.date)?;
+        cost += change;
+        let due = split(attrs.sale, cost);
+        let (markup, writedown) = (due.0 - booked.0, due.1 - booked.1);
+        booked = due;
+        if !writedown.is_zero() {
+            let expense = read.require_catalog_by_code(ExpenseItem::CODE, WRITEDOWN_ITEM)?;
+            let what = if correction {
+                "Коригування собівартості переданих товарів, списаних понад залишок"
+            } else {
+                "Роздрібна ціна нижча за собівартість"
+            };
+            entries.push(
+                acc::entry(
+                    acc::INVENTORY_IMPAIRMENT.with(Some(Ref::<ExpenseItem>::new(expense.id))),
+                    s282(&store, item),
+                    writedown,
+                )
+                .content(format!(
+                    "{what}: уцінка до ціни продажу (НП(С)БО 9 п. 25), «{}»",
+                    store.name
+                ))
+                .line(line)
+                .at(at),
+            );
+        }
+        if !markup.is_zero() || (!correction && writedown.is_zero()) {
+            let what = if correction {
+                "Коригування торгової націнки: надходження змінило собівартість товарів, переданих понад залишок у магазин"
+            } else {
+                "Торгова націнка на товари, передані в магазин"
+            };
+            entries.push(
+                acc::entry(s282(&store, item), s285(&store, &policy, item), markup)
+                    .content(format!("{what} «{}»", store.name))
+                    .line(line)
+                    .at(at),
+            );
+        }
+    }
     let chart = tx.chart()?;
     let rec = req.recorder();
-    tx.insert_gl_entry(&rec, &entry, &chart)?;
+    for entry in &entries {
+        tx.insert_gl_entry(&rec, entry, &chart)?;
+    }
     Ok(())
 }

@@ -220,3 +220,43 @@ async fn health_names_the_meta_hash_once_warmed() {
         "the hash of the engine"
     );
 }
+
+/// Uncompressed answers do not hold copies of the document: however many wait for slow clients, the
+/// kept bytes are in the memory once.
+#[test]
+fn answers_that_wait_to_be_sent_share_the_kept_bytes() {
+    let dir = data_dir();
+    let state = empty_app_mode(dir.path());
+    let calls: Vec<Value> = (1..=4)
+        .map(|id| call(id, "rpc.discover", json!({})))
+        .collect();
+    let message = Value::Array(calls).to_string();
+    let runtime = crate::without_session::runtime();
+    let answer = || {
+        let req = Request::builder()
+            .method("POST")
+            .uri("/rpc")
+            .header("content-type", "application/json")
+            .body(Body::from(message.clone()))
+            .unwrap();
+        runtime
+            .block_on(router(state.clone()).oneshot(req))
+            .unwrap()
+            .into_body()
+    };
+    let read = |body: Body| runtime.block_on(body.collect()).unwrap().to_bytes();
+    let first = read(answer());
+    let parsed: Value = serde_json::from_slice(&first).unwrap();
+    assert!(parsed[3]["result"]["methods"].is_array());
+    let (waiting, peak) =
+        engine::testing::peak_memory_of(|| (0..30).map(|_| answer()).collect::<Vec<_>>());
+    eprintln!("answer {} KiB, 30 of them: {peak:?}", first.len() / 1024);
+    assert!(peak.is_none_or(|p| p < 100 * 1024 * 1024), "{peak:?}");
+    for body in waiting {
+        assert_eq!(
+            axum::body::HttpBody::size_hint(&body).exact(),
+            u64::try_from(first.len()).ok()
+        );
+        assert_eq!(read(body), first);
+    }
+}

@@ -4,6 +4,7 @@
 //! [`crate::payroll::interim`]). The monthly payroll adds these amounts to the month's income and
 //! charges ESV on them.
 
+mod contractor;
 pub mod model;
 pub mod rights;
 pub mod print {
@@ -204,6 +205,9 @@ impl DocumentType for Vacation {
         match phase {
             Phase::Edit => {}
             Phase::Commit | Phase::Withdraw => return Ok(()),
+        }
+        if let Some(e) = contractor::no_right(ctx, doc)? {
+            out.notice(Notice::on(N::VacationOfContractor, e));
         }
         if doc_is_paid(doc)? {
             out.notices(interim::stale_warning(ctx, doc)?);
@@ -618,6 +622,12 @@ impl DocInvariants for Vacation {
         errors: &mut Vec<FieldError>,
     ) -> Result<()> {
         doc.strict_problems()?;
+        if let Some(e) = contractor::no_right(ctx, &doc.doc)?
+            && !contractor::posted_before(ctx, &doc.doc)?
+        {
+            errors.push(e);
+            return Ok(());
+        }
         check_absence(ctx, &doc.doc, errors, true)?;
         // Under ст. 6 Закону «Про відпустки» and ст. 12 Закону № 2136-IX (martial law), the annual
         // main vacation is 24 calendar days per working year.

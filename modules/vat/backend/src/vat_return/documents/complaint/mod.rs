@@ -44,6 +44,8 @@ pub mod print;
 
 pub use model::{Complaint, ComplaintHeader, ComplaintKind, ComplaintRow, ComplaintTables};
 
+use std::collections::BTreeMap;
+
 use chrono::Duration;
 use engine::ModuleBuilder;
 use engine::core_catalogs::CounterpartyData;
@@ -53,7 +55,9 @@ use engine::prelude::*;
 use engine::typed::{AnyDocRef, DocDraft, DocInvariants, FieldSet, Kind, Ref, TableId, TypedRow};
 
 use crate::domain::rules::DeadlineRules;
-use crate::invoices::documents::incoming_tax_invoice::IncomingTaxInvoiceHeader;
+use crate::invoices::documents::incoming_tax_invoice::{
+    self, IncomingTaxInvoiceHeader, RegistrationState,
+};
 use crate::invoices::documents::{INCOMING, TAX_ADJUSTMENT};
 use crate::invoices::queries::first_event::{self, Direction};
 use crate::invoices::registers::erpn::{self, Submitted};
@@ -261,6 +265,12 @@ pub fn uncovered_purchases(
     except: &AnyDocRef,
 ) -> Result<Vec<UncoveredPurchase>> {
     let claimed = already_claimed(ctx, org, except)?;
+    let mut suspended = Vec::new();
+    for w in incoming_tax_invoice::waiting(ctx, org, on, on)? {
+        if w.state == RegistrationState::Suspended {
+            suspended.extend(incoming_tax_invoice::waiting_source(ctx, &w)?);
+        }
+    }
     let mut out = Vec::new();
     for (key, _, registered) in
         crate::control::queries::ratios::credit_at_risk(ctx, org, Period::of(on))?
@@ -288,7 +298,14 @@ pub fn uncovered_purchases(
             let open = delta - part;
             let date = step.group.moment.date;
             let deadline = DeadlineRules::load(ctx, date)?.deadline(date);
-            if !open.is_positive() || claimed.contains(&step.group.recorder) || deadline >= on {
+            // The application does not apply to a tax invoice whose registration is suspended
+            // («крім податкових накладних/розрахунків коригування, реєстрація яких зупинена»,
+            // п. 201.10 ПКУ).
+            if !open.is_positive()
+                || claimed.contains(&step.group.recorder)
+                || suspended.contains(&step.group.recorder)
+                || deadline >= on
+            {
                 continue;
             }
             let right_until = last_day_of_right(ctx, org, deadline)?;
@@ -326,13 +343,26 @@ pub fn candidates(
         Ok(last_day_of_right(ctx, org, deadline)?.is_none_or(|last| on <= last))
     };
     let mut out: Vec<Candidate> = Vec::new();
+    // The numbers of the tax invoices that the supplier gave but did not register.
+    let mut numbers = BTreeMap::new();
+    for w in incoming_tax_invoice::waiting(ctx, org, on, on)? {
+        if let (Some(source), Some(number)) = (
+            incoming_tax_invoice::waiting_source(ctx, &w)?,
+            w.doc
+                .header
+                .read(IncomingTaxInvoiceHeader::F.supplier_number)?,
+        ) {
+            numbers.insert(source, number);
+        }
+    }
     // Purchases without a registered incoming tax invoice after the supplier's deadline.
     for u in uncovered_purchases(ctx, org, on, except)? {
         out.push(Candidate {
             kind: ComplaintKind::TaxInvoice,
             counterparty: u.key.counterparty,
             date: u.date,
-            number: String::new(),
+            // saturate: a purchase whose tax invoice is not in the books has no number
+            number: numbers.remove(&u.recorder).unwrap_or_default(),
             base: u.open - u.vat,
             vat: u.vat,
             description: format!(

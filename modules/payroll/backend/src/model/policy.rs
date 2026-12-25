@@ -132,13 +132,13 @@ pub const PAY_TERMS_LABEL: &str = "Умови оплати праці, прий�
 /// The note of the appendix: what its clauses are (КЗпП ст. 97 ч. 2: the conditions of pay are
 /// set by the collective agreement).
 pub const PAY_TERMS_NOTE: &str = "Додаток довідковий. Наведені умови оплати праці встановлено колективним договором або іншим актом підприємства (КЗпП, ст. 97 ч. 2) і застосовуються в розрахунку заробітної плати; елементами облікової політики вони не є.";
-/// The one switch for whether the order on the accounting policy prints the appendix with the
-/// conditions of pay. As it is set now, the order itself has three clauses of the payroll section:
-/// the vacation reserve, its percent and the account of civil contracts. The night-work percent,
-/// the pay for idle time and the union dues go to the appendix. The other options, such as the
-/// indexation of an incomplete month, the method a bonus enters the average with and the depth of
-/// the recalculation, are not printed. `false` leaves the appendix out of the order. Every option
-/// keeps its number either way: the number is a property of the option, not of the printed form.
+/// Whether the order on the accounting policy prints the appendix with the conditions of pay: one
+/// switch. The working variant: the order itself has four clauses of the payroll section — the
+/// vacation reserve, its percent, the account of civil contracts; the night-work percent, the pay
+/// for idle time and the union dues go to the appendix; the indexation of an incomplete month, the
+/// method a bonus enters the average with and the depth of the recalculation are not printed.
+/// `false` leaves the appendix out of the order. Every option keeps its number either way: the
+/// number is a property of the option, not of the printed form.
 pub const PAY_TERMS_IN_ORDER: bool = true;
 
 /// What clause 9.1 says when the vacation reserve is off: the provision for vacations is an
@@ -223,10 +223,37 @@ pub enum GphSettlementAccount {
     OtherCreditors,
 }
 
-/// The `payroll` section of the accounting policy: every field is an option of the policy form of
-/// its class, read by one reader ([`PayrollPolicy::from_policy`]). The elements of the accounting
-/// policy are clauses 9.1–9.3 of the order; the conditions of pay and the calculation procedures
-/// are clauses of its appendix ([`PAY_TERMS_SECTION`], [`clauses`]).
+/// The account of class 8 of the fees under civil-law contracts with persons who are not
+/// entrepreneurs (the scheme «Класи 8 і 9»): НП(С)БО 16 and Інструкція № 291 do not name the
+/// element of such a contract, the enterprise judges its nature. 811 — the works that enter the
+/// basic wage fund (Інструкція № 5 п. 2.1.8); 816 — the other payments of the element; 84 — the
+/// contract is a purchase of services, not a pay for work.
+#[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GphCostAccount {
+    #[value(code = "811", label = "811 — оплата праці")]
+    Salaries,
+    #[value(code = "816", label = "816 — інші витрати на оплату праці")]
+    OtherLabor,
+    #[value(code = "84", label = "84 — придбані послуги")]
+    OtherOperating,
+}
+
+impl GphCostAccount {
+    /// The account as the element of the entry ([`engine::costs::Class8Element`]).
+    pub fn element(self) -> engine::costs::Class8Element {
+        use engine::costs::Class8Element as E;
+        match self {
+            GphCostAccount::Salaries => E::Salaries,
+            GphCostAccount::OtherLabor => E::OtherLabor,
+            GphCostAccount::OtherOperating => E::OtherOperating,
+        }
+    }
+}
+
+/// The section `payroll` of the accounting policy: every field is an option of the
+/// policy form of its class, read by one reader ([`PayrollPolicy::from_policy`]). The elements
+/// of the accounting policy are clauses 9.1–9.4 of the order; the conditions of pay and the
+/// procedures of the calculation are clauses of its appendix ([`PAY_TERMS_SECTION`], [`clauses`]).
 #[derive(DocFields, PolicySection, Debug, Clone, PartialEq)]
 #[policy(section = "payroll", check = PayrollPolicy::problems, retired = RETIRED)]
 pub struct PayrollPolicy {
@@ -268,6 +295,17 @@ pub struct PayrollPolicy {
     )]
     #[option(org_setting)]
     pub night_percent: Option<Percent>,
+    /// Extra pay for evening hours, % of the hourly rate: the law sets none (ст. 108 КЗпП is about
+    /// the night), a collective or another agreement may (ст. 97 КЗпП, ст. 9 Закону № 3356-XII);
+    /// left blank — no extra pay. A condition of pay, printed in the appendix.
+    #[field(
+        label = "Доплата за вечірні години, %",
+        ctor = decimal,
+        range(0, 100),
+        hint = "Порожньо — доплати немає: закон її не встановлює. Ставку беруть з колективного договору або угоди, у сфері дії якої підприємство (Генеральна угода на 2019–2021 роки — 20 % за багатозмінного режиму; її чинність перевірте)"
+    )]
+    #[option(org_setting)]
+    pub evening_percent: Option<Percent>,
     /// Settlement account of the fees under civil-law contracts (ЦПД): 663 or
     /// 685.
     #[field(
@@ -276,6 +314,15 @@ pub struct PayrollPolicy {
     )]
     #[option(element)]
     pub gph_settlement_account: GphSettlementAccount,
+    /// The account of class 8 of the fees under civil-law contracts ([`GphCostAccount`]); a gig
+    /// contract does not read it.
+    #[field(
+        label = "Клас 8 для винагород за ЦПД",
+        default_value(json!(GphCostAccount::Salaries.code())),
+        hint = "За схеми «Класи 8 і 9». 84 — лише якщо договір є придбанням послуг, а не оплатою праці: рядок 2520 ф. № 2 замість 2505"
+    )]
+    #[option(element)]
+    pub gph_cost_account: GphCostAccount,
     /// PROPORTIONAL by default. The norm admits both readings (it is a policy option), so ACTUAL
     /// remains a choice. An internal calculation procedure.
     #[field(
@@ -343,10 +390,10 @@ pub struct PayrollPolicy {
     pub idle_pay_percent: Option<Percent>,
 }
 
-/// The clauses of the section: the elements of the accounting policy are clauses 9.1–9.3 of the
-/// order, the conditions of pay are clauses 13.1–13.3 of its appendix ([`PAY_TERMS_SECTION`]), and
-/// the calculation procedures keep their numbers 13.4–13.7 there. The numbers are permanent (the
-/// lock of the clause numbers); a new option takes the next one of its section.
+/// The clauses of the section: the elements of the accounting policy are clauses 9.1–9.4 of the
+/// order; the conditions of pay — clauses 13.1–13.3 of its appendix ([`PAY_TERMS_SECTION`]); the
+/// procedures of the calculation keep their numbers 13.4–13.7 there. The numbers are permanent
+/// (the lock of the clause numbers), a new option takes the next one of its section.
 ///
 /// Norms: КЗпП ст. 108 and ст. 113 ч. 1 and Закон № 1045-XIV ст. 42 ч. 3 are checked against the
 /// primary sources.
@@ -379,12 +426,25 @@ pub fn clauses(_group: Option<&str>, o: FieldMeta) -> PolicyEntry {
             .printed_in_appendix()
             .norm_verified("КЗпП", "ст. 108", 2026, 11, 4)
             .into()
+    } else if name == f.evening_percent.name() {
+        // ч. 1–2 — the conditions of pay, the extra pays are of the collective agreement
+        o.clause(8)
+            .of_section(PAY_TERMS_SECTION)
+            .printed_in_appendix()
+            .norm_verified("КЗпП", "ст. 97 ч. 1–2", 2026, 11, 4)
+            .into()
     } else if name == f.gph_settlement_account.name() {
         // Account 66 covers «працівникам, які належать як до облікового, так і до необлікового
         // складу», 663 covers payments outside the wage fund, and 685 covers operations not
         // provided for on the other subaccounts of account 68 (redaction of 23.12.2025).
         o.clause(3)
             .norm_verified("Інструкція № 291", "субрахунки 663, 685", 2025, 12, 23)
+            .into()
+    } else if name == f.gph_cost_account.name() {
+        // 811 — «основної заробітної плати персоналу», 816 — інші витрати на оплату праці,
+        // 84 — «вартість робіт, послуг сторонніх підприємств» (redaction of 23.12.2025)
+        o.clause(4)
+            .norm_verified("Інструкція № 291", "рахунки 81, 84", 2025, 12, 23)
             .into()
     } else if name == f.indexation_partial_month.name() {
         // п. 2 gives the income indexed, п. 4 абз. 2 indexes it within the subsistence minimum, and

@@ -9,16 +9,18 @@
 //! | [`BudgetPayee`] | mod-localtax (the payee of a local tax; the field, check and movement belong to its extension of [`TaxPaymentBank`]) | mod-cash (`cash.bank_payment` «Сплата податків і зборів») |
 //! | [`CostingProvider`] (the stock service, [`crate::accounting::stock`]) | mod-inventory | mod-production, mod-retail, mod-inventory (the cost estimate of document rows) |
 //! | [`RetailPricing`] (the stock service) | mod-retail | mod-trade (a receipt into a shop at sale prices), mod-inventory (shops are rejected) |
-//! | [`AssetUsage`] | mod-assets | mod-localtax (the closing step: disposed assets of the tax objects) |
+//! | [`AssetUsage`] | mod-assets | mod-localtax (the closing step: disposed assets of the tax objects), mod-fop (the depreciation of a leased object of an entrepreneur) |
+//! | [`LeasedAssets`] | mod-finance | mod-fop (the same: which objects are held under a finance lease) |
 //! | [`ImportVat`] | mod-trade | mod-vat (line 11 of the VAT return, ΣМитн of the limit of the VAT account) |
 //! | [`AssignedAdvances`] | mod-trade (the assignments of the right to the goods of an advance) | mod-vat (an incoming tax invoice registered after an assignment in the locked period charges its liabilities of п. 198.5 ПКУ and warns) |
 //! | [`AccountableDeadlines`] | mod-cash | mod-closing (the days an accountable sum is overdue, for the reserve for doubtful debts) |
 //! | [`InvoicePayments`] | mod-cash | mod-trade (the signal and the report «Рахунки покупцям без оплати») |
-//! | [`AssetDisposals`] | mod-assets | mod-finance (the disposal of a finance-leased object returned to the lessor) |
-//! | [`AssetTaxes`] | mod-assets | mod-closing (the depreciation tax differences, the deferred tax, the appendix АМ by tax group) |
-//! | [`VatReturn`] | mod-vat | mod-closing (the report «Декларація з ПДВ», the amounts of a closed month) |
-//! | [`IssuedTaxInvoices`] | mod-vat | mod-retail (the type 11 tax invoices in the Z-report journal) |
-//! | [`PurchaseTaxInvoices`] | mod-vat | mod-trade (`trade.supplier_return`: warnings about an adjustment to an old tax invoice, п. 192.1 абз. 2 ПКУ), mod-cash (the same on a refund of a prepayment, `SUPPLIER_REFUND`); mod-trade and mod-inventory through [`crate::accounting::vat::compensated`] (goods whose input VAT was compensated at the purchase: an exempt sale or a transfer to a charity does not charge the liabilities of п. 198.5 ПКУ again) |
+//! | [`AssetDisposals`] | mod-assets | mod-finance (the return of the object of a finance lease to the lessor: its disposal) |
+//! | [`AssetTaxCost`] | mod-assets | mod-vat (the compensating liabilities of п. 199.1 ПКУ of a purchase of assets: a part of their initial cost, НП(С)БО 7 п. 8) |
+//! | [`AssetTaxes`] | mod-assets | mod-closing (the tax differences of depreciation, the deferred tax, the appendix АМ by tax group) |
+//! | [`VatReturn`] | mod-vat | mod-closing (the report «Декларація з ПДВ», the figures of a closed month) |
+//! | [`IssuedTaxInvoices`] | mod-vat | mod-retail (the tax invoices of type 11 in the journal of the Z-reports) |
+//! | [`PurchaseTaxInvoices`] | mod-vat | mod-trade (`trade.supplier_return`: the warnings on an adjustment to an old tax invoice, п. 192.1 абз. 2 ПКУ), mod-cash (the same on a refund of a prepayment, `SUPPLIER_REFUND`); mod-trade and mod-inventory through [`crate::accounting::vat::compensated`] (the goods whose input VAT was compensated at the purchase: an exempt sale, a transfer to a charity charge no liabilities of п. 198.5 ПКУ again) |
 //! | [`WagePayments`] | mod-payroll | mod-cash (the period of the PDFO, the military levy and the ESV in the purpose of a tax payment) |
 //! | [`PersonIncome`] | mod-finance (the document «Нарахування дивідендів»); the core (purchases of movable property from natural persons, [`crate::movable_sale::income`], ознака 105) | mod-payroll (annex 4ДФ, ознаки 109, 105; the rule `payroll.reports_match_ledger`) |
 //! | [`DividendPayments`] | mod-finance | mod-closing (the tax on withdrawn capital «на підставі» a payment of dividends, its base before the taxes withheld; the rule `closing.dividends_paid_capital_tax`) |
@@ -40,6 +42,7 @@
 
 pub mod accountable_deadlines;
 pub mod asset_disposals;
+pub mod asset_tax_cost;
 pub mod asset_taxes;
 pub mod asset_usage;
 pub mod assigned_advances;
@@ -49,6 +52,7 @@ pub mod debt_settlement;
 pub mod import_vat;
 pub mod income_statement;
 pub mod invoice_payments;
+pub mod leased_assets;
 pub mod natural_loss;
 pub mod overhead;
 pub mod person_income;
@@ -65,11 +69,12 @@ pub mod wip_count;
 
 pub use accountable_deadlines::{AccountableDeadlines, AdvanceDeadline};
 pub use asset_disposals::{AssetDisposalRequest, AssetDisposals, DisposedAsset};
+pub use asset_tax_cost::{AcquiredAsset, AssetTaxCost, CapitalizedTax, TaxPart};
 pub use asset_taxes::{
     AssetTaxBase, AssetTaxes, DepreciationDifferences, RevaluationDifferences, ReversalExcess,
     TaxGroupFigures,
 };
-pub use asset_usage::{AssetState, AssetUsage};
+pub use asset_usage::{AssetState, AssetUsage, EntrepreneurAsset, EntrepreneurGroup};
 pub use assigned_advances::{
     ASSIGNMENT_ATTR, AdvanceCredit, AssignedAdvanceCharge, AssignedAdvances,
 };
@@ -84,6 +89,7 @@ pub use debt_settlement::{
 pub use import_vat::{ImportVat, ImportVatMove};
 pub use income_statement::{IncomeStatementTotals, IncomeTotals};
 pub use invoice_payments::InvoicePayments;
+pub use leased_assets::LeasedAssets;
 pub use natural_loss::{LossBase, LossNorm, NaturalLossNorms};
 pub use overhead::OverheadDistributor;
 pub use person_income::{
@@ -162,6 +168,9 @@ port!(dyn CostingProvider, One, "costing_provider");
 port!(dyn RetailPricing, Optional, "retail_pricing");
 // surface: extension point AssetUsage: the usage of an organization's fixed assets
 port!(dyn AssetUsage, Optional, "asset_usage");
+// surface: extension point LeasedAssets: the objects under a finance lease (mod-finance provides,
+// mod-fop reads for the depreciation of an entrepreneur); module-to-module edges are forbidden
+port!(dyn LeasedAssets, Optional, "leased_assets");
 // surface: extension point ImportVat: the VAT an organization paid at customs
 port!(dyn ImportVat, Many, "import_vat");
 // surface: the assignments of the right to the goods of an advance belong to mod-trade, and the
@@ -169,6 +178,9 @@ port!(dyn ImportVat, Many, "import_vat");
 // the registration charges its liabilities of п. 198.5 ПКУ (the analogue of `vat::locked_pending`);
 // module-to-module edges are forbidden
 port!(dyn AssignedAdvances, Optional, "assigned_advances");
+// surface: the taxes that join the initial cost of an asset after its receipt: mod-vat computes the
+// liabilities of п. 199.1 ПКУ, the cost belongs to mod-assets; module-to-module edges are forbidden
+port!(dyn AssetTaxCost, Optional, "asset_tax_cost");
 // surface: extension point AssetTaxes: the tax amounts of an organization's non-current assets
 port!(dyn AssetTaxes, Optional, "asset_taxes");
 // The disposal of a fixed asset by another module's document: mod-finance `requires` it (for the
@@ -318,8 +330,10 @@ pub(crate) fn declare(app: &mut CoreBuilder<'_>) {
         .point::<dyn CostingProvider>()
         .point::<dyn RetailPricing>()
         .point::<dyn AssetUsage>()
+        .point::<dyn LeasedAssets>()
         .point::<dyn ImportVat>()
         .point::<dyn AssignedAdvances>()
+        .point::<dyn AssetTaxCost>()
         .point::<dyn AssetTaxes>()
         .point::<dyn AssetDisposals>()
         .point::<dyn AccountableDeadlines>()

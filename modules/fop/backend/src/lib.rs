@@ -89,6 +89,8 @@ impl Module for FopModule {
             // limits, п. 291.4 ПКУ) when the payroll module provides them; without it there are no
             // long absences to leave out (`queries::staff`).
             .uses::<dyn engine::ports::Staffing>()
+            .uses::<dyn engine::ports::AssetUsage>()
+            .uses::<dyn engine::ports::LeasedAssets>()
     }
 
     fn register(&self, m: &mut ModuleBuilder<'_>) {

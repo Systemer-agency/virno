@@ -9,7 +9,8 @@ use engine::seeding::ensure_catalog_item;
 use engine::typed::{Body, Kind};
 
 use crate::model::items::{
-    ACQUIRING_FEE_ITEM, NATURAL_LOSS_ITEM, PAYMENT_AGENT_FEE_ITEM, RECOVERY_ITEM, SURPLUS_ITEM,
+    ACQUIRING_FEE_ITEM, CASH_ROUNDING_ITEM, NATURAL_LOSS_ITEM, PAYMENT_AGENT_FEE_ITEM,
+    RECOVERY_ITEM, SURPLUS_ITEM,
 };
 use crate::model::nonpayer::{ensure_contract, nonpayer};
 
@@ -57,12 +58,14 @@ pub fn predefined() -> impl Iterator<Item = (&'static str, &'static str)> {
     EXPENSE_ITEMS
         .iter()
         .map(|(code, ..)| *code)
-        .chain([PAYMENT_AGENT_FEE_ITEM])
+        .chain([PAYMENT_AGENT_FEE_ITEM, CASH_ROUNDING_ITEM])
         .map(|code| (ExpenseItem::CODE, code))
         .chain(
             INCOME_ITEMS
                 .iter()
-                .map(|(code, ..)| (IncomeItem::CODE, *code)),
+                .map(|(code, ..)| *code)
+                .chain([CASH_ROUNDING_ITEM])
+                .map(|code| (IncomeItem::CODE, code)),
         )
         // «Неплатник» and the contract «Роздрібна торгівля», which the first retail document
         // creates (`model::nonpayer`), are found by their codes, so their codes must not change.
@@ -94,6 +97,37 @@ pub fn seed_payment_agent_fee(ctx: &mut WriteCtx<'_>) -> Result<()> {
         PAYMENT_AGENT_FEE_ITEM,
         "Комісія платіжних агентів і служб доставки",
         data.into(),
+    )?;
+    Ok(())
+}
+
+/// The seeder `retail.cash_rounding`: the items of the rounding of cash in the checks, an expense
+/// (949) and an income (719) one. A seeder of its own, as [`seed_payment_agent_fee`].
+pub fn seed_cash_rounding(ctx: &mut WriteCtx<'_>) -> Result<()> {
+    const NAME: &str = "Заокруглення готівки в чеках";
+    let expense = Body::new()
+        .set(
+            ExpenseItemData::F.account,
+            acc::OTHER_OPERATING_EXPENSE_ITEMS.account(),
+        )
+        .set(ExpenseItemData::F.kind, ExpenseKind::Other);
+    ensure_catalog_item(
+        ctx,
+        ExpenseItem::CODE,
+        CASH_ROUNDING_ITEM,
+        NAME,
+        expense.into(),
+    )?;
+    let income = Body::new().set(
+        IncomeItemData::F.account,
+        acc::OTHER_OPERATING_INCOME_ITEMS.account(),
+    );
+    ensure_catalog_item(
+        ctx,
+        IncomeItem::CODE,
+        CASH_ROUNDING_ITEM,
+        NAME,
+        income.into(),
     )?;
     Ok(())
 }

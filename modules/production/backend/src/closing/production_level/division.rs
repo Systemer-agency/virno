@@ -12,6 +12,7 @@ use engine::prelude::*;
 use engine::typed::Kind;
 use kernel::Exact;
 
+use crate::closing::production_defects::excess_account;
 use crate::closing::{Articles, link_card_23, money};
 use crate::documents::allocation_base_input::BasePurpose;
 use crate::domain::calc::{Sub, shares};
@@ -106,6 +107,47 @@ impl<'a> Division<'a> {
         self.step_a(ctx, attrs, out)?;
         self.step_b(ctx, articles, attrs, out)?;
         self.step_c(ctx, articles, attrs, out)
+    }
+
+    /// The materials marked «понад норму» in the requisitions leave the costs of their product
+    /// before anything is allocated or valued: Дт 901 (903 — a division of services) Кт 23
+    /// [article, division, product] (НП(С)БО 16 п. 11). They are no part of the direct costs the
+    /// overhead is distributed by either (unverified: the standard does not name the base).
+    pub(super) fn above_norm_to_sales(
+        &mut self,
+        ctx: &ReadCtx<'_>,
+        out: &mut StepOutcome,
+    ) -> Result<()> {
+        let data = self.data;
+        for ((division, product, article), amount) in &data.above_norm {
+            if division != self.d {
+                continue;
+            }
+            let chart = self.chart(ctx)?;
+            let name = product
+                .as_deref()
+                .map(|p| ctx.names().get(p))
+                // saturate: a key without a product shows blank
+                .unwrap_or_default();
+            let mut entry = GlEntry::between(
+                excess_account(data, self.s),
+                acc::PRODUCTION.account(),
+                *amount,
+            )
+            .cr_by_kind(
+                &chart,
+                crate::domain::calc::sub_ids(&self.subs23(article, product))?,
+            )
+            .content(format!(
+                "Матеріали понад норму «{name}» — до собівартості реалізації"
+            ));
+            if let Some(p) = product {
+                entry = entry.dr_subs([p.clone()]);
+            }
+            out.movements.entry(entry);
+            self.move23(product, article, -*amount, true);
+        }
+        Ok(())
     }
 
     /// The debit turnover of a product, summed over the articles whose costing article matches.

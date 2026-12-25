@@ -1,7 +1,8 @@
 //! Posting of «Коригування реалізації»: a price decrease (Dt 704 Ct 361, Dt 643 Ct 704, an
 //! overpayment credited as an advance, the exchange difference of a currency debt, `settlements`
-//! (−), `vat_events` (out, `RETURN`)) or an increase (Dt 361 Ct 70x, Dt 70x Ct 643, `settlements`
-//! (+), `vat_events` (out, `PRICE_INCREASE`)); see the type's documentation.
+//! (−), `vat_events` (out, `RETURN`)) or an increase (Dt 361 Ct 70x, Dt 681 Ct 361 for the buyer's
+//! advance it takes, Dt 70x Ct 643 for the VAT of that advance and Ct 641 for the rest,
+//! `settlements` (+), `vat_events` (out, `PRICE_INCREASE`)); see the type's documentation.
 
 use engine::prelude::*;
 use engine::typed::{Account, Currencies, TypedRow, doc_in};
@@ -14,16 +15,19 @@ use super::model::{
 };
 use crate::documents::codes::SALES_ADJUSTMENT;
 use crate::documents::common::{
-    Deal, DocumentValuation, Line, SettlementMove, Side, UahFigures, VatEvents, VatMode,
-    assign_uah, deal_balance, doc_vat_mode, effective_rate_of, load_deal, return_excess_in,
-    settles_at_rate, valued, with_cur,
+    BuyerAdvance, Deal, DocumentValuation, Line, SettlementMove, Side, UahFigures, VatEvents,
+    VatMode, assign_uah, close_buyer_advance, deal_balance, doc_vat_mode, document_valuation,
+    effective_rate_of, load_deal, offset_advance_valued, return_excess_in, settles_at_rate, valued,
+    with_cur,
 };
 use crate::model::items::Resolver;
 use engine::fx::deal_rate_on;
 
 /// The changed lines of an adjustment priced in its contract's currency and in hryvnias at the rate
-/// of its date (`increase` means a price increase). Posting books this valuation and the form shows
-/// the same one (`common::put_uah_vat`), computed over the bounded reads.
+/// of its date (`increase` means a price increase). An increase is a supply: the part the buyer's
+/// advance covers is at the hryvnias of the advance (П(С)БО 21 п. 6), as in a sale. Posting books
+/// this valuation and the form shows the same one (`common::put_uah_vat`), computed over the
+/// bounded reads.
 pub(crate) struct Valuation {
     deal: Deal,
     mode: VatMode,
@@ -31,7 +35,7 @@ pub(crate) struct Valuation {
     vat_rates: engine::vat::VatRates,
     lines: Vec<Change>,
     total_cur: CurAmount,
-    total_uah: Amount,
+    v: DocumentValuation,
 }
 
 pub(crate) fn valuation(
@@ -45,7 +49,15 @@ pub(crate) fn valuation(
     let vat_rates = engine::vat::VatRates::on(ctx, doc.date)?;
     let mut lines = change_lines(ctx, doc, mode, rate.currency(), increase)?;
     let total_cur = CurAmount::sum(rate.currency(), lines.iter().map(|c| c.line.cur_total()))?;
-    let v = DocumentValuation::at_rate(total_cur, &rate)?;
+    let v = if increase {
+        document_valuation(
+            deal_balance(ctx, doc, &deal, Side::Customer)?,
+            total_cur,
+            &rate,
+        )?
+    } else {
+        DocumentValuation::at_rate(total_cur, &rate)?
+    };
     {
         let mut all: Vec<&mut Line> = lines.iter_mut().map(|c| &mut c.line).collect();
         assign_uah(&vat_rates, &mut all, &v, mode)?;
@@ -57,7 +69,7 @@ pub(crate) fn valuation(
         vat_rates,
         lines,
         total_cur,
-        total_uah: v.total_uah,
+        v,
     })
 }
 
@@ -85,7 +97,7 @@ pub(crate) fn uah_figures(ctx: &dyn engine::BoundedReads, doc: &Document) -> Res
     let increase = is_increase(doc)?;
     let val = valuation(ctx, doc, increase)?;
     Ok(UahFigures {
-        debt: (!val.total_cur.is_zero()).then_some(val.total_uah),
+        debt: (!val.total_cur.is_zero()).then_some(val.v.total_uah),
         events: books_events(ctx, doc, increase)?.then(|| change_events(&val.lines)),
     })
 }
@@ -101,8 +113,9 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
         vat_rates,
         lines,
         total_cur,
-        total_uah,
+        v,
     } = valuation(ctx, doc, false)?;
+    let total_uah = v.total_uah;
     let sale = doc.header.read_req(SalesAdjustmentHeader::F.sale)?.id();
     let res = Resolver::for_posting(ctx)?;
     let acc = res.trade();
@@ -129,16 +142,24 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
             &engine::vat::balance_kind::kind_id(ctx, engine::vat::Kind643::Advance)?,
         ))
     };
+    // The difference of the equivalent of the price is an expense (949), not a deduction of the
+    // revenue.
+    let difference = super::equivalent::is_difference(&doc.header)?
+        .then(|| super::equivalent::loss(ctx))
+        .transpose()?;
     let mut set = MovementSet::new();
     let events = change_events(&lines);
     let mut vat_total = Amount::ZERO;
     for c in &lines {
         let l = &c.line;
         let accounts = res.accounts(ctx, &l.item)?;
-        let subs = res.subs(l.item);
+        let mut subs = res.subs(l.item);
         // Discounts on sales revenue (70x) go to 704 «Вирахування з доходу»; revenue of
         // other current assets (712) is reduced directly (Інструкція № 291, рахунки 70, 71).
-        let reduce = if accounts.sales_revenue() {
+        let reduce = if let Some((account, item)) = &difference {
+            replace_sub(&mut subs, *item);
+            account.clone()
+        } else if accounts.sales_revenue() {
             acc.sales_returns.clone()
         } else {
             Account::parse(&accounts.revenue, &chart)?
@@ -148,7 +169,12 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
                 .dr_by_kind(&chart, &subs)
                 .cr_subs(parties)
                 .content(format!(
-                    "Коригування реалізації (зменшення ціни), {}",
+                    "{}, {}",
+                    if difference.is_some() {
+                        EQUIVALENT_DIFFERENCE
+                    } else {
+                        "Коригування реалізації (зменшення ціни)"
+                    },
                     doc.number
                 )),
             false,
@@ -278,15 +304,18 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
     Ok(set)
 }
 
-/// Posting of an increase of the price: Dt 361 (362) Ct 70x the increase with VAT, Dt 70x Ct 643
-/// its VAT, `settlements` (+), `vat_events` (out, `PRICE_INCREASE`).
+/// Posting of an increase of the price: Dt 361 (362) Ct 70x the increase with VAT, Dt 681 Ct 361
+/// the buyer's advance it takes, `settlements` (+), `vat_events` (out, `PRICE_INCREASE`). The buyer
+/// may pay the difference before the document is entered (or earlier on the same day): that payment
+/// is an advance with its liability Dt 643 Ct 641, so the increase closes the VAT of the advance
+/// (Dt 70x Ct 643) and charges on 641 only the VAT of the rest, as a sale does
+/// ([`close_buyer_advance`]).
 fn post_increase(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> {
     let Valuation {
         deal,
         vat_rates,
         lines,
-        total_cur,
-        total_uah,
+        v,
         ..
     } = valuation(ctx, doc, true)?;
     let sale = doc.header.read_req(SalesAdjustmentHeader::F.sale)?.id();
@@ -295,43 +324,89 @@ fn post_increase(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> {
     let chart = ctx.chart()?;
     let receivable = Account::parse(acc.customer_account(deal.foreign_accounts()), &chart)?;
     let parties = [deal.counterparty, deal.contract];
+    // The difference of the equivalent of the price is other operating income (719), not revenue of
+    // the sale.
+    let difference = super::equivalent::is_difference(&doc.header)?
+        .then(|| super::equivalent::gain(ctx))
+        .transpose()?;
     let mut set = MovementSet::new();
     let events = change_events(&lines);
     let mut vat_total = Amount::ZERO;
     let tax = engine::vat::liability::vat_tax_id(ctx)?;
+    let payer = ctx.is_vat_payer(&doc.org, doc.date)?;
+    let line_vats: Vec<(&str, Amount, Amount)> = lines
+        .iter()
+        .map(|c| (c.line.rate.as_str(), c.line.uah.gross(), c.line.uah.vat))
+        .collect();
+    let BuyerAdvance {
+        covered,
+        subs: advance,
+    } = close_buyer_advance(
+        ctx,
+        doc,
+        &deal,
+        (&vat_rates, &v),
+        &line_vats,
+        payer,
+        &mut set,
+    )?;
+    let mut covered = covered.into_iter();
     for c in &lines {
         let l = &c.line;
         let accounts = res.accounts(ctx, &l.item)?;
-        let subs = res.subs(l.item);
-        let revenue = Account::parse(&accounts.revenue, &chart)?;
+        let mut subs = res.subs(l.item);
+        let revenue = if let Some((account, item)) = &difference {
+            replace_sub(&mut subs, *item);
+            account.clone()
+        } else {
+            Account::parse(&accounts.revenue, &chart)?
+        };
         set.entry(with_cur(
             GlEntry::between(receivable.clone(), revenue.clone(), l.uah.total)
                 .dr_subs(parties)
                 .cr_by_kind(&chart, &subs)
                 .content(format!(
-                    "Коригування реалізації (збільшення ціни), {}",
+                    "{}, {}",
+                    if difference.is_some() {
+                        EQUIVALENT_DIFFERENCE
+                    } else {
+                        "Коригування реалізації (збільшення ціни)"
+                    },
                     doc.number
                 )),
             true,
             l.cur_total(),
         ));
-        // The increase is a separate supply; its liability goes to 641.
-        set.entry(engine::vat::liability::direct(
+        // saturate: a line past those the advances covered has no covered VAT
+        let covered_vat = covered.next().unwrap_or_default();
+        for e in engine::vat::liability::supply(
             GlEntry::between(revenue, acc.vat_liability.clone(), l.uah.vat)
                 .dr_by_kind(&chart, &subs)
-                .cr_subs(parties)
+                .cr_subs(&advance)
                 .content(format!(
                     "Податкові зобов'язання з ПДВ за збільшенням ціни, {}",
                     doc.number
                 )),
+            covered_vat,
             tax.as_deref(),
-        ));
+        ) {
+            set.entry(e);
+        }
         vat_total += l.uah.vat;
+    }
+    if let Some(e) = offset_advance_valued(
+        Side::Customer,
+        &acc.settlements,
+        &deal,
+        v.offset,
+        format!("Залік авансу покупця, {}", doc.number),
+    ) {
+        set.entry(e);
     }
     set.movement(
         SettlementMove::of(&deal, Side::Customer)
             .sign(1)
-            .valued(valued(total_cur, total_uah))
+            .valued(v.valued())
             .vat(vat_total)
             .movement(),
     );
@@ -351,6 +426,15 @@ fn post_increase(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> {
         )?;
     }
     Ok(set)
+}
+
+/// The text of the entries of the difference of the equivalent of the price.
+const EQUIVALENT_DIFFERENCE: &str = "Різниця курсу еквівалента ціни на дату оплати";
+
+/// Puts the item of income or expense of the difference in the place of the one of the sale.
+fn replace_sub(subs: &mut Vec<(&'static str, Id)>, item: (&'static str, Id)) {
+    subs.retain(|(kind, _)| *kind != item.0);
+    subs.push(item);
 }
 
 /// A row of an adjustment: its item, the quantity and the price before and after, the rate.

@@ -40,6 +40,7 @@ use crate::directory::{CatalogDirectory, OpenPolicy};
 use crate::instance::{self, Acquire, InstanceInfo};
 use crate::paths::{self, DEFAULT_PORT, Layout, PORT_ATTEMPTS, Settings};
 use crate::profile::{LogFormat, ServerProfile, TrustedProxies};
+use crate::serve::{Limits, serve};
 use crate::services::Services;
 use crate::{
     AppState, Composition, OriginPolicy, ServerError, WebSource, desktop, logging, router,
@@ -98,6 +99,8 @@ pub struct AppPlan {
     pub admin_password: Option<crate::config::Secret>,
     /// The months closed again after an upgrade (`crate::upgrade`).
     pub reclose_after_update: bool,
+    /// What the clients may hold (`OBLIK_CONNECTIONS`, `OBLIK_CLIENT_CONNECTIONS`).
+    pub limits: Limits,
 }
 
 /// [`AppPlan`] of `opts`, `settings` and `env`; a value of the environment that cannot be read
@@ -189,6 +192,7 @@ pub fn app_plan(
         allow_origins,
         admin_password: crate::config::server_admin_password(env).map_err(bad)?,
         reclose_after_update,
+        limits: crate::config::connection_limits(env).map_err(bad)?,
     })
 }
 
@@ -373,13 +377,15 @@ pub fn run(opts: AppOptions, composition: &Composition) -> Result<Outcome, Serve
             });
         }
         let stop = state.clone();
-        axum::serve(
-            listener,
-            router(state.clone()).into_make_service_with_connect_info::<SocketAddr>(),
-        )
         // Browser tabs hold no connection open (they poll `changes.since`), so the first SIGTERM /
         // Ctrl+C stops the process once running requests are answered.
-        .with_graceful_shutdown(async move { stop_signal(&stop, stdin_closed).await })
+        serve(
+            listener,
+            router(state.clone()),
+            plan.limits,
+            state.services().server().trusted_proxies.clone(),
+            async move { stop_signal(&stop, stdin_closed).await },
+        )
         .await?;
         Ok::<(), ServerError>(())
     })?;
@@ -488,6 +494,8 @@ pub struct ServerOptions {
     /// The months closed again after an upgrade (`--reclose-after-update`,
     /// `OBLIK_RECLOSE_AFTER_UPDATE`; `crate::upgrade`).
     pub reclose_after_update: bool,
+    /// What the clients may hold (`OBLIK_CONNECTIONS`, `OBLIK_CLIENT_CONNECTIONS`).
+    pub limits: Limits,
 }
 
 /// What the state of a server is made of ([`server_state`]).
@@ -665,11 +673,13 @@ pub fn run_server(opts: ServerOptions, composition: &Composition) -> Result<(), 
         listener.set_nonblocking(true)?;
         let listener = tokio::net::TcpListener::from_std(listener)?;
         let stop = state.clone();
-        axum::serve(
+        serve(
             listener,
-            router(state.clone()).into_make_service_with_connect_info::<SocketAddr>(),
+            router(state.clone()),
+            opts.limits,
+            opts.trusted_proxies.clone(),
+            async move { stop_signal(&stop, None).await },
         )
-        .with_graceful_shutdown(async move { stop_signal(&stop, None).await })
         .await?;
         Ok::<(), ServerError>(())
     })?;

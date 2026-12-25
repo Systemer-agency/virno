@@ -1,9 +1,10 @@
-//! The invariants of «Митна декларація (імпорт)», checked on its structure
-//! (`engine::typed::DocInvariants`): the settlement account with the customs; the receipt (an
-//! import, posted, of the organization, not into a shop at sale prices, not later, its batch not
-//! issued before the declaration); the NBU rate; the rows and the uniqueness of the number. The
-//! pipeline runs them on posting together with the generic checks and reports all errors at once
-//! (1001).
+//! The invariants of «Митна декларація (імпорт)» on its structure (`engine::typed::DocInvariants`):
+//! the settlement account with the customs, the receipts of the rows (of one foreign contract; each
+//! an import, posted, of the organization, not in a shop at sale prices, not later, its batch not
+//! issued before the declaration), the NBU rate, the rows and the uniqueness of the number. The
+//! pipeline runs them on posting with the generic checks, every error at once (1001).
+
+use std::collections::BTreeMap;
 
 use engine::core_catalogs::ItemKind;
 use engine::kinds::{Item, Warehouse};
@@ -16,7 +17,7 @@ use super::{
     CustomsGoodsRow, DATE_FIELD, basis, customs_account, fx_rate, missing_rate_text,
 };
 use crate::documents::common::{GOODS, Side, collect, item_card, load_deal, no_rows, qty_by_item};
-use crate::documents::purchase_receipt::PurchaseReceipt;
+use crate::documents::purchase_receipt::{PurchaseReceipt, PurchaseReceiptHeader};
 use crate::ports::retail_pricing::sale_store;
 
 /// A declaration read as a draft.
@@ -61,25 +62,27 @@ impl DocInvariants for CustomsDeclaration {
                 h.contract.name(),
             ),
         )?;
-        let named = one_receipt(doc, errors);
-        let receipt = match named {
-            Some((_, id)) => ctx.document_opt(&id)?,
-            None => None,
-        };
-        match (&receipt, named) {
-            (Some(r), Some((row, _))) => {
-                check_receipt(ctx, doc, r, &receipt_path(row), errors)?;
-                check_rate(ctx, doc, r, errors)?;
-            }
-            (None, Some((row, _))) => {
+        let mut receipts: BTreeMap<Id, Document> = BTreeMap::new();
+        let mut first: Option<Document> = None;
+        for (row, id) in named_receipts(doc) {
+            let Some(r) = ctx.document_opt(&id)? else {
                 errors.push(FieldError::new(
                     receipt_path(row),
                     "Документ надходження не знайдено",
                 ));
+                continue;
+            };
+            check_receipt(ctx, doc, &r, &receipt_path(row), errors)?;
+            match &first {
+                None => {
+                    check_rate(ctx, doc, &r, errors)?;
+                    first = Some(r.clone());
+                }
+                Some(f) => check_one_contract(ctx, f, &r, row, errors)?,
             }
-            (Some(_) | None, None) => {}
+            receipts.insert(id, r);
         }
-        check_rows(ctx, doc, receipt.as_ref(), errors)?;
+        check_rows(ctx, doc, &receipts, errors)?;
         check_unique_number(ctx, doc, errors)?;
         Ok(())
     }
@@ -90,27 +93,53 @@ fn receipt_path(i: usize) -> String {
     format!("{GOODS}[{i}].{}", CustomsGoodsRow::F.receipt.name())
 }
 
-/// For now the rows of one declaration name one receipt. Returns the first row that names one, with
-/// that receipt; a row of another receipt is rejected (declaring the goods of several receipts can
-/// be added after the launch without a change of the format).
-fn one_receipt(doc: &Draft, errors: &mut Vec<FieldError>) -> Option<(usize, Id)> {
-    let mut first: Option<(usize, Id)> = None;
+/// The receipts the rows name, each once with its first row, in the order of the rows.
+fn named_receipts(doc: &Draft) -> Vec<(usize, Id)> {
+    let mut out: Vec<(usize, Id)> = Vec::new();
     for (i, row) in doc.tables.goods.iter().enumerate() {
-        let Some(r) = row.receipt else { continue };
-        match first {
-            None => first = Some((i, r.id())),
-            Some((j, id)) if id != r.id() => errors.push(FieldError::new(
-                receipt_path(i),
-                format!(
-                    "Рядок {}: товари іншого надходження, ніж у рядку {}. Митна декларація поки оформлює товари одного надходження — для товарів іншого надходження введіть окрему декларацію",
-                    i + 1,
-                    j + 1
-                ),
-            )),
-            Some(_) => {}
+        if let Some(r) = row.receipt
+            && !out.iter().any(|(_, id)| *id == r.id())
+        {
+            out.push((i, r.id()));
         }
     }
-    first
+    out
+}
+
+/// The receipts of one declaration are deliveries under one foreign contract: a declaration is
+/// filled in for a consignment moved «на підставі одного зовнішньоекономічного договору
+/// (контракту)» (Положення про митні декларації, постанова КМУ № 450, п. 17; Порядок № 651,
+/// п. 6.1).
+fn check_one_contract(
+    ctx: &dyn engine::BoundedReads,
+    first: &Document,
+    other: &Document,
+    row: usize,
+    errors: &mut Vec<FieldError>,
+) -> Result<()> {
+    if first.doc_type != PurchaseReceipt::CODE || other.doc_type != PurchaseReceipt::CODE {
+        // The wrong document is the error of its own row.
+        return Ok(());
+    }
+    let contract = PurchaseReceiptHeader::F.contract;
+    let (one, two) = (first.header.read(contract)?, other.header.read(contract)?);
+    if one == two {
+        return Ok(());
+    }
+    let name = |c: Option<Ref<engine::kinds::Contract>>| match c {
+        Some(c) => Ok::<_, Error>(format!("«{}»", ctx.repr(&c.to_string())?)),
+        None => Ok("без договору".to_string()),
+    };
+    errors.push(FieldError::new(
+        receipt_path(row),
+        format!(
+            "Рядок {}: надходження за договором {}, а декларація — за договором {}. Одна митна декларація — товари одного зовнішньоекономічного договору (Положення № 450, п. 17): для іншого договору введіть окрему декларацію",
+            row + 1,
+            name(two)?,
+            name(one)?
+        ),
+    ));
+    Ok(())
 }
 
 /// The error message for a rejected customs settlement account.
@@ -245,7 +274,13 @@ fn check_batch_not_issued(
 ) -> Result<()> {
     let doc = &draft.doc;
     let mut items: Vec<Ref<Item>> = Vec::new();
-    for item in draft.tables.goods.iter().filter_map(|r| r.item) {
+    // The rows of this receipt.
+    let rows = draft
+        .tables
+        .goods
+        .iter()
+        .filter(|r| r.receipt.is_some_and(|x| x.id() == receipt.id));
+    for item in rows.filter_map(|r| r.item) {
         if !items.contains(&item) {
             items.push(item);
         }
@@ -359,19 +394,19 @@ fn first_issue_beyond_other_stock(
 fn check_rows(
     ctx: &dyn engine::BoundedReads,
     doc: &Draft,
-    receipt: Option<&Document>,
+    receipts: &BTreeMap<Id, Document>,
     errors: &mut Vec<FieldError>,
 ) -> Result<()> {
-    let received = match receipt {
-        Some(r) if r.doc_type == PurchaseReceipt::CODE => Some(qty_by_item(r, GOODS)?),
-        Some(_) | None => None,
-    };
-    let receipt_title = match receipt {
-        Some(r) => ctx
-            .document_title(&r.id)?
-            .unwrap_or_else(|| r.number.clone()),
-        None => String::new(),
-    };
+    // What each receipt brought, with its title.
+    let mut received: BTreeMap<Id, (BTreeMap<Id, Qty>, String)> = BTreeMap::new();
+    for (id, r) in receipts {
+        if r.doc_type == PurchaseReceipt::CODE {
+            let title = ctx
+                .document_title(&r.id)?
+                .unwrap_or_else(|| r.number.clone());
+            received.insert(*id, (qty_by_item(r, GOODS)?, title));
+        }
+    }
     let (goods, g) = (CustomsDeclarationTables::F.goods, CustomsGoodsRow::F);
     for (i, row) in doc.tables.goods.iter().enumerate() {
         let invoice_value = row.invoice_value.map(|v| v.amount());
@@ -432,8 +467,9 @@ fn check_rows(
                     ctx.repr(&item.to_string())?
                 ),
             ));
-        } else if let Some(received) = &received
-            && !received.contains_key(&item.id())
+        } else if let Some((brought, receipt_title)) =
+            row.receipt.and_then(|r| received.get(&r.id()))
+            && !brought.contains_key(&item.id())
         {
             errors.push(goods.row_error(
                 i,

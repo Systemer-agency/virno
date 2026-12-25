@@ -3,7 +3,7 @@
 //! documents of: work on a day off, a payment at the average earnings, a suspension and the early
 //! resumption of another one, a military call-up, a compensation of the vacation of a called-up
 //! employee, a base month of indexation, a deduction order, a maternity leave, an act under a
-//! civil-law contract and the income of Дія Сіті specialists before the start of accounting, all in
+//! civil-law contract, a regular allowance and the income of Дія Сіті specialists before the start of accounting, all in
 //! December of the demo year on top of the demo organization. Each document has its own builder, so
 //! a failing one does not stop the others. Every call goes through the RPC methods the clients use
 //! (`catalog.list`, `catalog.save`, `doc.save`), with request bodies serialized from their structs.
@@ -19,10 +19,14 @@ use engine::accounting::people::employee::EmployeeData;
 use engine::kinds::{Counterparty, Employee};
 use engine::prelude::*;
 use engine::typed::{Body, Kind, Ref};
-use kernel::Hours;
+use kernel::{Hours, Percent};
 use rust_decimal_macros::dec;
 use serde::Serialize;
 
+use crate::hr::documents::allowance_order::{
+    AllowanceLine, AllowanceOperation, AllowanceOrder, AllowanceOrderHeader, AllowanceTables,
+};
+use crate::hr::documents::incentive_order::AccrualKindRef;
 use crate::hr::documents::military_call_up::{CallUpEvent, MilitaryCallUp, MilitaryCallUpHeader};
 use crate::hr::documents::suspension::{Suspension, SuspensionHeader, SuspensionInitiative};
 use crate::hr::documents::suspension_renewal::{SuspensionRenewal, SuspensionRenewalHeader};
@@ -50,13 +54,14 @@ use crate::payroll::documents::indexation_base::{
 use crate::payroll::documents::maternity_leave::{
     MaternityDuration, MaternityLeave, MaternityLeaveHeader,
 };
+use crate::payroll::model::catalogs::accrual_kind::{AccrualKindItem, kind_codes};
 use crate::payroll::model::catalogs::gph_contract::{GphContract, GphContractData};
 
 /// A builder of one sample document.
 type Builder = fn(&mut WriteCtx<'_>, Id, i32) -> Result<Id>;
 
 /// The builders by document type, in the order they are registered.
-const BUILDERS: [(&str, Builder); 11] = [
+const BUILDERS: [(&str, Builder); 12] = [
     (ExtraWork::CODE, extra_work),
     (AveragePayment::CODE, average_payment),
     (Suspension::CODE, suspension),
@@ -67,6 +72,7 @@ const BUILDERS: [(&str, Builder); 11] = [
     (DeductionOrder::CODE, deduction_order),
     (MaternityLeave::CODE, maternity_leave),
     (GphAct::CODE, gph_act),
+    (AllowanceOrder::CODE, allowance_order),
     (DiiaLimitOpening::CODE, diia_limit_opening),
 ];
 
@@ -452,6 +458,38 @@ fn deduction_order(ctx: &mut WriteCtx<'_>, org: Id, year: i32) -> Result<Id> {
         (org, december(year, 20)?),
         header,
         None,
+    )
+}
+
+/// An order on regular allowances (ст. 97 КЗпП): a percent of the salary until another order and a
+/// sum for a month with a last day, paid in full for an incomplete month.
+fn allowance_order(ctx: &mut WriteCtx<'_>, org: Id, year: i32) -> Result<Id> {
+    let kind = ctx
+        .catalog_by_code(AccrualKindItem::CODE, kind_codes::ALLOWANCE)?
+        .ok_or_else(|| Error::business("немає виду нарахування «Доплата (надбавка) за наказом»"))?;
+    let l = AllowanceLine::F;
+    let row = |emp: Ref<Employee>, from: Date| {
+        Body::new()
+            .set(l.employee, emp)
+            .set(l.operation, AllowanceOperation::Assign)
+            .set(l.accrual_kind, AccrualKindRef(kind.id))
+            .set(l.date_from, from)
+    };
+    let by_percent = row(employee(ctx, "Кравчук Денис")?, december(year, 1)?)
+        .set(l.percent, Percent::from_int(10));
+    let by_sum = row(employee(ctx, "Ткаченко Андрій")?, december(year, 8)?)
+        .set(l.amount, Amount::from_int(1_500))
+        .set(l.date_to, december(year, 31)?)
+        .set(l.full_month, true);
+    post(
+        ctx,
+        AllowanceOrder::CODE,
+        (org, december(year, 1)?),
+        Body::new().set(
+            AllowanceOrderHeader::F.basis,
+            "Положення про оплату праці, п. 4.2".to_string(),
+        ),
+        Some(Body::new().table(AllowanceTables::F.rows, [by_percent, by_sum])),
     )
 }
 

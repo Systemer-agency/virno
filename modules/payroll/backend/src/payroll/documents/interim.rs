@@ -489,7 +489,7 @@ pub fn retax(
     let rates = rates_of(ctx, doc)?;
     let mut rows = rows.to_vec();
     // A back-dated wage counts in the ESV base of the document's month.
-    crate::payroll::calc::assign_esv_months(&kinds, &mut rows, month_of(doc));
+    crate::payroll::calc::assign_esv_months(ctx, &doc.org, &kinds, &mut rows, month_of(doc))?;
     let mut taxes = compute_t(&kinds, &rates, &rows, ctx.explain())?;
     // Deductions under the writs are withheld from this payment (ст. 69 ч. 1, ст. 70 ч. 3 Закону
     // № 1404-VIII), and from the first half of the month too, which is a separate payment of wages

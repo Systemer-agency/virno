@@ -222,6 +222,27 @@ impl DocumentType for Dismissal {
         out.notices(crate::hr::documents::dismissal::validate::dismissal_warnings(ctx, doc)?);
         out.notices(crate::hr::documents::dismissal::rights::dismissal_rights_warnings(ctx, doc)?);
         let f = DismissalHeader::F;
+        // The payroll of the month is posted: the storno of the days granted in advance waits for
+        // that payroll calculated again.
+        if let (Some(date), Some(advance)) = (
+            doc.header.read(f.dismissal_date)?,
+            doc.header
+                .read(f.advance_vacation_days)?
+                .filter(|d| d.is_positive()),
+        ) && doc.header.read(f.no_advance_storno)? != Some(true)
+            && !doc
+                .header
+                .read(f.basis_code)?
+                .is_some_and(DismissalBasis::keeps_advance_vacation)
+        {
+            out.notices(crate::payroll::late_dismissal_notice(
+                ctx,
+                doc,
+                date,
+                &advance.format_ua(),
+                f.advance_vacation_days.name(),
+            )?);
+        }
         let days = unused_days(doc)?;
         // The base periods of the compensation and the severance reach months before the start of
         // accounting that have no earnings (Порядок № 100, п. 2).

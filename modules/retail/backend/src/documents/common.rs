@@ -66,6 +66,7 @@ pub fn s285(store: &Store, policy: &RetailPolicy, item: Option<Ref<Item>>) -> Si
 /// A costing request of `qty` of `item` issued from the warehouse `from` to the side `dr` (its
 /// account and subconto).
 pub fn cost_into(
+    stock: &engine::typed::Account,
     dr: Side,
     from: Ref<engine::kinds::Warehouse>,
     item: Ref<Item>,
@@ -73,7 +74,7 @@ pub fn cost_into(
 ) -> CostingRequest {
     let mut r = CostingRequest::of_stock(from, item, qty, dr.account().clone());
     r.dr_sub = dr.subs().clone();
-    r
+    r.cr_account(stock.code())
 }
 
 /// The scope over which an item's average percentage is computed in a store.
@@ -120,6 +121,15 @@ pub struct ItemInfo {
     pub packaged: bool,
 }
 
+/// Goods whose sale to a consumer bears the retail excise (ПКУ пп. 213.1.9): beer and alcoholic
+/// drinks, the headings 2203–2208 of УКТ ЗЕД (пп. 215.3.1, 215.3.10). Tobacco is not among them: its
+/// producer or importer pays the excise (пп. 212.1.17, 213.1.14).
+pub fn bears_retail_excise(uktzed: &str) -> bool {
+    ["2203", "2204", "2205", "2206", "2207", "2208"]
+        .iter()
+        .any(|heading| uktzed.trim_start().starts_with(heading))
+}
+
 pub fn item_info(ctx: &dyn engine::BoundedReads, item: Ref<Item>) -> Result<ItemInfo> {
     let it = ctx.catalog_item_of(Item::CODE, &item.id())?;
     let d = it.data_draft::<ItemData>().strict()?;
@@ -135,8 +145,44 @@ pub fn item_info(ctx: &dyn engine::BoundedReads, item: Ref<Item>) -> Result<Item
     })
 }
 
-/// Checks that a row's item can be kept in a store: it must be goods, not a group. Own products are
-/// not accepted yet; services are not kept in stock.
+impl ItemInfo {
+    /// Whether the item is an own product ([`is_own_product`]).
+    pub fn own_product(&self) -> bool {
+        is_own_product(self.kind)
+    }
+}
+
+/// Whether items of the kind are own products: in a store at sale prices they are kept on 282/285
+/// with the goods, their sale is that of finished products — 701 / 901, not 702 / 902 (Інструкція
+/// № 291, субрах. 282, 701, 901).
+pub fn is_own_product(kind: ItemKind) -> bool {
+    match kind {
+        ItemKind::Product | ItemKind::Semi => true,
+        ItemKind::Goods | ItemKind::Material | ItemKind::LowValue | ItemKind::Service => false,
+    }
+}
+
+/// The side of the cost of sales of an item of a store: 901 of an own product, 902 of goods (and
+/// of a sale without an item — a store by the sum).
+pub fn cost_of_sales(own_product: bool, item: Option<Ref<Item>>) -> Side {
+    if own_product {
+        acc::COST_OF_FINISHED_GOODS_SOLD.with(item)
+    } else {
+        acc::COST_OF_GOODS_SOLD.with(item)
+    }
+}
+
+/// [`cost_of_sales`] of an item by its card.
+pub fn cost_of_sales_of(ctx: &dyn engine::BoundedReads, item: Option<Ref<Item>>) -> Result<Side> {
+    let own = match item {
+        Some(i) => item_info(ctx, i)?.own_product(),
+        None => false,
+    };
+    Ok(cost_of_sales(own, item))
+}
+
+/// Checks that a row's item can be kept in a store: it must be goods or an own product, not a
+/// group. Services are not kept in stock.
 pub fn check_store_item(
     ctx: &dyn engine::BoundedReads,
     item: Ref<Item>,
@@ -161,7 +207,7 @@ pub fn check_store_item(
         return Ok(());
     }
     match ItemKind::of(&it)? {
-        ItemKind::Goods => {}
+        ItemKind::Goods | ItemKind::Product | ItemKind::Semi => {}
         ItemKind::Service => errors.push(FieldError::new(
             path,
             msg(&format!(
@@ -169,17 +215,10 @@ pub fn check_store_item(
                 it.name
             )),
         )),
-        ItemKind::Product | ItemKind::Semi => errors.push(FieldError::new(
-            path,
-            msg(&format!(
-                "«{}» — власна продукція. Облік власної продукції в магазині — у наступній версії",
-                it.name
-            )),
-        )),
         ItemKind::Material | ItemKind::LowValue => errors.push(FieldError::new(
             path,
             msg(&format!(
-                "«{}» — не товар (вид «{}»): у магазині обліковують лише товари",
+                "«{}» — не товар і не власна продукція (вид «{}»): у магазині обліковують лише їх",
                 it.name,
                 ItemKind::of(&it)?.code()
             )),

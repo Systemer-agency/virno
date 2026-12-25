@@ -102,6 +102,38 @@ pub fn classified_movements(
     Ok(out)
 }
 
+/// The income of a range from commission agents that came by no money, VAT included: from
+/// the settlements of their contracts, not from the rows the calculator `fop.commission_income`
+/// wrote, so a book it did not recalculate differs. What was closed or declared before the update
+/// that brought the rule is not in the book ([`commission_income::former_rule_through`]).
+pub fn commission_income(
+    ctx: &ReadCtx<'_>,
+    org: &Id,
+    t: &Timeline,
+    from: Date,
+    to: Date,
+) -> Result<Amount> {
+    use crate::calculators::commission_income;
+    let kind = crate::model::status::org_kind(ctx, org)?;
+    let kept = commission_income::former_rule_through(ctx, org)?;
+    let mut sum = Amount::ZERO;
+    for (agent, contract) in commission_income::deals(ctx, org, to)? {
+        for row in commission_income::deal_income(ctx, org, agent, contract)? {
+            let date = row.at.moment.date;
+            if date >= from
+                && date <= to
+                && kept.is_none_or(|last| date > last)
+                && t.on(date)
+                    .is_some_and(|s| s.value().commission_income(kind))
+            {
+                // For one no longer a VAT payer the book takes the whole sum.
+                sum += row.gross;
+            }
+        }
+    }
+    Ok(sum)
+}
+
 /// Rows of `fop.income` of a range (income book source).
 pub fn income_rows(
     ctx: &dyn engine::BoundedReads,

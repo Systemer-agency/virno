@@ -62,6 +62,14 @@ engine::notices! {
             norm: NoticeNorm::law("Податковий кодекс України", "пп. 57.1-1.2"),
             fix: Fix::field_with(engine::caps::Cap::MoneyPayment(engine::cash::HolderKind::Bank).code(), "profitTaxObject", "Вкажіть об'єкт оподаткування року, прибуток якого розподіляють (рядок 04 декларації)"),
         },
+        /// The dividends have no posted decision and the books do not hold them.
+        DividendAdvanceNotComputed = "closing.dividend_advance_not_computed" => NoticeSpec {
+            label: "Авансовий внесок з податку на прибуток не пораховано",
+            kind: NoticeKind::Warning,
+            condition: "Платник на загальних умовах виплачує дивіденди юридичній особі, а внеску з них не нараховано: першу виплату проведено без об'єкта оподаткування року або проведеного рішення немає, а даних бракує (не вказано об'єкт, серед учасників з боргом є фізичні особи)",
+            norm: NoticeNorm::law("Податковий кодекс України", "пп. 57.1-1.2"),
+            fix: Fix::document_with(engine::caps::Cap::MoneyPayment(engine::cash::HolderKind::Bank).code(), "Вкажіть об'єкт оподаткування року прибутку або порахуйте внесок за протоколом зборів й сплатіть його видом «Авансовий внесок при виплаті дивідендів»"),
+        },
         /// The advance payment of the profit tax is due at the payment of dividends.
         DividendAdvanceDue = "closing.dividend_advance_due" => NoticeSpec {
             label: "Належить авансовий внесок з податку на прибуток",

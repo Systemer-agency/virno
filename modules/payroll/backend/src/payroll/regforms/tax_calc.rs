@@ -55,9 +55,10 @@ impl Cause {
     /// The cause of an accrual row in the Д1 of a later month. A salary recalculation takes it from
     /// its source document. An indexation recalculation of a month whose salary is recalculated
     /// only by the time of such absences (`by_time`) has the same cause, because indexation follows
-    /// the month's worked time (абз. 6 п. 4 Порядку № 1078).
+    /// the month's worked time (абз. 6 п. 4 Порядку № 1078), and so does the difference of a regular
+    /// allowance, a part of the same wages.
     fn of(method: Method, source: Option<Id>, absences: &Absences, by_time: bool) -> Self {
-        if method == Method::Indexation && by_time {
+        if matches!(method, Method::Indexation | Method::Allowance) && by_time {
             return Cause::Time;
         }
         if method != Method::Retro {
@@ -518,7 +519,8 @@ impl TaxCalc {
                     // included, has a КТН 10 row of its own (the criterion is the kind of payment,
                     // not the month it belongs to), and the parts for the next months are rows of
                     // those months. КТН 1 is винагорода за роботу, строк виконання якої перевищує
-                    // календарний місяць (ч. 2 ст. 7 Закону № 2464-VI). A back-dated wage is in the
+                    // календарний місяць (ч. 2 ст. 7 Закону № 2464-VI), and a wage accrued after a
+                    // dismissal (set below, on the finished row). Another back-dated wage is in the
                     // row of the accrual month (`esv_period`, no КТН). Sick pay of earlier months
                     // makes rows of those months with КЗО 29 / 36 and no КТН. The change of the
                     // difference up to the minimum wage of such a month gets its own row with КТН
@@ -731,7 +733,9 @@ impl TaxCalc {
                 // A past month: the change of its addition, not the new one.
                 let within_total = *delta - min_change;
                 let within = allocate(within_total, &weights);
-                // The minimum-base addition goes to the wage row (category 1/2 without КТН).
+                // The minimum-base addition goes with the wage row (category 1/2 without КТН). That
+                // of the reporting month then gets a КТН 13 row of its own
+                // ([`super::ktn13::split_reporting_month`]).
                 let main = keys
                     .iter()
                     .position(|(c, t, _, _)| (c == "1" || c == "2") && t.is_empty())
@@ -921,6 +925,24 @@ impl TaxCalc {
                 }
             }
         }
+        // The wages accrued after a dismissal are a row of the month they are for with КТН 1
+        // (Порядок № 4, Д1 графа 09: «для осіб, яким після звільнення з роботи нараховано заробітну
+        // плату (дохід) за відпрацьований час»). It has no days: they were stated in the report of
+        // that month. The time of an absence entered late stays the row it was.
+        for (i, r) in d1.iter_mut().enumerate() {
+            let past = r.action.is_some_and(|a| a < p);
+            let wage = matches!(r.category.as_str(), "1" | "2") && r.accrual_type.is_empty();
+            if past
+                && wage
+                && r.accrued.is_positive()
+                && !time_rows.contains(&i)
+                && crate::payroll::calc::dismissed_before(&employees[&r.employee].2, p)
+            {
+                r.accrual_type = "1".to_string();
+                r.employed_days = 0;
+                r.unpaid_days = 0;
+            }
+        }
         // A decrease of an earlier month's wages (a recalculation that lowers that month's ESV
         // base, an error found by the payer) is a Д1 row of the corrected month with КТН 3 and sums
         // without a minus (Порядок № 4, Д1 графа 09: «3 — сума заробітної плати (доходу),
@@ -959,6 +981,7 @@ impl TaxCalc {
                 r.unpaid_days = 0;
             }
         }
+        super::ktn13::split_reporting_month(&mut d1, p);
         d1.sort_by_cached_key(|r| {
             (
                 engine::catalog::uk_sort_key(&r.last_name),

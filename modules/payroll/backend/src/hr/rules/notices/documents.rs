@@ -158,6 +158,20 @@ engine::notices! {
                 "Заповніть нарахування зарплати місяця премії ще раз і проведіть його повторно",
             ),
         },
+        /// An allowance of a month whose payroll is already posted.
+        AllowancePayrollPosted = "hr.allowance_payroll_posted" => NoticeSpec {
+            label: "Доплата за місяць, зарплату якого вже проведено",
+            kind: NoticeKind::Warning,
+            condition: "Рядок наказу про доплату діє з місяця, за який документ «Нарахування \
+                        зарплати» вже проведено",
+            norm: NoticeNorm::Program {
+                reason: "Доплату минулого місяця нараховує наступна відомість з місяцем дії в минулому",
+            },
+            fix: Fix::method(
+                "payroll.payrollAccrual.fill",
+                "Заповніть нарахування зарплати наступного місяця: воно додасть різницю за минулі місяці",
+            ),
+        },
         /// The notice to the ТЦК is sent after its term.
         TckNoticeLate = "hr.tck_notice_late" => NoticeSpec {
             label: "Повідомлення до ТЦК із запізненням",
@@ -492,6 +506,15 @@ engine::notices! {
                         відпустки за залишком",
             norm: NoticeNorm::law("КЗпП; Закон «Про відпустки»", "ст. 83 КЗпП; ст. 24 Закону «Про відпустки»"),
             fix: Fix::field("hr.dismissal", "unusedVacationDays", "Перевірте залишок або кількість днів компенсації"),
+        },
+        /// A vacation of a person under a civil-law or a gig contract.
+        VacationOfContractor = "hr.vacation_of_contractor" => NoticeSpec {
+            label: "Відпустка особі без трудового договору",
+            kind: NoticeKind::Warning,
+            condition: "Вид зайнятості в картці — договір ЦПХ або гіг-контракт. Новий документ не \
+                        проводиться, раніше проведений можна провести ще раз",
+            norm: NoticeNorm::law("Закон «Про відпустки»; КЗпП; Закон № 1667-IX", "ст. 2 Закону «Про відпустки»; ч. 4 ст. 3 КЗпП; ч. 4 ст. 21 Закону № 1667-IX"),
+            fix: Fix::field("hr.vacation", "employee", "Оформіть «Акт виконаних робіт»: винагороду за договором ЦПХ або оплату щорічної перерви гіг-спеціаліста"),
         },
         /// A vacation of the employees with children without the ground of ст. 19.
         VacationChildrenRightMissing = "hr.vacation_children_right_missing" => NoticeSpec {

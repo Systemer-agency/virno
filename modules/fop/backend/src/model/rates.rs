@@ -193,6 +193,19 @@ pub const FOP_LIMIT_PROPORTIONAL_AFTER_MARTIAL: NormSwitch = NormSwitch::new(def
     KI,
     None,
 ));
+/// The income through digital platforms counts toward the income limit whether the person received it
+/// as an entrepreneur or not (п. 292.17 ПКУ, added by Закон № 4903-IX, from 01.01.2027).
+/// chekchek counts only the income of the book, so from this date the limit says what it leaves out
+/// ([`crate::queries::limit::platform_income_notice`]).
+pub const FOP_PLATFORM_INCOME_IN_LIMIT: NormSwitch = NormSwitch::new(
+    def(
+        "fop.platform_income_in_limit",
+        "До обсягу доходу для ліміту ЄП входить і дохід через цифрові платформи, отриманий не як підприємець (п. 292.17 ПКУ)",
+        KI,
+        None,
+    )
+    .single_tax(),
+);
 /// A legal entity is a single tax payer of the third group (пп. 3 п. 291.4 ПКУ as amended by Закон
 /// № 71-VIII: «третя група — фізичні особи — підприємці … та юридичні особи — суб'єкти
 /// господарювання будь-якої організаційно-правової форми»). It is a switch. No version, or `0`,
@@ -382,6 +395,33 @@ pub const FOP_LIMIT_EXCESS_APPLICATION_DAY: Norm<u32, NotInForce> = Norm::whole(
 ))
 .or_not_in_force();
 
+/// A minimum term of the depreciation of an entrepreneur, whole years (the table of пп. 177.4.9 ПКУ,
+/// in force from 01.01.2017); before it an entrepreneur had no depreciation in the expenses.
+const fn min_term(code: &'static str, label: &'static str) -> Norm<u32, NotInForce> {
+    Norm::whole(def(code, label, KI, None)).or_not_in_force()
+}
+
+/// Група 1: «капітальні витрати на поліпшення земель, не пов'язані з будівництвом».
+pub const FOP_MIN_TERM_LAND_IMPROVEMENT: Norm<u32, NotInForce> = min_term(
+    "fop.min_term_land_improvement",
+    "Амортизація ФОП на загальній системі: мінімальний строк групи 1 (поліпшення земель), років (пп. 177.4.9 ПКУ)",
+);
+/// Група 2: «будівлі, споруди, передавальні пристрої».
+pub const FOP_MIN_TERM_BUILDING: Norm<u32, NotInForce> = min_term(
+    "fop.min_term_building",
+    "Амортизація ФОП на загальній системі: мінімальний строк групи 2 (будівлі, споруди, передавальні пристрої), років (пп. 177.4.9 ПКУ)",
+);
+/// Група 3: «машини, обладнання, тварини, багаторічні насадження та інше».
+pub const FOP_MIN_TERM_EQUIPMENT: Norm<u32, NotInForce> = min_term(
+    "fop.min_term_equipment",
+    "Амортизація ФОП на загальній системі: мінімальний строк групи 3 (машини, обладнання та інше), років (пп. 177.4.9 ПКУ)",
+);
+/// Група 4: «нематеріальні активи».
+pub const FOP_MIN_TERM_INTANGIBLE: Norm<u32, NotInForce> = min_term(
+    "fop.min_term_intangible",
+    "Амортизація ФОП на загальній системі: мінімальний строк групи 4 (нематеріальні активи), років (пп. 177.4.9 ПКУ)",
+);
+
 /// How ЄСВ за себе of a FOP on the general system is an expense of the year: the
 /// variants of [`FOP_GENERAL_ESV_EXPENSE_BASIS`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -443,6 +483,7 @@ pub const NORM_DEFS: &[NormDef] = &in_group(
         FOP_G3_RATE_NOVAT.def(),
         FOP_G3_RATE_MARTIAL.def(),
         FOP_LIMIT_PROPORTIONAL_AFTER_MARTIAL.def(),
+        FOP_PLATFORM_INCOME_IN_LIMIT.def(),
         FOP_LEGAL_DECLARATION_FORM.def(),
         FOP_EXCESS_RATE.def(),
         FOP_ML_G124_SHARE.def(),
@@ -454,6 +495,10 @@ pub const NORM_DEFS: &[NormDef] = &in_group(
         FOP_GENERAL_ADVANCE_DAY.def(),
         FOP_LIMIT_EXCESS_APPLICATION_DAY.def(),
         FOP_LEGAL_ENTITY_GROUP3.def(),
+        FOP_MIN_TERM_LAND_IMPROVEMENT.def(),
+        FOP_MIN_TERM_BUILDING.def(),
+        FOP_MIN_TERM_EQUIPMENT.def(),
+        FOP_MIN_TERM_INTANGIBLE.def(),
     ],
 );
 

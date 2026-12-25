@@ -776,6 +776,8 @@ mod tests {
             assert_eq!(PaymentCount::of_policy(&p)?, a);
             p.set_section(&crate::accounting::policy::TaxOptions {
                 payment_due_from_moved_deadline: true,
+                nonresident_movable_sale:
+                    crate::accounting::policy::NonresidentMovableSale::GeneralRate,
             });
             assert_eq!(PaymentCount::of_policy(&p)?, b);
             Ok(())

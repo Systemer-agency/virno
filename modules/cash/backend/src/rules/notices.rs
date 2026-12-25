@@ -466,5 +466,22 @@ engine::notices! {
                  рахунків ГУ ДПС своєї області або оберіть у платежі контрагента з рахунком IBAN",
             ),
         },
+        /// «Інше надходження» or «Інше списання» on the VAT account (СЕА ПДВ) with an account that is
+        /// neither the VAT settlements nor money. A warning, not a refusal: the accountant enters
+        /// the bank statement.
+        VatAccountOtherMovement = "cash.vat_account_other_movement" => NoticeSpec {
+            label: "Рух коштів на електронному рахунку в СЕА ПДВ, якого закон не передбачає",
+            kind: NoticeKind::Warning,
+            condition: "Операція «Інше надходження» або «Інше списання» на рахунку виду \
+                        «Електронний рахунок у СЕА ПДВ», а кореспондуючий рахунок — не 641 і не \
+                        рахунок грошових коштів (31, 333)",
+            norm: NoticeNorm::verified("ПКУ", "п. 200¹.4, 200¹.5, 200¹.7"),
+            fix: Fix::field(
+                "cash.bank_payment",
+                "corrAccount",
+                "Звірте операцію з випискою: сплата ПДВ — «Сплата податків і зборів», повернення \
+                 на поточний рахунок — «Переказ на власний рахунок»",
+            ),
+        },
     }
 }

@@ -149,11 +149,11 @@ Z-звіти, торгова націнка
 | `NOT_FOUND` | 1004 | Знайдіть id через *.list; не вигадуйте id |
 | `INTEGRITY` | 1008 | Дефект програми, відкочено: зупиніться, повідомте людину (data.violations) |
 
-Приклад (Сценарій «Імпорт Z-звітів ПРРО — розпізнавання товарів, повторний імпорт без дублів, номер ПКО», крок 9):
+Приклад (Сценарій «Заокруглення готівки до 50 копійок у Z-звіті — різниця чека до 25 копійок, повернення заокруглено окремо», крок 4):
 
 ```json
-{"org":"$org","store":"$store","json":"[{\"prroFiscalNumber\":\"4000123456\",\"zFiscalNumber\":\"Z-3\",\"shiftNumber\":18,\n  \"openedAt\":\"2026-12-01T10:00:00Z\",\"closedAt\":\"2026-12-01T10:00:00Z\",\n  \"payments\":{\"cash\":\"150.00\"},\n  \"days\":[{\"date\":\"2026-11-20\",\"payments\":{\"cash\":\"100.00\"}},{\"date\":\"2026-11-21\",\"payments\":{\"cash\":\"50.00\"}}],\n  \"goods\":[{\"sku\"…
-→ {"created":[{"index":0,"id":"$retail.sales_report:ЗРП-000003:2026-11-21","number":"ЗРП-000003","date":"2026-11-21","prroFiscalNumber":"4000123456","zFiscalNumber":"Z-3","status":"POSTED","shiftNumber":18,"cash":"150.00","card":"0.00","other":"0.00","sales":"150.00","returns":"0.00","goods":2,"returnGoods":0,"goodsTotal":"150.00","returnGoodsTotal":"0.00"}],"skipped":[],"totals":{"reports":1,"cash":"150.00","card":"0.00","other":"0.00","sales":"150.00","returns":"0.00"}}
+{"org":"$org","store":"$store","json":"[{\"prroFiscalNumber\":\"4000123456\",\"zFiscalNumber\":\"4\",\"closedAt\":\"2026-12-01T10:00:00Z\",\n  \"payments\":{\"cash\":\"59.50\",\"rounding\":\"-0.22\"},\n  \"goods\":[{\"sku\":\"\",\"name\":\"Кава мелена\",\"qty\":\"1\",\"amount\":\"59.72\",\"rate\":\"20\"}]}]"}
+→ {"created":[{"index":0,"id":"$retail.sales_report:ЗРП-000004:2026-11-13","number":"ЗРП-000004","date":"2026-11-13","prroFiscalNumber":"4000123456","zFiscalNumber":"4","status":"POSTED","cash":"59.50","card":"0.00","other":"0.00","sales":"59.50","returns":"0.00","goods":1,"returnGoods":0,"goodsTotal":"59.72","returnGoodsTotal":"0.00"}],"skipped":[],"totals":{"reports":1,"cash":"59.50","card":"0.00","other":"0.00","sales":"59.50","returns":"0.00"}}
 ```
 
 Помилки з випадків:

@@ -176,6 +176,53 @@ pub fn changing_password<T>(
     })
 }
 
+/// Checks the current password a call changes the actor's own one with (`user.setPassword`,
+/// `currentPassword`) as an attempt of a login ([`AuthService::attempt`]): an open session is no way
+/// to try passwords without a pause. It runs before the call and outside its transaction, which a
+/// refusal rolls back, so each call of a batch counts. The method checks the password again itself.
+///
+/// There is nothing to check for another user's password (the method needs a permission for it),
+/// for a call without a current password, for a user who has none, and on a read connection
+/// ([`changing_password`]: the call is refused there).
+pub fn check_current_password(
+    app: &App,
+    auth: &AuthService,
+    conn: &rusqlite::Connection,
+    base: &str,
+    actor: &Actor,
+    peer: &str,
+    params: &serde_json::Value,
+) -> Result<(), engine::Error> {
+    use serde_json::Value;
+    let of_another = params
+        .get("id")
+        .and_then(Value::as_str)
+        // saturate(input): an id that is not one names nobody else: the attempt counts for the actor
+        .and_then(|id| Id::parse(id).ok())
+        .is_some_and(|id| id != actor.user_id);
+    if of_another || reads_only(conn)? {
+        return Ok(());
+    }
+    let refuse = |text: &str| Err(engine::Error::field("currentPassword", text));
+    let given = match params.get("currentPassword") {
+        None | Some(Value::Null) => return Ok(()),
+        Some(Value::String(given)) if given.is_empty() => return Ok(()),
+        Some(Value::String(given)) => given,
+        // The validation of the method would turn a number into a text and check it uncounted.
+        Some(Value::Bool(_) | Value::Number(_) | Value::Array(_) | Value::Object(_)) => {
+            return refuse("Поточний пароль має бути текстом");
+        }
+    };
+    let Some(hash) = engine::ReadCtx::new(app, conn).user_password_hash(&actor.user_id)? else {
+        return Ok(());
+    };
+    if auth.attempt(conn, base, &actor.user_id, peer, (given, &hash))? {
+        Ok(())
+    } else {
+        refuse("Неправильний поточний пароль")
+    }
+}
+
 /// Whether `conn` is a read connection of the pool (`store::set_query_only`).
 fn reads_only(conn: &rusqlite::Connection) -> Result<bool, engine::Error> {
     Ok(store::is_query_only(conn)?)

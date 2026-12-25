@@ -10,11 +10,11 @@ use std::collections::BTreeMap;
 
 use engine::acc::{self, Side};
 use engine::cash::{CashDeskData, CashMove, HolderKind, MoneyNature};
-use engine::core_catalogs::ItemData;
+use engine::core_catalogs::{IncomeItem, ItemData};
 use engine::kinds::{CashDesk, CashFlowItem, Contract, Counterparty, ExpenseItem, Item, Warehouse};
 use engine::prelude::*;
-use engine::stock::StockMove;
 use engine::stock::register::StockRecord;
+use engine::stock::{StockAccounts, StockMove};
 use engine::typed::{FieldSet, Kind, Ref, RegisterRecord};
 use engine::vat::Kind643;
 use engine::vat::VatEvent;
@@ -27,11 +27,12 @@ use super::RETAIL_SALES_REPORT;
 use super::lines::{LineKind, ZLine, compute, day_payments};
 use super::meta::{Pay, ZReportHeader};
 use crate::documents::common::{
-    cost_into, rate_before, s282, s285, scope_of, store_of, with_qty_282,
+    cost_into, cost_of_sales, cost_of_sales_of, rate_before, s282, s285, scope_of, store_of,
+    with_qty_282,
 };
 use crate::domain::markup::split_markdown;
 use crate::model::catalogs::{RetailStore, Store};
-use crate::model::items::{CUSTOMER_RECEIPTS, WRITEDOWN_ITEM};
+use crate::model::items::{CASH_ROUNDING_ITEM, CUSTOMER_RECEIPTS, WRITEDOWN_ITEM};
 use crate::model::nonpayer;
 use crate::model::policy::RetailPolicy;
 use crate::registers::{RetailSalesRecord, stock_movement};
@@ -59,6 +60,29 @@ fn entry(dr: impl Into<Ledger>, cr: impl Into<Ledger>, amount: Amount) -> GlEntr
     e.dr_sub = dr.subs;
     e.cr_sub = cr.subs;
     e
+}
+
+/// The other side of the rounding of the cash in the checks (Постанова НБУ № 25 п. 4, 4-1): 719 —
+/// received more (paid out less) than due, 949 — less (more). The sub-accounts are the choice of
+/// the program: the Instruction № 291 names none for it.
+struct CashRounding<'a, 'c> {
+    ctx: &'a PostingCtx<'c>,
+}
+
+impl CashRounding<'_, '_> {
+    fn gain(&self) -> Result<Side> {
+        let item = self
+            .ctx
+            .require_catalog_by_code(IncomeItem::CODE, CASH_ROUNDING_ITEM)?;
+        Ok(acc::OTHER_OPERATING_INCOME_ITEMS.with(Some(Ref::<IncomeItem>::new(item.id))))
+    }
+
+    fn loss(&self) -> Result<Side> {
+        let item = self
+            .ctx
+            .require_catalog_by_code(ExpenseItem::CODE, CASH_ROUNDING_ITEM)?;
+        Ok(acc::OTHER_OPERATING_EXPENSE_ITEMS.with(Some(Ref::<ExpenseItem>::new(item.id))))
+    }
 }
 
 /// The attributes of a VAT event of a Z-report (read by the daily tax invoices of the VAT
@@ -178,6 +202,7 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
             kind,
         ))
     };
+    let rounding = CashRounding { ctx };
     let lines = compute(ctx, doc, Some(&store), payer)?;
     let z = format!(
         "Z-звіт № {} ПРРО {}",
@@ -194,6 +219,8 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
         let (gl_from, mv_from) = (set.gl.len(), movements.len());
         let revenue_code = if l.service {
             policy.services_revenue_account()
+        } else if l.own_product {
+            acc::REVENUE_FINISHED_GOODS.code()
         } else {
             policy.revenue_account()
         };
@@ -227,7 +254,7 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
                         (Pay::Other, l.other),
                     ]
                 } else {
-                    vec![(l.pay, amount)]
+                    vec![(l.pay, amount - l.rounded_off)]
                 };
                 for (p, a) in parts {
                     set.entry(
@@ -239,6 +266,17 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
                             },
                         ),
                     );
+                }
+                if !l.rounded_off.is_zero() {
+                    // The cash of the check was rounded down: the revenue stays whole (the rounding
+                    // is no discount, Постанова НБУ № 25 п. 4, 4-1).
+                    set.entry(if l.kind == LineKind::Sale {
+                        entry(rounding.loss()?, revenue()?, l.rounded_off)
+                            .content(format!("Заокруглення готівки в чеках, {z}"))
+                    } else {
+                        entry(revenue()?, rounding.gain()?, l.rounded_off)
+                            .content(format!("Заокруглення готівки в чеках повернення, {z}"))
+                    });
                 }
                 if payer {
                     let e = entry(revenue()?, vat_side(undefined), signed(l.vat))
@@ -256,7 +294,7 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
                         };
                         set.entry(with_qty_282(
                             acc::entry(
-                                acc::COST_OF_GOODS_SOLD.with(l.item),
+                                cost_of_sales(l.own_product, l.item),
                                 s282(&store, l.item),
                                 signed(l.sale),
                             )
@@ -279,7 +317,7 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
                     entry(
                         acc::REVENUE_DEDUCTIONS.with(l.item),
                         money(pay_account(l.pay))?,
-                        amount,
+                        amount - l.rounded_off,
                     )
                     .content(format!(
                         "Повернення товару, проданого {}, {z}",
@@ -287,6 +325,16 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
                         l.sale_date.map(kernel::format_date_ua).unwrap_or_default()
                     )),
                 );
+                if !l.rounded_off.is_zero() {
+                    set.entry(
+                        entry(
+                            acc::REVENUE_DEDUCTIONS.with(l.item),
+                            rounding.gain()?,
+                            l.rounded_off,
+                        )
+                        .content(format!("Заокруглення готівки в чеках повернення, {z}")),
+                    );
+                }
                 if payer {
                     let expired = match l.sale_date {
                         Some(d) => super::adjustment_expired(ctx, d, doc.date)?,
@@ -336,7 +384,7 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
                         set.entry(with_qty_282(
                             acc::entry(
                                 s282(&store, l.item),
-                                acc::COST_OF_GOODS_SOLD.with(l.item),
+                                cost_of_sales(l.own_product, l.item),
                                 l.sale,
                             )
                             .content(format!("Повернення товару в магазин, {z}")),
@@ -405,10 +453,12 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
         };
         let mut parts =
             engine::vat::compensated::DocParts::new(doc, costing.keys().map(|(_, i, _)| i.id()));
+        let stock = StockAccounts::for_posting(ctx)?;
         for ((day, item, rate), qty) in &costing {
             if qty.is_positive() {
                 let mut request = cost_into(
-                    acc::COST_OF_GOODS_SOLD.with(Some(*item)),
+                    &stock.of(ctx, &item.id())?.into_account(),
+                    cost_of_sales_of(ctx, Some(*item))?,
                     store.warehouse,
                     *item,
                     *qty,
@@ -441,6 +491,7 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
             }
         }
         let sf = StockRecord::F;
+        let stock = StockAccounts::for_posting(ctx)?;
         for (item, qty, day, on) in cost_returns {
             let cost = match sold_cost(ctx, doc, store.warehouse, item, day, qty)? {
                 Some(cost) => cost,
@@ -468,11 +519,14 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
             };
             let mut e = acc::entry(
                 acc::GOODS_IN_WAREHOUSE.with((item, store.warehouse)),
-                acc::COST_OF_GOODS_SOLD.with(Some(item)),
+                cost_of_sales_of(ctx, Some(item))?,
                 cost,
             )
             .dr_qty(qty)
             .content(format!("Повернення товару на склад магазину, {z}"));
+            // The stock account of the item, as the sale credited it (26 — an own product); the
+            // stock accounts share the subconto of 281.
+            e.dr = stock.of(ctx, &item.id())?.into_account();
             let mut mv = StockMove::receipt(store.warehouse, item)
                 .batch(doc.id)
                 .qty(qty)
@@ -496,6 +550,32 @@ pub(super) fn post(ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> 
     // separately here.
     let day_totals = day_vat(&lines);
     for (day, pay) in day_payments(doc)? {
+        // The cash rounded up in the checks: received over the revenue — other operating income,
+        // paid out over the returns — other operating expenses.
+        let (received, paid_out) = pay.rounded_up();
+        let cash_side = || money(pay_account(Pay::Cash));
+        for e in [
+            (!received.is_zero())
+                .then(|| -> Result<GlEntry> {
+                    Ok(entry(cash_side()?, rounding.gain()?, received)
+                        .content(format!("Заокруглення готівки в чеках, {z}")))
+                })
+                .transpose()?,
+            (!paid_out.is_zero())
+                .then(|| -> Result<GlEntry> {
+                    Ok(entry(rounding.loss()?, cash_side()?, paid_out)
+                        .content(format!("Заокруглення готівки в чеках повернення, {z}")))
+                })
+                .transpose()?,
+        ]
+        .into_iter()
+        .flatten()
+        {
+            set.entry(match day_moment(doc, day) {
+                Some(m) => e.at(m),
+                None => e,
+            });
+        }
         let cash = pay.net_cash();
         let card = pay.sales_card - pay.returns_card;
         let other = pay.sales_other - pay.returns_other;

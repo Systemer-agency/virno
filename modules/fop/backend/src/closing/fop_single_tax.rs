@@ -140,10 +140,16 @@ impl ClosingStep for SingleTaxStep {
                 );
             }
             if let Some(e) = &f.tax_exempt {
-                let why = if e == "MOBILIZED" {
-                    "військова служба під час мобілізації (п. 25 підрозд. 10 розд. XX ПКУ)"
-                } else {
-                    "місяць державної реєстрації, перший податковий період — з наступного місяця (п. 294.4 ПКУ)"
+                let why = match e {
+                    fixed_month::TaxExempt::Mobilized => {
+                        "військова служба під час мобілізації (п. 25 підрозд. 10 розд. XX ПКУ)"
+                    }
+                    fixed_month::TaxExempt::CombatTerritory => {
+                        "територія бойових дій або тимчасової окупації (п. 11 підрозд. 8 розд. XX ПКУ)"
+                    }
+                    fixed_month::TaxExempt::FirstPeriod => {
+                        "місяць державної реєстрації, перший податковий період — з наступного місяця (п. 294.4 ПКУ)"
+                    }
                 };
                 out.diagnostics.push(
                     Notice::new(

@@ -337,6 +337,10 @@ pub struct MapRule {
     /// Line of the credit part of the balance.
     #[serde(rename = "cr")]
     pub cr_line: String,
+    /// Line of the part of the balance to be written off later than twelve months after the
+    /// balance date, by the schedule of the deferral object (39; НП(С)БО 1 розд. I п. 3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub non_current: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sub: Option<SubFilter>,
     /// A fallback by class for sub-accounts added by the user: warns «додайте правило в мапу».
@@ -639,7 +643,7 @@ impl Edition {
         }
         let codes = check_lines(&id, &self.lines, "", &mut out);
         for r in &self.map {
-            for code in [&r.dr_line, &r.cr_line] {
+            for code in [&r.dr_line, &r.cr_line].into_iter().chain(&r.non_current) {
                 match self.line(code) {
                     Some(l) if l.kind == LineKind::Accounts => {}
                     Some(_) => out.push(format!(

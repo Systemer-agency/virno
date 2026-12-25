@@ -51,8 +51,7 @@ pub fn incoming_deadline(
     };
     // saturate: an adjustment without the date it was received was received on the supplier's date
     let received = doc.header.read(h.received_date)?.unwrap_or(supplier_date);
-    // saturate: a blank registration date means the date of the document (`fill`)
-    let registered = doc.header.read(h.registration_date)?.unwrap_or(doc.date);
+    let registered = super::registered_on(doc)?;
     let rules = DeadlineRules::load(ctx, supplier_date)?;
     let t = InvoiceTotals::F;
     // saturate: a blank document total is zero, as the form shows it

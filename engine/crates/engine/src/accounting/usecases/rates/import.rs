@@ -5,7 +5,7 @@
 //! `dryRun` (the transaction is rolled back) reports what would change (new rates, replaced ones,
 //! closed periods) without writing; the client shows this and asks the accountant to confirm.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use base64::Engine as _;
 use chrono::NaiveDate;
@@ -133,7 +133,7 @@ fn by_currency(
     wanted: &[String],
 ) -> (BTreeMap<String, BTreeMap<NaiveDate, Rate>>, Vec<String>) {
     let mut taken: BTreeMap<String, BTreeMap<NaiveDate, Rate>> = BTreeMap::new();
-    let mut skipped: Vec<String> = Vec::new();
+    let mut skipped: BTreeSet<String> = BTreeSet::new();
     for r in rates {
         if wanted.contains(&r.currency) {
             taken
@@ -141,11 +141,10 @@ fn by_currency(
                 .or_default()
                 .insert(r.date, r.rate);
         } else if !skipped.contains(&r.currency) {
-            skipped.push(r.currency.clone());
+            skipped.insert(r.currency.clone());
         }
     }
-    skipped.sort();
-    (taken, skipped)
+    (taken, skipped.into_iter().collect())
 }
 
 fn apply(ctx: &mut WriteCtx<'_>, rates: &[NbuRate], wanted: &[String]) -> Result<RatesImported> {

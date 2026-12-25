@@ -10,7 +10,9 @@ use engine::typed::{AnyDocRef, DocDraft, FieldSet, Kind, Ref, TypedDocument, dra
 use engine::vat::VatRate;
 use kernel::{Currency, FxRate};
 
+use crate::domain::invoice_number::{InvoiceNumber, SameNumber};
 use crate::domain::rows::{RateSums, sums_by_vat_rate};
+use crate::invoices::documents::incoming_tax_invoice::IncomingTaxInvoiceHeader;
 use crate::invoices::documents::rows::InvoiceTotals;
 use crate::invoices::documents::rows::rate_sums;
 use crate::invoices::documents::tax_adjustment::TaxAdjustmentHeader;
@@ -21,6 +23,8 @@ use crate::model::codes::{AdjustmentKind, AdjustmentReason};
 use crate::model::rates::ua_date;
 use crate::model::reasons::ReasonType;
 use crate::registers::vat_invoices::InvoiceBasis;
+use crate::rules::VatNotice;
+use engine::notice::Notice;
 use engine::typed::TypedRow;
 
 /// Basis dimension of `vat.invoices` for a tax invoice: what the liabilities arise from. It
@@ -184,6 +188,7 @@ pub(super) fn erpn_extra(ctx: &dyn engine::BoundedReads, doc: &Document) -> Resu
         "daysLeft": line.days_left,
         "daysLate": line.days_late,
         "penalty": line.penalty,
+        "penaltyByScale": line.penalty_by_scale,
         "external": line.external,
     }})))
 }
@@ -230,9 +235,50 @@ pub(crate) fn opt_str(v: Option<Id>) -> String {
     v.map(|i| i.to_string()).unwrap_or_default()
 }
 
-/// Finds a tax invoice or adjustment registered twice: returns the number of another non-deleted
-/// document of `doc_type` of the same organization with the same supplier, supplier's number and
-/// date.
+/// A registered document of a supplier with the number of another one.
+pub(crate) struct Registered {
+    pub doc: Document,
+    pub same: SameNumber,
+    /// The number of the supplier as the document has it.
+    pub number: String,
+}
+
+impl Registered {
+    /// The documents of `docs` — of one supplier, kind and date — with `number`
+    /// ([`InvoiceNumber::compare`]), the surest first: the same number, then one with the same
+    /// digits and the sum `total`, then the rest.
+    pub(crate) fn of_number(
+        docs: Vec<Document>,
+        number: &str,
+        total: Option<Amount>,
+    ) -> Result<Vec<Registered>> {
+        let mut found = Vec::new();
+        for doc in docs {
+            let own = doc
+                .header
+                .read(IncomingTaxInvoiceHeader::F.supplier_number)?
+                // saturate: a draft without the number of the supplier has the number of none
+                .unwrap_or_default();
+            if let Some(same) = InvoiceNumber::compare(&own, number) {
+                let other_sum = doc.totals.read(InvoiceTotals::F.total)? != total;
+                found.push((
+                    same,
+                    other_sum,
+                    Registered {
+                        doc,
+                        same,
+                        number: own,
+                    },
+                ));
+            }
+        }
+        found.sort_by_key(|(same, other_sum, _)| (*same, *other_sum));
+        Ok(found.into_iter().map(|(_, _, r)| r).collect())
+    }
+}
+
+/// Another non-deleted document of `doc_type` of the organization with the same supplier,
+/// supplier's number and date (a tax invoice or adjustment registered twice).
 pub(super) fn supplier_duplicate(
     ctx: &dyn engine::PostingReads,
     doc_type: &str,
@@ -240,7 +286,7 @@ pub(super) fn supplier_duplicate(
     counterparty: &Id,
     number: &str,
     supplier_date: Date,
-) -> Result<Option<String>> {
+) -> Result<Option<Registered>> {
     let others = ctx.all_documents(&DocFilter {
         org: Some(doc.org),
         types: Some(vec![doc_type.into()]),
@@ -248,17 +294,85 @@ pub(super) fn supplier_duplicate(
         ids_not: [doc.id].into_iter().collect(),
         // Incoming tax invoices and incoming adjustments use the same names for these keys.
         where_: {
-            let k = crate::invoices::documents::incoming_tax_invoice::IncomingTaxInvoiceHeader::K;
+            let k = IncomingTaxInvoiceHeader::K;
             vec![
                 k.counterparty.is(*counterparty),
-                k.supplier_number.eq(&number.to_string()),
                 k.supplier_date.eq(&supplier_date),
             ]
         },
         ascending: true,
         ..Default::default()
     })?;
-    Ok(others.into_iter().next().map(|d| d.number))
+    let total = doc.totals.read(InvoiceTotals::F.total)?;
+    Ok(Registered::of_number(others, number, total)?
+        .into_iter()
+        .next())
+}
+
+/// The error of a supplier's document `what` («ПН», «РК») registered before under the same
+/// number; a number that only has the same digits is the warning of [`number_notices`].
+pub(super) fn duplicate_error(
+    what: &str,
+    number: &str,
+    supplier_date: Date,
+    other: Option<&Registered>,
+) -> Option<String> {
+    let other = other.filter(|r| r.same == SameNumber::Exact)?;
+    Some(format!(
+        "{what} № {number} від {} цього постачальника вже зареєстровано документом {}",
+        ua_date(supplier_date),
+        other.doc.number
+    ))
+}
+
+/// The warnings of the supplier's number of an incoming tax invoice or adjustment: another
+/// document of the supplier and the day has the same digits — most likely the same document of
+/// ЄРПН entered twice; the number is not one the register can have (п. 6 Порядку № 1307: digits
+/// only, no zero in front).
+pub(super) fn number_notices(
+    ctx: &dyn engine::PostingReads,
+    doc: &Document,
+    what: &str,
+    out: &mut DocChecks,
+) -> Result<()> {
+    // The supplier, the number and the date of the supplier's invoice and of its adjustment are
+    // named alike.
+    let h = IncomingTaxInvoiceHeader::F;
+    let (Some(cp), Some(number), Some(date)) = (
+        doc.header.read(h.counterparty)?,
+        doc.header.read(h.supplier_number)?,
+        doc.header.read(h.supplier_date)?,
+    ) else {
+        return Ok(());
+    };
+    let other = supplier_duplicate(ctx, &doc.doc_type, doc, &cp.id(), &number, date)?;
+    if let Some(r) = other.filter(|r| r.same == SameNumber::Alike) {
+        out.notice(Notice::on(
+            VatNotice::SupplierNumberAlike,
+            FieldError::new(
+                h.supplier_number.name(),
+                format!(
+                    "Схожий документ уже є: {} — {what} № «{}» від {} цього самого постачальника. Номер {what} у ЄРПН — лише цифри (п. 6 Порядку № 1307), тож «{}» і «{number}» — найімовірніше один документ, і податковий кредит буде враховано двічі",
+                    r.doc.number,
+                    r.number,
+                    ua_date(date),
+                    r.number,
+                ),
+            ),
+        ));
+    }
+    if !InvoiceNumber::is_of_register(&number) {
+        out.notice(Notice::on(
+            VatNotice::SupplierNumberNotOfRegister,
+            FieldError::new(
+                h.supplier_number.name(),
+                format!(
+                    "«{number}» — не номер {what} у ЄРПН: він містить лише цифри, без літер і нулів спереду, а після дробу — лише код операції (п. 6 Порядку № 1307). Перевірте, чи це не внутрішній номер документа постачальника"
+                ),
+            ),
+        ));
+    }
+    Ok(())
 }
 
 /// Adjustments (non-deleted, any status) referring to a tax invoice, except `exclude`: issued

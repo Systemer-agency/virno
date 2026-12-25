@@ -963,6 +963,17 @@
         },
         {
           "kind": "SETTING",
+          "ref": "norm:vat_imei_per_unit_rule",
+          "label": "Скільки міжнародних ідентифікаторів мобільного обладнання одного телефона зазначає податкова накладна (пп. «е» п. 201.1 ПКУ)",
+          "whole": true,
+          "target": {
+            "kind": "SETTINGS",
+            "tab": "NORMS",
+            "norm": "vat_imei_per_unit_rule"
+          }
+        },
+        {
+          "kind": "SETTING",
           "ref": "norm:vat_unit_code_goods",
           "label": "Товари, для яких податкова накладна містить ідентифікаційний номер транспортного засобу або ідентифікатор мобільного обладнання кожної одиниці: код УКТ ЗЕД, вид коду (пп. «е» п. 201.1 ПКУ)",
           "whole": true,
@@ -1033,17 +1044,6 @@
             "kind": "SETTINGS",
             "tab": "ACCOUNTING",
             "option": "retail.taxInvoiceGrouping"
-          }
-        },
-        {
-          "kind": "SETTING",
-          "ref": "norm:vat_rates",
-          "label": "Ставки ПДВ, що діють: код графи податкової накладної, відсоток, основна ставка (п. 193.1 ПКУ)",
-          "whole": true,
-          "target": {
-            "kind": "SETTINGS",
-            "tab": "NORMS",
-            "norm": "vat_rates"
           }
         }
       ]
@@ -1532,6 +1532,17 @@
             "kind": "SETTINGS",
             "tab": "ACCOUNTING",
             "option": "cash.currencyPurchaseLossAccount"
+          }
+        },
+        {
+          "kind": "SETTING",
+          "ref": "policy:core.fxSoldAssetDebt",
+          "label": "Курсові різниці боргу за проданий необоротний актив",
+          "whole": true,
+          "target": {
+            "kind": "SETTINGS",
+            "tab": "ACCOUNTING",
+            "option": "core.fxSoldAssetDebt"
           }
         },
         {

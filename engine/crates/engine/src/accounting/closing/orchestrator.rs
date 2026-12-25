@@ -362,17 +362,42 @@ fn stale_note(
             ),
         };
     }
+    // The program itself changed what the month was closed by: its norms, its closing steps.
     let names: Vec<String> = stale
         .norms
         .iter()
         .map(|c| format!("«{}»", label(&c.code)))
         .collect();
+    let mut changed: Vec<String> = stale
+        .steps
+        .iter()
+        .map(|s| super::causes::cause_text(&super::causes::step_cause(ctx, s)))
+        .collect();
+    if !names.is_empty() {
+        changed.insert(
+            0,
+            format!(
+                "Змінилося значення норми {}, яку брали розрахунки місяця (оновлення програми)",
+                names.join(", ")
+            ),
+        );
+    }
+    let short = match (names.is_empty(), stale.steps.is_empty()) {
+        (false, _) => "Змінилася норма",
+        (true, false) => "Змінилося закриття",
+        (true, true) => {
+            return MonthNote {
+                short: "Змінилася аналітика".into(),
+                text: format!(
+                    "{}. Перезакрийте місяць, щоб оновити аналітику",
+                    super::causes::cause_text(&super::fingerprint::RecloseCause::AnalyticsOnly)
+                ),
+            };
+        }
+    };
     MonthNote {
-        short: "Змінилася норма".into(),
-        text: format!(
-            "Змінилося значення норми {}, яку брали розрахунки місяця (оновлення програми): перезакрийте місяць",
-            names.join(", ")
-        ),
+        short: short.into(),
+        text: format!("{}: перезакрийте місяць", changed.join("; ")),
     }
 }
 
@@ -580,6 +605,31 @@ pub(crate) fn kept_norms(ctx: &ReadCtx<'_>, org: &Id, period: Period) -> Result<
         Some(r) => r.get::<_, Option<String>>(0)?,
         None => None,
     })
+}
+
+/// The figures the module contribution `code` to [`super::ClosingSnapshots`] keeps with the closed
+/// month `period` of `org`; `None`: the month is not closed or the module has none. The month may
+/// have changed since its closing: the reader compares them with the books.
+pub fn kept_figures(
+    ctx: &ReadCtx<'_>,
+    org: &Id,
+    period: Period,
+    code: &str,
+) -> Result<Option<Value>> {
+    // The class of the read for a judgement, as in `kept_norms`.
+    let _class = closing_records(ctx);
+    let mut stmt = ctx.conn().prepare_cached(
+        "SELECT snapshot FROM pri_core_closing_periods WHERE org_id = ?1 AND period = ?2 AND state = ?3",
+    )?;
+    let mut rows = stmt.query(rusqlite::params![org, period, ClosingState::Closed.sql()])?;
+    let Some(text) = (match rows.next()? {
+        Some(r) => r.get::<_, Option<String>>(0)?,
+        None => None,
+    }) else {
+        return Ok(None);
+    };
+    let mut kept: super::impact::MonthSnapshot = serde_json::from_str(&text)?;
+    Ok(kept.parts.remove(code).filter(|v| !v.is_null()))
 }
 
 /// The class of reading month states for a judgement: any change of the organization.
@@ -1525,6 +1575,30 @@ pub fn regulated_current(ctx: &ReadCtx<'_>, org: &Id, periods: &[Period]) -> Res
     Ok(regulated_statuses(ctx, org, &picked)?
         .into_iter()
         .all(|s| s == MonthStatus::Closed))
+}
+
+/// Whether what the closing step `step` wrote for the closed month `period` still answers the
+/// books: nothing the closing read has changed, and the program computes this step as it did then.
+/// Another step the program added or corrected makes the month «потребує перезакриття»
+/// ([`month_state`]), but changes nothing this step has written.
+pub fn step_result_current(
+    ctx: &ReadCtx<'_>,
+    org: &Id,
+    period: Period,
+    step: &str,
+) -> Result<bool> {
+    let rows = load_rows(ctx, org)?;
+    let Some(row) = rows
+        .iter()
+        .find(|r| r.period == period && r.state == ClosingState::Closed)
+    else {
+        return Ok(false);
+    };
+    let stale = staleness_of(ctx, org, row)?;
+    Ok(!stale.inputs
+        && !stale.analytics
+        && stale.norms.is_empty()
+        && stale.steps.iter().all(|s| s.step != step))
 }
 
 /// [`month_statuses`] by the regulated fingerprint: a closed month whose analytics alone changed

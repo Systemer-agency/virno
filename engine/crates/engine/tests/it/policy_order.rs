@@ -128,6 +128,7 @@ fn the_core_declares_its_section_with_the_options_and_the_form_of_accounting() {
         ("1.5", "core.incomeExpenseClosing"),
         // The non-operating accounts of the exchange differences: numbered, not printed.
         ("1.6", "core.fxNonOperatingAccounts"),
+        ("1.7", "core.fxSoldAssetDebt"),
     ];
     assert_eq!(
         core,
@@ -211,9 +212,10 @@ fn the_options_of_the_core_are_published_on_request_with_their_clauses() {
         .iter()
         .filter(|o| o["module"] == "core")
         .collect();
-    // 1.1–1.3 and the list of the non-operating accounts of the exchange differences (1.6, a
-    // top-level key of `extra`)
-    assert_eq!(core.len(), 4);
+    // 1.1–1.3 and the options of the exchange differences (1.6, 1.7, top-level keys of `extra`)
+    assert_eq!(core.len(), 5);
+    assert_eq!(core[4]["field"]["name"], "fxSoldAssetDebt");
+    assert_eq!(core[4]["clause"]["number"], "1.7");
     assert_eq!(core[3]["field"]["name"], "fxNonOperatingAccounts");
     assert_eq!(core[3]["field"]["multiple"], true);
     assert_eq!(core[3]["clause"]["number"], "1.6");
@@ -250,11 +252,12 @@ fn the_options_of_the_core_are_published_on_request_with_their_clauses() {
             "inventoryMethod",
             "allowNegativeStock",
             "close79Monthly",
-            "fxNonOperatingAccounts"
+            "fxNonOperatingAccounts",
+            "fxSoldAssetDebt"
         ]
     );
-    // The metadata defaults match those of the typed policy. The non-operating accounts are a typed
-    // core section whose default is in its metadata.
+    // The metadata defaults match those of the typed policy. The exchange difference options are a
+    // typed core section whose defaults are in its metadata.
     let defaults = serde_json::to_value(AccountingPolicy::default()).unwrap();
     for option in &core {
         let name = option["field"]["name"].as_str().unwrap();
@@ -262,6 +265,8 @@ fn the_options_of_the_core_are_published_on_request_with_their_clauses() {
             "fxNonOperatingAccounts" => {
                 serde_json::json!(["14", "35", "50", "51", "53", "60", "61", "684"])
             }
+            // With the income of the sale, 712 (714 / 945).
+            "fxSoldAssetDebt" => json!("OPERATING"),
             _ => defaults[name].clone(),
         };
         assert_eq!(option["field"]["default"], want, "{name}");

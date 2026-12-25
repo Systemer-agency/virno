@@ -364,31 +364,48 @@ pub struct OpeningMeta {
     /// Versions of the reference data sets applied to the database, `code` → `version`
     /// (`pri_core_reference_sets`).
     pub sets: BTreeMap<String, String>,
+    /// The database has triggers (`storage::guards::any`).
+    pub guarded: bool,
+    /// Its schema catalog has only the rows SQLite writes (`store::PLAIN_CATALOG`).
+    pub plain: bool,
 }
 
-/// [`revision_and_release`] plus the versions of the reference data sets applied to the database,
-/// all in one statement: opening a current database reads only this one, which also covers the sets
-/// of the store newer than those of the database (`platform::reference::apply::pending_of`). `None`
+/// The row of [`revision_release_and_sets`], in the order of [`OpeningMeta`].
+type OpeningRow = (Option<String>, Option<String>, String, bool, bool);
+
+/// [`revision_and_release`] plus the versions of the reference data sets applied to the database
+/// and what its schema catalog holds, all in one statement: opening a current database reads only
+/// this one, which also covers the sets of the store newer than those of the database
+/// (`platform::reference::apply::pending_of`). `None`
 /// if there is no metadata or no table of sets yet (a database of another revision, which the full
 /// path handles).
 pub fn revision_release_and_sets(conn: &Connection) -> Result<Option<OpeningMeta>> {
     let no_table = |e: &rusqlite::Error| matches!(e, rusqlite::Error::SqliteFailure(_, Some(m)) if m.starts_with("no such table"));
-    let read = || -> rusqlite::Result<(Option<String>, Option<String>, String)> {
-        conn.prepare_cached(
+    let read = || -> rusqlite::Result<OpeningRow> {
+        // sql-text: const expressions of the dialect layer
+        conn.prepare_cached(&format!(
             "SELECT (SELECT value FROM sys_core_base_meta WHERE key = 'revision'),
                     (SELECT value FROM sys_core_base_meta WHERE key = 'release'),
-                    (SELECT json_group_object(code, version) FROM pri_core_reference_sets)",
-        )?
-        .query_row([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+                    (SELECT json_group_object(code, version) FROM pri_core_reference_sets),
+                    {},
+                    {}",
+            store::HAS_TRIGGERS,
+            store::PLAIN_CATALOG
+        ))?
+        .query_row([], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+        })
     };
     match read() {
-        Ok((revision, release, sets)) => {
+        Ok((revision, release, sets, guarded, plain)) => {
             let sets: BTreeMap<String, String> = serde_json::from_str(&sets)
                 .map_err(|e| Error::internal(format!("pri_core_reference_sets: {e}")))?;
             Ok(Some(OpeningMeta {
                 revision,
                 release,
                 sets,
+                guarded,
+                plain,
             }))
         }
         Err(e) if no_table(&e) => Ok(None),

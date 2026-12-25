@@ -20,6 +20,14 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
         "retail.payment_agent_fee",
         seed::seed_payment_agent_fee,
     ));
+    m.seed(Seed::run("retail.cash_rounding", seed::seed_cash_rounding));
+    m.seed(Seed::run("retail.rule_start.markup_by_cover_date", |ctx| {
+        engine::rule_start::adopt(
+            ctx,
+            &crate::calculators::retail_transfer_markup::MARKUP_BY_COVER_DATE,
+            |_, _| Ok(None),
+        )
+    }));
     samples::register(m);
     demo::register(m);
 }

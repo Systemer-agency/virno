@@ -174,6 +174,25 @@ pub(super) fn decimal(
         .map_err(|_| format!("У файлі в рядку {n} у полі {tag} не число: «{t}»"))
 }
 
+/// The number of a cell of the table, zero when it is blank (the forms do not write zeros).
+fn cell(f: &PreviousForm, tag: &str, n: u32) -> std::result::Result<Decimal, String> {
+    // saturate: a blank cell of a form is zero; a text that is not a number is an error above
+    Ok(decimal(f, tag, n)?.unwrap_or(Decimal::ZERO))
+}
+
+/// The sum of the cells of a column in the rows `rows` ([`cell`]).
+fn cells<'a>(
+    f: &PreviousForm,
+    tag: &str,
+    rows: impl IntoIterator<Item = &'a u32>,
+) -> std::result::Result<Decimal, String> {
+    let mut sum = Decimal::ZERO;
+    for n in rows {
+        sum += cell(f, tag, *n)?;
+    }
+    Ok(sum)
+}
+
 /// The rate of a row of our documents for the code of графа 8 (`RXXXXG008`): 20, 7, 14, 901
 /// (0 % export), 902 (0 % on the customs territory), 903 (exempt).
 pub(super) fn rate_of(code: &str) -> Option<VatRate> {
@@ -308,7 +327,7 @@ pub(super) fn parse(code: &str, f: &PreviousForm) -> std::result::Result<Parsed,
         for n in rownums {
             let mut row = table_row(f, n).map_err(|e| e.to_string())?;
             let r = InvoiceRow::F;
-            let base = f.cell_number("RXXXXG010", n);
+            let base = cell(f, "RXXXXG010", n)?;
             doc_rows::set(
                 &mut row,
                 r.amount,
@@ -320,18 +339,14 @@ pub(super) fn parse(code: &str, f: &PreviousForm) -> std::result::Result<Parsed,
             if let Some(pr) = decimal(f, "RXXXXG6", n)? {
                 doc_rows::set(&mut row, r.price, doc_rows::InvoicePrice::of(pr));
             }
-            doc_rows::set(
-                &mut row,
-                r.vat,
-                Amount::new(f.cell_number("RXXXXG11_10", n)),
-            );
+            doc_rows::set(&mut row, r.vat, Amount::new(cell(f, "RXXXXG11_10", n)?));
             p.rows.push(row);
         }
         return Ok(p);
     }
     // розрахунок коригування: розділ А with the sign of the change (п. 23 Порядку № 1307)
     p.vat = amount(f, "R001G03")?;
-    let base_sum: Decimal = rownums.iter().map(|n| f.cell_number("RXXXXG010", *n)).sum();
+    let base_sum = cells(f, "RXXXXG010", &rownums)?;
     p.total = Amount::new(base_sum) + p.vat;
     p.increase = if p.vat.is_zero() {
         base_sum > Decimal::ZERO
@@ -387,17 +402,13 @@ pub(super) fn parse(code: &str, f: &PreviousForm) -> std::result::Result<Parsed,
         let r = InvoiceRow::F;
         for n in &rownums {
             let mut row = table_row(f, *n).map_err(|e| e.to_string())?;
-            let base = f.cell_number("RXXXXG010", *n);
+            let base = cell(f, "RXXXXG010", *n)?;
             doc_rows::set(
                 &mut row,
                 r.amount,
                 NetAmount::from_amount(Amount::new(base)),
             );
-            doc_rows::set(
-                &mut row,
-                r.vat,
-                Amount::new(f.cell_number("RXXXXG11_10", *n)),
-            );
+            doc_rows::set(&mut row, r.vat, Amount::new(cell(f, "RXXXXG11_10", *n)?));
             if let Some(q) = decimal(f, "RXXXXG5", *n)? {
                 doc_rows::set(&mut row, r.qty, InvoiceQty::of(q.abs()));
             }
@@ -417,8 +428,8 @@ pub(super) fn parse(code: &str, f: &PreviousForm) -> std::result::Result<Parsed,
         // saturate: a group has at least one row
         let last = *ns.last().unwrap_or(&0);
         let mut row = table_row(f, last).map_err(|e| e.to_string())?;
-        let base: Decimal = ns.iter().map(|n| f.cell_number("RXXXXG010", *n)).sum();
-        let vat: Decimal = ns.iter().map(|n| f.cell_number("RXXXXG11_10", *n)).sum();
+        let base = cells(f, "RXXXXG010", &ns)?;
+        let vat = cells(f, "RXXXXG11_10", &ns)?;
         if (base * sign).is_sign_negative() && !base.is_zero() {
             return Err(
                 "Рядки РК змінюють обсяг у різні боки: такий розрахунок коригування імпортується лише вручну"
@@ -433,7 +444,7 @@ pub(super) fn parse(code: &str, f: &PreviousForm) -> std::result::Result<Parsed,
         );
         doc_rows::set(&mut row, r.vat, Amount::new(vat * sign));
         // The change of the quantity at one price (codes 102, 103): графа 7 with the sign.
-        let qty: Decimal = ns.iter().map(|n| f.cell_number("RXXXXG5", *n)).sum();
+        let qty = cells(f, "RXXXXG5", &ns)?;
         let mut prices = std::collections::BTreeSet::new();
         for n in &ns {
             if let Some(pr) = decimal(f, "RXXXXG6", *n)? {

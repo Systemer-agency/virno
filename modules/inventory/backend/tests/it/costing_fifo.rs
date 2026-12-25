@@ -191,12 +191,13 @@ fn negative_stock_is_rejected_unless_the_policy_allows_it() {
     let mut f = fx_with(InventoryMethod::Fifo, true);
     let (wh, sugar) = (f.wh1, f.sugar);
     f.receipt("2026-01-10", wh, sugar, "10", "100");
-    // The policy lifts the control only on a retail warehouse: a wholesale one stays controlled.
+    // The policy lifts the control on every warehouse, a wholesale one too: 1 from the batch
+    // (10.00) + 1 short at the last receipt cost 10.00 = 20.00.
     let wholesale = f.t.warehouse("Оптовий склад");
     f.receipt("2026-01-10", wholesale, sugar, "1", "10");
-    let err = f.try_sale("2026-01-15", wholesale, sugar, "2").unwrap_err();
-    assert_eq!(err.code, 1003);
-    assert_eq!(err.data["register"], "stock");
+    let w = f.sale("2026-01-15", wholesale, sugar, "2");
+    assert_eq!(f.cost(w), a("20.00"));
+    assert_eq!(f.stock(wholesale, sugar, "2026-01-31"), (q("-1"), a("-10")));
     // 12: 10 from the batch (100.00) + 2 short at the last receipt cost 10.00 = 120.00
     let s = f.sale("2026-01-15", wh, sugar, "12");
     assert_eq!(f.cost(s), a("120.00"));

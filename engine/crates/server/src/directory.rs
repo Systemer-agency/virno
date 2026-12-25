@@ -212,18 +212,7 @@ impl CatalogDirectory {
     /// if it is not there yet ([`sync_identity`]) and records the schema version in the catalog.
     pub fn open_base(&self, app: &App, id: &str) -> Result<Connection, Error> {
         let entry = self.entry(id)?;
-        let path = self.layout.resolve(&entry.file);
-        let mut conn = match self.policy() {
-            OpenPolicy::MigrateOnOpen { backup } => {
-                let backup = backup.then_some((&self.layout, id));
-                open_upgraded(app, &path, &entry.name, backup)?.0
-            }
-            OpenPolicy::RequireCurrent => open_current(app, &path, &entry.name)?,
-        };
-        if let Err(e) = sync_identity(&mut conn, &entry) {
-            close(conn);
-            return Err(e);
-        }
+        let conn = self.open_file(app, &entry, &self.layout.resolve(&entry.file))?;
         let last = store::applied_migrations(&conn)?.pop();
         if last != entry.schema_version {
             let r = self.update(|r| {
@@ -241,18 +230,40 @@ impl CatalogDirectory {
         Ok(conn)
     }
 
+    /// [`Self::open_base`] of the file `path`, which the catalog does not know yet: a copy being
+    /// prepared to become the file of the database `entry` (`infobase.restore`).
+    pub(crate) fn open_file(
+        &self,
+        app: &App,
+        entry: &BaseEntry,
+        path: &Path,
+    ) -> Result<Connection, Error> {
+        let mut conn = match self.policy() {
+            OpenPolicy::MigrateOnOpen { backup } => {
+                let backup = backup.then_some((&self.layout, entry.id.as_str()));
+                open_upgraded(app, path, &entry.name, backup)?.0
+            }
+            OpenPolicy::RequireCurrent => open_current(app, path, &entry.name)?,
+        };
+        if let Err(e) = sync_identity(&mut conn, entry) {
+            close(conn);
+            return Err(e);
+        }
+        Ok(conn)
+    }
+
     /// When a program upgrade has made the closed months of a demo database with volume «потребує
     /// перезакриття», marks the database «не дозаповнено» in the database list (a release corrected
     /// a past value of a norm they used: the built-in consumer price index read by the payroll
-    /// indexation). «Дозаповнити демо-дані» then closes those months again (`demo.extend`,
-    /// `engine::demo::RECLOSING`) and goes on to yesterday; otherwise the next month of such a
-    /// database could not be closed. This reads a few rows of the norms per closed month; a
-    /// database without a volume seeding, or one already not complete, is not read.
+    /// indexation, or changed the steps of the closing). «Дозаповнити демо-дані» then closes those
+    /// months again (`demo.extend`, `engine::demo::RECLOSING`) and goes on to yesterday; otherwise
+    /// the next month of such a database could not be closed. This reads a few rows per closed
+    /// month; a database without a volume seeding, or one already not complete, is not read.
     fn mark_reclosing(&self, app: &App, id: &str, entry: &BaseEntry, conn: &Connection) {
         if !entry.seeding.as_ref().is_some_and(|s| s.complete) {
             return;
         }
-        match engine::closing::any_month_with_changed_norms(&engine::ReadCtx::new(app, conn)) {
+        match engine::closing::any_month_changed_by_the_program(&engine::ReadCtx::new(app, conn)) {
             Ok(false) => {}
             Ok(true) => {
                 let r = self.update(|r| {
@@ -467,7 +478,7 @@ pub fn open_upgraded(
     if current {
         if let Err(e) = app.init(&mut conn) {
             close(conn);
-            return Err(e);
+            return Err(named(name, e));
         }
         return Ok((conn, Upgrade::Current));
     }
@@ -536,7 +547,7 @@ pub fn open_upgraded(
 fn open_current(app: &App, path: &Path, name: &str) -> Result<Connection, Error> {
     let mut conn = open_checked(app, path, name)?;
     let opened = match app.is_current(&conn) {
-        Ok(true) => app.init(&mut conn),
+        Ok(true) => app.init(&mut conn).map_err(|e| named(name, e)),
         Ok(false) => {
             tracing::info!(
                 base = name,

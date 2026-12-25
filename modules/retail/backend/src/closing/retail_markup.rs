@@ -8,7 +8,7 @@ use engine::kinds::Item;
 use engine::prelude::*;
 use engine::typed::Ref;
 
-use crate::documents::common::{s282, s285};
+use crate::documents::common::{cost_of_sales_of, s282, s285};
 use crate::model::catalogs::Store;
 use crate::model::policy::{RetailPolicy, WriteoffStyle};
 use crate::model::scope::Scope;
@@ -56,6 +56,8 @@ impl ClosingStep for RetailMarkup {
             acc::GOODS_IN_RETAIL.code(),
             acc::TRADE_MARKUP.code(),
             acc::COST_OF_GOODS_SOLD.code(),
+            // Own products of a store (`documents::common::cost_of_sales`).
+            acc::COST_OF_FINISHED_GOODS_SOLD.code(),
         ];
         ACCOUNTS
     }
@@ -173,14 +175,11 @@ fn sides_902(
     period: Period,
 ) -> Result<Vec<(CarriedSide, Amount)>> {
     let goods = s282(store, item);
-    let mut q = CorrQuery::new(
-        acc::COST_OF_GOODS_SOLD.code(),
-        period.first_day(),
-        period.last_day(),
-    )
-    .by_subconto(3)
-    .by_side()
-    .corr(acc::GOODS_IN_RETAIL.code());
+    let cost = cost_of_sales_of(read, item)?;
+    let mut q = CorrQuery::new(cost.account().code(), period.first_day(), period.last_day())
+        .by_subconto(3)
+        .by_side()
+        .corr(acc::GOODS_IN_RETAIL.code());
     for (i, v) in goods.subs().iter().enumerate() {
         if let Some(v) = v {
             q = q.corr_sub(i, v);
@@ -251,7 +250,7 @@ fn write_off(
         );
     }
     for ((item, _), m) in items.into_iter().zip(shares) {
-        let s902 = acc::COST_OF_GOODS_SOLD.with(item);
+        let s902 = cost_of_sales_of(read, item)?;
         let sides = sides_902(read, org, store, item, period)?;
         // The storno on 902 is split by the sides of the sales (П2); without a sale on 902, it is
         // one entry.

@@ -1,11 +1,15 @@
 //! «Накладна-вимога на відпуск матеріалів» (`production.material_issue`).
 //!
-//! Materials, low-value items, semi-finished and finished products go from a warehouse to a
-//! division at cost (FIFO or average by the policy, НП(С)БО 9 п. 16): Дт 23
-//! [article, division, product] (direct costs; without a product they are allocated by step A of
-//! the closing), Дт 91 [article, division] (overhead) or Дт 24 [division, product] (correction of a
-//! fixable defect), and Кт the stock account of the item (201…209, 22, 25, 26; Інструкція № 291).
-//! Low-value items are written off in full when put into use (Інструкція № 291, рахунок 22).
+//! Materials, low-value items, semis and products go from a warehouse to a division at cost
+//! (FIFO or average by the policy, НП(С)БО 9 п. 16): Дт 23 [article, division, product]
+//! (direct costs; without a product they are allocated by step A of the closing) or Дт 91
+//! [article, division] (overhead) or Дт 24 [division, product] (correction of a fixable
+//! defect) — Кт the stock account of the item (201…209, 22, 25, 26; Інструкція № 291). Low-value
+//! items are written off in full when put into use (Інструкція № 291, рахунок 22).
+//!
+//! An overuse beyond the specification is not in itself a cost above the norms: it stays in the
+//! production cost of the product. Only a row the accountant marks «понад норму» with a reason
+//! goes to the cost of sales at the closing (Дт 901 / 903 Кт 23; НП(С)БО 16 п. 11).
 
 mod fill;
 
@@ -17,8 +21,10 @@ pub mod print {
 pub(crate) use fill::fill_by_spec;
 
 use engine::analytics::CostAddress;
+use engine::document::Phase;
 use engine::kinds::{Division, Employee, ExpenseItem, Item, Warehouse};
 use engine::links::Executes;
+use engine::notice::Notice;
 use engine::prelude::*;
 use engine::stock::MovesStock;
 use engine::typed::{
@@ -34,6 +40,7 @@ use super::production_order::{ProductionOrder, ProductionOrderHeader};
 use crate::model::SECTION;
 use crate::model::fields;
 use crate::registers::IssueRecord;
+use crate::rules::notices::ProductionNotice;
 use engine::acc;
 
 engine::document_kind!(
@@ -74,6 +81,37 @@ impl IssueAccount {
 
 /// Accounts a requisition may debit.
 pub const ISSUE_ACCOUNTS: &[(&str, &str)] = IssueAccount::OPTIONS;
+
+/// Why the material of a row was used above the norms (the reasons an accounting expert names,
+/// and one of the enterprise's own).
+#[derive(FieldEnum, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AboveNormReason {
+    #[value(code = "DEFECT", label = "Брак")]
+    Defect,
+    #[value(code = "SPOILAGE", label = "Псування")]
+    Spoilage,
+    #[value(code = "ACCIDENT", label = "Аварія")]
+    Accident,
+    #[value(code = "OPERATOR_ERROR", label = "Помилка оператора")]
+    OperatorError,
+    #[value(code = "TECHNOLOGY_BREACH", label = "Порушення технології")]
+    TechnologyBreach,
+    #[value(code = "OTHER", label = "Інша причина")]
+    Other,
+}
+
+impl AboveNormReason {
+    /// Whether the material itself is lost (spoiled, destroyed), so that its use may fall under
+    /// пп. «г» п. 198.5 ПКУ (unverified: the position of ДПС is about the final defect).
+    fn material_lost(self) -> bool {
+        match self {
+            AboveNormReason::Defect | AboveNormReason::Spoilage | AboveNormReason::Accident => true,
+            AboveNormReason::OperatorError
+            | AboveNormReason::TechnologyBreach
+            | AboveNormReason::Other => false,
+        }
+    }
+}
 
 /// The header of «Накладна-вимога».
 #[derive(DocFields, Debug, Clone, PartialEq)]
@@ -184,6 +222,17 @@ pub struct MaterialIssueLine {
     pub product: Option<Ref<Item>>,
     #[field(label = "Стаття калькуляції", meta = fields::article_choices)]
     pub expense_item: Option<Ref<ExpenseItem>>,
+    /// The mark «понад норму»: a row with a reason is not a cost of the product.
+    #[field(
+        label = "Понад норму: причина",
+        hint = "Заповніть, лише якщо підприємство визнало витрату рядка наднормативною: закриття місяця віднесе її на собівартість реалізації (901), а не до собівартості продукту. Перевитрата проти специфікації без позначки лишається в собівартості продукту"
+    )]
+    pub above_norm_reason: Option<AboveNormReason>,
+    #[field(
+        label = "Понад норму: пояснення",
+        hint = "Обставини; обов'язково для причини «Інша причина»"
+    )]
+    pub above_norm_note: Option<String>,
     #[field(
         label = "Сума",
         read_only,
@@ -309,6 +358,46 @@ impl DocumentType for MaterialIssueType {
         Ok(())
     }
 
+    /// The warning about the VAT liabilities of a material lost above the norms: the requisition
+    /// does not charge them itself.
+    fn check(
+        &self,
+        ctx: &dyn engine::BoundedReads,
+        doc: &Document,
+        phase: Phase,
+        out: &mut DocChecks,
+    ) -> Result<()> {
+        match phase {
+            Phase::Edit => {}
+            Phase::Commit | Phase::Withdraw => return Ok(()),
+        }
+        let table = MaterialIssueTables::F.materials;
+        // saturate(input): `check` reads the input of a form or a draft before its save — the generic check of the save names a malformed field
+        for (i, row) in doc.table_draft(table).value.iter().enumerate() {
+            if !row
+                .above_norm_reason
+                .is_some_and(AboveNormReason::material_lost)
+            {
+                continue;
+            }
+            if !ctx.is_vat_payer(&doc.org, doc.date)? {
+                return Ok(());
+            }
+            out.notice(Notice::on(
+                ProductionNotice::AboveNormMaterialVat,
+                FieldError::new(
+                    path(table.name(), i, L.above_norm_reason.name()),
+                    row_msg(
+                        table.label(),
+                        i,
+                        "матеріал втрачено понад норму: якщо його придбано з податковим кредитом, перевірте, чи потрібні ПЗ з ПДВ за пп. «г» п. 198.5 ПКУ від вартості придбання (п. 189.1). Накладна-вимога їх не нараховує",
+                    ),
+                ),
+            ));
+        }
+        Ok(())
+    }
+
     fn post(&self, ctx: &PostingCtx<'_>, doc: &Document) -> Result<MovementSet> {
         let h = MaterialIssueHeader::read(&doc.header)?;
         let lines: Vec<MaterialLine> = doc
@@ -413,6 +502,7 @@ impl DocInvariants for MaterialIssue {
                     row_msg(label, i, "загальновиробничі витрати (91) не відносять на продукт: їх розподіляє закриття місяця. Приберіть продукт або оберіть рахунок 23"),
                 ));
             }
+            check_above_norm(row, i, (name, label), account, product.is_some(), errors);
             if row.requested_qty.is_some_and(|q| q.is_negative()) {
                 errors.push(FieldError::new(
                     path(name, i, L.requested_qty.name()),
@@ -427,6 +517,54 @@ impl DocInvariants for MaterialIssue {
             ));
         }
         Ok(())
+    }
+}
+
+/// The mark «понад норму» of row `i` of the table `(name, label)`: only for the direct costs of a
+/// product (23), «Інша причина» explained, no explanation without a reason.
+fn check_above_norm(
+    row: &MaterialIssueLineDraft,
+    i: usize,
+    (name, label): (&str, &str),
+    account: Option<IssueAccount>,
+    has_product: bool,
+    errors: &mut Vec<FieldError>,
+) {
+    let explained = row
+        .above_norm_note
+        .as_deref()
+        .is_some_and(|t| !t.trim().is_empty());
+    let mut refuse = |field: &str, text: &str| {
+        errors.push(FieldError::new(
+            path(name, i, field),
+            row_msg(label, i, text),
+        ));
+    };
+    let Some(reason) = row.above_norm_reason else {
+        if explained {
+            refuse(
+                L.above_norm_reason.name(),
+                "оберіть причину витрати понад норму або приберіть пояснення",
+            );
+        }
+        return;
+    };
+    if account.is_some_and(|a| a != IssueAccount::Production) {
+        refuse(
+            L.above_norm_reason.name(),
+            "позначка «понад норму» — лише для прямих витрат на рахунку 23",
+        );
+    } else if !has_product {
+        refuse(
+            L.product.name(),
+            "для витрати понад норму вкажіть продукт — у шапці або в рядку",
+        );
+    }
+    if reason == AboveNormReason::Other && !explained {
+        refuse(
+            L.above_norm_note.name(),
+            "поясніть причину витрати понад норму",
+        );
     }
 }
 

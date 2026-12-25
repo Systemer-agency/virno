@@ -1325,14 +1325,6 @@ impl PartRates {
             military_levy_natural: rates.military_levy_natural,
         }
     }
-
-    /// [`PartRates::of`] when `person` is an employee, else [`PartRates::general`].
-    pub fn of_person(ctx: &dyn PostingReads, rates: &Rates, person: &Id) -> Self {
-        match Employee::load(ctx, person) {
-            Ok(emp) => Self::of(rates, &emp),
-            Err(_) => Self::general(rates),
-        }
-    }
 }
 
 /// The single term of an accrual row: its feature, its PDFO base and its military levy base. The

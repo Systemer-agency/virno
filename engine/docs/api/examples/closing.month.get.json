@@ -44,9 +44,9 @@
           "diagnosed": true,
           "diagnosedAt": "2026-04-30T10:00:00Z",
           "summary": {
-            "steps": 42,
+            "steps": 43,
             "done": 2,
-            "skipped": 35,
+            "skipped": 36,
             "failed": 1,
             "pending": 4,
             "errors": 1,
@@ -90,7 +90,7 @@
           ]
         },
         "x-truncated": {
-          "/steps": 39
+          "/steps": 40
         }
       },
       "x-source": {
@@ -146,9 +146,9 @@
           "diagnosed": true,
           "diagnosedAt": "2026-03-15T10:00:00Z",
           "summary": {
-            "steps": 42,
+            "steps": 43,
             "done": 5,
-            "skipped": 37,
+            "skipped": 38,
             "failed": 0,
             "pending": 0,
             "errors": 0,

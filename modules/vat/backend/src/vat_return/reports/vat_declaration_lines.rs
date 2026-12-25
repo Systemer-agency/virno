@@ -30,10 +30,12 @@ fn line_sources(
     period: Period,
 ) -> Result<std::collections::BTreeMap<Line, Vec<Source>>> {
     use crate::registers::vat_invoices::{InvoiceDirection, InvoiceKind, VatInvoiceRecord};
-    use crate::vat_return::domain::lines::{L2_1, L2_2, L2_3_1, L3, L5, L5_1, L10_4, L11_1};
+    use crate::vat_return::domain::lines::{
+        L2_1, L2_2, L2_3_1, L3, L5, L5_1, L10_4, L11_1, L14, L15,
+    };
     use crate::vat_return::queries::declaration::{
         customs_line, export_line, export_of, in_line, incoming_adjustments, issued_adjustments,
-        out_line,
+        line15, out_line,
     };
     use engine::typed::RegisterRecord;
     let mut out: std::collections::BTreeMap<Line, Vec<Source>> = Default::default();
@@ -120,6 +122,35 @@ fn line_sources(
     for (id, line, base, vat) in incoming_adjustments(ctx, org, period)? {
         push(line, id, base, vat);
     }
+    // The decreases of the credit without the supplier's adjustment registered by the filing: line
+    // 15 — the document of the decrease; the adjustments of the period registered by the filing —
+    // line 14; the ones that repeat an earlier return are no part of this one.
+    for r in line15::return_credit(ctx, org, period)? {
+        for (id, base, vat) in &r.excluded {
+            push(L14, *id, *base, *vat);
+        }
+        for (id, base, vat) in &r.registered {
+            push(L14, *id, -*base, -*vat);
+        }
+        let (base, vat) = r.line15();
+        if let Some(m) = r.moves.last()
+            && !(base.is_zero() && vat.is_zero())
+        {
+            push(L15, m.recorder, -base, -vat);
+        }
+        for d in &r.nomenclature {
+            push(L15, d.receipt, Amount::ZERO, -d.vat);
+        }
+    }
+    // Line 15 of the payables written off, under the option that corrects the credit.
+    for (_, p) in crate::vat_return::queries::declaration::write_off::parts_under(
+        ctx,
+        org,
+        period,
+        crate::model::policy::PayableWriteOff::Line15,
+    )? {
+        push(L15, p.recorder, -p.base, -p.vat);
+    }
     // Adds the customs VAT of every module that provides it (`Many`; with no provider, no line
     // comes from customs).
     for customs in ctx.app().contributions::<dyn engine::ports::ImportVat>() {
@@ -140,6 +171,10 @@ fn line_sources(
         period.last_day(),
     )? {
         push(L11_1, id, Amount::ZERO, vat);
+    }
+    // An adjustment an earlier return showed whole leaves nothing.
+    for docs in out.values_mut() {
+        docs.retain(|(_, base, vat)| !(base.is_zero() && vat.is_zero()));
     }
     Ok(out)
 }

@@ -1,9 +1,9 @@
-//! `trade.customsDeclaration.fill {doc, receipt}`: the «Заповнити за надходженням» command (Alt+F)
-//! of the «Митна декларація (імпорт)» form. It replaces the rows with the goods of the receipt
-//! chosen in the command's dialog that other posted declarations have not declared yet, each row
-//! naming the receipt (the receipt is a field of the rows, so the command asks for it). The
-//! document is returned recalculated and not saved. A receipt the declaration cannot clear (not an
-//! import, not posted, declared in full) is an error of the parameter `receipt`.
+//! `trade.customsDeclaration.fill {doc, receipt}` — the command «Заповнити за надходженням»
+//! (Alt+F) of the form «Митна декларація (імпорт)»: the goods of the receipt chosen in the dialog of the
+//! command (the rows of the other receipts of the same contract stay), not declared yet by the other posted declarations, each
+//! row naming the receipt (the receipt is a field of the rows, so the command asks for it);
+//! the document is returned recalculated and not saved. A receipt the declaration cannot clear
+//! (not an import, not posted, declared in full) is the error of the parameter `receipt`.
 
 use engine::access::DocAction;
 use engine::prelude::*;
@@ -66,7 +66,7 @@ impl Query for CustomsDeclarationFill {
     const ACCESS: Access =
         Access::document(DocAction::Edit, Target::Body("doc")).rule(Rule::New("doc"));
     const DESCRIPTION: &'static str = "Рядки митної декларації з товарів обраного надходження, ще не оформлених іншими деклараціями, без запису";
-    const DETAILS: &'static str = "Замінює рядки митної декларації товарами надходження `receipt` (проведеного, імпортного) з кількістю, ще не оформленою іншими проведеними деклараціями, фактурною вартістю й ставкою ПДВ; кожен рядок називає надходження. Документ не записується.";
+    const DETAILS: &'static str = "Заповнює рядки митної декларації товарами надходження `receipt` (проведеного, імпортного), лишаючи рядки інших надходжень того самого договору, з кількістю, ще не оформленою іншими проведеними деклараціями, фактурною вартістю й ставкою ПДВ; кожен рядок називає надходження. Документ не записується.";
     const LABELS: &'static [(&'static str, &'static str)] = &[("receipt", "Надходження товарів")];
     /// A form command builds the document and stores nothing, so it is a read. It reads the receipt
     /// and its posted declarations, so it counts as a computation.

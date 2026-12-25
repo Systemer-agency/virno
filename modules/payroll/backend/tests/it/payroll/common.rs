@@ -63,7 +63,7 @@ pub fn veteran(t: &mut TestApp, org: Id, name: &str, salary: &str) -> Id {
         org,
         name,
         salary,
-        json!({"hireDate": "2025-01-01", "sickPayPercent": "100"}),
+        json!({"hireDate": "2025-01-01", "sickPayPercent": "100", "sickPayGround": "TENURE"}),
     )
 }
 

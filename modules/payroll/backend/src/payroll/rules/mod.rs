@@ -1,5 +1,5 @@
-//! The payroll integrity rules, each declared on one of the core's rule templates or, where no
-//! template fits, written by hand (one file per concept):
+//! The rules of the integrity of the payroll, each declared on a template of the rules of the core
+//! or, where no template fits, by hand (one file per concept):
 //!
 //! | file | rules | template |
 //! |---|---|---|
@@ -8,23 +8,27 @@
 //! | [`psp`] | `payroll.psp_conditions` | Т4 `Bounded` |
 //! | [`min_wage`] | `payroll.min_wage_floor` | Т4 `Bounded` |
 //! | [`coverage`] | `payroll.month_accrued`, `payroll.absences_accrued` | Т6 `CoverageByDeadline` |
-//! | [`action_month`] | `payroll.esv_base_by_action_month` | hand-written |
-//! | [`sick_days`] | `payroll.sick_leave_employer_days` | hand-written |
+//! | [`action_month`] | `payroll.esv_base_by_action_month` | own code |
+//! | [`sick_days`] | `payroll.sick_leave_employer_days` | own code |
 //! | [`vacation_days`] | `payroll.vacation_days_balance` | Т3-like, by hand |
 //! | [`recompute`] | `payroll.taxes_up_to_date`, `payroll.diia_city_conditions_monthly`, `payroll.vacation_reserve_inventory` | Т10 `DocRecompute`, `StepRecompute` |
 //! | [`reports`] | `payroll.reports_match_ledger` | Т9 `FormLine` with the filing gate |
-//! | [`act_payments`] | `payroll.act_paid_to_performer` | hand-written |
-//! | [`df4_persons`] | `payroll.df4_persons_match_ledger` | hand-written (4ДФ ↔ ГК by person and quarter) |
-//! | [`taxes_paid`] | `payroll.payout_taxes_paid` | Т6 `CoverageByDeadline` (the coverage is computed with the events) |
+//! | [`act_payments`] | `payroll.act_paid_to_performer` | own code |
+//! | [`df4_persons`] | `payroll.df4_persons_match_ledger` | own code (4ДФ ↔ ГК by person and quarter) |
+//! | [`taxes_paid`] | `payroll.payout_taxes_paid` | Т6 `CoverageByDeadline` (the coverage computed with the events) |
 //!
-//! The step «Перевірка зарплати» (`payroll.check`, [`crate::payroll::closing`]) runs the rules of
-//! the closing gate through `check_rules`: one check, and the diagnostic code is the rule code.
+//! [`late_documents`] — the notices of the documents entered after the payroll of their month.
+//!
+//! The rules of the closing gate are asked by the step «Перевірка зарплати» (`payroll.check`,
+//! [`crate::payroll::closing`]) through `check_rules` — one check, the code of the diagnostic is
+//! the rule code.
 
 pub mod act_payments;
 pub mod action_month;
 pub mod coverage;
 pub mod df4_persons;
 pub mod esv_bounds;
+pub(crate) mod late_documents;
 pub mod min_wage;
 pub mod notices;
 pub mod psp;

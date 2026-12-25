@@ -87,7 +87,7 @@ pub use engine::year_frame::PreStart;
 pub use format::XmlFormat;
 pub use kernel::TaxPeriodKind;
 pub use package::{
-    DeadlineRule, FiledFor, FillRequest, Filled, FormDeadline, FormPackage, PayTerm,
+    DeadlineRule, DeclaredNet, FiledFor, FillRequest, Filled, FormDeadline, FormPackage, PayTerm,
     PendingEdition, PeriodDeadline, ReportSource, TaxPayment, Term,
 };
 pub use period::ReportPeriod;

@@ -214,12 +214,17 @@ impl PayrollCheck {
             return Ok(out);
         };
         let doc = ctx.document(&doc_id)?;
-        // The rule `payroll.taxes_up_to_date` checks that the taxes of the document are current,
-        // and `payroll.absences_accrued` checks that the absences of the month are accrued. Here
-        // the salary of every employee is checked against the current personnel data.
+        // The taxes of the document are current: `payroll.taxes_up_to_date`; the absences of the
+        // month are accrued: `payroll.absences_accrued`. The salary of every employee under the
+        // current personnel data: the idle time and the dismissals entered after the payroll of
+        // their month say why the pay differs and what to decide.
+        let (late, idle) = crate::payroll::rules::late_documents::closing_notices(&env, period)?;
         for (emp, tl) in &employed {
-            Self::check_salary(&env, emp, tl, period, &docs, &mut out)?;
+            if !idle.contains(&emp.id) {
+                Self::check_salary(&env, emp, tl, period, &docs, &mut out)?;
+            }
         }
+        out.diagnostics.extend(late.into_iter().map(Into::into));
         // The CPI needed by the indexation (published by Держстат in the next month) must be
         // entered.
         for (emp, missing) in crate::payroll::calc::indexation::missing_cpi(&env, period)? {

@@ -108,7 +108,7 @@ impl ShareRecalcHeader {
 /// A row of the recalculation: one consolidated tax invoice of type 08 code 2 and one VAT rate.
 #[derive(DocFields, Debug, Clone, PartialEq)]
 pub struct ShareRecalcRow {
-    #[field(label = "Зведена ПН (тип 08, код 2)", read_only)]
+    #[field(label = "Зведена ПН (тип 08 чи 09, код 2)", read_only)]
     pub tax_invoice: Option<Link<Mentions, TaxInvoice>>,
     /// The code of the rate as the register `vat.invoices` keeps it (`20`, `0_export`).
     #[field(label = "Ставка ПДВ", read_only)]

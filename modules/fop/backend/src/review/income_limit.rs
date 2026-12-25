@@ -61,6 +61,8 @@ pub fn remark_of_current(c: &CurrentFacts, warn_from: Percent, to: Date) -> Opti
         exceeded_on,
         transition_on,
         mobilized_excess,
+        // The step `fop.limit_check` and the report say it: it is not a remark on the books.
+        platform_income_note: _,
     } = &f.state;
     let details = json!({
         "group": group,
@@ -164,6 +166,7 @@ mod tests {
             exceeded_on: exceeded.then(|| day(2026, 11, 15)),
             transition_on: exceeded.then(|| day(2027, 1, 1)),
             mobilized_excess: Amount::from_int(5_000),
+            platform_income_note: None,
         }
     }
 

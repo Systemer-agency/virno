@@ -100,12 +100,11 @@ impl DocInvariants for PurchaseReceipt {
         // hryvnias).
         errors.extend(engine::movable_sale::check(
             ctx,
+            &doc.doc.org,
             doc.doc.date,
-            doc.header.counterparty.map(|r| r.id()),
-            h.counterparty.name(),
+            (doc.header.counterparty, h.counterparty.name()),
             &doc.doc.header,
-            goods.len() + services.len(),
-            t.goods.name(),
+            (goods.len() + services.len(), t.goods.name()),
         )?);
         if engine::movable_sale::SaleStatement::of_header(&doc.doc.header)?.is_some()
             && let Some(contract) = doc.header.contract

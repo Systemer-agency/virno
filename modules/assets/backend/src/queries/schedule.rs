@@ -404,7 +404,11 @@ fn actual_accruals(ctx: &dyn BoundedReads, org: &Id, card: &AssetCard) -> Result
         let amount = sign(m.row.amount(f.amount.name())?);
         let accrual = match TaxRecord::of(&m)?.operation {
             TaxOp::Accrual | TaxOp::Commissioning => true,
-            TaxOp::Opening | TaxOp::Disposal | TaxOp::HeldForSale | TaxOp::Improvement => false,
+            TaxOp::Opening
+            | TaxOp::Disposal
+            | TaxOp::HeldForSale
+            | TaxOp::Improvement
+            | TaxOp::AcquisitionTax => false,
         };
         out.tax
             .push((p, if accrual { amount } else { Amount::ZERO }, amount));

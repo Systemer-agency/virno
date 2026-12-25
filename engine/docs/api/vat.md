@@ -359,7 +359,7 @@
 | `date` | `Date` |  | Дата подання | `"date"` |
 
 Результат: об'єкт.
- Поля: `docId`, `status`, `statusLabel`, `reason`, `deadline`, `daysLate`, `penalty`, `regNumber`, `registeredAt`, `seaShortage`, `warnings`.
+ Поля: `docId`, `status`, `statusLabel`, `reason`, `deadline`, `daysLate`, `penalty`, `penaltyByScale`, `regNumber`, `registeredAt`, `seaShortage`, `warnings`.
 
 | Помилка | Код | Що робити |
 |---|---:|---|
@@ -395,7 +395,7 @@
 | `reason` | string |  | Примітка | `["trim","string",{"max_length":1000}]` |
 
 Результат: об'єкт.
- Поля: `docId`, `status`, `statusLabel`, `reason`, `deadline`, `daysLate`, `penalty`, `regNumber`, `registeredAt`, `seaShortage`, `warnings`.
+ Поля: `docId`, `status`, `statusLabel`, `reason`, `deadline`, `daysLate`, `penalty`, `penaltyByScale`, `regNumber`, `registeredAt`, `seaShortage`, `warnings`.
 
 | Помилка | Код | Що робити |
 |---|---:|---|
@@ -429,7 +429,7 @@
 | `date` | `Date` |  | Дата подання | `"date"` |
 
 Результат: об'єкт.
- Поля: `docId`, `status`, `statusLabel`, `reason`, `deadline`, `daysLate`, `penalty`, `regNumber`, `registeredAt`, `seaShortage`, `warnings`.
+ Поля: `docId`, `status`, `statusLabel`, `reason`, `deadline`, `daysLate`, `penalty`, `penaltyByScale`, `regNumber`, `registeredAt`, `seaShortage`, `warnings`.
 
 | Помилка | Код | Що робити |
 |---|---:|---|
@@ -463,7 +463,7 @@
 | `date` | `Date` |  | Дата подання | `"date"` |
 
 Результат: об'єкт.
- Поля: `docId`, `status`, `statusLabel`, `reason`, `deadline`, `daysLate`, `penalty`, `regNumber`, `registeredAt`, `seaShortage`, `warnings`.
+ Поля: `docId`, `status`, `statusLabel`, `reason`, `deadline`, `daysLate`, `penalty`, `penaltyByScale`, `regNumber`, `registeredAt`, `seaShortage`, `warnings`.
 
 | Помилка | Код | Що робити |
 |---|---:|---|
@@ -649,7 +649,7 @@
 
 ```json
 {"doc":{"header":{"purchase":"$receipt"},"tables":{"goods":[]},"type":"vat.incoming_tax_invoice","org":"$org","date":"2026-10-07"}}
-→ {"id":"$id5","type":"vat.incoming_tax_invoice","org":"$org","number":"","date":"2026-10-07","seq":0,"status":"DRAFT","deletionMark":false,"version":0,"basedOn":null,"comment":"За документом Надходження товарів і послуг НТ-000001 від 05.10.2026","header":{"purchase":"$receipt","counterparty":"$vendor","contract":"$usd_c","derivedValues":{"supplierDate":"2026-10-05","registrationDate":"2026-10-07"},"supplierDate":"2026-10-05","registrationDate":"2026-10-07","counterparty$":"ТОВ «Імпорт-Трейд»","contract$":"Договір постачання № 12-USD","purchase$":"Надходження товарів і послуг НТ-000001 від 05.10…
+→ {"id":"$id5","type":"vat.incoming_tax_invoice","org":"$org","number":"","date":"2026-10-07","seq":0,"status":"DRAFT","deletionMark":false,"version":0,"basedOn":null,"comment":"За документом Надходження товарів і послуг НТ-000001 від 05.10.2026","header":{"purchase":"$receipt","counterparty":"$vendor","contract":"$usd_c","derivedValues":{"supplierDate":"2026-10-05","registrationState":"NOT_REGISTERED"},"supplierDate":"2026-10-05","registrationState":"NOT_REGISTERED","counterparty$":"ТОВ «Імпорт-Трейд»","contract$":"Договір постачання № 12-USD","purchase$":"Надходження товарів і послуг НТ-000001…
 ```
 
 Помилки з випадків:

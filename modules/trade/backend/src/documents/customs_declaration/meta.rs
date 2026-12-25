@@ -35,7 +35,7 @@ pub(super) fn meta() -> DocumentTypeMeta {
     // The receipt is a field of the rows, so the command asks for it in its dialog.
     .command(
         DocumentCommand::new(crate::usecases::CUSTOMS_DECLARATION_FILL, "Заповнити за надходженням")
-            .hint("Рядки — товари надходження, ще не оформлені іншими деклараціями, з кількістю, фактурною вартістю й ставкою ПДВ; наявні рядки замінюються (Alt+F)")
+            .hint("Рядки — товари надходження, ще не оформлені іншими деклараціями, з кількістю, фактурною вартістю й ставкою ПДВ; рядки інших надходжень того самого договору лишаються (Alt+F)")
             .params(<super::CustomsFillParams as engine::typed::FieldSet>::field_metas()),
     )
     .header_of::<CustomsDeclarationHeader>()

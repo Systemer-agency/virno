@@ -1,32 +1,35 @@
 //! Document `payroll.gph_act` «Акт виконаних робіт за договором ЦПХ» of a contract
 //! [`crate::payroll::model::catalogs::gph_contract`].
 //!
-//! * The contractor is an employee record of the kind «Цивільно-правовий договір». The same person
-//!   may also work in the organization: the maximum ESV base is then shared, and 4ДФ gets two rows,
-//!   101 and 102. A natural person entrepreneur (ФОП) is not a ЦПХ contractor: his income is income
-//!   code 157 without withholdings.
-//! * The act accrues the fee, Dt 23/91/92/93 (item «Винагорода за договорами ЦПХ») — Ct 663 (or 685
-//!   by the policy `gphSettlementAccount`), and ESV at 22 % on the fee (п. 1 ч. 1 ст. 7 Закону
-//!   № 2464-VI), Dt expense (item «ЄСВ») — Ct 651, by months of the act period. The fee of a period
-//!   longer than a month is split into equal parts by months (ч. 2 ст. 7 Закону № 2464-VI,
-//!   [`month_parts`]). There is one maximum base with the person's other income, and no minimum
-//!   base of the fee's own.
-//! * PDFO at 18 % (ПКУ п. 167.1) and military levy at 5 % are taken from the whole fee in the month
-//!   of accrual, without the social tax benefit (абз. 2 пп. 169.2.3: it does not apply «до доходів
-//!   платника податку, інших ніж заробітна плата»). **The act withholds them on its date**: Dt 663
-//!   (685) — Ct 641 / 642. The agent that accrues the income withholds the tax (пп. 168.1.1), and
-//!   the tax on income accrued but not paid is due by the monthly term (пп. 168.1.5), so the
-//!   liability exists from the accrual; пп. 168.1.2 is only the term of the transfer on payment. By
-//!   Інструкція № 291 рах. 64, the credit is the payments accrued to the budget; by НП(С)БО 11
-//!   п. 5, 11, the debt to the performer is the net. The payment of the act posts only the net, Dt
-//!   663 — Ct 311/301. An advance paid before the act (a row of a payment on 663 / 685 without an
-//!   act, with the taxes withheld by it: пп. 168.1.2, paid before accrued) is not withheld twice
-//!   and not paid twice: the act takes it ([`advance`]), the calculator
-//!   [`crate::payroll::calculators::gph_advance::AdvanceOffset`] books its taxes back on behalf of
-//!   the act, and the payments of the act pay the rest of «До виплати».
+//! * The contractor is an employee record of the kind «Цивільно-правовий договір» (the same person
+//!   may also work in the organization: the maximum ESV base is shared, 4ДФ gets two rows — 101 and
+//!   102). A natural person entrepreneur (ФОП) is not a ЦПХ contractor: his income is income code
+//!   157 without withholdings.
+//! * The act accrues the fee: Dt 23/91/92/93 (item «Винагорода за договорами ЦПХ») — Ct 663 (or 685
+//!   by the policy `gphSettlementAccount`), and ESV 22 % on the fee (п. 1 ч. 1 ст. 7 Закону
+//!   № 2464-VI): Dt expense (item «ЄСВ») — Ct 651, by months of the act period (the fee of a period
+//!   longer than a month is split into equal parts by months, ч. 2 ст. 7 Закону № 2464-VI —
+//!   [`month_parts`]; one maximum base with the person's other income; no minimum base of its own
+//!   fee).
+//! * PDFO 18 % (ПКУ п. 167.1) and military levy 5 % from the whole fee in the month of accrual,
+//!   without the social tax benefit (абз. 2 пп. 169.2.3: not «до доходів платника податку, інших
+//!   ніж заробітна плата»). **Withheld by the act on its date** — Dt 663 (685) — Ct 641 / 642. The
+//!   agent that accrues the income withholds the tax (пп. 168.1.1), the tax of an income accrued
+//!   and not paid is due by the monthly term (пп. 168.1.5) — the liability exists from the accrual;
+//!   пп. 168.1.2 is only the term of the transfer on payment. Інструкція № 291 рах. 64 — the credit
+//!   is the accrued payments to the budget; НП(С)БО 11 п. 5, 11 — the debt to the performer is the
+//!   net. The payment of the act posts only the net Dt 663 — Ct 311/301. An advance paid before the
+//!   act (a row of a payment on 663 / 685 without an act, with the taxes withheld by it —
+//!   пп. 168.1.2: paid before accrued) is not withheld twice and not paid twice: the act takes it
+//!   ([`advance`]), the calculator [`crate::payroll::calculators::gph_advance::AdvanceOffset`]
+//!   books its taxes back on behalf of the act, and the payments of the act pay the rest of «До
+//!   виплати».
+//! * The pay for the annual break of a gig specialist the contract sets apart from the fee
+//!   ([`breaks`]) is a separate accrual of the act: ПДФО 18 %, no ESV.
 //! * 4ДФ income code 102; section I of J0500111 row 1.2; Д1 category 26 (unverified).
 
 pub mod advance;
+pub mod breaks;
 
 pub mod print {
     pub mod gph_act;
@@ -212,8 +215,7 @@ fn fee_in_person_minimum(
 ) -> EsvLine {
     let mut c = ex.calc();
     let accrued_v = c.amount("base", part.base, || {
-        // saturate: an optional value that was not entered means none (0 / empty), as the form
-        // shows it
+        // saturate: an optional value not entered: none (0 / empty) is its meaning, as the form shows it
         Source::field(format!("{T_ACCRUALS}/{}/amount", part.row.unwrap_or(0)))
     });
     let accrued_v = if part.prev.base.is_zero() {
@@ -288,10 +290,12 @@ fn fee_in_person_minimum(
 /// stays. A contract without a price gives nothing (the fee is by the tariff of each act).
 fn works_from_contract(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
     let w = WorkLine::F;
-    let typed = doc
-        .rows(WORKS.name())
-        .iter()
-        .any(|r| !r.blank_at(w.name) || !r.blank_at(w.amount) || !r.blank_at(w.price));
+    // An act of a break alone has no works.
+    let typed = !doc.rows(breaks::BREAKS.name()).is_empty()
+        || doc
+            .rows(WORKS.name())
+            .iter()
+            .any(|r| !r.blank_at(w.name) || !r.blank_at(w.amount) || !r.blank_at(w.price));
     if typed {
         return Ok(());
     }
@@ -315,11 +319,11 @@ fn works_from_contract(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Re
     Ok(())
 }
 
-/// Computes the act: rows by months, withholdings and ESV.
 fn compute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
     let f = GphActHeader::F;
     let h = &mut doc.header;
     h.unset(f.amount);
+    h.unset(f.break_pay);
     h.unset(f.pdfo);
     h.unset(f.pdfo_rate_percent);
     h.unset(f.diia_preferential);
@@ -339,8 +343,13 @@ fn compute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
     for r in doc.rows(WORKS.name()) {
         total += r.read_or_default(w.amount)?;
     }
-    doc.totals.write(GphActTotals::F.total, total);
+    // The pay for the breaks is not a part of the fee: its own rate, no ESV.
+    let break_pay = breaks::total(doc)?;
+    doc.totals.write(GphActTotals::F.total, total + break_pay);
     doc.header.write(f.amount, total);
+    if !break_pay.is_zero() {
+        doc.header.write(f.break_pay, break_pay);
+    }
     let contract = contract_of(ctx, doc)?;
     let gig = match &contract {
         Some(c) => contract_kind(c)? == Some(GphContractKind::Gig),
@@ -358,7 +367,7 @@ fn compute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
         return Ok(());
     };
     doc.header.write(f.employee, Ref::new(employee));
-    if to < from || !total.is_positive() {
+    if to < from || total.is_negative() || !(total + break_pay).is_positive() {
         return Ok(());
     }
     let kinds = Kinds::load(ctx)?;
@@ -377,7 +386,11 @@ fn compute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
         )
     };
     let ex = ctx.explain();
-    let parts = month_parts_t(total, from, to, ex);
+    let parts = if total.is_positive() {
+        month_parts_t(total, from, to, ex)
+    } else {
+        Vec::new()
+    };
     let part_traces: Vec<Option<Trace>> = parts.iter().map(|x| x.4.clone()).collect();
     let rows: Vec<AccrualRow> = parts
         .into_iter()
@@ -398,10 +411,9 @@ fn compute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
     // (ПКУ пп. 170.14¹.1–170.14¹.2); a civil-law fee at 18 % (п. 167.1).
     let preferential = kind.diia_preferential && crate::payroll::queries::diia::is_specialist(&emp);
     // PDFO and military levy from the whole fee, no PSP (абз. 2 пп. 169.2.3 ПКУ)
-    let w = withholdings(total, &rates, preferential, ex);
+    let w = withholdings(total, break_pay, &rates, preferential, ex);
     let (pdfo_rate, pdfo, ml) = (w.rate, w.pdfo, w.military_levy);
-    // Computes ESV by months of the act period, with one maximum base shared with the person's
-    // other income.
+    // ESV by months of the act period, one maximum base with the person's other income
     let env = Env::load(ctx, doc.org)?;
     let info = PersonInfo::of(ctx, &emp)?;
     let bound = history_bound(doc);
@@ -410,7 +422,8 @@ fn compute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
     let mut esv_total = Amount::ZERO;
     let pool = crate::payroll::queries::diia::esv_pool(&emp);
     let mut esv_traces: Vec<Option<Trace>> = Vec::new();
-    // The ESV of every row of «ЄСВ за місяцями дії», for the trace of the header field.
+    // The ESV of every row of «ЄСВ за місяцями дії», for the trace of the header field; the pay for
+    // a break is not a base of the contribution (ЗІР 201.04.01 № 43717).
     let mut esv_months: Vec<Amount> = Vec::new();
     for (k, r) in rows.iter().enumerate() {
         let mr = Rates::of_month(ctx, &doc.org, r.action)?;
@@ -422,9 +435,8 @@ fn compute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
             Some(AnyDocRef(doc.id)),
             &none,
         )?;
-        // Collects the person's records in the same pool of the Дія Сіті minimum contribution (the
-        // wages or the gig fee, `diia_decisions::SEPARATE_GIG_MINIMUM`) and the base of the other
-        // pool.
+        // the person's records of the same pool of the Дія Сіті minimum contribution (the wages
+        // or the gig fee, `diia_decisions::SEPARATE_GIG_MINIMUM`) and the base of the other one
         let mut fixed_state = EsvFixed::default();
         let mut cross_eff = Amount::ZERO;
         // Whether a labour record of the person qualifies for the minimum in the month (the minimum
@@ -469,10 +481,9 @@ fn compute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
             base_interim: Amount::ZERO,
             row: Some(k),
             prev,
-            // A civil-law fee never has its own minimum base, because it is not the main place of
-            // work (п. 12 ч. 1 ст. 1, абз. 3 ч. 5 ст. 8 Закону № 2464-VI). The minimum of a person
-            // with a labour record here belongs to that record
-            // (`decisions::GPH_IN_PERSON_MINIMUM`).
+            // a civil-law fee never has a minimum base of its own (not the main place of
+            // work — п. 12 ч. 1 ст. 1, абз. 3 ч. 5 ст. 8 Закону № 2464-VI); the minimum of a person
+            // with a labour record here is that of the record (`decisions::GPH_IN_PERSON_MINIMUM`)
             min_applies: false,
             min_refusal: Some(
                 crate::payroll::domain::rules::taxes::reasons::ESV_MIN_NOT_MAIN_PLACE,
@@ -534,19 +545,24 @@ fn compute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
     let tf = InterimTaxLine::F;
     let mut t = Row::new();
     t.write(tf.employee, Ref::new(employee));
-    t.write(tf.accrued, total);
-    t.write(tf.pdfo_base, total);
+    let income = total + break_pay;
+    t.write(tf.accrued, income);
+    t.write(tf.pdfo_base, income);
     t.write(tf.pdfo, pdfo);
-    t.write(tf.military_levy_base, total);
+    t.write(tf.military_levy_base, income);
     t.write(tf.military_levy, ml);
-    t.write(tf.to_pay, total - pdfo - ml);
+    t.write(tf.to_pay, income - pdfo - ml);
     // ESV on the fee belongs to the contractor's row, like the wage ESV of a payroll: a fee under a
     // civil-law contract is an ESV base (Закон № 2464-VI, п. 1 ч. 1 ст. 7) at 22 % (ст. 8), so the
     // payroll sheet and the payslips show the same ESV as Дт 92 Кт 651.
     t.insert(GphEsvLine::F.esv.name().to_string(), json!(esv_total));
+    let mut accrued = rows;
+    let break_rows = breaks::accruals(doc, &kinds, Ref::new(employee))?;
+    breaks::explain(ex, &break_rows, accrued.len());
+    accrued.extend(break_rows.into_iter().map(|(_, r)| r));
     doc.tables.insert(
         T_ACCRUALS.into(),
-        rows.iter().map(AccrualRow::to_row).collect(),
+        accrued.iter().map(AccrualRow::to_row).collect(),
     );
     doc.tables.insert(T_ESV.into(), esv_rows);
     doc.tables.insert(T_TAXES.into(), vec![t]);
@@ -566,7 +582,7 @@ fn compute(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
     );
     h.write(f.military_levy, ml);
     h.write(f.esv, esv_total);
-    h.write(f.to_pay, total - pdfo - ml);
+    h.write(f.to_pay, income - pdfo - ml);
     // Records what the act takes of the advances paid to the performer before it.
     let taken = advance::allocate(ctx, &doc.org, Ref::new(employee), Some(doc))?.of(&doc.id);
     for (k, field) in ADVANCE_FIELDS.into_iter().enumerate() {
@@ -673,12 +689,21 @@ struct Withholdings {
     traces: [Option<Trace>; 3],
 }
 
-/// The withholdings on the whole fee `total`: PDFO `round2(fee × rate)` without the social tax
-/// benefit (абз. 2 пп. 169.2.3 ПКУ: the fee is not «заробітна плата»), the military levy
-/// `round2(fee × rate)` (пп. 1.3 п. 16¹ підрозд. 10 розд. XX) and the net `fee − pdfo − levy`.
-fn withholdings(total: Amount, rates: &Rates, preferential: bool, ex: Explain<'_>) -> Withholdings {
+/// The withholdings of the whole fee `total`: `round2(fee × rate)` without the social tax
+/// benefit (абз. 2 пп. 169.2.3 ПКУ: not «заробітна плата»), the military levy
+/// `round2(fee × rate)` (пп. 1.3 п. 16¹ підрозд. 10 розд. XX), the net `fee − pdfo − levy`. The pay
+/// for the annual break `break_pay` ([`breaks`]) is added at the general rate of п. 167.1 also when
+/// the fee has the rate of a Дія Сіті resident, and to the base of the levy.
+fn withholdings(
+    total: Amount,
+    break_pay: Amount,
+    rates: &Rates,
+    preferential: bool,
+    ex: Explain<'_>,
+) -> Withholdings {
     use crate::payroll::explain::payments::{GPH_WITHHOLDING, reasons};
     let fee = |c: &mut Calc| c.amount("fee", total, || Source::field("amount"));
+    let break_v = |c: &mut Calc| c.amount("breakPay", break_pay, || Source::field("breakPay"));
     let mut c = ex.calc();
     let income = fee(&mut c);
     let rate = match preferential
@@ -691,14 +716,35 @@ fn withholdings(total: Amount, rates: &Rates, preferential: bool, ex: Explain<'_
     c.note(reasons::GPH_NO_PSP);
     let psp = rules::zero_t(&mut c);
     let pdfo = rules::pdfo_t(&mut c, &income, &psp, &rate);
+    let pdfo = if break_pay.is_zero() {
+        pdfo
+    } else {
+        let base = break_v(&mut c);
+        let general = rates.pdfo_rate_t(&mut c, "breakRate");
+        let general = c.because(general, reasons::GIG_BREAK_RATE);
+        let of_break = rules::pdfo_t(&mut c, &base, &psp, &general);
+        c.add(&pdfo, &of_break)
+    };
     let pdfo_trace = c.finish(GPH_WITHHOLDING, &pdfo);
     let mut c = ex.calc();
     let income = fee(&mut c);
+    let income = if break_pay.is_zero() {
+        income
+    } else {
+        let b = break_v(&mut c);
+        c.add(&income, &b)
+    };
     let levy_rate = rates.military_levy_rate_t(&mut c, "rate");
     let ml = rules::military_levy_t(&mut c, &income, &levy_rate);
     let ml_trace = c.finish(GPH_WITHHOLDING, &ml);
     let mut c = ex.calc();
     let net = fee(&mut c);
+    let net = if break_pay.is_zero() {
+        net
+    } else {
+        let b = break_v(&mut c);
+        c.add(&net, &b)
+    };
     let p = c.amount("pdfo", pdfo.amount(), || Source::field("pdfo"));
     let net = c.sub_nonzero(&net, &p);
     let m = c.amount("militaryLevy", ml.amount(), || {
@@ -726,10 +772,9 @@ impl Withholdings {
     }
 }
 
-/// A warning that the performer's advances changed after the act was saved (an advance entered
-/// back-dated, an act of the performer posted or unposted). The books follow immediately (the
-/// calculator [`crate::payroll::calculators::gph_advance::AdvanceOffset`]), while the fields of the
-/// act show what it took when saved.
+/// The advances of the performer changed after the act was saved (an advance entered
+/// back-dated, an act of the performer posted or unposted): the books follow at once (the
+/// calculator [`crate::payroll::calculators::gph_advance::AdvanceOffset`]), the fields of the act show what it took when saved.
 fn advance_changed_warning(
     ctx: &dyn PostingReads,
     doc: &Document,
@@ -799,6 +844,13 @@ pub struct GphActHeader {
         hint = "Рахується: сума рядків таблиці «Роботи (послуги)»"
     )]
     pub amount: Option<Amount>,
+    /// The pay for the annual break of a gig specialist ([`breaks`]).
+    #[field(
+        label = "Оплата перерви",
+        read_only,
+        hint = "Рахується: сума рядків таблиці «Оплата щорічної перерви гіг-спеціаліста»; ПДФО 18 %, без ЄСВ"
+    )]
+    pub break_pay: Option<Amount>,
     #[field(
         label = "ПДФО",
         read_only,
@@ -853,7 +905,7 @@ pub struct GphActHeader {
     #[field(
         label = "До виплати",
         read_only,
-        hint = "Рахується: сума винагороди мінус ПДФО і військовий збір"
+        hint = "Рахується: сума винагороди й оплати перерви мінус ПДФО і військовий збір"
     )]
     pub to_pay: Option<Amount>,
 }
@@ -929,6 +981,9 @@ pub struct GphEsvLine {
 pub struct GphActTables {
     #[table(label = "Роботи (послуги)")]
     pub works: Vec<WorkLine>,
+    /// The annual break of a gig specialist paid apart from the fee ([`breaks`]).
+    #[table(label = "Оплата щорічної перерви гіг-спеціаліста")]
+    pub breaks: Vec<breaks::BreakLine>,
     #[table(label = "Нарахування")]
     pub accruals: Vec<crate::payroll::documents::interim::InterimAccrualLine>,
     #[table(label = "Утримання при виплаті")]
@@ -969,7 +1024,10 @@ impl DocumentType for GphActType {
         .header_of::<GphActHeader>()
         // groups; the contract and the contractor are the act itself
         .facet("Строки", &[f.period_from.name(), f.period_to.name()])
-        .facet("Сума", &[f.amount.name(), f.to_pay.name()])
+        .facet(
+            "Сума",
+            &[f.amount.name(), f.break_pay.name(), f.to_pay.name()],
+        )
         .facet(
             "Податки",
             &[
@@ -984,6 +1042,7 @@ impl DocumentType for GphActType {
             ],
         )
         .table(TableMeta::of(WORKS, WORKS.label()))
+        .table(TableMeta::of(breaks::BREAKS, breaks::BREAKS.label()))
         .table(crate::payroll::documents::interim::accruals_table())
         .table(crate::payroll::documents::interim::taxes_table(
             f.employee.name(),
@@ -1051,6 +1110,7 @@ impl DocumentType for GphActType {
             "amount",
         )?);
         out.notices(advance_changed_warning(ctx, doc)?);
+        out.notices(breaks::notices(ctx, doc)?);
         Ok(())
     }
 
@@ -1103,9 +1163,10 @@ impl DocumentType for GphActType {
             };
             set.movement(record.signed(r.amount.is_negative()));
         }
-        // saturate: a field of the document or its row: a blank or malformed value reads as not
-        // entered; the typed check of the document reports a malformed one
-        let total = doc.header.read(GphActHeader::F.amount)?.unwrap_or_default();
+        // saturate: a field of the document or of its row: a blank or malformed value reads as not entered; the typed check of the document reports a malformed one
+        let fee_total = doc.header.read(GphActHeader::F.amount)?.unwrap_or_default();
+        let break_pay = breaks::total(doc)?;
+        let total = fee_total + break_pay;
         let cr = SubValues {
             employee: Some(employee),
             counterparty: cd.counterparty.map(|c| c.id()),
@@ -1119,37 +1180,71 @@ impl DocumentType for GphActType {
         }
         // Кт 663 raises the debt to the performer in `payroll.settlements`. Кт 685 is the
         // settlement with the counterparty of the contract, which the register does not keep.
-        crate::payroll::registers::payroll_settlements::push(
-            &mut set,
+        let fee_entry = entry(
             &chart,
-            entry(
-                &chart,
-                &account,
-                &SubValues {
-                    expense_item: Some(item),
-                    employee: Some(employee),
-                    division,
-                    dims: dims.clone(),
-                    ..Default::default()
+            &account,
+            &SubValues {
+                expense_item: Some(item),
+                employee: Some(employee),
+                division,
+                dims: dims.clone(),
+                ..Default::default()
+            },
+            &credit,
+            &cr,
+            fee_total,
+            format!(
+                "{} № {}, акт {}: {}",
+                if gig {
+                    "Винагорода за гіг-контрактом"
+                } else {
+                    "Винагорода за цивільно-правовим договором"
                 },
-                &credit,
-                &cr,
-                total,
-                format!(
-                    "{} № {}, акт {}: {}",
-                    if gig {
-                        "Винагорода за гіг-контрактом"
-                    } else {
-                        "Винагорода за цивільно-правовим договором"
+                // saturate: an optional value not entered: none (0 / empty) is its meaning, as the form shows it
+                cd.number.clone().unwrap_or_default(),
+                doc.number,
+                emp.name
+            ),
+        )?;
+        // The scheme «Класи 8 і 9»: the account of the costs of a civil-law contract is the choice
+        // of the policy, whatever the settlement account 663 / 685 is (811 — Інструкція № 5
+        // п. 2.1.8; НП(С)БО 16 п. 23, 26 name no element). The fee of a gig contract keeps the
+        // account by the settlement account: 663 — 811, 685 — 84 (unverified).
+        let fee_entry = if gig {
+            fee_entry
+        } else {
+            fee_entry.element(policy.gph_cost_account.element())
+        };
+        if fee_total.is_positive() {
+            crate::payroll::registers::payroll_settlements::push(&mut set, &chart, fee_entry);
+        }
+        if break_pay.is_positive() {
+            crate::payroll::registers::payroll_settlements::push(
+                &mut set,
+                &chart,
+                entry(
+                    &chart,
+                    &account,
+                    &SubValues {
+                        expense_item: Some(item),
+                        employee: Some(employee),
+                        division,
+                        dims: dims.clone(),
+                        ..Default::default()
                     },
-                    // saturate: an optional value that was not entered means none (0 / empty), as the form
-                    // shows it
-                    cd.number.clone().unwrap_or_default(),
-                    doc.number,
-                    emp.name
-                ),
-            )?,
-        );
+                    &credit,
+                    &cr,
+                    break_pay,
+                    format!(
+                        "Оплата щорічної перерви за гіг-контрактом № {}, акт {}: {}",
+                        // saturate: an optional value not entered: none (0 / empty) is its meaning, as the form shows it
+                        cd.number.clone().unwrap_or_default(),
+                        doc.number,
+                        emp.name
+                    ),
+                )?,
+            );
+        }
         let esv_item = seeded(ctx, engine::kinds::ExpenseItem::CODE, "esv")?;
         // The ЄСВ and the account of its settlements from the card of the tax.
         let esv_tax = engine::core_catalogs::require_tax_settlement(ctx, tax::ESV_ITEM)?;
@@ -1158,8 +1253,7 @@ impl DocumentType for GphActType {
         for (j, e) in doc.table_draft(ESV_ROWS).strict()?.into_iter().enumerate() {
             // saturate: an open end (no «по» date) is treated as the date it is compared with
             let action = e.action_period.unwrap_or(month);
-            // saturate: an optional value that was not entered means none (0 / empty), as the form
-            // shows it
+            // saturate: an optional value not entered: none (0 / empty) is its meaning, as the form shows it
             let esv = e.esv.unwrap_or_default();
             // The entry is the ESV of the month of action (`esv/<j>/esv`, `explains`).
             let esv_cell =
@@ -1185,8 +1279,7 @@ impl DocumentType for GphActType {
                             "ЄСВ {}% з винагороди за ЦПХ за {}: {}",
                             e.rate_percent
                                 .map(|r| r.value().normalize().to_string())
-                                // saturate: an optional value that was not entered means none (0 / empty), as the form
-                                // shows it
+                                // saturate: an optional value not entered: none (0 / empty) is its meaning, as the form shows it
                                 .unwrap_or_default(),
                             action.label_ua(),
                             emp.name
@@ -1205,28 +1298,24 @@ impl DocumentType for GphActType {
                 employee,
                 PayrollTax::Esv,
                 action,
-                // saturate: an optional value that was not entered means none (0 / empty), as the form
-                // shows it
+                // saturate: an optional value not entered: none (0 / empty) is its meaning, as the form shows it
                 e.base_delta.unwrap_or_default(),
                 esv,
             ) {
                 set.movement(m);
             }
         }
-        // PDFO and military levy of the month of accrual, on the whole fee: the register records
-        // the tax of the act (4ДФ графи 4а / 5а), and the entries record the withholding on the
-        // date of the act (ПКУ пп. 168.1.1, 168.1.5; ВЗ — пп. 1.4 п. 16¹ підрозд. 10 розд. XX;
-        // Інструкція № 291 рах. 64). What an advance before the act already withheld, the
-        // calculator [`crate::payroll::calculators::gph_advance::AdvanceOffset`] books back on
-        // behalf of the act.
+        // PDFO and military levy of the month of accrual: the register — the tax of the act (4ДФ
+        // графи 4а / 5а); the entries — the withholding on the date of the act (ПКУ пп.
+        // 168.1.1, 168.1.5; ВЗ — пп. 1.4 п. 16¹ підрозд. 10 розд. XX; Інструкція № 291 рах. 64),
+        // — of the whole fee; what an advance before the act already withheld the calculator
+        // [`crate::payroll::calculators::gph_advance::AdvanceOffset`] books back on behalf of the act
         let (pdfo, ml) = (
-            // saturate: a field of the document or its row: a blank or malformed value reads as not
-            // entered; the typed check of the document reports a malformed one
+            // saturate: a field of the document or of its row: a blank or malformed value reads as not entered; the typed check of the document reports a malformed one
             doc.header.read(GphActHeader::F.pdfo)?.unwrap_or_default(),
             doc.header
                 .read(GphActHeader::F.military_levy)?
-                // saturate: a field of the document or its row: a blank or malformed value reads as not
-                // entered; the typed check of the document reports a malformed one
+                // saturate: a field of the document or of its row: a blank or malformed value reads as not entered; the typed check of the document reports a malformed one
                 .unwrap_or_default(),
         );
         // Uses ознака 102: дохід за цивільно-правовим договором і винагорода за гіг-контрактом (the
@@ -1277,8 +1366,7 @@ impl DocumentType for GphActType {
                         withheld,
                         format!(
                             "{label} з {fee} № {}, акт {}: {}",
-                            // saturate: an optional value that was not entered means none (0 / empty), as the form
-                            // shows it
+                            // saturate: an optional value not entered: none (0 / empty) is its meaning, as the form shows it
                             cd.number.clone().unwrap_or_default(),
                             doc.number,
                             emp.name
@@ -1330,6 +1418,7 @@ impl DocInvariants for GphAct {
                 "Акт складається після виконання робіт: дата документа не може бути ранішою за кінець періоду робіт",
             ));
         }
+        let mut contract_draft = None;
         match contract_card(ctx, doc.header.contract)? {
             None => {
                 if doc.header.contract.is_some() {
@@ -1350,14 +1439,16 @@ impl DocInvariants for GphAct {
                         kernel::format_date_ua(ct)
                     )));
                 }
+                contract_draft = Some(cd);
             }
         }
-        if doc.tables.works.is_empty() {
+        if doc.tables.works.is_empty() && doc.tables.breaks.is_empty() {
             errors.push(FieldError::new(
                 WORKS.name(),
                 "Додайте виконані роботи (послуги)",
             ));
         }
+        breaks::check(&doc.tables.breaks, contract_draft.as_ref(), errors);
         for (i, r) in doc.tables.works.iter().enumerate() {
             if !r.amount.is_some_and(|a| a.is_positive()) {
                 errors.push(WORKS.row_error(i, amount, "сума має бути більшою за нуль"));
@@ -1383,6 +1474,10 @@ pub fn register(m: &mut ModuleBuilder<'_>) {
     m.derive_rule(
         WORK_AMOUNT_RULE,
         engine::meta::derived::or_gone(derive_work_amount),
+    );
+    m.derive_rule(
+        breaks::BREAK_DAYS_RULE,
+        engine::meta::derived::or_gone(breaks::derive_break_days),
     );
     m.document(GphActType)
         .place("payroll", 25)

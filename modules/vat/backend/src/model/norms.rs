@@ -8,7 +8,7 @@ use engine::norms::keys::{
 use engine::norms::{NUMBER, NormColumn, NormKind, NormUnit, NormVariant};
 use kernel::{Days, Exact};
 
-use crate::domain::rules::{PenaltyBase, Regime};
+use crate::domain::rules::{MinBasePenalty, Regime};
 
 /// A regime's norm variant, with the code and label of [`Regime`].
 const fn variant(r: Regime) -> NormVariant {
@@ -30,7 +30,7 @@ impl NormVariants for Regime {
     }
 }
 
-impl NormVariants for PenaltyBase {
+impl NormVariants for MinBasePenalty {
     const VARIANTS: &'static [NormVariant] = &[
         NormVariant {
             code: "VAT",
@@ -41,16 +41,16 @@ impl NormVariants for PenaltyBase {
             label: "2 % обсягу постачання без ПДВ, не більше 1 020 грн (п. 120-1.1 ПКУ)",
         },
         NormVariant {
-            code: "LARGER_OF_TWO",
-            label: "більший з двох: 2 % обсягу (не більше 1 020 грн) чи відсоток суми ПДВ за шкалою — тимчасово, правило уточнюється",
+            code: "VOLUME_DISPUTED",
+            label: "2 % обсягу постачання без ПДВ, не більше 1 020 грн, з попередженням про суму за шкалою від ПДВ",
         },
     ];
 
     fn of_code(code: &str) -> Option<Self> {
         match code {
-            "VAT" => Some(PenaltyBase::Vat),
-            "VOLUME" => Some(PenaltyBase::Volume),
-            "LARGER_OF_TWO" => Some(PenaltyBase::LargerOfTwo),
+            "VAT" => Some(MinBasePenalty::Vat),
+            "VOLUME" => Some(MinBasePenalty::Volume),
+            "VOLUME_DISPUTED" => Some(MinBasePenalty::VolumeDisputed),
             _ => None,
         }
     }
@@ -60,10 +60,11 @@ impl NormVariants for PenaltyBase {
 /// invoice on the excess of the tax base over the actual price (п. 201.4 ПКУ: абз. 11 before Закон
 /// № 5064-IX, абз. 13 after; code 3 of the consolidated invoice, type 15, п. 15 Порядку № 1307) and
 /// for an adjustment of it: VAT (the scale, as any document) before Закон № 466-IX; VOLUME from
-/// 23.05.2020 (п. 120-1.1 абз. 12); LARGER_OF_TWO from 28.11.2026, when п. 120-1.1 still names
-/// «абзац одинадцятий» of the renumbered п. 201.4 (a provisional decision). There is a version for
-/// every day from 01.01.2011.
-pub const MIN_BASE_PENALTY: NormChoice<PenaltyBase> = NormChoice::new(def(
+/// 23.05.2020 (п. 120-1.1 абз. 12); VOLUME_DISPUTED from 28.11.2026: the same 2 %, and a document
+/// whose registration deadline expires from that day also names the penalty by the scale, because
+/// п. 120-1.1 still refers to «абзац одинадцятий» of the renumbered п. 201.4. There is a version
+/// for every day from 01.01.2011.
+pub const MIN_BASE_PENALTY: NormChoice<MinBasePenalty> = NormChoice::new(def(
     "vat.late_penalty_min_base",
     "Штраф за порушення строку реєстрації зведеної ПН на перевищення бази оподаткування над фактичною ціною і РК до неї (п. 120-1.1, п. 201.4 ПКУ)",
     NormKind::Code,

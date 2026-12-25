@@ -1,26 +1,27 @@
-//! Imports the tax invoices and adjustments of suppliers from the electronic documents of the DPS.
-//! `vat.incomingInvoice.check` ([`check`], a read) checks the files, and
-//! `vat.incomingInvoice.import` ([`import`]) creates what the check showed. The input is the XML of
-//! J1201016 / F1201016 «Податкова накладна» and J1201216 / F1201216 «Розрахунок коригування» (форма
-//! й Порядок заповнення — наказ Мінфіну від 31.12.2015 № 1307; формат — наказ № 729), as M.E.Doc
-//! exports received documents in the format «Для подачі в контролюючий орган» or the Електронний
-//! кабінет packs them in its ZIP: one file, several files or a ZIP of them.
+//! Import of the tax invoices and adjustments of suppliers from the electronic documents of the
+//! DPS: the check of the files (`vat.incomingInvoice.check`, a read — [`check`]) and the import that
+//! creates what the check showed (`vat.incomingInvoice.import` — [`import`]): the XML of J1201016 / F1201016 «Податкова накладна» and
+//! J1201216 / F1201216 «Розрахунок коригування» (форма й Порядок заповнення — наказ Мінфіну від
+//! 31.12.2015 № 1307; формат — наказ № 729), as M.E.Doc gives the received documents out in the
+//! format «Для подачі в контролюючий орган» or the Електронний кабінет in its ZIP — one file, several
+//! files or a ZIP of them.
 //!
-//! For every file, the encoding and the XSD of its form are checked (`regforms`), and the buyer
-//! must be the organization (its ІПН). The seller is found by its ІПН among the counterparties, or
-//! proposed from the data of the file and created on request. The document
-//! (`vat.incoming_tax_invoice` or `vat.incoming_tax_adjustment`) is created with the number, the
-//! date of drawing up, the rows and the sums of the file. The file of a tax invoice holds no
-//! registration number or date in ЄРПН (the schema has no such element), so the date of the
-//! registration comes with the request (from the receipt in M.E.Doc). A purchase from the supplier
-//! with the same sum is linked to the tax invoice as its basis: a purchase of goods and services in
-//! the field «Документ надходження», a receipt of non-current assets as the base «на підставі»; the
-//! others are offered. A document already registered (the same number, date and seller's ІПН) is
-//! not created twice.
+//! For every file: the encoding and the XSD of its form (`regforms`), the buyer is the organization
+//! (its ІПН), the seller is found by its ІПН among the counterparties (or proposed from the data of
+//! the file, created on request), the document — `vat.incoming_tax_invoice` or
+//! `vat.incoming_tax_adjustment` — is created with the number, the date of drawing up, the rows and the
+//! sums of the file. The file of a tax invoice holds no registration number or date in ЄРПН (the
+//! schema has no such element), so the date of the registration comes with the request (from the
+//! receipt in M.E.Doc). A purchase of the supplier with the same sum is linked to the tax invoice as
+//! its basis — a purchase of goods and services in the field «Документ надходження», a receipt of
+//! non-current assets as the base «на підставі»; the others are offered. A document already
+//! registered (the same number of ЄРПН, date and seller's ІПН; «ВН-00807» typed by hand is the
+//! number 807 of the file — [`InvoiceNumber`]) is not created twice; one with another number but
+//! the same supplier, date and sum is named in a warning.
 //!
-//! The check and the import share one analysis of a file ([`analyse_one`]), a read. The check shows
-//! its rows with the outcome the import would have (`READY`, «Буде створено»); the import runs it
-//! again under the writer and creates the counterparty and the document it planned.
+//! The analysis of a file ([`analyse_one`]) is one read for both: the check shows its rows with
+//! the outcome the import would have (`READY` — «Буде створено»), the import runs it again under
+//! the writer and creates the counterparty and the document it planned.
 
 use crate::model::settings::IMPORT_MATCH_WINDOW_DAYS;
 use crate::registers::vat_invoices::InvoiceKind;
@@ -35,9 +36,11 @@ use engine::core_catalogs::{ContractData, CounterpartyData, CounterpartyKind, Or
 use engine::kinds::{Contract, Counterparty, Organization};
 use engine::typed::{Kind, Ref, TypedRow};
 
+use crate::domain::invoice_number::{InvoiceNumber, SameNumber};
+use crate::invoices::documents::common::Registered;
 use crate::invoices::documents::incoming_tax_adjustment::IncomingTaxAdjustmentHeader;
 use crate::invoices::documents::incoming_tax_invoice::{
-    IncomingTaxInvoiceHeader, credit_state, drawing_month_open,
+    IncomingTaxInvoiceHeader, awaits, credit_state, drawing_month_open,
 };
 use crate::invoices::documents::rows::{self as doc_rows, InvoiceTotals, ROWS};
 use crate::invoices::documents::{
@@ -345,26 +348,24 @@ fn sellers(ctx: &ReadCtx<'_>, ipn: &str, tin: &str) -> Result<Vec<CatalogItem>> 
     Ok(found.into_iter().map(|(_, c)| c).collect())
 }
 
-/// The registered document of the same seller, number and date.
-fn existing(
+/// The registered documents of the seller drawn up on `date`.
+fn registered_on(
     ctx: &ReadCtx<'_>,
     org: &Id,
     doc_type: &str,
     counterparties: &[CatalogItem],
-    number: &str,
     date: NaiveDate,
-) -> Result<Option<Document>> {
+) -> Result<Vec<Document>> {
     if counterparties.is_empty() {
-        return Ok(None);
+        return Ok(Vec::new());
     }
-    let docs = ctx.all_documents(&DocFilter {
+    ctx.all_documents(&DocFilter {
         org: Some(*org),
         types: Some(vec![doc_type.to_string()]),
         include_deleted: Some(false),
         where_: {
             let k = IncomingTaxInvoiceHeader::K;
             vec![
-                k.supplier_number.eq(&number.to_string()),
                 k.counterparty
                     .is_one_of(counterparties.iter().map(|c| c.id)),
                 k.supplier_date.eq(&date),
@@ -372,8 +373,43 @@ fn existing(
         },
         ascending: true,
         ..Default::default()
-    })?;
-    Ok(docs.into_iter().next())
+    })
+}
+
+/// A document of the seller registered under another number with the date and the sum of the
+/// file: most likely the same one entered by hand with a mistake of the number.
+fn similar_warning(
+    docs: &[Document],
+    what: &str,
+    total: Amount,
+    date: NaiveDate,
+) -> Result<Option<Notice>> {
+    for d in docs {
+        // A decrease is negative in the row of a file and positive in the document.
+        if d.totals.read(InvoiceTotals::F.total)? != Some(total.abs()) {
+            continue;
+        }
+        let number = d
+            .header
+            .read(IncomingTaxInvoiceHeader::F.supplier_number)?
+            // saturate: a draft without the number of the supplier names none
+            .unwrap_or_default();
+        return Ok(Some(Notice::new(
+            VatRunNotice::ImportSimilarDocument,
+            format!(
+                "{}: {} — {what} № {number} від {} цього постачальника на ту саму суму {}. Якщо це той самий документ постачальника з помилкою в номері, виправте номер у ньому й не імпортуйте файл: інакше його суму буде враховано двічі",
+                if what == "ПН" {
+                    "Схожа накладна вже є"
+                } else {
+                    "Схожий розрахунок коригування вже є"
+                },
+                d.number,
+                ua_date(date),
+                money(total),
+            ),
+        )));
+    }
+    Ok(None)
 }
 
 /// Purchases from the supplier that may be the basis of the tax invoice: posted, dated from the
@@ -472,7 +508,11 @@ fn adjusted_invoice(
     number: &str,
     date: NaiveDate,
 ) -> Result<Option<Document>> {
-    Ok(existing(ctx, org, INCOMING, counterparties, number, date)?.filter(|d| d.is_posted()))
+    let docs = registered_on(ctx, org, INCOMING, counterparties, date)?;
+    Ok(Registered::of_number(docs, number, None)?
+        .into_iter()
+        .map(|r| r.doc)
+        .find(|d| d.is_posted()))
 }
 
 /// A counterparty the import creates from the data of a file (`createCounterparties`).
@@ -644,7 +684,13 @@ fn analyse_one(
     } else {
         INCOMING
     };
-    if let Some(d) = existing(ctx, org, doc_type, &found, &p.number, p.date)? {
+    let registered = registered_on(ctx, org, doc_type, &found, p.date)?;
+    let similar = similar_warning(&registered, what, p.total, p.date)?;
+    if let Some(r) = Registered::of_number(registered, &p.number, Some(p.total.abs()))?
+        .into_iter()
+        .next()
+    {
+        let d = r.doc;
         row.doc_id = Some(d.id);
         row.doc_number = Some(d.number.clone());
         // The supplier of a registration and of its adjustment (one name in both headers).
@@ -657,17 +703,43 @@ fn analyse_one(
             Some(c) => Some(ctx.repr(&c.to_string())?),
             None => None,
         };
-        return Ok(Analysed::done(
-            row,
-            ImportOutcome::Exists,
-            Some(format!(
+        let mut message = if awaits(&d)? {
+            format!(
+                "{what} № {} від {} цього постачальника вже внесено документом {} від {}, він чекає реєстрації в ЄРПН: відкрийте його і вкажіть «Дату реєстрації в ЄРПН»",
+                p.number,
+                ua_date(p.date),
+                d.number,
+                ua_date(d.date)
+            )
+        } else {
+            format!(
                 "{what} № {} від {} цього постачальника вже зареєстровано документом {} від {}: повторно не створюється",
                 p.number,
                 ua_date(p.date),
                 d.number,
                 ua_date(d.date)
-            )),
-        ));
+            )
+        };
+        // The number typed by hand is not the one of the register: what tells they are one.
+        if r.same == SameNumber::Alike {
+            message.push_str(&format!(
+                ". Номер у документі — «{}»: виправте його на {}",
+                r.number, p.number
+            ));
+        }
+        // saturate: a draft without a total has none: it differs from the sum of the file
+        let own = d.totals.read(InvoiceTotals::F.total)?.unwrap_or_default();
+        if own != p.total.abs() {
+            message.push_str(&format!(
+                ". Сума документа {}, а файлу {}: звірте їх",
+                money(own),
+                money(p.total)
+            ));
+        }
+        return Ok(Analysed::done(row, ImportOutcome::Exists, Some(message)));
+    }
+    if let Some(w) = similar {
+        row.warnings.put(w);
     }
     let proposal = CounterpartyProposal {
         name: p.seller.clone(),
@@ -768,7 +840,9 @@ fn analyse_one(
             // posts) it first, and the adjustment then finds it.
             let of_batch = opts.post
                 && batch.iter().any(|b| {
-                    b.seller_ipn == plan.parsed.seller_ipn && b.number == n && b.date == d
+                    b.seller_ipn == plan.parsed.seller_ipn
+                        && InvoiceNumber::compare(&b.number, &n).is_some()
+                        && b.date == d
                 });
             if of_batch {
                 row.warnings.put(Notice::new(

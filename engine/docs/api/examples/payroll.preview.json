@@ -2,8 +2,8 @@
   "method": "payroll.preview",
   "examples": [
     {
-      "name": "Розрахунок зарплати за грудень без табеля — години графіка змінності",
-      "description": "Сценарій «Графік змінності переносить зміни розкладу 2/2: «Заповнити» табель — 15 змін (180 год) за графіком змінності, а не 16 за циклом; оплата 180 × 110,00 = 19 800,00», крок 3 «Розрахунок зарплати за грудень без табеля — години графіка змінності»",
+      "name": "Березень — за окладом наказу, 20 000,00",
+      "description": "Сценарій «Повторне проведення наказу про прийняття: у картці вже інші оклад 26 000,00, посада й підрозділ — наказ і зарплата лишаються з окладом 20 000,00», крок 6 «Березень — за окладом наказу, 20 000,00»",
       "params": [
         {
           "name": "org",
@@ -11,17 +11,17 @@
         },
         {
           "name": "period",
-          "value": "2026-12"
+          "value": "2026-03"
         }
       ],
       "result": {
         "name": "result",
         "value": {
-          "id": "$id5",
+          "id": "$id4",
           "type": "payroll.accrual",
           "org": "$org",
           "number": "",
-          "date": "2026-12-31",
+          "date": "2026-03-31",
           "seq": 0,
           "status": "DRAFT",
           "deletionMark": false,
@@ -29,7 +29,7 @@
           "basedOn": null,
           "comment": "",
           "header": {
-            "period": "2026-12",
+            "period": "2026-03",
             "manualFields": [
               "period"
             ]
@@ -37,24 +37,23 @@
           "tables": {
             "accruals": [
               {
-                "employee": "$tkachuk",
+                "employee": "$novak",
                 "kind": "$payroll.accrual_kind:salary",
-                "actionPeriod": "2026-12",
-                "dateFrom": "2026-12-01",
-                "dateTo": "2026-12-31",
-                "days": 15,
-                "normDays": 16,
+                "actionPeriod": "2026-03",
+                "dateFrom": "2026-03-01",
+                "dateTo": "2026-03-31",
+                "days": 22,
+                "normDays": 22,
                 "workRate": "1",
-                "base": "110.00",
-                "amount": "19800.00",
-                "note": "Погодинна оплата: 180 год × 110,00 грн",
-                "hours": "180",
+                "base": "20000.00",
+                "amount": "20000.00",
+                "note": "Оклад 20 000,00 × ставка 1 × 22 / 22 роб. дн.",
                 "rowOrigin": {
-                  "key": "$tkachuk|$payroll.accrual_kind:salary|2026-12|2026-12-01|2026-12-31|",
+                  "key": "$novak|$payroll.accrual_kind:salary|2026-03|2026-03-01|2026-03-31|",
                   "rule": "payroll.accrual_fill",
-                  "stamp": "decd9041ba7ec1e4"
+                  "stamp": "e3dfbefce8b9dc7a"
                 },
-                "employee$": "Ткачук Остап Тестович",
+                "employee$": "Новак Наталія Олегівна",
                 "kind$": "Оплата за окладом",
                 "employee$role": "EMPLOYEE",
                 "employee$role$": "Працівник"
@@ -62,34 +61,34 @@
             ],
             "taxes": [
               {
-                "employee": "$tkachuk",
-                "accrued": "19800.00",
+                "employee": "$novak",
+                "accrued": "20000.00",
                 "otherAccrued": "0.00",
                 "benefit": "0.00",
-                "pdfoBase": "19800.00",
+                "pdfoBase": "20000.00",
                 "psp": "0.00",
                 "otherPdfo": "0.00",
                 "otherMilitaryLevy": "0.00",
-                "pdfo": "3564.00",
-                "militaryLevy": "990.00",
-                "esv": "4356.00",
-                "toPay": "15246.00",
-                "employee$": "Ткачук Остап Тестович",
+                "pdfo": "3600.00",
+                "militaryLevy": "1000.00",
+                "esv": "4400.00",
+                "toPay": "15400.00",
+                "employee$": "Новак Наталія Олегівна",
                 "employee$role": "EMPLOYEE",
                 "employee$role$": "Працівник"
               }
             ],
             "esv": [
               {
-                "employee": "$tkachuk",
-                "actionPeriod": "2026-12",
-                "base": "19800.00",
-                "accrued": "19800.00",
-                "totalBase": "19800.00",
-                "baseDelta": "19800.00",
+                "employee": "$novak",
+                "actionPeriod": "2026-03",
+                "base": "20000.00",
+                "accrued": "20000.00",
+                "totalBase": "20000.00",
+                "baseDelta": "20000.00",
                 "ratePercent": "22",
-                "esv": "4356.00",
-                "employee$": "Ткачук Остап Тестович",
+                "esv": "4400.00",
+                "employee$": "Новак Наталія Олегівна",
                 "employee$role": "EMPLOYEE",
                 "employee$role$": "Працівник"
               }
@@ -97,14 +96,14 @@
             "deductions": []
           },
           "totals": {
-            "total": "19800.00",
-            "accrued": "19800.00",
+            "total": "20000.00",
+            "accrued": "20000.00",
             "benefit": "0.00",
             "psp": "0.00",
-            "pdfo": "3564.00",
-            "militaryLevy": "990.00",
-            "esv": "4356.00",
-            "toPay": "15246.00"
+            "pdfo": "3600.00",
+            "militaryLevy": "1000.00",
+            "esv": "4400.00",
+            "toPay": "15400.00"
           },
           "parties": [
             {
@@ -115,8 +114,8 @@
               "role$": "Працівник",
               "side": null,
               "settles": false,
-              "id": "$tkachuk",
-              "name": "Ткачук Остап Тестович"
+              "id": "$novak",
+              "name": "Новак Наталія Олегівна"
             },
             {
               "field": "employee",
@@ -126,8 +125,8 @@
               "role$": "Працівник",
               "side": null,
               "settles": false,
-              "id": "$tkachuk",
-              "name": "Ткачук Остап Тестович"
+              "id": "$novak",
+              "name": "Новак Наталія Олегівна"
             },
             {
               "field": "employee",
@@ -137,8 +136,8 @@
               "role$": "Працівник",
               "side": null,
               "settles": false,
-              "id": "$tkachuk",
-              "name": "Ткачук Остап Тестович"
+              "id": "$novak",
+              "name": "Новак Наталія Олегівна"
             }
           ],
           "typeLabel": "Нарахування зарплати",
@@ -146,8 +145,8 @@
         }
       },
       "x-source": {
-        "case": "hr/timesheet/shift-roster-is-the-plan-of-the-timesheet",
-        "step": 3,
+        "case": "hr/repost-keeps-salary-of-hire",
+        "step": 6,
         "implicit": false
       }
     }
@@ -176,6 +175,32 @@
       "x-source": {
         "case": "payroll/absences/mobilization-average-until-2022-07-18",
         "step": 8,
+        "implicit": false
+      }
+    },
+    {
+      "name": "Розрахунок зарплати відмовляє й називає лікарняний і працівника",
+      "description": "Сценарій «Зарплата відмовляє, коли відсотка лікарняного немає ні в документі, ні в картці», крок 3 «Розрахунок зарплати відмовляє й називає лікарняний і працівника»",
+      "params": [
+        {
+          "name": "org",
+          "value": "$org"
+        },
+        {
+          "name": "period",
+          "value": "2026-10"
+        }
+      ],
+      "error": {
+        "code": 1006,
+        "message": "Вкажіть відсоток оплати за страховим стажем (ст. 17 Закону № 1105-XIV) у лікарняному № ЛН-000001 від 12.10.2026 або в картці працівника: Тимошенко Ігор Петрович",
+        "data": {
+          "kind": "BUSINESS"
+        }
+      },
+      "x-source": {
+        "case": "payroll/absences/payroll-refuses-sick-without-percent",
+        "step": 3,
         "implicit": false
       }
     },
@@ -212,32 +237,6 @@
       "x-source": {
         "case": "api/module-params",
         "step": 8,
-        "implicit": false
-      }
-    },
-    {
-      "name": "Попередній розрахунок грудня 2017 — та сама відмова",
-      "description": "Сценарій «Зарплата за грудень 2015 і грудень 2017 — відмова (ЄСВ за класами ризику, дві ставки ПДФО, максимальна база в прожиткових мінімумах); січень 2018 — ЄСВ 11 000,00, ПДФО 9 000,00, ВЗ 750,00», крок 3 «Попередній розрахунок грудня 2017 — та сама відмова»",
-      "params": [
-        {
-          "name": "org",
-          "value": "$org"
-        },
-        {
-          "name": "period",
-          "value": "2017-12"
-        }
-      ],
-      "error": {
-        "code": 1006,
-        "message": "Максимальну величину бази нарахування єдиного внеску за періоди до 01.01.2018 програма не визначає: до цієї дати її встановлювали в прожиткових мінімумах для працездатних осіб — п'ятнадцять, з 01.10.2011 — сімнадцять, з 01.01.2016 — двадцять п'ять (п. 4 ч. 1 ст. 1 Закону № 2464-VI в редакції до Закону № 2148-VIII).",
-        "data": {
-          "kind": "BUSINESS"
-        }
-      },
-      "x-source": {
-        "case": "payroll/payroll-before-2016-and-max-base-before-2018-refused",
-        "step": 3,
         "implicit": false
       }
     },

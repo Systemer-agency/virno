@@ -116,12 +116,14 @@ fn policy_options_are_published_and_checked_by_their_metadata() {
             )
         })
         .collect();
-    // The core's options come first: the payment term of the «Податки» section, the cost accounting
+    // The core's options come first: the payment term and the sale of movable property by a
+    // nonresident of the «Податки» section, the cost accounting
     // scheme, and the accounts of goods and services and of settlements.
     assert_eq!(
         names,
         vec![
             "tax.paymentDueFromMovedDeadline",
+            "tax.nonresidentMovableSale",
             "item_accounts.goodsStock",
             "item_accounts.goodsCost",
             "item_accounts.goodsRevenue",
@@ -141,18 +143,20 @@ fn policy_options_are_published_and_checked_by_their_metadata() {
     );
     assert_eq!(options[0]["moduleLabel"], "Податки");
     assert_eq!(options[0]["field"]["kind"], "BOOL");
-    assert_eq!(options[1]["moduleLabel"], "Рахунки товарів і послуг");
-    assert_eq!(options[1]["field"]["kind"], "ACCOUNT");
+    assert_eq!(options[1]["moduleLabel"], "Податки");
+    assert_eq!(options[1]["field"]["kind"], "ENUM");
+    assert_eq!(options[2]["moduleLabel"], "Рахунки товарів і послуг");
+    assert_eq!(options[2]["field"]["kind"], "ACCOUNT");
     assert_eq!(
-        options[5]["moduleLabel"],
+        options[6]["moduleLabel"],
         "Рахунки розрахунків з контрагентами"
     );
-    assert_eq!(options[11]["moduleLabel"], "Облік витрат");
-    // This option writes off class 8 through the technical account 899.
     assert_eq!(options[12]["moduleLabel"], "Облік витрат");
-    assert_eq!(options[12]["field"]["kind"], "BOOL");
-    assert_eq!(options[13]["moduleLabel"], "Магазин");
-    assert_eq!(options[13]["field"]["kind"], "ENUM");
+    // This option writes off class 8 through the technical account 899.
+    assert_eq!(options[13]["moduleLabel"], "Облік витрат");
+    assert_eq!(options[13]["field"]["kind"], "BOOL");
+    assert_eq!(options[14]["moduleLabel"], "Магазин");
+    assert_eq!(options[14]["field"]["kind"], "ENUM");
 
     // Checking the kinds of the options needs no database: the first response reports all these
     // errors together, without judging the account or running the module check.

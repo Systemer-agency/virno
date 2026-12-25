@@ -977,6 +977,7 @@ fn walk_loaded(
             | VatEventKind::PartialUse
             | VatEventKind::ExemptUse
             | VatEventKind::AssetLiquidation
+            | VatEventKind::PayableWriteOff
             | VatEventKind::DocumentCredit => {}
         }
         let vat = m.row.amount(

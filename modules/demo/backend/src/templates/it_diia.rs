@@ -1,139 +1,139 @@
 //! The demo quarter of «ТОВ «Приклад Софт»» (template `demo_it_diia`): an LLC that develops
 //! software to order, a resident of Дія Сіті since March of the previous year, on the special
-//! profit tax conditions from 1 January of the demo year (the capital withdrawal tax, ПКУ
-//! п. 141.10, 136.8, (unverified)) and a VAT payer.
+//! conditions of the profit tax from 1 January of the demo year (the capital withdrawal tax, ПКУ
+//! п. 141.10, 136.8 — (unverified)), a VAT payer.
 //!
 //! The template seeds the **last three months** of a year (`templates`, `span`): October–December
-//! of a finished year (the months are closed, and the year too) or the three months up to the last
-//! finished month of the current year. The opening balances are dated the day before the first
-//! month. All months are alike except the second one: the gig specialists did little work there,
-//! and the average pay of the specialists falls below 1 200 € (Закон № 1667-IX ст. 5 ч. 1 п. 2), so
-//! the closing step «Перевірка вимог Дія Сіті» adds ПДФО of 18 % − 5 % (Дт 949 Кт 641, ПКУ
-//! пп. 170.14¹.5) and ЄСВ up to 22 % (Закон № 2464-VI ч. 5, 14¹ ст. 8). The year the status is
-//! granted and the next one are the transition period (пп. 170.14¹.6), so having five specialists,
-//! fewer than nine, only raises a warning.
+//! of a finished year (closed, the year closed too) or the three months up to the last finished
+//! month of the current year. The opening balances are dated the day before the first month. Every
+//! month is the same, but the second one, where the gig specialists did little work and the average
+//! pay of the specialists falls below 1 200 € (Закон № 1667-IX ст. 5 ч. 1 п. 2): the closing step
+//! «Перевірка вимог Дія Сіті» adds the ПДФО 18 % − 5 % (Дт 949 Кт 641, ПКУ пп. 170.14¹.5) and the
+//! ЄСВ up to 22 % (Закон № 2464-VI ч. 5, 14¹ ст. 8). The year of the status and the next one are
+//! the transition period (пп. 170.14¹.6): five specialists, fewer than nine, is only a warning.
 //!
-//! One month (`i` is the index of the seeded month: 0, 1, 2):
-//! * 1st: the office rent 40 000.00 + VAT 8 000.00 and the landlord's tax invoice; the office and
-//!   the SaaS serve both the taxable and the export contracts («частково в оподатковуваних
-//!   операціях»), so the compensating liabilities are VAT × 88 % (ст. 199 ПКУ);
-//! * 3rd: a nonresident's SaaS subscription, 600 USD at the НБУ rate. The place of supply is
-//!   Ukraine (п. 186.3 ПКУ), so the company charges the VAT itself, with a tax invoice of type 14
+//! A month (`i` — the index 0, 1, 2 of the seeded month):
+//! * 1st — the office rent 40 000.00 + VAT 8 000.00 and the landlord's tax invoice; the office and
+//!   the SaaS serve the taxable and the export contracts — «частково в оподатковуваних операціях»,
+//!   the compensating liabilities VAT × 88 % (ст. 199 ПКУ);
+//! * 3rd — the SaaS subscription of a nonresident, 600 USD at the НБУ rate: the place of supply is
+//!   Ukraine (п. 186.3 ПКУ), the company charges the VAT itself — a tax invoice of type 14
 //!   registered the same day (ПКУ п. 208.2, 198.1 «в»);
-//! * 5th: the previous month's salaries with ПДФО 5 % and ВЗ 5 %; the subscription is paid in USD
-//!   and the rent is paid;
-//! * 10th: the Ukrainian customer pays the previous month's act; 15th: the nonresident pays the
-//!   previous month's act in USD; 20th: the previous month's ЄСВ (the minimum contribution 22 % ×
-//!   МЗП for every specialist, and its additions), the ПДФО added by the closing and the previous
-//!   month's VAT from СЕА;
-//! * 25th: the act to the Ukrainian customer, 100 000.00 + VAT 20 000.00, and its tax invoice;
-//!   26th–27th: the act of the subcontractor (a sole proprietor who gave the ЄДР extract, so
-//!   nothing is withheld, п. 177.8 ПКУ; 4ДФ ознака 157 for the act and the payment), its payment
-//!   and the bank fee; 28th: the СЕА top-up and the ЄРПН registration;
-//! * the last day: the act to the nonresident in USD (the place of supply is abroad, so it is not
-//!   an object of VAT; declaration line 5), the gig acts, paid the same day with ПДФО 5 % and ВЗ 5
-//!   %, and the month's payroll (ПДФО 5 %, ВЗ 5 %, ЄСВ at the minimum contribution);
-//! * the second month: a sale of 15 000 USD and a civil contract (ЦПХ: ПДФО 18 %, ЄСВ 22 %, because
-//!   the contractor is not a specialist, пп. 14.1.283 ПКУ);
-//! * the third month: the document «Нарахування дивідендів» for 600 000.00: 420 000.00 to the
-//!   holding (a resident company, 70 %) and 180 000.00 to the founder (an individual, 30 %), with
-//!   ПДФО 5 % and the military levy 5 % withheld at the accrual (9 000.00 + 9 000.00; ПКУ
-//!   пп. 167.5.2, 170.5.4); paid on the 23rd: 420 000.00 and 162 000.00; the capital withdrawal tax
-//!   of 9 % on the date of each payment, on the dividends before the taxes: 37 800.00 + 16 200.00 =
-//!   54 000.00 (Дт 981 Кт 641, ПКУ пп. 135.2.1.1, 137.10.4.1, п. 136.8);
-//! * the closing: depreciation, currency revaluation and «Перевірка вимог Дія Сіті»; on the special
-//!   conditions no profit tax under ст. 134 is charged.
+//! * 5th — the salaries of the previous month with ПДФО 5 % and ВЗ 5 %, the subscription is paid in
+//!   USD, the rent is paid;
+//! * 10th — the Ukrainian customer pays the act of the previous month; 15th — the nonresident pays
+//!   the act of the previous month in USD; 20th — ЄСВ of the previous month (the minimum
+//!   contribution 22 % × МЗП of every specialist and its additions), the ПДФО added by the closing,
+//!   the VAT of the previous month from СЕА;
+//! * 25th — the act to the Ukrainian customer 100 000.00 + VAT 20 000.00 and its tax invoice;
+//!   26th–27th — the act of the subcontractor (a sole proprietor who gave the extract of ЄДР, no
+//!   withholdings, п. 177.8 ПКУ; 4ДФ ознака 157 — the act and the payment) and its payment, the
+//!   bank fee; 28th — the top-up of СЕА and the registration in ЄРПН;
+//! * the last day — the act to the nonresident in USD (the place of supply abroad: not an object of
+//!   VAT, declaration line 5), the gig acts paid the same day with ПДФО 5 % and ВЗ 5 %, the payroll
+//!   of the month (ПДФО 5 %, ВЗ 5 %, ЄСВ — the minimum contribution);
+//! * the second month: a sale of 15 000 USD, a civil contract (ЦПХ: ПДФО 18 %, ЄСВ 22 % — the
+//!   executor is not a specialist, пп. 14.1.283 ПКУ);
+//! * the third month: the document «Нарахування дивідендів» — 600 000.00: the holding (a resident
+//!   company, 70 %) 420 000.00, the founder (an individual, 30 %) 180 000.00 with ПДФО 5 % and the
+//!   military levy 5 % withheld at the accrual (9 000.00 + 9 000.00; ПКУ пп. 167.5.2, 170.5.4);
+//!   paid on the 23rd — 420 000.00 and 162 000.00; the capital withdrawal tax 9 % on the date of
+//!   each payment from the dividends before the taxes — 37 800.00 + 16 200.00 = 54 000.00 (Дт 981
+//!   Кт 641, ПКУ пп. 135.2.1.1, 137.10.4.1, п. 136.8);
+//! * the closing: depreciation, the revaluation of the currency, «Перевірка вимог Дія Сіті»; the
+//!   profit tax of ст. 134 is not charged on the special conditions.
 //!
 //! The numbers are computed by hand, not taken from the program.
 //!
-//! This file holds the company, its status and policy, the rates, the master data in the core
-//! catalogs and the opening balances; the operations are the modules' parts (`setup/demo/`). The
-//! timeline (`i` is the index of the seeded month):
+//! This file holds the company, its status and policy, the rates, the master data of the core
+//! catalogs and the opening balances; the operations are the parts of the modules (`setup/demo/`).
+//! The timeline (`i` — the index of the seeded month):
 //!
 //! | Stage | Order | Module | Part |
 //! |---|---:|---|---|
-//! | setup | 5 | payroll | volume: in the policy section «payroll», the vacation reserve of 8,3 % of an employer outside the micro category (НП(С)БО 25 розд. I п. 7) |
-//! | setup | 10 | demo | the Дія Сіті status, the policy, the rates, the accounts, the counterparties, the items |
-//! | setup | 13 | cash | tax payee details: the real accounts from the lists of ГУ ДПС у м. Києві for the district of the address |
-//! | setup | 15 | payroll | the Дія Сіті activity kind of the services (ч. 4 ст. 5 Закону № 1667-IX) |
+//! | setup | 5 | payroll | volume: the policy section «payroll» — the vacation reserve 8,3 % of an employer out of the micro category (НП(С)БО 25 розд. I п. 7) |
+//! | setup | 10 | demo | the status of Дія Сіті, the policy, the rates, the accounts, the counterparties, the items |
+//! | setup | 13 | cash | the payee details of the taxes: the real accounts of the lists of ГУ ДПС у м. Києві for the district of the address |
+//! | setup | 15 | payroll | the kind of activity of Дія Сіті of the services (ч. 4 ст. 5 Закону № 1667-IX) |
 //! | setup | 20 | vat | the VAT payer's data table |
-//! | setup | 25 | vat | the previous year's share of taxable supplies (12 %, п. 199.2) in the policy |
+//! | setup | 25 | vat | the share of the taxable supplies of the previous year (12 %, п. 199.2) in the policy |
 //! | setup | 30 | demo | the positions and the people |
-//! | setup | 35 | payroll | the profession «Інженер-програміст» for the developer's position |
-//! | setup | 40 | payroll | the year's gig contracts |
-//! | setup | 45 | demo | volume: the profile's master data (`volume::it_diia`) |
-//! | setup | 50 | payroll | the opening rows for the salaries and their taxes |
+//! | setup | 35 | payroll | the profession «Інженер-програміст» of the developer's position |
+//! | setup | 40 | payroll | the gig contracts of the year |
+//! | setup | 45 | demo | volume: the master data of the profile (`volume::it_diia`) |
+//! | setup | 50 | payroll | the opening rows of the salaries and their taxes |
 //! | setup | 55 | payroll | the income of the Дія Сіті specialists before the start of accounting (the limit of 240 000 €) |
-//! | setup | 60 | vat | the opening row for the previous month's VAT |
+//! | setup | 56 | payroll | volume: the kind of activity of the volume services (ч. 4 ст. 5 of Law № 1667-IX) |
+//! | setup | 60 | vat | the opening row of the VAT of the previous month |
 //! | setup | 70 | demo | the opening balances, the server and the laptops |
-//! | setup | 80 | assets | the fixed assets opening |
-//! | setup | 85 | payroll | volume: the people (if the master data has none), the salaries of the month before the calendar, the previous year's payroll history, the contracts of the gig specialists and contractors |
-//! | setup | 200 | payroll | the staffing table in force from the first month (by the order dated the day of the opening balances) |
+//! | setup | 80 | assets | the opening of the fixed assets |
+//! | setup | 85 | payroll | volume: the people (when the master data has none), the salaries of the month before the calendar, the payroll history of the year before, the contracts of the gig specialists and contractors |
+//! | setup | 200 | payroll | the staffing table in force from the first month (the order of the day of the opening balances) |
 //! | setup | 205 | vat | volume: the codes of the volume goods and services in the VAT payer's data table |
-//! | setup | 990 | demo | the demo people in the seeded roles, password `demo` (`people.rs`) |
-//! | day | 905 | vat | volume: the suppliers' tax invoices for the volume receipts, registered that day |
-//! | day | 5 | demo | volume: the rates of a month that the database reaches after its creation |
-//! | day | 280 | trade | volume: the day's purchases: goods by the reorder rule, services, a return to a supplier (`mod-trade/src/setup/demo/volume.rs`) |
-//! | day | 300 | trade | volume: the day's customer invoices, sales and returns |
-//! | day | 560 | payroll | volume: hires with the notice J3001005, vacations, sick leaves, the March raise; on the last working day of the 1st–15th, the dismissals and the accrual of the first half of the month (the advance), paid on the 20th (to the people leaving, on the day itself); the acts of the gig specialists and contractors, their payments |
-//! | month | 5 | trade | first month: analytics by project (a part of the labels of R): the type «Проєкт» (may be a cost object), two projects, «Проєкт» allowed on 92 and 703 |
-//! | month | 10 | trade | 1st: the rent |
-//! | month | 15 | vat | volume, 1 January of a later year: the previous year's share (its recalculation) in the policy |
+//! | setup | 990 | demo | the demo people in the roles of the seed, password `demo` (`people.rs`) |
+//! | day | 905 | vat | volume: the suppliers' tax invoices of the volume receipts registered that day |
+//! | day | 5 | demo | volume: the rates of a month the base reaches after its creation |
+//! | day | 280 | trade | the volume: the purchases of the day — goods by the reorder rule, services, a return to a supplier (`mod-trade/src/setup/demo/volume.rs`) |
+//! | day | 300 | trade | the volume: the invoices, the sales and the returns of the customers of the day |
+//! | day | 560 | payroll | volume: the hires with the notice J3001005, vacations, sick leaves, the March raise; on the last working day of the 1st–15th the dismissals and the accrual of the first half of the month (the advance), paid on the 20th (to the people leaving — on the day); the acts of the gig specialists and contractors, their payments |
+//! | month | 5 | trade | the first month — the analytics by projects (a part of the labels of R): the type «Проєкт» (may be a cost object), two projects, «Проєкт» allowed on 92 and 703 |
+//! | month | 10 | trade | 1st — the rent |
+//! | month | 15 | vat | volume, 1 January of a later year: the share of the year before (its recalculation) in the policy |
 //! | month | 20 | vat | the landlord's tax invoice |
-//! | month | 30 | trade | 3rd: the SaaS subscription |
-//! | month | 40 | vat | the type 14 tax invoice, registered |
-//! | month | 50 | payroll | 5th: the previous month's salaries, ПДФО and ВЗ due (volume: on the 5th itself, in the open month too) |
-//! | month | 60 | cash | the taxes, the subscription and the rent are paid |
-//! | month | 62 | payroll | October: the internal check of the military lists and the reconciliation with the ТЦК (if anyone is on military registration) |
-//! | month | 70 | cash | 10th, 15th: the customers pay the previous month's acts |
-//! | month | 80 | payroll | 20th: the previous month's ЄСВ due (volume: on the 20th itself) |
-//! | month | 85 | cash | the taxes are paid |
-//! | month | 86 | payroll | 20th: the ПДФО added by the previous month's closing due (volume: on the 20th itself) |
-//! | month | 90 | vat | the previous month's VAT due from СЕА |
-//! | month | 100 | cash | the taxes are paid |
+//! | month | 30 | trade | 3rd — the SaaS subscription |
+//! | month | 40 | vat | the tax invoice of type 14, registered |
+//! | month | 50 | payroll | 5th — the salaries of the previous month, ПДФО and ВЗ due (volume: on the 5th itself, the open month too) |
+//! | month | 60 | cash | the taxes paid, the subscription and the rent paid |
+//! | month | 62 | payroll | October: the internal check of the military lists and the reconciliation with the ТЦК (when anyone is on the registration) |
+//! | month | 70 | cash | 10th, 15th — the customers pay the acts of the previous month |
+//! | month | 80 | payroll | 20th — ЄСВ of the previous month due (volume: on the 20th itself) |
+//! | month | 85 | cash | the taxes paid |
+//! | month | 86 | payroll | 20th — the ПДФО added by the closing of the previous month due (volume: on the 20th itself) |
+//! | month | 90 | vat | the VAT of the previous month due from СЕА |
+//! | month | 100 | cash | the taxes paid |
 //! | month | 110 | cash | `i = 1`: the sale of currency |
 //! | month | 120 | payroll | `i = 1`: the civil contract, its act and payment |
-//! | month | 130 | cash | the taxes are paid |
-//! | month | 140 | finance | `i = 2`: the dividends are accrued («Нарахування дивідендів»); in a later year, in the same month |
+//! | month | 130 | cash | the taxes paid |
+//! | month | 140 | finance | `i = 2`: the dividends accrued («Нарахування дивідендів»); a later year — in the same month |
 //! | month | 150 | cash | `i = 2`: the dividends paid |
-//! | month | 160 | closing | `i = 2` (in a later year, the same month): the capital withdrawal tax «на підставі» each payment |
-//! | month | 170 | trade | 25th: the act to the Ukrainian customer |
+//! | month | 160 | closing | `i = 2` (a later year — the same month): the capital withdrawal tax «на підставі» each payment |
+//! | month | 170 | trade | 25th — the act to the Ukrainian customer |
 //! | month | 180 | vat | its tax invoice |
-//! | month | 205 | vat | the consolidated tax invoice of ст. 199 (type 08, code 2) for the rent and the SaaS |
-//! | month | 190 | trade | 26th: the subcontractor's act |
-//! | month | 200 | cash | 27th: the subcontractor is paid, the bank fee |
-//! | month | 210 | vat | 28th: the VAT payable, for the top-up |
-//! | month | 220 | cash | the СЕА top-up |
-//! | month | 230 | vat | the tax invoice of the 25th is registered |
-//! | month | 240 | trade | last day: the act to the nonresident |
-//! | month | 245 | payroll | January of a year after the story: the year's gig contracts |
-//! | month | 250 | payroll | the first gig specialist's act, paid |
-//! | month | 260 | cash | the taxes are paid |
-//! | month | 270 | payroll | the second gig specialist's act, paid |
-//! | month | 280 | cash | the taxes are paid |
-//! | month | 290 | payroll | the month's payroll |
+//! | month | 205 | vat | the consolidated tax invoice of ст. 199 (type 08, code 2) of the rent and the SaaS |
+//! | month | 190 | trade | 26th — the act of the subcontractor |
+//! | month | 200 | cash | 27th — the subcontractor paid, the bank fee |
+//! | month | 210 | vat | 28th — the VAT payable for the top-up |
+//! | month | 220 | cash | the top-up of СЕА |
+//! | month | 230 | vat | the tax invoice of the 25th registered |
+//! | month | 240 | trade | the last day — the act to the nonresident |
+//! | month | 245 | payroll | January of a year after the story: the gig contracts of the year |
+//! | month | 250 | payroll | the act of the first gig specialist, paid |
+//! | month | 260 | cash | the taxes paid |
+//! | month | 270 | payroll | the act of the second gig specialist, paid |
+//! | month | 280 | cash | the taxes paid |
+//! | month | 290 | payroll | the payroll of the month |
 //! | month | 295 | vat | the consolidated tax invoice registered |
-//! | month | 300 | vat | December: the annual recalculation of the share (п. 199.4), with its adjustments registered |
-//! | month | 305 | vat | volume: all tax invoices and adjustments of the month are registered |
-//! | day | 700 | cash | volume: customers pay according to their profiles (cash: `vol.receivables`) |
-//! | day | 710 | cash | volume: suppliers are paid once payment is due and the money is there (cash: `vol.payables`) |
-//! | day | 720 | cash | volume: the nonresidents' currency is sold |
+//! | month | 300 | vat | December: the annual recalculation of the share (п. 199.4), its adjustments registered |
+//! | month | 305 | vat | volume: every tax invoice and adjustment of the month registered |
+//! | day | 700 | cash | volume: the customers pay by their profiles (cash: `vol.receivables`) |
+//! | day | 710 | cash | volume: the suppliers paid when due and the money is there (cash: `vol.payables`) |
+//! | day | 720 | cash | volume: the currency of the nonresidents sold |
 //! | day | 730 | cash | volume: business trips and advance reports, purchases for cash, the cash handed in |
-//! | day | 750 | cash | volume: the open month of a day cutoff: the taxes due by the running day are paid on it |
-//! | month | 560 | cash | volume, last day: the fee of the second bank account |
-//! | month | 905 | cash | volume, on the 5th of the open month: the taxes on the previous month's wages are paid that day |
-//! | month | 915 | cash | volume, on the 15th of the open month: the ЄСВ still due is paid that day |
-//! | month | 920 | cash | volume, on the 20th of the open month: the ЄСВ and the ПДФО of Дія Сіті still due are paid that day |
-//! | month | 600 | payroll | volume, a full month, after its payroll: the ПДФО and ВЗ that the payroll adds to the share of the advance payouts, due on their days |
-//! | month | 990 | cash | volume, a full month: the taxes still due on its days after the story's last «Сплата податків» are paid on their dates |
-//! | month | 995 | regforms | in the last seeded month: the reports of the seeded periods whose filing deadline is before the day the database is created are marked «подано» on that deadline, because the demo accountant files on time |
+//! | day | 750 | cash | volume: the open month of a day cutoff — the taxes due by the running day paid on it |
+//! | month | 560 | cash | volume, the last day: the fee of the second bank account |
+//! | month | 905 | cash | volume, on the 5th of the open month: the taxes of the wages of the previous month paid that day |
+//! | month | 915 | cash | volume, on the 15th of the open month: the ЄСВ left due paid that day |
+//! | month | 920 | cash | volume, on the 20th of the open month: the ЄСВ and the ПДФО of Дія Сіті left due paid that day |
+//! | month | 600 | payroll | volume, a whole month after its payroll: the ПДФО and ВЗ the payroll adds to the share of the advance payouts, due on their days |
+//! | month | 990 | cash | volume, a whole month: the taxes left due on its days after the story's last «Сплата податків» paid with their dates |
+//! | month | 995 | regforms | in the last seeded month: the reports of the seeded periods whose last day is before the day the base is made marked «подано» on that day — the demo accountant files in time (dg-fix1) |
 //!
-//! The volume parts for assets and stock (`volume` modes only; the stage `day` runs on every day of
-//! the calendar):
+//! The volume parts of the assets and the stock (`volume` modes only, the stage `day` runs on every
+//! day of the calendar):
 //!
 //! | Stage | Order | Module | Part |
 //! |---|---:|---|---|
-//! | day | 615 | assets | volume: on the first day, the fixed assets already in use at the start, with a laptop per person (dated the day before); receipts (a laptop for every hire), commissioning and liquidations of assets |
+//! | day | 615 | assets | volume: on the first day the fixed assets in use at the start with a laptop per person (dated the day before); the receipts (a laptop for every hire), commissioning and liquidations of the assets |
 
 use chrono::NaiveDate;
 use engine::demo::vol::StaffKind;

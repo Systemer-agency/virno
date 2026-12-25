@@ -75,7 +75,7 @@ pub const DIIA_CITY_CONDITIONS_MONTHLY: StepRecompute = StepRecompute {
     code: "payroll.diia_city_conditions_monthly",
     label: "Донарахування ПДФО і ЄСВ місяця, у якому резидент Дія Сіті не виконав вимог, відтворюються повторним розрахунком кроку «Перевірка вимог Дія Сіті»",
     norm: "ПКУ пп. 170.14¹.5 (невиконання вимог — ПДФО за ставкою п. 167.1); Закон № 2464-VI ст. 8 ч. 14¹ (ЄСВ на загальних підставах); Закон № 1667-IX ст. 5 ч. 1 п. 2, 3 (вимоги: 1 200 €, 9 спеціалістів)",
-    steps: &["payroll.diia_city_check"],
+    steps: &[crate::payroll::queries::diia::compliance::DIIA_CITY_CHECK],
     meta: |m: RuleMeta| {
         m.norm(Basis::verified("ПКУ", "пп. 170.14¹.5", 2026, 11, 1))
             .also(Basis::verified(

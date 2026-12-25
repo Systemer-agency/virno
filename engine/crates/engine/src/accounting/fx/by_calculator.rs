@@ -1,22 +1,28 @@
-//! `engine.fx_difference_by_calculator`: on the date of an operation, only the calculators of
-//! exchange differences book an exchange difference: `fx_money` (currency money written off,
-//! [`super::money`]) and `fx_settlement` (a settled currency debt, [`super::debt`]); at the balance
-//! date, the closing step `fx_revaluation` ([`super::revaluation`]) books it.
+//! `engine.fx_difference_by_calculator` — an exchange difference on the date of an operation is
+//! booked only by the calculators of the exchange differences:
+//! `fx_money` (currency money written off, [`super::money`]) and `fx_settlement` (a settled
+//! currency debt, [`super::debt`]), and at the balance date by the closing step `fx_revaluation`
+//! ([`super::revaluation`]).
 //!
-//! Law: НП(С)БО 21 «Вплив змін валютних курсів» п. 8: the difference of a monetary item on the date
-//! of an operation is that of its book value just before the operation, which depends on every
-//! earlier operation with the item. Only a calculator replays the item in the final chronology (a
-//! document entered back-dated changes the later differences). A module that books the difference
-//! in the posting of its document freezes it at the moment of the posting.
+//! Law: НП(С)БО 21 «Вплив змін валютних курсів» п. 8 — the difference of a monetary item on the
+//! date of an operation is that of its book value just before the operation, which depends on
+//! every earlier operation with the item; only a calculator replays the item in the final
+//! chronology (a document entered back-dated changes the later differences). A module that books
+//! the difference in the posting of its document freezes it at the moment of the posting.
 //!
-//! The rule reads the entries of a posted document. An entry on 714, 945, 744 or 974 is an exchange
-//! difference if its other side is a monetary item: a currency account (money 30, 31, 33;
-//! settlements 36, 37, 63, 68; loans 50, 60, 61; 684, 685, 377 …) moved in hryvnias only (its
-//! currency named with no amount in it, as an exchange difference is: НП(С)БО 21 п. 4), or an
-//! advance 371 / 681 of a currency contract (which keeps no currency amount). A source other than
-//! the calculators and the step is a defect of the program (Дт 312 Кт 714 / Дт 945 Кт 312 / Дт 362
-//! Кт 714 in a posting). What the accountant entered («Ручна операція», «Введення залишків») is
-//! taken as entered.
+//! The rule reads the entries of a posted document: an entry on 714, 945, 744 or 974 whose other
+//! side is a monetary item — a currency account (money 30, 31, 33; settlements 36, 37, 63, 68;
+//! loans 50, 60, 61; 684, 685, 377 …) moved in hryvnias only (its currency named with no amount
+//! in it, as an exchange difference is: НП(С)БО 21 п. 4), or an advance 371 / 681 of a currency
+//! contract (it keeps no currency amount) — is an exchange difference; a source other than the
+//! calculators and the step is a defect of the program (Дт 312 Кт 714 / Дт 945 Кт 312 / Дт 362
+//! Кт 714 in a posting). What the accountant entered — «Ручна операція», «Введення залишків» —
+//! is taken as entered.
+//!
+//! Currency in transit (334) the document has itself sent there is not such an item: no other
+//! operation moves it, its book value is known from the document alone (the rate of the day it left
+//! the account, or of the balance sheet date passed since) and no calculator replays it — the
+//! document that completes the exchange books the difference (a sale of currency of two bank days).
 
 use kernel::Amount;
 use serde::Serialize;
@@ -91,6 +97,14 @@ fn monetary_side<'e>(chart: &crate::Chart, e: &'e GlEntry) -> Option<&'e str> {
     None
 }
 
+/// Whether the document itself has sent currency to 334: its transit is its own.
+fn sends_in_transit(chart: &crate::Chart, doc: &RecorderData) -> bool {
+    doc.entries.iter().any(|s| {
+        chart.is_under(&s.entry.dr, acc::CASH_IN_TRANSIT_FOREIGN.code())
+            && s.entry.dr_cur.is_some_and(|c| c.amount().is_positive())
+    })
+}
+
 impl Invariant for FxDifferenceByCalculator {
     fn code(&self) -> &str {
         FX_DIFFERENCE_BY_CALCULATOR
@@ -153,6 +167,13 @@ impl Invariant for FxDifferenceByCalculator {
             let Some(item) = monetary_side(&ctx.chart, &s.entry) else {
                 continue;
             };
+            if ctx
+                .chart
+                .is_under(item, acc::CASH_IN_TRANSIT_FOREIGN.code())
+                && sends_in_transit(&ctx.chart, doc)
+            {
+                continue;
+            }
             let e = &s.entry;
             out.push(
                 Finding::new(format!(

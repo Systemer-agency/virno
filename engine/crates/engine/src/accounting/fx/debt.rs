@@ -160,13 +160,20 @@ const REGISTERS: &[&str] = &[
     crate::accounting::accountable::REGISTER,
 ];
 
+/// The account and the contract of an item, and the month: the accounting policy is dated, and one
+/// run goes over many months.
+type TargetsKey = (
+    String,
+    Option<crate::typed::Ref<crate::kinds::Contract>>,
+    kernel::Period,
+);
+
 /// What the entries read once per run of the calculator: the chart, the accounts and the items
-/// of a gain and a loss, by the account and the contract.
+/// of a gain and a loss, by [`TargetsKey`].
 #[derive(Default)]
 pub(crate) struct Refs {
     chart: Option<crate::Chart>,
-    targets:
-        BTreeMap<(String, Option<crate::typed::Ref<crate::kinds::Contract>>), super::FxTargets>,
+    targets: BTreeMap<TargetsKey, super::FxTargets>,
     items: BTreeMap<(&'static str, &'static str), Option<Id>>,
     registers: Option<crate::register_side::RegisterAccounts>,
 }
@@ -190,7 +197,7 @@ impl Refs {
         account: &str,
         contract: Option<crate::typed::Ref<crate::kinds::Contract>>,
     ) -> Result<super::FxTargets> {
-        let key = (account.to_string(), contract);
+        let key = (account.to_string(), contract, kernel::Period::of(date));
         if let Some(t) = self.targets.get(&key) {
             return Ok(*t);
         }
@@ -1380,7 +1387,11 @@ impl Calculator for DebtDifference {
     /// run is checked against them.
     fn reads(&self) -> crate::calc::Reads {
         crate::calc::Reads {
-            info: &["accounting_policy", "exchange_rate"],
+            info: &[
+                "accounting_policy",
+                "exchange_rate",
+                crate::accounting::rule_start::RULE_START,
+            ],
             cards: &["contract", "counterparty"],
             posted_cards: &["currency", "expense_item", "income_item"],
             tables: &[],

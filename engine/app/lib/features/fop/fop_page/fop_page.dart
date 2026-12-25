@@ -320,6 +320,14 @@ class _LimitCard extends StatelessWidget {
               style: TextStyle(color: theme.colorScheme.warning),
             ),
           ],
+          if (l.platformIncomeNote case final note?) ...[
+            const SizedBox(height: 8),
+            Text(
+              note,
+              key: const Key('fop-limit-platform-note'),
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.push(

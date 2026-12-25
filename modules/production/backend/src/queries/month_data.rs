@@ -18,6 +18,7 @@ use kernel::Exact;
 use crate::documents;
 use crate::documents::allocation_base_input::BasePurpose;
 use crate::documents::defect_act::{DefectActHeader, DefectKind, DefectSource};
+use crate::documents::material_issue::{MATERIAL_ISSUE, MaterialIssueHeader, MaterialIssueTables};
 use crate::documents::wip_count::WipCountHeader;
 use crate::documents::{DEFECT_ACT, WIP_COUNT};
 use crate::domain::calc::Sub;
@@ -125,6 +126,9 @@ pub struct MonthData {
     pub wip_counts: BTreeMap<Sub, WipCountRec>,
     /// The month's defect acts by (division, product), ordered by date.
     pub defect_acts: BTreeMap<(Sub, Sub), Vec<DefectActRec>>,
+    /// The materials marked «понад норму» in the requisitions of the month: their cost by the
+    /// entries of the requisitions, by the position on 23 they were issued to.
+    pub above_norm: BTreeMap<Key23, Amount>,
     settings: BTreeMap<Sub, DivisionSettings>,
 }
 
@@ -175,11 +179,13 @@ impl MonthData {
             bases: BTreeMap::new(),
             wip_counts: BTreeMap::new(),
             defect_acts: BTreeMap::new(),
+            above_norm: BTreeMap::new(),
             settings: BTreeMap::new(),
         };
         data.load_registers(ctx)?;
         data.load_ledger(ctx, exclude_sources)?;
         data.load_documents(ctx)?;
+        data.load_above_norm(ctx)?;
         let mut divisions: BTreeSet<Sub> = BTreeSet::new();
         divisions.extend(data.ledger.bal23.keys().map(|k| k.0.clone()));
         divisions.extend(data.ledger.debit23.keys().map(|k| k.0.clone()));
@@ -551,6 +557,49 @@ impl MonthData {
                 .entry(e.recorder_id)
                 .or_default() += a;
         }
+    }
+
+    /// The rows «понад норму» of the requisitions ([`MonthData::above_norm`]). A posted requisition
+    /// is read with the cost of its entries in the rows, whatever the scheme of the cost accounts
+    /// debits (23 or 801), and the article of the row is written when the document is filled.
+    fn load_above_norm(&mut self, ctx: &ReadCtx<'_>) -> Result<()> {
+        for d in ctx.all_documents(&DocFilter {
+            org: Some(self.org),
+            types: Some(vec![MATERIAL_ISSUE.into()]),
+            from: Some(self.period.first_day()),
+            to: Some(self.period.last_day()),
+            status: Some(DocStatus::Posted),
+            ascending: true,
+            ..Default::default()
+        })? {
+            if d.deletion_mark {
+                continue;
+            }
+            let h = MaterialIssueHeader::read_draft(&d.header).strict()?;
+            let division = self.division(&h.division.map(|i| i.to_string()));
+            for row in d.table_draft(MaterialIssueTables::F.materials).strict()? {
+                let Some(amount) = row.amount_estimate else {
+                    continue;
+                };
+                if row.above_norm_reason.is_none() || amount.is_zero() {
+                    continue;
+                }
+                let key = (
+                    division.clone(),
+                    row.product.or(h.product).map(|i| i.to_string()),
+                    row.expense_item.map(|i| i.to_string()),
+                );
+                *self.above_norm.entry(key).or_default() += amount;
+            }
+        }
+        // The level step credits 23 with them to the cost of sales: a reduction of the costs, not
+        // the actual cost of the output. The credit is there once the step has run, with the key.
+        for (key, amount) in &self.above_norm {
+            if let Some(closing) = self.ledger.closing_credit23.get_mut(key) {
+                *closing -= *amount;
+            }
+        }
+        Ok(())
     }
 
     fn load_documents(&mut self, ctx: &ReadCtx<'_>) -> Result<()> {

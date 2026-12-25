@@ -3,8 +3,9 @@
 //! an illness or an injury not connected with an accident at work and for a self-isolation (Закон
 //! № 1105-XIV ст. 15 ч. 2: «Оплата перших п'яти днів тимчасової непрацездатності у випадках,
 //! зазначених у пунктах 1 і 7 частини першої цієї статті, здійснюється за рахунок коштів
-//! роботодавця»), and none for the other causes (the Fund pays from the first day: ст. 15 ч. 3,
-//! Порядок № 1266 п. 2). The employer accrues the rest at the expense of the Pension Fund (ч. 1 і 3
+//! роботодавця»), seventeen (`payroll.sick_accident_employer_days`, since 04.04.2025) for an
+//! accident at work and an occupational disease (ст. 36 ч. 3 абз. 3), and none for the other causes
+//! (the Fund pays from the first day: ст. 15 ч. 3, Порядок № 1266 п. 2). The employer accrues the rest at the expense of the Pension Fund (ч. 1 і 3
 //! ст. 22, ст. 26 Закону № 1105-XIV) under its own accrual kind.
 //!
 //! A document rule of the monthly payroll: across the rows of the kind «Лікарняні за рахунок
@@ -42,7 +43,7 @@ impl Invariant for SickLeaveEmployerDays {
     }
 
     fn norm(&self) -> &str {
-        "Закон № 1105-XIV ст. 15 ч. 2 (перші п'ять днів хвороби, травми, самоізоляції — за рахунок роботодавця), ч. 3 (інші випадки — за рахунок Фонду з першого дня), ст. 22, 26 (решту роботодавець нараховує коштом ПФУ); Порядок № 1266 п. 2"
+        "Закон № 1105-XIV ст. 15 ч. 2 (перші п'ять днів хвороби, травми, самоізоляції — за рахунок роботодавця), ч. 3 (інші випадки — за рахунок Фонду з першого дня), ст. 36 ч. 3 абз. 3 (нещасний випадок на виробництві — перші сімнадцять днів за рахунок роботодавця), ст. 22, 26 (решту роботодавець нараховує коштом ПФУ); Порядок № 1266 п. 2"
     }
 
     fn kind(&self) -> InvariantKind {

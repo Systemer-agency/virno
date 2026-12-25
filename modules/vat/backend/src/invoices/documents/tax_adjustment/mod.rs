@@ -394,13 +394,15 @@ pub fn adjusts_reverse_charge(ctx: &ReadCtx<'_>, doc: &Document) -> Result<bool>
     })
 }
 
-/// Fills `invoiceLine` in the rows of an adjustment. A row takes the current row of the tax invoice
-/// (after its earlier adjustments, [`groups::current_lines`]) with the same item (or the same
-/// description) that no earlier row of the adjustment has taken, else the first such row, else the
-/// only row of the invoice; a row of a new nomenclature names none. A row matched to the invoice
-/// that has no code of goods / services takes the code of that invoice row, because the adjustment
-/// corrects the indicators of that very row (п. 23 Порядку № 1307 — показники рядка ПН, що
-/// коригується) and ЄРПН rejects a row without the code (п. 201.1 ПКУ).
+/// Fills `invoiceLine` of the rows of an adjustment: the current row of the tax invoice (after
+/// its earlier adjustments, [`groups::current_lines`]) with the same item (or the same
+/// description) not taken by an earlier row of the adjustment, else the first such row, else the
+/// only row of the invoice; a row of a new nomenclature names none, a new row of a change of the
+/// nomenclature (code 104, «+») never does: it is not a correction of a row of the invoice (п. 23
+/// Порядку № 1307).
+/// A row found in the invoice that has no code of goods / services takes the code of that
+/// invoice row: the adjustment corrects the indicators of that very row (п. 23 Порядку № 1307 —
+/// показники рядка ПН, що коригується), and ЄРПН refuses a row without the code (п. 201.1 ПКУ).
 fn fill_invoice_lines(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
     let (r, a) = (InvoiceRow::F, AdjustmentRow::F);
     // The tax invoice of the program or of the previous program.
@@ -425,7 +427,16 @@ fn fill_invoice_lines(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Res
         })
         .collect::<Result<_>>()?;
     let mut used: Vec<bool> = vec![false; keys.len()];
+    let nomenclature = is_nomenclature(doc)?;
     for row in doc.rows_mut(ROWS) {
+        if nomenclature
+            && row.blank_at(a.invoice_line)
+            && row
+                .read(r.amount)?
+                .is_some_and(|x| x.amount().is_positive())
+        {
+            continue;
+        }
         let item = row.read(r.item)?;
         // saturate: a row without a description matches by the item only
         let description = row.read(r.description)?.unwrap_or_default();
@@ -596,7 +607,11 @@ impl DocumentType for TaxAdjustment {
         out.notices(crate::invoices::documents::unit_codes::ambiguity_warnings(
             ctx, doc,
         )?);
+        out.notices(crate::invoices::documents::unit_codes::imei_warnings(
+            ctx, doc,
+        )?);
         out.notices(crate::invoices::documents::unit_codes::confirmed_non_standard(doc)?);
+        out.notices(crate::invoices::documents::unit_codes::unconfirmed_adjustment(doc)?);
         out.notices(non_payer_warning(ctx, doc)?);
         out.notices(services_return_warning(ctx, doc)?);
         out.notices(regime_change_date_warning(doc)?);
@@ -637,7 +652,10 @@ impl DocumentType for TaxAdjustment {
         }
         fill_invoice_lines(ctx, doc)?;
         rows::recalc_document_rows(ctx, doc)?;
-        if is_no_change(doc)? {
+        // A correction without a change of the sums has no sums of its own; a change of the
+        // nomenclature keeps its signed rows even when they give zero (the units named in the tax
+        // invoice on an advance).
+        if doc.header.read(H.kind)? == Some(AdjustmentKind::NoChange) {
             rows::zero_change_rows(doc);
         }
         crate::invoices::documents::unit_codes::normalize(doc);

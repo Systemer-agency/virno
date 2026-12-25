@@ -39,6 +39,15 @@ const DECLARATION: Fix = Fix::document(
 engine::notices! {
     /// The notices of the module `fop`.
     pub enum FopNotice {
+        /// The income limit leaves out the income a person received through digital platforms outside
+        /// the business (п. 292.17 ПКУ from 01.01.2027).
+        PlatformIncomeNotCounted = "fop.platform_income_not_counted" => NoticeSpec {
+            label: "Дохід через цифрові платформи поза підприємницькою діяльністю в ліміті не враховано",
+            kind: NoticeKind::Info,
+            condition: "Ліміт доходу ФОП — платника єдиного податку на дату від 01.01.2027",
+            norm: NoticeNorm::law("ПКУ", "п. 292.17, ст. 178¹"),
+            fix: Fix::Informational,
+        },
         /// Group 2 renders services to a payer of the general system (пп. 2 п. 291.4 ПКУ).
         G2ServiceToGeneral = "fop.g2_service_to_general" => NoticeSpec {
             label: "ФОП групи 2 надає послуги платнику на загальній системі",
@@ -49,6 +58,47 @@ engine::notices! {
             fix: Fix::document(
                 "tax_status",
                 "Перевірте систему оподаткування покупця і зміст платежу (оплата товарів групі 2 дозволена); у разі порушення оформіть документ «Податковий статус» (група 3) з дати переходу",
+            ),
+        },
+        /// The depreciation of an object under a finance lease in the expenses of a ФОП on the
+        /// general system: the right is not set by the Code directly.
+        LeaseDepreciationUnconfirmed = "fop.lease_depreciation_unconfirmed" => NoticeSpec {
+            label: "Амортизація об'єкта фінансового лізингу до переходу права власності",
+            kind: NoticeKind::Warning,
+            condition: "За обліковою політикою у витрати ФОП на загальній системі за місяць \
+                        включено амортизацію об'єкта фінансового лізингу",
+            norm: NoticeNorm::law("ПКУ", "пп. 177.4.6, ст. 52"),
+            fix: Fix::policy(
+                "fop.financeLeaseDepreciationStart",
+                "Отримайте індивідуальну податкову консультацію (ст. 52 ПКУ) або оберіть у політиці «Після переходу права власності»",
+            ),
+        },
+        /// An income of a commission agent's sale in a record made by hand and in the book already.
+        CommissionIncomeTwice = "fop.commission_income_twice" => NoticeSpec {
+            label: "Дохід від продажу через комісіонера може бути враховано двічі",
+            kind: NoticeKind::Warning,
+            condition: "Проведено «Запис доходу (вручну)» з тим самим комісіонером у кварталі, у \
+                        якому програма сама внесла до книги доходів утриману винагороду чи \
+                        зараховану взаємозаліком виручку, або на ту саму суму в тому самому році \
+                        (контрагент — цей комісіонер або не вказаний)",
+            norm: NoticeNorm::law("ПКУ", "п. 292.1, 292.6"),
+            fix: Fix::document(
+                "fop.income_entry",
+                "Звірте ручний запис із розрахунками з комісіонером. Якщо це той самий дохід, скасуйте проведення ручного запису (закритий місяць спершу відкрийте) або внесіть «Коригування» з від'ємною сумою; якщо це інший дохід, нічого не змінюйте. Сама програма запису не вилучає",
+            ),
+        },
+        /// An income of a commission agent's sale of a period closed or declared before the update
+        /// that is in the book neither by the program nor by hand.
+        CommissionIncomeBeforeUpdate = "fop.commission_income_before_update" => NoticeSpec {
+            label: "Дохід від продажу через комісіонера не внесено: період закрито до оновлення",
+            kind: NoticeKind::Warning,
+            condition: "Базу вела попередня версія програми; у періоді, закритому чи \
+                        задекларованому до оновлення, комісіонер утримав винагороду або виручку \
+                        зараховано взаємозаліком, і «Запису доходу (вручну)» на цей дохід немає",
+            norm: NoticeNorm::law("ПКУ", "п. 292.1, 292.6, 50.1"),
+            fix: Fix::document(
+                "fop.income_entry",
+                "Перевірте, чи враховано цей дохід. Якщо ні, внесіть «Запис доходу (вручну)» датою доходу (закритий місяць спершу відкрийте), а за поданою декларацією складіть уточнюючу (п. 50.1 ПКУ)",
             ),
         },
         /// The military levy of the month is not accrued: an exemption.

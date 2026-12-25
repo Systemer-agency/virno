@@ -10,7 +10,7 @@
 //! depending on that crate. Without a provider (an application without fixed assets) the lookup
 //! returns `None` and nothing is checked.
 
-use kernel::{Date, Id, MomentBound};
+use kernel::{Amount, Date, Id, MomentBound, Months};
 
 use crate::error::Result;
 use crate::posting::PostingReads;
@@ -25,6 +25,31 @@ pub struct AssetState {
     pub disposed_on: Option<Date>,
 }
 
+/// The group of an asset in the minimum terms of the depreciation of an entrepreneur on the general
+/// system (пп. 177.4.9 ПКУ — its own table, not the one of пп. 138.3.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntrepreneurGroup {
+    /// Група 1: «капітальні витрати на поліпшення земель, не пов'язані з будівництвом».
+    LandImprovement,
+    /// Група 2: «будівлі, споруди, передавальні пристрої».
+    Building,
+    /// Група 3: «машини, обладнання, тварини, багаторічні насадження та інше».
+    Equipment,
+    /// Група 4: «нематеріальні активи».
+    Intangible,
+}
+
+/// What the depreciation of an asset of an entrepreneur starts from (пп. 177.4.7–177.4.9 ПКУ).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EntrepreneurAsset {
+    pub commissioned_on: Date,
+    /// The initial cost: the cost at the end of the day it was put into use.
+    pub cost: Amount,
+    /// The useful life the entrepreneur set in the card.
+    pub life: Months,
+    pub group: EntrepreneurGroup,
+}
+
 /// The usage of an organization's fixed assets.
 #[engine_macros::scoped]
 pub trait AssetUsage: Send + Sync {
@@ -36,4 +61,15 @@ pub trait AssetUsage: Send + Sync {
         asset: crate::typed::Ref<crate::accounting::assets::FixedAsset>,
         at: MomentBound,
     ) -> Result<AssetState>;
+
+    /// The initial cost and the term of `asset` when it is in use at `at` and an entrepreneur may
+    /// depreciate it; `None` for land, a low-value object (пп. 14.1.138 ПКУ) and an asset that is
+    /// not in use.
+    fn entrepreneur_asset(
+        &self,
+        ctx: &dyn PostingReads,
+        org: &Id,
+        asset: crate::typed::Ref<crate::accounting::assets::FixedAsset>,
+        at: MomentBound,
+    ) -> Result<Option<EntrepreneurAsset>>;
 }

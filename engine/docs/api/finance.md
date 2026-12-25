@@ -80,7 +80,7 @@
 
 ```json
 {"contract":"$loan","from":"2026-03-16","to":"2026-03-31"}
-→ {"contract":"$loan","from":"2026-03-16","to":"2026-03-31","dayCount":"30_360","periods":[{"from":"2026-03-16","to":"2026-03-31","days":"15","amount":"375.00"}],"segments":[{"from":"2026-03-16","to":"2026-03-31","days":"15","base":"60000.00","rate":"15","yearDays":"360","amount":"375.00","overdue":false}],"total":"375.00"}
+→ {"contract":"$loan","from":"2026-03-16","to":"2026-03-31","dayCount":"30_360","periods":[{"from":"2026-03-16","to":"2026-03-31","days":"15","amount":"375.00"}],"segments":[{"from":"2026-03-16","to":"2026-03-31","days":"15","base":"60000.00","rate":"15","yearDays":"360","periodDays":null,"amount":"375.00","overdue":false}],"total":"375.00"}
 ```
 
 ### finance.lease.calculate

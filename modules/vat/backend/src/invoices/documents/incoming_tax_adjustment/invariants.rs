@@ -10,8 +10,8 @@ use engine::typed::{AnyDocRef, DocDraft, DocInvariants, FieldSet, TypedRow};
 use super::{IncomingTaxAdjustment, IncomingTaxAdjustmentHeader};
 use crate::invoices::documents::INCOMING_ADJUSTMENT;
 use crate::invoices::documents::common::{
-    check_contract, check_vat_payer, contract_key, draft_of_ref, open_amount, opt_str,
-    supplier_duplicate,
+    check_contract, check_vat_payer, contract_key, draft_of_ref, duplicate_error, open_amount,
+    opt_str, supplier_duplicate,
 };
 use crate::invoices::documents::incoming::{
     invoice_limit, limit_text, registered_incoming, registered_incoming_parts,
@@ -147,6 +147,12 @@ impl DocInvariants for IncomingTaxAdjustment {
                         ti.doc.number
                     )));
                 }
+                if crate::invoices::documents::incoming_tax_invoice::awaits(&ti.doc)? {
+                    errors.push(H.tax_invoice.error(format!(
+                        "Вхідну податкову накладну {} ще не зареєстровано в ЄРПН: розрахунок коригування реєструють лише до зареєстрованої (п. 192.1 ПКУ). Вкажіть у накладній «Дату реєстрації в ЄРПН»",
+                        ti.doc.number
+                    )));
+                }
                 // Checks the same rule as the choice condition of `taxInvoice` (see
                 // `TaxAdjustment`).
                 if ti.header.counterparty != Some(cp) {
@@ -184,11 +190,9 @@ impl DocInvariants for IncomingTaxAdjustment {
                     .error("Вхідну податкову накладну, що коригується, не знайдено"),
             ),
         }
-        // A blank number is reported by the generic checks; the duplicate is searched for with the
-        // number as typed.
-        // saturate: a blank number is reported by the generic checks (the comment above)
+        // saturate: a blank number is the error of the generic checks and the number of none here
         let number = h.supplier_number.as_deref().unwrap_or("");
-        let duplicate = supplier_duplicate(
+        let other = supplier_duplicate(
             ctx,
             INCOMING_ADJUSTMENT,
             &doc.doc,
@@ -196,11 +200,8 @@ impl DocInvariants for IncomingTaxAdjustment {
             number,
             supplier_date,
         )?;
-        if let Some(other) = duplicate {
-            errors.push(H.supplier_number.error(format!(
-                "РК № {number} від {} цього постачальника вже зареєстровано документом {other}",
-                ua_date(supplier_date)
-            )));
+        if let Some(e) = duplicate_error("РК", number, supplier_date, other.as_ref()) {
+            errors.push(H.supplier_number.error(e));
         }
         if errors.len() == own {
             check_adjustment_against_first_event(ctx, &doc.doc, increase)?;

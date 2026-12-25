@@ -8,7 +8,9 @@ use engine::kinds::Kved;
 use engine::prelude::*;
 use engine::typed::{DocFields, DocTables, Ref};
 
-use crate::model::status::{EsvExemption, Group, StatusReason, System, ThirdGroupRate};
+use crate::model::status::{
+    CombatRelief, EsvExemption, Group, StatusReason, System, ThirdGroupRate,
+};
 
 /// The header of «Податковий статус»: the system, the group, the rate and the exemptions from the
 /// document date. The semantic groups: the reason is the document itself.
@@ -89,6 +91,12 @@ pub struct TaxStatusHeader {
         facet = "Пільги і звільнення"
     )]
     pub combat_territory_to: Option<Date>,
+    /// Blank in a status of chekchek 0.23.0, which released only from the levy: read as that.
+    #[field(
+        label = "Не сплачується на території бойових дій",
+        facet = "Пільги і звільнення"
+    )]
+    pub combat_relief: Option<CombatRelief>,
 }
 
 /// A kind of activity of the status: a class of the core classifier `kved`.

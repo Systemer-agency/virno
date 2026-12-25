@@ -617,7 +617,8 @@ fn incoming_invoice_confirms_credit_against_first_event() {
             w.org,
             date,
             json!({"counterparty": w.supplier, "contract": w.purchase,
-                   "supplierNumber": number, "supplierDate": supplier_date}),
+                   "supplierNumber": number, "supplierDate": supplier_date,
+                   "registrationDate": date}),
             json!({"goods": [{"item": w.sugar, "qty": "10", "price": price}]}),
         )
     };
@@ -696,10 +697,17 @@ fn incoming_invoice_date_rules() {
     // п. 198.6 ПКУ: 05.01.2025 + 365 days = 05.01.2026 < 15.03.2026 → the right to credit is lost
     let err = w.t.err(
         "doc.save",
-        json!({"doc": doc("2025-01-05", None, "2026-03-15"), "post": true}),
+        json!({"doc": doc("2025-01-05", Some("2026-03-14"), "2026-03-15"), "post": true}),
     );
     assert_eq!(err.data["messages"][0]["field"], "supplierDate");
     assert!(err.message.contains("понад 365 днів"));
+    // the same invoice without the registration gives no credit and is posted
+    let saved = w.t.ok(
+        "doc.save",
+        json!({"doc": doc("2025-01-05", None, "2026-03-15"), "post": true}),
+    );
+    assert_eq!(saved["status"], "POSTED");
+    assert_eq!(saved["header"]["registrationState"], "NOT_REGISTERED");
 }
 
 #[test]

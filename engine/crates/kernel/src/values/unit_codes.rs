@@ -1,7 +1,8 @@
 //! Identifiers of units of goods in a row of a tax invoice (пп. «е» п. 201.1 ПКУ as amended by
 //! Закон № 5064-IX від 11.11.2026, in force from 01.01.2027): a vehicle's VIN code ([`VinCode`]), a
-//! phone's IMEI ([`Imei`]) and the list of them that a row carries ([`UnitCodes`]: three phones
-//! have three IMEI).
+//! phone's IMEI ([`Imei`]) and the list of units that a row carries ([`UnitCodes`]). A unit
+//! ([`CodedUnit`]) has one code or several: a phone with two radio modules has two IMEI, written
+//! with «/» between them.
 //!
 //! A [`VinCode`] or an [`Imei`] can only be valid. A code that matches neither format is not a raw
 //! string either: it is [`UnitCode::NonStandard`] with the reason, and a document accepts it only
@@ -16,7 +17,10 @@
 //! let codes: UnitCodes = "490154203237518, 35-209900-176148-1".parse().unwrap();
 //! assert_eq!(codes.len(), 2);
 //! assert_eq!(codes.to_string(), "490154203237518, 352099001761481");
-//! assert!(matches!(codes.iter().next(), Some(UnitCode::Imei(i)) if *i == imei));
+//! assert!(matches!(codes.codes().next(), Some(UnitCode::Imei(i)) if *i == imei));
+//! // One phone with two IMEI and one with a single IMEI: two units, three codes.
+//! let two: UnitCodes = "350000000000014/350000000000022, 350000000000030".parse().unwrap();
+//! assert_eq!((two.len(), two.codes().count()), (2, 3));
 //! assert_eq!(vin.as_str(), "WVWZZZ1KZ6W612305");
 //! ```
 //!
@@ -317,61 +321,153 @@ impl FromStr for Imei {
     }
 }
 
-/// The codes of the units in one row, without repeats, in the order typed. Stored and shown as one
-/// text with the codes separated by «, »; read from codes separated by commas, semicolons, spaces
-/// or line breaks.
+/// The error of a code that stands twice.
+fn repeated(c: &UnitCode) -> ValueError {
+    let text = c.to_string();
+    let (kind, label) = match c.kind() {
+        Some(UnitCodeKind::Vin) => (ValueKind::Vin, UnitCodeKind::Vin.label()),
+        Some(UnitCodeKind::Imei) => (ValueKind::Imei, UnitCodeKind::Imei.label()),
+        None => (ValueKind::UnitCode, "Код"),
+    };
+    ValueError::new(
+        kind,
+        &text,
+        format!("{label} «{text}» повторюється: кожна одиниця товару має власний код"),
+    )
+}
+
+mod coded_unit {
+    use super::*;
+
+    /// The codes of one unit of goods: the VIN code of a vehicle, the one or several IMEI of a
+    /// phone. Never empty and without repeats, in the order typed; shown with «/» between them.
+    #[derive(Clone, PartialEq, Eq, Hash, Debug)]
+    #[repr(transparent)]
+    pub struct CodedUnit(Vec<UnitCode>);
+
+    impl CodedUnit {
+        /// Reads one unit: codes joined with «/». A code missing beside a «/» is an error.
+        pub(super) fn parse(input: &str) -> Result<Self, ValueError> {
+            let mut out: Vec<UnitCode> = Vec::new();
+            for token in input.split('/') {
+                if token.is_empty() {
+                    return Err(ValueError::new(
+                        ValueKind::UnitCode,
+                        input,
+                        format!(
+                            "«{input}»: знак «/» з'єднує коди однієї одиниці — впишіть код з обох боків знака"
+                        ),
+                    ));
+                }
+                let code = UnitCode::parse(token)?;
+                if out.contains(&code) {
+                    return Err(repeated(&code));
+                }
+                out.push(code);
+            }
+            Ok(CodedUnit(out))
+        }
+
+        /// The codes of the unit in their order (at least one).
+        pub fn codes(&self) -> impl ExactSizeIterator<Item = &UnitCode> {
+            self.0.iter()
+        }
+
+        /// Whether both name the same unit: a code of one is among the codes of the other. A
+        /// document that names a phone by one of its IMEI means the whole phone.
+        #[must_use]
+        pub fn shares_code(&self, other: &CodedUnit) -> bool {
+            self.0.iter().any(|c| other.0.contains(c))
+        }
+    }
+
+    impl From<UnitCode> for CodedUnit {
+        fn from(code: UnitCode) -> Self {
+            CodedUnit(vec![code])
+        }
+    }
+}
+
+pub use coded_unit::CodedUnit;
+
+impl fmt::Display for CodedUnit {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for (i, c) in self.codes().enumerate() {
+            if i > 0 {
+                f.write_str("/")?;
+            }
+            f.write_str(c.as_str())?;
+        }
+        Ok(())
+    }
+}
+
+/// The units in one row with their codes, no code twice, in the order typed. Stored and shown as
+/// one text: «, » between the units and «/» between the codes of one unit. Read from units separated
+/// by commas, semicolons, spaces or line breaks; spaces around «/» do not matter.
 #[derive(Clone, PartialEq, Eq, Hash, Debug, Default)]
 #[repr(transparent)]
-pub struct UnitCodes(Vec<UnitCode>);
+pub struct UnitCodes(Vec<CodedUnit>);
 
 impl UnitCodes {
     /// No codes.
     pub const EMPTY: UnitCodes = UnitCodes(Vec::new());
 
-    /// Builds the list from `items`; a repeated code is an error.
-    pub fn of(items: impl IntoIterator<Item = UnitCode>) -> Result<Self, ValueError> {
-        let mut out: Vec<UnitCode> = Vec::new();
-        for c in items {
-            if out.contains(&c) {
-                let text = c.to_string();
-                let (kind, label) = match c.kind() {
-                    Some(UnitCodeKind::Vin) => (ValueKind::Vin, UnitCodeKind::Vin.label()),
-                    Some(UnitCodeKind::Imei) => (ValueKind::Imei, UnitCodeKind::Imei.label()),
-                    None => (ValueKind::UnitCode, "Код"),
-                };
-                return Err(ValueError::new(
-                    kind,
-                    &text,
-                    format!("{label} «{text}» повторюється: кожна одиниця товару має власний код"),
-                ));
+    /// Builds the list from `units`; a code that stands twice (in one unit or in two) is an error.
+    pub fn of(units: impl IntoIterator<Item = CodedUnit>) -> Result<Self, ValueError> {
+        let mut out = UnitCodes::EMPTY;
+        for u in units {
+            if let Some(c) = u.codes().find(|c| out.codes().any(|x| x == *c)) {
+                return Err(repeated(c));
             }
-            out.push(c);
+            out.0.push(u);
         }
-        Ok(UnitCodes(out))
+        Ok(out)
+    }
+
+    /// Builds the list from `units`, each unit once: a unit already in the list by one of its codes
+    /// is left out.
+    pub fn distinct(units: impl IntoIterator<Item = CodedUnit>) -> Self {
+        let mut out = UnitCodes::EMPTY;
+        for u in units {
+            if !out.names(&u) {
+                out.0.push(u);
+            }
+        }
+        out
     }
 
     /// Reads the text the accountant typed (see the type).
     pub fn parse(input: &str) -> Result<Self, ValueError> {
-        let mut codes = Vec::new();
-        for token in input
+        // Spaces and line breaks around «/» do not separate units.
+        let mut text = String::with_capacity(input.len());
+        for (i, part) in input.split('/').enumerate() {
+            if i > 0 {
+                text.truncate(text.trim_end().len());
+                text.push('/');
+                text.push_str(part.trim_start());
+            } else {
+                text.push_str(part);
+            }
+        }
+        let units = text
             .split(|c: char| c == ',' || c == ';' || c.is_whitespace())
             .filter(|t| !t.is_empty())
-        {
-            codes.push(UnitCode::parse(token)?);
-        }
-        UnitCodes::of(codes)
+            .map(CodedUnit::parse)
+            .collect::<Result<Vec<_>, _>>()?;
+        UnitCodes::of(units)
     }
 
-    /// The number of codes.
+    /// The number of units.
     #[must_use]
     pub fn len(&self) -> usize {
         self.0.len()
     }
 
-    /// The number of codes as a quantity of goods: one code a unit, so a row of whole units
-    /// states as many codes as its quantity.
+    /// The number of units as a quantity of goods: a row of whole units names as many units as its
+    /// quantity.
     pub fn units(&self) -> crate::Qty {
-        // saturate: a list in memory never has more than `i64::MAX` codes
+        // saturate: a list in memory never has more than `i64::MAX` units
         crate::Qty::from_int(i64::try_from(self.0.len()).unwrap_or(i64::MAX))
     }
 
@@ -381,34 +477,50 @@ impl UnitCodes {
         self.0.is_empty()
     }
 
-    /// The codes in their order.
-    pub fn iter(&self) -> impl ExactSizeIterator<Item = &UnitCode> {
+    /// The units in their order.
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = &CodedUnit> {
         self.0.iter()
+    }
+
+    /// The codes of all units in their order.
+    pub fn codes(&self) -> impl Iterator<Item = &UnitCode> {
+        self.0.iter().flat_map(CodedUnit::codes)
+    }
+
+    /// Whether the list has the unit `unit` ([`CodedUnit::shares_code`]).
+    #[must_use]
+    pub fn names(&self, unit: &CodedUnit) -> bool {
+        self.0.iter().any(|u| u.shares_code(unit))
+    }
+
+    /// The units without those `gone` names: a unit named by one of its codes leaves with all of
+    /// them.
+    pub fn without(&self, gone: &UnitCodes) -> UnitCodes {
+        UnitCodes(self.0.iter().filter(|u| !gone.names(u)).cloned().collect())
     }
 
     /// The VIN codes or IMEI of a kind other than `kind`. A non-standard code has no kind and is
     /// not among them (see [`UnitCodes::non_standard`]).
     pub fn not_of(&self, kind: UnitCodeKind) -> impl Iterator<Item = &UnitCode> {
-        self.0
-            .iter()
+        self.codes()
             .filter(move |c| c.kind().is_some_and(|k| k != kind))
     }
 
     /// The non-standard codes.
     pub fn non_standard(&self) -> impl Iterator<Item = &NonStandardCode> {
-        self.0.iter().filter_map(UnitCode::non_standard)
+        self.codes().filter_map(UnitCode::non_standard)
     }
 
     /// The kind of the first VIN or IMEI; `None` if there are no codes or only non-standard ones.
     #[must_use]
     pub fn first_kind(&self) -> Option<UnitCodeKind> {
-        self.0.iter().find_map(UnitCode::kind)
+        self.codes().find_map(UnitCode::kind)
     }
 }
 
 impl<'a> IntoIterator for &'a UnitCodes {
-    type Item = &'a UnitCode;
-    type IntoIter = std::slice::Iter<'a, UnitCode>;
+    type Item = &'a CodedUnit;
+    type IntoIter = std::slice::Iter<'a, CodedUnit>;
     fn into_iter(self) -> Self::IntoIter {
         self.0.iter()
     }
@@ -416,11 +528,11 @@ impl<'a> IntoIterator for &'a UnitCodes {
 
 impl fmt::Display for UnitCodes {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        for (i, c) in self.0.iter().enumerate() {
+        for (i, u) in self.0.iter().enumerate() {
             if i > 0 {
                 f.write_str(", ")?;
             }
-            f.write_str(c.as_str())?;
+            fmt::Display::fmt(u, f)?;
         }
         Ok(())
     }
@@ -460,7 +572,7 @@ impl schemars::JsonSchema for UnitCodes {
         schemars::json_schema!({
             "type": "string",
             "title": "VIN-коди або IMEI одиниць товару",
-            "examples": ["WVWZZZ1KZ6W612305", "490154203237518, 352099001761481"],
+            "examples": ["WVWZZZ1KZ6W612305", "490154203237518, 352099001761481", "350000000000014/350000000000022, 350000000000030"],
         })
     }
 }
@@ -514,7 +626,7 @@ mod tests {
         let codes = UnitCodes::parse(" wvwzzz1kz6w612305 ;\n35-209900-176148-1 ").unwrap();
         assert_eq!(codes.to_string(), "WVWZZZ1KZ6W612305, 352099001761481");
         assert_eq!(
-            codes.iter().map(UnitCode::kind).collect::<Vec<_>>(),
+            codes.codes().map(UnitCode::kind).collect::<Vec<_>>(),
             [Some(UnitCodeKind::Vin), Some(UnitCodeKind::Imei)]
         );
         assert!(UnitCodes::parse("").unwrap().is_empty());
@@ -526,6 +638,57 @@ mod tests {
     fn a_repeated_code_is_an_error() {
         let e = UnitCodes::parse("490154203237518, 490154203237518").unwrap_err();
         assert!(e.message().contains("повторюється"), "{e}");
+    }
+
+    /// «/» joins the codes of one unit: spaces and line breaks around it do not matter, a missing
+    /// code beside it and a code that stands twice are errors.
+    #[test]
+    fn a_slash_joins_the_codes_of_one_unit() {
+        let codes = UnitCodes::parse(
+            "350000000000014 / 350000000000022; 350000000000030/\n350000000000048\n350000000000055",
+        )
+        .unwrap();
+        assert_eq!(
+            codes.to_string(),
+            "350000000000014/350000000000022, 350000000000030/350000000000048, 350000000000055"
+        );
+        assert_eq!(codes.units(), crate::Qty::from_int(3));
+        assert_eq!(codes.codes().count(), 5);
+        assert_eq!(UnitCodes::parse(&codes.to_string()).unwrap(), codes);
+        for bad in [
+            "350000000000014/",
+            "/350000000000014",
+            "350000000000014//350000000000022",
+            "350000000000014/, 350000000000022",
+        ] {
+            let e = UnitCodes::parse(bad).unwrap_err();
+            assert!(e.message().contains("знак «/»"), "{bad}: {e}");
+        }
+        for bad in [
+            "350000000000014/350000000000014",
+            "350000000000014/350000000000022, 350000000000022",
+        ] {
+            let e = UnitCodes::parse(bad).unwrap_err();
+            assert!(e.message().contains("повторюється"), "{bad}: {e}");
+        }
+    }
+
+    /// A phone named by one of its IMEI is the whole phone.
+    #[test]
+    fn a_unit_leaves_the_list_with_all_its_codes() {
+        let codes = UnitCodes::parse(
+            "350000000000014/350000000000022, 350000000000030/350000000000048, 350000000000055",
+        )
+        .unwrap();
+        let gone = UnitCodes::parse("350000000000048").unwrap();
+        assert_eq!(
+            codes.without(&gone).to_string(),
+            "350000000000014/350000000000022, 350000000000055"
+        );
+        assert_eq!(
+            UnitCodes::distinct(codes.iter().chain(gone.iter()).cloned()),
+            codes
+        );
     }
 
     #[test]

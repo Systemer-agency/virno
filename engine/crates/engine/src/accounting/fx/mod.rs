@@ -38,10 +38,12 @@ use crate::posting::PostingReads;
 use crate::typed::FieldSet;
 
 pub use crate::platform::ledger::info::{EXCHANGE_RATES, UAH};
-pub use activity::{FxActivity, FxTargets, difference_targets, fx_activity, item_activity};
+pub use activity::{
+    FxActivity, FxTargets, SoldAssetDebt, difference_targets, fx_activity, item_activity,
+};
 pub use revaluation::{
-    FxRevaluation, NON_OPERATING_DEFAULT, NON_OPERATING_POLICY_KEY, REVALUATION,
-    is_advance_balance, non_operating_prefixes, revaluation_levels,
+    FxPolicy, FxRevaluation, NON_OPERATING_DEFAULT, NON_OPERATING_POLICY_KEY, REVALUATION,
+    SOLD_ASSET_DEBT_POLICY_KEY, is_advance_balance, non_operating_prefixes, revaluation_levels,
 };
 pub use valuation::{
     DocumentValuation, RowCur, RowUah, deal_rate, deal_rate_on, document_valuation,

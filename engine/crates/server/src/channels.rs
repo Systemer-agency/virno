@@ -439,7 +439,7 @@ async fn answer(
         match crate::body::fill(&mut body, &mut buf, crate::PARSE_INLINE_BYTES).await {
             Ok(crate::body::Filled::End) => false,
             Ok(crate::body::Filled::Past) => true,
-            Err(_) => return (broken(), log),
+            Err(why) => return (cut_off(why), log),
         }
     };
     let wait = state.services.pool.limits().write_wait;
@@ -500,7 +500,7 @@ async fn answer(
         match crate::body::fill(&mut body, &mut buf, MAX_CHANNEL_BODY_BYTES).await {
             Ok(crate::body::Filled::End) => {}
             Ok(crate::body::Filled::Past) => return (too_big(mounted.mount.name), log),
-            Err(_) => return (broken(), log),
+            Err(why) => return (cut_off(why), log),
         }
     }
     let Ok(body) = String::from_utf8(buf) else {
@@ -548,13 +548,10 @@ fn head_of(log: &mut crate::logging::RequestLog, short: Option<&str>, opened: bo
     }
 }
 
-/// The connection broke while the body was read: nobody waits for the answer.
-fn broken() -> channel::Response {
-    unreadable(
-        StatusCode::BAD_REQUEST,
-        -32600,
-        "Тіло запиту не прочитано: з'єднання обірвалося",
-    )
+/// The answer for a body that was not read to its end.
+fn cut_off(why: crate::body::Cut) -> channel::Response {
+    let (status, message) = why.told();
+    unreadable(status, -32600, message)
 }
 
 /// The response for a token that the server rejected before the channel read the body: the error of

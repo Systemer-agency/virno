@@ -21,16 +21,17 @@ impl Module for EngineModule {
                 super::tax_profile::status_doc::TAX_STATUS_CODE,
                 "records no business operation",
             )
-            // The core's accounting policy sections besides its code (D03): «Основні положення»,
-            // tax accounting, the cost scheme, the accounts for goods and services and for
-            // settlements, and the non-operating items of exchange differences (a top-level key of
-            // the record, an option of «Основні положення»).
+            // The sections of the policy of the core besides its code (D03): «Основні положення»,
+            // the tax accounting, the scheme of the costs, the accounts of goods and services and
+            // of the settlements, and the items of the exchange differences (keys at the top level
+            // of the record, options of «Основні положення»).
             .owns_policy_section(super::policy::CORE_SECTION)
             .owns_policy_section(super::policy::TAX_SECTION)
             .owns_policy_section(super::costs::scheme::SECTION)
             .owns_policy_section(super::stock::accounts::POLICY_KEY)
             .owns_policy_section(super::settlements::accounts::POLICY_KEY)
             .owns_policy_section(super::fx::NON_OPERATING_POLICY_KEY)
+            .owns_policy_section(super::fx::SOLD_ASSET_DEBT_POLICY_KEY)
             .report_group("Бухгалтерський облік")
             .guide(include_str!("guides/close_month.yaml"))
             .guide(include_str!("guides/create_counterparty.yaml"))

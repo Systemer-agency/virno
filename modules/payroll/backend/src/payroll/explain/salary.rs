@@ -60,6 +60,10 @@ pub const ADVANCE_OFFSET: &str = "payroll.advance_offset";
 pub const IDLE_PAY: &str = "payroll.idle_pay";
 /// Overtime, night work and work on a day off.
 pub const EXTRA_WORK: &str = "payroll.extra_work";
+/// A regular allowance of an order for a month.
+pub const ALLOWANCE: &str = "payroll.allowance";
+/// The recalculation of the allowances of a past month.
+pub const ALLOWANCE_RECALC: &str = "payroll.allowance_recalc";
 /// The bonus of an incentive order.
 pub const PLANNED_BONUS: &str = "payroll.planned_bonus";
 /// Compensation for the loss of part of the wages due to delayed payment (Закон № 2050-III, Порядок
@@ -83,6 +87,8 @@ pub const CODES: &[&str] = &[
     ADVANCE_OFFSET,
     IDLE_PAY,
     EXTRA_WORK,
+    ALLOWANCE,
+    ALLOWANCE_RECALC,
     PLANNED_BONUS,
     DELAY_COMPENSATION,
 ];
@@ -334,7 +340,8 @@ fn kzpp(article: &str) -> Basis {
 /// The operands of the salary for the worked days (`payroll.salary_by_days`), also nested in the
 /// top-up and the recalculation.
 fn with_pay_terms(rule: CalcRule) -> CalcRule {
-    rule.operand("salary", "Оклад", Unit::Money)
+    longer_week(rule)
+        .operand("salary", "Оклад", Unit::Money)
         .operand("tariff", "Годинна тарифна ставка", Unit::Money)
         .operand("workRate", "Ставка (частка посади)", Unit::Coef)
         .operand("days", "Відпрацьовано днів", Unit::Days)
@@ -342,6 +349,20 @@ fn with_pay_terms(rule: CalcRule) -> CalcRule {
         .operand("hours", "Відпрацьовано годин", Unit::Hours)
         .operand("zero", "Нуль", Unit::Money)
         .operand("zeroDays", "Нуль днів", Unit::Days)
+}
+
+/// The reason of a salary increased for a normal week above 40 hours
+/// ([`crate::payroll::calc::salary::month_salary`]).
+fn longer_week(rule: CalcRule) -> CalcRule {
+    rule.norm_of(
+        Basis::verified("Закон № 2136-IX", "ч. 7 ст. 6", 2026, 5, 19),
+        why::LONGER_WEEK,
+    )
+    .reason(
+        why::LONGER_WEEK,
+        Tone::Info,
+        "оклад {salary} збільшено пропорційно нормі {weekly} проти {normal} на тиждень (об'єкт критичної інфраструктури)",
+    )
 }
 
 /// The calculation rules of the time-based pay and of the other rows of the fill.
@@ -580,7 +601,10 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
 
     // the idle time
     m.contribute::<CalcRules>(accruals(
-        CalcRule::new(IDLE_PAY, "Оплата часу простою не з вини працівника")
+        longer_week(CalcRule::new(
+            IDLE_PAY,
+            "Оплата часу простою не з вини працівника",
+        ))
             .norm(kzpp("ст. 113 ч. 1, 3, 4"))
             .operand("salary", "Оклад", Unit::Money)
             .operand("tariff", "Годинна тарифна ставка", Unit::Money)
@@ -604,11 +628,22 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
                 "Частка оплати простою за законом — знаменник",
                 Unit::Coef,
             )
+            .operand(
+                "accruedSalary",
+                "Оклад, уже нарахований за дні простою",
+                Unit::Money,
+            )
             .reads_norm(payroll_norms::IDLE_PAY_MIN_SHARE.code())
             .reason_norm(
                 why::IDLE_TWO_THIRDS,
                 Tone::Limit,
                 "оплата за політикою менша за дві третини окладу — застосовано 2/3",
+                kzpp("ст. 113 ч. 1"),
+            )
+            .reason_norm(
+                why::IDLE_LEFT_TO_EMPLOYEE,
+                Tone::Info,
+                "переплату залишено працівникові (рішення в табелі): оплата простою — оклад, уже нарахований за ці дні",
                 kzpp("ст. 113 ч. 1"),
             )
             .policy("payroll", "idlePayPercent")
@@ -621,11 +656,12 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
     m.contribute::<CalcRules>(accruals(
         CalcRule::new(
             EXTRA_WORK,
-            "Надурочна робота, робота в нічний час і у вихідний день",
+            "Надурочна робота, робота в нічний і вечірній час, у вихідний день",
         )
         .norm(kzpp("ст. 54 ч. 3"))
         .norm(kzpp("ст. 61"))
         .norm(kzpp("ст. 72"))
+        .norm(kzpp("ст. 97 ч. 1–2"))
         .norm(kzpp("ст. 106"))
         .norm(kzpp("ст. 107"))
         .norm(kzpp("ст. 108"))
@@ -664,7 +700,40 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
             kzpp("ст. 72"),
         )
         .policy("payroll", "nightPercent")
+        .policy("payroll", "eveningPercent")
         .policy("hr", "summarizedRateMonth")
+        .help(HELP, "doc-payroll.accrual")
+        .since(SINCE),
+        &["amount"],
+    ));
+
+    // The regular allowances of the orders.
+    m.contribute::<CalcRules>(accruals(
+        CalcRule::new(ALLOWANCE, "Доплата чи надбавка за наказом")
+            .norm(kzpp("ст. 97 ч. 1–2"))
+            .operand("salary", "Оклад за повну ставку", Unit::Money)
+            .operand("workRate", "Ставка", Unit::Coef)
+            .operand("tariff", "Годинна тарифна ставка", Unit::Money)
+            .operand("hours", "Години", Unit::Hours)
+            .operand("percent", "Відсоток окладу за наказом", Unit::Percent)
+            .operand("hundred", "Сто", Unit::Coef)
+            .operand("monthly", "Сума на місяць за наказом", Unit::Money)
+            .operand("days", "Відпрацьовано днів", Unit::Days)
+            .operand("normDays", "Норма днів місяця", Unit::Days)
+            .operand("normHours", "Норма годин місяця", Unit::Hours)
+            .operand("none", "Немає норми робочого часу", Unit::Money)
+            .help(HELP, "doc-payroll.accrual")
+            .since(SINCE),
+        &["amount", "base", "percent", "hours", "days", "normDays"],
+    ));
+    m.contribute::<CalcRules>(accruals(
+        CalcRule::new(
+            ALLOWANCE_RECALC,
+            "Перерахунок доплати чи надбавки за минулий місяць",
+        )
+        .norm(kzpp("ст. 97 ч. 1–2"))
+        .operand("due", "Належить за місяць за чинними наказами", Unit::Money)
+        .operand("accrued", "Нараховано за місяць", Unit::Money)
         .help(HELP, "doc-payroll.accrual")
         .since(SINCE),
         &["amount"],

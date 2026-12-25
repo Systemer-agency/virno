@@ -40,13 +40,14 @@
             "contract": "$usd_c",
             "derivedValues": {
               "supplierDate": "2026-10-05",
-              "registrationDate": "2026-10-07"
+              "registrationState": "NOT_REGISTERED"
             },
             "supplierDate": "2026-10-05",
-            "registrationDate": "2026-10-07",
+            "registrationState": "NOT_REGISTERED",
             "counterparty$": "ТОВ «Імпорт-Трейд»",
             "contract$": "Договір постачання № 12-USD",
             "purchase$": "Надходження товарів і послуг НТ-000001 від 05.10.2026",
+            "registrationState$": "Не зареєстровано",
             "counterparty$role": "SUPPLIER",
             "counterparty$role$": "Постачальник"
           },

@@ -2,6 +2,7 @@
 //! metadata, recalculation, validation and the details that ЄРПН requires. The sums by rate are
 //! computed by pure functions ([`crate::domain::rows`]).
 
+use engine::assets::FixedAsset;
 use engine::core_catalogs::{Item, ItemData, ItemKind, Unit, VAT_RATES};
 use engine::meta::Condition;
 use engine::notice::Notice;
@@ -15,8 +16,10 @@ use kernel::values::unit_codes::{UnitCodeKind, UnitCodes};
 use kernel::{GrossAmount, NetAmount, VatSplit};
 
 use crate::domain::rows::{RateSums, code_is_well_formed, sums_by_vat_rate, tolerance};
+use crate::invoices::documents::TAX_ADJUSTMENT;
+use crate::invoices::documents::tax_adjustment::TaxAdjustmentHeader;
 use crate::invoices::documents::tax_invoice::TaxInvoiceHeader;
-use crate::model::codes::{FirstEvent, RowReason};
+use crate::model::codes::{AdjustmentReason, FirstEvent, RowReason};
 use crate::model::reasons::ReasonType;
 
 /// Name of the table part with goods and services.
@@ -102,7 +105,7 @@ pub struct InvoiceRow {
     /// (`unitCodesShown` of the header of a tax invoice or an adjustment).
     #[field(
         label = "VIN / IMEI",
-        hint = "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому (пп. «е» п. 201.1 ПКУ). Друкуються й передаються в графі 2 після опису товару",
+        hint = "VIN-код кожного транспортного засобу (17 знаків) або IMEI кожного телефона (15 цифр) — через кому; кілька IMEI одного телефона — через «/» (пп. «е» п. 201.1 ПКУ). Друкуються й передаються в графі 2 після опису товару",
         visible_when(Condition::field_in(TaxInvoiceHeader::F.unit_codes_shown, &["true"]))
     )]
     pub unit_codes: Option<UnitCodes>,
@@ -160,6 +163,14 @@ pub struct IncomingInvoiceRow {
         default
     )]
     pub non_current_assets: bool,
+    /// The card of the asset the row pays for, while no document of its receipt names it: an
+    /// advance, capital works. Its liabilities of ст. 199 ПКУ join the initial cost
+    /// ([`crate::invoices::queries::compensating::capitalized`]), and the row counts as marked.
+    #[field(
+        label = "Необоротний актив",
+        hint = "Для авансу за необоротний актив: картка майбутнього об'єкта. ПЗ за ст. 199 ПКУ йдуть у його первісну вартість (Дт 15 Кт 641), а не у витрати. ПН на підставі надходження необоротних активів бере активи з нього"
+    )]
+    pub asset: Option<Ref<FixedAsset>>,
 }
 
 /// The table part of a registration of the supplier's tax invoice.
@@ -517,6 +528,14 @@ pub fn is_service(item: &CatalogItem) -> Result<bool> {
 /// The description, the code, the unit and the rate of the item are derived fields the platform
 /// fills before ([`super::derived`]).
 pub fn recalc_row(rates: &engine::vat::VatRates, row: &mut Row) -> Result<()> {
+    recalc_row_of(rates, row, false)
+}
+
+/// [`recalc_row`]; `price_change` — the row of an adjustment that changes the price: its volume is
+/// the difference of two volumes, each rounded to kopecks, so of a fractional quantity it may be a
+/// kopeck off the product: 0,125 кг × 218,37 = 27,30 and × 200,03 = 25,00 — 2,30, while
+/// 0,125 × 18,34 = 2,29.
+fn recalc_row_of(rates: &engine::vat::VatRates, row: &mut Row, price_change: bool) -> Result<()> {
     let f = InvoiceRow::F;
     let qty = row_qty(row)?;
     if !row.blank_at(f.qty) {
@@ -534,11 +553,12 @@ pub fn recalc_row(rates: &engine::vat::VatRates, row: &mut Row) -> Result<()> {
         // its quantity and price are those of the invoice row, and the volume is taken out (Порядок
         // № 1307 п. 23).
         let negative = stored.is_some_and(Amount::is_negative);
-        if stored
-            .map(Amount::abs)
-            .is_none_or(|a| !price.gives(a, qty.value()))
-        {
-            let volume = qty.times(price);
+        let volume = qty.times(price);
+        let kopeck = Amount::from_scaled(1);
+        let by_difference = price_change && !qty.value().fract().is_zero();
+        if stored.map(Amount::abs).is_none_or(|a| {
+            !price.gives(a, qty.value()) && !(by_difference && (a - volume).abs() <= kopeck)
+        }) {
             set(
                 row,
                 f.amount,
@@ -621,8 +641,10 @@ pub fn zero_change_rows(doc: &mut Document) {
 /// Recalculates all rows and the totals (`amount`, `vat`, `total`) of a document.
 pub fn recalc_document_rows(ctx: &dyn engine::BoundedReads, doc: &mut Document) -> Result<()> {
     let rates = engine::vat::VatRates::on(ctx, doc.date)?;
+    let price_change = doc.doc_type == TAX_ADJUSTMENT
+        && doc.header.read(TaxAdjustmentHeader::F.reason)? == Some(AdjustmentReason::Price);
     for row in doc.rows_mut(ROWS) {
-        recalc_row(&rates, row)?;
+        recalc_row_of(&rates, row, price_change)?;
     }
     let (net, vat, total) = row_totals(doc.rows(ROWS))?;
     put_totals(doc, net, vat, total);
@@ -905,7 +927,7 @@ impl Missing {
                 "Товари / послуги, рядок {n}: не зазначено код УКТ ЗЕД / ДКПП — ЄРПН відмовить у реєстрації (п. 201.1 ПКУ, Порядок № 1307). Заповніть код у рядку або в картці номенклатури"
             ),
             Requisite::Unit => format!(
-                "Товари / послуги, рядок {n}: не зазначено одиницю виміру (графи 4, 4.1 ПН, Порядок № 1307). Заповніть її в рядку або в картці номенклатури"
+                "Товари / послуги, рядок {n}: не зазначено одиницю виміру (графа 4 ПН, п. 16 пп. 3 Порядку № 1307). Заповніть її в рядку або в картці номенклатури"
             ),
             Requisite::UnitCodes(kind) => {
                 crate::invoices::documents::unit_codes::missing_text(self.row, kind)
@@ -1026,7 +1048,7 @@ pub fn missing_requisites(ctx: &dyn engine::BoundedReads, doc: &Document) -> Res
                 requisite: Requisite::ProductCode,
             });
         }
-        if row.blank_at(InvoiceRow::F.unit) && needs_unit(ctx, row)? {
+        if row.blank_at(InvoiceRow::F.unit) && needs_unit(row)? {
             out.push(Missing {
                 row: i,
                 requisite: Requisite::Unit,
@@ -1194,14 +1216,11 @@ pub fn quantity_price_warnings(doc: &Document) -> Result<Vec<Notice>> {
     Ok(out)
 }
 
-/// Whether a row must state its unit: a row of goods (an item that is not a service), or a
-/// description-only row with a quantity.
-fn needs_unit(ctx: &dyn engine::BoundedReads, row: &Row) -> Result<bool> {
+/// Whether a row must state its unit: a row of an item, goods or a service («до граф 4 та 5 - одиниця
+/// виміру товарів/послуг», п. 16 пп. 3 Порядку № 1307), or a description-only row with a quantity.
+fn needs_unit(row: &Row) -> Result<bool> {
     match row.read(InvoiceRow::F.item)? {
-        Some(item) => match ctx.catalog_item_opt(&item.id())? {
-            Some(item) => Ok(!is_service(&item)?),
-            None => Ok(true),
-        },
+        Some(_) => Ok(true),
         None => row_qty(row).map(InvoiceQty::is_positive),
     }
 }

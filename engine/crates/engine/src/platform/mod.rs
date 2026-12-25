@@ -60,6 +60,7 @@ pub mod sql;
 pub mod stamp;
 pub mod steps;
 pub mod storage;
+pub mod text_list;
 pub mod token_life;
 pub mod trial;
 pub mod typed;

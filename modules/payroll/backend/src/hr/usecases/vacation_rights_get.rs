@@ -8,7 +8,7 @@ use engine::usecase::Access;
 
 use crate::hr::model::catalogs::employee::Employee;
 use crate::hr::queries::employment::Timeline;
-use crate::hr::queries::vacation_rights::{Rights, rights};
+use crate::hr::queries::vacation_rights::{Rights, employee_rights};
 
 engine::input! {
     #[derive(Debug)]
@@ -48,6 +48,6 @@ impl Query for VacationRightsGet {
             ));
         }
         let tl = Timeline::load(ctx, &input.org, &emp)?;
-        rights(ctx, &input.org, &emp, &tl, *input.date, None)
+        employee_rights(ctx, &input.org, &emp, &tl, *input.date)
     }
 }

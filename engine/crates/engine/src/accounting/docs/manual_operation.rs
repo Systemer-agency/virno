@@ -912,6 +912,9 @@ impl DocumentType for ManualOperationType {
             set.movement(m);
         }
         advance::post(ctx, doc, &effects, &mut set)?;
+        for m in payables_written_off(ctx, doc, &lines, &accounts)? {
+            set.movement(m);
+        }
         // The calculator `stock.transport_costs` writes, on behalf of the operation
         // ([`batch_cost_rows`]), the transport cost share of a batch whose goods are gone or moved:
         // it follows the batch's issues, including those entered later back-dated.
@@ -995,6 +998,50 @@ impl DocumentType for ManualOperationType {
         }
         Ok(())
     }
+}
+
+/// The write-offs of the payables of the operation — a row Дт 631 [supplier, contract] Кт 717
+/// (Інструкція № 291, субрахунок 717 «Дохід від списання кредиторської заборгованості») of a VAT
+/// payer: the event of `vat_events` the VAT module decides on the tax credit of the unpaid
+/// purchase by (ЗІР 101.24 № 43482; the option `vat.payableWriteOffLiability`).
+fn payables_written_off(
+    ctx: &dyn PostingReads,
+    doc: &Document,
+    lines: &[(&Row, EntryLineDraft)],
+    accounts: &RegisterAccounts,
+) -> Result<Vec<RegMovement>> {
+    use crate::accounting::registers::vat_events::VatEventKind;
+    use crate::accounting::settlements::{Side as Party, contract_side};
+    use crate::accounting::tax_profile::TaxProfileReadExt;
+    let mut out = Vec::new();
+    for (_, line) in lines {
+        let income = EntrySide::Cr.account(line);
+        if !accounts
+            .chart
+            .is_under(income, crate::acc::PAYABLES_WRITE_OFF_INCOME.code())
+        {
+            continue;
+        }
+        // A row without an amount writes off nothing.
+        let Some(amount) = line.amount.filter(|a| !a.is_zero()) else {
+            continue;
+        };
+        let dr = EntrySide::Dr;
+        let Some(cs) = contract_side(ctx, accounts, dr.account(line), &dr.subs(line))? else {
+            continue;
+        };
+        if cs.side != Party::Supplier || !ctx.is_vat_payer(&doc.org, doc.date)? {
+            continue;
+        }
+        out.push(
+            crate::accounting::vat::VatEvent::credit(VatEventKind::PayableWriteOff.code())
+                .sign(if amount.is_negative() { -1 } else { 1 })
+                .party(cs.counterparty, cs.contract)
+                .amounts(amount.abs(), Amount::ZERO)
+                .movement(),
+        );
+    }
+    Ok(out)
 }
 
 /// «Лишити як введено, але жорстко попереджати»: a row of money ↔ the settlements of a supply

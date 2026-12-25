@@ -89,19 +89,32 @@ impl Report for MaterialNormsReport {
                 .or_default()
                 .qty += i.qty;
         }
-        for e in ctx.gl_entries(&EntryQuery {
-            org: Some(org),
-            from: Some(from),
-            to: Some(to),
-            dr: Some(acc::PRODUCTION.to_string()),
-            source: Some(engine::stock::COSTING.into()),
-            ..Default::default()
-        })? {
+        // The cost of an issue is the credit of the stock. By the scheme «Класи 8 і 9» its debit is
+        // 801, and the position on 23 is the origin of the entry.
+        let production = acc::PRODUCTION.code();
+        let mut entries = Vec::new();
+        for dr in [production, acc::MATERIAL_COSTS.code()] {
+            entries.extend(ctx.gl_entries(&EntryQuery {
+                org: Some(org),
+                from: Some(from),
+                to: Some(to),
+                dr: Some(dr.to_string()),
+                source: Some(engine::stock::COSTING.into()),
+                ..Default::default()
+            })?);
+        }
+        for e in &entries {
             let g = &e.entry;
-            let (Some(prod), Some(mat)) = (g.dr_sub[2].clone(), g.cr_sub[0].clone()) else {
+            let to_23 = match &g.origin {
+                Some(o) if o.account.code().starts_with(production) => &o.sub,
+                Some(_) => continue,
+                None if g.dr.starts_with(production) => &g.dr_sub,
+                None => continue,
+            };
+            let (Some(prod), Some(mat)) = (to_23[2].clone(), g.cr_sub[0].clone()) else {
                 continue;
             };
-            let i = issued.entry((g.dr_sub[1].clone(), prod, mat)).or_default();
+            let i = issued.entry((to_23[1].clone(), prod, mat)).or_default();
             i.cost += g.amount;
             // saturate: an entry without a quantity moves none
             i.cost_qty += g.cr_qty.unwrap_or(Qty::ZERO);

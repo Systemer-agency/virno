@@ -84,17 +84,55 @@ crate::notices! {
                 "Вкажіть у полі «Майно фізичної особи», що купується, і проведіть документ: програма розрахує податки й покаже дохід у 4ДФ",
             ),
         },
-        /// A purchase of movable property from a nonresident individual: the tax agent withholds 18
-        /// % and the military levy, which the program does not do yet.
+        /// A purchase of movable property from a nonresident individual: the tax agent withheld the
+        /// ПДФО and the military levy by the cautious reading of п. 173.6 ПКУ, which the notice
+        /// explains (the option `tax.nonresidentMovableSale` chooses the other one).
         MovableSaleNonresidentPerson = "engine.movable_sale_nonresident_person" => NoticeSpec {
             label: "Продавець рухомого майна — фізична особа-нерезидент",
-            kind: NoticeKind::Warning,
-            condition: "Постачальник товару чи необоротного активу — нерезидент виду «Фізична \
-                        особа», а програма утримання з його доходу не нараховує",
+            kind: NoticeKind::Info,
+            condition: "Рухоме майно продає нерезидент виду «Фізична особа», і програма утримала \
+                        ПДФО й військовий збір з усього доходу, без пільги першого продажу",
             norm: NoticeNorm::law("ПКУ", "п. 173.3, п. 173.6"),
-            fix: Fix::document(
-                "manual_operation",
-                "Оформіть утримання ПДФО і військового збору ручною операцією Дт 631 Кт 641 / 642 і покажіть дохід у 4ДФ",
+            fix: Fix::policy(
+                "tax.nonresidentMovableSale",
+                "Інше прочитання п. 173.6 ПКУ вибирається в обліковій політиці, розділ «Рішення платника податків»",
+            ),
+        },
+        /// The relief of п. 173.2 ПКУ is applied to a nonresident seller by the choice of the
+        /// policy: what the enterprise pays if an audit reads п. 173.6 otherwise.
+        MovableSaleNonresidentRelief = "engine.movable_sale_nonresident_relief" => NoticeSpec {
+            label: "Податки з доходу продавця-нерезидента не утримано",
+            kind: NoticeKind::Warning,
+            condition: "Облікова політика поширює пільгу першого за рік продажу на нерезидентів, і \
+                        з доходу продавця-нерезидента податків не утримано",
+            norm: NoticeNorm::law("ПКУ", "п. 173.2, п. 173.6, п. 125¹.1"),
+            fix: Fix::policy(
+                "tax.nonresidentMovableSale",
+                "Щоб не ризикувати, оберіть в обліковій політиці 18 % з кожного продажу і проведіть документ знову",
+            ),
+        },
+        /// The mark «Міжнародний договір»: the ПДФО is not withheld, the military levy is.
+        MovableSaleTreatyExemption = "engine.movable_sale_treaty_exemption" => NoticeSpec {
+            label: "ПДФО не утримано за міжнародним договором",
+            kind: NoticeKind::Warning,
+            condition: "У документі позначено «Міжнародний договір (ст. 103 ПКУ)» для \
+                        продавця-нерезидента",
+            norm: NoticeNorm::law("ПКУ", "п. 3.2, п. 103.2, п. 103.4"),
+            fix: Fix::method(
+                "doc.post",
+                "Перевірте договір з країною продавця й довідку про резидентство; якщо договір такого звільнення не дає — зніміть позначку і проведіть документ знову",
+            ),
+        },
+        /// The mark «Продавець сам сплатив податки»: the tax agent withholds them all the same.
+        MovableSaleSellerPaidHimself = "engine.movable_sale_seller_paid_himself" => NoticeSpec {
+            label: "Продавець сам сплатив податки з продажу майна",
+            kind: NoticeKind::Warning,
+            condition: "У документі позначено, що продавець сам сплатив податки, а програма \
+                        утримує їх як у податкового агента",
+            norm: NoticeNorm::law("ПКУ", "п. 173.3, пп. 168.1.1, ст. 43"),
+            fix: Fix::method(
+                "doc.post",
+                "Попередьте продавця до розрахунку: свою сплату він повертає сам як помилкову",
             ),
         },
         /// A ФОП sells a vehicle: if it is his personal property and not goods of his business, the

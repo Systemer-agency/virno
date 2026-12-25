@@ -68,7 +68,7 @@ pub(super) fn templates_of(
             if crate::invoices::queries::not_object::is_not_object_row(r)? {
                 continue;
             }
-            let Some(item_id) = r.get_id("item")? else {
+            let Some(item_id) = r.read(InvoiceRow::F.item)?.map(|i| i.id()) else {
                 continue;
             };
             let Some(item) = ctx.catalog_item_opt(&item_id)? else {
@@ -98,9 +98,19 @@ pub(super) fn templates_of(
             // unit price without VAT.
             let total = r.get_amount("total")?;
             let vat = r.get_amount("vat")?;
+            // The price of the document when it is one without VAT, as in the lines of a supply
+            // (`engine::vat::supply::net_unit_price`); else the net per unit with all its decimals.
             let net_price =
                 (!foreign && !before.is_positive() && qty.is_positive() && total.is_positive())
-                    .then(|| (total - vat).decimal() / qty.decimal());
+                    .then(|| -> Result<Exact> {
+                        let price = r.get_price("price")?;
+                        Ok(if !price.is_zero() && qty * price == total - vat {
+                            Exact::new(price.decimal())
+                        } else {
+                            Exact::new((total - vat).decimal() / qty.decimal())
+                        })
+                    })
+                    .transpose()?;
             out.push(Template {
                 item: Some(item.id),
                 description: item.name.clone(),
@@ -114,7 +124,7 @@ pub(super) fn templates_of(
                 rate,
                 weight: Exact::new(weight),
                 service: item.data.read(ItemData::F.kind)? == Some(ItemKind::Service),
-                net_price: net_price.map(Exact::new),
+                net_price,
                 unit_codes: unit_codes_of(r)?,
                 unit_codes_confirmed: r.read(InvoiceRow::F.unit_codes_confirmed)? == Some(true),
                 free: false,

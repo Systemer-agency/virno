@@ -284,7 +284,7 @@
 
 ```json
 {}
-→ {"count":1514,"sections":[{"code":"main","label":"Головне"},{"code":"sales","label":"Продаж"},{"code":"purchases","label":"Закупівля"}],"kinds":[{"kind":"document","label":"Документи","objects":[{"object":"assets.commissioning","label":"Введення в експлуатацію необоротних активів","module":"assets","sections":["assets"],"actions":["…","…","…"]},{"object":"assets.disposal","label":"Вибуття необоротних активів","module":"assets","sections":["assets"],"actions":["…","…","…"]},{"object":"assets.held_for_sale","label":"Переведення до утримуваних для продажу","module":"assets","sections":["assets"],…
+→ {"count":1521,"sections":[{"code":"main","label":"Головне"},{"code":"sales","label":"Продаж"},{"code":"purchases","label":"Закупівля"}],"kinds":[{"kind":"document","label":"Документи","objects":[{"object":"assets.commissioning","label":"Введення в експлуатацію необоротних активів","module":"assets","sections":["assets"],"actions":["…","…","…"]},{"object":"assets.disposal","label":"Вибуття необоротних активів","module":"assets","sections":["assets"],"actions":["…","…","…"]},{"object":"assets.held_for_sale","label":"Переведення до утримуваних для продажу","module":"assets","sections":["assets"],…
 ```
 
 ### access.role.get
@@ -361,7 +361,7 @@
 
 ```json
 {"user":"$accountant","roles":["accountant"]}
-→ {"user":{"id":"$accountant","name":"Ірина Тестова"},"roles":[{"code":"accountant","name":"Бухгалтер"}],"all":false,"count":1506,"permissions":[{"code":"document:assets.commissioning:READ","label":"Перегляд: Введення в експлуатацію необоротних активів","granted":true,"reason":"через роль «Бухгалтер» → «ОЗ і НМА: робота»","via":[{"kind":"ROLE","code":"accountant","label":"Бухгалтер"},{"kind":"BRICK","code":"assets_work","label":"ОЗ і НМА: робота"}]},{"code":"document:assets.commissioning:CREATE","label":"Створення: Введення в експлуатацію необоротних активів","granted":true,"reason":"через роль …
+→ {"user":{"id":"$accountant","name":"Ірина Тестова"},"roles":[{"code":"accountant","name":"Бухгалтер"}],"all":false,"count":1513,"permissions":[{"code":"document:assets.commissioning:READ","label":"Перегляд: Введення в експлуатацію необоротних активів","granted":true,"reason":"через роль «Бухгалтер» → «ОЗ і НМА: робота»","via":[{"kind":"ROLE","code":"accountant","label":"Бухгалтер"},{"kind":"BRICK","code":"assets_work","label":"ОЗ і НМА: робота"}]},{"code":"document:assets.commissioning:CREATE","label":"Створення: Введення в експлуатацію необоротних активів","granted":true,"reason":"через роль …
 ```
 
 Помилки з випадків:
@@ -689,7 +689,7 @@
 
 ```json
 {}
-→ {"system":{"name":"chekchek","summary":"Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.","version":"0.23.0","openrpc":"1.4.1","transport":"…"},"concepts":["…","…","…"],"conventions":["…","…","…"],"errors":["…","…","…"],"modules":["…","…","…"],"namespaces":["…","…","…"],"start":["api.guide — усі рецепти типових завдань (readOnly — лише читає); api.guide {topic} — кроки","api.search {query} — методи, документи, довідники, звіти","api.module {code} — модуль; {code: \"ns.<простір>\"}…
+→ {"system":{"name":"chekchek","summary":"Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.","version":"0.24.0","openrpc":"1.4.1","transport":"…"},"concepts":["…","…","…"],"conventions":["…","…","…"],"errors":["…","…","…"],"modules":["…","…","…"],"namespaces":["…","…","…"],"start":["api.guide — усі рецепти типових завдань (readOnly — лише читає); api.guide {topic} — кроки","api.search {query} — методи, документи, довідники, звіти","api.module {code} — модуль; {code: \"ns.<простір>\"}…
 ```
 
 ### api.prompt
@@ -1002,7 +1002,7 @@
 
 ```json
 {"id":84}
-→ {"id":84,"at":"2026-03-31T10:00:00Z","user":{"id":"$user:Система","name":"Система","kind":"SYSTEM"},"kind":"BASE","kindLabel":"База","method":"demo.seed","title":"Заповнено демо-даними","org":{"id":"$org","name":"ТОВ «Приклад Трейд»"},"client":"","objects":5,"entries":[{"id":1117,"action":"POST","actionLabel":"Проведено","entity":"DOCUMENT","entityLabel":"Документ","entityId":"$month_closing:ЗМ-000012:2025-12-31","objectType":"month_closing","objectTypeLabel":"Закриття місяця","label":"Закриття місяця ЗМ-000012 від 31.12.2025","version":1,"details":{"type":"month_closing","number":"ЗМ-000012",…
+→ {"id":84,"at":"2026-03-31T10:00:00Z","user":{"id":"$user:Система","name":"Система","kind":"SYSTEM"},"kind":"BASE","kindLabel":"База","method":"demo.seed","title":"Заповнено демо-даними","org":{"id":"$org","name":"ТОВ «Приклад Трейд»"},"client":"","objects":5,"entries":[{"id":1125,"action":"POST","actionLabel":"Проведено","entity":"DOCUMENT","entityLabel":"Документ","entityId":"$month_closing:ЗМ-000012:2025-12-31","objectType":"month_closing","objectTypeLabel":"Закриття місяця","label":"Закриття місяця ЗМ-000012 від 31.12.2025","version":1,"details":{"type":"month_closing","number":"ЗМ-000012",…
 ```
 
 ### audit.operation.list
@@ -1055,7 +1055,7 @@
 
 ```json
 {}
-→ {"ops":6,"entries":332,"docVersions":1,"catalogVersions":325,"oldestAt":"2026-03-31T10:00:00Z","retentionDays":1825,"dbBytes":5001216}
+→ {"ops":6,"entries":339,"docVersions":1,"catalogVersions":332,"oldestAt":"2026-03-31T10:00:00Z","retentionDays":1825,"dbBytes":5038080}
 ```
 
 ### catalog.get
@@ -1076,11 +1076,11 @@
 | `VALIDATION` | 1001 | Виправте поля з data.messages (pointer) і повторіть |
 | `NOT_FOUND` | 1004 | Знайдіть id через *.list; не вигадуйте id |
 
-Приклад (Сценарій «Довідник валют — літерний і цифровий коди за ISO 4217», крок 8):
+Приклад (Сценарій «Одиниця «послуга» без коду КСПОВО; штучний або фасований товар», крок 1):
 
 ```json
-{"type":"currency","id":"$pln"}
-→ {"id":"$pln","type":"currency","code":"PLN","name":"Злотий","parent":null,"parent$":null,"isGroup":false,"org":null,"deletionMark":false,"data":{"numericCode":"985","fullName":"Польський злотий"},"createdAt":"2026-11-20T10:00:00Z","updatedAt":"2026-11-20T10:00:00Z","version":1,"createdBy":{"id":"$user:Система","name":"Система"},"updatedBy":{"id":"$user:Система","name":"Система"},"availableActions":[{"id":"create","enabled":true},{"id":"edit","enabled":true},{"id":"markDeletion","enabled":true}],"fieldStates":{}}
+{"type":"unit","id":"$unit:service"}
+→ {"id":"$unit:service","type":"unit","code":"service","name":"послуга","parent":null,"parent$":null,"isGroup":false,"org":null,"deletionMark":false,"data":{"fullName":"послуга"},"createdAt":"2026-03-15T10:00:00Z","updatedAt":"2026-03-15T10:00:00Z","version":1,"createdBy":{"id":"$user:Система","name":"Система"},"updatedBy":{"id":"$user:Система","name":"Система"},"internalCode":true,"availableActions":[{"id":"create","enabled":true},{"id":"edit","enabled":true},{"id":"markDeletion","enabled":true}],"fieldStates":{}}
 ```
 
 Помилки з випадків:
@@ -1541,7 +1541,7 @@
 
 ```json
 {"org":"$org","period":"2026-04"}
-→ {"period":"2026-04","label":"Квітень 2026","status":"OPEN","lockDate":"2026-03-31","docId":null,"closedAt":null,"failed":true,"canClose":true,"canReopen":false,"availableActions":[{"id":"preview","enabled":true},{"id":"close","enabled":true},{"id":"reopen","enabled":false,"reason":"Квітень 2026 не закрито: відкривати нічого"}],"diagnosed":true,"diagnosedAt":"2026-04-30T10:00:00Z","summary":{"steps":42,"done":2,"skipped":35,"failed":1,"pending":4,"errors":1,"warnings":3,"infos":1},"steps":[{"code":"cash.control","label":"Контроль банку і каси","order":5,"scope":"EVERY_MONTH","status":"SKIPPED",…
+→ {"period":"2026-04","label":"Квітень 2026","status":"OPEN","lockDate":"2026-03-31","docId":null,"closedAt":null,"failed":true,"canClose":true,"canReopen":false,"availableActions":[{"id":"preview","enabled":true},{"id":"close","enabled":true},{"id":"reopen","enabled":false,"reason":"Квітень 2026 не закрито: відкривати нічого"}],"diagnosed":true,"diagnosedAt":"2026-04-30T10:00:00Z","summary":{"steps":43,"done":2,"skipped":36,"failed":1,"pending":4,"errors":1,"warnings":3,"infos":1},"steps":[{"code":"cash.control","label":"Контроль банку і каси","order":5,"scope":"EVERY_MONTH","status":"SKIPPED",…
 ```
 
 ### closing.month.list
@@ -1571,7 +1571,7 @@
 
 ```json
 {"org":"$org","year":2026}
-→ {"org":"$org","year":2026,"lockDate":"2026-12-31","accountingStart":"2026-01-01","lastClosed":"2026-12","months":[{"period":"2026-01","label":"Січень 2026","status":"CLOSED","lockDate":"2026-12-31","docId":"$month_closing:ЗМ-000001:2026-01-31","closedAt":"2027-01-15T10:00:00Z","failed":false,"canClose":false,"canReopen":true,"availableActions":["…","…","…"],"diagnosed":true,"diagnosedAt":"2027-01-15T10:00:00Z","summary":{"steps":42,"done":6,"skipped":36,"failed":0,"pending":0,"errors":0,"warnings":0,"infos":6}},{"period":"2026-02","label":"Лютий 2026","status":"CLOSED","lockDate":"2026-12-31",…
+→ {"org":"$org","year":2026,"lockDate":"2026-12-31","accountingStart":"2026-01-01","lastClosed":"2026-12","months":[{"period":"2026-01","label":"Січень 2026","status":"CLOSED","lockDate":"2026-12-31","docId":"$month_closing:ЗМ-000001:2026-01-31","closedAt":"2027-01-15T10:00:00Z","failed":false,"canClose":false,"canReopen":true,"availableActions":["…","…","…"],"diagnosed":true,"diagnosedAt":"2027-01-15T10:00:00Z","summary":{"steps":43,"done":6,"skipped":37,"failed":0,"pending":0,"errors":0,"warnings":0,"infos":6}},{"period":"2026-02","label":"Лютий 2026","status":"CLOSED","lockDate":"2026-12-31",…
 ```
 
 Помилки з випадків:
@@ -2030,7 +2030,7 @@
 
 ```json
 {"id":"$rent"}
-→ {"gl":[{"lineNo":1,"source":"primary","sourceLabel":"Документ","date":"2026-03-31","dr":"92","dr$":"Адміністративні витрати","drSub":[],"drSub$":[],"cr":"685","cr$":"Розрахунки з іншими кредиторами","crSub":["$landlord"],"crSub$":["ТОВ «Орендодавець»"],"amount":"300.00","content":""}],"glTotal":{"amount":"300.00"},"registers":[],"authors":[{"code":"engine","label":"Ядро","version":"0.23.0"}]}
+→ {"gl":[{"lineNo":1,"source":"primary","sourceLabel":"Документ","date":"2026-03-31","dr":"92","dr$":"Адміністративні витрати","drSub":[],"drSub$":[],"cr":"685","cr$":"Розрахунки з іншими кредиторами","crSub":["$landlord"],"crSub$":["ТОВ «Орендодавець»"],"amount":"300.00","content":""}],"glTotal":{"amount":"300.00"},"registers":[],"authors":[{"code":"engine","label":"Ядро","version":"0.24.0"}]}
 ```
 
 ### doc.new
@@ -2356,7 +2356,7 @@
 
 ```json
 {"id":"$opening_balance:ВЗ-000001:2025-12-31"}
-→ [{"version":1,"action":"POST","actionLabel":"Проведено","status":"POSTED","changedAt":"2026-01-15T10:00:00Z","user":{"id":"$user:Система","name":"Система"},"contentChanged":true,"module":{"code":"engine","label":"Ядро","version":"0.23.0"}}]
+→ [{"version":1,"action":"POST","actionLabel":"Проведено","status":"POSTED","changedAt":"2026-01-15T10:00:00Z","user":{"id":"$user:Система","name":"Система"},"contentChanged":true,"module":{"code":"engine","label":"Ядро","version":"0.24.0"}}]
 ```
 
 ### doc.version.restore
@@ -4343,7 +4343,7 @@
 
 ```json
 {}
-→ {"openrpc":"1.4.1","info":{"title":"chekchek — JSON-RPC API","version":"0.23.0","description":"Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.\n\nЗ чого почати: api.overview — поняття, конвенції, модулі й рецепти (кілька КБ); далі api.module {code}, api.method {name}, api.schema {ref}, api.search {query}, api.guide {topic}. Параметри — завжди об'єкт з іменованими полями; суми — рядки «1200.50»; дати — «РРРР-ММ-ДД»; тексти — українською."},"servers":["…"],"methods":["…","…","…"],"…
+→ {"openrpc":"1.4.1","info":{"title":"chekchek — JSON-RPC API","version":"0.24.0","description":"Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.\n\nЗ чого почати: api.overview — поняття, конвенції, модулі й рецепти (кілька КБ); далі api.module {code}, api.method {name}, api.schema {ref}, api.search {query}, api.guide {topic}. Параметри — завжди об'єкт з іменованими полями; суми — рядки «1200.50»; дати — «РРРР-ММ-ДД»; тексти — українською."},"servers":["…"],"methods":["…","…","…"],"…
 ```
 
 ### settings.list
@@ -4645,7 +4645,7 @@
 
 ```json
 {}
-→ {"version":"0.23.0","dbPath":":memory:","modules":[{"code":"engine","label":"Ядро","reportGroup":"Бухгалтерський облік"},{"code":"print","label":"Друковані форми","reportGroup":"Друковані форми"},{"code":"regforms","label":"Регламентована звітність","reportGroup":"Регламентована звітність"}],"today":"2027-01-15"}
+→ {"version":"0.24.0","dbPath":":memory:","modules":[{"code":"engine","label":"Ядро","reportGroup":"Бухгалтерський облік"},{"code":"print","label":"Друковані форми","reportGroup":"Друковані форми"},{"code":"regforms","label":"Регламентована звітність","reportGroup":"Регламентована звітність"}],"today":"2027-01-15"}
 ```
 
 ### system.reset

@@ -8,7 +8,9 @@
 //! * Income is the money received (п. 292.1 ПКУ). It is not loans, refunds from a supplier, own
 //!   funds, internal transfers (пп. 1 п. 292.1), currency exchange, an exchange difference
 //!   (п. 292.5), or the return of a loan or a deposit. Passive income of a ФОП is not income either
-//!   (п. 292.1, the paragraphs about a ФОП; п. 292.11 ПКУ); that of a legal entity is.
+//!   (п. 292.1, the paragraphs about a ФОП; п. 292.11 ПКУ); that of a legal entity is, except
+//!   dividends from other taxpayers (пп. 10 п. 292.11).
+//! * Money of the Pension Fund and other social insurance funds is not income (пп. 4 п. 292.11).
 //! * The income date of a sale paid by card with a fiscal check is the date of the check (option
 //!   `cardPaymentIncomeDate`, `CHECK_DATE` by default; ЗІР 107.01.03 № 44181) or the date the
 //!   acquirer credits the money (`ACCOUNT_CREDIT_DATE`, the letter of п. 292.6). The income is the
@@ -157,6 +159,14 @@ pub fn classify(f: &CashFact, kind: OrgKind, policy: &FopPolicy, over: Option<&s
             (true, false) => Class::Passive,
             (false, _) => Class::Expense(ExpenseKind::Other),
         },
+        // пп. 10 п. 292.11 ПКУ: dividends a legal entity on the single tax receives from other
+        // taxpayers, taxed under the Code, are not income. Dividends of a non-resident are outside
+        // that rule: the accountant classifies them («Інший дохід»).
+        MoneyNature::DividendsReceived => match (inflow, legal) {
+            (true, true) => Class::NotIncome("дивіденди від іншого платника податків"),
+            (true, false) => Class::Passive,
+            (false, _) => Class::Expense(ExpenseKind::Other),
+        },
         MoneyNature::OwnFunds => not_income("власні кошти"),
         MoneyNature::InternalTransfer => not_income("переміщення між власними рахунками"),
         MoneyNature::Exchange => not_income("обмін валюти"),
@@ -164,6 +174,11 @@ pub fn classify(f: &CashFact, kind: OrgKind, policy: &FopPolicy, over: Option<&s
         MoneyNature::Lending => not_income("повернення позики, депозиту"),
         MoneyNature::Accountable => not_income("повернення підзвітних сум"),
         MoneyNature::Dividends => not_income("повернення дивідендів"),
+        // пп. 4 п. 292.11 ПКУ: earmarked money of the Pension Fund and other social insurance funds.
+        // Money returned to the fund is no expense of the payer either.
+        MoneyNature::StateFunds => {
+            not_income("цільові кошти Пенсійного фонду чи іншого державного фонду")
+        }
         // курсові різниці доходом не є (п. 292.5 ПКУ)
         MoneyNature::FxDifference => not_income("курсова різниця"),
         MoneyNature::Opening => Class::Ignore,
@@ -265,6 +280,20 @@ mod tests {
             ),
             Class::Income(IncomeKind::Other)
         );
+        // Dividends: not income of a legal entity (пп. 10 п. 292.11), passive of an entrepreneur.
+        assert_eq!(c(MoneyNature::DividendsReceived, 1), Class::Passive);
+        assert_eq!(
+            classify(
+                &fact(MoneyNature::DividendsReceived, 1),
+                OrgKind::Legal,
+                &p,
+                None
+            ),
+            Class::NotIncome("дивіденди від іншого платника податків")
+        );
+        // Money of the Pension Fund (пп. 4 п. 292.11).
+        assert!(matches!(c(MoneyNature::StateFunds, 1), Class::NotIncome(_)));
+        assert_eq!(c(MoneyNature::StateFunds, -1), Class::Ignore);
         // п. 292.5: an exchange difference
         assert_eq!(
             c(MoneyNature::FxDifference, 1),

@@ -58,7 +58,7 @@ use crate::platform::app::{
 use crate::platform::declare::Findings;
 use crate::platform::typed::TypedDocument;
 use crate::typed::{Kind, TypedRow};
-use kernel::values::unit_codes::UnitCodes;
+use kernel::values::unit_codes::{CodedUnit, UnitCodes};
 use kernel::{Exact, Id, Price, Qty};
 
 /// What the line of the primary document says about the quantity it supplies.
@@ -108,6 +108,9 @@ pub struct SupplyLine {
     pub rate: String,
     /// The VIN codes or IMEI of the units (пп. «е» п. 201.1 ПКУ).
     pub unit_codes: UnitCodes,
+    /// The codes of the units taken back the same day whose sale this document does not hold (sold
+    /// by another Z-report of the day). Blank everywhere but in a retail day.
+    pub returned_codes: UnitCodes,
     /// The accountant confirmed the non-standard codes of the units.
     pub unit_codes_confirmed: bool,
     /// What the line says about the quantity.
@@ -124,6 +127,32 @@ pub struct SupplyLine {
     /// `engine::vat::daily_invoice::day_invoice_lines`). The tax invoice takes it unchanged, so its
     /// VAT equals the VAT the document booked, to the kopeck.
     pub vat: Option<Amount>,
+}
+
+/// The units that stayed sold over the lines of a retail day (`unit_codes`, `returned_codes` of
+/// each): a unit sold, taken back and sold again counts by its sales less its returns; a return may
+/// name a phone by one of its IMEI. In the order of the lines, each once.
+pub fn units_of_day<'a>(
+    lines: impl IntoIterator<Item = (&'a UnitCodes, &'a UnitCodes)>,
+) -> UnitCodes {
+    let mut left: Vec<(CodedUnit, i64)> = Vec::new();
+    for (sold, returned) in lines {
+        for (units, by) in [(sold, 1), (returned, -1)] {
+            for u in units.iter() {
+                match left.iter_mut().find(|(x, _)| x.shares_code(u)) {
+                    Some((x, n)) => {
+                        *n += by;
+                        // A return before its sale may have named one IMEI of several.
+                        if u.codes().len() > x.codes().len() {
+                            *x = u.clone();
+                        }
+                    }
+                    None => left.push((u.clone(), by)),
+                }
+            }
+        }
+    }
+    UnitCodes::distinct(left.into_iter().filter(|(_, n)| *n > 0).map(|(u, _)| u))
 }
 
 /// A core port: the supply lines of a document type that writes the events `SHIPMENT`, `RETURN` or
@@ -358,6 +387,9 @@ struct ItemRowView {
     /// The quantity before an adjustment after the supply (zero if there is none).
     #[field(label = "Кількість до", default)]
     pub qty_before: Qty,
+    /// The price as the document states it: with or without VAT.
+    #[field(label = "Ціна", default)]
+    pub price: Price,
     /// The amount with VAT of the row (of its change, for an adjustment).
     #[field(label = "Сума з ПДВ", default)]
     pub total: Amount,
@@ -376,6 +408,17 @@ struct ItemRowView {
 struct SupplyHeaderView {
     #[field(label = "Договір")]
     pub contract: Option<crate::typed::Ref<crate::kinds::Contract>>,
+}
+
+/// The price of a unit without VAT of a row of `net` for `qty`: the price the document states when
+/// it is one without VAT — its product is the net (0,125 кг × 218,37 = 27,30), — else the net per
+/// unit (a price with VAT, a discount), which of a small quantity is not the price of the document
+/// (27,30 / 0,125 = 218,40).
+pub fn net_unit_price(price: Price, qty: Qty, net: Amount) -> Option<Price> {
+    if !price.is_zero() && qty * price == net {
+        return Some(price);
+    }
+    net.unit_price(qty)
 }
 
 /// The supply lines of the item rows in the tables `tables` of a document (all its tables if
@@ -451,7 +494,7 @@ pub fn item_lines(
             let (total, row_vat) = (view.total, view.vat);
             let net_price =
                 (!foreign && !before.is_positive() && qty.is_positive() && total.is_positive())
-                    .then(|| (total - row_vat).unit_price(qty))
+                    .then(|| net_unit_price(view.price, qty, total - row_vat))
                     .flatten();
             out.push(SupplyLine {
                 table: table.clone(),
@@ -470,6 +513,7 @@ pub fn item_lines(
                 weight,
                 rate,
                 unit_codes: unit_codes_of(r)?,
+                returned_codes: UnitCodes::EMPTY,
                 unit_codes_confirmed: view.unit_codes_confirmed,
                 change,
                 free,

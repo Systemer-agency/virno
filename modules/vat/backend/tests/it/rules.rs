@@ -71,7 +71,8 @@ fn an_incoming_tax_invoice_with_an_entry_off_its_register_is_rolled_back() {
         w.org,
         "2026-03-10",
         json!({"counterparty": w.supplier, "contract": w.purchase,
-               "supplierNumber": "15", "supplierDate": "2026-03-03"}),
+               "supplierNumber": "15", "supplierDate": "2026-03-03",
+               "registrationDate": "2026-03-10"}),
         json!({"goods": [{"item": w.sugar, "qty": "10", "price": "100"}]}),
     );
     let saved = w.t.save_doc(doc, true);

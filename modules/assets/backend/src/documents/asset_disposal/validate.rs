@@ -148,10 +148,13 @@ pub(super) fn warnings(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result
     {
         // НП(С)БО 1, форма № 3: the proceeds from the sale of non-current assets are an inflow of
         // investing activity, and the cash module classifies the payment by the activity of the
-        // contract. Under a foreign-currency contract of operating activity, the exchange
-        // differences of the buyer's debt go to 714 / 945 too.
-        let fx = if operating_currency_contract(ctx, Some(contract))?.is_some() {
-            "; курсові різниці боргу покупця у валюті — до інших операційних доходів і витрат (714 / 945), а не до інших доходів і витрат (744 / 974): продаж необоротних активів — інвестиційна діяльність (НП(С)БО 1 розд. I п. 3; НП(С)БО 21 п. 8 абз. 3). Вид діяльності змінюють у картці договору"
+        // contract. The exchange differences of the buyer's debt in a currency go to 714 / 945 with
+        // the income of the sale (712), unless the policy sends them by the activity of the
+        // contract too (`fxSoldAssetDebt`).
+        let by_contract = engine::fx::FxPolicy::on(ctx, &doc.org, doc.date)?.sold_asset_debt
+            == engine::fx::SoldAssetDebt::ByContract;
+        let fx = if by_contract && operating_currency_contract(ctx, Some(contract))?.is_some() {
+            "; курсові різниці боргу покупця у валюті — до інших операційних доходів і витрат (714 / 945), а не до інших доходів і витрат (744 / 974), як обрано в обліковій політиці. Вид діяльності змінюють у картці договору"
         } else {
             ""
         };

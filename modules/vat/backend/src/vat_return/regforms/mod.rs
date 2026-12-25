@@ -6,7 +6,9 @@
 
 mod d1_nomenclature;
 mod d4_purchases;
+mod d5_share;
 mod d6_complaints;
+mod declared;
 pub mod j0200126;
 pub mod j0217026;
 mod period;

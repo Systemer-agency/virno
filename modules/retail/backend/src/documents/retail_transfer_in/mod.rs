@@ -278,6 +278,8 @@ impl DocumentType for RetailTransferInType {
         let mut receipt = StoreReceipt::new(ctx, doc, store, policy)?;
         let store = receipt.store.clone();
         let mut set = MovementSet::new();
+        // The account the item is kept on in the warehouse: 281 goods, 26 own products.
+        let stock = engine::stock::StockAccounts::for_posting(ctx)?;
         let rows = doc.table(TransferInTables::F.goods)?;
         let n = rows.len();
         for (i, row) in rows.into_iter().enumerate() {
@@ -292,11 +294,17 @@ impl DocumentType for RetailTransferInType {
                 debit_qty: store.item_accounting,
             };
             set.cost(
-                cost_into(s282(&store, Some(item)), from, item, qty)
-                    .attrs(serde_json::to_value(&attrs)?)
-                    .content(content.clone())
-                    // Points to the row's line in the cost table.
-                    .line(engine::document::cost_columns::cost_line(n, i, 0)?),
+                cost_into(
+                    &stock.of(ctx, &item.id())?.into_account(),
+                    s282(&store, Some(item)),
+                    from,
+                    item,
+                    qty,
+                )
+                .attrs(serde_json::to_value(&attrs)?)
+                .content(content.clone())
+                // Points to the row's line in the cost table.
+                .line(engine::document::cost_columns::cost_line(n, i, 0)?),
             );
             let stock_qty = if store.item_accounting {
                 qty

@@ -74,10 +74,10 @@ fn due(demo: &mut Demo<'_, '_>) -> Result<()> {
     Ok(())
 }
 
-/// 28th: the month's tax invoices by the first event (п. 187.1 ПКУ), the suppliers' tax invoices
-/// for the flour (`{m}/1`) and the energy (`{m}/2`), and the VAT payable left for the top-up of
-/// СЕА. The adjustments for the month's returns of goods are left for the registration (the
-/// receipts of the volume suppliers, for the volume part).
+/// 28th — the tax invoices of the month by the first event (п. 187.1 ПКУ), the suppliers' tax
+/// invoices of the flour (`{m}03`) and of the energy (`{m}25`), the VAT payable left for the
+/// top-up of СЕА; the adjustments of the returns of the month are left for the registration (the
+/// receipts of the volume suppliers — for the volume part).
 fn invoices(demo: &mut Demo<'_, '_>) -> Result<()> {
     let m = demo.month;
     let d28 = demo.day(28)?;
@@ -86,8 +86,8 @@ fn invoices(demo: &mut Demo<'_, '_>) -> Result<()> {
         posted.push(demo.post_json(draft)?);
     }
     for receipt in super::take_story_incoming(demo)? {
-        let suffix = if receipt.kind == "flour" { "1" } else { "2" };
-        let number = format!("{m}/{suffix}");
+        let day = if receipt.kind == "flour" { "03" } else { "25" };
+        let number = format!("{m}{day}");
         let inv = super::incoming_invoice(demo, receipt.doc, d28, number, None, false)?;
         demo.post_json(inv)?;
     }

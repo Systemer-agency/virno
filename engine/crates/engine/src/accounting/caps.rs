@@ -68,6 +68,11 @@ pub enum Cap {
     /// An offset of mutual claims (ст. 601 ЦКУ): a settlement in a non-money form, which a
     /// single tax payer may not use for goods, works and services (п. 291.6 ПКУ).
     DebtOffset,
+    /// A report of a commission agent about the goods of the organization it sold (ЦКУ ст. 1022): its
+    /// posting books the proceeds as a debt of the agent (`settlements`, the side of a customer) and
+    /// takes the withheld fee off it. The whole proceeds are the income of the principal on the
+    /// single tax (пп. 1 п. 292.1 ПКУ).
+    AgentSale,
     /// A replacement of a party to an obligation (ЦКУ гл. 47: відступлення права вимоги
     /// ст. 512–519, переведення боргу ст. 520–523; правонаступництво ст. 104, 512 ч. 1 п. 2): the
     /// posting moves a `settlements` balance from one counterparty and contract to another; the
@@ -322,6 +327,7 @@ impl Cap {
             Cap::MoneyPayment(HolderKind::Cash) => "MONEY_PAYMENT_CASH",
             Cap::CurrencyExchange => "CURRENCY_EXCHANGE",
             Cap::DebtOffset => "DEBT_OFFSET",
+            Cap::AgentSale => "AGENT_SALE",
             Cap::PartyChange(ChangeBasis::Agreement) => "PARTY_CHANGE_AGREEMENT",
             Cap::PartyChange(ChangeBasis::Succession) => "PARTY_CHANGE_SUCCESSION",
             Cap::CustomsImport => "CUSTOMS_IMPORT",
@@ -454,6 +460,10 @@ pub mod refs {
         pub DebtOffset = Cap::DebtOffset
     );
     crate::cap_kind!(
+        /// A document with [`Cap::AgentSale`](super::Cap).
+        pub AgentSale = Cap::AgentSale
+    );
+    crate::cap_kind!(
         /// A document with [`Cap::PartyChange(ChangeBasis::Agreement)`](super::Cap).
         pub PartyChangeAgreement = Cap::PartyChange(super::ChangeBasis::Agreement)
     );
@@ -500,6 +510,11 @@ pub mod refs {
     crate::cap_kind!(
         /// A document with [`Cap::VatSide(Side::Supplier)`](super::Cap).
         pub VatSideSupplier = Cap::VatSide(super::VatSide::SUPPLIER)
+    );
+    crate::cap_kind!(
+        /// A document with [`Cap::TaxInvoice(Side::Supplier)`](super::Cap): the supplier's tax
+        /// invoice the organization records.
+        pub SupplierTaxInvoice = Cap::TaxInvoice(Side::Supplier)
     );
     crate::cap_kind!(
         /// A document with [`Cap::ContinuousNumbering`](super::Cap).
@@ -667,6 +682,7 @@ mod tests {
             Cap::MoneyPayment(HolderKind::Cash),
             Cap::CurrencyExchange,
             Cap::DebtOffset,
+            Cap::AgentSale,
             Cap::PartyChange(ChangeBasis::Agreement),
             Cap::PartyChange(ChangeBasis::Succession),
             Cap::CustomsImport,

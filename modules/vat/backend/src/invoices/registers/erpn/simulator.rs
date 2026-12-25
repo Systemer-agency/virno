@@ -31,7 +31,7 @@ use engine::prelude::*;
 use schemars::JsonSchema;
 use serde::Serialize;
 
-use crate::domain::rules::{DeadlineRules, PenaltyBase};
+use crate::domain::rules::DeadlineRules;
 use engine::core_catalogs::CounterpartyData;
 use engine::kinds::Counterparty;
 use engine::notice::{Notice, Notices};
@@ -42,9 +42,9 @@ use crate::invoices::documents::tax_adjustment::TaxAdjustmentHeader;
 use crate::invoices::documents::tax_invoice::TaxInvoiceHeader;
 use crate::invoices::documents::{self as docs, TAX_ADJUSTMENT, TAX_INVOICE};
 use crate::invoices::registers::erpn::data_table;
+use crate::invoices::registers::erpn::penalty::{late_notice, late_penalty};
 use crate::invoices::registers::erpn::{self, ErpnStatus, Submission, Submitted};
 use crate::model::codes::{AdjustmentKind, Consolidated};
-use crate::model::norms::MIN_BASE_PENALTY;
 use crate::model::rates::{money, ua_date};
 use crate::model::reasons::ReasonType;
 use crate::rules::VatRunNotice;
@@ -81,6 +81,10 @@ pub struct SubmitResult {
     pub deadline: NaiveDate,
     pub days_late: i64,
     pub penalty: Amount,
+    /// The penalty by the general scale from the VAT, for a document that the tax authority may fine
+    /// by it instead of `penalty` ([`super::penalty::ScaleRisk`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub penalty_by_scale: Option<Amount>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reg_number: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -112,7 +116,7 @@ impl Verdict {
 }
 
 /// The tax invoice an adjustment adjusts (`None` for a tax invoice).
-fn adjusted_id(doc: &Document) -> Result<Option<Id>> {
+pub(super) fn adjusted_id(doc: &Document) -> Result<Option<Id>> {
     Ok(doc
         .header
         .read(TaxAdjustmentHeader::F.tax_invoice)?
@@ -129,25 +133,28 @@ fn counterparty_of(doc: &Document) -> Result<Option<Id>> {
 
 /// The reason type of a tax invoice (`None` if blank; a malformed stored type is an error naming
 /// the field).
-fn reason_of(ti: &Document) -> Result<Option<ReasonType>> {
+pub(super) fn reason_of(ti: &Document) -> Result<Option<ReasonType>> {
     ti.header.read(TaxInvoiceHeader::F.reason_type)
 }
 
 /// The code of a consolidated tax invoice (`None` if blank; a malformed stored code is an error
 /// naming the field).
-fn consolidated_of(ti: &Document) -> Result<Option<Consolidated>> {
+pub(super) fn consolidated_of(ti: &Document) -> Result<Option<Consolidated>> {
     ti.header.read(TaxInvoiceHeader::F.consolidated)
 }
 
 /// A total of an issued document (`vat`, `amount`, `total` of [`InvoiceTotals`]), zero when
 /// blank.
-fn sum_of(doc: &Document, field: engine::typed::FieldId<Amount, impl Sized>) -> Result<Amount> {
+pub(super) fn sum_of(
+    doc: &Document,
+    field: engine::typed::FieldId<Amount, impl Sized>,
+) -> Result<Amount> {
     // saturate: a blank total is zero (see the doc comment above)
     Ok(doc.totals.read(field)?.unwrap_or(Amount::ZERO))
 }
 
 /// The operations of п. 198.5 ПКУ (пп. «а»–«г»): types 04, 08, 09, 13.
-fn of_198_5(reason: Option<ReasonType>) -> bool {
+pub(super) fn of_198_5(reason: Option<ReasonType>) -> bool {
     matches!(
         reason,
         Some(
@@ -258,142 +265,6 @@ pub fn final_registration_day(
         rules.final_registration_day(base),
         rules.max_days.map(|d| d.get()),
     ))
-}
-
-/// The supplier's penalty base and amount for a registration (or a forecast) on `on`. A decreasing
-/// adjustment that the buyer registers ([`buyer_registers`]) carries no supplier penalty (the
-/// buyer's own is [`DeadlineRules::buyer_penalty`]). A decreasing adjustment that the supplier
-/// registers itself, for a tax invoice not given to the buyer (п. 192.1 абз. 6 ПКУ: types 02, 11,
-/// …), is fined like any other document: п. 120-1.1 абз. 1 ПКУ fines the payer «на якого відповідно
-/// до вимог статей 192 і 201 цього Кодексу покладено обов'язок щодо такої реєстрації» for the late
-/// registration of «податкової накладної та/або розрахунку коригування», and its closed list of
-/// exceptions has no decreasing adjustment. Under martial law the deadline of п. 89 and the scale
-/// of п. 90 підрозд. 2 розд. XX apply (2 % of the VAT of the adjustment, in absolute value, for up
-/// to 15 days).
-pub fn penalty_on(
-    ctx: &dyn engine::BoundedReads,
-    rules: &DeadlineRules,
-    doc: &Document,
-    on: NaiveDate,
-) -> Result<(i64, Amount)> {
-    if buyer_registers(ctx, doc)? {
-        return Ok((0, Amount::ZERO));
-    }
-    let t = InvoiceTotals::F;
-    let vat = sum_of(doc, t.vat)?;
-    let base = sum_of(doc, t.amount)?;
-    let by = penalty_base(ctx, doc)?;
-    Ok((
-        rules.days_late(doc.date, on),
-        rules.penalty(doc.date, on, vat, base, by),
-    ))
-}
-
-/// The legal paragraph of the penalty that [`penalty_on`] gives for the same arguments: the article
-/// in the version of the scale (or of the penalty by volume) it is computed from. The rate and the
-/// paragraph are one dated record. `None` means no supplier penalty.
-pub fn penalty_basis_on(
-    ctx: &dyn engine::BoundedReads,
-    rules: &DeadlineRules,
-    doc: &Document,
-    on: NaiveDate,
-) -> Result<Option<String>> {
-    if buyer_registers(ctx, doc)? {
-        return Ok(None);
-    }
-    let t = InvoiceTotals::F;
-    let vat = sum_of(doc, t.vat)?;
-    let base = sum_of(doc, t.amount)?;
-    let by = penalty_base(ctx, doc)?;
-    let Some(basis) = rules.penalty_basis(doc.date, on, vat, base, by) else {
-        return Ok(None);
-    };
-    if by != PenaltyBase::LargerOfTwo || vat.is_zero() {
-        return Ok(Some(basis.to_string()));
-    }
-    // Both penalties are shown, the larger one is the forecast.
-    let (Some(by_volume), Some(by_scale)) = (
-        rules.penalty_basis(doc.date, on, vat, base, PenaltyBase::Volume),
-        rules.penalty_basis(doc.date, on, vat, base, PenaltyBase::Vat),
-    ) else {
-        // If one of the two is not in force on the date, the penalty is the other one.
-        return Ok(Some(basis.to_string()));
-    };
-    let volume = rules.penalty(doc.date, on, vat, base, PenaltyBase::Volume);
-    let scale = rules.penalty(doc.date, on, vat, base, PenaltyBase::Vat);
-    Ok(Some(format!(
-        "{by_volume} чи {by_scale} — більший з двох, доки норму не уточнено: {} і {}",
-        money(volume),
-        money(scale)
-    )))
-}
-
-/// A penalty's paragraph in parentheses, to follow its amount: ` (п. 90 підрозд. 2 розд. XX ПКУ)`
-/// ([`penalty_basis_on`]). Empty if there is none (the martial law rate is not from ст. 120-1).
-pub fn penalty_cited(basis: Option<&str>) -> String {
-    match basis {
-        Some(b) => format!(" ({b})"),
-        None => String::new(),
-    }
-}
-
-/// «прогноз штрафу за <пункт> на сьогодні» with the penalty paragraph of a status line
-/// ([`StatusLine::penalty_basis`]), or «прогноз штрафу на сьогодні» if there is none.
-pub fn penalty_forecast(basis: Option<&str>) -> String {
-    match basis {
-        Some(b) => format!("прогноз штрафу за {b} на сьогодні"),
-        None => "прогноз штрафу на сьогодні".to_string(),
-    }
-}
-
-/// The base of the penalty for a late registration of a document (п. 120-1.1 абз. 7–12 ПКУ, Закон
-/// № 466-IX):
-/// - by volume (2 %, at most 1 020 грн): a tax invoice of п. 198.5 ПКУ for the operations of
-///   пп. «а»–«г» (types 08 «не є об'єктом», 09 «звільнені», 13 «не у господарській діяльності», 04
-///   «у межах балансу») or of ст. 199 ПКУ (consolidated, code 2);
-/// - the consolidated tax invoice on the excess of the base over the actual price (code 3, type 15:
-///   «податкової накладної, складеної відповідно до абзацу одинадцятого пункту 201.4») goes by the
-///   version of `vat.late_penalty_min_base` on its date (by volume; from 28.11.2026 the larger of
-///   the two, a provisional decision);
-/// - an adjustment is treated as the tax invoice it adjusts, by the date of that tax invoice;
-/// - any other document is fined by its VAT.
-pub fn penalty_base(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<PenaltyBase> {
-    let of = |ti: &Document| -> Result<PenaltyBase> {
-        let consolidated = consolidated_of(ti)?;
-        Ok(
-            if of_198_5(reason_of(ti)?) || consolidated == Some(Consolidated::PartialUse) {
-                PenaltyBase::Volume
-            } else if consolidated == Some(Consolidated::MinBase) {
-                // The tax invoice is drawn up by the paragraph of п. 201.4 in force on its date,
-                // and the same date applies to an adjustment («розрахунку коригування, складеного
-                // до такої податкової накладної»). There is a version for every day from
-                // 01.01.2011, so a date without one is a gap in the data, not a reason to use the
-                // scale.
-                match MIN_BASE_PENALTY.version(ctx, ti.date)? {
-                    Some((by, _)) => by,
-                    None => {
-                        return Err(Error::business(format!(
-                            "Норму «{}» на {} не задано",
-                            MIN_BASE_PENALTY.def().label,
-                            ua_date(ti.date)
-                        )));
-                    }
-                }
-            } else {
-                PenaltyBase::Vat
-            },
-        )
-    };
-    if doc.doc_type == TAX_INVOICE {
-        return of(doc);
-    }
-    match adjusted_id(doc)? {
-        Some(id) => match ctx.document_opt(&id)? {
-            Some(ti) => of(&ti),
-            None => Ok(PenaltyBase::Vat),
-        },
-        None => Ok(PenaltyBase::Vat),
-    }
 }
 
 /// Whether a document is a consolidated tax invoice of п. 198.5 / п. 199.1 ПКУ (code 1 or 2 of the
@@ -758,7 +629,7 @@ fn result_of(
         Submitted::Rejected => rec.submitted_at.max(ctx.today()),
         Submitted::Registered | Submitted::Suspended | Submitted::AwaitingBuyer => rec.submitted_at,
     };
-    let (days_late, penalty) = penalty_on(ctx, &rules, doc, on)?;
+    let late = late_penalty(ctx, &rules, doc, on)?;
     Ok(SubmitResult {
         doc_id: doc.id,
         status: rec.status.status(),
@@ -769,8 +640,9 @@ fn result_of(
             Some(rec.reason.clone())
         },
         deadline: deadline_of(ctx, &rules, doc, Some(rec), rec.submitted_at)?,
-        days_late,
-        penalty,
+        days_late: late.days_late,
+        penalty: late.amount,
+        penalty_by_scale: late.by_scale.map(|r| r.amount),
         reg_number: rec.reg_number.clone(),
         registered_at: rec.registered_at,
         sea_shortage,
@@ -945,7 +817,7 @@ pub fn record(ctx: &mut WriteCtx<'_>, doc_id: &Id, r: &Recorded) -> Result<Regis
     let rules = rules_of(ctx, &doc)?;
     let mut warnings = Vec::new();
     if r.status == Submitted::Registered {
-        let (days_late, penalty) = penalty_on(ctx, &rules, &doc, submitted_at)?;
+        let late = late_penalty(ctx, &rules, &doc, submitted_at)?;
         if !rules.supported() {
             warnings.push(Notice::new(
                 VatRunNotice::RegistrationPenaltyTransitional,
@@ -955,22 +827,14 @@ pub fn record(ctx: &mut WriteCtx<'_>, doc_id: &Id, r: &Recorded) -> Result<Regis
             warnings.push(Notice::new(
                 VatRunNotice::RegistrationLate,
                 format!(
-                    "Порушено строк реєстрації ({}) на {days_late} дн. {}",
+                    "Порушено строк реєстрації ({}) на {} дн. {}",
                     ua_date(rules.deadline(doc.date)),
+                    late.days_late,
                     crate::domain::rules::SCALE_END_NOTE
                 ),
             ));
-        } else if days_late > 0 {
-            let basis = penalty_basis_on(ctx, &rules, &doc, submitted_at)?;
-            warnings.push(Notice::new(
-                VatRunNotice::RegistrationLate,
-                format!(
-                    "Порушено строк реєстрації ({}) на {days_late} дн.: штраф {}{}",
-                    ua_date(rules.deadline(doc.date)),
-                    money(penalty),
-                    penalty_cited(basis.as_deref())
-                ),
-            ));
+        } else if late.days_late > 0 {
+            warnings.push(late_notice(&rules, &doc, &late));
         }
         if let Some(w) = unregistered_basis(ctx, &doc, r.on)? {
             warnings.push(Notice::new(VatRunNotice::AdjustmentInvoiceUnregistered, w));
@@ -1082,7 +946,7 @@ pub fn submit(ctx: &mut WriteCtx<'_>, doc_id: &Id, on: Option<NaiveDate>) -> Res
     book_registration(ctx, &doc, &rec)?;
     let mut warnings = Vec::new();
     let rules = rules_of(ctx, &doc)?;
-    let (days_late, penalty) = penalty_on(ctx, &rules, &doc, on)?;
+    let late = late_penalty(ctx, &rules, &doc, on)?;
     if !rules.supported() {
         warnings.push(Notice::new(
             VatRunNotice::RegistrationPenaltyTransitional,
@@ -1092,23 +956,20 @@ pub fn submit(ctx: &mut WriteCtx<'_>, doc_id: &Id, on: Option<NaiveDate>) -> Res
         warnings.push(Notice::new(
             VatRunNotice::RegistrationLate,
             format!(
-                "Порушено строк реєстрації ({}) на {days_late} дн. {}",
+                "Порушено строк реєстрації ({}) на {} дн. {}",
                 ua_date(rules.deadline(doc.date)),
+                late.days_late,
                 crate::domain::rules::SCALE_END_NOTE
             ),
         ));
-    } else if days_late > 0 && status != Submitted::Rejected {
-        let basis = penalty_basis_on(ctx, &rules, &doc, on)?;
-        warnings.push(Notice::new(
-            VatRunNotice::RegistrationLate,
-            format!(
-                "Порушено строк реєстрації ({}) на {days_late} дн.: штраф {}{}",
-                ua_date(rules.deadline(doc.date)),
-                money(penalty),
-                penalty_cited(basis.as_deref())
-            ),
-        ));
+    } else if late.days_late > 0 && status != Submitted::Rejected {
+        warnings.push(late_notice(&rules, &doc, &late));
     }
+    // The IMEI of a phone that its item card expects and the document does not name: the document is
+    // sent, and the accountant sees it again.
+    warnings.extend(crate::invoices::documents::unit_codes::imei_warnings(
+        ctx, &doc,
+    )?);
     Ok(Registration {
         sea_shortage: verdict.sea_shortage,
         ..Registration::of(&doc, warnings)
@@ -1230,6 +1091,10 @@ pub struct StatusLine {
     pub days_late: i64,
     /// Penalty for a registered document, or a forecast as of today for a pending one.
     pub penalty: Amount,
+    /// The penalty by the general scale from the VAT, for a document that the tax authority may fine
+    /// by it instead of `penalty` ([`super::penalty::ScaleRisk`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub penalty_by_scale: Option<Amount>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reg_number: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1244,10 +1109,15 @@ pub struct StatusLine {
     #[serde(skip)]
     #[schemars(skip)]
     pub deadline_basis: Option<String>,
-    /// The legal paragraph of the penalty ([`penalty_basis_on`]), or `None` if there is no penalty.
+    /// The legal paragraph of the penalty ([`super::penalty::LatePenalty::basis`]), or `None` if there is no
+    /// penalty.
     #[serde(skip)]
     #[schemars(skip)]
     pub penalty_basis: Option<String>,
+    /// The article of the scale behind `penalty_by_scale`.
+    #[serde(skip)]
+    #[schemars(skip)]
+    pub scale_basis: Option<String>,
 }
 
 /// The recipient of an issued document that has no counterparty, named as on its form: the payer
@@ -1299,8 +1169,8 @@ pub fn status_line(
         }
         _ => today,
     };
-    let (days_late, penalty) = penalty_on(ctx, &rules, doc, penalty_date)?;
-    let penalty_basis = penalty_basis_on(ctx, &rules, doc, penalty_date)?;
+    let late = late_penalty(ctx, &rules, doc, penalty_date)?;
+    let (penalty_by_scale, scale_basis) = late.by_scale.map(|r| (r.amount, r.basis)).unzip();
     let buyer_registers = !supplier_registers(ctx, doc)?;
     let cp = counterparty_of(doc)?;
     let (signed_vat, signed_total) = signed_amounts(doc)?;
@@ -1342,15 +1212,17 @@ pub fn status_line(
         } else {
             Some((deadline - today).num_days())
         },
-        days_late,
-        penalty,
+        days_late: late.days_late,
+        penalty: late.amount,
+        penalty_by_scale,
         reg_number: rec.as_ref().and_then(|r| r.reg_number.clone()),
         registered_at: rec.as_ref().and_then(|r| r.registered_at),
         external: external(ctx, doc)?,
         deadline_basis: rules
             .deadline_basis(doc.date, buyer_registers)
             .map(str::to_string),
-        penalty_basis,
+        penalty_basis: late.basis,
+        scale_basis,
     })
 }
 

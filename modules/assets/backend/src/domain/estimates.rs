@@ -74,6 +74,13 @@ impl Estimates {
             )
     }
 
+    /// Whether the estimates reviewed at the end of a reporting year differ: the useful life, the
+    /// residual value (НП(С)БО 7 п. 25) and the method (п. 28). The expected output is not among
+    /// them.
+    pub fn reviewed_at_year_end_differs(&self, other: &Estimates) -> bool {
+        (self.method, self.life, self.residual) != (other.method, other.life, other.residual)
+    }
+
     /// Whether the tax estimates differ.
     pub fn tax_differs(&self, other: &Estimates) -> bool {
         (self.tax_method, self.tax_life, self.tax_residual)

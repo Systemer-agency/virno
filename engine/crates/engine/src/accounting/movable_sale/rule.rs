@@ -1,6 +1,6 @@
 //! `engine.person_sale_tax_withheld` (the second line of defence after posting): a purchase of
 //! movable property from a natural person withholds the seller's ПДФО and military levy at the
-//! rates of п. 173.1, 173.2 ПКУ on its date. Its own entries Дт 631 Кт 641 «ПДФО» and Дт 631 Кт 642
+//! rates of п. 173.1, 173.2, 173.6 ПКУ on its date. Its own entries Дт 631 (632) Кт 641 «ПДФО» and Кт 642
 //! «Військовий збір» equal the tax of [`super::withholding`], computed again from the seller's
 //! statement and the dated norms (0 for the first sale in a year of a passenger car, motorcycle or
 //! moped owned for 183 days or more, which is not taxed). The rule catches a purchase posted before
@@ -45,7 +45,7 @@ impl Invariant for PersonSaleTaxWithheld {
     }
 
     fn norm(&self) -> &str {
-        "ПКУ п. 173.1, 173.2 (ставки й умови, у ред. Закону № 5064-IX з 01.01.2027 — строк 183 дні), п. 173.3 (покупець — податковий агент), п. 167.1, 167.2; п. 16¹ підрозд. 10 розд. XX (військовий збір)"
+        "ПКУ п. 173.1, 173.2 (ставки й умови, у ред. Закону № 5064-IX з 01.01.2027 — строк 183 дні), п. 173.3 (покупець — податковий агент), п. 173.6 (нерезидент), п. 167.1, 167.2; п. 16¹ підрозд. 10 розд. XX (військовий збір)"
     }
 
     fn kind(&self) -> InvariantKind {
@@ -56,7 +56,7 @@ impl Invariant for PersonSaleTaxWithheld {
         RuleMeta::of(self)
             .norm(Basis::new(
                 "Податковий кодекс України",
-                "п. 167.1, 167.2, 173.1, 173.2, 173.3",
+                "п. 167.1, 167.2, 173.1, 173.2, 173.3, 173.6",
             ))
             .also(Basis::verified(
                 "Податковий кодекс України",
@@ -72,7 +72,8 @@ impl Invariant for PersonSaleTaxWithheld {
             .since("0.22.0")
             .cost(Cost::PerOrgPeriod)
             .accounts(&crate::core_catalogs::tax_account_scope(&[
-                acc::SUPPLIERS.code()
+                acc::SUPPLIERS.code(),
+                acc::FOREIGN_SUPPLIERS.code(),
             ]))
     }
 
@@ -108,10 +109,9 @@ impl Invariant for PersonSaleTaxWithheld {
                 (Some(n), Some(p), Some(l)) => Some(n + p + l),
                 _ => None,
             };
-            let counterparty = view.counterparty.map(|r| r.id());
             let due = match price {
                 None => None,
-                Some(p) => match withholding(read, d.date, counterparty, &d.header, p)? {
+                Some(p) => match withholding(read, org, d.date, view.counterparty, &d.header, p)? {
                     // No longer the property of a natural person, so not a matter for this rule.
                     None => continue,
                     Some(Ok(w)) => Some(w),
@@ -173,8 +173,8 @@ impl Invariant for PersonSaleTaxWithheld {
                     .at(d.date)
                     .magnitude(diff.abs().decimal())
                     .document(d.id)
-                    .cause("Покупець рухомого майна у фізичної особи — податковий агент: утримує ПДФО за ставками п. 173.1, 173.2 ПКУ (з 01.01.2027 — з урахуванням строку володіння 183 дні) і військовий збір 5 % з оподатковуваного доходу")
-                    .fix("Проведіть документ придбання знову: він утримає податки за ставками на свою дату (Дт 631 Кт 641, Дт 631 Кт 642); не змінюйте його проводки вручну"),
+                    .cause("Покупець рухомого майна у фізичної особи — податковий агент: утримує ПДФО за ставками п. 173.1, 173.2 ПКУ (з 01.01.2027 — з урахуванням строку володіння 183 дні; нерезидент — п. 173.6 і рішення облікової політики) і військовий збір 5 % з оподатковуваного доходу")
+                    .fix("Проведіть документ придбання знову: він утримає податки за ставками на свою дату (Дт 631 або 632 Кт 641 і 642); не змінюйте його проводки вручну"),
                 );
             }
         }

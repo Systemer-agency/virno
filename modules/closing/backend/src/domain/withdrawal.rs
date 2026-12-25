@@ -28,6 +28,13 @@ pub enum WithdrawalKind {
         label = "Проценти за борговими зобов'язаннями перед пов'язаною особою — нерезидентом (пп. 135.2.1.4, 135.2.1.5 ПКУ)"
     )]
     InterestNonresidentRelated,
+    // пп. 135.2.1.4 (a person that is no resident of Дія Сіті on the special conditions, except
+    // resident banks) and 135.2.1.5 «б», «в» (a non-resident that is not a related person)
+    #[value(
+        code = "INTEREST_OTHER",
+        label = "Проценти особі, яка не є резидентом Дія Сіті на особливих умовах: резиденту України, крім банку (пп. 135.2.1.4 ПКУ), або непов'язаному нерезиденту (пп. 135.2.1.5 «б», «в» ПКУ)"
+    )]
+    InterestOther,
     #[value(
         code = "FIN_AID_NONRESIDENT",
         label = "Фінансова допомога особі, яка не є резидентом Дія Сіті на особливих умовах"
@@ -74,7 +81,7 @@ pub enum WithdrawalKind {
     OwnAccountsAbroad,
     #[value(
         code = "PENALTIES_RELATED",
-        label = "Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі (пп. 141.9¹.2.14 ПКУ)"
+        label = "Штрафи, пеня, неустойка, відшкодування збитків пов'язаній особі або платникові податку на прибуток, прибуток якого звільнено від оподаткування (пп. 141.9¹.2.14 ПКУ)"
     )]
     PenaltiesRelated,
     #[value(
@@ -135,6 +142,13 @@ pub enum WithdrawalKind {
         label = "Штрафи, пеня, неустойка, відшкодування збитків нерезиденту — пов'язаній особі або з переліків КМУ (пп. 141.9¹.2.7 «б», 135.2.1.9.2 ПКУ)"
     )]
     PenaltiesNonresident,
+    // пп. 135.2.1.9.4: outside its exclusions «а»–«в» (the result received before the payment or
+    // within 365 days, the resale abroad, the electronic services by subscription)
+    #[value(
+        code = "SERVICES_NONRESIDENT",
+        label = "Придбання робіт (послуг) у нерезидента, результат яких не отримано за 365 днів, — без виключень пп. 135.2.1.9.4 «а»–«в» (пп. 141.9¹.2.7 «г» ПКУ)"
+    )]
+    ServicesNonresident,
     #[value(
         code = "COMMISSION_NONRESIDENT",
         label = "Кошти нерезиденту за договором комісії, доручення, агентським — без виключень пп. 135.2.1.11 «а»–«г» (пп. 141.9¹.2.9 ПКУ)"
@@ -169,6 +183,7 @@ impl WithdrawalKind {
             | WithdrawalKind::CfcAdjustedProfit => true,
             WithdrawalKind::Dividends
             | WithdrawalKind::InterestNonresidentRelated
+            | WithdrawalKind::InterestOther
             | WithdrawalKind::FinAidNonresident
             | WithdrawalKind::FreeTransferNonresident
             | WithdrawalKind::InvestmentAbroad
@@ -186,6 +201,7 @@ impl WithdrawalKind {
             | WithdrawalKind::JointActivityPayment
             | WithdrawalKind::LoanNotCreditedNonresident
             | WithdrawalKind::PenaltiesNonresident
+            | WithdrawalKind::ServicesNonresident
             | WithdrawalKind::CommissionNonresident
             | WithdrawalKind::Other => false,
         }
@@ -205,6 +221,7 @@ impl WithdrawalKind {
             }
             WithdrawalKind::Dividends
             | WithdrawalKind::InterestNonresidentRelated
+            | WithdrawalKind::InterestOther
             | WithdrawalKind::FinAidNonresident
             | WithdrawalKind::FreeTransferNonresident
             | WithdrawalKind::InvestmentAbroad
@@ -222,6 +239,7 @@ impl WithdrawalKind {
             | WithdrawalKind::JointActivityPayment
             | WithdrawalKind::LoanNotCreditedNonresident
             | WithdrawalKind::PenaltiesNonresident
+            | WithdrawalKind::ServicesNonresident
             | WithdrawalKind::CommissionNonresident
             | WithdrawalKind::ArmLengthSale
             | WithdrawalKind::ArmLengthPurchase

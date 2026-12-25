@@ -109,8 +109,19 @@ fn strip_comments(sql: &str) -> String {
     out
 }
 
+/// The words that `IF NOT EXISTS` follows.
+const CREATES: [&str; 6] = [
+    "CREATE TABLE ",
+    "CREATE INDEX ",
+    "CREATE UNIQUE INDEX ",
+    "CREATE TRIGGER ",
+    "CREATE VIEW ",
+    "CREATE VIRTUAL TABLE ",
+];
+
 /// One line of normalized text: the spacing collapsed (outside string literals), no space after
-/// `(` nor before `)` and `,`, without `IF NOT EXISTS` and a final `;`.
+/// `(` nor before `)` and `,`, without the `IF NOT EXISTS` of the statement and a final `;`. Only
+/// what SQLite takes for a space is spacing: any other space of Unicode is a letter of a name.
 pub fn normalize(sql: &str) -> String {
     let sql = strip_comments(sql);
     let mut out = String::new();
@@ -131,7 +142,7 @@ pub fn normalize(sql: &str) -> String {
                     }
                 }
             }
-            c if c.is_whitespace() => space = true,
+            c if c.is_ascii_whitespace() => space = true,
             ')' => {
                 space = false;
                 out.push(c);
@@ -150,15 +161,34 @@ pub fn normalize(sql: &str) -> String {
             }
         }
     }
-    out.replace("IF NOT EXISTS ", "")
-        .trim()
-        .trim_end_matches(';')
-        .to_string()
+    let out = out.trim_end_matches([';', ' ']);
+    CREATES
+        .iter()
+        .find_map(|create| {
+            let rest = out.strip_prefix(create)?.strip_prefix("IF NOT EXISTS ")?;
+            Some(format!("{create}{rest}"))
+        })
+        .unwrap_or_else(|| out.to_string())
+}
+
+/// The virtual tables of the schema, by name, as normalized text. [`Snapshot`] keeps only the
+/// elements between the parentheses, which do not tell an ordinary table from a virtual one, nor
+/// one module of virtual tables from another.
+pub fn virtual_tables(conn: &Connection) -> rusqlite::Result<BTreeMap<String, String>> {
+    let mut stmt = conn.prepare(
+        "SELECT name, sql FROM sqlite_master
+          WHERE type = 'table' AND substr(sql, 1, length(?1)) = ?1",
+    )?;
+    let rows = stmt.query_map(["CREATE VIRTUAL TABLE "], |r| {
+        Ok((r.get::<_, String>(0)?, normalize(&r.get::<_, String>(1)?)))
+    })?;
+    rows.collect()
 }
 
 /// Splits the body of `CREATE TABLE … (…)` into elements at the commas outside parentheses and
 /// literals, and normalizes each one. A suffix after the body (`WITHOUT ROWID`) is the last
-/// element.
+/// element; a column that reads like a suffix keeps the parentheses, so the two never compare
+/// equal.
 pub fn table_elements(sql: &str) -> Vec<String> {
     let sql = strip_comments(sql);
     let (Some(open), Some(close)) = (sql.find('('), sql.rfind(')')) else {
@@ -193,6 +223,9 @@ pub fn table_elements(sql: &str) -> Vec<String> {
         }
     }
     out.push(normalize(&part));
+    for column in out.iter_mut().filter(|e| is_suffix(e)) {
+        *column = format!("({column})");
+    }
     let suffix = normalize(sql.get(close + 1..).unwrap_or_default());
     if !suffix.is_empty() {
         out.push(suffix);
@@ -247,7 +280,7 @@ impl Snapshot {
     pub fn of(conn: &Connection) -> rusqlite::Result<Snapshot> {
         let mut stmt = conn.prepare(
             "SELECT type, name, tbl_name, sql FROM sqlite_master
-              WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%'",
+              WHERE sql IS NOT NULL AND lower(substr(name, 1, 7)) <> 'sqlite_'",
         )?;
         let rows = stmt.query_map([], |r| {
             Ok((

@@ -4,6 +4,7 @@
 pub mod data_table;
 pub mod deadline_lines;
 pub mod demo_model;
+pub mod penalty;
 pub mod simulator;
 
 use chrono::NaiveDate;

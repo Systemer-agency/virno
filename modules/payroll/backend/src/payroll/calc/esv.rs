@@ -8,8 +8,8 @@ use std::collections::BTreeSet;
 use engine::explain::Explain;
 use engine::prelude::*;
 use engine::typed::{AnyDocRef, Ref};
-use kernel::Percent;
 use kernel::trace::{Calc, Reason, Source, Trace, Val};
+use kernel::{KernelError, Percent};
 
 use crate::hr::Employee;
 use crate::payroll::calc::{Env, T_ACCRUALS};
@@ -313,12 +313,14 @@ fn person_month_t(
         let weights: Vec<Val> = accrued.iter().map(|a| non_negative_t(c, a)).collect();
         match c.allocate(&eff_total, &weights) {
             Ok(shares) => shares,
-            Err(_) => {
+            // No positive accrual to share by: the base goes to the first record.
+            Err(KernelError::ZeroWeights) => {
                 let zero = zero_t(c);
                 let mut out = vec![zero; parts.len()];
                 out[0] = eff_total;
                 out
             }
+            Err(e) => rules::overflow(&e),
         }
     };
     parts

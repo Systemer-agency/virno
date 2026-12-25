@@ -115,6 +115,15 @@ pub enum VatEventKind {
         label = "Зарахування коштів покупця від платіжного агента"
     )]
     AgentCredit,
+    /// A write-off of the payable to a supplier to the income of 717 (the limitation period has
+    /// passed — ЦКУ ст. 257): the amount with VAT, no VAT of its own. What becomes of the tax
+    /// credit of the unpaid purchase is decided by the option `vat.payableWriteOffLiability`
+    /// (`mod-vat`). Written by «Ручна операція» (Дт 631 Кт 717). Not a first event.
+    #[value(
+        code = "PAYABLE_WRITE_OFF",
+        label = "Списання кредиторської заборгованості на дохід (717)"
+    )]
+    PayableWriteOff,
 }
 
 /// A record of the register `vat_events`: the amount with VAT, the VAT and the rate (in basis
