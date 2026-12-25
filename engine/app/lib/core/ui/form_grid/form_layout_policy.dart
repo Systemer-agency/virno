@@ -266,8 +266,19 @@ abstract final class FormLayoutPolicy {
   static int _buttonsOf(FieldMeta f) => switch (f.kind) {
     FieldKind.date || FieldKind.period || FieldKind.enum_ => 1,
     FieldKind.ref || FieldKind.account => 3,
-    FieldKind.string when f.codeOf != null => 3,
-    _ => 0,
+    FieldKind.string => f.codeOf == null ? 0 : 3,
+    FieldKind.text ||
+    FieldKind.int_ ||
+    FieldKind.decimal ||
+    FieldKind.amount ||
+    FieldKind.qty ||
+    FieldKind.price ||
+    FieldKind.rate ||
+    FieldKind.bool_ ||
+    FieldKind.composite ||
+    FieldKind.analytics ||
+    FieldKind.costAddress ||
+    FieldKind.analyticsSplit => 0,
   };
 
   /// The part of the field [f] a label cannot use: the paddings and the

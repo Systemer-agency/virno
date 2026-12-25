@@ -36,8 +36,8 @@ part 'under_title.dart';
 /// still does not fit shows in full on hover. The [subtitle] keeps one line,
 /// shown in full on hover; in the window of a phone it wraps, so the whole of a
 /// long description can be read. The title keeps at least [titleMinWidth]:
-/// actions that do not fit beside it go to a second line under it, at the end
-/// (a document form in a narrow window).
+/// actions that do not fit beside it go to the lines under it, from the same
+/// edge as the title and the fields (a document form in a narrow window).
 ///
 /// [actions] sit in an [ActionFold]: in the window of a phone
 /// (`DsBreakpoint.isCompactWindow`) an `ActionButtons` among them keeps only
@@ -410,7 +410,7 @@ class PageFrame extends StatelessWidget {
 
 /// The title bar: the title (with «←») and the actions share one line while the
 /// actions leave the title at least [minTitle]; otherwise the title takes the
-/// whole line and the actions the line under it, at the end.
+/// whole line and the actions the line under it, from the same edge.
 class _TitleBar extends MultiChildRenderObjectWidget {
   const _TitleBar({
     required this.minTitle,
@@ -526,7 +526,7 @@ class _RenderTitleBar extends RenderBox
       title.layout(BoxConstraints.tightFor(width: line), parentUsesSize: true);
       titleData.offset = Offset.zero;
       final top = title.size.height + _lineGap;
-      actionsData.offset = Offset(width - actions.size.width, top);
+      actionsData.offset = Offset(0, top);
       size = Size(
         width,
         constraints.constrainHeight(top + actions.size.height),
