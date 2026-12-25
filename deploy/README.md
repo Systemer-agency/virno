@@ -31,14 +31,42 @@ docker compose ps          # обидва контейнери працюють,
 Злиття в `main` на сервері нічого не змінює. Нова версія з'являється лише після двох ручних дій, саме в такому порядку (налаштування розраховано на новий образ):
 
 1. GitHub: **Actions → Image → Run workflow**.
-2. На сервері:
+2. GitHub: **Actions → Deploy → Run workflow** і підтвердити (див. [«Кнопка Deploy»](#кнопка-deploy)). Або те саме на сервері:
 
 ```sh
 cd /opt/virno && git pull && cd deploy
 docker compose pull && docker compose up -d
 ```
 
+Якщо змінився `Caddyfile`, після цього ще `docker compose up -d --force-recreate caddy` (кнопка робить це сама).
+
 Бази нова версія оновлює сама, з резервною копією перед тим. Повернутися до попередньої: запишіть у `.env` `VIRNO_TAG=<короткий коміт>` і повторіть `docker compose up -d`. Базу, яку вже оновила новіша версія, стара не відкриє — відновіть копію, зроблену перед оновленням.
+
+## Кнопка Deploy
+
+GitHub заходить на сервер по SSH ключем, яким можна виконати одну команду — [virno-update](virno-update): вона бере файли `deploy/` з `main` і новий образ. Налаштовується один раз.
+
+**На сервері** (під `root`):
+
+```sh
+cd /opt/virno && git pull
+install -m 755 deploy/virno-update /usr/local/sbin/virno-update
+ssh-keygen -t ed25519 -N '' -C virno-deploy -f /root/virno-deploy-key
+mkdir -p -m 700 /root/.ssh
+echo "restrict,command=\"/usr/local/sbin/virno-update\" $(cat /root/virno-deploy-key.pub)" >> /root/.ssh/authorized_keys
+chmod 600 /root/.ssh/authorized_keys
+```
+
+**На GitHub:** Settings → Environments → **New environment** `production`:
+
+- **Required reviewers** — хто підтверджує кожне оновлення;
+- **Deployment branches and tags** → Selected branches → `main`;
+- **Environment secrets:** `DEPLOY_SSH_KEY` — увесь вивід `cat /root/virno-deploy-key`; `DEPLOY_KNOWN_HOSTS` — вивід `echo "virno.com.ua $(cat /etc/ssh/ssh_host_ed25519_key.pub)"`;
+- **Environment variables:** `DEPLOY_HOST` — `virno.com.ua`; якщо SSH слухає не порт 22, ще `DEPLOY_PORT` (тоді в `DEPLOY_KNOWN_HOSTS` замість назви — `[virno.com.ua]:порт`).
+
+Після цього видаліть приватний ключ із сервера: `rm /root/virno-deploy-key`. Нікуди більше його не копіюйте.
+
+Ключ дає лише оновлення до того, що є в `main`. Але `compose.yml` із `main` виконується з правами `root`, тож захистіть гілку `main` (Settings → Rules): зміни лише через pull request.
 
 ## Резервні копії
 
