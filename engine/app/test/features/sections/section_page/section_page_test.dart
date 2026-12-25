@@ -104,7 +104,7 @@ Future<int> _indexColumns(
     section: section,
     window: Size(width, 900),
   );
-  return page.index.columns;
+  return (await page.openIndex()).columns;
 }
 
 void main() {
@@ -207,7 +207,7 @@ void main() {
     });
 
     testWidgets(
-      '1280×700: the buttons, what needs attention in two columns and '
+      '1280×700: the buttons, what needs attention in three columns and '
       'the beginning of «Нещодавні» on the first screen over the whole width; '
       '«Нещодавні» keep five rows',
       (tester) async {
@@ -216,7 +216,7 @@ void main() {
           _rpc(docs: [for (var i = 0; i < 12; i++) _doc]),
           window: const Size(1280, 700),
         );
-        expect(page.attention.firstRowCount, 2);
+        expect(page.attention.firstRowCount, 3);
         expect(page.recentTitle.rect.bottom, lessThan(700));
         expect(
           page.recentBlock.rect.height,

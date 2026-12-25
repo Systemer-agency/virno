@@ -118,8 +118,9 @@ void main() {
     expect(index.focusedItem, 'section-item-document-trade.debt_offset');
     await app.screen.keys.arrowDown();
     await app.screen.keys.tab();
-    // Off the index: Tab stops at it once.
-    expect(index.focusedItem, isNull);
+    // The open list lies over the page, so the keyboard stays in it; Tab stops
+    // at it once and does not walk its entries.
+    expect(index.focusedItem, 'section-item-catalog-counterparty');
     await app.screen.keys.shiftTab();
     expect(index.focusedItem, 'section-item-catalog-counterparty');
     await app.screen.keys.enter();

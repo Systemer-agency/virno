@@ -87,7 +87,9 @@ void main() {
     // Alt+4 is the fourth visible section, «Склад».
     await app.shell.sectionByKey(4);
     expect(app.location, '/section/inventory');
+    await app.shell.openSectionIndex();
     expect(app.screen, showsText('Залишки товарів'));
+    await app.screen.keys.escape();
 
     // Alt+0 is free: the program has no «Бази» (databases are chosen on the
     // login screen).
@@ -314,11 +316,13 @@ void main() {
     expect(app.shell.section('sales'), isShown);
     expect(app.shell.section('vat'), isNotShown);
     await app.shell.openSection('sales');
+    await app.shell.openSectionIndex();
     final settlements = app.screen.sectionItem('report', 'trade.settlements');
     expect(settlements, showsText('Стан розрахунків з покупцями'));
     await settlements.tap();
     expect(app.location, '/reports/trade.settlements?side=CUSTOMER');
     await app.shell.openSection('sales');
+    await app.shell.openSectionIndex();
     await app.screen.sectionCreate('trade.sales_invoice').tap();
     expect(app.location, '/documents/new/trade.sales_invoice');
   });
@@ -389,12 +393,14 @@ void main() {
 
   testWidgets('section processors open special screens', (tester) async {
     final app = await pumpApp(tester, standardRpc(), location: '/section/vat');
+    await app.shell.openSectionIndex();
     final sea = app.screen.sectionItem('processor', 'vat.sea');
     expect(sea, showsText('СЕА ПДВ'));
     await sea.tap();
     expect(app.location, '/vat?tab=sea');
     await app.shell.openSection('admin');
     // «Ця база» (the processor `admin.bases`)
+    await app.shell.openSectionIndex();
     final base = app.screen.sectionItem('processor', 'admin.bases');
     expect(base, showsText('Ця база'));
     await base.tap();

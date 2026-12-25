@@ -147,10 +147,16 @@ void main() {
           'tile:create.trade.sales_invoice',
           'tile:signal.engine.unposted_documents',
           'grid:section.recent',
-          'item:document:trade.sales_invoice',
+          'action:ws-index-toggle',
         ]),
       );
       _expectWellFormed(app.screen, where: 'робоче місце розділу');
+      await app.shell.openSectionIndex();
+      expect(
+        app.screen.semanticsIds,
+        contains('item:document:trade.sales_invoice'),
+      );
+      _expectWellFormed(app.screen, where: 'перелік «Усе в розділі»');
     });
 
     testWidgets('a journal', (tester) async {
