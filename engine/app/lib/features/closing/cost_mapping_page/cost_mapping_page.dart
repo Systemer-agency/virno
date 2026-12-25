@@ -83,7 +83,7 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
       AppAction(
         id: 'create',
         label: 'Додати рядок',
-        icon: Icons.add,
+        icon: DsIcons.add,
         primary: true,
         shortcut: AppCommands.create,
         enabled: org != null,
@@ -94,7 +94,7 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
       AppAction(
         id: 'open',
         label: 'Змінити з дати',
-        icon: Icons.edit_calendar_outlined,
+        icon: DsIcons.calendarEdit,
         shortcut: AppCommands.open,
         enabled: org != null && row != null,
         disabledReason: row == null ? noRow : null,
@@ -104,7 +104,7 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
       AppAction(
         id: 'markDeletion',
         label: 'Припинити дію з дати',
-        icon: Icons.event_busy_outlined,
+        icon: DsIcons.calendarOff,
         shortcut: AppCommands.markDeletion,
         destructive: true,
         enabled: org != null && row != null && !row.ended,
@@ -119,7 +119,7 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
       AppAction(
         id: 'refresh',
         label: 'Оновити',
-        icon: Icons.refresh,
+        icon: DsIcons.refresh,
         shortcut: AppCommands.refresh,
         run: () async {
           _reload();
@@ -151,15 +151,17 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Закриття місяця списує витрати класу 8 на рахунки 23, 91–94 за '
-            'цими рядками. Діє найточніший рядок: стаття і підрозділ, далі '
-            'лише стаття, далі лише підрозділ. Якщо рядка немає — рахунок '
-            'витрат підрозділу, далі рахунок статті витрат.',
-            key: const Key('cost-mapping-hint'),
-            style: DsText.muted(context),
+          Padding(
+            padding: DsPage.toolbar,
+            child: Text(
+              'Закриття місяця списує витрати класу 8 на рахунки 23, 91–94 за '
+              'цими рядками. Діє найточніший рядок: стаття і підрозділ, далі '
+              'лише стаття, далі лише підрозділ. Якщо рядка немає — рахунок '
+              'витрат підрозділу, далі рахунок статті витрат.',
+              key: const Key('cost-mapping-hint'),
+              style: DsText.muted(context),
+            ),
           ),
-          const SizedBox(height: DsSpace.md),
           Expanded(
             child: ListBuilder<CostMappingRow>(
               id: 'closing.costMapping',

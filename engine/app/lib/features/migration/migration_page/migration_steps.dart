@@ -134,7 +134,7 @@ class _BasHint extends StatelessWidget {
   Widget build(BuildContext context) => TitledCard(
     key: const Key('migration-hint'),
     title: 'Як вивантажити з BAS',
-    icon: Icons.help_outline,
+    icon: DsIcons.help,
     child: Text(
       'BAS Бухгалтерія 2.x, 1С:Бухгалтерія 8.3 для України (у російському '
       'інтерфейсі — «Еще», «Сохранить как»).\n\n'
@@ -263,7 +263,7 @@ class MigrationRecognizeStep extends StatelessWidget {
             ),
             second: current == null
                 ? const EmptyState(
-                    icon: Icons.table_chart_outlined,
+                    icon: DsIcons.report,
                     message: 'Виберіть таблицю у списку',
                   )
                 : _SheetDetails(

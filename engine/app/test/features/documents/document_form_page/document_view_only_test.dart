@@ -9,9 +9,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/providers.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/print/print_actions.dart';
 
 import '../../../harness_core/harness.dart';
@@ -105,7 +105,7 @@ void main() {
     // The strip for a missing right, not the one for the closed period.
     expect(form.noRightNote, isShown);
     expect(form.noRightNote.message, _noEdit);
-    expect(form.noRightNote.icon, Icons.lock_person_outlined);
+    expect(form.noRightNote.icon, DsIcons.shield);
     expect(form.lockedNote, isNotShown);
     // «Записати», unavailable for the reason of the strip, is not offered;
     // «Провести ▾», unavailable for its own reason, stays, greyed out, and its

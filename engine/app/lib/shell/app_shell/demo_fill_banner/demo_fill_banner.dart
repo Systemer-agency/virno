@@ -36,7 +36,7 @@ class DemoFillBanner extends ConsumerWidget {
           key: const Key('demo-fill-banner'),
           tone: tone,
           strip: true,
-          icon: fill.running ? Icons.playlist_add : null,
+          icon: fill.running ? DsIcons.listAdd : null,
           text: fill.text,
           actions: [
             if (fill.running)

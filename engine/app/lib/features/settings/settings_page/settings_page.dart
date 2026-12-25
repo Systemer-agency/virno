@@ -89,7 +89,7 @@ class SettingsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppTabBar(
+            AppTabBar.page(
               tabs: [
                 for (final t in SettingsTab.values)
                   AppTab(t.label, key: Key('settings-tab-${t.name}')),

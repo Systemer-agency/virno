@@ -7,18 +7,18 @@ const _panelMenu = [
   (
     'movements',
     PanelTabs.gl,
-    Icons.account_balance_outlined,
+    DsIcons.bank,
     'Результат проведення',
     _postingsKey,
   ),
   (
     'related',
     PanelTabs.related,
-    Icons.account_tree_outlined,
+    DsIcons.tree,
     'Структура підпорядкованості',
     null,
   ),
-  ('versions', PanelTabs.versions, Icons.history, 'Історія версій', null),
+  ('versions', PanelTabs.versions, DsIcons.history, 'Історія версій', null),
 ];
 
 /// F1: the help of the place.
@@ -153,18 +153,18 @@ extension _DocumentMoreMenu on _DocumentFormPageState {
     // it from «Друк» and from the buttons that a phone moves here.
     final commands = <ActionMenuEntry>[
       if (markDeletion)
-        command(_Ids.markDeletion, Icons.delete_outline, 'doc-mark-deleted'),
-      if (copy) command(_Ids.copy, Icons.copy_outlined, 'doc-copy'),
+        command(_Ids.markDeletion, DsIcons.delete, 'doc-mark-deleted'),
+      if (copy) command(_Ids.copy, DsIcons.copy, 'doc-copy'),
       // «Внутрішній №» is read-only in the form: it changes here
       _changeNumberEntry(form, actionOf(_Ids.edit)),
-      if (unpostInMenu) command(_Ids.unpost, Icons.undo, 'doc-unpost'),
+      if (unpostInMenu) command(_Ids.unpost, DsIcons.undo, 'doc-unpost'),
       ActionMenuEntry(
         id: 'doc-based-on',
         label: basedOn.isEmpty
             ? 'Ввести на підставі (немає видів)'
             : 'Ввести на підставі',
         shortcut: basedOn.isNotEmpty && basedOnKey ? basedOnShortcut : null,
-        icon: Icons.call_split,
+        icon: DsIcons.basedOn,
         children: basedOn,
       ),
     ];
@@ -176,13 +176,13 @@ extension _DocumentMoreMenu on _DocumentFormPageState {
           ActionMenuEntry(
             id: 'doc-print',
             label: printAction.label,
-            icon: Icons.print_outlined,
+            icon: DsIcons.print,
             children: [
               for (final f in printForms)
                 ActionMenuEntry(
                   id: 'doc-print-form-${f.code}-${f.language}',
                   label: PrintButton.entryLabel(f),
-                  icon: Icons.picture_as_pdf_outlined,
+                  icon: DsIcons.docDown,
                   onPressed: printAction.enabled && !form.editor.busy
                       ? () => unawaited(_print(f))
                       : null,
@@ -202,14 +202,14 @@ extension _DocumentMoreMenu on _DocumentFormPageState {
         ActionMenuEntry(
           id: 'doc-copy-title',
           label: PageFrame.copyTitleLabel,
-          icon: Icons.content_copy,
+          icon: DsIcons.copy,
           dividerBefore: true,
           onPressed: () => unawaited(PageFrame.copy(context, meta.label)),
         ),
         ActionMenuEntry(
           id: 'doc-copy-number',
           label: _copyNumberLabel,
-          icon: Icons.content_copy,
+          icon: DsIcons.copy,
           onPressed: saved
               ? () => unawaited(PageFrame.copy(context, _numberAndDate(doc)))
               : null,
@@ -219,7 +219,7 @@ extension _DocumentMoreMenu on _DocumentFormPageState {
           id: 'doc-help',
           label: 'Довідка про документ',
           shortcut: _helpKey,
-          icon: Icons.help_outline,
+          icon: DsIcons.help,
           dividerBefore: true,
           onPressed: () => context.go(
             helpLocationFor(
@@ -237,7 +237,7 @@ extension _DocumentMoreMenu on _DocumentFormPageState {
             icon: icon,
             dividerBefore: i == 0,
             onPressed: saved || tab == PanelTabs.gl
-                ? () => _openPanelTab(tab)
+                ? () => unawaited(_openPanelFromMenu(tab))
                 : null,
           ),
       ],
@@ -274,7 +274,7 @@ extension _DocumentMoreMenu on _DocumentFormPageState {
           label: o.label,
           // An unavailable kind can be chosen: it says why, and offers
           // the right document instead.
-          icon: o.available ? null : Icons.info_outline,
+          icon: o.available ? null : DsIcons.info,
           hint: o.reason,
           // The model has no command «на підставі»: the source must be
           // stored first.
@@ -307,7 +307,7 @@ extension _DocumentMoreMenu on _DocumentFormPageState {
     return ActionMenuEntry(
       id: 'doc-number-set',
       label: 'Змінити номер',
-      icon: Icons.pin_outlined,
+      icon: DsIcons.password,
       onPressed: reason == null && !form.editor.busy
           ? () => unawaited(_changeNumber())
           : null,

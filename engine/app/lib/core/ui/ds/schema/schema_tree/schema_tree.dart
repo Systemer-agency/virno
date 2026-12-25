@@ -8,6 +8,7 @@ import '../../../../models/api_schema.dart';
 import '../../../actions/app_commands.dart';
 import '../../../overflow_text/overflow_text.dart';
 import '../../grid/grid_style.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../status/status_pill/status_pill.dart';
 import '../../tokens/ds_text.dart';
@@ -412,7 +413,6 @@ class SchemaTreeState extends State<SchemaTree> {
                                 columns: columns,
                                 open: _open.contains(row.id),
                                 color: style.rowColor(
-                                  position,
                                   selected: row.id == _cursorId,
                                   focused: focused,
                                 ),
@@ -525,7 +525,7 @@ class _RowView extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: onToggle,
                   child: Icon(
-                    open ? Icons.expand_more : Icons.chevron_right,
+                    open ? DsIcons.chevronDown : DsIcons.chevronRight,
                     size: DsSchema.toggle,
                     color: scheme.onSurfaceVariant,
                   ),

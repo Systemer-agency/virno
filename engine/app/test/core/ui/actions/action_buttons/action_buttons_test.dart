@@ -26,7 +26,7 @@ void main() {
       AppAction(
         id: 'create',
         label: 'Створити',
-        icon: Icons.add,
+        icon: DsIcons.add,
         primary: true,
         shortcut: AppCommands.create,
         run: () async => null,

@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../actions/app_commands.dart';
+import '../../buttons/key_label/key_label.dart';
 import '../../buttons/toolbar_icon_button/toolbar_icon_button.dart';
 import '../../dialogs/confirm_dialog/confirm_dialog.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_tokens.dart';
 
@@ -271,7 +273,7 @@ class DsFieldRowsState extends State<DsFieldRows> {
             'Видалити рядок',
             const SingleActivator(LogicalKeyboardKey.delete),
           ),
-          icon: Icons.delete_outline,
+          icon: DsIcons.delete,
           inTabOrder: false,
           onPressed: () => remove(index),
         ),
@@ -345,8 +347,8 @@ class DsFieldRowsState extends State<DsFieldRows> {
                   key: widget.addKey,
                   focusNode: _addFocus,
                   onPressed: _add,
-                  icon: const Icon(Icons.add),
-                  label: Text(
+                  icon: const Icon(DsIcons.add),
+                  label: KeyLabel(
                     AppCommands.withKey(
                       context,
                       widget.addLabel,

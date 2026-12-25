@@ -1,227 +1,129 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../models/sections.dart';
 import '../tokens/ds_colors.dart';
 import '../tokens/ds_shape.dart';
 import '../tokens/ds_tokens.dart';
 import '../tokens/ds_tone.dart';
 import 'ds_theme_spec.dart';
 
-/// «Каламар» (`AppThemeVariant.inkwell`): the ledger book of a bookkeeper.
-/// Ivory paper ruled with pale blue-grey lines, entries in blue-black ink,
-/// negatives in red ink, a red rule under the head of the page (the printed
-/// rule of a ledger sheet) and a double rule of ink above the totals. The menu
-/// is the heavier card of the book's cover board. Nothing in the theme is green
-/// except the verdigris ink of «done».
-///
-/// The red ink is the `error` tone, so the negative figures of a report
-/// (`ReportCellStyle.NEGATIVE`) and field errors get the bookkeeper's red
-/// without a separate role. The ruling uses a different, paler printed red,
-/// only for the rule under the head of a page (`pageAccents`).
+/// «Контраст» (`AppThemeVariant.inkwell`): the brand book for a reader who sees
+/// poorly or works in bright light. Black on white, every line and outline dark,
+/// the columns of a grid ruled, the selected row and entry yellow.
 abstract final class InkwellTheme {
-  // Inks.
-  static const _blueInk = Color(0xFF2B3F8C);
-  static const _redInk = Color(0xFFA3261C);
-  // Blue-black: the text is ink, not printed black.
-  static const _ink = Color(0xFF1E2240);
-  static const _inkMuted = Color(0xFF4A4E66);
-  static const _graphite = Color(0xFF585D74);
+  static const _white = Color(0xFFFFFFFF); // the page and a sheet
+  static const _ink = Color(0xFF000000); // letters, figures, lines, buttons
+  static const _muted = Color(0xFF2E352F); // text that steps back
+  static const _line = Color(0xFF6E776C); // the lines of a sheet
+  static const _done = Color(0xFF007A35); // the check mark
+  static const _doneOnInk = Color(0xFF5CF096); // the check mark on ink
 
-  // Paper, card and the ruling.
-  static const _white = Color(0xFFFFFFFF);
-  static const _paper = Color(0xFFFDFAF1); // a sheet: grids, fields, cards
-  static const _page = Color(0xFFF7F2E5); // the page of the book under it
-  static const _head = Color(0xFFEEE7D5); // the printed head of a column
-  static const _paperDim = Color(0xFFE4DCC8);
-  static const _board = Color(0xFFEAE1CA); // the cover board: the menu
-  static const _rule = Color(0xFFC4CCD8); // the blue-grey rule of a ledger
-  // The printed red rule of a ledger sheet: under the head of a page.
-  static const _redRule = Color(0xFFB8463D);
-
-  // A field hint also reads on the head colour, which is the background of a
-  // dialog (5,26 : 1).
-  static const _hint = Color(0xFF5A5D70);
-  static const _menuText = Color(0xFF2B2E45);
-  static const _inverse = Color(0xFF262A44);
-
-  // A sepia shadow rather than a black one: paper on paper.
-  static const _shadow = Color(0xFF3B3122);
-
-  /// Colour scheme, role by role. The roles the palette does not set are
-  /// derived as in the default «virno»: the lowest container is the paper,
-  /// the low one the page, the high one the grid header, the scrim the shadow,
-  /// the tint the ink.
+  /// The colour scheme, role by role.
   static const scheme = ColorScheme(
     brightness: Brightness.light,
-    primary: _blueInk,
+    primary: _ink,
     onPrimary: _white,
-    // The selected row of a grid: a wash of blue pencil over the paper.
-    primaryContainer: Color(0xFFDDE3F3),
-    onPrimaryContainer: Color(0xFF1A2659),
-    // Secondary (graphite): totals, neutral selection.
-    secondary: _graphite,
+    primaryContainer: Color(0xFFFFE58A),
+    onPrimaryContainer: _ink,
+    secondary: _muted,
     onSecondary: _white,
-    secondaryContainer: Color(0xFFEFE7D3),
-    onSecondaryContainer: Color(0xFF23263A),
-    // Tertiary (violet ink): «pending», a warning helper text.
-    tertiary: Color(0xFF5B3C88),
+    secondaryContainer: Color(0xFFE6E9E2),
+    onSecondaryContainer: _ink,
+    tertiary: Color(0xFF573600),
     onTertiary: _white,
-    tertiaryContainer: Color(0xFFECE4F2),
-    onTertiaryContainer: Color(0xFF2E1A4E),
-    error: _redInk,
+    tertiaryContainer: Color(0xFFFFEFC7),
+    onTertiaryContainer: Color(0xFF6B4300),
+    error: Color(0xFF8A0F0A),
     onError: _white,
-    errorContainer: Color(0xFFF6DCD4),
-    onErrorContainer: Color(0xFF5A130D),
-    surface: _paper,
+    errorContainer: Color(0xFFFCE1DE),
+    onErrorContainer: Color(0xFF8C1D18),
+    surface: _white,
     onSurface: _ink,
-    surfaceDim: _paperDim,
-    surfaceBright: _paper,
-    surfaceContainerLowest: _paper,
-    surfaceContainerLow: _page,
-    surfaceContainer: Color(0xFFF1EADA),
-    surfaceContainerHigh: _head,
-    surfaceContainerHighest: _paperDim,
-    onSurfaceVariant: _inkMuted,
-    // The border of a field: 3,55 : 1 on the head colour of a dialog, 4,20
-    // on the paper.
-    outline: Color(0xFF74788A),
-    outlineVariant: _rule,
-    shadow: _shadow,
-    scrim: _shadow,
-    inverseSurface: _inverse,
-    onInverseSurface: _page,
-    inversePrimary: Color(0xFFA9B6EA),
-    surfaceTint: _blueInk,
+    surfaceDim: Color(0xFFE6E9E2),
+    surfaceBright: _white,
+    surfaceContainerLowest: _white,
+    surfaceContainerLow: Color(0xFFF4F6F1),
+    surfaceContainer: Color(0xFFEEF0EA),
+    surfaceContainerHigh: Color(0xFFF4F6F1),
+    surfaceContainerHighest: Color(0xFFE6E9E2),
+    onSurfaceVariant: _muted,
+    outline: _ink,
+    outlineVariant: _line,
+    shadow: Color(0x00000000),
+    scrim: _ink,
+    inverseSurface: _ink,
+    onInverseSurface: _white,
+    inversePrimary: _white,
+    surfaceTint: _ink,
   );
 
-  /// Verdigris «done»: a blue-green ink, the only green of the theme, used as a
-  /// meaning, not a surface; ochre «attention» and the star of a favourite
-  /// report.
+  /// The colours of a state; a state always stands together with its word.
   static const tones = DsTones(
-    success: Color(0xFF1F6457),
-    successContainer: Color(0xFFDCEAE6),
-    onSuccessContainer: Color(0xFF123B33),
-    warning: Color(0xFF8A5600),
-    warningContainer: Color(0xFFF4E4C1),
-    onWarningContainer: Color(0xFF4A2F00),
-    favourite: Color(0xFF9A6E00),
+    success: Color(0xFF0B4221),
+    successContainer: Color(0xFFDFF3E6),
+    onSuccessContainer: Color(0xFF0B4221),
+    warning: Color(0xFF573600),
+    warningContainer: Color(0xFFFFEFC7),
+    onWarningContainer: Color(0xFF573600),
+    favourite: _ink,
   );
-
-  // Accents of the accounting areas: the inks of a writing desk, dark and
-  // quiet on the board of the menu.
-  static const _accentGeneral = _blueInk; // blue ink: «Головне»
-  static const _accentMoney = Color(0xFF17606B); // Prussian teal: банк і каса
-  static const _accentSales = Color(0xFF4E3F96); // indigo: продаж
-  static const _accentPurchases = Color(0xFF9A4A1B); // sienna: закупівля
-  static const _accentStock = Color(0xFF7D5A12); // ochre: склад
-  static const _accentPeople = Color(0xFF7A3870); // plum: кадри, зарплата
-  static const _accentTaxes = Color(0xFF8C2B3A); // wine: ПДВ, податки
-  static const _accentReporting = Color(0xFF2D5D8C); // steel: звітність
-  static const _accentService = _graphite; // graphite: довідники
 
   /// The roles beyond the scheme.
   static const colors = DsColors(
-    page: _page,
-    // The cover board; the selected entry is tinted by the accent of its
-    // section and marked by a bar of blue ink.
-    navBackground: _board,
-    navForeground: _menuText,
-    navMuted: Color(0xFF7A7262),
-    navSelectedForeground: Color(0xFF1A1C30),
-    navSelectedBackground: null,
-    navSelectedTint: 0.12,
-    navSelectedBar: _blueInk,
-    navBrand: _blueInk,
-    navDivider: Color(0xFFD2C6AA),
-    topBarBackground: _paper,
-    accents: {
-      AccountingArea.general: _accentGeneral,
-      AccountingArea.money: _accentMoney,
-      AccountingArea.sales: _accentSales,
-      AccountingArea.purchases: _accentPurchases,
-      AccountingArea.stock: _accentStock,
-      AccountingArea.people: _accentPeople,
-      AccountingArea.taxes: _accentTaxes,
-      AccountingArea.reporting: _accentReporting,
-      AccountingArea.service: _accentService,
-    },
-    // The rule under the head of every page is the printed red rule of a ledger
-    // sheet, in every area: the menu shows the area.
-    pageAccents: {
-      AccountingArea.general: _redRule,
-      AccountingArea.money: _redRule,
-      AccountingArea.sales: _redRule,
-      AccountingArea.purchases: _redRule,
-      AccountingArea.stock: _redRule,
-      AccountingArea.people: _redRule,
-      AccountingArea.taxes: _redRule,
-      AccountingArea.reporting: _redRule,
-      AccountingArea.service: _redRule,
-    },
-    pageAccent: null,
-    debit: Color(0xFF1F4F6E),
-    credit: Color(0xFF8A3A14),
-    grandTotal: _blueInk,
-    deletedRowText: Color(0xFF67647A),
-    gridHeaderText: _menuText,
-    // No stripes in a ruled book (DsShape.gridStripes is off); the role is
-    // still the theme's.
-    gridStripe: Color(0xFFF8F3E6),
-    fieldReadOnlyFill: Color(0xFFF4EEDF),
-    fieldRequiredEmpty: Color(0xFFA86500),
-    fieldHint: _hint,
-    focusRing: _blueInk,
-    // Black 18 %.
-    coveredVeil: Color(0x2E000000),
-    // The list under a field is set off by its shadow, so it uses the surface
-    // colour itself.
-    overlay: _paper,
-    tooltip: _inverse,
-    onTooltip: _page,
+    page: _white,
+    navBackground: _ink,
+    navForeground: _white,
+    navMuted: Color(0xFFD5DCD3),
+    navSelectedForeground: _ink,
+    navSelectedBackground: Color(0xFFFFE58A),
+    navField: Color(0xFF2B2F2B),
+    navBrand: _white,
+    navCheck: _doneOnInk,
+    navDivider: Color(0xFF7C857A),
+    topBarBackground: _ink,
+    check: _done,
+    brandGround: Color(0xFF00A046),
+    onBrandGround: _ink,
+    brandGroundCheck: _white,
+    debit: _ink,
+    credit: Color(0xFF573600),
+    grandTotal: _ink,
+    deletedRowText: _muted,
+    gridHeaderText: _ink,
+    fieldReadOnlyFill: Color(0xFFE6E9E2),
+    fieldRequiredEmpty: Color(0xFF8A5A00),
+    fieldHint: Color(0xFF4A524A),
+    focusRing: _ink,
+    coveredVeil: Color(0x66000000),
+    overlay: _white,
+    tooltip: _ink,
+    onTooltip: _white,
     chartSeries: [
-      _accentGeneral,
-      _accentMoney,
-      _accentPurchases,
-      _accentPeople,
-      _accentTaxes,
-      _accentStock,
+      _ink,
+      Color(0xFFA8651B),
+      Color(0xFF4E6E8E),
+      Color(0xFF8A0F0A),
+      Color(0xFF6E776C),
+      Color(0xFF6A4C93),
     ],
-    // The AI mark: a magenta ink, distinct from the plum of «Люди» and the
-    // violet of «очікує»; the paper on it has a contrast of 7,2 : 1.
-    aiMark: Color(0xFF8B1E9E),
-    onAiMark: _paper,
+    aiMark: _ink,
+    onAiMark: _white,
   );
 
-  /// The shape: slightly rounded corners, soft sepia shadows, ruled grids (a
-  /// line under every row, vertical rules, a double rule of ink above the
-  /// totals) and no stripes.
   static const shape = DsShape(
-    radiusControl: 3,
-    radiusCard: 4,
-    radiusDialog: 6,
-    radiusNavItem: 3,
-    // A status pill takes the radius of a control.
-    pillRadius: 3,
-    elevationMenu: 8,
-    elevationCard: 12,
-    elevationDialog: 6,
-    flatOverlays: false,
-    gridStripes: false,
+    radiusControl: DsRadius.control,
+    radiusCard: DsRadius.card,
+    radiusDialog: DsRadius.dialog,
+    radiusMark: DsRadius.mark,
     gridColumnRules: true,
-    gridRowRules: true,
-    gridFooterRule: GridFooterRule.doubled,
-    gridSelectionBar: true,
-    headingWeight: DsFontWeight.strong,
-    statusPills: true,
   );
 
   static const spec = DsThemeSpec(
     code: 'inkwell',
-    label: 'Каламар',
+    label: 'Контраст',
+    formerLabels: ['Каламар', 'Чорнильниця'],
     description:
-        'Облікова книга: кремовий папір із сіро-синіми графами, записи '
-        'синім чорнилом, від\'ємне — червоним, червона риска під заголовком '
-        'сторінки й подвійна риска над підсумком.',
+        'Чорне на білому, темні лінії, розграфлені колонки, жовтий '
+        'вибраний рядок. Для слабкого зору та яскравого світла.',
     scheme: scheme,
     tones: tones,
     colors: colors,

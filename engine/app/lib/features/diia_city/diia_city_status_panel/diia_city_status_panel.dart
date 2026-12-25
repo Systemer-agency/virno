@@ -87,7 +87,7 @@ class _DiiaCityStatusPanelState extends ConsumerState<DiiaCityStatusPanel> {
       AppAction(
         id: 'create',
         label: 'Новий запис',
-        icon: Icons.add,
+        icon: DsIcons.add,
         shortcut: AppCommands.create,
         enabled: write.isAllowed,
         disabledReason: write.reason,
@@ -190,8 +190,8 @@ class _DiiaCityStatusPanelState extends ConsumerState<DiiaCityStatusPanel> {
                         ? StatusTone.success
                         : StatusTone.neutral,
                     icon: current != null && current.resident
-                        ? Icons.verified_outlined
-                        : Icons.remove_circle_outline,
+                        ? DsIcons.stamp
+                        : DsIcons.block,
                     label: statusLine(current, today),
                   ),
                 ),

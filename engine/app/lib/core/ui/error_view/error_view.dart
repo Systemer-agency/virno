@@ -135,7 +135,7 @@ class ErrorPanel extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.lock_outline,
+                DsIcons.lock,
                 color: scheme.toneColor(StatusTone.warning),
                 size: DsSize.iconMd,
               ),
@@ -186,7 +186,7 @@ class ErrorPanel extends StatelessWidget {
             'action:retry',
             OutlinedButton.icon(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(DsIcons.refresh),
               label: const Text('Повторити'),
             ),
           ),

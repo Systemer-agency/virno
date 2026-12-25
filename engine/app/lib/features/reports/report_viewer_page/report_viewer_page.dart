@@ -580,7 +580,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
       AppAction(
         id: 'exportCsv',
         label: FileFormat.csv.label,
-        icon: Icons.download,
+        icon: DsIcons.download,
         enabled: formed,
         disabledReason: notFormed,
         run: _exportCsv,
@@ -588,7 +588,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
       AppAction(
         id: 'exportXlsx',
         label: 'XLSX',
-        icon: Icons.grid_on_outlined,
+        icon: DsIcons.table,
         enabled: formed,
         disabledReason: notFormed,
         run: _exportXlsx,
@@ -596,7 +596,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
       AppAction(
         id: 'run',
         label: 'Сформувати',
-        icon: Icons.play_arrow,
+        icon: DsIcons.play,
         shortcut: AppCommands.submit,
         primary: true,
         enabled: !frame.loading,
@@ -668,7 +668,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
                 ReportDrill() => 'Розшифрувати',
                 PolicyDrill() => 'Відкрити облікову політику',
               },
-              icon: Icons.manage_search,
+              icon: DsIcons.docSearch,
             ),
           for (final (i, o) in extra.indexed)
             DrillMenuOption(
@@ -682,26 +682,26 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
               key: Key('cell-menu-doc-$id'),
               value: 'doc:$id',
               label: 'Відкрити документ рядка',
-              icon: Icons.description_outlined,
+              icon: DsIcons.doc,
             ),
           // Copies from the table: the range or the cell.
           DrillMenuOption(
             key: const Key('cell-menu-copy'),
             value: 'copy',
             label: TableCopyLabels.copy(context),
-            icon: Icons.copy,
+            icon: DsIcons.copy,
           ),
           DrillMenuOption(
             key: const Key('cell-menu-copy-headers'),
             value: 'copyHeaders',
             label: TableCopyLabels.copyWithHeaders(context),
-            icon: Icons.table_rows_outlined,
+            icon: DsIcons.rows,
           ),
           const DrillMenuOption(
             key: Key('cell-menu-copy-row'),
             value: 'copyRow',
             label: TableCopyLabels.copyRow,
-            icon: Icons.content_copy_outlined,
+            icon: DsIcons.copy,
           ),
           DrillMenuOption(
             key: const Key('cell-menu-copy-table'),
@@ -931,7 +931,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
                       tooltip: _showParams
                           ? 'Сховати параметри'
                           : 'Показати параметри',
-                      icon: _showParams ? Icons.tune : Icons.tune_outlined,
+                      icon: DsIcons.sliders,
                       onPressed: () =>
                           setState(() => _showParams = !_showParams),
                     ),
@@ -941,13 +941,13 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
                       ToolbarIconButton(
                         key: const Key('report-expand-all'),
                         tooltip: 'Розгорнути все',
-                        icon: Icons.unfold_more,
+                        icon: DsIcons.expandAll,
                         onPressed: _expandAll,
                       ),
                       ToolbarIconButton(
                         key: const Key('report-collapse-all'),
                         tooltip: 'Згорнути все',
-                        icon: Icons.unfold_less,
+                        icon: DsIcons.collapseAll,
                         onPressed: _collapseAll,
                       ),
                     ],
@@ -981,7 +981,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
                             key: const Key('report-pdf'),
                             idPrefix: 'report-pdf',
                             label: 'PDF',
-                            icon: Icons.picture_as_pdf_outlined,
+                            icon: DsIcons.docDown,
                             forms: meta?.printForms ?? const [],
                             enabled: result != null,
                             busy: printing,
@@ -990,7 +990,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
                               _copyTableItem(enabled: result != null),
                               MenuItemButton(
                                 key: const Key('report-print'),
-                                leadingIcon: const Icon(Icons.print_outlined),
+                                leadingIcon: const Icon(DsIcons.print),
                                 onPressed: result == null
                                     ? null
                                     : () => unawaited(_print()),
@@ -1048,7 +1048,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
       ToolbarIconButton(
         key: const Key('report-params-toggle'),
         tooltip: _showParams ? 'Сховати параметри' : 'Показати параметри',
-        icon: _showParams ? Icons.tune : Icons.tune_outlined,
+        icon: DsIcons.sliders,
         onPressed: () => setState(() => _showParams = !_showParams),
       ),
       _variantsMenu(frame.code),
@@ -1089,20 +1089,20 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
           entry(
             'favourite',
             favourite ? 'Вилучити з обраного' : 'Додати до обраного',
-            favourite ? Icons.star : Icons.star_outline,
+            favourite ? DsIcons.starred : DsIcons.star,
             _toggleFavourite,
           ),
           if (_hierarchy(result)) ...[
             entry(
               'expand-all',
               'Розгорнути все',
-              Icons.unfold_more,
+              DsIcons.expandAll,
               _expandAll,
             ),
             entry(
               'collapse-all',
               'Згорнути все',
-              Icons.unfold_less,
+              DsIcons.collapseAll,
               _collapseAll,
             ),
           ],
@@ -1125,7 +1125,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
                   onPressed: a.enabled && !host.busy
                       ? () => unawaited(host.run(id))
                       : null,
-                  child: Text(AppCommands.labelOf(context, a)),
+                  child: KeyLabel(AppCommands.labelOf(context, a)),
                 ),
               ),
           // Lists the forms one by one, because a phone window has no room for
@@ -1134,20 +1134,20 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
             entry(
               'pdf-form-${f.code}-${f.language}',
               'PDF: ${PrintButton.entryLabel(f)}',
-              Icons.picture_as_pdf_outlined,
+              DsIcons.docDown,
               result == null || printing ? null : () => unawaited(_printPdf(f)),
             ),
           entry(
             'print',
             'Друк таблиці з екрана…',
-            Icons.print_outlined,
+            DsIcons.print,
             result == null ? null : () => unawaited(_print()),
           ),
         ],
         builder: (context, controller, _) => ToolbarIconButton(
           key: const Key('report-more'),
           tooltip: 'Інші дії',
-          icon: Icons.more_vert,
+          icon: DsIcons.moreVertical,
           onPressed: () =>
               controller.isOpen ? controller.close() : controller.open(),
         ),
@@ -1163,7 +1163,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
       key: const Key('report-favourite'),
       tooltip: favourite ? 'Вилучити з обраного' : 'Додати до обраного',
       onPressed: _toggleFavourite,
-      icon: favourite ? Icons.star : Icons.star_outline,
+      icon: favourite ? DsIcons.starred : DsIcons.star,
       color: favourite ? Theme.of(context).colorScheme.favourite : null,
     );
   }
@@ -1189,7 +1189,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
         child: ListTile(
           contentPadding: EdgeInsets.zero,
           leading: Icon(
-            v.isDefault ? Icons.push_pin : Icons.bookmark_outline,
+            v.isDefault ? DsIcons.pinned : DsIcons.bookmark,
             size: 18,
           ),
           title: Text(v.name),
@@ -1204,7 +1204,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
       value: () => unawaited(_saveVariant()),
       child: const ListTile(
         contentPadding: EdgeInsets.zero,
-        leading: Icon(Icons.bookmark_add_outlined, size: 18),
+        leading: Icon(DsIcons.bookmarkAdd, size: 18),
         title: Text('Зберегти поточні параметри…'),
       ),
     ),
@@ -1214,7 +1214,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
       value: () => unawaited(showManageVariantsDialog(context, code: code)),
       child: const ListTile(
         contentPadding: EdgeInsets.zero,
-        leading: Icon(Icons.bookmarks_outlined, size: 18),
+        leading: Icon(DsIcons.bookmarks, size: 18),
         title: Text('Керувати варіантами…'),
       ),
     ),
@@ -1234,12 +1234,12 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.bookmarks_outlined, size: 18),
+            const Icon(DsIcons.bookmarks, size: 18),
             const SizedBox(width: 4),
             Text(
               variants.isEmpty ? 'Варіанти' : 'Варіанти (${variants.length})',
             ),
-            const Icon(Icons.arrow_drop_down, size: 18),
+            const Icon(DsIcons.caretDown, size: 18),
           ],
         ),
       ),
@@ -1249,13 +1249,16 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
   Widget _breadcrumbs(BuildContext context) {
     return Container(
       key: const Key('report-breadcrumbs'),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DsPage.gutter,
+        vertical: DsSpace.xs,
+      ),
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           for (var i = 0; i < _stack.length; i++) ...[
-            if (i > 0) const Icon(Icons.chevron_right, size: 16),
+            if (i > 0) const Icon(DsIcons.chevronRight, size: 16),
             // `status:report-crumb`: the report shown; `action:crumb-<i>`:
             // back to the report it was opened from.
             if (i == _stack.length - 1)
@@ -1581,7 +1584,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
       ReportFrame(result: null) => (
         'empty',
         EmptyState(
-          icon: Icons.table_chart_outlined,
+          icon: DsIcons.report,
           message:
               'Задайте параметри і натисніть '
               '${AppCommands.withKey(context, '«Сформувати»', AppCommands.submit)}',
@@ -1593,7 +1596,12 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
   }
 
   /// The padding around a report table.
-  static const _tablePadding = EdgeInsets.fromLTRB(12, 4, 12, 12);
+  static const _tablePadding = EdgeInsets.fromLTRB(
+    DsPage.gutter,
+    DsSpace.xs,
+    DsPage.gutter,
+    DsPage.gutter,
+  );
 
   Widget _resultTable(ReportResult result, ReportFrame frame) {
     return Padding(

@@ -60,7 +60,7 @@ class ClosedPeriodHint extends ConsumerWidget {
       child: NoticeBanner(
         key: const Key('dash-closed-hint'),
         tone: StatusTone.info,
-        icon: Icons.lightbulb_outline,
+        icon: DsIcons.idea,
         text:
             '$head Нові документи матимуть дату ${Fmt.date(today)} — '
             'щоб бачити їх у журналах, перейдіть до «${target.label}».',

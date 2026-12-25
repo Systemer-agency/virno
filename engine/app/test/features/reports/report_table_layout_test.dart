@@ -92,6 +92,69 @@ void main() {
     );
   });
 
+  testWidgets('the label of a group in the first column spills into the empty '
+      'cells on its right; the word of the totals row is whole in a narrow '
+      'first column', (tester) async {
+    const group =
+        '104 Машини та обладнання основного і допоміжного виробництва, '
+        'придбані за кошти державної підтримки';
+    final table = await pumpReportTable(
+      tester,
+      ReportResult.fromJson({
+        'columns': [
+          {'key': 'name', 'label': 'Актив', 'type': 'string'},
+          {'key': 'note', 'label': 'Метод амортизації', 'type': 'string'},
+          {'key': 'sum', 'label': 'Сума', 'type': 'amount'},
+        ],
+        'rows': [
+          {
+            'cells': {'name': group, 'sum': '48000.00'},
+            'style': 'group',
+            'children': [
+              {
+                'cells': {
+                  'name':
+                      'Сервер бухгалтерії у серверній кімнаті головного '
+                      'офісу',
+                  'note': 'Прямолінійний',
+                  'sum': '48000.00',
+                },
+              },
+            ],
+          },
+        ],
+        'totals': {'sum': '48000.00'},
+      }),
+      width: 700,
+    );
+    final label = table.cellText('0', 'name');
+    expect(label.text, group);
+    expect(
+      label.size.width,
+      greaterThan(table.cellAt('0', 'name').size.width - 16),
+    );
+    // The next cell of the row under it is filled: the name stays in its cell.
+    expect(
+      table.cellText('0/0', 'name').size.width,
+      lessThan(table.cellAt('0/0', 'name').size.width),
+    );
+
+    final numbered = await pumpReportTable(
+      tester,
+      ReportResult.fromJson({
+        'columns': [
+          {'key': 'no', 'label': '№', 'type': 'int'},
+          {'key': 'name', 'label': 'Продавець', 'type': 'string'},
+          {'key': 'sum', 'label': 'Сума', 'type': 'amount'},
+        ],
+        'rows': <Object?>[],
+        'totals': {'sum': '0.00'},
+      }),
+      width: 700,
+    );
+    expect(numbered.areTotalsCut, isFalse);
+  });
+
   testWidgets('«Картка рахунку» with 11 columns fits a 1280 px window', (
     tester,
   ) async {

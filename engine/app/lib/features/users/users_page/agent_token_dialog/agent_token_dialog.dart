@@ -111,7 +111,7 @@ class _AgentTokenDialogState extends ConsumerState<AgentTokenDialog> {
     fields: _fields,
     initial: {'access': TokenAccess.read.wire},
     saveLabel: 'Видати',
-    saveIcon: Icons.key,
+    saveIcon: DsIcons.key,
     save: _issue,
     below: (context, _) => Padding(
       padding: const EdgeInsets.only(top: DsSpace.xs),
@@ -162,7 +162,7 @@ class _AgentTokenDialogState extends ConsumerState<AgentTokenDialog> {
             child: _copyButton(
               id: 'copy',
               label: 'Скопіювати токен',
-              icon: Icons.copy,
+              icon: DsIcons.copy,
               text: issued.token,
               what: 'Токен',
             ),
@@ -180,7 +180,7 @@ class _AgentTokenDialogState extends ConsumerState<AgentTokenDialog> {
               child: _copyButton(
                 id: 'copy-rpc-url',
                 label: 'Скопіювати адресу API',
-                icon: Icons.link,
+                icon: DsIcons.link,
                 text: apiUrl,
                 what: 'Адресу API',
               ),

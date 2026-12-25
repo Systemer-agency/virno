@@ -1,13 +1,13 @@
 // The grid engines — DenseTable, ReportTable, TableSectionGrid (and the
 // MatrixGrid for the lines of a theme) — look the same («Таблиці»): header
-// height, colour and text, row height, stripes, the selection colour and the
-// totals footer all come from GridStyle / DsGrid. The test renders each engine
-// with two rows and measures what the user sees.
+// height, colour and text, row height, the line under a row, the selection
+// colour and the totals footer all come from GridStyle / DsGrid. The test
+// renders each engine with two rows and measures what the user sees.
 //
-// The lines a theme paints (`DsShape`: stripes, vertical rules, lined rows, the
-// selection bar, the rule above the totals) take no room: each of the four
-// engines is laid out with every flag off, with each one on and with all of
-// them on, and the rectangles of its cells and texts stay the same.
+// The lines are painted and take no room; the vertical rules are a choice of the
+// theme (`DsShape.gridColumnRules`): each of the four engines is laid out
+// without them and with them, and the rectangles of its cells and texts stay the
+// same.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -285,37 +285,8 @@ final _engines = <_Engine>[
   ),
 ];
 
-/// [shape] with all grid lines turned off.
-DsShape _plain(DsShape shape) => shape.copyWith(
-  gridStripes: false,
-  gridColumnRules: false,
-  gridRowRules: false,
-  gridFooterRule: GridFooterRule.single,
-  gridSelectionBar: false,
-);
-
-/// Every way a theme may paint a grid, by name: each flag of `DsShape` on
-/// alone, then all of them.
-final _shapes = <String, DsShape Function(DsShape)>{
-  'смуги': (s) => _plain(s).copyWith(gridStripes: true),
-  'графи': (s) => _plain(s).copyWith(gridColumnRules: true),
-  'лінійовані рядки': (s) => _plain(s).copyWith(gridRowRules: true),
-  'смуга вибраного рядка': (s) => _plain(s).copyWith(gridSelectionBar: true),
-  'товста риска над підвалом': (s) =>
-      _plain(s).copyWith(gridFooterRule: GridFooterRule.thick),
-  'подвійна риска над підвалом': (s) =>
-      _plain(s).copyWith(gridFooterRule: GridFooterRule.doubled),
-  'усе разом': (s) => s.copyWith(
-    gridStripes: true,
-    gridColumnRules: true,
-    gridRowRules: true,
-    gridFooterRule: GridFooterRule.doubled,
-    gridSelectionBar: true,
-  ),
-};
-
-/// The theme of [variant] with its shape changed by [shape].
-ThemeData _themeWith(AppThemeVariant variant, DsShape Function(DsShape) shape) {
+/// The theme of [variant] with or without the vertical rules of a grid.
+ThemeData _themeWith(AppThemeVariant variant, {required bool columnRules}) {
   final t = variant.spec;
   return AppTheme.build(
     DsThemeSpec(
@@ -325,7 +296,7 @@ ThemeData _themeWith(AppThemeVariant variant, DsShape Function(DsShape) shape) {
       scheme: t.scheme,
       tones: t.tones,
       colors: t.colors,
-      shape: shape(t.shape),
+      shape: t.shape.copyWith(gridColumnRules: columnRules),
     ),
   );
 }
@@ -336,16 +307,14 @@ GridLookHarness _grid(WidgetTester tester) =>
 
 void main() {
   for (final variant in AppThemeVariant.values) {
-    // The odd row is striped only in a theme with stripes («Каламар» draws
-    // lines between its rows instead); the rest is the same in every theme.
-    final expected = (
+    const expected = (
       headerHeight: DsGrid.headerHeight,
       rowHeight: DsGrid.rowHeight,
       headerFontSize: DsFontSize.caption,
       headerWeight: FontWeight.w600,
       headerColoured: true,
       firstRowSelected: true,
-      secondRowStriped: variant.spec.shape.gridStripes,
+      secondRowPlain: true,
     );
     group('тема «${variant.label}»', () {
       setUp(() => _variant = variant);
@@ -376,48 +345,34 @@ void main() {
       });
 
       for (final engine in _engines) {
-        testWidgets('${engine.name}: the lines of a theme take no room', (
-          tester,
-        ) async {
-          final plain = await engine.open(tester, _themeWith(variant, _plain));
-          final cells = plain.layout;
-          expect(cells.length, greaterThan(5));
-          final none = plain.lines;
-          expect(
-            [none.columnRules, none.rowRules, none.selectionBars],
-            [0, 0, 0],
-          );
-          expect(none.footerRules, isEmpty);
-          for (final MapEntry(key: name, value: shape) in _shapes.entries) {
-            final grid = await engine.open(tester, _themeWith(variant, shape));
-            expect(grid.layout, cells, reason: '${engine.name}: $name');
+        testWidgets('${engine.name}: the lines take no room, and the vertical '
+            'rules are painted only when the theme says so', (tester) async {
+          Map<String, Rect>? cells;
+          for (final columnRules in [false, true]) {
+            final theme = _themeWith(variant, columnRules: columnRules);
+            final grid = await engine.open(tester, theme);
+            cells ??= grid.layout;
+            expect(cells.length, greaterThan(5));
+            expect(grid.layout, cells, reason: engine.name);
             final lines = grid.lines;
-            final all = name == 'усе разом';
-            final s = shape(variant.spec.shape);
-            // Each flag paints what it says, and only that.
             expect(
-              lines.columnRules > 0,
-              s.gridColumnRules,
-              reason: '${engine.name}: $name — графи',
+              lines.columnRules,
+              columnRules ? greaterThan(2) : 0,
+              reason: '${engine.name}: графи',
             );
-            expect(
-              lines.rowRules > 0,
-              s.gridRowRules,
-              reason: '${engine.name}: $name — лінійовані рядки',
-            );
+            // In every theme: a line under each row, a bar at the selected row
+            // of a grid with the keyboard, a line of ink above the totals.
+            expect(lines.rowRules, greaterThan(1), reason: engine.name);
             expect(
               lines.selectionBars,
-              s.gridSelectionBar && engine.selection ? 1 : 0,
-              reason: '${engine.name}: $name — смуга вибраного рядка',
+              engine.selection ? 1 : 0,
+              reason: '${engine.name}: смуга вибраного рядка',
             );
             expect(
               lines.footerRules,
-              engine.footer && s.gridFooterRule != GridFooterRule.single
-                  ? {s.gridFooterRule}
-                  : <GridFooterRule>{},
-              reason: '${engine.name}: $name — риска над підвалом',
+              engine.footer ? {theme.colorScheme.onSurface} : isEmpty,
+              reason: '${engine.name}: лінія над підвалом',
             );
-            if (all) expect(lines.columnRules, greaterThan(2));
           }
         });
       }
@@ -446,56 +401,58 @@ void main() {
       expect(paint.padding, EdgeInsets.zero);
     });
 
-    test('the rule above a footer: none, thick or doubled', () {
-      List<(Rect, Color)> over(GridFooterRule r) =>
-          GridPaint(overline: r, overlineColor: ink).strokes(size);
-      expect(over(GridFooterRule.single), isEmpty);
-      expect(over(GridFooterRule.thick), [
-        (const Rect.fromLTWH(0, 0, 100, DsGrid.footerRuleThick), ink),
+    test('the line above a footer is as thick as the line of a block', () {
+      expect(const GridPaint(overline: ink).strokes(size), [
+        (const Rect.fromLTWH(0, 0, 100, DsGrid.footerRule), ink),
       ]);
-      expect(over(GridFooterRule.doubled), [
-        (const Rect.fromLTWH(0, 0, 100, 1), ink),
-        (const Rect.fromLTWH(0, 3, 100, 1), ink),
-      ]);
+      expect(DsGrid.footerRule, DsLine.block);
+      expect(const GridPaint().strokes(size), isEmpty);
     });
 
-    test('GridStyle paints a line only when the theme says so', () {
+    test('GridStyle paints the vertical rules only when the theme says so', () {
       final scheme = AppTheme.of(AppThemeVariant.virno).colorScheme;
-      final off = GridStyle(scheme, DsColors.virno, _plain(DsShape.virno));
+      final off = GridStyle(scheme);
       final on = GridStyle(
         scheme,
         DsColors.virno,
-        DsShape.virno.copyWith(
-          gridColumnRules: true,
-          gridRowRules: true,
-          gridFooterRule: GridFooterRule.thick,
-          gridSelectionBar: true,
-        ),
+        DsShape.virno.copyWith(gridColumnRules: true),
       );
       List<(Rect, Color)> strokes(Decoration d) =>
           (d as GridPaint).strokes(size);
-      expect(strokes(off.rowBackground(columns: const [40])), isEmpty);
-      expect(strokes(off.rowForeground(selected: true)), isEmpty);
-      expect(strokes(off.headerForeground(columns: const [40])), isEmpty);
-      expect(strokes(off.cellForeground()), isEmpty);
-      expect(strokes(off.footerForeground(columns: const [40])), isEmpty);
-      expect(strokes(on.rowBackground(columns: const [40])), hasLength(2));
-      expect(strokes(on.rowForeground(selected: true)), hasLength(1));
-      expect(
-        strokes(on.rowForeground(selected: true, focused: false)),
-        isEmpty,
+      final under = (const Rect.fromLTWH(0, 27, 100, 1), scheme.outlineVariant);
+      final edge = (const Rect.fromLTWH(40, 0, 1, 28), scheme.outlineVariant);
+      final over = (
+        const Rect.fromLTWH(0, 0, 100, DsLine.block),
+        scheme.onSurface,
       );
-      expect(strokes(on.rowForeground()), isEmpty);
+      // A row: the line under it always, its columns by the theme.
+      expect(strokes(off.rowBackground(columns: const [40])), [under]);
+      expect(strokes(on.rowBackground(columns: const [40])), [edge, under]);
+      expect(strokes(off.headerForeground(columns: const [40])), isEmpty);
+      expect(strokes(on.headerForeground(columns: const [40])), [edge]);
+      expect(strokes(off.cellForeground()), isEmpty);
       expect(strokes(on.cellForeground()), [
         (const Rect.fromLTWH(0, 0, 1, 28), scheme.outlineVariant),
       ]);
       expect(strokes(on.cellForeground(rule: false)), isEmpty);
-      expect(strokes(on.footerForeground(columns: const [40])), hasLength(2));
+      expect(strokes(off.footerForeground(columns: const [40])), [over]);
+      expect(strokes(on.footerForeground(columns: const [40])), [edge, over]);
+      // The bar: only the selected row of a grid with the keyboard.
+      for (final style in [off, on]) {
+        expect(strokes(style.rowForeground(selected: true)), hasLength(1));
+        expect(
+          strokes(style.rowForeground(selected: true, focused: false)),
+          isEmpty,
+        );
+        expect(strokes(style.rowForeground()), isEmpty);
+      }
       // The fill of a row is kept under the rules.
       expect(
-        (on.rowBackground(color: scheme.gridStripe) as GridPaint).fill,
-        scheme.gridStripe,
+        (on.rowBackground(color: scheme.gridSelection) as GridPaint).fill,
+        scheme.gridSelection,
       );
+      expect(off.rowColor(), scheme.surface);
+      expect(off.rowColor(selected: true), scheme.gridSelection);
     });
 
     test('the edges between columns', () {

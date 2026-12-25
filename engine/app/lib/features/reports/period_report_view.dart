@@ -7,6 +7,7 @@ import '../../core/json.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/reload_on_changes.dart';
+import '../../core/ui/ds/ds.dart';
 import '../../core/ui/async_view/async_view.dart';
 import '../../shell/routes.dart';
 import 'embedded_report.dart';
@@ -76,7 +77,7 @@ class PeriodReportView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(periodReportProvider(reportKey));
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: DsPage.body,
       child: AsyncView<FormedPeriodReport>(
         value: value,
         onRetry: () => ref.invalidate(periodReportProvider(reportKey)),
@@ -106,7 +107,7 @@ class PeriodReportView extends ConsumerWidget {
                     run: true,
                   ),
                 ),
-                icon: const Icon(Icons.open_in_new),
+                icon: const Icon(DsIcons.open),
                 label: const Text('Відкрити у звітах (параметри, PDF)'),
               ),
             ),

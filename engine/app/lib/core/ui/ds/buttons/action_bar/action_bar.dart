@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../tokens/ds_tokens.dart';
+import '../button_style.dart';
 
 /// A row of commands above a list, form or report, with the standard gap
 /// between buttons ([DsSpace.md]) and wrapping in a narrow window; [trailing]
@@ -17,6 +18,10 @@ import '../../tokens/ds_tokens.dart';
 /// - the last command is never alone on a line: if the bar wraps and its last
 ///   line would hold only that command (a phone's «⋮» under «Період» and
 ///   «Можливості»), the command before it moves down with it, if the two fit.
+///
+/// The buttons of a bar are lower than those of a form ([DsSize.barButton]), and
+/// all but the filled one have the quiet edge of a field, so of a row of commands
+/// the eye takes the main one first ([DsButtonStyle.inBar]).
 class ActionBar extends StatelessWidget {
   const ActionBar({
     super.key,
@@ -37,8 +42,8 @@ class ActionBar extends StatelessWidget {
       runSpacing: DsSpace.xs,
       children: children,
     );
-    if (trailing.isEmpty) return lead;
-    return Row(
+    if (trailing.isEmpty) return DsButtonStyle.inBar(context, lead);
+    final bar = Row(
       children: [
         Expanded(
           child: Align(
@@ -50,6 +55,7 @@ class ActionBar extends StatelessWidget {
         _CommandWrap(spacing: spacing, runSpacing: 0, children: trailing),
       ],
     );
+    return DsButtonStyle.inBar(context, bar);
   }
 }
 

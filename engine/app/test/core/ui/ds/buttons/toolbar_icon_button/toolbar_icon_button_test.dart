@@ -33,7 +33,7 @@ List<Widget> _gallery() => [
   FilledButton.icon(
     key: const Key('filled-icon'),
     onPressed: () {},
-    icon: const Icon(Icons.check),
+    icon: const Icon(DsIcons.tick),
     label: const Text('Провести'),
   ),
   FilledButton.tonal(
@@ -49,7 +49,7 @@ List<Widget> _gallery() => [
   OutlinedButton.icon(
     key: const Key('outlined-icon'),
     onPressed: () {},
-    icon: const Icon(Icons.copy),
+    icon: const Icon(DsIcons.copy),
     label: const Text('Копіювати'),
   ),
   TextButton(
@@ -60,12 +60,12 @@ List<Widget> _gallery() => [
   TextButton.icon(
     key: const Key('text-icon'),
     onPressed: () {},
-    icon: const Icon(Icons.close),
+    icon: const Icon(DsIcons.close),
     label: const Text('Закрити'),
   ),
   ToolbarIconButton(
     key: const Key('icon'),
-    icon: Icons.refresh,
+    icon: DsIcons.refresh,
     tooltip: 'Оновити (F5)',
     onPressed: () {},
   ),
@@ -77,7 +77,7 @@ List<Widget> _gallery() => [
   DangerButton.outlined(
     key: const Key('danger-outlined'),
     onPressed: () {},
-    icon: Icons.delete_outline,
+    icon: DsIcons.delete,
     label: const Text('Видалити…'),
   ),
   DangerButton.text(
@@ -89,14 +89,14 @@ List<Widget> _gallery() => [
     key: const Key('busy-idle'),
     busy: false,
     onPressed: () {},
-    icon: Icons.rule,
+    icon: DsIcons.checks,
     label: const Text('Перевірити'),
   ),
   BusyButton(
     key: const Key('busy'),
     busy: true,
     onPressed: () {},
-    icon: Icons.rule,
+    icon: DsIcons.checks,
     label: const Text('Перевірити'),
     kind: DsButtonKind.outlined,
   ),
@@ -110,7 +110,11 @@ List<Widget> _gallery() => [
     key: const Key('segmented'),
     segments: const [
       ButtonSegment(value: 0, label: Text('Пакети')),
-      ButtonSegment(value: 1, label: Text('Журнал'), icon: Icon(Icons.list)),
+      ButtonSegment(
+        value: 1,
+        label: Text('Журнал'),
+        icon: Icon(DsIcons.journal),
+      ),
     ],
     selected: const {0},
     onSelectionChanged: (_) {},
@@ -147,7 +151,7 @@ void main() {
         alignment: Alignment.topLeft,
         child: ToolbarIconButton(
           key: const Key('dense'),
-          icon: Icons.close,
+          icon: DsIcons.close,
           tooltip: 'Вилучити (Del)',
           dense: true,
           onPressed: () {},
@@ -181,7 +185,7 @@ void main() {
                 children: [
                   ToolbarIconButton(
                     key: const Key('star'),
-                    icon: Icons.star_outline,
+                    icon: DsIcons.star,
                     tooltip: 'Додати до обраного (Ctrl+D)',
                     dense: true,
                     touchTarget: true,
@@ -189,7 +193,7 @@ void main() {
                   ),
                   ToolbarIconButton(
                     key: const Key('plain'),
-                    icon: Icons.close,
+                    icon: DsIcons.close,
                     tooltip: 'Вилучити (Del)',
                     dense: true,
                     onPressed: () {},
@@ -239,7 +243,7 @@ void main() {
           ToolbarIconButton(
             key: const Key('row-remove'),
             tooltip: 'Видалити рядок (Del)',
-            icon: Icons.delete_outline,
+            icon: DsIcons.delete,
             inTabOrder: false,
             onPressed: () => clicks++,
           ),

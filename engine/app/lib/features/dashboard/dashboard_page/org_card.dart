@@ -35,7 +35,7 @@ class DashboardOrgCard extends ConsumerWidget {
     ['accountantName'],
   ];
 
-  /// Labels shorter than the catalog's own ones (two columns of them).
+  /// Labels shorter than the catalog's own ones (the labels stand over the values).
   static const _labels = {
     'edrpou': 'ЄДРПОУ / РНОКПП',
     'ipn': 'ІПН',
@@ -63,7 +63,7 @@ class DashboardOrgCard extends ConsumerWidget {
     return TitledCard(
       key: const Key('dash-org'),
       title: 'Організація',
-      icon: Icons.business_outlined,
+      icon: DsIcons.company,
       actions: [
         if (opens)
           keyedAction(
@@ -75,28 +75,19 @@ class DashboardOrgCard extends ConsumerWidget {
           ),
       ],
       child: LayoutBuilder(
-        builder: (context, box) {
-          Widget part(List<(String, String)> lines) => KeyValueList(
-            items: [for (final (label, value) in lines) KeyValue(label, value)],
-          );
-          if (box.maxWidth < _twoColumnsFrom) return part(lines);
-          final half = (lines.length + 1) ~/ 2;
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: part(lines.sublist(0, half))),
-              const SizedBox(width: DsSpace.xxl),
-              Expanded(child: part(lines.sublist(half))),
-            ],
-          );
-        },
+        builder: (context, box) => KeyValueList(
+          layout: box.maxWidth < _stripFrom
+              ? KeyValueLayout.lines
+              : KeyValueLayout.wrap,
+          items: [for (final (label, value) in lines) KeyValue(label, value)],
+        ),
       ),
     );
   }
 
-  /// The width from which the details take two columns, so the card is a strip
-  /// under the panels and not a tall column of short lines.
-  static const double _twoColumnsFrom = 700;
+  /// The width from which the details stand side by side, so the card is a
+  /// strip under the panels and not a tall column of short lines.
+  static const double _stripFrom = 560;
 
   (FieldMeta, String)? _first(List<String> names, Map<String, FieldMeta> meta) {
     for (final n in names) {

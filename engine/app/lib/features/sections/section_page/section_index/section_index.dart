@@ -163,7 +163,10 @@ class SectionIndexState extends State<SectionIndex> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle('Усе в розділі', key: Key('ws-index-title')),
+          const Padding(
+            padding: _titleInset,
+            child: SectionTitle('Усе в розділі', key: Key('ws-index-title')),
+          ),
           if (!section.visible)
             Padding(
               padding: const EdgeInsets.only(top: DsSpace.sm),
@@ -346,6 +349,9 @@ class SectionIndexState extends State<SectionIndex> {
   }
 }
 
+/// The titles of the index start where the pictograms of its entries do.
+const _titleInset = EdgeInsets.symmetric(horizontal: DsSpace.sm);
+
 /// A group of the index: its name and its entries.
 class _Group extends StatelessWidget {
   const _Group({
@@ -368,7 +374,7 @@ class _Group extends StatelessWidget {
     children: [
       if (titled)
         Padding(
-          padding: const EdgeInsets.only(bottom: DsSpace.xs),
+          padding: _titleInset.copyWith(bottom: DsSpace.xs),
           child: SectionTitle.minor(group.label),
         ),
       ...rows,
@@ -434,7 +440,7 @@ class _FoldedGroup extends StatelessWidget {
                 ),
                 curve: DsMotion.standard,
                 child: Icon(
-                  Icons.expand_more,
+                  DsIcons.chevronDown,
                   size: DsSize.iconLg,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -558,10 +564,10 @@ class _ItemRow extends StatelessWidget {
   static const starKey = PrimaryActivator(LogicalKeyboardKey.keyD);
 
   IconData get _icon => switch (item.kind) {
-    MenuItemKind.document => Icons.list_alt_outlined,
-    MenuItemKind.catalog => Icons.menu_book_outlined,
-    MenuItemKind.report => Icons.table_chart_outlined,
-    MenuItemKind.processor => Icons.play_circle_outline,
+    MenuItemKind.document => DsIcons.journal,
+    MenuItemKind.catalog => DsIcons.book,
+    MenuItemKind.report => DsIcons.report,
+    MenuItemKind.processor => DsIcons.run,
   };
 
   @override
@@ -619,7 +625,7 @@ class _ItemRow extends StatelessWidget {
                     AppCommands.create,
                   ),
                   onPressed: onCreate,
-                  icon: Icons.add,
+                  icon: DsIcons.add,
                   dense: true,
                   touchTarget: true,
                   // Ins on the row is its key: Tab does not stop here
@@ -634,7 +640,7 @@ class _ItemRow extends StatelessWidget {
                     starKey,
                   ),
                   onPressed: onStar,
-                  icon: fav ? Icons.star : Icons.star_outline,
+                  icon: fav ? DsIcons.starred : DsIcons.star,
                   color: fav ? theme.colorScheme.favourite : null,
                   // The small form of the button keeps the row's height; a
                   // finger gets a square of DsSize.touchTarget.

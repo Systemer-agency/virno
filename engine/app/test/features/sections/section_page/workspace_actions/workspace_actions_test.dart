@@ -47,7 +47,7 @@ void main() {
       tester,
       rpc,
       location: '/section/sales',
-      window: const Size(1280, 900),
+      window: const Size(1120, 900),
     );
     final page0 = app.harness(SectionPageHarness.kind);
     final actions = page0.actions;

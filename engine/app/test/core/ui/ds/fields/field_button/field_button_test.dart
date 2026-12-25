@@ -25,13 +25,13 @@ void main() {
               children: [
                 DsFieldButton(
                   id: 'test-1',
-                  icon: Icons.more_horiz,
+                  icon: DsIcons.more,
                   tooltip: 'Вибрати (F4)',
                   onPressed: () => pressed.add('choose'),
                 ),
                 DsFieldButton(
                   id: 'test-2',
-                  icon: Icons.clear,
+                  icon: DsIcons.close,
                   tooltip: 'Очистити',
                   onPressed: () => pressed.add('clear'),
                 ),
@@ -44,7 +44,7 @@ void main() {
     final actions = screen.first(DsFieldActionsHarness.kind);
     final [choose, clear] = actions.buttons;
     expect([choose.tooltip, clear.tooltip], ['Вибрати (F4)', 'Очистити']);
-    expect(choose.icon, Icons.more_horiz);
+    expect(choose.icon, DsIcons.more);
     expect(choose.buttonSize, const Size.square(DsSize.fieldButton));
     expect(clear.buttonSize, choose.buttonSize);
     await clear.tap();
@@ -57,7 +57,7 @@ void main() {
       tester,
       const DsFieldButton(
         id: 'test-3',
-        icon: Icons.more_horiz,
+        icon: DsIcons.more,
         tooltip: 'Вибрати (F4)',
         onPressed: null,
       ),
@@ -73,7 +73,7 @@ void main() {
       InputModeScope(
         child: DsFieldButton(
           id: 'test-4',
-          icon: Icons.more_horiz,
+          icon: DsIcons.more,
           tooltip: 'Вибрати',
           shortcut: const SingleActivator(LogicalKeyboardKey.f4),
           onPressed: () {},

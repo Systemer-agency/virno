@@ -289,7 +289,7 @@ class _ReportListPageState extends ConsumerState<ReportListPage> {
                                   ),
                                 ),
                                 child: Icon(
-                                  fav ? Icons.star : Icons.star_outline,
+                                  fav ? DsIcons.starred : DsIcons.star,
                                   size: 18,
                                   color: fav
                                       ? Theme.of(context).colorScheme.favourite

@@ -66,11 +66,9 @@ void main() {
     ]) {
       expect(d.inMilliseconds, inInclusiveRange(150, 300));
     }
-    // A whole page, with its last block, is in as fast as any other motion.
-    expect(
-      DsDuration.blockIn + DsDuration.blockStep * DsMotion.blockSteps,
-      lessThanOrEqualTo(const Duration(milliseconds: 300)),
-    );
+    // The check mark is the one motion that is meant to be watched (the brand
+    // book): 420 ms.
+    expect(DsDuration.check.inMilliseconds, 420);
     // The «just changed» mark appears immediately and fades slowly.
     expect(DsDuration.highlightIn, lessThan(DsDuration.highlightFade));
     // The suggestions under a field follow the typing closer than a search.
@@ -81,6 +79,7 @@ void main() {
     for (final curve in [
       DsMotion.standard,
       DsMotion.enter,
+      DsMotion.check,
       DsMotion.exit,
       DsMotion.exitReverse,
       DsMotion.pageCurve,

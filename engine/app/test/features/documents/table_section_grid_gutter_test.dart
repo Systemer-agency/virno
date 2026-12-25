@@ -11,16 +11,15 @@
 // The tests are generic: a made-up table of the made-up type of the proof tests
 // (`tasting_act`), no type of the program. The program's font is loaded,
 // because whether a label is cut depends on the widths of its letters.
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/json.dart';
-import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/documents/table_section_grid.dart';
 import 'package:oblik/shell/routes.dart';
 
+import '../../support/app_fonts.dart';
 import '../../harness_core/harness.dart';
 import '../../proof/proof_fixtures.dart';
 import '../../support/fake_rpc.dart';
@@ -67,15 +66,6 @@ FakeRpc _rpc({int extra = 0}) {
   );
 }
 
-Future<void> _loadAppFont() async {
-  final loader = FontLoader(AppTheme.fontFamily);
-  for (final f in ['Regular', 'Bold']) {
-    final bytes = File('assets/fonts/LiberationSans-$f.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(bytes)));
-  }
-  await loader.load();
-}
-
 /// Checks that the switch is right of the header of [column], in the header
 /// row.
 void _expectRightOf(TableSectionGridHarness grid, String column, String at) {
@@ -94,7 +84,7 @@ void _expectRightOf(TableSectionGridHarness grid, String column, String at) {
 }
 
 void main() {
-  setUpAll(_loadAppFont);
+  setUpAll(loadAppFonts);
 
   for (final window in const [Size(1280, 700), Size(1920, 1080)]) {
     final at = '${window.width.toInt()}×${window.height.toInt()}';
@@ -139,5 +129,10 @@ void main() {
     await grid.keys.end();
     expect(grid.currentColumn, 'Пляшок');
     _expectRightOf(grid, 'Пляшок', 'End');
+    // Under the switch the sheet has a margin down to its bottom edge.
+    final margin = grid.marginRect!;
+    expect(margin.right, closeTo(grid.rect.right, 0.5));
+    expect(margin.width, TableSectionGridState.layoutGutter);
+    expect(margin.bottom, closeTo(grid.rect.bottom, 0.5));
   });
 }

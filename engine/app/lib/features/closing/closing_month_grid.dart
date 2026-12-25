@@ -22,10 +22,10 @@ const shortMonthNames = [
 ];
 
 IconData monthStatusIcon(ClosingMonthStatus s) => switch (s) {
-  ClosingMonthStatus.open => Icons.lock_open_outlined,
-  ClosingMonthStatus.closed => Icons.lock_outline,
-  ClosingMonthStatus.needsReclose => Icons.sync_problem_outlined,
-  ClosingMonthStatus.beforeStart => Icons.history_toggle_off,
+  ClosingMonthStatus.open => DsIcons.lockOpen,
+  ClosingMonthStatus.closed => DsIcons.check,
+  ClosingMonthStatus.needsReclose => DsIcons.syncProblem,
+  ClosingMonthStatus.beforeStart => DsIcons.clock,
 };
 
 StatusTone monthStatusTone(ClosingMonthStatus s) => switch (s) {
@@ -35,8 +35,9 @@ StatusTone monthStatusTone(ClosingMonthStatus s) => switch (s) {
   ClosingMonthStatus.needsReclose => StatusTone.warning,
 };
 
-/// Twelve month tiles of a year with their closing status. The parent owns
-/// keyboard handling and selection.
+/// The twelve months of a year as cells of one register, each with its closing:
+/// a closed month carries the check mark, any other says its state in a word.
+/// The parent owns keyboard handling and selection.
 class ClosingMonthGrid extends StatelessWidget {
   const ClosingMonthGrid({
     super.key,
@@ -44,82 +45,82 @@ class ClosingMonthGrid extends StatelessWidget {
     required this.onSelect,
     this.selected,
     this.compact = false,
+    this.focused = false,
   });
 
   final ClosingYearStatus status;
   final Period? selected;
   final ValueChanged<Period> onSelect;
 
-  /// One-line strip (dashboard) instead of the full grid.
+  /// A strip (dashboard): the month and its mark, without the details of the
+  /// full grid.
   final bool compact;
 
+  /// Whether the keyboard is on the grid: the selected month then has a line of
+  /// ink all round.
+  final bool focused;
+
+  /// The narrowest cell of the strip and of the full grid, so that «Листопад»
+  /// and «Закритий» are not cut in the full one.
+  static const double _stripCell = 60;
+  static const double _cell = 124;
+
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final minTile = compact ? 44.0 : 112.0;
-        // A phone: three or two in a row, a tile never narrower than [minTile],
-        // so that «Листопад» and «Закритий» are not cut.
-        final width = constraints.maxWidth;
-        final perRow = width >= minTile * 12
-            ? 12
-            : width >= minTile * 6
-            ? 6
-            : width >= minTile * 4 || compact
-            ? 4
-            : width >= minTile * 3
-            ? 3
-            : 2;
-        final rows = <Widget>[];
-        for (var start = 0; start < 12; start += perRow) {
-          final row = Row(
-            // The tiles in a row are as tall as the tallest one, so a two-line
-            // state does not make one tile taller than its neighbors (the
-            // dashboard's one-line strip keeps its layout).
-            crossAxisAlignment: compact
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.stretch,
-            children: [
-              for (var i = start; i < start + perRow; i++)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: _MonthTile(
-                      month: status.months[i],
-                      selected: selected == status.months[i].period,
-                      compact: compact,
-                      onTap: () => onSelect(status.months[i].period),
-                    ),
-                  ),
-                ),
-            ],
-          );
-          rows.add(compact ? row : IntrinsicHeight(child: row));
-        }
-        return Column(mainAxisSize: MainAxisSize.min, children: rows);
-      },
-    );
-  }
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      final fit = CellGrid.fitting(width, compact ? _stripCell : _cell);
+      // The columns part the year evenly: a half, a quarter, two months.
+      final columns = const [
+        12,
+        6,
+        4,
+        3,
+      ].firstWhere((c) => c <= fit, orElse: () => 2);
+      final full = CellGrid.cellWidth(width, columns) >= _fullName;
+      return CellGrid(
+        columns: columns,
+        children: [
+          for (final m in status.months)
+            _MonthCell(
+              month: m,
+              selected: selected == m.period,
+              focused: focused,
+              compact: compact,
+              fullName: full,
+              onTap: () => onSelect(m.period),
+            ),
+        ],
+      );
+    },
+  );
+
+  /// The cell of the strip that holds the whole name of a month.
+  static const double _fullName = 92;
 }
 
-class _MonthTile extends StatelessWidget {
-  const _MonthTile({
+class _MonthCell extends StatelessWidget {
+  const _MonthCell({
     required this.month,
     required this.selected,
+    required this.focused,
     required this.compact,
+    required this.fullName,
     required this.onTap,
   });
 
   final ClosingMonth month;
   final bool selected;
+  final bool focused;
   final bool compact;
+
+  /// Whether the cell of a strip has room for «Листопад», not «Лис».
+  final bool fullName;
   final VoidCallback onTap;
 
   String get _detail {
     final counts = month.counts;
-    if (counts.errors > 0) {
-      return counted(counts.errors, 'помилка', 'помилки', 'помилок');
-    }
+    if (counts.errors > 0) return _errors;
     // What changed, or why the program left the month.
     final note = month.note?.short;
     if (note != null && note.isNotEmpty) return note;
@@ -143,41 +144,60 @@ class _MonthTile extends StatelessWidget {
     return '';
   }
 
+  String get _errors =>
+      counted(month.counts.errors, 'помилка', 'помилки', 'помилок');
+
+  /// The state in the strip: the check mark of a closed month, a word for
+  /// anything that waits for the accountant, nothing for a month to come.
+  Widget _mark(BuildContext context) {
+    final errors = month.hasErrors;
+    if (!errors && month.status == ClosingMonthStatus.closed) {
+      return const CheckMark();
+    }
+    if (!errors && month.status != ClosingMonthStatus.needsReclose) {
+      return const SizedBox(height: DsStatus.icon);
+    }
+    return StatusGlyph(
+      errors ? DsIcons.error : DsIcons.syncProblem,
+      size: DsStatus.icon,
+      color: Theme.of(context).colorScheme
+          .toneColor(errors ? StatusTone.error : monthStatusTone(month.status)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final edge = BorderSide(
+      color: scheme.onSurface,
+      width: focused ? DsLine.block : 0,
+      style: focused ? BorderStyle.solid : BorderStyle.none,
+    );
     final tone = monthStatusTone(month.status);
-    final color = scheme.toneColor(tone);
     final errors = month.hasErrors;
-    // An open month is a plain tile; the others take their tone.
-    final background = month.status == ClosingMonthStatus.open
-        ? scheme.surface
-        : scheme.toneContainer(tone);
     final name = Period.monthNames[month.period.month - 1];
     final noteText = month.note?.text ?? '';
     final tooltip =
         '${month.period.label}: ${month.status.label}'
         '${_detail.isEmpty ? '' : ' · $_detail'}'
         '${noteText.isEmpty ? '' : '\n$noteText'}';
-    final border = selected
-        ? Border.all(color: scheme.primary, width: 2)
-        : Border.all(
-            color: errors ? scheme.error : scheme.outlineVariant,
-            width: errors ? 1.5 : 1,
-          );
+    final nameStyle = TextStyle(
+      fontWeight: selected ? DsFontWeight.heading : null,
+      color: selected || month.status.isClosed || errors
+          ? null
+          : scheme.onSurfaceVariant,
+    );
     final content = compact
         ? Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                shortMonthNames[month.period.month - 1],
-                style: const TextStyle(fontSize: DsFontSize.caption),
+                fullName ? name : shortMonthNames[month.period.month - 1],
+                maxLines: 1,
+                style: nameStyle,
               ),
-              Icon(
-                errors ? Icons.error_outline : monthStatusIcon(month.status),
-                size: DsStatus.icon,
-                color: errors ? scheme.toneColor(StatusTone.error) : color,
-              ),
+              const SizedBox(height: DsSpace.sm),
+              _mark(context),
             ],
           )
         : Column(
@@ -190,8 +210,8 @@ class _MonthTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: DsFontWeight.strong),
               ),
-              const SizedBox(height: 2),
-              // Two lines: «Потребує перезакриття» in a tile of a window of
+              const SizedBox(height: DsSpace.xs),
+              // Two lines: «Потребує перезакриття» in a cell of a window of
               // 1100–1280 px.
               StatusBadge(
                 tone: tone,
@@ -199,6 +219,7 @@ class _MonthTile extends StatelessWidget {
                 label: month.status.label,
                 maxLines: 2,
               ),
+              const SizedBox(height: DsSpace.xxs),
               Text(
                 _detail,
                 maxLines: 2,
@@ -212,36 +233,38 @@ class _MonthTile extends StatelessWidget {
               ),
             ],
           );
-    // `action:month-<period>`: pressing the tile selects the month, and the
-    // tile announces its name, status and detail.
+    // `action:month-<period>`: pressing the cell selects the month, and the cell
+    // announces its name, status and detail.
     return withSemanticsId(
       'action:month-${month.period}',
       Tooltip(
         message: tooltip,
         child: Material(
           key: Key('month-${month.period}'),
-          color: background,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              DsShape.of(context).radiusControl,
-            ),
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(
-              DsShape.of(context).radiusControl,
-            ),
+          type: MaterialType.transparency,
+          child: InkCell(
             onTap: onTap,
-            child: Container(
-              padding: compact
-                  ? const EdgeInsets.symmetric(vertical: 4)
-                  : const EdgeInsets.fromLTRB(8, 6, 8, 6),
+            child: DecoratedBox(
+              // The month at work: a thick line of ink at the foot of its cell.
               decoration: BoxDecoration(
-                border: border,
-                borderRadius: BorderRadius.circular(
-                  DsShape.of(context).radiusControl,
-                ),
+                border: selected
+                    ? Border(
+                        top: edge,
+                        left: edge,
+                        right: edge,
+                        bottom: BorderSide(
+                          color: scheme.onSurface,
+                          width: DsLine.focus,
+                        ),
+                      )
+                    : null,
               ),
-              child: content,
+              child: Padding(
+                padding: compact
+                    ? const EdgeInsets.symmetric(vertical: DsSpace.lg)
+                    : const EdgeInsets.all(DsSpace.lg),
+                child: content,
+              ),
             ),
           ),
         ),

@@ -30,7 +30,6 @@ class DashboardPageHarness extends Harness {
   TitledCardHarness get orgCard => card('dash-org');
   TitledCardHarness get periodCard => card('dash-period');
   TitledCardHarness get closingCard => card('dash-closing');
-  TitledCardHarness get balancesCard => card('dash-balances');
   TitledCardHarness get unpostedCard => card('dash-unposted');
   TitledCardHarness get vatCard => card('dash-vat');
   TitledCardHarness get favouritesCard => card('dash-favourites');
@@ -81,6 +80,10 @@ class DashboardPageHarness extends Harness {
       closingCard.byKey(WidgetHarness.kind, Key('month-$period'));
 
   // ---- balances -----------------------------------------------------------
+
+  /// «Ключові залишки»: the title and the cards of money and debts under it.
+  WidgetHarness get balancesCard =>
+      byKey(WidgetHarness.kind, const Key('dash-balances'));
 
   /// The tile with [key] (`balance-money`, `-receivables`, `-payables`).
   BalanceTileHarness tile(String key) =>

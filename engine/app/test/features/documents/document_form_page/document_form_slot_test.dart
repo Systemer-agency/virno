@@ -30,7 +30,7 @@ DocumentExtension _ext(String name) => DocumentExtension(
     DocumentMenuEntry(
       id: 'menu-$name',
       label: 'Пункт $name',
-      icon: Icons.extension_outlined,
+      icon: DsIcons.module,
       onPressed: () {},
     ),
   ],

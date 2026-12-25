@@ -48,18 +48,19 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "OFL-1.1"
 
-# --- Font: Inter Tight (the headings of the theme «virno») ---
-# Static weights cut from google/fonts ofl/intertight/InterTight[wght].ttf, a
-# subset, the line metrics of Liberation Sans (a Modified Version under the
-# OFL; the font has no Reserved Font Name). The licence text is next to it.
-# Comes after the Liberation annotation: the last match wins.
+# --- Font: Virno Sans (the interface of the client) ---
+# Static weights of IBM Plex Sans (npm @ibm/plex-sans 2.0.0), a subset with the
+# line metrics of Liberation Sans (engine/app/tool/ui_fonts.py): a Modified
+# Version under the OFL, renamed because «Plex» is a Reserved Font Name. The
+# licence text is next to it. Comes after the Liberation annotation: the last
+# match wins.
 [[annotations]]
 path = [
-  "engine/app/assets/fonts/InterTight-*.ttf",
-  "engine/app/assets/fonts/LICENSE-OFL-InterTight.txt",
+  "engine/app/assets/fonts/VirnoSans-*.ttf",
+  "engine/app/assets/fonts/LICENSE-OFL-VirnoSans.txt",
 ]
 precedence = "override"
-SPDX-FileCopyrightText = "2022 The Inter Project Authors"
+SPDX-FileCopyrightText = "2017 IBM Corp."
 SPDX-License-Identifier = "OFL-1.1"
 
 # --- Flutter desktop runners and platform build files ------------------------

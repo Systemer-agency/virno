@@ -5,7 +5,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../actions/app_commands.dart';
+import '../../icons/ds_icons.dart';
 import '../busy_button/busy_button.dart';
+import '../key_label/key_label.dart';
 
 /// The «Сформувати (Ctrl+Enter)» button of a report or form: filled, ▶, with a
 /// spinner while [busy]. `AppCommands.withKey` adds the key to [label], except
@@ -34,7 +36,7 @@ class GenerateButton extends StatelessWidget {
     key: _key,
     busy: busy,
     onPressed: onPressed,
-    icon: Icons.play_arrow,
-    label: Text(AppCommands.withKey(context, label, shortcut)),
+    icon: DsIcons.play,
+    label: KeyLabel(AppCommands.withKey(context, label, shortcut)),
   );
 }

@@ -8,6 +8,7 @@ import 'package:oblik/core/providers.dart';
 import 'package:oblik/core/storage/key_value_store.dart';
 import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/dense_table/dense_table.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/input_mode/input_mode.dart';
 
 import '../../../harness_core/harness.dart';
@@ -30,7 +31,7 @@ List<GridColumn<_Doc>> _columns() => [
     label: '',
     title: 'Стан',
     value: (_) => '',
-    builder: (_, _) => const Icon(Icons.check, size: 14),
+    builder: (_, _) => const Icon(DsIcons.tick, size: 14),
   ),
   GridColumn(
     role: ColumnRole.date,

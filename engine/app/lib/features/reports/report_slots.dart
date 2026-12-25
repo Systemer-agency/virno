@@ -7,6 +7,7 @@ import '../../core/models/report_variant.dart';
 import '../../core/modules/active_modules.dart';
 import '../../core/modules/slot.dart';
 import '../../core/ui/actions/app_action.dart';
+import '../../core/ui/ds/ds.dart';
 import '../../shell/routes.dart';
 import 'report_table.dart' show ReportCellRef;
 
@@ -143,7 +144,7 @@ class ReportEntry {
         group: group,
         code: r.code,
         location: AppRoutes.report(r.code),
-        icon: Icons.table_chart_outlined,
+        icon: DsIcons.report,
         report: r,
       );
 

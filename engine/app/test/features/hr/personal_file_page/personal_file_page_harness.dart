@@ -46,8 +46,7 @@ class PersonalFilePageHarness extends Harness {
 
   Future<void> showTab(String name) => tab(name).tap();
 
-  /// The file's «На дату»: at the end of the tab strip, or above the tabs on a
-  /// phone.
+  /// The file's «На дату», above its tabs.
   FieldHarness get dateField => field('date');
 
   /// The commands of the title bar: «Історія змін», «Кадровий журнал»,

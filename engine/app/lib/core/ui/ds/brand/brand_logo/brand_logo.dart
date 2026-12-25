@@ -1,66 +1,54 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../tokens/ds_colors.dart';
-
+import '../../tokens/ds_tokens.dart';
 import '../brand_outlines.dart';
 
-/// The virno logo: the word «virno» with a long check mark in place of the
-/// letter «v», in one colour, [height] high; its width follows the proportions
-/// of the logo, which is never stretched. It marks the program in every theme
-/// (it is a mark, not a theme): the side menu, the login screen, «Про
-/// програму».
+/// The logo of virno: the lowercase word whose first letter is the check mark,
+/// [height] high; its width follows the proportions of the logo, which is never
+/// stretched, tilted or framed. The check mark is green and the letters are ink;
+/// on the side panel ([onPanel]) they take the colours of the panel. A screen
+/// reader reads it as «virno».
 ///
-/// The theme sets the colour: the brand colour of the menu
-/// (`DsColors.navBrand`), white on the fir menu of «virno». On a surface
-/// ([colorOnSurface]) «virno» paints it fir (`surfaceBrand`); in the other
-/// themes the colour of the menu stays where it is legible, else the logo takes
-/// the text colour of the theme. A screen reader reads it as «virno».
+/// With [writes] the word stands there from the first frame and the check mark
+/// is written after it, once ([DsDuration.check]): the login, the first start.
 ///
-/// [BrandLogo.mark] is the check mark alone, for the narrow menu, where the
-/// whole word would be too small to read.
+/// [BrandLogo.mark] is the check mark alone, for the narrow panel, where the
+/// whole word would be less than the 72 px the brand book allows.
 class BrandLogo extends StatelessWidget {
-  const BrandLogo({super.key, this.height = minHeight, this.color})
-    : markOnly = false;
+  const BrandLogo({
+    super.key,
+    this.height = panelHeight,
+    this.onPanel = false,
+    this.writes = false,
+  }) : markOnly = false;
 
-  const BrandLogo.mark({super.key, this.height = compactHeight, this.color})
-    : markOnly = true;
+  const BrandLogo.mark({
+    super.key,
+    this.height = markHeight,
+    this.onPanel = false,
+    this.writes = false,
+  }) : markOnly = true;
 
-  /// The height of the logo on screen: the check mark fills it and rises above
-  /// the letters, and the word is 78 px wide (the brand book allows no less
-  /// than 72).
-  static const double minHeight = 24;
+  /// The height of the logo in the side panel: the word is 87 px wide.
+  static const double panelHeight = 35;
 
-  /// The height of the check mark in the narrow icon panel.
-  static const double compactHeight = 22;
+  /// The height of the check mark in the narrow panel.
+  static const double markHeight = 26;
 
   /// The name a screen reader says.
   static const name = 'virno';
 
   final double height;
 
-  /// The colour of the logo. If `null`, [colorOnSurface] is used.
-  final Color? color;
+  /// Whether the logo stands on the side panel or another surface of its colour.
+  final bool onPanel;
+
+  /// Whether the check mark is written when the logo appears.
+  final bool writes;
 
   /// Whether only the check mark is drawn ([BrandLogo.mark]).
   final bool markOnly;
-
-  /// The colour of the logo on a surface of the [context] theme (the login
-  /// card, a dialog): that of the theme (`DsColors.surfaceBrand`), else the
-  /// menu's brand colour where it is legible on the surface (3 : 1, as for a
-  /// graphic), else the surface text colour. Otherwise the white mark of the
-  /// navy menu in «Скарбниця» would vanish on a white card.
-  static Color colorOnSurface(BuildContext context) {
-    final colors = DsColors.of(context);
-    if (colors.surfaceBrand case final own?) return own;
-    final brand = colors.navBrand;
-    final scheme = Theme.of(context).colorScheme;
-    final a = brand.computeLuminance();
-    final b = scheme.surface.computeLuminance();
-    final ratio = (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
-    return ratio >= 3 ? brand : scheme.onSurface;
-  }
 
   /// The width of a logo [height] high.
   static double widthOf(double height) =>
@@ -70,58 +58,92 @@ class BrandLogo extends StatelessWidget {
   static double markWidthOf(double height) =>
       height * BrandOutlines.tickBox.width / BrandOutlines.tickBox.height;
 
-  static final _letters = BrandOutlines.pathOf(BrandOutlines.letters);
-  static final _tick = BrandOutlines.pathOf(BrandOutlines.tick);
-
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: name,
-    image: true,
-    child: ExcludeSemantics(
-      child: SizedBox(
-        width: markOnly ? markWidthOf(height) : widthOf(height),
-        height: height,
-        child: CustomPaint(
-          painter: BrandLogoPainter(
-            color ?? colorOnSurface(context),
-            markOnly: markOnly,
-          ),
+  Widget build(BuildContext context) {
+    final colors = DsColors.of(context);
+    Widget logo(double written) => CustomPaint(
+      painter: BrandLogoPainter(
+        letters: onPanel
+            ? colors.navBrand
+            : Theme.of(context).colorScheme.onSurface,
+        check: onPanel ? colors.navCheck : colors.check,
+        markOnly: markOnly,
+        written: written,
+      ),
+    );
+    return Semantics(
+      label: name,
+      image: true,
+      child: ExcludeSemantics(
+        child: SizedBox(
+          width: markOnly ? markWidthOf(height) : widthOf(height),
+          height: height,
+          child: writes
+              ? TweenAnimationBuilder<double>(
+                  tween: Tween(
+                    begin: DsMotion.reduced(context) ? 1 : 0,
+                    end: 1,
+                  ),
+                  duration: DsMotion.of(context, DsDuration.check),
+                  curve: DsMotion.check,
+                  builder: (context, written, _) => logo(written),
+                )
+              : logo(1),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-/// Paints [BrandLogo] in [color] over its whole box.
+/// Paints [BrandLogo] over its whole box: the [letters], and the [check] mark as
+/// far as it is [written].
 class BrandLogoPainter extends CustomPainter {
-  const BrandLogoPainter(this.color, {this.markOnly = false});
+  const BrandLogoPainter({
+    required this.letters,
+    required this.check,
+    this.markOnly = false,
+    this.written = 1,
+  });
 
-  /// The colour the logo is painted in.
-  final Color color;
+  final Color letters;
+  final Color check;
 
   /// Whether the check mark alone fills the box.
   final bool markOnly;
 
+  /// How much of the check mark is there, 0…1, from the left.
+  final double written;
+
+  static final _letters = BrandOutlines.pathOf(BrandOutlines.letters);
+  static final _tick = BrandOutlines.pathOf(BrandOutlines.tick);
+
   @override
   void paint(Canvas canvas, Size size) {
-    final ink = Paint()..color = color;
+    const box = BrandOutlines.tickBox;
     canvas.save();
     if (markOnly) {
-      const box = BrandOutlines.tickBox;
       canvas
         ..scale(size.height / box.height)
         ..translate(-box.left, -box.top);
     } else {
       canvas
         ..scale(size.height / BrandOutlines.logoSize.height)
-        ..drawPath(BrandLogo._letters, ink);
+        ..drawPath(_letters, Paint()..color = letters);
+    }
+    if (written < 1) {
+      canvas.clipRect(
+        Rect.fromLTWH(box.left, box.top, box.width * written, box.height),
+      );
     }
     canvas
-      ..drawPath(BrandLogo._tick, ink)
+      ..drawPath(_tick, Paint()..color = check)
       ..restore();
   }
 
   @override
   bool shouldRepaint(BrandLogoPainter old) =>
-      old.color != color || old.markOnly != markOnly;
+      old.letters != letters ||
+      old.check != check ||
+      old.markOnly != markOnly ||
+      old.written != written;
 }

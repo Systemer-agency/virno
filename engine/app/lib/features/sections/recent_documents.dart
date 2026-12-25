@@ -75,7 +75,7 @@ const recentIdsMax = 100;
 
 /// A type name the columns «Вид» and «Контрагент» keep readable in a narrow
 /// block.
-const _readableName = 'Реалізація товарів';
+const _readableName = 'Реалізація товарів і послуг';
 
 /// The latest documents of the given [types] of an organization, newest first;
 /// a double click or Enter opens the document. Follows server changes of
@@ -219,7 +219,7 @@ class RecentDocumentsTable extends ConsumerWidget {
             ActionMenuEntry(
               id: 'recent-open',
               label: 'Відкрити',
-              icon: Icons.open_in_new,
+              icon: DsIcons.open,
               onPressed: () => unawaited(_open(context, ref, d)),
             ),
             for (final (i, e) in copy.indexed)

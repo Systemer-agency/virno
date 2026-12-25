@@ -152,7 +152,7 @@ class ApiDocsFrame extends ConsumerStatefulWidget {
     if (overview != null) {
       final style = DefaultTextStyle.of(context).style
           .merge(DsText.body(context))
-          .copyWith(fontWeight: DsFontWeight.medium);
+          .copyWith(fontWeight: DsFontWeight.strong);
       final scaler = MediaQuery.textScalerOf(context);
       final direction = Directionality.of(context);
       for (final name in [
@@ -461,7 +461,7 @@ class _ApiDocsFrameState extends ConsumerState<ApiDocsFrame> {
             : widget.parentLabel,
         _escapeKey,
       ),
-      icon: Icons.arrow_back,
+      icon: DsIcons.arrowLeft,
       onPressed: _back,
     );
     final page = PageFrame(
@@ -533,8 +533,8 @@ class _ApiDocsFrameState extends ConsumerState<ApiDocsFrame> {
                                 key: const Key('api-docs-contents'),
                                 tooltip: showContents ? 'До сторінки' : 'Зміст',
                                 icon: showContents
-                                    ? Icons.article_outlined
-                                    : Icons.toc,
+                                    ? DsIcons.doc
+                                    : DsIcons.contents,
                                 onPressed: () => setState(
                                   () => _contentsOpen = !showContents,
                                 ),

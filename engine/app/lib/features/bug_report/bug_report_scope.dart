@@ -407,7 +407,7 @@ class _BugReportScopeState extends ConsumerState<BugReportScope> {
               'Повідомити про проблему',
               BugReportScope.activator,
             ),
-            icon: Icons.bug_report_outlined,
+            icon: DsIcons.bug,
             // Kept out of the Tab order: it is outside the dialog, so Tab from
             // the last control of a modal dialog would go to it and the dialog
             // would take the focus back onto nothing, losing one Tab on every

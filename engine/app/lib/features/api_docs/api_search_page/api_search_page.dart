@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/async_view/async_view.dart';
+import '../../../core/ui/ds/ds.dart';
 import '../api_docs_frame/api_docs_frame.dart';
 import '../api_docs_routes.dart';
 
@@ -19,7 +20,7 @@ class ApiSearchPage extends StatelessWidget {
     initialQuery: query,
     searchFirst: true,
     child: const EmptyState(
-      icon: Icons.search,
+      icon: DsIcons.search,
       message:
           'Наберіть слова: назву методу (doc.post), документа («податкова '
           'накладна»), довідника, звіту (ОСВ), форми ДПС чи завдання '

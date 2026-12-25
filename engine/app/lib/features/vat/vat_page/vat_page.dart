@@ -22,11 +22,11 @@ import 'vat_deadlines_view.dart';
 
 /// Tabs of the VAT section; the wire names are used in `/vat?tab=…`.
 enum VatTab {
-  registry('Реєстр ПН', Icons.receipt_long_outlined),
-  deadlines('Строки реєстрації', Icons.event_outlined),
-  sea('Рахунок СЕА ПДВ', Icons.account_balance_wallet_outlined),
-  declaration('Декларація', Icons.description_outlined),
-  dataTable('Таблиця даних', Icons.dataset_outlined);
+  registry('Реєстр ПН', DsIcons.receipt),
+  deadlines('Строки реєстрації', DsIcons.calendar),
+  sea('Рахунок СЕА ПДВ', DsIcons.wallet),
+  declaration('Декларація', DsIcons.doc),
+  dataTable('Таблиця даних', DsIcons.table);
 
   const VatTab(this.label, this.icon);
 
@@ -95,7 +95,7 @@ class _VatPageState extends ConsumerState<VatPage> {
               final id = o?.id;
               if (id == null) {
                 return const EmptyState(
-                  icon: Icons.domain_disabled_outlined,
+                  icon: DsIcons.companyOff,
                   message:
                       'Немає організацій. Створіть організацію в довідниках.',
                 );
@@ -103,7 +103,7 @@ class _VatPageState extends ConsumerState<VatPage> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AppTabBar(
+                  AppTabBar.page(
                     tabs: [
                       for (final t in VatTab.values)
                         AppTab(
@@ -141,7 +141,7 @@ class _VatPageState extends ConsumerState<VatPage> {
           AppAction(
             id: 'importIncoming',
             label: 'Імпорт вхідних ПН і РК (XML)',
-            icon: Icons.upload_file_outlined,
+            icon: DsIcons.upload,
             primary: true,
             run: () async {
               await _importIncoming(context, ref, org);

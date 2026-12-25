@@ -607,8 +607,9 @@ void main() {
         table.cell(10, 'Донар. ЄСВ').text,
         matches(RegExp(r'^18.790,64$')),
       );
-      // The table takes the whole width of the window.
-      expect(table.rect.right, size.width);
+      // The table takes the whole width of the page: its sheet lies at the
+      // margins of a page.
+      expect(table.rect.right, size.width - GridSheet.underToolbar.right);
     }
     // A wide window shows every column in order, without scrolling.
     expect(page.months.scrollsHorizontally, isFalse);

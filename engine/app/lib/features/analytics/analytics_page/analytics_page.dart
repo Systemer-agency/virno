@@ -138,7 +138,7 @@ class _AnalyticTypesViewState extends ConsumerState<AnalyticTypesView> {
           AppAction(
             id: 'create',
             label: 'Створити вид',
-            icon: Icons.add,
+            icon: DsIcons.add,
             primary: true,
             shortcut: AppCommands.create,
             hint:
@@ -152,7 +152,7 @@ class _AnalyticTypesViewState extends ConsumerState<AnalyticTypesView> {
           AppAction(
             id: 'open',
             label: 'Значення',
-            icon: Icons.list_alt_outlined,
+            icon: DsIcons.journal,
             shortcut: AppCommands.open,
             enabled: t != null,
             disabledReason: t == null ? 'Немає вибраного виду' : null,
@@ -165,7 +165,7 @@ class _AnalyticTypesViewState extends ConsumerState<AnalyticTypesView> {
           AppAction(
             id: 'card',
             label: 'Картка виду',
-            icon: Icons.edit_outlined,
+            icon: DsIcons.edit,
             enabled: t != null,
             disabledReason: t == null ? 'Немає вибраного виду' : null,
             run: () async {
@@ -250,7 +250,7 @@ class _AnalyticsRulesViewState extends ConsumerState<AnalyticsRulesView> {
       AppAction(
         id: 'open',
         label: 'Змінити з дати',
-        icon: Icons.edit_calendar_outlined,
+        icon: DsIcons.calendarEdit,
         primary: true,
         shortcut: AppCommands.open,
         enabled: ready,
@@ -261,7 +261,7 @@ class _AnalyticsRulesViewState extends ConsumerState<AnalyticsRulesView> {
       AppAction(
         id: 'markDeletion',
         label: 'Вимкнути з дати',
-        icon: Icons.event_busy_outlined,
+        icon: DsIcons.calendarOff,
         shortcut: AppCommands.markDeletion,
         destructive: true,
         enabled: ready && on,
@@ -272,7 +272,7 @@ class _AnalyticsRulesViewState extends ConsumerState<AnalyticsRulesView> {
       AppAction(
         id: 'refresh',
         label: 'Оновити',
-        icon: Icons.refresh,
+        icon: DsIcons.refresh,
         shortcut: AppCommands.refresh,
         run: () async {
           ref

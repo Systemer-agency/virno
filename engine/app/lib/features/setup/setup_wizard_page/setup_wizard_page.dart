@@ -925,8 +925,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
       if (_step == SetupStep.balances && tabs != null && at >= 0) {
         tabs.index = at;
       }
-      // The tab just opened builds its rows while its page slides in: the field
-      // is looked for a few frames.
+      // The tab just opened builds its rows in its first frames: the field is
+      // looked for a few frames.
       var frames = 0;
       void focusField(Duration _) {
         if (!mounted || _index != step) return;
@@ -1188,7 +1188,6 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
   /// and the step's fields are separate groups: Enter / Tab go through the
   /// fields of the step and then to «Далі», not to the step beside the field.
   Widget _stepList(List<SetupStep> steps) {
-    final theme = Theme.of(context);
     return Builder(
       // The steps wait while «Створити» runs.
       builder: (context) {
@@ -1206,20 +1205,15 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                     key: Key('setup-step-${s.name}'),
                     dense: true,
                     selected: i == _index,
-                    leading: CircleAvatar(
-                      radius: 12,
-                      backgroundColor: i < _index
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.surfaceContainerHighest,
-                      child: i < _index
-                          ? Icon(
-                              Icons.check,
-                              size: 14,
-                              color: theme.colorScheme.onPrimary,
-                            )
-                          : Text('${i + 1}', style: theme.textTheme.labelSmall),
+                    leading: _StepNumber(
+                      number: i + 1,
+                      done: i < _index,
+                      current: i == _index,
                     ),
-                    title: Text(s.label),
+                    title: Text(
+                      s.label,
+                      style: i == _index ? DsText.strong(context) : null,
+                    ),
                     // Always a callback: a step is a button in the semantics
                     // tree even while an action runs. A tile without one is a
                     // plain node, and the web engine would drop the identifier
@@ -1253,7 +1247,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                 AppTab(
                   '${i + 1}. ${s.label}',
                   key: Key('setup-step-${s.name}'),
-                  icon: i < _index ? Icons.check : null,
+                  icon: i < _index ? DsIcons.tick : null,
                 ),
             ],
             selected: _index,
@@ -1281,7 +1275,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                   DsSpace.lg,
                   DsSpace.md,
                 )
-              : const EdgeInsets.fromLTRB(24, 16, 24, 12),
+              : DsPage.body,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1290,12 +1284,24 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     'Продовжено збережену чернетку майстра.',
-                    style: TextStyle(color: theme.colorScheme.primary),
+                    style: DsText.muted(context),
                   ),
                 ),
               Expanded(
-                child: Focus(focusNode: _stepFocus, child: _stepBody()),
+                child: phone
+                    ? Focus(focusNode: _stepFocus, child: _stepBody())
+                    : Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: Padding(
+                          padding: const EdgeInsets.all(DsSpace.xl),
+                          child: Focus(
+                            focusNode: _stepFocus,
+                            child: _stepBody(),
+                          ),
+                        ),
+                      ),
               ),
+              if (!phone) const SizedBox(height: DsSpace.lg),
               // Why «Далі» / «Створити» refused, the warnings
               // of the step and the answer of the server:
               // `status:setup-errors`, `status:setup-warnings`,
@@ -1449,7 +1455,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
       AppAction(
         id: 'create',
         label: 'Створити',
-        icon: Icons.check,
+        icon: DsIcons.tick,
         primary: true,
         shortcut: AppCommands.submit,
         run: () async {
@@ -1479,4 +1485,45 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
       },
     ),
   ];
+}
+
+/// The number of a step of the wizard: of ink on the step at work, with a line
+/// round the steps to come; a step gone through has a tick instead of it.
+class _StepNumber extends StatelessWidget {
+  const _StepNumber({
+    required this.number,
+    required this.done,
+    required this.current,
+  });
+
+  final int number;
+  final bool done;
+  final bool current;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = current ? scheme.onPrimary : scheme.onSurfaceVariant;
+    return SizedBox.square(
+      dimension: DsWorkspace.signalNumberMin,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: current ? scheme.primary : null,
+          border: Border.all(color: current ? scheme.primary : scheme.outline),
+          borderRadius: BorderRadius.circular(
+            DsShape.of(context).radiusControl,
+          ),
+        ),
+        child: Center(
+          child: done
+              ? Icon(DsIcons.tick, size: DsSize.iconSm, color: ink)
+              : Text(
+                  '$number',
+                  style: DsText.caption(context)
+                      .copyWith(color: ink, fontWeight: DsFontWeight.strong),
+                ),
+        ),
+      ),
+    );
+  }
 }

@@ -154,7 +154,7 @@ class RegFilingStrip extends ConsumerWidget {
     return NoticeBanner(
       key: const Key('regforms-filing-strip'),
       tone: filing.kind.tone,
-      icon: filing.isFiled ? Icons.verified_outlined : Icons.outbox_outlined,
+      icon: filing.isFiled ? DsIcons.stamp : DsIcons.outbox,
       strip: true,
       text: _text,
       actions: [
@@ -162,14 +162,14 @@ class RegFilingStrip extends ConsumerWidget {
           TextButton.icon(
             key: const Key('regforms-filing-unmark'),
             onPressed: () => unawaited(_unmark(context, ref)),
-            icon: const Icon(Icons.undo),
+            icon: const Icon(DsIcons.undo),
             label: const Text('Зняти позначку'),
           )
         else if (showMark)
           TextButton.icon(
             key: const Key('regforms-filing-mark'),
             onPressed: () => unawaited(_mark(context, ref)),
-            icon: const Icon(Icons.task_alt),
+            icon: const Icon(DsIcons.check),
             label: Text(
               document != null ? 'Позначити поданою…' : 'Позначити поданим…',
             ),

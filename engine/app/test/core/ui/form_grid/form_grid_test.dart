@@ -211,6 +211,10 @@ Future<FormBodyHarness> _pumpBody(
   return ScreenHarness(tester).first(FormBodyHarness.kind);
 }
 
+/// The least width of a form of [columns] columns of groups.
+double _columnsFrom(int columns) =>
+    columns * DsForm.columnMinWidth + (columns - 1) * DsForm.columnGap;
+
 void main() {
   group('body', () {
     testWidgets('while the fields fit, the table parts take the rest of '
@@ -610,7 +614,11 @@ void main() {
 
     test('a multi-line text takes the whole row of its column', () {
       expect(of(_f('x', FieldKind.text)), FormSpan.row);
-      for (final width in <double>[504, 1031, 2600]) {
+      for (final width in [
+        DsForm.columnMinWidth,
+        _columnsFrom(2) - 1,
+        2600.0,
+      ]) {
         final p = FormLayoutPolicy.plan(
           _plain([
             [_f('a', FieldKind.date), _f('t', FieldKind.text)],
@@ -633,7 +641,7 @@ void main() {
           ],
           [_f('s', FieldKind.string)],
         ]),
-        1031,
+        _columnsFrom(2) - 1,
       );
       expect(p.tracks, 6);
       // The reference takes the free tracks, 2 → 4, while the date and the
@@ -675,6 +683,26 @@ void main() {
         DsForm.spanM + 1,
       );
     });
+
+    // «Базовий місяць індексації» of the card of an employee and «Дата звіту
+    // (акта) контрагента» were cut by the button of the calendar.
+    test('the button inside a field takes its room from the label', () {
+      int tracks(FieldKind kind, double label) => _rowTracks(
+        FormLayoutPolicy.plan(
+          _plain([
+            [_f('x', kind)],
+          ]),
+          DsForm.columnMinWidth,
+          label: (_, {required checkbox}) => label,
+        ),
+      ).single.single;
+
+      const fits = DsForm.track - DsForm.labelChrome;
+      expect(tracks(FieldKind.decimal, fits), DsForm.spanS);
+      expect(tracks(FieldKind.date, fits), DsForm.spanM);
+      expect(tracks(FieldKind.period, fits), DsForm.spanM);
+      expect(tracks(FieldKind.date, fits - DsForm.labelButton), DsForm.spanS);
+    });
   });
 
   group('columns', () {
@@ -706,18 +734,16 @@ void main() {
       }
     });
 
-    test('1 column below 1032 px, 2 from 1032, 3 from 1560, 4 from 2088 '
-        'and never more', () {
+    test('a column more as soon as one more of the least width fits, up to '
+        'four', () {
       int at(double width) =>
           FormLayoutPolicy.plan(groups, width).columns.length;
-      expect(at(504), 1);
-      expect(at(1031), 1);
-      expect(at(1032), 2);
-      expect(at(1559), 2);
-      expect(at(1560), 3);
-      expect(at(2087), 3);
-      expect(at(2088), 4);
-      expect(at(3840), 4);
+      expect(at(DsForm.columnMinWidth), 1);
+      for (var n = 2; n <= DsForm.maxColumns; n++) {
+        expect(at(_columnsFrom(n) - 1), n - 1);
+        expect(at(_columnsFrom(n)), n);
+      }
+      expect(at(3840), DsForm.maxColumns);
       // wider: the four columns get more tracks, not wider fields
       expect(FormLayoutPolicy.plan(groups, 3600).tracks, 5);
     });
@@ -738,7 +764,7 @@ void main() {
       }
     });
 
-    test('narrow: below 504 px one column of two tracks — short fields two '
+    test('narrow: below the least column one column of two tracks — short fields two '
         'in a row, the rest the whole row', () {
       final p = FormLayoutPolicy.plan(
         _plain([
@@ -803,17 +829,18 @@ void main() {
     });
 
     test('a type without groups flows into columns only when a column gets '
-        'at least 3 rows', () {
+        'at least 5 rows', () {
       List<List<FormGridGroup>> of(int n) => [
         _plain([
           [for (var i = 0; i < n; i++) _f('f$i', FieldKind.text)],
         ]),
       ];
-      // 1032 px: two columns are possible; 5 rows give one 3 and one 2
-      expect(FormLayoutPolicy.plan(of(5).single, 1032).columns, hasLength(1));
-      final p = FormLayoutPolicy.plan(of(6).single, 1032);
+      // Two columns are possible; 9 rows give one 5 and one 4.
+      final width = _columnsFrom(2);
+      expect(FormLayoutPolicy.plan(of(9).single, width).columns, hasLength(1));
+      final p = FormLayoutPolicy.plan(of(10).single, width);
       expect(p.columns, hasLength(2));
-      expect(_order(p), [for (var i = 0; i < 6; i++) 'f$i']);
+      expect(_order(p), [for (var i = 0; i < 10; i++) 'f$i']);
     });
 
     test('the order of the fields is the order of the model, group by '
@@ -858,9 +885,14 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('nothing overflows at 240, 332, 504, 1032, 1560, 2088 and '
-        '3840 px', (tester) async {
-      for (final width in <double>[240, 332, 504, 1032, 1560, 2088, 3840]) {
+    testWidgets('nothing overflows from 240 to 3840 px, at every width that '
+        'adds a column too', (tester) async {
+      for (final width in [
+        240.0,
+        332.0,
+        for (var n = 1; n <= DsForm.maxColumns; n++) _columnsFrom(n),
+        3840.0,
+      ]) {
         await _pump(tester, width, _groups(_fields, values: {'person': 'x'}));
         expect(tester.takeException(), isNull, reason: 'width $width');
       }

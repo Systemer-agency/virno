@@ -189,7 +189,7 @@ class _NormCardPageState extends ConsumerState<NormCardPage> {
       AppAction(
         id: 'create',
         label: 'Нова версія',
-        icon: Icons.add,
+        icon: DsIcons.add,
         shortcut: AppCommands.create,
         primary: true,
         enabled: _norm.canSet,
@@ -208,7 +208,7 @@ class _NormCardPageState extends ConsumerState<NormCardPage> {
         AppAction(
           id: 'withdraw',
           label: 'Вилучити свою',
-          icon: Icons.delete_outline,
+          icon: DsIcons.delete,
           shortcut: AppCommands.markDeletion,
           destructive: true,
           enabled: withdraw.enabled,
@@ -219,7 +219,7 @@ class _NormCardPageState extends ConsumerState<NormCardPage> {
         AppAction(
           id: 'acceptBuiltin',
           label: 'Прийняти вбудовану',
-          icon: Icons.restore,
+          icon: DsIcons.history,
           enabled: accept.enabled,
           disabledReason: accept.reason,
           run: () => _acceptBuiltin(selected!),
@@ -228,7 +228,7 @@ class _NormCardPageState extends ConsumerState<NormCardPage> {
         AppAction(
           id: 'compare',
           label: 'Порівняти з попередньою',
-          icon: Icons.compare_arrows,
+          icon: DsIcons.compare,
           run: () => _compare(selected),
         ),
     ];
@@ -250,7 +250,7 @@ class _NormCardPageState extends ConsumerState<NormCardPage> {
           data: (_) => const EmptyState(
             key: Key('norm-card-missing'),
             message: 'Такої норми в програмі немає',
-            icon: Icons.search_off,
+            icon: DsIcons.searchOff,
           ),
         ),
       );
@@ -330,7 +330,7 @@ class _NormCardPageState extends ConsumerState<NormCardPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppTabBar(
+            AppTabBar.page(
               tabs: [
                 AppTab(
                   'Історія версій',

@@ -130,6 +130,8 @@ void main() {
     );
     final page = app.harness(VacationSchedulePageHarness.kind);
     expect(app.screen, showsText('Графік відпусток на 2026 рік'));
+    // A year has no thousands: «2026», not «2 026».
+    expect(page.yearField.text, '2026');
     expect(
       rpc.lastParams('report.run')['code'],
       'hr.vacation_schedule_progress',

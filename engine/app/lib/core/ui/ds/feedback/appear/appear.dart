@@ -140,8 +140,14 @@ class DsAppearState extends State<DsAppear>
         opacity: _curve,
         child: IgnorePointer(
           ignoring: leaving,
-          child: ExcludeFocus(
-            excluding: leaving,
+          // While it comes in, Tab passes it by: the strip is cut then, and its
+          // buttons would lie over the first field under it.
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            descendantsAreFocusable: !leaving,
+            descendantsAreTraversable: !isMoving,
             child: ExcludeSemantics(
               excluding: leaving,
               child: _shown ?? const SizedBox.shrink(),

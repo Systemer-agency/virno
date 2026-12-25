@@ -130,10 +130,6 @@ void main() {
         );
         final list = screen.single(RefSuggestListHarness.kind);
         expect(list.fill, variant.spec.colors.overlay);
-        if (variant.spec.shape.flatOverlays &&
-            variant.spec.shape.elevationMenu == 0) {
-          expect(list.fill, isNot(variant.spec.scheme.surface));
-        }
       },
     );
   }

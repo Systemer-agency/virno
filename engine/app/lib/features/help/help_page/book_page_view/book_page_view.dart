@@ -406,7 +406,7 @@ class BookPageViewState extends ConsumerState<BookPageView>
       return frame(
         EmptyState(
           key: const Key('book-page-signed-out'),
-          icon: Icons.lock_outline,
+          icon: DsIcons.lock,
           message: bookSignedOutMessage,
           action: FilledButton(
             key: const Key('book-page-sign-in'),
@@ -518,7 +518,7 @@ class BookPageViewState extends ConsumerState<BookPageView>
             key: Key('book-copy-${h.anchor}'),
             onActivate: copy,
             child: ToolbarIconButton(
-              icon: Icons.content_copy,
+              icon: DsIcons.copy,
               tooltip: AppCommands.withKey(context, label, helpCopySectionKey),
               dense: true,
               inTabOrder: false,

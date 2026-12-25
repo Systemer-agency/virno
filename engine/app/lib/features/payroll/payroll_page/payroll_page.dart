@@ -176,7 +176,7 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
           AppAction(
             id: 'calculate',
             label: 'Розрахувати за ${period.label.toLowerCase()}',
-            icon: Icons.calculate_outlined,
+            icon: DsIcons.calculator,
             shortcut: AppCommands.submit,
             primary: true,
             enabled: orgId != null,
@@ -194,7 +194,7 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
               onRetry: () => ref.invalidate(organizationsProvider),
               data: (o) => o?.id == null
                   ? const EmptyState(
-                      icon: Icons.domain_disabled_outlined,
+                      icon: DsIcons.companyOff,
                       message: 'Немає організацій. Створіть організацію в довідниках.',
                     )
                   : _body(context, o!.id!, period),
@@ -211,7 +211,7 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
       children: [
         const _ActionBusyBar(),
         _AccrualsStrip(org: org, period: period),
-        AppTabBar(
+        AppTabBar.page(
           tabs: [
             for (final t in PayrollTab.values)
               AppTab(t.label, key: Key('payroll-tab-${t.name}')),
@@ -330,7 +330,7 @@ class _PeriodReport extends ConsumerWidget {
     final key = (org: org, period: period, code: code);
     final value = ref.watch(payrollReportProvider(key));
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: DsPage.body,
       child: AsyncView<FormedReport>(
         value: value,
         onRetry: () => ref.invalidate(payrollReportProvider(key)),
@@ -364,14 +364,14 @@ class _PayslipsViewState extends ConsumerState<_PayslipsView> {
     final employeesKey = (org: widget.org, period: widget.period);
     final employees = ref.watch(employeesProvider(employeesKey));
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: DsPage.body,
       child: AsyncView<List<PayrollEmployee>>(
         value: employees,
         onRetry: () => ref.invalidate(employeesProvider(employeesKey)),
         data: (list) {
           if (list.isEmpty) {
             return const EmptyState(
-              icon: Icons.badge_outlined,
+              icon: DsIcons.badge,
               message: 'У цьому місяці працівників немає',
             );
           }

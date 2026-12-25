@@ -69,7 +69,7 @@ class CreateSheet extends StatelessWidget {
             _SheetRow(
               key: const Key('ws-create-all'),
               semanticsId: 'action:ws-create-all',
-              icon: Icons.list_alt_outlined,
+              icon: DsIcons.journal,
               label: 'Усі види документів…',
               autofocus: actions.isEmpty,
               onTap: () =>
@@ -136,7 +136,7 @@ class _SheetRow extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    Icons.chevron_right,
+                    DsIcons.chevronRight,
                     size: DsSize.iconLg,
                     color: scheme.onSurfaceVariant,
                   ),

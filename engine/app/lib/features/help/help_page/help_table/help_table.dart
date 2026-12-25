@@ -151,10 +151,9 @@ class _CopyButton extends StatelessWidget {
     final shape = DsShape.ofTheme(theme);
     return Material(
       color: theme.colorScheme.surfaceContainerLowest,
-      elevation: shape.elevationDialog,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(shape.radiusControl),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
+        side: shape.overlaySide(theme.colorScheme),
       ),
       // For the mouse and the finger only: the keyboard of the page walks
       // its links, not a button per table.
@@ -162,7 +161,7 @@ class _CopyButton extends StatelessWidget {
         child: TextButton.icon(
           key: const Key('help-table-copy'),
           onPressed: onPressed,
-          icon: const Icon(Icons.content_copy),
+          icon: const Icon(DsIcons.copy),
           label: const Text('Копіювати таблицю'),
         ),
       ),

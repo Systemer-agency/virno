@@ -218,8 +218,30 @@ void main() {
         ),
       );
       final state = ScreenHarness(tester).first(EmptyStateHarness.kind);
-      expect(state.messageRect.center.dy, greaterThan(300));
-      expect(state.messageRect.center.dy, lessThan(330));
+      final mark = state.mark!.rect;
+      expect(mark.bottom, lessThan(state.messageRect.top));
+      expect((mark.top + state.messageRect.bottom) / 2, closeTo(300, 1));
+    });
+
+    testWidgets('of a table: with the pictogram where the body has the room, '
+        'one line where it is low', (tester) async {
+      Future<EmptyStateHarness> body(double height) async {
+        await _pump(
+          tester,
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              height: height,
+              child: const EmptyState(message: 'Немає записів', dense: true),
+            ),
+          ),
+        );
+        return ScreenHarness(tester).first(EmptyStateHarness.kind);
+      }
+
+      expect((await body(EmptyState.roomFrom)).mark, isNotNull);
+      expect((await body(EmptyState.roomFrom - 1)).mark, isNull);
+      expect((await body(2 * DsGrid.rowHeight)).mark, isNull);
     });
   });
 }

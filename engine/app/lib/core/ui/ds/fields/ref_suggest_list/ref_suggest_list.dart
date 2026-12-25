@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../actions/app_commands.dart';
 import '../../../input_mode/input_mode.dart';
 import '../../grid/grid_style.dart';
+import '../../icons/ds_icons.dart';
 import '../../page/busy_bar/busy_bar.dart';
 import '../../text/match_text/match_text.dart';
 import '../../tokens/ds_colors.dart';
@@ -209,11 +210,10 @@ class RefSuggestList extends StatelessWidget {
         ),
     ];
     final list = Material(
-      elevation: DsShape.of(context).elevationMenu,
       color: DsColors.of(context).overlay,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(DsShape.of(context).radiusCard),
-        side: BorderSide(color: scheme.outlineVariant),
+        side: DsShape.of(context).overlaySide(scheme),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -254,7 +254,7 @@ class RefSuggestList extends StatelessWidget {
                 color: grid.selectionColor(focused: true),
                 onTap: onCreate,
                 child: _Command(
-                  icon: createRefused == null ? Icons.add : Icons.lock_outline,
+                  icon: createRefused == null ? DsIcons.add : DsIcons.lock,
                   label: createLabel,
                   keyHint: keys ? AppCommands.hint(AppCommands.create) : null,
                   accent: createRefused == null,
@@ -267,7 +267,7 @@ class RefSuggestList extends StatelessWidget {
             color: grid.selectionColor(focused: true),
             onTap: onOpenList,
             child: _Command(
-              icon: Icons.more_horiz,
+              icon: DsIcons.more,
               label: openListLabel,
               keyHint: keys
                   ? AppCommands.hint(

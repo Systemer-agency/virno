@@ -62,8 +62,8 @@ class DashboardPeriodCard extends ConsumerWidget {
     };
     return TitledCard(
       key: const Key('dash-period'),
-      title: 'Поточний період — ${period.label}',
-      icon: Icons.event_note_outlined,
+      title: 'Поточний період',
+      icon: DsIcons.calendarMonth,
       actions: [
         if (closing)
           keyedAction(
@@ -77,6 +77,11 @@ class DashboardPeriodCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          KeyValueLine(
+            key: const Key('dash-period-month'),
+            label: 'Місяць',
+            value: period.label,
+          ),
           if (!closing)
             const SizedBox.shrink()
           else if (status.hasError && month == null)
@@ -166,7 +171,7 @@ class _OutsideDraftsLine extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final link = TextStyle(
       color: scheme.primary,
-      fontWeight: DsFontWeight.medium,
+      fontWeight: DsFontWeight.strong,
     );
     void open(({String from, String to}) r) => context.go(
       journalLocation(status: DocStatus.draft, from: r.from, to: r.to),
@@ -193,7 +198,7 @@ class _OutsideDraftsLine extends StatelessWidget {
         children: [
           Text(
             '$count: ',
-            style: const TextStyle(fontWeight: DsFontWeight.medium),
+            style: const TextStyle(fontWeight: DsFontWeight.strong),
           ),
           InkWell(
             key: const Key('dash-outside-drafts-before'),

@@ -42,7 +42,7 @@ class ClientUpdateBanner extends ConsumerWidget {
       key: const Key('client-update-banner'),
       tone: StatusTone.warning,
       strip: true,
-      icon: Icons.system_update_alt,
+      icon: DsIcons.download,
       text: reload ? reloadText : installText,
       actions: [
         if (reload)

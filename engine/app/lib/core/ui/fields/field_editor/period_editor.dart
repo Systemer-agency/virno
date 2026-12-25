@@ -178,25 +178,28 @@ class _PeriodEditorState extends State<_PeriodEditor> with PausableEditor {
           ],
           decoration:
               _decoration(
-                context,
-                e,
-                readOnly: widget.readOnly,
-                error: _localError,
-                suffix: widget.readOnly
-                    ? null
-                    // Not a Tab / Enter stop: F4 opens it from the keyboard.
-                    : DsFieldButton(
-                        id: e.buttonIdIn(context, 'calendar'),
-                        tooltip: 'Вибрати місяць',
-                        shortcut: const SingleActivator(LogicalKeyboardKey.f4),
-                        icon: Icons.date_range_outlined,
-                        onPressed: _pick,
-                      ),
-              ).copyWith(
-                // A read-only field shows no input format.
-                hintText: widget.readOnly ? e.meta.hint : 'ММ.РРРР',
-                filled: widget.readOnly,
-              ),
+                    context,
+                    e,
+                    readOnly: widget.readOnly,
+                    error: _localError,
+                    suffix: widget.readOnly
+                        ? null
+                        // Not a Tab / Enter stop: F4 opens it from the keyboard.
+                        : DsFieldButton(
+                            id: e.buttonIdIn(context, 'calendar'),
+                            tooltip: 'Вибрати місяць',
+                            shortcut: const SingleActivator(
+                              LogicalKeyboardKey.f4,
+                            ),
+                            icon: DsIcons.calendarRange,
+                            onPressed: _pick,
+                          ),
+                  )
+                  .copyWith(
+                    // A read-only field shows no input format.
+                    hintText: widget.readOnly ? e.meta.hint : 'ММ.РРРР',
+                  )
+                  .readOnly(context, when: widget.readOnly),
           textInputAction: TextInputAction.next,
           onChanged: _onChanged,
           // Enter commits, then moves on after the answer to the edit

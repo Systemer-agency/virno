@@ -19,6 +19,9 @@ class VacationSchedulePageHarness extends Harness {
 
   PageFrameHarness get page => first(PageFrameHarness.kind);
 
+  /// «Рік» of the toolbar.
+  FieldHarness get yearField => field('year');
+
   DenseTableHarness get table =>
       byKey(DenseTableHarness.kind, const Key('vacation-plan-table'));
 

@@ -1,6 +1,8 @@
 // The recipes of «Опис API» on the real answer of `api.guide`.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oblik/core/ui/ds/ds.dart';
+
 import '../../../harness_core/harness.dart';
 import '../api_docs_fixtures.dart';
 import 'api_guides_page_harness.dart';
@@ -58,8 +60,9 @@ void main() {
       final app = await pumpApiDocs(tester, location: '/api-docs/guides');
       await resizeWindow(tester, size);
       final table = app.harness(ApiGuidesPageHarness.kind).table;
-      expect(table.rect.right, size.width);
-      expect(table.rect.bottom, size.height);
+      // The list lies on its sheet at the margins of the page.
+      expect(table.rect.right, size.width - DsPage.gutter);
+      expect(table.rect.bottom, size.height - DsPage.gutter);
       expect(tester.takeException(), isNull);
     });
   }

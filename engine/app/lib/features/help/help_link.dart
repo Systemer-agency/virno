@@ -342,14 +342,14 @@ class HelpTopicButton extends ConsumerWidget {
       return ToolbarIconButton(
         key: const Key('help-topic'),
         tooltip: AppCommands.withKey(context, label, helpKey),
-        icon: Icons.help_outline,
+        icon: DsIcons.help,
         onPressed: open,
       );
     }
     return OutlinedButton.icon(
       key: const Key('help-topic'),
       onPressed: open,
-      icon: const Icon(Icons.help_outline),
+      icon: const Icon(DsIcons.help),
       label: Text(label),
     );
   }

@@ -1854,39 +1854,31 @@ void main() {
     expect(card, hidesTextContaining('J0500111'));
   });
 
-  // On a phone, codes beside the title would squeeze it into a column of one
-  // word per line.
-  const vatTitle = 'Податкова декларація з податку на додану вартість';
-  testWidgets('on a phone the codes of a card stand over its title', (
-    tester,
-  ) async {
-    final app = await pumpApp(
-      tester,
-      regRpc(),
-      location: '/regforms',
-      window: WindowSize.phone,
-    );
-    final card = app.harness(RegformsPageHarness.kind).formCard('J0200126');
-    expect(
-      card.textRect('J0200126').bottom,
-      lessThanOrEqualTo(card.textRect(vatTitle).top),
-    );
-  });
-
-  testWidgets('wider than a phone the codes of a card stand beside its '
-      'title', (tester) async {
-    final app = await pumpApp(
-      tester,
-      regRpc(),
-      location: '/regforms',
-      window: WindowSize.phoneLandscape,
-    );
-    final card = app.harness(RegformsPageHarness.kind).formCard('J0200126');
-    expect(
-      card.textRect('J0200126').right,
-      lessThan(card.textRect(vatTitle).left),
-    );
-  });
+  // A row of the list: the title over its codes at any width. Codes beside the
+  // title would squeeze it into a column of one word per line on a phone.
+  for (final (name, window) in const [
+    ('a phone', WindowSize.phone),
+    ('a phone held landscape', WindowSize.phoneLandscape),
+    ('a laptop', Size(1280, 700)),
+  ]) {
+    testWidgets('$name: the codes of a report stand under its title, from the '
+        'same edge', (tester) async {
+      final app = await pumpApp(
+        tester,
+        regRpc(),
+        location: '/regforms',
+        window: window,
+      );
+      final card = app.harness(RegformsPageHarness.kind).formCard('J0200126');
+      final title = card.textRect(
+        'Податкова декларація з податку на додану вартість',
+      );
+      final codes = card.textRect('J0200126');
+      expect(title.bottom, lessThanOrEqualTo(codes.top));
+      expect(title.left, codes.left);
+      expect(title.width, greaterThan(card.size.width / 4));
+    });
+  }
 
   // Otherwise on 844×390, a phone held in landscape, the header, the state, the
   // actions and the summary of the package would take the whole height and

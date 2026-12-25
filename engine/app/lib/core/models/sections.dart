@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../json.dart';
+import '../ui/ds/icons/ds_icons.dart';
 import 'actions.dart';
 import 'server_enums.g.dart';
 import 'target.dart';
@@ -557,35 +558,29 @@ class MenuAccess {
   ];
 }
 
-/// Icons by the names used in `SectionMeta.icon` (the owner of a section
-/// names its icon); returns (outlined, filled). An unknown name is a folder.
-(IconData, IconData) sectionIcon(SectionInfo s) =>
-    _icons[s.icon] ?? _icons['folder']!;
+/// The icon of a section by the name used in `SectionMeta.icon` (the owner of a
+/// section names its icon). An unknown name is a folder.
+IconData sectionIcon(SectionInfo s) => _icons[s.icon] ?? DsIcons.folder;
 
-const _icons = <String, (IconData, IconData)>{
-  'home': (Icons.home_outlined, Icons.home),
-  'storefront': (Icons.storefront_outlined, Icons.storefront),
-  'shopping_cart': (Icons.shopping_cart_outlined, Icons.shopping_cart),
-  'inventory': (Icons.inventory_2_outlined, Icons.inventory_2),
-  'inventory_2': (Icons.inventory_2_outlined, Icons.inventory_2),
-  // «Склад»: the boxes the navigation has always shown for the stock.
-  'warehouse': (Icons.inventory_2_outlined, Icons.inventory_2),
-  'factory': (Icons.factory_outlined, Icons.factory),
-  'point_of_sale': (Icons.point_of_sale_outlined, Icons.point_of_sale),
-  'account_balance': (Icons.account_balance_outlined, Icons.account_balance),
-  'domain': (Icons.domain_outlined, Icons.domain),
-  'badge': (Icons.badge_outlined, Icons.badge),
-  'payments': (Icons.payments_outlined, Icons.payments),
-  'receipt_long': (Icons.receipt_long_outlined, Icons.receipt_long),
-  'account_balance_wallet': (
-    Icons.account_balance_wallet_outlined,
-    Icons.account_balance_wallet,
-  ),
-  'assessment': (Icons.assessment_outlined, Icons.assessment),
-  'lock_clock': (Icons.lock_clock_outlined, Icons.lock_clock),
-  'menu_book': (Icons.menu_book_outlined, Icons.menu_book),
-  'settings': (Icons.settings_outlined, Icons.settings),
-  // «Адміністрування»: the gear the navigation has always shown.
-  'admin_panel_settings': (Icons.settings_outlined, Icons.settings),
-  'folder': (Icons.folder_outlined, Icons.folder),
+const _icons = <String, IconData>{
+  'home': DsIcons.home,
+  'storefront': DsIcons.tag,
+  'shopping_cart': DsIcons.basket,
+  'inventory': DsIcons.box,
+  'inventory_2': DsIcons.box,
+  'warehouse': DsIcons.box,
+  'factory': DsIcons.factory,
+  'point_of_sale': DsIcons.till,
+  'account_balance': DsIcons.bank,
+  'domain': DsIcons.company,
+  'badge': DsIcons.badge,
+  'payments': DsIcons.banknote,
+  'receipt_long': DsIcons.percentDoc,
+  'account_balance_wallet': DsIcons.mapPin,
+  'assessment': DsIcons.chart,
+  'lock_clock': DsIcons.calendarOk,
+  'menu_book': DsIcons.cardIndex,
+  'settings': DsIcons.settings,
+  'admin_panel_settings': DsIcons.settings,
+  'folder': DsIcons.folder,
 };

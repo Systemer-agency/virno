@@ -50,12 +50,11 @@ class BasedOnMenuHarness extends MenuHarness {
 
   /// Whether the entry [type] looks unavailable (ⓘ before its label).
   bool isMarkedUnavailable(String type) =>
-      option(type).inside(find.byIcon(Icons.info_outline)).evaluate().length ==
-      1;
+      option(type).inside(find.byIcon(DsIcons.info)).evaluate().length == 1;
 
   /// How many ⓘ marks of unavailable entries the screen shows.
   int get unavailableMarks =>
-      inside(find.byIcon(Icons.info_outline)).evaluate().length;
+      inside(find.byIcon(DsIcons.info)).evaluate().length;
 
   /// Clicks the entry [type].
   Future<void> chooseOption(String type) => option(type).tap();

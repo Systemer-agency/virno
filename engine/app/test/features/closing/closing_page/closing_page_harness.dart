@@ -4,6 +4,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/closing/closing_page/closing_page.dart';
 import 'package:oblik/features/closing/diagnostic_view.dart';
 
@@ -53,6 +54,10 @@ class ClosingPageHarness extends Harness {
   /// Why the selected month needs the accountant.
   NoticeBannerHarness get monthNote =>
       byKey(NoticeBannerHarness.kind, const Key('month-note'));
+
+  /// The line under the months («Закрито 2 з 12 місяців · …»).
+  WidgetHarness get yearSummary =>
+      byKey(WidgetHarness.kind, const Key('closing-year-summary'));
 
   /// The year shown between «‹» and «›».
   WidgetHarness get year =>
@@ -151,6 +156,10 @@ class ClosingPageHarness extends Harness {
   /// diagnostics of a step the last preview ran.
   WidgetHarness get previewedNote =>
       byKey(WidgetHarness.kind, const Key('diagnostics-previewed'));
+
+  /// Whether the diagnostics have the green tick of a step checked without
+  /// remarks.
+  bool get diagnosticsAreClean => diagnostics.hasIcon(DsIcons.check);
 
   /// The selected step's diagnostics (including the empty text).
   WidgetHarness get diagnostics =>

@@ -19,13 +19,13 @@ void main() {
       standardRpc(),
       store: const {'session.period': '2025-12'},
     );
-    expect(app.screen, showsText('Грудень 2025'));
+    expect(app.shell.periodLabel, 'Грудень 2025');
     final picker = await app.shell.openPeriod();
     // The fixtures' server date is 20.03.2026.
     expect(picker.currentMonthButton.label, 'Поточний місяць (Березень 2026)');
     expect(app.screen, showsText('Поточний місяць (Березень 2026)'));
     await picker.chooseCurrent();
-    expect(app.screen, showsText('Березень 2026'));
+    expect(app.shell.periodLabel, 'Березень 2026');
     expect(app.store.getString(StoreKeys.period), '2026-03');
   });
 

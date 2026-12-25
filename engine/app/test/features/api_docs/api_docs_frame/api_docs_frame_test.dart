@@ -2,6 +2,7 @@
 // panes, «Назад», the identifiers and the window sizes.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/core/ui/fields/field_editor/field_editor.dart'
     show refKeepsTypedKeys;
@@ -327,8 +328,9 @@ void main() {
       expect(nav.width, inInclusiveRange(240, 380));
       // The table of the page fills the rest, down to the bottom.
       final methods = frame.grid('apiDocs.methods').rect;
-      expect(methods.right, size.width);
-      expect(methods.bottom, size.height);
+      // The list lies on its sheet at the margins of the page.
+      expect(methods.right, size.width - DsPage.gutter);
+      expect(methods.bottom, size.height - DsPage.gutter);
       expect(methods.left, greaterThan(nav.right));
       expect(tester.takeException(), isNull);
     });

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/models/models.dart';
 import 'package:oblik/core/ui/data_display.dart';
 import 'package:oblik/core/ui/ds/ds.dart'
-    show GridCellMarks, GridHeaderLabel, RowCard;
+    show GridCellMarks, GridHeaderLabel, GridStyle, RowCard;
 import 'package:oblik/core/ui/fields/field_editor/field_editor.dart'
     show browserFocusedFieldId, browserTextFieldHasFocus;
 import 'package:oblik/core/ui/lazy_column/lazy_column.dart';
@@ -175,6 +175,13 @@ class TableSectionGridHarness extends Harness {
   /// The card of the row [row] (`RowCardHarness`: its title, amount,
   /// second line, whether it is expanded).
   RowCardHarness card(int row) => this.row(row).first(RowCardHarness.kind);
+
+  /// The margin right of the columns of a table wider than its place
+  /// ([GridStyle.margin]); `null` when the table fits.
+  Rect? get marginRect {
+    final margin = inside(find.byKey(GridStyle.marginKey));
+    return margin.evaluate().isEmpty ? null : tester.getRect(margin);
+  }
 
   /// The «Таблиця / Картки» switch: in the corner of the table header, or at
   /// the end of the bar under the cards.

@@ -1897,19 +1897,19 @@ class TableSectionGridState extends State<TableSectionGrid> {
     FieldKind.date => DsGridCellButton(
       key: const Key('grid-cell-calendar'),
       tooltip: AppCommands.withKey(context, 'Календар', _pickerKey),
-      icon: Icons.calendar_month_outlined,
+      icon: DsIcons.calendarMonth,
       onPressed: () => unawaited(_pickDateCell()),
     ),
     FieldKind.period => DsGridCellButton(
       key: const Key('grid-cell-calendar'),
       tooltip: AppCommands.withKey(context, 'Вибрати місяць', _pickerKey),
-      icon: Icons.date_range_outlined,
+      icon: DsIcons.calendarRange,
       onPressed: () => unawaited(_pickDateCell()),
     ),
     FieldKind.string when f.codeOf != null => DsGridCellButton(
       key: const Key('grid-cell-pick'),
       tooltip: AppCommands.withKey(context, 'Вибрати', _pickerKey),
-      icon: Icons.more_horiz,
+      icon: DsIcons.more,
       onPressed: () => unawaited(_startEdit()),
     ),
     FieldKind.string ||
@@ -1944,7 +1944,7 @@ class TableSectionGridState extends State<TableSectionGrid> {
       DsGridCellButton(
         key: const Key('grid-cell-pick'),
         tooltip: 'Вибрати',
-        icon: Icons.more_horiz,
+        icon: DsIcons.more,
         onPressed: _pickByTouch,
       ),
     );
@@ -2336,6 +2336,14 @@ class TableSectionGridState extends State<TableSectionGrid> {
             fit: StackFit.passthrough,
             children: [
               table,
+              if (wider)
+                PositionedDirectional(
+                  top: 0,
+                  bottom: 0,
+                  end: 0,
+                  width: gutter,
+                  child: gridStyle.margin,
+                ),
               PositionedDirectional(
                 top: 0,
                 end: 0,
@@ -2424,7 +2432,7 @@ class TableSectionGridState extends State<TableSectionGrid> {
     final row = rows[r];
     return Container(
       decoration: grid.rowBackground(
-        color: grid.rowColor(r, selected: r == _row, focused: active),
+        color: grid.rowColor(selected: r == _row, focused: active),
         columns: GridStyle.columnEdges([numWidth, ...widths]),
       ),
       foregroundDecoration: grid.rowForeground(
@@ -2609,8 +2617,8 @@ class TableSectionGridState extends State<TableSectionGrid> {
       // An `exclusive` column is set in one row at most: a radio button.
       content = Icon(
         f.exclusive
-            ? (on ? Icons.radio_button_checked : Icons.radio_button_unchecked)
-            : (on ? Icons.check_box : Icons.check_box_outline_blank),
+            ? (on ? DsIcons.circleOn : DsIcons.circle)
+            : (on ? DsIcons.boxOn : DsIcons.boxOff),
         size: DsSize.iconSm,
         color: scheme.onSurfaceVariant,
       );
@@ -3319,7 +3327,7 @@ class TableSectionGridState extends State<TableSectionGrid> {
               child: TextButton.icon(
                 key: cardsAddKeyOf(tableName),
                 onPressed: addRow,
-                icon: const Icon(Icons.add, size: DsSize.iconSm),
+                icon: const Icon(DsIcons.add, size: DsSize.iconSm),
                 label: const Text('Рядок'),
               ),
             ),
@@ -3340,25 +3348,25 @@ class TableSectionGridState extends State<TableSectionGrid> {
       RowCardAction(
         id: cardActionId('row-card-copy', tableName),
         tooltip: tip('Скопіювати рядок', AppCommands.copy),
-        icon: Icons.content_copy_outlined,
+        icon: DsIcons.copy,
         onPressed: copyRow,
       ),
       RowCardAction(
         id: cardActionId('row-card-up', tableName),
         tooltip: tip('Перемістити вгору', _moveUpKey),
-        icon: Icons.arrow_upward,
+        icon: DsIcons.arrowUp,
         onPressed: _row > 0 ? () => moveRow(-1) : null,
       ),
       RowCardAction(
         id: cardActionId('row-card-down', tableName),
         tooltip: tip('Перемістити вниз', _moveDownKey),
-        icon: Icons.arrow_downward,
+        icon: DsIcons.arrowDown,
         onPressed: _row < rows.length - 1 ? () => moveRow(1) : null,
       ),
       RowCardAction(
         id: cardActionId('row-card-remove', tableName),
         tooltip: tip('Видалити рядок', AppCommands.markDeletion),
-        icon: Icons.remove,
+        icon: DsIcons.remove,
         onPressed: removeRow,
       ),
     ];

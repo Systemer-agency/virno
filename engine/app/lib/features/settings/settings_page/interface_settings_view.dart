@@ -29,19 +29,21 @@ class InterfaceSettingsView extends ConsumerWidget {
             children: [
               // Lists every theme of the registry, with the description of the
               // chosen one below.
-              ListTile(
-                title: const Text('Тема оформлення'),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Padding(
+                padding: const EdgeInsets.all(DsSpace.xl),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: DsSpace.sm),
-                    // The same list as the palette of the top bar.
-                    const ThemePicker.field(key: Key('pref-theme')),
-                    const SizedBox(height: DsSpace.sm),
+                    Text('Тема оформлення', style: DsText.strong(context)),
+                    const SizedBox(height: DsSpace.lg),
+                    // The themes of the list in «⋮» of the top bar.
+                    const ThemePicker.cards(key: Key('pref-theme')),
+                    const SizedBox(height: DsSpace.lg),
                     Text(
                       '${variant.description} Тема запам\'ятовується на '
                       'цьому комп\'ютері.',
                       key: const Key('pref-theme-description'),
+                      style: DsText.muted(context),
                     ),
                   ],
                 ),

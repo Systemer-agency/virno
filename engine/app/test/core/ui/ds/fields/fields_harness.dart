@@ -57,6 +57,9 @@ mixin DecoratedField on Harness {
   String? get hintText => _decoration?.hintText;
   String? get helperText => _decoration?.helperText;
 
+  /// The fill of the field: a clean sheet, or the grey of a read-only field.
+  Color? get fill => _decoration?.fillColor;
+
   /// The laid-out text under the field (the error, else the helper, which gives
   /// the reason for the state): its text, whether it is cut to its lines (an
   /// ellipsis), and its box on screen. `null` if there is nothing under the
@@ -183,7 +186,9 @@ extension TextMetrics on Harness {
     for (final e in [element, ...descendantsOf(element)])
       if (e.widget is RichText && e.renderObject is RenderParagraph)
         if ((e.renderObject! as RenderParagraph).text.style?.fontFamily !=
-            'MaterialIcons')
+                'MaterialIcons' &&
+            (e.renderObject! as RenderParagraph).text.style?.fontFamily !=
+                'VirnoIcons')
           e.renderObject! as RenderParagraph,
   ];
 

@@ -6,7 +6,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oblik/core/models/sections.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 
 import 'theme_contrast.dart';
@@ -22,22 +21,6 @@ void main() {
       }
     });
   }
-
-  test('the selected entry of the menu reads for every area, not only the '
-      'worst one', () {
-    for (final spec in DsThemes.all) {
-      final names = [for (final p in contrastPairs(spec)) p.name];
-      for (final area in AccountingArea.values) {
-        expect(
-          names,
-          contains(
-            'navSelectedForeground / вибраний пункт: ${areaNames[area]}',
-          ),
-          reason: '${spec.code} $area',
-        );
-      }
-    }
-  });
 
   group('the test itself', () {
     // Spoiling any pair of a theme fails it: each pair is checked, none is
@@ -90,7 +73,7 @@ void main() {
         '«Зіпсована»: fieldHint (підказка в полі) / surface — #E5E7EB на '
             '#FFFFFF: 1,24 < 4,50',
         '«Зіпсована»: fieldHint (підказка в полі) / dialog — #E5E7EB на '
-            '#ECF1ED: 1,08 < 4,50',
+            '#FFFFFF: 1,24 < 4,50',
       ]);
     });
   });
@@ -178,20 +161,26 @@ List<DsThemeSpec> _spoilers(DsThemeSpec spec, Color what, Color on) {
     final colors = <DsColors>[
       if (v(c.page) case final x?) c.copyWith(page: x),
       if (v(c.navBackground) case final x?) c.copyWith(navBackground: x),
+      if (v(c.navField) case final x?) c.copyWith(navField: x),
+      if (v(c.navCheck) case final x?) c.copyWith(navCheck: x),
+      if (v(c.check) case final x?) c.copyWith(check: x),
+      if (v(c.brandGround) case final x?) c.copyWith(brandGround: x),
+      if (v(c.onBrandGround) case final x?) c.copyWith(onBrandGround: x),
+      if (v(c.brandGroundCheck) case final x?) c.copyWith(brandGroundCheck: x),
+      if (v(c.overlay) case final x?) c.copyWith(overlay: x),
       if (v(c.navForeground) case final x?) c.copyWith(navForeground: x),
       if (v(c.navMuted) case final x?) c.copyWith(navMuted: x),
       if (v(c.navSelectedForeground) case final x?)
         c.copyWith(navSelectedForeground: x),
-      if (c.navSelectedBar == from) c.copyWith(navSelectedBar: to),
+      if (v(c.navSelectedBackground) case final x?)
+        c.copyWith(navSelectedBackground: x),
       if (v(c.navBrand) case final x?) c.copyWith(navBrand: x),
-      if (c.surfaceBrand == from) c.copyWith(surfaceBrand: to),
       if (v(c.topBarBackground) case final x?) c.copyWith(topBarBackground: x),
       if (v(c.debit) case final x?) c.copyWith(debit: x),
       if (v(c.credit) case final x?) c.copyWith(credit: x),
       if (v(c.grandTotal) case final x?) c.copyWith(grandTotal: x),
       if (v(c.deletedRowText) case final x?) c.copyWith(deletedRowText: x),
       if (v(c.gridHeaderText) case final x?) c.copyWith(gridHeaderText: x),
-      if (v(c.gridStripe) case final x?) c.copyWith(gridStripe: x),
       if (v(c.fieldReadOnlyFill) case final x?)
         c.copyWith(fieldReadOnlyFill: x),
       if (v(c.fieldRequiredEmpty) case final x?)
@@ -202,14 +191,8 @@ List<DsThemeSpec> _spoilers(DsThemeSpec spec, Color what, Color on) {
       if (v(c.onTooltip) case final x?) c.copyWith(onTooltip: x),
       if (v(c.aiMark) case final x?) c.copyWith(aiMark: x),
       if (v(c.onAiMark) case final x?) c.copyWith(onAiMark: x),
-      // An accent: the same accent moved to the background of the pair.
-      for (final MapEntry(:key, :value) in c.accents.entries)
-        if (value == from) c.copyWith(accents: {...c.accents, key: to}),
       for (final (i, x) in c.chartSeries.indexed)
         if (x == from) c.copyWith(chartSeries: [...c.chartSeries]..[i] = to),
-      // The fill of a selected entry (the theme's own) is set equal to the
-      // text.
-      if (to == c.navSelectedForeground) c.copyWith(navSelectedBackground: to),
     ];
     out.addAll(colors.map((x) => with_(c: x)));
   }

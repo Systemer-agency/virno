@@ -408,22 +408,42 @@ extension _DocumentHeader on _DocumentFormPageState {
     // «Коментар» keeps at least [_commentMinShare] of the width: totals that do
     // not fit beside it wrap onto a second line instead of squeezing it (≈ 190
     // px for a payroll at 1100).
-    return LayoutBuilder(
+    final strip = LayoutBuilder(
       builder: (context, constraints) => Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(child: editor),
-          const SizedBox(width: DsSpace.xxl),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: math.max(
-                0,
-                constraints.maxWidth * (1 - _commentMinShare) - DsSpace.xxl,
+          // Without totals the comment ends where the fields above it do.
+          if (totals.totals.isNotEmpty) ...[
+            const SizedBox(width: DsSpace.xxl),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: math.max(
+                  0,
+                  constraints.maxWidth * (1 - _commentMinShare) - DsSpace.xxl,
+                ),
               ),
+              child: totals,
             ),
-            child: totals,
-          ),
+          ],
         ],
+      ),
+    );
+    if (totals.totals.isEmpty) return strip;
+    // The totals close the document as a page of a ledger is closed: under a line
+    // of ink, at the end of it.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: Theme.of(context).colorScheme.onSurface,
+            width: DsLine.block,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(top: DsSpace.md),
+        child: strip,
       ),
     );
   }

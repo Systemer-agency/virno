@@ -7,6 +7,7 @@ import '../../core/models/models.dart';
 import '../../core/models/org_profile.dart';
 import '../../core/modules/slot.dart';
 import '../../core/session.dart';
+import '../../core/ui/ds/ds.dart';
 import '../../shell/routes.dart';
 import '../documents/document_extensions.dart';
 import '../documents/document_slots.dart';
@@ -57,7 +58,7 @@ List<DocumentMenuEntry> _xmlEntries(DocumentFormContext ctx) {
     for (final f in _documentForms(ctx, ctx.meta, doc.org))
       DocumentMenuEntry(
         id: 'doc-regform-${f.code}',
-        icon: Icons.code,
+        icon: DsIcons.code,
         onPressed: saved && doc.isPosted
             ? () => ctx.context.go(
                 AppRoutes.regformsPage(

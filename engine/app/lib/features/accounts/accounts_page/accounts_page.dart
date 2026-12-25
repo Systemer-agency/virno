@@ -93,62 +93,65 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                   searchFold(a.name).contains(q))
                 a,
           ]..sort((a, b) => a.code.compareTo(b.code));
-          return DenseTable<AccountMeta>(
-            semanticsId: 'accounts',
-            key: const Key('accounts-table'),
-            focusNode: _tableFocus,
-            autofocus: true,
-            rows: rows,
-            emptyText: 'Рахунків не знайдено',
-            onActivate: (_, a) => unawaited(
-              context.push(
-                AppRoutes.report(
-                  'account_card',
-                  params: {'account': a.code},
-                  run: true,
+          return GridSheet(
+            child: DenseTable<AccountMeta>(
+              semanticsId: 'accounts',
+              key: const Key('accounts-table'),
+              focusNode: _tableFocus,
+              autofocus: true,
+              rows: rows,
+              emptyText: 'Рахунків не знайдено',
+              onActivate: (_, a) => unawaited(
+                context.push(
+                  AppRoutes.report(
+                    'account_card',
+                    params: {'account': a.code},
+                    run: true,
+                  ),
                 ),
               ),
+              columns: [
+                GridColumn(
+                  id: 'code',
+                  role: ColumnRole.code,
+                  label: 'Рахунок',
+                  value: (a) => '${'   ' * accountDepth(a, all)}${a.code}',
+                  // Sorted by the code itself, not by the indented text.
+                  sortValue: (a) => a.code,
+                ),
+                GridColumn(
+                  id: 'name',
+                  label: 'Назва',
+                  value: (a) => a.name,
+                  flex: 5,
+                ),
+                GridColumn(
+                  id: 'kind',
+                  role: ColumnRole.code,
+                  label: 'Вид',
+                  value: (a) => a.offBalance
+                      ? 'позабалансовий'
+                      : accountKindLabel(a.kind),
+                ),
+                GridColumn(
+                  id: 'isLeaf',
+                  label: 'Облік',
+                  value: (a) => [
+                    if (a.quantitative) 'кількісний',
+                    if (a.currency) 'валютний',
+                    if (!a.isLeaf) 'має субрахунки',
+                  ].join(', '),
+                  flex: 2,
+                ),
+                GridColumn(
+                  id: 'subconto',
+                  label: 'Аналітика',
+                  value: (a) =>
+                      a.subconto.map((k) => kinds[k]?.label ?? k).join(', '),
+                  flex: 3,
+                ),
+              ],
             ),
-            columns: [
-              GridColumn(
-                id: 'code',
-                role: ColumnRole.code,
-                label: 'Рахунок',
-                value: (a) => '${'   ' * accountDepth(a, all)}${a.code}',
-                // Sorted by the code itself, not by the indented text.
-                sortValue: (a) => a.code,
-              ),
-              GridColumn(
-                id: 'name',
-                label: 'Назва',
-                value: (a) => a.name,
-                flex: 5,
-              ),
-              GridColumn(
-                id: 'kind',
-                role: ColumnRole.code,
-                label: 'Вид',
-                value: (a) =>
-                    a.offBalance ? 'позабалансовий' : accountKindLabel(a.kind),
-              ),
-              GridColumn(
-                id: 'isLeaf',
-                label: 'Облік',
-                value: (a) => [
-                  if (a.quantitative) 'кількісний',
-                  if (a.currency) 'валютний',
-                  if (!a.isLeaf) 'має субрахунки',
-                ].join(', '),
-                flex: 2,
-              ),
-              GridColumn(
-                id: 'subconto',
-                label: 'Аналітика',
-                value: (a) =>
-                    a.subconto.map((k) => kinds[k]?.label ?? k).join(', '),
-                flex: 3,
-              ),
-            ],
           );
         },
       ),

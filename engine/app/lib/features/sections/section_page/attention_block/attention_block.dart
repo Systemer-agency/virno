@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/models/sections.dart';
 import '../../../../core/models/server_enums.g.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/ui/actions/action_menu/action_menu.dart';
 import '../../../../core/ui/async_view/async_view.dart';
 import '../../../../core/ui/ds/ds.dart';
@@ -112,7 +111,7 @@ class AttentionBlockState extends State<AttentionBlock> {
     key: const Key('ws-first-count'),
     height: CompactWindow.of(context)
         ? DsWorkspace.touchRow
-        : DsWorkspace.signalTileHeight,
+        : DsWorkspace.signalLineHeight,
     child: DsLoadingDelay(
       child: Align(
         alignment: AlignmentDirectional.topStart,
@@ -149,14 +148,14 @@ class AttentionBlockState extends State<AttentionBlock> {
     return LayoutBuilder(
       builder: (context, box) {
         final phone = DsBreakpoint.isPhone(box.maxWidth);
-        // Auto-fill: the grid takes as many columns as the width holds, with
-        // all tiles equally wide and tall.
-        const gap = DsSpace.md;
+        // Auto-fill: the sheet takes as many columns as the width holds, but no
+        // more than there are lines, all equally wide.
         final columns = phone
             ? 1
-            : ((box.maxWidth + gap) / (DsWorkspace.signalTileMinWidth + gap))
-                  .floor()
-                  .clamp(1, 99);
+            : CellGrid.fitting(
+                box.maxWidth,
+                DsWorkspace.signalLineMinWidth,
+              ).clamp(1, shown.length);
         final limit = phone
             ? DsWorkspace.signalsPhone
             : columns * DsWorkspace.signalRows;
@@ -165,7 +164,6 @@ class AttentionBlockState extends State<AttentionBlock> {
             : shown.take(limit).toList();
         final more = shown.length - visible.length;
         _focus.keep(visible.length);
-        final width = (box.maxWidth - gap * (columns - 1)) / columns;
         return Focus(
           canRequestFocus: false,
           skipTraversal: true,
@@ -178,35 +176,13 @@ class AttentionBlockState extends State<AttentionBlock> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Grid rows: the tiles in a row are as tall as its tallest one (a
-              // long name or sentence from any module), and all tiles are
-              // equally wide.
-              for (var r = 0; r * columns < visible.length; r++) ...[
-                if (r > 0) const SizedBox(height: gap),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (
-                        var i = r * columns;
-                        i < visible.length && i < (r + 1) * columns;
-                        i++
-                      ) ...[
-                        if (i > r * columns) const SizedBox(width: gap),
-                        SizedBox(
-                          width: width,
-                          child: _tile(
-                            visible[i],
-                            data,
-                            _focus.node(i),
-                            row: phone,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+              CellSheet(
+                columns: columns,
+                children: [
+                  for (final (i, s) in visible.indexed)
+                    _tile(s, data, _focus.node(i), row: phone),
+                ],
+              ),
               if (more > 0 || zero.isNotEmpty || counting.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: DsSpace.xs),
@@ -263,16 +239,12 @@ class AttentionBlockState extends State<AttentionBlock> {
           children: [
             if (zero.isEmpty)
               Icon(
-                Icons.hourglass_empty,
+                DsIcons.hourglass,
                 color: scheme.onSurfaceVariant,
                 size: DsSize.iconSm,
               )
             else
-              Icon(
-                Icons.check_circle_outline,
-                color: scheme.posted,
-                size: DsSize.iconSm,
-              ),
+              const CheckMark(size: DsSize.iconSm),
             const SizedBox(width: DsSpace.sm),
             Expanded(
               child: Text(
@@ -340,13 +312,13 @@ class AttentionBlockState extends State<AttentionBlock> {
           ActionMenuEntry(
             id: 'ws-signal-open',
             label: 'Відкрити',
-            icon: Icons.open_in_new,
+            icon: DsIcons.open,
             onPressed: open,
           ),
           ActionMenuEntry(
             id: 'ws-signal-explain',
             label: 'Що рахує цей показник',
-            icon: Icons.info_outline,
+            icon: DsIcons.info,
             onPressed: explain,
           ),
         ],
@@ -356,8 +328,7 @@ class AttentionBlockState extends State<AttentionBlock> {
 
   Widget _allGood() => _blockLine(
     key: const Key('ws-all-good'),
-    icon: Icons.check_circle_outline,
-    color: Theme.of(context).colorScheme.posted,
+    mark: const CheckMark(size: DsSize.iconMd),
     title: 'Усе гаразд',
     rest: widget.signals.isEmpty
         ? ''
@@ -367,8 +338,11 @@ class AttentionBlockState extends State<AttentionBlock> {
   /// «Рахується: «…», «…»»: signals with no number yet.
   Widget _countingLine(List<SignalInfo> counting) => _blockLine(
     key: const Key('ws-counting'),
-    icon: Icons.hourglass_empty,
-    color: Theme.of(context).colorScheme.onSurfaceVariant,
+    mark: StatusGlyph(
+      DsIcons.hourglass,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      size: DsSize.iconMd,
+    ),
     title: 'Рахується',
     rest: counting.isEmpty ? '' : ': ${_names(counting)}',
   );
@@ -376,8 +350,7 @@ class AttentionBlockState extends State<AttentionBlock> {
   /// The single line shown for a block that has no tile.
   Widget _blockLine({
     required Key key,
-    required IconData icon,
-    required Color color,
+    required Widget mark,
     required String title,
     required String rest,
   }) {
@@ -397,7 +370,7 @@ class AttentionBlockState extends State<AttentionBlock> {
     return Row(
       key: key,
       children: [
-        Icon(icon, color: color, size: DsSize.iconMd),
+        mark,
         const SizedBox(width: DsSpace.md),
         Expanded(
           child: phone ? line : Tooltip(message: '$title$rest', child: line),

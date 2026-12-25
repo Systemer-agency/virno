@@ -164,13 +164,13 @@ class XmlViewerDialog extends StatelessWidget {
         TextButton.icon(
           key: const Key('xml-copy'),
           onPressed: () => unawaited(_copy(context, pretty)),
-          icon: const Icon(Icons.copy),
+          icon: const Icon(DsIcons.copy),
           label: const Text('Копіювати'),
         ),
         TextButton.icon(
           key: const Key('xml-save'),
           onPressed: () => unawaited(_save(context, pretty)),
-          icon: const Icon(Icons.download),
+          icon: const Icon(DsIcons.download),
           label: const Text('Зберегти'),
         ),
       ],

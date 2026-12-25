@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
@@ -28,7 +29,7 @@ class FloatingAction extends StatefulWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.icon = Icons.add,
+    this.icon = DsIcons.add,
     this.extended = true,
     this.shown = true,
     this.semanticsId,
@@ -112,9 +113,10 @@ class _FloatingActionState extends State<FloatingAction>
     final scheme = Theme.of(context).colorScheme;
     final shown = widget.shown;
     final button = Material(
-      color: scheme.primaryContainer,
-      elevation: DsShape.of(context).elevationMenu,
-      shape: const StadiumBorder(),
+      color: scheme.primary,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: widget.onPressed,
@@ -126,11 +128,7 @@ class _FloatingActionState extends State<FloatingAction>
               // The icon sits in the middle of the circle and stays there while
               // the label slides out of the pill.
               const SizedBox(width: _iconInset),
-              Icon(
-                widget.icon,
-                size: DsSize.iconLg,
-                color: scheme.onPrimaryContainer,
-              ),
+              Icon(widget.icon, size: DsSize.iconLg, color: scheme.onPrimary),
               const SizedBox(width: _iconInset),
               SizeTransition(
                 sizeFactor: _width,
@@ -143,7 +141,7 @@ class _FloatingActionState extends State<FloatingAction>
                     key: const Key('floating-action-label'),
                     maxLines: 1,
                     style: DsText.strong(context)
-                        .copyWith(color: scheme.onPrimaryContainer),
+                        .copyWith(color: scheme.onPrimary),
                   ),
                 ),
               ),

@@ -812,9 +812,11 @@ fn shift(row: &mut ReportRow, by: u32) {
 }
 
 impl crate::App {
-    /// The «Джерело» of a movement: written by the document itself (`primary`) or computed by a
-    /// calculator of a module and named by the calculator ([`crate::Calculator::label`]); a source
-    /// without a name is shown with its code.
+    /// The «Джерело» of a movement: written by the document itself (`primary`), computed by a
+    /// calculator of a module and named by the calculator ([`crate::Calculator::label`]), or
+    /// written by a step of the month closing and named by the step
+    /// ([`crate::ClosingStep::label`], «Нарахування амортизації»); a source without a name is
+    /// shown with its code.
     pub fn movement_source_label(&self, source: &str) -> String {
         if source == "primary" {
             return "Документ".to_string();
@@ -823,6 +825,12 @@ impl crate::App {
             .iter()
             .find(|c| c.code() == source)
             .and_then(|c| c.label().map(str::to_string))
+            .or_else(|| {
+                self.closing_steps()
+                    .iter()
+                    .find(|s| s.code() == source)
+                    .map(|s| s.label().to_string())
+            })
             .unwrap_or_else(|| format!("Розрахунок «{source}»"))
     }
 

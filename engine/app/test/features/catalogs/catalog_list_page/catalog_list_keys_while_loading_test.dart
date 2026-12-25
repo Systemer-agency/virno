@@ -23,27 +23,33 @@ final _rows = [
   for (final c in counterparties) {...c, 'deletionMark': false},
 ];
 
-/// The list rows arrive when [gate] opens; `catalog.new` answers immediately.
-FakeRpc _rpc(Completer<void> gate) => standardRpc()
-  ..onValue('ui.prefs.set', {'values': <String, Object?>{}})
-  ..on('catalog.list', (p) async {
-    await gate.future;
-    final search = (p['search'] as String?)?.toLowerCase();
-    return page([
-      for (final c in _rows)
-        if (search == null ||
-            c['name'].toString().toLowerCase().contains(search))
-          c,
-    ]);
-  })
-  ..onValue('catalog.new', {
-    'item': {
-      'name': '',
-      'parent': null,
-      'isGroup': false,
-      'data': {'kind': 'LEGAL', 'vatPayer': false},
-    },
-  });
+/// The rows of the list arrive when [gate] opens; the rest of the program is
+/// there (its organization), and `catalog.new` answers immediately.
+FakeRpc _rpc(Completer<void> gate) {
+  final rpc = standardRpc();
+  final standard = rpc.handlerOf('catalog.list')!;
+  return rpc
+    ..onValue('ui.prefs.set', {'values': <String, Object?>{}})
+    ..on('catalog.list', (p) async {
+      if (p['type'] != 'counterparty') return standard(p);
+      await gate.future;
+      final search = (p['search'] as String?)?.toLowerCase();
+      return page([
+        for (final c in _rows)
+          if (search == null ||
+              c['name'].toString().toLowerCase().contains(search))
+            c,
+      ]);
+    })
+    ..onValue('catalog.new', {
+      'item': {
+        'name': '',
+        'parent': null,
+        'isGroup': false,
+        'data': {'kind': 'LEGAL', 'vatPayer': false},
+      },
+    });
+}
 
 /// The list is opened by its address; its rows are still on the way.
 Future<TestApp> _opening(WidgetTester tester, Completer<void> gate) async {

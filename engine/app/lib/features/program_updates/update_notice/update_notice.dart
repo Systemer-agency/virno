@@ -70,7 +70,7 @@ class UpdateNotice extends ConsumerWidget {
       key: const Key('update-notice'),
       tone: StatusTone.info,
       strip: true,
-      icon: Icons.new_releases_outlined,
+      icon: DsIcons.newRelease,
       text: textOf(newer.version),
       actions: [
         withSemanticsId(

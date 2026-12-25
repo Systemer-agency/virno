@@ -1,8 +1,7 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../../core/modules/slot.dart';
 import '../../core/providers.dart';
 import '../../core/ui/actions/app_action.dart';
+import '../../core/ui/ds/ds.dart';
 import '../documents/document_extensions.dart';
 import '../documents/document_slots.dart';
 import 'debt_offset_suggest/debt_offset_suggest.dart';
@@ -19,7 +18,7 @@ final tradeContributions = <Contribution>[
         AppAction(
           id: 'suggestOffset',
           label: 'Підібрати суму заліку',
-          icon: Icons.compare_arrows,
+          icon: DsIcons.compare,
           enabled: !ctx.readOnly,
           run: () async {
             await suggestDebtOffset(

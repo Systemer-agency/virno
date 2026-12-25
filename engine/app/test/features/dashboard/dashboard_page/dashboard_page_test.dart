@@ -121,8 +121,9 @@ void main() {
     expect(org, showsText('Так'));
 
     // Working period.
-    expect(screen, showsText('Поточний період — Березень 2026'));
     final period = dash.periodCard;
+    expect(period, showsText('Поточний період'));
+    expect(period, showsText('Березень 2026'));
     expect(period, showsText('Відкритий'));
     expect(period, showsText('1 помилка, 1 попередження, 1 повідомлення'));
     expect(period, showsText('28.02.2026'));
@@ -205,7 +206,10 @@ void main() {
       final rpc = _rpc();
       final app = await pumpApp(tester, rpc);
 
-      expect(app.screen, showsText('Поточний період — Березень 2026'));
+      expect(
+        app.harness(DashboardPageHarness.kind).periodCard,
+        showsText('Березень 2026'),
+      );
       expect(rpc.count('vat.deadline.list'), greaterThan(0));
       // «Потребує уваги» of the deadlines lives in «Звітність» and the calendar
       // itself (help «Регламентована звітність», «Обмеження»)
@@ -574,6 +578,7 @@ void main() {
     // A code that the server's menu does not have (unknown, or a report the
     // user may not run) is not offered.
     expect(dash.favouritesCard, hidesText('unknown_report'));
+    await dash.favourite('account_card').ensureVisible();
     await dash.favourite('account_card').tap();
     expect(app.location, '/reports/account_card');
   });

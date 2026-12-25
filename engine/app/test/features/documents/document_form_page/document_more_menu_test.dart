@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/modules/client_module.dart';
 import 'package:oblik/core/ui/actions/app_action.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/documents/document_extensions.dart';
 import 'package:oblik/features/documents/document_slots.dart';
 
@@ -38,7 +39,7 @@ ClientModule _module(List<String> log) => ClientModule(
           DocumentMenuEntry(
             id: _entry,
             label: 'Вивантажити модулем',
-            icon: Icons.upload_file_outlined,
+            icon: DsIcons.upload,
             onPressed: () => log.add(_entry),
           ),
         ],

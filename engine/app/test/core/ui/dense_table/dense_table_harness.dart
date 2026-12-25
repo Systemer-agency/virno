@@ -55,12 +55,11 @@ class GridCellHarness extends Harness {
       .any((d) => d.widget is ExplainMark && (d.widget as ExplainMark).marked);
 
   /// Whether the yes/no cell shows its box (or its radio button) checked.
-  bool get isChecked => _hasIcon({Icons.check_box, Icons.radio_button_checked});
+  bool get isChecked => _hasIcon({DsIcons.boxOn, DsIcons.circleOn});
 
   /// Whether the yes/no cell is a radio button, set in at most one row
   /// (`exclusive`: «Основний» among the kinds of activity).
-  bool get isRadio =>
-      _hasIcon({Icons.radio_button_checked, Icons.radio_button_unchecked});
+  bool get isRadio => _hasIcon({DsIcons.circleOn, DsIcons.circle});
 
   bool _hasIcon(Set<IconData> icons) => descendantsOf(element)
       .any((d) => d.widget is Icon && icons.contains((d.widget as Icon).icon));
@@ -284,6 +283,13 @@ class DenseTableHarness extends Harness {
   /// The texts of the card at [position]: its title, its amount, its
   /// second line (`RowCardHarness`).
   RowCardHarness card(int position) => row(position).first(RowCardHarness.kind);
+
+  /// The margin right of the columns of a table wider than its place
+  /// ([GridStyle.margin]); `null` when the table fits.
+  Rect? get marginRect {
+    final margin = inside(find.byKey(GridStyle.marginKey));
+    return margin.evaluate().isEmpty ? null : tester.getRect(margin);
+  }
 
   /// The switch «Таблиця / Картки» of the table: in the corner of its
   /// header, at the end of the bar over its cards.

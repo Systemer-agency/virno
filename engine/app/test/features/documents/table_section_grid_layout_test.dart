@@ -17,8 +17,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/modules/client_module.dart';
+import 'package:oblik/core/ui/form_grid/form_body.dart';
+import 'package:oblik/core/ui/page_frame/compact_window.dart';
 import 'package:oblik/shell/routes.dart';
 
+import '../../core/ui/form_grid/form_grid_harness.dart';
 import '../../harness_core/harness.dart';
 import '../../proof/proof_fixtures.dart';
 import '../../support/fake_rpc.dart';
@@ -39,6 +42,12 @@ Future<(TestApp, DocumentFormHarness)> _open(
     modules: modules,
     store: store,
   );
+  // On a phone the table lies in the scroll of the form, under the fields.
+  if (CompactWindow.isCompact(window)) {
+    await app.documentForm
+        .first(FormBodyHarness.kind)
+        .scrollToBox(FormBody.restKey);
+  }
   return (app, app.documentForm);
 }
 

@@ -37,12 +37,13 @@ class FirstRunMaking extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: DsSpace.lg),
               child: Row(
                 children: [
-                  Icon(
+                  // A stage that is done gets the check mark, written as it ends.
+                  StatusGlyph(
                     i < current
-                        ? Icons.check_circle
+                        ? DsIcons.check
                         : i == current
-                        ? Icons.arrow_circle_right_outlined
-                        : Icons.circle_outlined,
+                        ? DsIcons.arrowRight
+                        : DsIcons.circle,
                     size: DsSize.iconLg,
                     color: i <= current
                         ? scheme.primary

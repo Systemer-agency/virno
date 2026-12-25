@@ -17,12 +17,12 @@ import '../document_form_page/document_header_harness.dart';
 const _journal = '/documents?type=trade.sales_invoice';
 const _new = '/documents/new/trade.sales_invoice';
 
-/// The rows of the journal arrive when [gate] opens; `doc.new` responds
-/// immediately.
+/// The rows of the journal arrive when [gate] opens; `doc.new` and the desktop
+/// (its unposted documents) respond immediately.
 FakeRpc _rpc(Completer<void> gate) => standardRpc()
   ..onValue('ui.prefs.set', {'values': <String, Object?>{}})
-  ..on('doc.list', (_) async {
-    await gate.future;
+  ..on('doc.list', (p) async {
+    if (p['status'] == null) await gate.future;
     return page([invoiceJson()]);
   })
   ..onValue('doc.new', invoiceJson(id: null));

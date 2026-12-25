@@ -9,13 +9,14 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../icons/ds_icons.dart';
 import 'markup_style.dart';
 
 /// What a drag draws.
 enum MarkTool {
-  arrow('Стрілка', '1', Icons.north_east),
-  oval('Овал', '2', Icons.circle_outlined),
-  rect('Прямокутник', '3', Icons.crop_square);
+  arrow('Стрілка', '1', DsIcons.outgoing),
+  oval('Овал', '2', DsIcons.circle),
+  rect('Прямокутник', '3', DsIcons.square);
 
   const MarkTool(this.label, this.key, this.icon);
 

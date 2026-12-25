@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../buttons/toolbar_icon_button/toolbar_icon_button.dart';
 import '../../feedback/data_switcher/data_switcher.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../../tokens/ds_tone.dart';
+import '../ink_cell/ink_cell.dart';
 import '../page_style.dart';
 
 /// What a [SignalTile] currently shows.
@@ -19,16 +21,17 @@ enum SignalTileState {
   failed,
 }
 
-/// A «Потребує уваги» tile of the workplace of a section («Робоче місце
-/// розділу»): a number in a square of its [tone], the name and one sentence
-/// under it («на 184 560,00 грн, найстаріший — 12 днів»). A click, Enter or
-/// Space opens what the number counts; Shift+F1 or «ⓘ» explains what it counts.
+/// A line of «Потребує уваги» of the workplace of a section («Робоче місце
+/// розділу»): a number on a small block of its [tone], the name and one sentence
+/// under it («на 184 560,00 грн, найстаріший — 12 днів»). A click, Enter or Space
+/// opens what the number counts; Shift+F1 or «ⓘ» explains what it counts. The
+/// lines stand on one sheet, parted by its lines (`AttentionBlock`), so a line
+/// has no edge of its own.
 ///
-/// A tile appears only for what has been counted: a signal still being counted
-/// is named in the block's quiet line instead of getting an empty tile that
-/// might disappear on a zero. The tile keeps its height in both states. The
-/// tone never carries the meaning alone: the sentence from the server says
-/// «прострочено».
+/// A line appears only for what has been counted: a signal still being counted
+/// is named in the block's quiet line instead of getting an empty line that might
+/// disappear on a zero. The tone never carries the meaning alone: the sentence
+/// from the server says «прострочено».
 class SignalTile extends StatelessWidget {
   const SignalTile({
     super.key,
@@ -71,10 +74,10 @@ class SignalTile extends StatelessWidget {
   /// `tile:signal.<code>`.
   final String? semanticsId;
 
-  /// Whether the tile is a row of a list on a phone: at least
-  /// [DsWorkspace.touchRow] high, with a chevron «›» if it opens something, and
-  /// the name and the sentence at most two lines each (the whole text is in «що
-  /// рахує» and in the label read aloud).
+  /// Whether the line is for a finger (a phone): at least [DsWorkspace.touchRow]
+  /// high, with a chevron «›» if it opens something, and the name and the sentence
+  /// at most two lines each (the whole text is in «що рахує» and in the label read
+  /// aloud).
   final bool row;
 
   /// The number as the badge shows it: digits in groups of three («1 234»), or
@@ -112,7 +115,7 @@ class SignalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = this.state;
-    final tile = row ? _row(context, state) : _tile(context, state);
+    final tile = _line(context, state);
     final keyed = onExplain == null
         ? tile
         : CallbackShortcuts(bindings: {explainKey: onExplain!}, child: tile);
@@ -127,7 +130,7 @@ class SignalTile extends StatelessWidget {
   Widget? _explainButton() => explain != null || onExplain != null
       ? ToolbarIconButton(
           key: const Key('signal-explain'),
-          icon: Icons.info_outline,
+          icon: DsIcons.info,
           tooltip: explain ?? 'Що рахує цей показник',
           dense: true,
           touchTarget: true,
@@ -145,87 +148,44 @@ class SignalTile extends StatelessWidget {
         )
       : null;
 
-  /// The tile of a wider window, [DsWorkspace.signalTileHeight] high in every
-  /// state: the tone stripe along its left edge, the number in large tabular
-  /// figures beside the name, and the server's sentence under them, in at most
-  /// [DsWorkspace.signalTextLines] lines (in full in its tooltip).
-  Widget _tile(BuildContext context, SignalTileState state) {
-    final scheme = Theme.of(context).colorScheme;
-    final tone = state == SignalTileState.failed ? StatusTone.error : this.tone;
-    final stripe = tone == StatusTone.neutral
-        ? scheme.primary
-        : scheme.toneColor(tone);
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+  Widget _line(BuildContext context, SignalTileState state) {
+    final opens = onPressed != null && state == SignalTileState.value;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkCell(
         focusNode: focusNode,
         onTap: state == SignalTileState.value ? onPressed : null,
-        // The tile is focusable in every state, so Tab and the arrows also
-        // reach «Повторити» on a failed one.
+        // The line is focusable in every state, so Tab and the arrows also reach
+        // «Повторити» on a failed one.
         canRequestFocus: true,
-        // At least the height of the token; a longer name or sentence makes the
-        // tile taller (never cut across a line), and the row of the grid makes
-        // its tiles as high as the tallest one (AttentionBlock).
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: DsWorkspace.signalTileHeight,
+          constraints: BoxConstraints(
+            minHeight: row
+                ? DsWorkspace.touchRow
+                : DsWorkspace.signalLineHeight,
           ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: BorderDirectional(
-                start: BorderSide(
-                  color: stripe,
-                  width: DsWorkspace.signalStripe,
-                ),
-              ),
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              DsSpace.lg,
+              row ? DsSpace.lg : DsSpace.md,
+              row ? DsSpace.lg : DsSpace.sm,
+              row ? DsSpace.lg : DsSpace.md,
             ),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                DsSpace.lg,
-                DsSpace.md,
-                DsSpace.xs,
-                DsSpace.md,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      DsDataSwitcher(
-                        state: state,
-                        child: _number(context, state, tone),
-                      ),
-                      const SizedBox(width: DsSpace.md),
-                      // Two lines beside the number, as high as the number.
-                      Expanded(
-                        child: Text(
-                          label,
-                          style: DsText.strong(context),
-                          maxLines: DsWorkspace.signalLabelLines,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      ?_retryButton(state),
-                      ?_explainButton(),
-                    ],
+            child: Row(
+              children: [
+                DsDataSwitcher(state: state, child: _number(context, state)),
+                const SizedBox(width: DsSpace.lg),
+                Expanded(child: _texts(context, state)),
+                ?_retryButton(state),
+                ?_explainButton(),
+                if (row && opens)
+                  Icon(
+                    DsIcons.chevronRight,
+                    key: const Key('signal-chevron'),
+                    size: DsSize.iconLg,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(height: DsSpace.xxs),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: DsSpace.md),
-                    child: DsDataSwitcher(
-                      state: state,
-                      child: _sentence(
-                        context,
-                        state,
-                        lines: DsWorkspace.signalTextLines,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
@@ -233,126 +193,30 @@ class SignalTile extends StatelessWidget {
     );
   }
 
-  /// The number of a tile: large tabular figures in the tone colour (the text
-  /// colour for the neutral tone). If computing it failed, an error icon is
-  /// shown.
-  Widget _number(BuildContext context, SignalTileState state, StatusTone tone) {
-    final scheme = Theme.of(context).colorScheme;
-    final style = DsText.title(context).copyWith(
-      fontSize: DsWorkspace.signalNumberSize,
-      fontWeight: DsFontWeight.strong,
-      fontFeatures: DsFont.tabularFigures,
-    );
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: DsWorkspace.signalNumberMin),
-      child: switch (state) {
-        SignalTileState.failed => Icon(
-          Icons.error_outline,
-          size: DsSize.iconLg,
-          color: scheme.toneColor(StatusTone.error),
-        ),
-        SignalTileState.value => Text(
-          countText(count!),
-          key: const Key('signal-count'),
-          maxLines: 1,
-          style: style.copyWith(
-            color: tone == StatusTone.neutral
-                ? scheme.onSurface
-                : scheme.toneColor(tone),
-          ),
-        ),
-      },
-    );
-  }
-
-  /// The sentence under the name: the server's, or «Не вдалося порахувати»
-  /// with the reason in its tooltip.
-  Widget _sentence(
-    BuildContext context,
-    SignalTileState state, {
-    required int lines,
-  }) => switch (state) {
-    SignalTileState.failed => Tooltip(
-      message: failure ?? '',
-      child: Text(
-        'Не вдалося порахувати',
-        key: const Key('signal-text'),
-        style: DsText.captionMuted(context),
-        maxLines: lines,
-        overflow: TextOverflow.ellipsis,
-      ),
-    ),
-    SignalTileState.value => Tooltip(
-      message: text ?? '',
-      waitDuration: DsDuration.tooltipWait,
-      child: Text(
-        text ?? '',
-        key: const Key('signal-text'),
-        style: DsText.captionMuted(context),
-        maxLines: lines,
-        overflow: TextOverflow.ellipsis,
-      ),
-    ),
-  };
-
-  /// The tile as a row on a phone.
-  Widget _row(BuildContext context, SignalTileState state) => Card(
-    margin: EdgeInsets.zero,
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      focusNode: focusNode,
-      onTap: state == SignalTileState.value ? onPressed : null,
-      canRequestFocus: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: DsWorkspace.touchRow),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: DsSpace.lg,
-            vertical: DsSpace.lg,
-          ),
-          child: Row(
-            children: [
-              DsDataSwitcher(state: state, child: _badge(context, state)),
-              const SizedBox(width: DsSpace.lg),
-              Expanded(child: _texts(context, state)),
-              ?_retryButton(state),
-              ?_explainButton(),
-              if (onPressed != null && state == SignalTileState.value)
-                Icon(
-                  Icons.chevron_right,
-                  key: const Key('signal-chevron'),
-                  size: DsSize.iconLg,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-
-  Widget _badge(BuildContext context, SignalTileState state) {
+  /// The number in tabular figures on a block of the tone, at the end of its
+  /// column, as the figures of a register. If computing it failed, an error icon
+  /// is shown.
+  Widget _number(BuildContext context, SignalTileState state) {
     final scheme = Theme.of(context).colorScheme;
     final tone = state == SignalTileState.failed ? StatusTone.error : this.tone;
-    // A square for a short number, a pill for «1 234» and «9 999+».
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minWidth: DsWorkspace.signalBadge,
-        minHeight: DsWorkspace.signalBadge,
-        maxHeight: DsWorkspace.signalBadge,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.toneContainer(tone),
+        borderRadius: BorderRadius.circular(DsShape.of(context).radiusMark),
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.toneContainer(tone),
-          borderRadius: BorderRadius.circular(DsShape.of(context).radiusCard),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DsSpace.sm),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: DsWorkspace.signalNumberMin,
+            minHeight: DsWorkspace.signalNumberBlock,
+          ),
           child: Center(
             widthFactor: 1,
+            heightFactor: 1,
             child: switch (state) {
               SignalTileState.failed => Icon(
-                Icons.error_outline,
+                DsIcons.error,
                 size: DsSize.iconMd,
                 color: scheme.onToneContainer(tone),
               ),
@@ -362,7 +226,6 @@ class SignalTile extends StatelessWidget {
                 maxLines: 1,
                 style: DsText.title(context).copyWith(
                   color: scheme.onToneContainer(tone),
-                  fontWeight: DsFontWeight.strong,
                   fontFeatures: DsFont.tabularFigures,
                 ),
               ),
@@ -373,37 +236,45 @@ class SignalTile extends StatelessWidget {
     );
   }
 
-  Widget _texts(BuildContext context, SignalTileState state) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(
-        label,
-        style: DsText.strong(context),
-        maxLines: row ? 2 : null,
-        overflow: row ? TextOverflow.ellipsis : null,
-      ),
-      const SizedBox(height: DsSpace.xxs),
-      DsDataSwitcher(
-        state: state,
-        child: switch (state) {
-          SignalTileState.failed => Tooltip(
-            message: failure ?? '',
-            child: Text(
-              'Не вдалося порахувати',
-              key: const Key('signal-text'),
-              style: DsText.captionMuted(context),
+  Widget _texts(BuildContext context, SignalTileState state) {
+    final lines = row ? 2 : DsWorkspace.signalTextLines;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: DsText.strong(context),
+          maxLines: DsWorkspace.signalLabelLines,
+          overflow: TextOverflow.ellipsis,
+        ),
+        DsDataSwitcher(
+          state: state,
+          child: switch (state) {
+            SignalTileState.failed => Tooltip(
+              message: failure ?? '',
+              child: Text(
+                'Не вдалося порахувати',
+                key: const Key('signal-text'),
+                style: DsText.captionMuted(context),
+                maxLines: lines,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-          SignalTileState.value => Text(
-            text ?? '',
-            key: const Key('signal-text'),
-            style: DsText.captionMuted(context),
-            maxLines: row ? 2 : null,
-            overflow: row ? TextOverflow.ellipsis : null,
-          ),
-        },
-      ),
-    ],
-  );
+            SignalTileState.value => Tooltip(
+              message: row ? '' : text ?? '',
+              waitDuration: DsDuration.tooltipWait,
+              child: Text(
+                text ?? '',
+                key: const Key('signal-text'),
+                style: DsText.captionMuted(context),
+                maxLines: lines,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          },
+        ),
+      ],
+    );
+  }
 }

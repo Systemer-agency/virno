@@ -23,6 +23,9 @@ abstract final class DsHover {
   /// Opacity of the hover fill, applied to the content colour: barely visible.
   static const double opacity = 0.05;
 
+  /// The light of the paper over a button of ink under the mouse.
+  static const double onInk = 0.14;
+
   /// The fill under a press: as much again as [opacity], so a click is
   /// seen without a wave.
   static const double pressedOpacity = 0.10;

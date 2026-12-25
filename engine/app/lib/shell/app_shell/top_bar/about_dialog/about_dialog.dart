@@ -166,7 +166,7 @@ class AboutProgramDialog extends ConsumerWidget {
         ToolbarIconButton(
           key: const Key('about-copy'),
           tooltip: 'Копіювати версію і збірку',
-          icon: Icons.copy_outlined,
+          icon: DsIcons.copy,
           onPressed: () => unawaited(_copy(context, v.copyText)),
         ),
       ],
@@ -184,13 +184,12 @@ class AboutProgramDialog extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The program logo on one line: «virno» as a graphic in the
-          // header of «Про програму».
-          BrandWordmark(
-            key: const Key('about-logo'),
+          // The logo of the program heads «Про програму».
+          const BrandWordmark(
+            key: Key('about-logo'),
             label: BrandLogo.name,
-            height: 28,
-            color: BrandLogo.colorOnSurface(context),
+            height: 44,
+            writes: true,
           ),
           const SizedBox(height: DsSpace.lg),
           const Text(
@@ -246,7 +245,7 @@ class AboutProgramDialog extends ConsumerWidget {
                 key: const Key('about-releases'),
                 onPressed: () =>
                     unawaited(_openReleases(context, ref, releases)),
-                icon: const Icon(Icons.open_in_new),
+                icon: const Icon(DsIcons.open),
                 label: const Text('Нові версії'),
               ),
             ),
@@ -330,7 +329,7 @@ class ProgramUpdatesSection extends ConsumerWidget {
               TextButton.icon(
                 key: const Key('about-update-download'),
                 onPressed: () => unawaited(_open(context, ref, newer.url)),
-                icon: const Icon(Icons.download_outlined),
+                icon: const Icon(DsIcons.download),
                 label: Text('Що нового й завантажити ${newer.version}'),
               ),
             ),

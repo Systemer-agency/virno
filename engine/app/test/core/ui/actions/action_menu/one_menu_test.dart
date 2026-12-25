@@ -16,6 +16,7 @@ import 'package:oblik/core/ui/actions/action_menu/action_menu.dart';
 import 'package:oblik/core/ui/actions/action_target/action_target.dart';
 import 'package:oblik/core/ui/actions/app_action.dart';
 import 'package:oblik/core/ui/actions/app_commands.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/input_mode/input_mode.dart';
 import 'package:oblik/core/ui/page_frame/page_frame.dart';
 
@@ -66,7 +67,7 @@ Widget _journal(
         child: IconButton(
           tooltip: 'Оновити',
           onPressed: () => log.add('refresh'),
-          icon: const Icon(Icons.refresh),
+          icon: const Icon(DsIcons.refresh),
         ),
       ),
       const ActionButtons(only: ['test_mod.fill', 'create']),
@@ -254,7 +255,7 @@ void main() {
       ActionMenuEntry(
         id: 'test-based-on',
         label: 'Ввести на підставі',
-        icon: Icons.call_split,
+        icon: DsIcons.basedOn,
         children: [
           ActionMenuEntry(
             id: 'test-based-on-act',
@@ -271,13 +272,13 @@ void main() {
       ActionMenuEntry(
         id: 'test_mod-xml',
         label: 'XML для ДПС',
-        icon: Icons.code,
+        icon: DsIcons.code,
         onPressed: () => log.add('xml'),
       ),
       ActionMenuEntry(
         id: 'test-help',
         label: 'Довідка',
-        icon: Icons.help_outline,
+        icon: DsIcons.help,
         dividerBefore: true,
         onPressed: () => log.add('help'),
       ),

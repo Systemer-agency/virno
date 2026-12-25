@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'back_layers.dart';
@@ -23,6 +25,13 @@ import 'back_layers.dart';
 /// panel under it. A layer adds no history entry there.
 class MenuRouteLayers extends NavigatorObserver {
   final _layers = <Route<Object?>, BackLayer>{};
+
+  /// The menus on their way out: an entry is chosen, the menu still fades.
+  static final _leaving = <Future<Object?>>{};
+
+  /// Completes when no menu is on the screen any more, also one that still
+  /// fades out; at once if there is none.
+  static Future<void> get gone => Future.wait(_leaving);
 
   static bool _isMenu(Route<Object?> route) =>
       route is PopupRoute && route is! RawDialogRoute;
@@ -57,5 +66,11 @@ class MenuRouteLayers extends NavigatorObserver {
     if (oldRoute != null) _gone(oldRoute);
   }
 
-  void _gone(Route<Object?> route) => _layers.remove(route)?.close();
+  void _gone(Route<Object?> route) {
+    _layers.remove(route)?.close();
+    if (!_isMenu(route)) return;
+    final left = (route as PopupRoute<Object?>).completed;
+    _leaving.add(left);
+    unawaited(left.whenComplete(() => _leaving.remove(left)));
+  }
 }

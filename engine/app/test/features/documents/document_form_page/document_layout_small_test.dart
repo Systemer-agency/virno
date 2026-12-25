@@ -334,11 +334,26 @@ void main() {
       final body = app.screen.first(FormBodyHarness.kind);
       expect(body.units, isNotEmpty, reason: '$size');
       expect(body.cutUnits, isEmpty, reason: '$size');
-      expect(
-        body.bandUnderUnits,
-        lessThanOrEqualTo(DsSpace.lg + 0.5),
-        reason: '$size',
-      );
+      // The gap under the last row alone. A pane so low that one row fits it
+      // keeps the height of the tallest row (the one with the message), or that
+      // row would never be read whole.
+      final least = body.tallestUnit + DsForm.labelRoom + DsSpace.lg;
+      if (body.fieldsPane.rect.height > least + 0.5) {
+        expect(
+          body.bandUnderUnits,
+          lessThanOrEqualTo(DsSpace.lg + 0.5),
+          reason: '$size',
+        );
+      } else {
+        expect(body.units, hasLength(1), reason: '$size');
+        await body.scrollToTallestUnit();
+        expect(body.cutUnits, isEmpty, reason: '$size');
+        expect(
+          body.units.map((u) => u.height),
+          contains(body.tallestUnit),
+          reason: '$size: the row with the message is read whole',
+        );
+      }
     }
   });
 }

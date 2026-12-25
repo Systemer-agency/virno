@@ -2,25 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'ds_tokens.dart';
 
-/// How the rule above the totals footer of a grid is drawn
-/// ([DsShape.gridFooterRule]).
-enum GridFooterRule {
-  /// One thin line of `outline` («virno»).
-  single,
-
-  /// A thick line of `primary` (a banking ledger).
-  thick,
-
-  /// A double line of `primary` under the figures, as in a ledger book.
-  doubled,
-}
-
-/// The shape of a theme: corner radii, shadows, the look of grids, the weight
-/// of headings and the way a status is shown. A theme may change only what
-/// takes no room in the layout: a radius, a shadow, a painted line, a thinner
-/// heading. Sizes, paddings and border widths are the same in every theme
-/// ([DsSize], [DsSpace], [DsForm]): this class has no fields for them, so a
-/// theme cannot change them.
+/// The shape of a theme: corner radii and the vertical rules of a grid. The
+/// form of virno is that of an accounting register (`docs/brand/`): a sheet and
+/// even lines. There is no shadow, gradient or stripe in any theme; a layer over
+/// the page is told by its ink outline ([overlaySide]).
+///
+/// A theme may change only what takes no room in the layout. Sizes, paddings and
+/// line widths are the same in every theme ([DsSize], [DsSpace], [DsForm],
+/// [DsLine]): this class has no fields for them.
 ///
 /// The theme installs one instance (`DsThemeSpec.shape`). Components of `ds/`
 /// and the shell read it through [DsShape.of]; the radii of buttons, fields,
@@ -31,102 +20,37 @@ class DsShape extends ThemeExtension<DsShape> {
     required this.radiusControl,
     required this.radiusCard,
     required this.radiusDialog,
-    required this.radiusNavItem,
-    required this.pillRadius,
-    required this.elevationMenu,
-    required this.elevationCard,
-    required this.elevationDialog,
-    required this.flatOverlays,
-    required this.gridStripes,
+    required this.radiusMark,
     required this.gridColumnRules,
-    required this.gridRowRules,
-    required this.gridFooterRule,
-    required this.gridSelectionBar,
-    required this.headingWeight,
-    required this.statusPills,
   });
 
-  /// «virno», the default: big rounded corners, full pills, soft shadows;
-  /// striped grids without rules.
+  /// «virno», the default: the corners of the brand book, 6 px for a sheet, a
+  /// field and a button, 4 px for a small mark; the rows of a grid are ruled,
+  /// its columns are not.
   static const virno = DsShape(
     radiusControl: DsRadius.control,
     radiusCard: DsRadius.card,
     radiusDialog: DsRadius.dialog,
-    radiusNavItem: DsRadius.navItem,
-    // A status pill is a full pill.
-    pillRadius: null,
-    elevationMenu: 6,
-    elevationCard: 10,
-    elevationDialog: 4,
-    flatOverlays: false,
-    gridStripes: true,
+    radiusMark: DsRadius.mark,
     gridColumnRules: false,
-    gridRowRules: false,
-    gridFooterRule: GridFooterRule.single,
-    gridSelectionBar: true,
-    headingWeight: DsFontWeight.strong,
-    statusPills: true,
   );
 
-  /// A field, a button, a chip, a banner, a list that opens under a field.
+  /// A field, a button, a chip, a banner, a list that opens under a field, an
+  /// entry of the side panel.
   final double radiusControl;
 
-  /// A card, a panel, a list of suggestions, a tile.
+  /// A sheet: a card, a panel, a list of suggestions, a tile.
   final double radiusCard;
 
   /// A dialog and a card of the cascade.
   final double radiusDialog;
 
-  /// Corner radius of a side menu entry.
-  final double radiusNavItem;
-
-  /// Corner radius of a status pill; `null` means fully rounded (a stadium).
-  final double? pillRadius;
-
-  /// Shadow of a list over the page: the options of a choice field, the
-  /// suggestions of a reference field.
-  final double elevationMenu;
-
-  /// Shadow of a card of the cascade (`AppCard`).
-  final double elevationCard;
-
-  /// Shadow of a dialog.
-  final double elevationDialog;
-
-  /// Whether overlays (dialogs, cards, lists) are outlined with an
-  /// `outlineVariant` line for a flat look; the shape of the overlay paints the
-  /// line, which takes no room.
-  final bool flatOverlays;
-
-  /// Odd rows of a grid have the stripe colour (`DsColors.gridStripe`).
-  final bool gridStripes;
+  /// A small mark: a status label, a tooltip, a counter, the square of an icon.
+  final double radiusMark;
 
   /// Painted vertical rules between the columns of a grid
   /// (`GridStyle.rowBackground`, `headerForeground`, `footerForeground`).
   final bool gridColumnRules;
-
-  /// Whether a line is painted under every row of a grid
-  /// (`GridStyle.rowBackground`).
-  final bool gridRowRules;
-
-  /// The rule above the totals footer of a grid
-  /// (`GridStyle.footerForeground`).
-  final GridFooterRule gridFooterRule;
-
-  /// The selected row of a focused grid is marked by a painted bar of
-  /// `DsColors.focusRing` along its left edge (`GridStyle.rowForeground`).
-  final bool gridSelectionBar;
-
-  /// Weight of page and dialog titles: [DsFontWeight.strong] or thinner, never
-  /// heavier. Thinner text is narrower, so a title never overflows its line.
-  final FontWeight headingWeight;
-
-  /// Whether a status in a title bar is a pill (tone container) rather than a
-  /// coloured label. The pill has padding that the label lacks, so turning it
-  /// off moves the title bar: the layout test
-  /// (`engine/app/test/core/theme/theme_layout_test.dart`) keeps it on in every
-  /// theme.
-  final bool statusPills;
 
   /// The form of the current theme; that of the default «virno» when a
   /// test builds a bare `ThemeData`.
@@ -137,53 +61,30 @@ class DsShape extends ThemeExtension<DsShape> {
   static DsShape ofTheme(ThemeData theme) =>
       theme.extension<DsShape>() ?? virno;
 
-  /// The shape of a status pill.
-  ShapeBorder get pillShape => switch (pillRadius) {
-    null => const StadiumBorder(),
-    final r => RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(r)),
-    ),
-  };
+  /// The shape of a status label.
+  ShapeBorder get markShape => RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(radiusMark)),
+  );
 
-  /// The outline of an overlay in a flat theme ([flatOverlays]), none
-  /// otherwise.
+  /// The outline of a layer over the page (a dialog, a card, a menu): a line of
+  /// ink, which takes no room. It stands in for the shadow other programs put
+  /// under a layer.
   BorderSide overlaySide(ColorScheme scheme) =>
-      flatOverlays ? BorderSide(color: scheme.outlineVariant) : BorderSide.none;
+      BorderSide(color: scheme.onSurface);
 
   @override
   DsShape copyWith({
     double? radiusControl,
     double? radiusCard,
     double? radiusDialog,
-    double? radiusNavItem,
-    double? elevationMenu,
-    double? elevationCard,
-    double? elevationDialog,
-    bool? flatOverlays,
-    bool? gridStripes,
+    double? radiusMark,
     bool? gridColumnRules,
-    bool? gridRowRules,
-    GridFooterRule? gridFooterRule,
-    bool? gridSelectionBar,
-    FontWeight? headingWeight,
-    bool? statusPills,
   }) => DsShape(
     radiusControl: radiusControl ?? this.radiusControl,
     radiusCard: radiusCard ?? this.radiusCard,
     radiusDialog: radiusDialog ?? this.radiusDialog,
-    radiusNavItem: radiusNavItem ?? this.radiusNavItem,
-    pillRadius: pillRadius,
-    elevationMenu: elevationMenu ?? this.elevationMenu,
-    elevationCard: elevationCard ?? this.elevationCard,
-    elevationDialog: elevationDialog ?? this.elevationDialog,
-    flatOverlays: flatOverlays ?? this.flatOverlays,
-    gridStripes: gridStripes ?? this.gridStripes,
+    radiusMark: radiusMark ?? this.radiusMark,
     gridColumnRules: gridColumnRules ?? this.gridColumnRules,
-    gridRowRules: gridRowRules ?? this.gridRowRules,
-    gridFooterRule: gridFooterRule ?? this.gridFooterRule,
-    gridSelectionBar: gridSelectionBar ?? this.gridSelectionBar,
-    headingWeight: headingWeight ?? this.headingWeight,
-    statusPills: statusPills ?? this.statusPills,
   );
 
   @override

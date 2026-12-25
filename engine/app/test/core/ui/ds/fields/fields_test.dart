@@ -134,8 +134,8 @@ List<Sample> _samples() {
     (
       name: 'textfield-nolabel',
       singleLine: true,
-      widget: const TextField(
-        decoration: InputDecoration(hintText: 'Підказка'),
+      widget: TextField(
+        decoration: DsFieldStyle.bareDecoration(hint: 'Підказка'),
       ),
     ),
     (
@@ -157,13 +157,13 @@ List<Sample> _samples() {
         actions: [
           DsFieldButton(
             id: 'test-1',
-            icon: Icons.close,
+            icon: DsIcons.close,
             tooltip: 'Очистити',
             onPressed: () {},
           ),
           DsFieldButton(
             id: 'test-2',
-            icon: Icons.more_horiz,
+            icon: DsIcons.more,
             tooltip: 'Вибрати',
             onPressed: () {},
           ),
@@ -265,6 +265,13 @@ void main() {
       if (value == null) continue;
       if (value.height != _lineHeight) {
         mismatches.add('${s.name}: value line ${value.height}px high');
+      }
+      // Without a label the value stands in the middle of the field.
+      if (fieldDecorationUnder(field.element)?.labelText == null) {
+        if ((value.center.dy - height / 2).abs() > 0.5) {
+          mismatches.add('${s.name}: value line at ${value.top}');
+        }
+        continue;
       }
       reference ??= value;
       if ((value.top - reference.top).abs() > 0.5) {

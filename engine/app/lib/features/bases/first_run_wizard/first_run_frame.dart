@@ -28,7 +28,7 @@ class FirstRunFrame extends StatelessWidget {
   static const double width = 680;
 
   /// The card height in a window tall enough for it.
-  static const double height = 640;
+  static const double height = 660;
 
   /// The question or the task of the step.
   final String title;
@@ -77,7 +77,6 @@ class FirstRunFrame extends StatelessWidget {
   }
 
   Widget _content(BuildContext context, double side) {
-    final theme = Theme.of(context);
     final lead = this.lead;
     // Tab order: what the step asks, then its buttons, and the frame last.
     final column = Column(
@@ -87,11 +86,11 @@ class FirstRunFrame extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(side, DsSpace.xl, side, 0),
           child: Row(
             children: [
-              BrandWordmark(
-                key: const Key('first-run-logo'),
+              const BrandWordmark(
+                key: Key('first-run-logo'),
                 label: BrandLogo.name,
-                height: 28,
-                color: BrandLogo.colorOnSurface(context),
+                height: 40,
+                writes: true,
               ),
               const SizedBox(width: DsSpace.lg),
               Expanded(
@@ -126,17 +125,13 @@ class FirstRunFrame extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(
-                        icon,
-                        size: DsSize.iconXl,
-                        color: theme.colorScheme.primary,
-                      ),
+                      IconMark(icon, size: DsSize.control),
                       const SizedBox(width: DsSpace.lg),
                       Expanded(
                         child: Text(
                           title,
                           key: const Key('first-run-title'),
-                          style: theme.textTheme.headlineSmall,
+                          style: DsText.display(context),
                         ),
                       ),
                     ],
@@ -169,8 +164,8 @@ class FirstRunFrame extends StatelessWidget {
 }
 
 /// The steps as a segmented line: the completed ones and the current one are
-/// filled. The text «Крок 2 з 4» beside it says the same, so a screen reader
-/// hears it only once.
+/// filled, a new one from its left end. The text «Крок 2 з 4» beside it says the
+/// same, so a screen reader hears it only once.
 class _StepsLine extends StatelessWidget {
   const _StepsLine({required this.step, required this.steps});
 
@@ -186,12 +181,19 @@ class _StepsLine extends StatelessWidget {
         children: [
           for (var i = 1; i <= steps; i++)
             Expanded(
-              child: SizedBox(
-                height: DsSpace.xs,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: i <= step ? scheme.primary : scheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(DsRadius.bar),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(DsRadius.bar),
+                child: ColoredBox(
+                  color: scheme.outlineVariant,
+                  child: SizedBox(
+                    height: DsSpace.xs,
+                    child: AnimatedFractionallySizedBox(
+                      duration: DsMotion.of(context, DsDuration.blockIn),
+                      curve: DsMotion.standard,
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: i <= step ? 1 : 0,
+                      child: ColoredBox(color: scheme.primary),
+                    ),
                   ),
                 ),
               ),

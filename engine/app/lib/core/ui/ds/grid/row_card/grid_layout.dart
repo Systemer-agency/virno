@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../storage/key_value_store.dart';
 import '../../buttons/toolbar_icon_button/toolbar_icon_button.dart';
+import '../../icons/ds_icons.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_tokens.dart';
 
@@ -177,8 +178,8 @@ class GridLayoutToggle extends StatelessWidget {
 
   /// The icon of each layout, on the button that switches to it.
   static const icons = {
-    GridLayout.table: Icons.table_rows_outlined,
-    GridLayout.cards: Icons.view_agenda_outlined,
+    GridLayout.table: DsIcons.rows,
+    GridLayout.cards: DsIcons.cards,
   };
 
   @override

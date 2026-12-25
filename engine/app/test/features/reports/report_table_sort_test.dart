@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/models/models.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/ui/grid_sort.dart';
 import 'package:oblik/features/reports/report_logic.dart';
 
@@ -125,7 +126,7 @@ void main() {
       expect(table.sortRank('Кількість'), 2);
       await table.sortByAdding('Кількість');
       expect(_names(table), ['А', 'Б', 'В', 'А']);
-      expect(table.sortArrowIcon('Кількість'), Icons.arrow_downward);
+      expect(table.sortArrowIcon('Кількість'), DsIcons.arrowDown);
       await table.sortByAdding('Кількість');
       expect(table.sort, const GridSort('sum'));
       expect(table.isSortedBy('Кількість'), isFalse);

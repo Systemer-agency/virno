@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../../core/modules/slot.dart';
+import '../../core/ui/ds/ds.dart';
 import '../sections/section_slots.dart';
 import 'inventory_routes.dart';
 
@@ -17,7 +16,7 @@ final inventoryContributions = <Contribution>[
       button: ProcessorButton(
         id: 'costingCheck',
         label: 'Перевірити собівартість',
-        icon: Icons.fact_check_outlined,
+        icon: DsIcons.checks,
       ),
     ),
   ),

@@ -119,7 +119,7 @@ class _ServerSettingsCardState extends ConsumerState<ServerSettingsCard> {
               TextButton.icon(
                 key: const Key('server-url-copy'),
                 onPressed: () => unawaited(_copy()),
-                icon: const Icon(Icons.copy),
+                icon: const Icon(DsIcons.copy),
                 label: const Text('Скопіювати адресу'),
               ),
             ],
@@ -128,7 +128,7 @@ class _ServerSettingsCardState extends ConsumerState<ServerSettingsCard> {
           Row(
             children: [
               Icon(
-                live == LiveStatus.connected ? Icons.link : Icons.link_off,
+                live == LiveStatus.connected ? DsIcons.link : DsIcons.linkOff,
                 size: 18,
                 color: theme.colorScheme.toneColor(
                   live == LiveStatus.connected
@@ -207,7 +207,7 @@ class _ServerAdminRow extends ConsumerWidget {
           const SizedBox(height: DsSpace.sm),
           OutlinedButton.icon(
             key: const Key('server-admin-password-change'),
-            icon: const Icon(Icons.password),
+            icon: const Icon(DsIcons.password),
             label: Text(
               status.passwordSet ? 'Змінити пароль…' : 'Задати пароль…',
             ),

@@ -248,7 +248,7 @@ class _NetworkSettingsViewState extends ConsumerState<NetworkSettingsView> {
       children: [
         TitledCard(
           title: 'Мережевий доступ',
-          icon: Icons.lan_outlined,
+          icon: DsIcons.network,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -262,7 +262,7 @@ class _NetworkSettingsViewState extends ConsumerState<NetworkSettingsView> {
                   key: Key('network-readonly'),
                   tone: StatusTone.info,
                   dense: true,
-                  icon: Icons.lock_outline,
+                  icon: DsIcons.lock,
                   text:
                       'Змінюється лише на комп\'ютері, де '
                       'запущено програму.',
@@ -274,7 +274,7 @@ class _NetworkSettingsViewState extends ConsumerState<NetworkSettingsView> {
                   key: const Key('network-env'),
                   tone: StatusTone.info,
                   dense: true,
-                  icon: Icons.lock_outline,
+                  icon: DsIcons.lock,
                   text: environmentNotice(fixed),
                 ),
               ],
@@ -309,7 +309,7 @@ class _NetworkSettingsViewState extends ConsumerState<NetworkSettingsView> {
                           unawaited(Clipboard.setData(ClipboardData(text: a)));
                           showSnack(context, 'Адресу скопійовано');
                         },
-                        icon: const Icon(Icons.copy, size: DsSize.iconSm),
+                        icon: const Icon(DsIcons.copy, size: DsSize.iconSm),
                         label: const Text('Копіювати'),
                       ),
                     ],
@@ -406,7 +406,7 @@ class _RestartBanner extends StatelessWidget {
   Widget build(BuildContext context) => NoticeBanner(
     key: const Key('network-restart'),
     tone: StatusTone.warning,
-    icon: Icons.restart_alt,
+    icon: DsIcons.reset,
     text:
         'Зміни застосуються після перезапуску програми: закрийте її і '
         'запустіть знову.',

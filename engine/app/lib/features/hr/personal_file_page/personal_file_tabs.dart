@@ -67,7 +67,7 @@ class PersonalFileGeneralTab extends StatelessWidget {
             TitledCard(
               key: const Key('personal-file-employee-card'),
               title: 'Працівник',
-              icon: Icons.badge_outlined,
+              icon: DsIcons.badge,
               width: 420,
               actions: [
                 TextButton(
@@ -100,7 +100,7 @@ class PersonalFileGeneralTab extends StatelessWidget {
             TitledCard(
               key: const Key('personal-file-terms'),
               title: 'Умови на дату',
-              icon: Icons.work_outline,
+              icon: DsIcons.briefcase,
               width: 420,
               child: card.terms == null
                   ? Text(
@@ -128,7 +128,7 @@ class PersonalFileGeneralTab extends StatelessWidget {
             TitledCard(
               key: const Key('personal-file-person'),
               title: 'Фізична особа',
-              icon: Icons.person_outline,
+              icon: DsIcons.person,
               width: 420,
               actions: [
                 TextButton(
@@ -353,7 +353,7 @@ class PersonalFilePrintTab extends StatelessWidget {
     children: [
       TitledCard(
         title: 'Особова картка працівника (П-2)',
-        icon: Icons.print_outlined,
+        icon: DsIcons.print,
         width: DsPage.cardMaxWidth,
         actions: const [
           ActionButtons(only: ['printCard']),

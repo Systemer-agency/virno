@@ -39,6 +39,15 @@ extension _DocumentPostings on _DocumentFormPageState {
     WidgetsBinding.instance.addPostFrameCallback((_) => _focusPanel());
   }
 
+  /// [_openPanelTab] from «⋮». In the single scroll of a phone the panel lies
+  /// past the edge of the screen, so it opens once the menu is off the screen:
+  /// a box out of sight that changes under a menu still fading breaks the tree
+  /// that Flutter gives a screen reader.
+  Future<void> _openPanelFromMenu(String tab) async {
+    if (FormBody.flowsIn(context)) await MenuRouteLayers.gone;
+    if (mounted) _openPanelTab(tab);
+  }
+
   void _focusPanel() {
     if (!mounted) return;
     // On a phone the panel is at the end of the form's single scroll.

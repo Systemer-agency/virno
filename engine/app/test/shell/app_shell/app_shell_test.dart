@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/rpc/rpc_exception.dart';
 import 'package:oblik/core/session.dart';
 import 'package:oblik/core/storage/key_value_store.dart';
-import 'package:oblik/core/models/sections.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/sections/sections_provider.dart';
 import 'package:oblik/modules.dart';
@@ -67,7 +66,7 @@ void main() {
     expect(app.screen, showsText('Головне'));
     expect(app.screen, showsText('Банк і каса'));
     expect(app.shell.topBar, showsText('ТОВ «Приклад Трейд»'));
-    expect(app.screen, showsText('Березень 2026'));
+    expect(app.shell.periodLabel, 'Березень 2026');
     expect(app.screen, showsText('База: demo.db'));
     expect(app.location, '/');
   });
@@ -328,14 +327,14 @@ void main() {
   ) async {
     final app = await pumpApp(tester, standardRpc());
     await app.shell.buttonWithTooltip('Наступний місяць').tap();
-    expect(app.screen, showsText('Квітень 2026'));
+    expect(app.shell.periodLabel, 'Квітень 2026');
     expect(app.store.getString(StoreKeys.period), '2026-04');
 
     final picker = await app.shell.openPeriod();
     await picker.previousYear();
     expect(picker.month(12).label, 'Грудень');
     await picker.choose(12);
-    expect(app.screen, showsText('Грудень 2025'));
+    expect(app.shell.periodLabel, 'Грудень 2025');
     expect(app.store.getString(StoreKeys.period), '2025-12');
   });
 
@@ -377,7 +376,7 @@ void main() {
       ..onValue('ui.prefs.set', {});
     final app = await pumpApp(tester, rpc);
     expect(app.shell.topBar, showsText('ФОП Петренко'));
-    expect(app.screen, showsText('Грудень 2025'));
+    expect(app.shell.periodLabel, 'Грудень 2025');
     // Restoring does not write the values back.
     expect(rpc.count('ui.prefs.set'), 0);
     await app.shell.buttonWithTooltip('Наступний місяць').tap();
@@ -446,8 +445,10 @@ void main() {
     expect(nav.paintedSelectedKey, 'nav-sales');
   });
 
-  testWidgets('«virno» paints a section in the colour of its accounting '
-      'area; an area the client does not know is neutral', (tester) async {
+  testWidgets('the icons of the menu have the ink of the menu whatever the '
+      'accounting area of the section, also one the client does not know', (
+    tester,
+  ) async {
     Map<String, Object?> section(String code, int order, String accent) => {
       'code': code,
       'label': code,
@@ -470,14 +471,9 @@ void main() {
       store: {'session.period': '2026-03', 'ui.theme': 'virno'},
     );
     final SideNavigationHarness nav = app.shell.sideNavigation;
-    expect(
-      nav.iconColorOf('sales'),
-      DsColors.virno.accents[AccountingArea.sales],
-    );
-    expect(
-      nav.iconColorOf('space'),
-      DsColors.virno.accents[AccountingArea.service],
-    );
+    // The brand book: an icon has the colour of the ink.
+    expect(nav.iconColorOf('sales'), DsColors.virno.navForeground);
+    expect(nav.iconColorOf('space'), DsColors.virno.navForeground);
 
     await app.shell.openSection('space');
     expect(app.location, '/section/space');

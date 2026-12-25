@@ -22,13 +22,19 @@ class DocumentPanelsHarness extends Harness {
   /// The tab with [key] (`panel-gl`, `panel-reg-goods`, `panel-versions`).
   WidgetHarness tab(String key) => byKey(WidgetHarness.kind, Key(key));
 
-  Future<void> showGl() => tab('panel-gl').tap();
-  Future<void> showRelated() => tab('panel-related').tap();
-  Future<void> showVersions() => tab('panel-versions').tap();
+  Future<void> showGl() => _show('panel-gl');
+  Future<void> showRelated() => _show('panel-related');
+  Future<void> showVersions() => _show('panel-versions');
 
   /// Shows the tab of the register [register].
-  Future<void> showRegister(String register) =>
-      tab('panel-reg-$register').tap();
+  Future<void> showRegister(String register) => _show('panel-reg-$register');
+
+  /// Clicks the tab with [key]; a strip wider than its place is scrolled to it
+  /// ([AppTabBarHarness.select]).
+  Future<void> _show(String key) async {
+    await tab(key).ensureVisible();
+    await tab(key).tap();
+  }
 
   /// The panel content (`DocumentPanels`).
   WidgetHarness get content => first(WidgetHarness.ofType<DocumentPanels>());

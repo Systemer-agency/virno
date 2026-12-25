@@ -114,7 +114,7 @@ class _PackageTab extends ConsumerWidget {
                     label: snapshot == null
                         ? 'Затвердити звітність'
                         : 'Затвердити повторно',
-                    icon: Icons.verified_outlined,
+                    icon: DsIcons.stamp,
                     primary: true,
                     enabled: p.approvable,
                     disabledReason: p.blocking.isEmpty
@@ -152,13 +152,13 @@ class _PackageTab extends ConsumerWidget {
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                c.ok ? Icons.check_circle_outline : Icons.error_outline,
-                color: c.ok
-                    ? scheme.primary
-                    : (c.severity == StatementsControlSeverity.error
-                          ? scheme.error
-                          : scheme.tertiary),
+              leading: StatusGlyph(
+                c.ok ? DsIcons.check : DsIcons.error,
+                color: scheme.toneColor(
+                  c.severity == StatementsControlSeverity.error
+                      ? StatusTone.error
+                      : StatusTone.warning,
+                ),
               ),
               title: Text(c.label),
               subtitle: c.ok || c.message.isEmpty ? null : Text(c.message),

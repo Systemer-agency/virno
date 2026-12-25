@@ -27,24 +27,20 @@ import '../diia_city_layout.dart';
 
 /// The state of a month of the compliance register.
 enum ComplianceState {
-  unchecked('не перевірено', StatusTone.neutral, Icons.radio_button_unchecked),
+  unchecked('не перевірено', StatusTone.neutral, DsIcons.circle),
 
   /// The preliminary assessment of a month not closed yet: the
   /// closing step's calculation on the books as they are now.
-  preliminaryMet(
-    'попередньо: виконано',
-    StatusTone.info,
-    Icons.pending_outlined,
-  ),
+  preliminaryMet('попередньо: виконано', StatusTone.info, DsIcons.pending),
   preliminaryTransition(
     'попередньо: перехідний',
     StatusTone.info,
-    Icons.pending_outlined,
+    DsIcons.pending,
   ),
   preliminaryFailed(
     'попередньо: не виконано',
     StatusTone.warning,
-    Icons.warning_amber_outlined,
+    DsIcons.warning,
   ),
 
   /// The requirements of п. 2, 3 ч. 1 are met, but the month is marked with the
@@ -53,15 +49,15 @@ enum ComplianceState {
   preliminaryTaxDebt(
     'попередньо: податковий борг',
     StatusTone.warning,
-    Icons.warning_amber_outlined,
+    DsIcons.warning,
   ),
-  beforeStart('до початку обліку', StatusTone.neutral, Icons.remove),
-  met('виконано', StatusTone.success, Icons.check_circle_outline),
-  transition('перехідний період', StatusTone.warning, Icons.schedule),
-  failed('не виконано', StatusTone.error, Icons.error_outline),
-  manualMet('вручну: виконано', StatusTone.info, Icons.edit_note),
-  manualFailed('вручну: не виконано', StatusTone.error, Icons.edit_note),
-  taxDebt('податковий борг', StatusTone.error, Icons.error_outline);
+  beforeStart('до початку обліку', StatusTone.neutral, DsIcons.remove),
+  met('виконано', StatusTone.success, DsIcons.check),
+  transition('перехідний період', StatusTone.warning, DsIcons.clock),
+  failed('не виконано', StatusTone.error, DsIcons.error),
+  manualMet('вручну: виконано', StatusTone.info, DsIcons.write),
+  manualFailed('вручну: не виконано', StatusTone.error, DsIcons.write),
+  taxDebt('податковий борг', StatusTone.error, DsIcons.error);
 
   const ComplianceState(this.label, this.tone, this.icon);
 
@@ -131,7 +127,7 @@ class DiiaCityCompliancePage extends ConsumerWidget {
           AppAction(
             id: 'limitReport',
             label: 'Річний ліміт доходу спеціалістів',
-            icon: Icons.euro_outlined,
+            icon: DsIcons.euro,
             run: () async {
               context.go(
                 AppRoutes.report(
@@ -146,7 +142,7 @@ class DiiaCityCompliancePage extends ConsumerWidget {
           AppAction(
             id: 'mincifraReport',
             label: 'Звіт для Мінцифри',
-            icon: Icons.assignment_outlined,
+            icon: DsIcons.doc,
             run: () async {
               context.go(
                 AppRoutes.report(
@@ -164,7 +160,7 @@ class DiiaCityCompliancePage extends ConsumerWidget {
           AppAction(
             id: 'closing',
             label: 'Закриття місяця',
-            icon: Icons.lock_clock_outlined,
+            icon: DsIcons.lockTime,
             run: () async {
               context.go(AppRoutes.closing);
               return null;
@@ -183,7 +179,7 @@ class DiiaCityCompliancePage extends ConsumerWidget {
             onRetry: () => ref.invalidate(organizationsProvider),
             data: (o) => o?.id == null
                 ? const EmptyState(
-                    icon: Icons.domain_disabled_outlined,
+                    icon: DsIcons.companyOff,
                     message: 'Немає організацій. Створіть організацію.',
                   )
                 : _ComplianceBody(
@@ -325,7 +321,7 @@ class _ComplianceBodyState extends ConsumerState<_ComplianceBody> {
       AppAction(
         id: 'taxDebt',
         label: 'Податковий борг за ${c?.period.label ?? 'місяць'}',
-        icon: Icons.account_balance_outlined,
+        icon: DsIcons.bank,
         enabled: writeDebt.isAllowed && c != null,
         disabledReason: writeDebt.reason ?? noMonth,
         run: () => _taxDebt(_current!),
@@ -347,7 +343,7 @@ class _ComplianceBodyState extends ConsumerState<_ComplianceBody> {
           actions: _actions(selected),
           child: diiaTableOverDetails(
             context: context,
-            table: _table(rows),
+            table: GridSheet(child: _table(rows)),
             details: selected == null
                 ? const SizedBox.shrink()
                 : _MonthDetails(month: selected),

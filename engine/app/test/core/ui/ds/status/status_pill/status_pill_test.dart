@@ -35,7 +35,7 @@ void main() {
             StatusPill(
               key: Key('pill'),
               tone: StatusTone.warning,
-              icon: Icons.pause_circle_outline,
+              icon: DsIcons.pause,
               label: 'Зупинено',
             ),
           ],

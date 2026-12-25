@@ -3,25 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../tokens/ds_tokens.dart';
 import '../appear/appear.dart';
 
-/// A block of a page that comes in when it is first shown: it becomes visible
-/// and rises by [DsMotion.blockRise] ([DsDuration.blockIn], [DsMotion.enter]),
-/// so a page opens as one light movement instead of a cut. The blocks of a page
-/// start one after another by their [index] ([DsDuration.blockStep]), top to
-/// bottom.
+/// The content of a page when it is first shown: it becomes visible in
+/// [DsDuration.blockIn] ([DsMotion.enter]), all of it at once and in its place.
+/// Nothing flies in; the only thing that moves on a page of virno is the check
+/// mark (`CheckMark`).
 ///
-/// It is motion only: the [child] is built, laid out, read by a screen reader
-/// and takes taps and the keyboard from the first frame, so nothing waits for
-/// it. It moves once; a rebuild, new data or a return to a page kept under
-/// another one shows the block in its place. A block whose route is itself
-/// coming in (the page of an object slides, a dialog scales up) does not move
-/// a second time, and with system animations off nothing moves. After the
-/// motion it keeps no layer ([DsFade]).
+/// The [child] is built, laid out, read by a screen reader and takes taps and
+/// the keyboard from the first frame, so nothing waits for it. It happens once; a
+/// rebuild, new data or a return to a page kept under another one shows the
+/// content as it is. Content whose route is itself coming in (the page of an
+/// object slides, a dialog scales up) does not fade a second time, and with
+/// system animations off it is there at once. After the motion it keeps no layer
+/// ([DsFade]).
 class DsEnter extends StatefulWidget {
-  const DsEnter({super.key, this.index = 0, required this.child});
-
-  /// The place of the block on the page, from 0: the later, the later it
-  /// starts (at most [DsMotion.blockSteps] steps).
-  final int index;
+  const DsEnter({super.key, required this.child});
 
   final Widget child;
 
@@ -33,10 +28,10 @@ class DsEnterState extends State<DsEnter> with SingleTickerProviderStateMixin {
   AnimationController? _controller;
   Animation<double> _curve = kAlwaysCompleteAnimation;
 
-  /// How far the block has come in, 0…1.
+  /// How far the content has come in, 0…1.
   double get presence => _curve.value;
 
-  /// Whether the block is coming in right now.
+  /// Whether the content is coming in right now.
   bool get isMoving => _controller?.isAnimating ?? false;
 
   bool _decided = false;
@@ -44,25 +39,18 @@ class DsEnterState extends State<DsEnter> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Decided once, at the first build: later the block is simply there.
+    // Decided once, at the first build: later the content is simply there.
     if (_decided) return;
     _decided = true;
     if (DsMotion.reduced(context) || _routeComesIn(ModalRoute.of(context))) {
       return;
     }
-    final delay =
-        DsDuration.blockStep * widget.index.clamp(0, DsMotion.blockSteps);
-    final total = delay + DsDuration.blockIn;
-    final controller = AnimationController(vsync: this, duration: total);
-    _controller = controller;
-    _curve = CurvedAnimation(
-      parent: controller,
-      curve: Interval(
-        delay.inMicroseconds / total.inMicroseconds,
-        1,
-        curve: DsMotion.enter,
-      ),
+    final controller = AnimationController(
+      vsync: this,
+      duration: DsDuration.blockIn,
     );
+    _controller = controller;
+    _curve = CurvedAnimation(parent: controller, curve: DsMotion.enter);
     controller.forward();
   }
 
@@ -80,12 +68,6 @@ class DsEnterState extends State<DsEnter> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _curve,
-    builder: (context, child) => Transform.translate(
-      offset: Offset(0, DsMotion.blockRise * (1 - _curve.value)),
-      child: child,
-    ),
-    child: DsFade(opacity: _curve, child: widget.child),
-  );
+  Widget build(BuildContext context) =>
+      DsFade(opacity: _curve, child: widget.child);
 }

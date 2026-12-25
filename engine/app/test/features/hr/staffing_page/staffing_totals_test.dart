@@ -3,30 +3,18 @@
 // …» on a phone, and on a narrow tablet or a phone in landscape it would put
 // them behind the right edge of the table. There they wrap under the table;
 // wider windows keep the table footer.
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oblik/core/theme/app_theme.dart';
 
+import '../../../support/app_fonts.dart';
 import '../../../harness_core/harness.dart';
 import '../../../support/fixtures_hr.dart';
 import '../../../support/test_app.dart';
 import 'staffing_page_harness.dart';
 
-/// Whether the totals fit is the point: the real font of the app, not the
-/// square glyphs of the test font.
-Future<void> _loadAppFont() async {
-  final loader = FontLoader(AppTheme.fontFamily);
-  for (final f in ['Regular', 'Bold']) {
-    final bytes = File('assets/fonts/LiberationSans-$f.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(bytes)));
-  }
-  await loader.load();
-}
-
 void main() {
-  setUpAll(_loadAppFont);
+  setUpAll(loadAppFonts);
 
   for (final window in [
     WindowSize.phone,

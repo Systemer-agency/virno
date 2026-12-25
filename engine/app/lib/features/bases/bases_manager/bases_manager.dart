@@ -312,7 +312,7 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
     AppAction(
       id: 'choose',
       label: 'Увійти',
-      icon: Icons.login,
+      icon: DsIcons.logIn,
       shortcut: const SingleActivator(LogicalKeyboardKey.enter),
       primary: true,
       enabled: base != null,
@@ -321,7 +321,7 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
     AppAction(
       id: 'create',
       label: 'Створити базу…',
-      icon: Icons.add,
+      icon: DsIcons.add,
       shortcut: AppCommands.create,
       // A server action: without its password, nobody here can create a
       // database.
@@ -337,7 +337,7 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
     AppAction(
       id: 'reset',
       label: 'Скинути…',
-      icon: Icons.restart_alt,
+      icon: DsIcons.reset,
       destructive: true,
       enabled: base != null && serverRefusal == null,
       disabledReason: serverRefusal,
@@ -346,7 +346,7 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
     AppAction(
       id: 'markDeletion',
       label: 'Видалити…',
-      icon: Icons.delete_outline,
+      icon: DsIcons.delete,
       shortcut: AppCommands.markDeletion,
       destructive: true,
       enabled: base != null && serverRefusal == null,
@@ -356,7 +356,7 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
     AppAction(
       id: 'back',
       label: 'Назад до входу',
-      icon: Icons.arrow_back,
+      icon: DsIcons.arrowLeft,
       shortcut: const SingleActivator(LogicalKeyboardKey.escape),
       run: () async {
         widget.onBack();
@@ -366,7 +366,7 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
     AppAction(
       id: 'serverJournal',
       label: 'Журнал серверних дій',
-      icon: Icons.dns_outlined,
+      icon: DsIcons.server,
       hint: 'Що робив сервер: бази, мережевий доступ, пароль адміністратора',
       enabled: serverRefusal == null,
       disabledReason: serverRefusal,
@@ -375,7 +375,7 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
     AppAction(
       id: 'serverAdminEnter',
       label: 'Увійти як адміністратор програми',
-      icon: Icons.admin_panel_settings_outlined,
+      icon: DsIcons.shield,
       enabled: serverRefusal == null,
       disabledReason: serverRefusal,
       run: _enterServerAdmin,
@@ -383,7 +383,7 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
     AppAction(
       id: 'serverAdminPassword',
       label: admin?.passwordSet ?? true ? 'Змінити пароль…' : 'Задати пароль…',
-      icon: Icons.password,
+      icon: DsIcons.password,
       enabled: serverRefusal == null && !(admin?.fixedByEnvironment ?? false),
       disabledReason:
           serverRefusal ??
@@ -396,7 +396,7 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
     AppAction(
       id: 'serverAdminLeave',
       label: 'Вийти з режиму адміністратора',
-      icon: Icons.logout,
+      icon: DsIcons.logOut,
       run: () async {
         ref.read(serverAdminProvider.notifier).leave();
         return 'Пароль адміністратора програми програма більше не пам\'ятає';
@@ -512,7 +512,7 @@ Widget? baseUpgradeNotice(BaseInfo b, {required String whatToDo}) {
     return NoticeBanner(
       key: const Key('base-upgrade-notice'),
       tone: StatusTone.info,
-      icon: Icons.sync,
+      icon: DsIcons.sync,
       text: b.upgradeMessage?.isNotEmpty ?? false
           ? b.upgradeMessage!
           : 'Програма оновлює базу після оновлення програми',
@@ -525,7 +525,7 @@ Widget? baseUpgradeNotice(BaseInfo b, {required String whatToDo}) {
   return NoticeBanner(
     key: const Key('base-upgrade-notice'),
     tone: StatusTone.warning,
-    icon: Icons.event_busy_outlined,
+    icon: DsIcons.calendarOff,
     text:
         'Після оновлення програми частину місяців лишено бухгалтерові: '
         'програма не перезакриває місяці, дані чи норми яких міг змінити '
@@ -563,7 +563,7 @@ class _ServerAdminBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TitledCard(
     key: const Key('server-admin-bar'),
-    icon: Icons.admin_panel_settings_outlined,
+    icon: DsIcons.shield,
     title: 'Адміністратор програми',
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -679,7 +679,7 @@ class _BaseRow extends ConsumerWidget {
                   child: current
                       ? Icon(
                           key: const Key('base-current'),
-                          Icons.circle,
+                          DsIcons.disc,
                           size: DsSpace.md,
                           color: scheme.primary,
                         )

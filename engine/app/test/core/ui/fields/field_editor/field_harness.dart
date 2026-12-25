@@ -149,7 +149,7 @@ class FieldHarness extends Harness with DecoratedField {
   /// open (`refAccess`).
   DsFieldButtonHarness get openItemButton => where(
     DsFieldButtonHarness.kind,
-    (b) => b.icon == Icons.open_in_new,
+    (b) => b.icon == DsIcons.open,
     what: '«Відкрити»',
   );
 

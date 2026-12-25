@@ -28,6 +28,7 @@ import '../../buttons/busy_button/busy_button.dart';
 import '../../buttons/danger_button/danger_button.dart';
 import '../../buttons/toolbar_icon_button/toolbar_icon_button.dart';
 import '../../feedback/snack/snack.dart';
+import '../../icons/ds_icons.dart';
 import '../../page/page_style.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_text.dart';
@@ -369,7 +370,6 @@ class _AppDialogState extends State<AppDialog> {
       fills: fills,
       child: DialogTransition(
         kind: page ? DialogMotionKind.sheet : DialogMotionKind.pop,
-        origin: w.top ? Alignment.topCenter : Alignment.center,
         child: dialog,
       ),
     );
@@ -486,7 +486,7 @@ class _AppDialogState extends State<AppDialog> {
             const SizedBox(width: DsDialog.actionGap),
             ToolbarIconButton(
               key: const Key('dialog-close'),
-              icon: Icons.close,
+              icon: DsIcons.close,
               tooltip: AppCommands.withKey(
                 context,
                 'Закрити',
@@ -585,7 +585,7 @@ class _AppDialogState extends State<AppDialog> {
             ? DsDialog.backKey
             : (w.dismissKey ?? DsDialog.backKey),
         tooltip: label,
-        icon: const Icon(Icons.arrow_back),
+        icon: const Icon(DsIcons.arrowLeft),
         onPressed: !w.dismissEnabled
             ? null
             : w.dismiss == DialogDismiss.none

@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:oblik/core/ui/ds/ds.dart';
+
 import '../../../harness_core/harness.dart';
 import '../api_docs_fixtures.dart';
 import '../api_module_page/api_module_page_harness.dart';
@@ -371,7 +373,8 @@ void main() {
       await page.tabs.select('Приклади (4)');
       expect(page.examples.rect.right, size.width);
       await page.tabs.select('Помилки (6)');
-      expect(page.errors.rect.bottom, size.height);
+      // The list lies on its sheet at the margins of the page.
+      expect(page.errors.rect.bottom, size.height - DsPage.gutter);
       expect(tester.takeException(), isNull);
     });
   }

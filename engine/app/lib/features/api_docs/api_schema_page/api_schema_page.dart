@@ -149,7 +149,7 @@ class _Schema extends StatelessWidget {
           NoticeBanner(
             key: const Key('api-schema-unavailable'),
             tone: StatusTone.warning,
-            icon: Icons.lock_outline,
+            icon: DsIcons.lock,
             strip: true,
             text:
                 'Вам недоступно: '

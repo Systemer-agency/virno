@@ -1029,12 +1029,12 @@ class _FirstRunWizardState extends ConsumerState<FirstRunWizard> {
                   ? 'Базу звідси ще не створити'
                   : _title(step),
               icon: making
-                  ? Icons.hourglass_empty
+                  ? DsIcons.hourglass
                   : refusal != null
-                  ? Icons.key_off_outlined
+                  ? DsIcons.keyOff
                   : _icon(step),
               lead: making || refusal != null ? null : _lead(step),
-              foot: making || (step == FirstRunStep.start && !_goesBack)
+              foot: making
                   ? null
                   : _Foot(
                       focus: _footFocus,
@@ -1102,11 +1102,11 @@ class _FirstRunWizardState extends ConsumerState<FirstRunWizard> {
   };
 
   IconData _icon(FirstRunStep step) => switch (step) {
-    FirstRunStep.admin => Icons.key_outlined,
-    FirstRunStep.start => Icons.flag_outlined,
-    FirstRunStep.demo => Icons.storefront_outlined,
-    FirstRunStep.own => Icons.add_business_outlined,
-    FirstRunStep.user => Icons.person_outline,
+    FirstRunStep.admin => DsIcons.key,
+    FirstRunStep.start => DsIcons.flag,
+    FirstRunStep.demo => DsIcons.tag,
+    FirstRunStep.own => DsIcons.companyAdd,
+    FirstRunStep.user => DsIcons.person,
   };
 
   String _lead(FirstRunStep step) => switch (step) {
@@ -1177,7 +1177,7 @@ class _FirstRunWizardState extends ConsumerState<FirstRunWizard> {
         NoticeBanner(
           key: const Key('first-run-admin-note'),
           tone: StatusTone.info,
-          icon: first ? Icons.edit_note : Icons.help_outline,
+          icon: first ? DsIcons.write : DsIcons.help,
           text: first
               ? 'Запишіть цей пароль: нагадати його програма не зможе. '
                     'Без нього не створити й не видалити базу; працювати у '
@@ -1216,7 +1216,7 @@ class _FirstRunWizardState extends ConsumerState<FirstRunWizard> {
                 FirstRunPathCard(
                   key: const Key('first-run-demo'),
                   semanticsId: 'action:startDemo',
-                  icon: Icons.school_outlined,
+                  icon: DsIcons.school,
                   purpose: 'Для знайомства',
                   title: 'Спробувати на готовій компанії',
                   text:
@@ -1228,7 +1228,7 @@ class _FirstRunWizardState extends ConsumerState<FirstRunWizard> {
                 FirstRunPathCard(
                   key: const Key('first-run-own'),
                   semanticsId: 'action:startOwn',
-                  icon: Icons.add_business_outlined,
+                  icon: DsIcons.companyAdd,
                   purpose: 'Для роботи',
                   title: 'Почати облік своєї компанії',
                   text:
@@ -1250,22 +1250,6 @@ class _FirstRunWizardState extends ConsumerState<FirstRunWizard> {
             style: DsText.captionMuted(context),
           ),
         ],
-        const SizedBox(height: DsSpace.sm),
-        // The help opens before the login: who only looks reads it first.
-        TabOrder.afterFields(
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: withSemanticsId(
-              'action:firstRunHelp',
-              TextButton.icon(
-                key: const Key('first-run-help'),
-                onPressed: () => context.go(AppRoutes.helpRoot),
-                icon: const Icon(Icons.help_outline),
-                label: const Text('Що вміє програма'),
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -1303,7 +1287,7 @@ class _FirstRunWizardState extends ConsumerState<FirstRunWizard> {
               'action:firstRunMore',
               TextButton.icon(
                 key: const Key('first-run-more'),
-                icon: Icon(_more ? Icons.expand_less : Icons.expand_more),
+                icon: Icon(_more ? DsIcons.chevronUp : DsIcons.chevronDown),
                 label: Text(
                   _newBase
                       ? 'Більше налаштувань: обсяг даних, назва бази'
@@ -1434,7 +1418,9 @@ class _Foot extends StatelessWidget {
 
   final bool back;
 
-  /// The id of the main action; `null`: the cards of the step are its buttons.
+  /// The id of the main action; `null`: the cards of the step are its buttons,
+  /// and in its place stands «Що вміє програма» (the help opens before the
+  /// login: who only looks reads it first).
   final String? main;
 
   /// The focus node of the button that leads on: the main one or, without it,
@@ -1470,7 +1456,21 @@ class _Foot extends StatelessWidget {
                 ),
               ),
             ),
-            null => const SizedBox.shrink(),
+            null => Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TabOrder.part(
+                3,
+                withSemanticsId(
+                  'action:firstRunHelp',
+                  TextButton.icon(
+                    key: const Key('first-run-help'),
+                    onPressed: () => context.go(AppRoutes.helpRoot),
+                    icon: const Icon(DsIcons.help),
+                    label: const Text('Що вміє програма'),
+                  ),
+                ),
+              ),
+            ),
           },
         ),
       ],

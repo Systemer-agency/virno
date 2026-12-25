@@ -134,7 +134,7 @@ class _NumberingPageState extends ConsumerState<NumberingPage> {
     AppAction(
       id: 'open',
       label: 'Змінити початковий номер',
-      icon: Icons.edit_outlined,
+      icon: DsIcons.edit,
       shortcut: AppCommands.open,
       primary: true,
       enabled: org != null && row != null && access.granted,
@@ -212,7 +212,7 @@ class _NumberingPageState extends ConsumerState<NumberingPage> {
               StatusBadge(
                 key: const Key('numbering-read-only'),
                 tone: StatusTone.info,
-                icon: Icons.lock_outline,
+                icon: DsIcons.lock,
                 label: 'Лише перегляд',
                 tooltip: access.reason,
               ),

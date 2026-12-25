@@ -14,18 +14,16 @@ export 'treasury.dart';
 /// `AppThemeVariant` names each of them, in this order; the theme switch shows
 /// them all.
 abstract final class DsThemes {
-  /// «virno», the default, follows the identity of the product: a fir menu,
-  /// a light page, fir buttons and links, a violet focus, big rounded corners,
-  /// Inter Tight in the headings.
+  /// «virno», the default: the brand book as it is. Paper, white sheets, ink.
   static const virno = VirnoTheme.spec;
 
-  /// «Скарбниця»: a banking ledger, a navy menu, ruled grids.
+  /// «Біла»: the page is white too, the side panel is light.
   static const treasury = TreasuryTheme.spec;
 
-  /// «Вечірня», the dark one (the colours of Monokai).
+  /// «Темна»: the brand book on ink.
   static const evening = EveningTheme.spec;
 
-  /// «Каламар», the ledger book: ivory paper, blue-grey rules, two inks.
+  /// «Контраст»: black on white with dark lines, for poor sight.
   static const inkwell = InkwellTheme.spec;
 
   /// Every theme, the default first.

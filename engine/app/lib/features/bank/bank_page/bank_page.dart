@@ -346,14 +346,14 @@ class _BankPageState extends ConsumerState<BankPage>
         AppAction(
           id: 'chooseFile',
           label: 'Вибрати файл…',
-          icon: Icons.upload_file,
+          icon: DsIcons.upload,
           shortcut: const PrimaryActivator(LogicalKeyboardKey.keyO),
           run: _chooseFile,
         ),
         AppAction(
           id: 'exportPayments',
           label: 'Вивантажити платежі…',
-          icon: Icons.download_outlined,
+          icon: DsIcons.download,
           hint:
               'Списання з банківського рахунку за період — у файл для клієнт-банку '
               '(«1С — Клієнт банку» або CSV)',
@@ -363,7 +363,7 @@ class _BankPageState extends ConsumerState<BankPage>
           AppAction(
             id: 'import',
             label: 'Створити документи',
-            icon: Icons.playlist_add_check,
+            icon: DsIcons.checks,
             primary: true,
             shortcut: AppCommands.submit,
             enabled: blocked == null,
@@ -374,7 +374,7 @@ class _BankPageState extends ConsumerState<BankPage>
           AppAction(
             id: 'newStatement',
             label: 'Нова виписка',
-            icon: Icons.restart_alt,
+            icon: DsIcons.reset,
             run: () async {
               setState(_newStatement);
               return null;
@@ -418,7 +418,7 @@ class _BankPageState extends ConsumerState<BankPage>
             onRetry: () => ref.invalidate(organizationsProvider),
             data: (o) => o?.id == null
                 ? const EmptyState(
-                    icon: Icons.domain_disabled_outlined,
+                    icon: DsIcons.companyOff,
                     message:
                         'Немає організацій. Створіть організацію в довідниках.',
                   )
@@ -489,7 +489,7 @@ class _BankPageState extends ConsumerState<BankPage>
                   TabOrder.afterFields(
                     ToolbarIconButton(
                       tooltip: 'Розпізнати ще раз',
-                      icon: Icons.refresh,
+                      icon: DsIcons.refresh,
                       onPressed: busy || _account == null ? null : _parseAgain,
                     ),
                   ),
@@ -533,7 +533,7 @@ class _BankPageState extends ConsumerState<BankPage>
     final lines = preview?.value?.lines;
     if (lines == null && busy) {
       return const EmptyState(
-        icon: Icons.account_balance_outlined,
+        icon: DsIcons.bank,
         message: 'Розпізнавання виписки…',
       );
     }
@@ -598,8 +598,8 @@ class _BankPageState extends ConsumerState<BankPage>
                 children: [
                   Icon(
                     c.severity == DiagnosticSeverity.error
-                        ? Icons.error_outline
-                        : Icons.warning_amber_outlined,
+                        ? DsIcons.error
+                        : DsIcons.warning,
                     size: 16,
                     color: c.severity == DiagnosticSeverity.error
                         ? scheme.error
@@ -786,7 +786,7 @@ class _PreviewTable extends ConsumerWidget {
                       key: Key('bank-new-counterparty-${l.index}'),
                       message: 'Новий контрагент: його створив імпорт',
                       child: Icon(
-                        Icons.person_add_alt_1,
+                        DsIcons.personAdd,
                         size: DsSize.iconSm,
                         color: scheme.toneColor(StatusTone.success),
                         semanticLabel: 'Новий контрагент',
@@ -857,9 +857,9 @@ class _DirectionCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, tone) = switch (direction) {
-      TxDirection.incoming => (Icons.south_west, StatusTone.success),
-      TxDirection.outgoing => (Icons.north_east, StatusTone.error),
-      TxDirection.unknown => (Icons.help_outline, StatusTone.neutral),
+      TxDirection.incoming => (DsIcons.incoming, StatusTone.success),
+      TxDirection.outgoing => (DsIcons.outgoing, StatusTone.error),
+      TxDirection.unknown => (DsIcons.help, StatusTone.neutral),
     };
     final color = Theme.of(context).colorScheme.toneColor(tone);
     return Row(

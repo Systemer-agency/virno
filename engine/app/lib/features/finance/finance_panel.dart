@@ -209,14 +209,14 @@ class FinanceContractPanelsState extends ConsumerState<FinanceContractPanels> {
         AppAction(
           id: 'calculate',
           label: 'Розрахувати графік',
-          icon: Icons.calculate_outlined,
+          icon: DsIcons.calculator,
           shortcut: AppCommands.compute,
           run: _calculate,
         ),
         AppAction(
           id: 'createSchedule',
           label: 'Створити графік',
-          icon: Icons.event_note_outlined,
+          icon: DsIcons.calendarMonth,
           enabled: create.isAllowed,
           disabledReason: create.reason,
           run: _createSchedule,
@@ -333,7 +333,7 @@ class FinanceStateView extends ConsumerWidget {
                   key: const Key('finance-open-schedule'),
                   onPressed: () =>
                       unawaited(context.push(AppRoutes.document(scheduleDoc))),
-                  icon: const Icon(Icons.open_in_new),
+                  icon: const Icon(DsIcons.open),
                   label: const Text('Відкрити графік'),
                 ),
               ],

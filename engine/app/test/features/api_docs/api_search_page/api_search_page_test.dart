@@ -1,6 +1,8 @@
 // Tests the «Опис API» search opened by its address.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:oblik/core/ui/ds/ds.dart';
+
 import '../../../harness_core/harness.dart';
 import '../api_docs_fixtures.dart';
 import 'api_search_page_harness.dart';
@@ -196,8 +198,9 @@ void main() {
       );
       await resizeWindow(tester, size);
       final results = app.harness(ApiSearchPageHarness.kind).frame.results;
-      expect(results.rect.right, size.width);
-      expect(results.rect.bottom, size.height);
+      // The list lies on its sheet at the margins of the page.
+      expect(results.rect.right, size.width - DsPage.gutter);
+      expect(results.rect.bottom, size.height - DsPage.gutter);
       expect(tester.takeException(), isNull);
     });
   }

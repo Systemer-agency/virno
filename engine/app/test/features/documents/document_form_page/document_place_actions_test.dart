@@ -6,11 +6,11 @@
 // «Тестова панель» (test/support/test_panel_module.dart).
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/modules/active_modules.dart';
 import 'package:oblik/core/modules/client_module.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/modules.dart';
 import 'package:oblik/shell/app_shell/shell_slots.dart';
 import 'package:oblik/shell/place_actions/place_slots.dart';
@@ -265,7 +265,7 @@ void main() {
           PlaceAction(
             id: 'bad_shown',
             label: 'Не показується',
-            icon: Icons.error_outline,
+            icon: DsIcons.error,
             shown: (_) => throw StateError('shown failed'),
             run: (_) {},
           ),
@@ -274,7 +274,7 @@ void main() {
           PlaceAction(
             id: 'bad_run',
             label: 'Не виконується',
-            icon: Icons.error_outline,
+            icon: DsIcons.error,
             run: (_) => throw StateError('run failed'),
           ),
         ),
@@ -317,7 +317,7 @@ void main() {
                 PlaceAction(
                   id: 'bad_face',
                   label: 'Без обличчя',
-                  icon: Icons.fact_check_outlined,
+                  icon: DsIcons.docPosted,
                   mark: ShellMark((_, _) => throw StateError('face failed')),
                   run: (_) {},
                 ),
@@ -335,7 +335,7 @@ void main() {
 
   test('the start refuses actions of a place with one id or a wrong id', () {
     PlaceAction<RefusalPlace> action(String id) =>
-        PlaceAction(id: id, label: id, icon: Icons.help, run: (_) {});
+        PlaceAction(id: id, label: id, icon: DsIcons.help, run: (_) {});
     for (final ids in [
       ['explain', 'explain'],
       ['Explain'],

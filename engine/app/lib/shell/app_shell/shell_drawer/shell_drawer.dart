@@ -280,7 +280,6 @@ class ShellDrawerState extends State<ShellDrawer>
                         explicitChildNodes: true,
                         child: Material(
                           key: const Key('nav-drawer'),
-                          elevation: DsShape.of(context).elevationCard,
                           child: drawer,
                         ),
                       ),

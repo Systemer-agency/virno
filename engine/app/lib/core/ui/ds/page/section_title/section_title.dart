@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../overflow_text/overflow_text.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
+import '../icon_mark/icon_mark.dart';
 
 /// The title of a section, a card or a panel: one role ([DsText.title]) for
 /// every such heading. [SectionTitle.minor] is a group label inside a titled
@@ -33,7 +34,7 @@ class SectionTitle extends StatelessWidget {
 
   final String text;
 
-  /// A pictogram before the title, in the primary colour.
+  /// A pictogram of ink before the title.
   final IconData? icon;
 
   /// Commands at the right end of the title row (dense icon buttons).
@@ -73,11 +74,7 @@ class SectionTitle extends StatelessWidget {
     return Row(
       children: [
         if (icon case final i?) ...[
-          Icon(
-            i,
-            size: DsSize.iconMd,
-            color: Theme.of(context).colorScheme.primary,
-          ),
+          IconMark(i, size: DsSize.iconMd),
           const SizedBox(width: DsSpace.md),
         ],
         Expanded(child: label),

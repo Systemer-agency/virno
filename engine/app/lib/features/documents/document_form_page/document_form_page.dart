@@ -26,6 +26,7 @@ import '../../../core/ui/actions/action_host/action_host.dart';
 import '../../../core/ui/actions/app_action.dart';
 import '../../../core/ui/actions/app_commands.dart';
 import '../../../core/ui/actions/entry_menu_button/entry_menu_button.dart';
+import '../../../core/ui/actions/page_back_keys/menu_route_layers.dart';
 import '../../../core/ui/app_dialog/app_dialog.dart';
 import '../../../core/ui/async_view/async_view.dart';
 import '../../../core/ui/ds/ds.dart';
@@ -1060,7 +1061,7 @@ class _DocumentFormPageState extends ConsumerState<DocumentFormPage>
                           onPressed: () => context.canPop()
                               ? context.pop()
                               : context.go(AppRoutes.document(basedOn)),
-                          icon: const Icon(Icons.arrow_back),
+                          icon: const Icon(DsIcons.arrowLeft),
                           label: const Text(
                             'Повернутися до документа-підстави',
                           ),

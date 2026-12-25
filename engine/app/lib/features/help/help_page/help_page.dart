@@ -576,7 +576,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
             onBack: _onBack,
             actions: _forwardAction(),
             child: EmptyState(
-              icon: Icons.help_outline,
+              icon: DsIcons.help,
               message: widget.id == null
                   ? 'Сторінок довідки ще немає.'
                   : 'Сторінки «${widget.id}» поки немає. Виберіть '
@@ -623,9 +623,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
                       ToolbarIconButton(
                         key: const Key('help-contents'),
                         tooltip: _contentsOpen ? 'До сторінки' : 'Зміст',
-                        icon: _contentsOpen
-                            ? Icons.article_outlined
-                            : Icons.toc,
+                        icon: _contentsOpen ? DsIcons.doc : DsIcons.contents,
                         onPressed: () =>
                             setState(() => _contentsOpen = !_contentsOpen),
                       ),
@@ -706,7 +704,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
       ToolbarIconButton(
         key: const Key('help-forward'),
         tooltip: AppCommands.withKey(context, 'Вперед', helpForwardKey),
-        icon: Icons.arrow_forward,
+        icon: DsIcons.arrowRight,
         onPressed: _forward,
       ),
   ];
@@ -717,7 +715,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
   Widget _findOnPageButton() => ToolbarIconButton(
     key: const Key('help-find-on-page'),
     tooltip: AppCommands.withKey(context, 'Знайти на сторінці', helpFindKey),
-    icon: Icons.find_in_page_outlined,
+    icon: DsIcons.docSearch,
     onPressed: _reading.openFind,
   );
 
@@ -734,7 +732,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
       if (pageUri != null)
         TextButton.icon(
           onPressed: () => unawaited(openExternalUrl(pageUri.toString())),
-          icon: const Icon(Icons.open_in_new),
+          icon: const Icon(DsIcons.open),
           label: const Text('Відкрити в новій вкладці'),
         ),
     ];

@@ -13,7 +13,10 @@ import '../about_dialog/about_dialog.dart';
 /// «Про програму» with the version and its download link. Other builds show
 /// nothing.
 class UpdateMark extends ConsumerWidget {
-  const UpdateMark({super.key});
+  const UpdateMark({super.key, this.color});
+
+  /// The colour of the icon on the top bar; the ink of the page without it.
+  final Color? color;
 
   /// The mark's tooltip for [version].
   static String tooltipOf(String version) =>
@@ -26,8 +29,8 @@ class UpdateMark extends ConsumerWidget {
     return ToolbarIconButton(
       key: const Key('update-mark'),
       tooltip: tooltipOf(newer.version),
-      icon: Icons.new_releases_outlined,
-      color: Theme.of(context).colorScheme.primary,
+      icon: DsIcons.newRelease,
+      color: color ?? Theme.of(context).colorScheme.primary,
       onPressed: () => unawaited(showAboutProgramDialog(context)),
     );
   }

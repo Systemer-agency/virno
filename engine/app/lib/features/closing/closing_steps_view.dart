@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/format/formatters.dart';
 import '../../core/format/period.dart';
 import '../../core/models/server_enums.g.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/ui/actions/app_commands.dart';
 import '../../core/ui/dense_table/dense_table.dart';
 import '../../core/ui/ds/ds.dart';
@@ -14,10 +13,10 @@ import 'closing_models.dart';
 import 'diagnostic_view.dart';
 
 IconData stepStatusIcon(ClosingStepStatus s) => switch (s) {
-  ClosingStepStatus.done => Icons.check_circle_outline,
-  ClosingStepStatus.skipped => Icons.remove_circle_outline,
-  ClosingStepStatus.error => Icons.error_outline,
-  ClosingStepStatus.pending => Icons.schedule,
+  ClosingStepStatus.done => DsIcons.check,
+  ClosingStepStatus.skipped => DsIcons.block,
+  ClosingStepStatus.error => DsIcons.error,
+  ClosingStepStatus.pending => DsIcons.clock,
 };
 
 StatusTone stepStatusTone(ClosingStepStatus s) => switch (s) {
@@ -53,7 +52,7 @@ class CountsText extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     if (counts.isEmpty) {
-      return Text('—', style: TextStyle(color: scheme.outline));
+      return Text('—', style: TextStyle(color: scheme.onSurfaceVariant));
     }
     final tone = counts.errors > 0
         ? StatusTone.error
@@ -323,10 +322,10 @@ class _ClosingRunSectionState extends State<ClosingRunSection> {
       children: [
         Row(
           children: [
-            Icon(
-              result.hasErrors ? Icons.error_outline : Icons.task_alt,
-              color: result.hasErrors ? scheme.error : scheme.posted,
-              size: 20,
+            StatusGlyph(
+              result.hasErrors ? DsIcons.error : DsIcons.check,
+              color: scheme.error,
+              size: DsSize.iconLg,
             ),
             const SizedBox(width: 8),
             Expanded(

@@ -344,7 +344,7 @@ void main() {
               const StatusBadge(
                 key: Key('doc-state'),
                 tone: StatusTone.success,
-                icon: Icons.check,
+                icon: DsIcons.tick,
                 label: 'Проведено',
               ),
               const StatusPill(

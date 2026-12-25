@@ -203,13 +203,13 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
           AppAction(
             id: 'checkFile',
             label: 'Перевірити файл…',
-            icon: Icons.rule,
+            icon: DsIcons.checks,
             run: _checkFile,
           ),
           AppAction(
             id: 'refresh',
             label: 'Оновити',
-            icon: Icons.refresh,
+            icon: DsIcons.refresh,
             shortcut: AppCommands.refresh,
             enabled: orgId != null,
             run: () async {
@@ -244,13 +244,13 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
                     false,
                     'Форми',
                     key: Key('regforms-view-forms'),
-                    icon: Icons.grid_view_outlined,
+                    icon: DsIcons.tiles,
                   ),
                   AppSegment(
                     true,
                     'Журнал подань',
                     key: Key('regforms-view-journal'),
-                    icon: Icons.history,
+                    icon: DsIcons.history,
                   ),
                 ],
                 selected: _journal,
@@ -266,7 +266,7 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
                   'Можливості',
                   const SingleActivator(LogicalKeyboardKey.f1),
                 ),
-                icon: Icons.help_outline,
+                icon: DsIcons.help,
                 onPressed: () => context.go(
                   AppRoutes.help('regforms', section: 'reporting'),
                 ),
@@ -280,7 +280,7 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
                     'Оновити',
                     AppCommands.refresh,
                   ),
-                  icon: Icons.refresh,
+                  icon: DsIcons.refresh,
                   onPressed: orgId == null ? null : () => _refresh(orgId),
                 ),
               ),
@@ -292,7 +292,7 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
                 final id = o?.id;
                 if (id == null) {
                   return const EmptyState(
-                    icon: Icons.domain_disabled_outlined,
+                    icon: DsIcons.companyOff,
                     message:
                         'Немає організацій. Створіть підприємство майстром '
                         '«Нова організація» або в довідниках.',
@@ -348,7 +348,7 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
     }
     if (forms.isEmpty) {
       return const EmptyState(
-        icon: Icons.description_outlined,
+        icon: DsIcons.doc,
         message:
             'У цій версії сервера ще немає форм регламентованої звітності. '
             'Форми додають модулі (ПДВ, зарплата, податок на прибуток, '
@@ -385,7 +385,7 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
     );
     final filter = modules.length < 2
         ? null
-        : AppTabBar(
+        : AppTabBar.page(
             tabs: [
               const AppTab('Усі', key: Key('regforms-module-all')),
               for (final m in modules)
@@ -482,7 +482,7 @@ class _YearSwitcher extends StatelessWidget {
       ToolbarIconButton(
         key: const Key('regforms-year-prev'),
         tooltip: 'Попередній рік',
-        icon: Icons.chevron_left,
+        icon: DsIcons.chevronLeft,
         onPressed: () => onChanged(year - 1),
       ),
       withSemanticsId(
@@ -492,13 +492,18 @@ class _YearSwitcher extends StatelessWidget {
       ToolbarIconButton(
         key: const Key('regforms-year-next'),
         tooltip: 'Наступний рік',
-        icon: Icons.chevron_right,
+        icon: DsIcons.chevronRight,
         onPressed: () => onChanged(year + 1),
       ),
     ],
   );
 }
 
+/// The forms of the year as a register: a sheet for every tax or authority, a
+/// line for every report, and in the line the year in even cells, so the periods
+/// of all the reports stand under one another as in a calendar: a quarter is
+/// three months wide. In a narrow place (a phone, the grid beside an open
+/// package) the year goes under the name of the report.
 class _FormsGrid extends StatelessWidget {
   const _FormsGrid({
     required this.forms,
@@ -515,159 +520,218 @@ class _FormsGrid extends StatelessWidget {
   final void Function(RegForm form, RegPeriod period) onSelect;
   final ValueChanged<RegForm> onPickDocument;
 
+  /// The width of a register from which the year stands beside the name of the
+  /// report, and the share of the line it takes.
+  static const double _besideFrom = 960;
+  static const double _yearShare = 0.6;
+
+  /// The narrowest cell of a period: «Вер» and «подано» are not cut in it.
+  static const double _cell = 54;
+
   @override
   Widget build(BuildContext context) {
     final byModule = <String, List<RegForm>>{};
     for (final f in forms) {
       byModule.putIfAbsent(f.area, () => []).add(f);
     }
-    return ListView(
-      key: const Key('regforms-grid'),
-      padding: const EdgeInsets.all(16),
-      children: [
-        for (final e in byModule.entries) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 4),
-            child: SectionTitle(regAreaLabel(e.key, e.value)),
-          ),
-          for (final r in regReports(e.value)) _formRow(context, r),
-        ],
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth - DsPage.gutter * 2;
+        return ListView(
+          key: const Key('regforms-grid'),
+          padding: DsPage.body,
+          children: [
+            for (final (i, e) in byModule.entries.indexed) ...[
+              if (i > 0) const SizedBox(height: DsPage.blockGap),
+              TitledCard(
+                title: regAreaLabel(e.key, e.value),
+                padding: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (j, r) in regReports(e.value).indexed) ...[
+                      if (j > 0)
+                        const Divider(
+                          height: DsLine.rule,
+                          thickness: DsLine.rule,
+                        ),
+                      _formRow(context, r, width),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 
-  /// One card per report: editions of the form (J0500110 → J0500111)
+  /// One line per report: editions of the form (J0500110 → J0500111)
   /// share it, and each period cell opens the edition valid for it.
-  Widget _formRow(BuildContext context, RegReport report) {
+  Widget _formRow(BuildContext context, RegReport report, double width) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final small = theme.textTheme.bodySmall;
     final periods = report.periodsOf(year);
     final editions = report.editionsOf(year);
     // The title and the norm of the newest edition of the year.
     final f = editions.last;
-    final codes = Text(
-      editions.map((e) => e.code).join(' · '),
-      style: theme.textTheme.labelLarge?.copyWith(
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+    final beside = width >= _besideFrom && f.perDocument == null;
+    final about = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(f.title, style: SectionTitle.styleOf(context, minor: true)),
+        Text(editions.map((e) => e.code).join(' · '), style: small?.tabular),
+        if (editions.length > 1)
+          Text(
+            'Редакції: ${editions.map(regEditionLabel).join('; ')}',
+            style: small,
+          ),
+        // The norm and the deadline of a report take two lines each; the rest is
+        // under the pointer, so the year of every report is in sight.
+        if (f.norm.isNotEmpty) _TwoLines(f.norm, style: small),
+        // With «Показати всі розділи», a form the organization does not
+        // file shows why ([RegForm.hiddenReason]).
+        if (!f.visible && f.hiddenReason != null)
+          Text(
+            'Не для цієї організації: ${f.hiddenReason}',
+            key: Key('regforms-hidden-${f.code}'),
+            style: small,
+          ),
+        if (f.deadlineText case final t?)
+          _TwoLines(
+            'Строк подання: $t',
+            key: Key('regforms-deadline-${f.code}'),
+            style: small,
+          ),
+        if (f.annexes.isNotEmpty || f.linked.isNotEmpty)
+          Text(
+            [
+              if (f.annexes.isNotEmpty)
+                'Додатки: ${f.annexes.map((a) => a.code).join(', ')}',
+              if (f.linked.isNotEmpty)
+                'Подається разом з: '
+                    '${f.linked.map((a) => a.code).join(', ')}',
+            ].join('; '),
+            style: small,
+          ),
+        if (f.perDocument != null) ...[
+          const SizedBox(height: DsSpace.md),
+          keyedAction(
+            OutlinedButton.icon(
+              key: Key('regforms-pick-${f.code}'),
+              onPressed: () => onPickDocument(f),
+              icon: const Icon(DsIcons.doc),
+              label: const Text('Сформувати з документа…'),
+            ),
+          ),
+        ] else if (periods.isEmpty)
+          Text('Форма не діє в $year році', style: small),
+      ],
     );
-    final title = Text(
-      f.title,
-      style: SectionTitle.styleOf(context, minor: true),
-    );
-    return Card(
-      key: Key('regforms-form-${report.key}'),
-      margin: const EdgeInsets.only(bottom: 8),
-      // `item:form:<report>`: a report's card announces its codes, title, norm
-      // and deadline. The node is inside the card, because around it the texts
-      // would become the label of the card's own nameless node, and the browser
-      // would read the identified node by the texts of its period cells.
-      child: withSemanticsId(
-        'item:form:${report.key}',
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final room = beside ? width * _yearShare : width;
+    // The columns part the periods evenly, so the last row of cells is full.
+    final fit = CellGrid.fitting(room, _cell);
+    final columns = [
+      periods.length,
+      if (periods.length > 4) ...[6, 4, 3],
+    ].firstWhere((c) => c <= fit, orElse: () => 2);
+    final cells = periods.isEmpty || f.perDocument != null
+        ? null
+        : CellGrid(
+            columns: columns,
+            fill: beside,
             children: [
-              // On a phone the codes go above the title: beside it, they would
-              // squeeze the title into a narrow column with one word per line.
-              if (DsBreakpoint.isPhone(MediaQuery.sizeOf(context).width)) ...[
-                codes,
-                title,
-              ] else
-                Row(
-                  children: [
-                    codes,
-                    const SizedBox(width: 12),
-                    Expanded(child: title),
-                  ],
-                ),
-              if (editions.length > 1)
-                Text(
-                  'Редакції: ${editions.map(regEditionLabel).join('; ')}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              if (f.norm.isNotEmpty)
-                Text(f.norm, style: theme.textTheme.bodySmall),
-              // With «Показати всі розділи», a form the organization does not
-              // file shows why ([RegForm.hiddenReason]).
-              if (!f.visible && f.hiddenReason != null)
-                Text(
-                  'Не для цієї організації: ${f.hiddenReason}',
-                  key: Key('regforms-hidden-${f.code}'),
-                  style: theme.textTheme.bodySmall,
-                ),
-              if (f.deadlineText case final t?)
-                Text(
-                  'Строк подання: $t',
-                  key: Key('regforms-deadline-${f.code}'),
-                  style: theme.textTheme.bodySmall,
-                ),
-              if (f.annexes.isNotEmpty || f.linked.isNotEmpty)
-                Text(
-                  [
-                    if (f.annexes.isNotEmpty)
-                      'Додатки: ${f.annexes.map((a) => a.code).join(', ')}',
-                    if (f.linked.isNotEmpty)
-                      'Подається разом з: '
-                          '${f.linked.map((a) => a.code).join(', ')}',
-                  ].join('; '),
-                  style: theme.textTheme.bodySmall,
-                ),
-              const SizedBox(height: 8),
-              if (f.perDocument != null)
-                keyedAction(
-                  OutlinedButton.icon(
-                    key: Key('regforms-pick-${f.code}'),
-                    onPressed: () => onPickDocument(f),
-                    icon: const Icon(Icons.description_outlined),
-                    label: const Text('Сформувати з документа…'),
+              // `action:regforms-cell-<form>-<period>`: pressing the cell
+              // opens the period's package; the cell announces the period
+              // and the status of its submission.
+              for (final (p, edition) in periods)
+                withSemanticsId(
+                  'action:regforms-cell-${edition.code}-${p.wire}',
+                  _PeriodCell(
+                    key: Key('regforms-cell-${edition.code}-${p.wire}'),
+                    period: p,
+                    filing: edition.filingOf(p),
+                    wide: CellGrid.cellWidth(room, columns) >= _wideCell,
+                    selected:
+                        selected?.form.code == edition.code &&
+                        selected?.period == p,
+                    onTap: () => onSelect(edition, p),
                   ),
-                )
-              else if (periods.isEmpty)
-                Text(
-                  'Форма не діє в $year році',
-                  style: theme.textTheme.bodySmall,
-                )
-              else
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    // `action:regforms-cell-<form>-<period>`: pressing the cell
-                    // opens the period's package; the cell announces the period
-                    // and the status of its submission.
-                    for (final (p, edition) in periods)
-                      withSemanticsId(
-                        'action:regforms-cell-${edition.code}-${p.wire}',
-                        _PeriodCell(
-                          key: Key('regforms-cell-${edition.code}-${p.wire}'),
-                          period: p,
-                          filing: edition.filingOf(p),
-                          selected:
-                              selected?.form.code == edition.code &&
-                              selected?.period == p,
-                          scheme: scheme,
-                          onTap: () => onSelect(edition, p),
-                        ),
-                      ),
-                  ],
                 ),
             ],
-          ),
-        ),
+          );
+    final Widget line = Padding(padding: TitledCard.bodyPadding, child: about);
+    // `item:form:<report>`: the line of a report announces its codes, title, norm
+    // and deadline.
+    return KeyedSubtree(
+      key: Key('regforms-form-${report.key}'),
+      child: withSemanticsId(
+        'item:form:${report.key}',
+        cells == null
+            ? line
+            : beside
+            ? IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: line),
+                    const VerticalDivider(
+                      width: DsLine.rule,
+                      thickness: DsLine.rule,
+                    ),
+                    SizedBox(width: room, child: cells),
+                  ],
+                ),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  line,
+                  const Divider(height: DsLine.rule, thickness: DsLine.rule),
+                  cells,
+                ],
+              ),
       ),
     );
   }
+
+  /// The cell of a quarter: the mark and the word side by side.
+  static const double _wideCell = 110;
 }
 
+/// A text of up to two lines, whole under the pointer. A line of the register
+/// measures its height, so `OverflowText`, which measures the text itself, does
+/// not fit here.
+class _TwoLines extends StatelessWidget {
+  const _TwoLines(this.text, {super.key, this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: text,
+    excludeFromSemantics: true,
+    child: Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    ),
+  );
+}
+
+/// A period of a report: its name and the state of the report in it. A report
+/// that was filed has the check mark, any other its state in words.
 class _PeriodCell extends StatelessWidget {
   const _PeriodCell({
     super.key,
     required this.period,
     required this.filing,
+    required this.wide,
     required this.selected,
-    required this.scheme,
     required this.onTap,
   });
 
@@ -676,16 +740,19 @@ class _PeriodCell extends StatelessWidget {
   /// The filing state the server judged from the journal of submissions; `null`
   /// if the list was read without the organization.
   final RegFilingState? filing;
+
+  /// Whether the word stands beside the mark; in the narrow cell of a month it is
+  /// under it.
+  final bool wide;
   final bool selected;
-  final ColorScheme scheme;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final f = filing;
     final tone = f?.kind.tone ?? StatusTone.neutral;
-    final label = f?.label ?? '';
-    final foreground = scheme.onToneContainer(tone);
+    final filed = f?.isFiled ?? false;
     final tooltip = f == null
         ? period.label
         : [
@@ -696,38 +763,66 @@ class _PeriodCell extends StatelessWidget {
             if (f.receipt case final r? when r.isNotEmpty) 'квитанція № $r',
             if (f.filedBy case final o?) o.text,
           ].join(', ');
+    final word = Text(
+      f?.label ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: DsText.caption(context).copyWith(
+        fontSize: DsFontSize.small,
+        color: tone == StatusTone.neutral
+            ? scheme.onSurfaceVariant
+            : scheme.toneColor(tone),
+      ),
+    );
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: scheme.toneContainer(tone),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DsShape.of(context).radiusCard),
-          side: BorderSide(
-            color: selected ? scheme.primary : scheme.outlineVariant,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(DsShape.of(context).radiusCard),
+        type: MaterialType.transparency,
+        child: InkCell(
           onTap: onTap,
-          child: SizedBox(
-            width: 76,
+          child: DecoratedBox(
+            // The period whose package is open: a line of ink at the foot of its
+            // cell, as the month at work in the year of «Закриття».
+            decoration: BoxDecoration(
+              border: selected
+                  ? Border(
+                      bottom: BorderSide(
+                        color: scheme.onSurface,
+                        width: DsLine.focus,
+                      ),
+                    )
+                  : null,
+            ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+              padding: const EdgeInsets.symmetric(
+                vertical: DsSpace.md,
+                horizontal: DsSpace.xxs,
+              ),
               child: Column(
                 children: [
                   Text(
                     period.shortLabel,
-                    style: DsText.strong(context).copyWith(color: foreground),
+                    style: DsText.strong(context).copyWith(
+                      color: filed || selected ? null : scheme.onSurfaceVariant,
+                    ),
                   ),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DsText.caption(
-                      context,
-                    ).copyWith(color: foreground, fontSize: DsFontSize.small),
-                  ),
+                  const SizedBox(height: DsSpace.xs),
+                  if (!filed)
+                    word
+                  else if (wide)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CheckMark(),
+                        const SizedBox(width: DsSpace.xs),
+                        Flexible(child: word),
+                      ],
+                    )
+                  else ...[
+                    const CheckMark(),
+                    word,
+                  ],
                 ],
               ),
             ),
@@ -850,11 +945,7 @@ class RegValidationDialog extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 18,
-                    color: theme.colorScheme.error,
-                  ),
+                  Icon(DsIcons.error, size: 18, color: theme.colorScheme.error),
                   const SizedBox(width: DsSpace.sm),
                   Expanded(
                     child: Builder(
@@ -940,7 +1031,7 @@ class _RegJournalViewState extends ConsumerState<RegJournalView> {
   Widget build(BuildContext context) {
     if (widget.journal.isEmpty) {
       return const EmptyState(
-        icon: Icons.history,
+        icon: DsIcons.history,
         message:
             'За цей рік ще нічого не вивантажено. Файл потрапляє в журнал, '
             'коли його завантажено кнопкою «Завантажити XML».',
@@ -980,7 +1071,7 @@ class _RegJournalViewState extends ConsumerState<RegJournalView> {
     return ListTile(
       key: Key('regforms-journal-${s.id}'),
       dense: true,
-      leading: Icon(s.isMain ? Icons.description_outlined : Icons.attach_file),
+      leading: Icon(s.isMain ? DsIcons.doc : DsIcons.attach),
       title: Text(
         '${s.form} ${s.title} — ${s.periodLabel}',
         maxLines: 1,
@@ -1005,7 +1096,7 @@ class _RegJournalViewState extends ConsumerState<RegJournalView> {
           ToolbarIconButton(
             key: Key('regforms-journal-download-${s.id}'),
             tooltip: 'Завантажити файл знову',
-            icon: Icons.download_outlined,
+            icon: DsIcons.download,
             onPressed: host.busy
                 ? null
                 : () => unawaited(host.run('download-${s.id}')),

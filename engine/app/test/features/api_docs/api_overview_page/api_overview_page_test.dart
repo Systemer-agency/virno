@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 
 import '../../../harness_core/harness.dart';
@@ -61,8 +62,8 @@ void main() {
       'Код',
       'Назва',
       'Що в ньому',
-      'Модуль',
       'Методів',
+      'Модуль',
     ]);
     expect(page.places.rowCount, 48);
     // A module: its name, and apart what it does (by the column: a table
@@ -222,10 +223,11 @@ void main() {
       final page = app.harness(ApiOverviewPageHarness.kind);
       // The cards take the width of the page, to its right gutter.
       final card = page.card('Поняття').rect;
-      expect(card.right, closeTo(size.width - 12, 1));
+      expect(card.right, closeTo(size.width - DsPage.gutter, 1));
       await page.tabs.select('Модулі й простори (48)');
-      expect(page.places.rect.right, size.width);
-      expect(page.places.rect.bottom, size.height);
+      // The list lies on its sheet at the margins of the page.
+      expect(page.places.rect.right, size.width - DsPage.gutter);
+      expect(page.places.rect.bottom, size.height - DsPage.gutter);
       expect(tester.takeException(), isNull);
     });
   }

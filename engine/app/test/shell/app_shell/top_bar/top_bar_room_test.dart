@@ -1,12 +1,11 @@
 // The top bar takes its narrow-window form (the database and search as icons)
 // when it has less room than its labelled form needs (`TopBar.labelledWidth`).
 // Between 840 and about 1150 px of the window the labelled bar would overflow
-// beside the side menu, and a module dock beside the page leaves a window of
-// 1280–1440 px that little room. From 1280 px without a dock the bar has the
-// labels. Without «Тема» and «?» on the bar, the labels fit from a window of
-// about 1040 px beside the icon panel and 1160 px beside the side menu, and the
-// database fits beside the organization from 640 («Рецензія»). A widget test
-// fails on an overflow, so every width here also checks that nothing overflows.
+// beside the panel of icons. The labels fit from a window of about 1080 px, and
+// the database fits beside the organization from 640. From 1100 px there is no
+// bar: the side panel holds the same with the labels at every width, also beside
+// a module dock. A widget test fails on an overflow, so every width here also
+// checks that nothing overflows.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -109,7 +108,7 @@ void main() {
     expect(bar.organization.size.width, greaterThan(80));
   });
 
-  for (final width in const [850.0, 900.0, 1000.0, 1100.0, 1150.0]) {
+  for (final width in const [850.0, 900.0, 1000.0, 1040.0]) {
     testWidgets('$width px: the icons, nothing overflows', (tester) async {
       final app = await pumpApp(
         tester,
@@ -120,10 +119,20 @@ void main() {
       expect(bar.paletteButton.label, isEmpty);
       expect(bar.paletteButton.tooltip, startsWith('Пошук і команди'));
       expect(bar.baseButton.label, isEmpty);
+      expect(bar.organization, showsText('ТОВ «Приклад Трейд»'));
     });
   }
 
-  for (final width in const [1040.0, 1099.0, 1170.0, 1280.0, 1440.0, 1920.0]) {
+  // From 1100 px the side panel has them, always with their labels.
+  for (final width in const [
+    1080.0,
+    1099.0,
+    1100.0,
+    1170.0,
+    1280.0,
+    1440.0,
+    1920.0,
+  ]) {
     testWidgets('$width px: the labels', (tester) async {
       final app = await pumpApp(
         tester,
@@ -133,6 +142,7 @@ void main() {
       final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
       expect(bar.paletteButton.label, contains('Пошук і команди'));
       expect(bar.baseButton.label, 'База: demo.db');
+      expect(bar.organization, showsText('ТОВ «Приклад Трейд»'));
     });
   }
 
@@ -150,7 +160,7 @@ void main() {
     expect(bar.button(const Key('top-bar-test_panel')).exists, isTrue);
   });
 
-  for (final (width, labelled) in const [(1099.0, true), (1170.0, false)]) {
+  for (final (width, labelled) in const [(1099.0, false), (1170.0, true)]) {
     testWidgets('$width px with the button of a dock: '
         '${labelled ? 'the labels' : 'the icons'}', (tester) async {
       final app = await pumpApp(

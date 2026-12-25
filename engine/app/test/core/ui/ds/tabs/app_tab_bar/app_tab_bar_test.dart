@@ -178,7 +178,7 @@ void main() {
       // No tab is current: the indicator is not drawn.
       final screen = ScreenHarness(tester);
       TabBar bar() => screen.firstOfType<TabBar>().widgetAs<TabBar>();
-      expect(bar().indicatorColor, Colors.transparent);
+      expect(bar().indicator, const BoxDecoration());
 
       await screen.box(const Key('t2')).tap();
       expect(chosen, 2);
@@ -197,9 +197,8 @@ void main() {
     });
   });
 
-  testWidgets('the underline is as wide as a short label, not wider', (
-    tester,
-  ) async {
+  testWidgets('the current tab is the index tab of a register: a sheet with '
+      'a line of ink on top, open at its foot', (tester) async {
     await _pump(
       tester,
       const AppTabController(
@@ -208,16 +207,28 @@ void main() {
       ),
     );
     final bar = ScreenHarness(tester).firstOfType<TabBar>().widgetAs<TabBar>();
-    // Material's own default (`indicator: null`) is at least 24 px wide.
+    final scheme = AppTheme.of().colorScheme;
     expect(
       bar.indicator,
-      isA<UnderlineTabIndicator>()
-          .having((i) => i.borderSide.width, 'thickness', 3)
-          .having(
-            (i) => i.borderSide.color,
-            'colour',
-            AppTheme.of().colorScheme.primary,
-          ),
+      IndexTabDecoration(
+        sheet: scheme.surface,
+        ink: scheme.onSurface,
+        line: scheme.outlineVariant,
+      ),
+    );
+    final box = bar.indicator!.createBoxPainter();
+    const size = Size(80, AppTabBar.height);
+    expect(
+      (Canvas canvas) =>
+          box.paint(canvas, Offset.zero, const ImageConfiguration(size: size)),
+      paints
+        ..rect(rect: Offset.zero & size, color: scheme.surface)
+        ..rect(color: scheme.outlineVariant)
+        ..rect(color: scheme.outlineVariant)
+        ..rect(
+          rect: const Rect.fromLTWH(0, 0, 80, DsLine.block),
+          color: scheme.onSurface,
+        ),
     );
   });
 
@@ -430,8 +441,8 @@ void main() {
       ),
     );
 
-    testWidgets('the content of the next tab comes in from the right, '
-        'opaque from its first frame; the line moves for DsDuration.tab', (
+    testWidgets('the content of the next tab is there from the first frame, '
+        'in its place; only the index tab moves, for DsDuration.tab', (
       tester,
     ) async {
       await _pump(tester, view());
@@ -440,7 +451,7 @@ void main() {
       final content = screen.first(AppTabViewHarness.kind).motion;
       expect(tabs.duration, DsDuration.tab);
       expect(content.opacity, 1);
-      expect(content.slide, 0);
+      final place = content.rect;
       await screen.byKey(TextFieldHarness.kind, const Key('first')).tap();
 
       HarnessSettle.oneFrame();
@@ -454,22 +465,16 @@ void main() {
       expect(tabs.index, 1);
       // No fade: since the old content is gone, the first frame of a fade would
       // be an empty page, and the content would blink.
+      final field = second.rect;
       expect(content.opacity, 1);
       await tester.pump(DsDuration.tab ~/ 3);
       expect(content.opacity, 1);
-      expect(content.slide, inExclusiveRange(0, DsMotion.tabShift));
+      expect(second.rect, field);
+      expect(content.rect, place);
       expect(tabs.offset, inExclusiveRange(0, 1));
       await tester.pump(DsDuration.tab);
-      expect(content.opacity, 1);
-      expect(content.slide, 0);
+      expect(second.rect, field);
       expect(tabs.offset, 1);
-
-      // Going back, the previous tab comes in from the left.
-      await screen.keys.previousTab();
-      await tester.pump(DsDuration.tab ~/ 3);
-      expect(content.slide, inExclusiveRange(-DsMotion.tabShift, 0));
-      await tester.pump(DsDuration.tab);
-      expect(content.slide, 0);
     });
 
     testWidgets('keys pressed during the motion are not lost', (tester) async {
@@ -497,12 +502,11 @@ void main() {
       await screen.keys.nextTab();
       await tester.pump();
       expect(content.opacity, 1);
-      expect(content.slide, 0);
       expect(tabs.offset, 1);
     });
 
-    testWidgets('a controlled strip: its line moves for DsDuration.tab and '
-        'the page content switches with the same motion', (tester) async {
+    testWidgets('a controlled strip: the content of the page switches at '
+        'once', (tester) async {
       var selected = 0;
       await _pump(
         tester,
@@ -529,14 +533,10 @@ void main() {
       final content = screen.first(AppTabSwitchHarness.kind);
       HarnessSettle.oneFrame();
       await strip.select('Третя');
-      await tester.pump(DsDuration.tab ~/ 3);
+      await tester.pump();
       expect(screen, showsText('Вміст 2'));
       expect(content.index, 2);
       expect(content.opacity, 1);
-      expect(content.slide, greaterThan(0));
-      await tester.pump(DsDuration.tab);
-      expect(content.opacity, 1);
-      expect(content.slide, 0);
     });
   });
 }

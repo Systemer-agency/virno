@@ -211,6 +211,13 @@ List<Violation> scan(String path, String source) {
   }
   for (final (at, open) in _calls(src, 'InputDecoration')) {
     final args = namedArgs(_argsAt(src, open));
+    if (!args.containsKey('labelText') && !args.containsKey('label')) {
+      report(
+        at,
+        'InputDecoration without a label is lower than the other fields: use '
+        'DsFieldStyle.bareDecoration',
+      );
+    }
     for (final MapEntry(key: name, value: value) in args.entries) {
       if (_decorationStyleArgs.contains(name) && !_fromDs(value)) {
         report(
@@ -263,15 +270,22 @@ void main() {
       expect(
         messages('''
           TextField(decoration: const InputDecoration(
+            labelText: 'Код',
             contentPadding: EdgeInsets.zero,
-            suffixIcon: IconButton(icon: Icon(Icons.close), onPressed: f),
+            suffixIcon: IconButton(icon: Icon(DsIcons.close), onPressed: f),
           ));'''),
         [contains('contentPadding'), contains('suffixIcon')],
       );
       expect(
-        messages('InputDecoration(prefixIcon: Icon(Icons.search, size: 18));'),
+        messages(
+          'InputDecoration(labelText: "a", '
+          'prefixIcon: Icon(DsIcons.search, size: 18));',
+        ),
         [contains('prefixIcon')],
       );
+      expect(messages('InputDecoration(hintText: "a");'), [
+        contains('bareDecoration'),
+      ]);
       expect(messages('TextField(style: TextStyle(fontSize: 16));'), [
         contains('style'),
       ]);
@@ -296,7 +310,7 @@ void main() {
             helperStyle: DsFieldStyle.helperOf(context, warning: true),
             errorText: e,
             filled: readOnly,
-            suffixIcon: DsFieldButton(icon: Icons.close, tooltip: 't',
+            suffixIcon: DsFieldButton(icon: DsIcons.close, tooltip: 't',
               onPressed: () => f(a: 1)),
           );
           TextField(style: DsFieldStyle.codeText);

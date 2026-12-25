@@ -270,7 +270,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
           _Processor(
             id: screen.button?.id ?? 'processor-$code',
             label: screen.button?.label ?? _processorLabel(code),
-            icon: screen.button?.icon ?? Icons.play_circle_outline,
+            icon: screen.button?.icon ?? DsIcons.run,
             // Opens the module's page for the month over this page, so «←»
             // returns to the same month and step.
             open: (period) => _openOver(org, screen.location(period: period)),
@@ -279,7 +279,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
           _Processor(
             id: 'processor-$code',
             label: item.label,
-            icon: Icons.play_circle_outline,
+            icon: DsIcons.run,
             open: (_) async {
               ref.read(lastSectionProvider.notifier).set(section);
               await _openOver(org, AppRoutes.processor(section, code));
@@ -689,7 +689,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
       AppAction(
         id: 'refresh',
         label: 'Оновити',
-        icon: Icons.refresh,
+        icon: DsIcons.refresh,
         shortcut: AppCommands.refresh,
         run: () async {
           await _refresh(org);
@@ -712,7 +712,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
       AppAction(
         id: 'closeYear',
         label: closed ? '$_year рік закрито' : 'Закрити $_year рік',
-        icon: Icons.event_available_outlined,
+        icon: DsIcons.calendarOk,
         primary: true,
         enabled:
             status != null && !closed && !yearBefore && yearNotEnded == null,
@@ -727,7 +727,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
       AppAction(
         id: 'preview',
         label: 'Попередній перегляд',
-        icon: Icons.visibility_outlined,
+        icon: DsIcons.show,
         // On a month that cannot be previewed, the key says why (ActionHost).
         shortcut: AppCommands.compute,
         enabled: previewBlocked == null,
@@ -738,7 +738,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
       AppAction(
         id: 'closeMonth',
         label: reclose ? 'Перезакрити місяць' : 'Закрити місяць',
-        icon: Icons.lock_outline,
+        icon: DsIcons.lock,
         shortcut: AppCommands.submit,
         primary: true,
         enabled: closeBlocked == null,
@@ -752,7 +752,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
       AppAction(
         id: 'printClosing',
         label: 'Довідка-розрахунок',
-        icon: Icons.print_outlined,
+        icon: DsIcons.print,
         shortcut: AppCommands.print,
         enabled: _closingDocOf(status, period) != null,
         disabledReason: status == null
@@ -764,7 +764,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
       AppAction(
         id: 'reopen',
         label: 'Відкрити місяць',
-        icon: Icons.lock_open_outlined,
+        icon: DsIcons.lockOpen,
         destructive: true,
         enabled: reopenBlocked == null,
         disabledReason: reopenBlocked,
@@ -799,7 +799,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
       return const PageFrame(
         title: 'Закриття періоду',
         child: EmptyState(
-          icon: Icons.business_outlined,
+          icon: DsIcons.company,
           message: 'Немає організацій. Створіть організацію в довідниках.',
         ),
       );
@@ -824,13 +824,12 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
           title: 'Закриття періоду',
           subtitle: '${org.name} · $_year рік',
           actions: [
-            _yearSwitcher(),
-            // Puts the host's «Оновити» and «⋮» (the actions no button shows:
-            // currently none) in one child, so that an empty «⋮» takes no
-            // space.
+            // The year, «Оновити» and the host's «⋮» (the actions no button
+            // shows) are one line at every width; an empty «⋮» takes no space.
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                _yearSwitcher(),
                 ActionTarget(
                   ids: const {'refresh'},
                   child: ToolbarIconButton(
@@ -839,7 +838,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
                       'Оновити',
                       AppCommands.refresh,
                     ),
-                    icon: Icons.refresh,
+                    icon: DsIcons.refresh,
                     onPressed: () => unawaited(_refresh(orgId)),
                   ),
                 ),
@@ -896,7 +895,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
           'Попередній рік',
           const SingleActivator(LogicalKeyboardKey.pageUp),
         ),
-        icon: Icons.chevron_left,
+        icon: DsIcons.chevronLeft,
         onPressed: () => _select(Period(_year - 1, _selected.month)),
       ),
       withSemanticsId(
@@ -914,7 +913,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
           'Наступний рік',
           const SingleActivator(LogicalKeyboardKey.pageDown),
         ),
-        icon: Icons.chevron_right,
+        icon: DsIcons.chevronRight,
         onPressed: () => _select(Period(_year + 1, _selected.month)),
       ),
     ],
@@ -1026,27 +1025,24 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
       mainAxisSize: pane == null ? MainAxisSize.max : MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+          padding: const EdgeInsets.fromLTRB(
+            DsPage.gutter,
+            DsSpace.lg,
+            DsPage.gutter,
+            DsSpace.xs,
+          ),
           child: Focus(
             focusNode: _gridFocus,
             autofocus: true,
             onKeyEvent: (_, e) => _onGridKey(e),
             child: ListenableBuilder(
               listenable: _gridFocus,
-              builder: (context, _) => DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(
-                    DsShape.of(context).radiusCard,
-                  ),
-                  border: Border.all(
-                    color: _gridFocus.hasFocus
-                        ? scheme.primary.withValues(alpha: 0.4)
-                        : Colors.transparent,
-                  ),
-                ),
+              builder: (context, _) => Card(
+                clipBehavior: Clip.antiAlias,
                 child: ClosingMonthGrid(
                   status: status,
                   selected: _selected,
+                  focused: _gridFocus.hasFocus,
                   onSelect: (p) {
                     _gridFocus.requestFocus();
                     _select(p);
@@ -1057,13 +1053,14 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: DsPage.gutter),
           child: withSemanticsId(
             'status:closing-year-summary',
             Text(
               '${closedCountText(status)}'
               '${status.lastClosed == null ? '' : ' · останній закритий: ${status.lastClosed!.period.label}'}'
               '${accountingStartNote(status) == null ? '' : ' · ${accountingStartNote(status)}'}',
+              key: const Key('closing-year-summary'),
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontSize: DsFontSize.caption,
@@ -1152,7 +1149,12 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
             ),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      padding: const EdgeInsets.fromLTRB(
+        DsPage.gutter,
+        DsSpace.md,
+        DsPage.gutter,
+        DsPage.gutter,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: pane == null ? MainAxisSize.max : MainAxisSize.min,
@@ -1232,7 +1234,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
                   impactTitle,
                   key: const Key('closing-tab-impact'),
                   icon: month.status == ClosingMonthStatus.needsReclose
-                      ? Icons.difference_outlined
+                      ? DsIcons.difference
                       : null,
                 ),
               ],
@@ -1482,6 +1484,9 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
                                     previewedStep?.diagnostics ??
                                     step.diagnostics,
                                 period: month.period,
+                                checked:
+                                    previewedStep != null ||
+                                    step.status != ClosingStepStatus.pending,
                                 emptyText: previewedStep != null
                                     ? 'Зауважень немає'
                                     : step.status == ClosingStepStatus.pending
@@ -1612,10 +1617,10 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.table_chart_outlined, size: 18),
+            Icon(DsIcons.report, size: 18),
             SizedBox(width: 4),
             Text('Звіти'),
-            Icon(Icons.arrow_drop_down, size: 18),
+            Icon(DsIcons.caretDown, size: 18),
           ],
         ),
       ),

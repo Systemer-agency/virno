@@ -198,8 +198,8 @@ void main() {
       DrillMenuEntryHarness.kind,
       const Key('enum-option-7'),
     );
-    expect(twenty.countIcon(Icons.check), 1);
-    expect(seven.countIcon(Icons.check), 0);
+    expect(twenty.countIcon(DsIcons.tick), 1);
+    expect(seven.countIcon(DsIcons.tick), 0);
   });
 
   // The rate of a row that is derived from the item and then typed by hand says

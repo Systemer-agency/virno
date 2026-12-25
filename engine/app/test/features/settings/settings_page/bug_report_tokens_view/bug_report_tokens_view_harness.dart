@@ -36,8 +36,8 @@ class BugReportTokensViewHarness extends Harness {
 
   /// The text the tab shows when the build accepts no reports (no token
   /// fields).
-  WidgetHarness get reportsOff =>
-      byKey(WidgetHarness.kind, const Key('bug-tokens-off'));
+  NoticeBannerHarness get reportsOff =>
+      byKey(NoticeBannerHarness.kind, const Key('bug-tokens-off'));
 
   ButtonHarness get checkButton => button(const Key('action-bug-tokens-check'));
   ButtonHarness get saveButton => button(const Key('action-save'));

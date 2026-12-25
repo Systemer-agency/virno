@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../../core/modules/slot.dart';
+import '../../core/ui/ds/ds.dart';
 import '../catalogs/catalog_extensions.dart';
 import '../catalogs/catalog_slots.dart';
 import '../sections/section_slots.dart';
@@ -39,7 +38,7 @@ final assetsContributions = <Contribution>[
       button: ProcessorButton(
         id: 'depreciation-preview-open',
         label: 'Розрахунок за активами',
-        icon: Icons.calculate_outlined,
+        icon: DsIcons.calculator,
       ),
     ),
   ),

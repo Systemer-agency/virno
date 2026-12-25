@@ -4,26 +4,15 @@
 // font are twice as wide), on the overview list of the fixture. The contents
 // stay cards: a table picked with the switch of the grid shows only the names,
 // and that choice is not saved.
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oblik/core/theme/app_theme.dart';
 
+import '../../../support/app_fonts.dart';
 import '../../../harness_core/harness.dart';
 import '../api_docs_fixtures.dart';
 import '../api_overview_page/api_overview_page_harness.dart';
 import 'api_docs_frame_harness.dart';
-
-/// The real font of the program: the widths are the point.
-Future<void> _loadAppFont() async {
-  final loader = FontLoader(AppTheme.fontFamily);
-  for (final f in ['Regular', 'Bold']) {
-    final bytes = File('assets/fonts/LiberationSans-$f.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(bytes)));
-  }
-  await loader.load();
-}
 
 /// Every name in the overview of the fixture: modules and namespaces.
 Set<String> _names() {
@@ -39,7 +28,7 @@ Set<String> _names() {
 const _sizes = [Size(1280, 700), Size(1920, 1080), Size(2560, 1440)];
 
 void main() {
-  setUpAll(_loadAppFont);
+  setUpAll(loadAppFonts);
 
   for (final size in _sizes) {
     final at = '${size.width.toInt()}×${size.height.toInt()}';
@@ -86,12 +75,17 @@ void main() {
     });
   }
 
-  // What a module does is read by its first words even where the list
-  // scrolls sideways (1280); from 1440 up the list fits its place.
-  for (final size in [const Size(1440, 900), ..._sizes]) {
+  // What a module does is read by its first words even where the list scrolls
+  // sideways (1280); at 1440 only its module lies past the edge, and a wider
+  // window fits the whole list.
+  for (final size in [
+    const Size(1440, 900),
+    const Size(1600, 900),
+    ..._sizes,
+  ]) {
     final at = '${size.width.toInt()}×${size.height.toInt()}';
     testWidgets('$at: «Що в ньому» is at least 220 px wide — the first three '
-        'or four words; the list scrolls sideways only below 1440', (
+        'or four words; the list scrolls sideways only below 1600', (
       tester,
     ) async {
       final app = await pumpApiDocs(tester);
@@ -103,7 +97,11 @@ void main() {
       // column, leaving it a few px below the sample, rather than scrolling.
       final about = page.places.row(0).cell('Що в ньому').rect.width;
       expect(about, greaterThanOrEqualTo(220));
-      expect(page.places.scrollsHorizontally, size.width < 1440);
+      expect(page.places.scrollsHorizontally, size.width < 1600);
+      if (size.width >= 1440) {
+        final methods = page.places.row(0).cell('Методів').rect;
+        expect(methods.right, lessThanOrEqualTo(page.places.rect.right));
+      }
       expect(tester.takeException(), isNull);
     });
   }
