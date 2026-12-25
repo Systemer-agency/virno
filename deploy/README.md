@@ -97,31 +97,17 @@ sudo certbot certonly --webroot -w /var/www/virno-acme -d virno.com.ua --deploy-
 
 3. Додайте другий блок `server` (порт 443) і знову `sudo nginx -t && sudo systemctl reload nginx`. Команда `nginx -t` перевіряє налаштування всіх сайтів: якщо вона показує помилку, `reload` не виконується й сайти працюють, як працювали.
 
-## Сайт і окрема адреса програми
+## Сайт на першій сторінці
 
-Без `VIRNO_WWW` у `.env` сайту немає: за адресою `VIRNO_DOMAIN` відкривається вхід у програму. Щоб `virno.com.ua` показував [сайт](../site/README.md), програма переїздить на `app.virno.com.ua`:
+З `VIRNO_WEBSITE=off` (так за замовчуванням) перша сторінка — вхід у програму. З `VIRNO_WEBSITE=on` за тією самою адресою відкривається [сайт](../site/README.md), а програма — на `/login`. Нових записів DNS, сертифікатів і змін у nginx не треба.
 
-1. У DNS додайте запис `A` для `app.virno.com.ua` на адресу цього сервера.
-2. Оновіть сервер (див. [«Оновлення»](#оновлення)). Доки `.env` той самий, нічого не зміниться.
-3. Лише якщо перед Caddy стоїть nginx: додайте з [nginx.conf.example](nginx.conf.example) блок порту 80 для `app.virno.com.ua`, отримайте сертифікат, потім додайте блок порту 443:
+1. Оновіть сервер (див. [«Оновлення»](#оновлення)). Доки `.env` той самий, нічого не зміниться.
+2. Запишіть у `.env` `VIRNO_WEBSITE=on` і виконайте `docker compose up -d`.
+3. Перевірте: `virno.com.ua` — сайт, `virno.com.ua/login` — вхід, `virno.com.ua/support` — підтримка.
 
-```sh
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot certonly --webroot -w /var/www/virno-acme -d app.virno.com.ua --deploy-hook 'systemctl reload nginx'
-```
+Бази, збережений вхід у браузерах і адреса `/rpc` для інтеграцій лишаються як були. Старі закладки виду `virno.com.ua/#/…` сайт сам веде в програму. Посилання одразу на базу — `virno.com.ua/login#/login?base=<назва>`.
 
-4. У `.env` запишіть обидві адреси й виконайте `docker compose up -d`:
-
-```sh
-VIRNO_DOMAIN=app.virno.com.ua
-VIRNO_WWW=http://virno.com.ua    # без nginx перед Caddy — просто virno.com.ua
-```
-
-5. Перевірте: `virno.com.ua` — сайт, `app.virno.com.ua` — вхід, `virno.com.ua/support` — підтримка.
-
-Бази лишаються на місці. Браузер зберігає вхід окремо для кожної адреси, тому кожен один раз знову введе назву бази, ім'я і пароль, а встановлену з браузера програму треба встановити з нової адреси. Старі закладки виду `virno.com.ua/#/…` сайт сам веде в програму. Інтеграціям і скриптам дайте нову адресу `https://app.virno.com.ua/rpc`: зі старої йде переспрямування 308, але не кожна програма передасть за ним ключ.
-
-Повернути все, як було: у `.env` знову `VIRNO_DOMAIN=virno.com.ua`, порожній `VIRNO_WWW` і `docker compose up -d`.
+Повернути все, як було: `VIRNO_WEBSITE=off` і `docker compose up -d`.
 
 ## Зібрати образ самому
 

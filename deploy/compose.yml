@@ -35,11 +35,9 @@ services:
     environment:
       # The address Caddy serves: the domain, with its own certificate; `:80` behind another proxy.
       VIRNO_SITE: ${VIRNO_LISTEN:-${VIRNO_DOMAIN:-virno.com.ua}}
-      # The website is off until VIRNO_WWW names its address: no request carries this one.
-      VIRNO_WWW_SITE: ${VIRNO_WWW:-http://website.invalid}
-      # Where the website sends the calls to the program at its former address.
-      VIRNO_DOMAIN: ${VIRNO_DOMAIN:-virno.com.ua}
       VIRNO_SUPPORT_URL: ${VIRNO_SUPPORT_URL:?set it in deploy/.env}
+      # on: the website is the first page and the program opens at /login; off: the program alone.
+      VIRNO_WEBSITE: ${VIRNO_WEBSITE:-off}
     ports:
       - "${VIRNO_HTTP:-80}:80"
       - "${VIRNO_HTTPS:-443}:443"

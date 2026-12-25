@@ -1,7 +1,5 @@
 # virno behind the nginx of the server (deploy/README.md, «Якщо порти 80 і 443 зайняті»).
 # First the certificate, then this file: nginx does not start with a missing certificate file.
-# When the program has an address of its own beside the website («Сайт і окрема адреса програми»),
-# repeat both blocks for it with that name and its certificate: Caddy tells them apart by `Host`.
 server {
     listen 80;
     server_name virno.com.ua;

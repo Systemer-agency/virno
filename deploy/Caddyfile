@@ -1,10 +1,87 @@
-# HTTPS, the support page, the program and, when VIRNO_WWW names its address, the website. The program is open to the internet, so it runs with
+# HTTPS, the support page, the program and, with VIRNO_WEBSITE=on, the website. The program is open to the internet, so it runs with
 # `OBLIK_LOGIN_BY_NAME=on` (compose.yml): before the login it names no base and no user.
 {
 	servers {
 		# A proxy of the same server in front of Caddy (VIRNO_LISTEN=:80) passes the client address.
 		trusted_proxies static private_ranges
 		trusted_proxies_strict
+	}
+}
+
+# VIRNO_WEBSITE=off: the program alone, its login is the first page.
+(pages_off) {
+	# The access links of the first versions: the login is on the first page now.
+	handle /enter/* {
+		redir * / 302
+	}
+
+	handle {
+		reverse_proxy virno:8080
+	}
+}
+
+# VIRNO_WEBSITE=on: the website (../site/public, site/README.md) is the first page, the program
+# opens at /login. The program keeps its files and its interface where they were, at the root: no
+# name of theirs is a name of the website, except `/` and the manifest, which the website replaces.
+(pages_on) {
+	handle /enter/* {
+		redir * /login 302
+	}
+
+	handle /login/ {
+		redir * /login 308
+	}
+
+	handle /login {
+		rewrite * /
+		reverse_proxy virno:8080
+	}
+
+	@interface path /rpc /health /help/*
+	handle @interface {
+		reverse_proxy virno:8080
+	}
+
+	@website file {
+		root /srv/site
+		try_files {path} {path}/index.html
+	}
+	handle @website {
+		import website_headers
+		header ?Cache-Control "no-cache"
+		# site/build.py puts a digest of the file in the address of the styles and the script.
+		@versioned {
+			path /css/* /js/*
+			query v=*
+		}
+		header @versioned Cache-Control "public, max-age=31536000, immutable"
+		@media path /fonts/* /img/*
+		header @media Cache-Control "public, max-age=604800"
+		root * /srv/site
+		file_server
+	}
+
+	handle {
+		reverse_proxy virno:8080 {
+			@missing status 404
+			handle_response @missing {
+				import website_headers
+				root * /srv/site
+				rewrite * /404.html
+				file_server {
+					status 404
+				}
+			}
+		}
+	}
+}
+
+# The pages of the website share the address with the program, so they run no script of others.
+(website_headers) {
+	header {
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
 	}
 }
 
@@ -16,63 +93,5 @@
 		redir {$VIRNO_SUPPORT_URL} 302
 	}
 
-	# The access links of the first versions: the login is on the first page now.
-	handle /enter/* {
-		redir * / 302
-	}
-
-	handle {
-		reverse_proxy virno:8080
-	}
-}
-
-(website_headers) {
-	header {
-		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
-		X-Content-Type-Options nosniff
-		Referrer-Policy strict-origin-when-cross-origin
-		-Server
-	}
-}
-
-# The website: the static pages of ../site/public (site/README.md). Without VIRNO_WWW the address
-# is one that no request carries, so this block answers nobody.
-{$VIRNO_WWW_SITE} {
-	encode zstd gzip
-	root * /srv/site
-
-	import website_headers
-	header ?Cache-Control "no-cache"
-	# site/build.py puts a digest of the file in the address of the styles and the script.
-	@versioned {
-		path /css/* /js/*
-		query v=*
-	}
-	header @versioned Cache-Control "public, max-age=31536000, immutable"
-	@media path /fonts/* /img/*
-	header @media Cache-Control "public, max-age=604800"
-
-	# The bug button of the program opens this address (`PUBLIC_ISSUES_URL`).
-	handle /support {
-		redir {$VIRNO_SUPPORT_URL} 302
-	}
-
-	# The program used to live at this address: its interface for other programs moved with it.
-	@program path /rpc /health /help/* /enter/*
-	handle @program {
-		redir https://{$VIRNO_DOMAIN}{uri} 308
-	}
-
-	handle {
-		file_server
-	}
-
-	handle_errors {
-		import website_headers
-		@missing expression {err.status_code} == 404
-		handle @missing {
-			rewrite * /404.html
-			file_server
-		}
-	}
+	import pages_{$VIRNO_WEBSITE:off}
 }

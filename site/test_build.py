@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests of site/build.py: `make site-check`."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,7 +20,7 @@ class Build(unittest.TestCase):
         for f in ("css/site.css", "js/site.js", "img/favicon.svg", "img/favicon-32.png",
                   "img/apple-touch-icon-180.png", "fonts/IBMPlexSans-cyrillic.woff2"):
             (self.public / f).write_text("x")
-        (self.src / "header.html").write_text('<a data-nav="blog" href="/blog/">Блог</a><a href="{{app}}">Увійти</a>')
+        (self.src / "header.html").write_text('<a data-nav="blog" href="/blog/">Блог</a><a href="/login">Увійти</a>')
         (self.src / "footer.html").write_text('<a href="/support">Підтримка</a>')
         self.page("holovna")
         self.page("blog")
@@ -43,8 +44,20 @@ class Build(unittest.TestCase):
         self.assertIn('data-nav="blog" aria-current="page"', files["blog/a/index.html"])
         self.assertNotIn("aria-current", files["index.html"])
 
-    def test_the_login_leads_to_the_program(self):
-        self.assertIn(f'href="{build.APP}">Увійти', self.build()["index.html"])
+    def test_the_installed_program_opens_at_the_login(self):
+        manifest = json.loads(self.build()["manifest.json"])
+        program = json.loads((build.HERE.parent / build.MANIFEST).read_text("utf-8"))
+        self.assertEqual(manifest, {**program, "start_url": "/login"})
+
+    def test_no_file_of_the_website_hides_a_file_of_the_program(self):
+        web = build.HERE.parent / "engine/app/web"
+        program = {f.relative_to(web).as_posix() for f in web.rglob("*") if f.is_file()}
+        website = build.HERE / "public"
+        both = {f.relative_to(website).as_posix() for f in website.rglob("*") if f.is_file()} & program
+        self.assertLessEqual(both, {"index.html", "manifest.json"})
+        # what the build of Flutter adds at the root, and the interface of the program
+        reserved = {"assets", "canvaskit", "help", "health", "icons", "login", "rpc", "enter", "support"}
+        self.assertFalse(reserved & {f.name for f in website.iterdir()})
 
     def test_the_missing_page_is_not_offered_to_search(self):
         self.page("404")

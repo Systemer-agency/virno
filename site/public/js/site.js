@@ -1,8 +1,9 @@
 /* virno, сайт. Без сторонніх бібліотек. */
 (function () {
   'use strict';
-  /* Програма раніше жила на цій адресі. Старі закладки мають вигляд «/#/…»: ведемо їх у програму. */
-  if (/^#\/./.test(location.hash)) { location.replace(document.querySelector('.v-nav [data-login]').href + location.hash); return; }
+  /* Програма раніше відкривалася на першій сторінці. Старі закладки мають вигляд «/#/…», а програма,
+     встановлена з браузера, стартує з «/»: ведемо їх у програму. */
+  if (location.pathname === '/' && (/^#\/./.test(location.hash) || matchMedia('(display-mode: standalone)').matches || navigator.standalone)) { location.replace('/login' + location.hash); return; }
 /* ---- поле цифр: справжні цифри сходяться у форму ---- */
 var FIELD_V = [
 '#version 300 es',
