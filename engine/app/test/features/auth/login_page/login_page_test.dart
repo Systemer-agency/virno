@@ -4,6 +4,7 @@ import 'package:oblik/core/json.dart';
 import 'package:oblik/core/rpc/rpc_exception.dart';
 import 'package:oblik/core/storage/key_value_store.dart';
 import 'package:oblik/features/auth/auth_controller.dart';
+import 'package:oblik/features/auth/login_fields.dart';
 import 'package:oblik/features/auth/login_page/login_page.dart';
 import 'package:oblik/features/bases/bases_api.dart';
 

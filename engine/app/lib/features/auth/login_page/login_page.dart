@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
-import '../../../core/models/meta.dart';
 import '../../../core/providers.dart';
 import '../../../core/rpc/rpc_exception.dart';
 import '../../../core/ui/actions/action_buttons/action_buttons.dart';
@@ -30,40 +29,10 @@ import '../../bug_report/bug_report_scope.dart';
 import '../auth_api.dart';
 import '../auth_controller.dart';
 import '../first_user_form.dart';
+import '../login_by_name/login_by_name.dart';
+import '../login_fields.dart';
 import '../new_password.dart';
 import '../server_admin.dart';
-
-const _passwordField = FieldMeta(
-  name: 'password',
-  label: 'Пароль',
-  kind: FieldKind.string,
-  masked: true,
-);
-
-/// «Новий пароль» for a user without a password («Задайте пароль, щоб увійти»).
-/// It is named as in `auth.password.set`, so that method's 1001 lands under the
-/// field.
-const _newPasswordField = FieldMeta(
-  name: 'password',
-  label: 'Новий пароль',
-  kind: FieldKind.string,
-  masked: true,
-  hint: 'Від 6 до 128 символів',
-);
-
-const _repeatField = FieldMeta(
-  name: 'repeat',
-  label: 'Повтор пароля',
-  kind: FieldKind.string,
-  masked: true,
-);
-
-/// The fields under «Хто ви?»: the password for a user who has one; a new
-/// password and its repeat for a user who has none (or who is changing the one
-/// the administrator gave).
-List<FieldMeta> _passwordFields(bool hasPassword) => hasPassword
-    ? const [_passwordField]
-    : const [_newPasswordField, _repeatField];
 
 /// What the user chosen in «Хто ви?» does.
 enum _Mode {
@@ -90,30 +59,12 @@ const adminSetsPasswordText =
     'попросіть його задати вам пароль в «Адміністрування → Користувачі», '
     'потім увійдіть з ним.';
 
-/// The banner for changing the password the administrator gave.
-const changePasswordText =
-    'Адміністратор бази просить задати свій пароль: введіть новий пароль '
-    'двічі. Надалі вхід — лише з ним.';
-
 /// The hint on the login screen of a demo database: its demo users sign in with
 /// this password (`engine::demo::DEMO_PASSWORD`); whoever created the database
 /// signs in with their own.
 const demoPasswordHint =
     'Ваш пароль у цій базі — той, що ви задали. У вигаданих людей '
     'демо-бази пароль — demo.';
-
-/// Where a user's password comes from on a network server (the stand): the
-/// database administrator gives it and sets a new one if it is lost; there is
-/// no other way there.
-const passwordFromAdminHint =
-    'Пароль дає адміністратор бази. Не отримали чи забули — попросіть '
-    'його задати новий: «Адміністрування → Користувачі → Задати пароль…».';
-
-/// The same for the program on one's own computer, shown after a rejected
-/// password.
-const passwordForgottenHint =
-    'Забули пароль? Дані на місці. Як задати новий — '
-    '$forgottenPasswordPlace.';
 
 /// A database's users for the login screen (`auth.user.list`).
 final loginUsersProvider = FutureProvider.autoDispose.family<AuthUsers, String>(
@@ -173,6 +124,9 @@ class LoginPage extends ConsumerStatefulWidget {
 
 class _LoginPageState extends ConsumerState<LoginPage> {
   String? _base;
+
+  /// The name of [_base] in the list it was chosen in, for the login by name.
+  String? _baseName;
   String? _user;
   final _host = GlobalKey<ActionHostState>();
   final _listFocus = FocusNode(debugLabel: 'login-users');
@@ -187,7 +141,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   /// The password of the selected user (or the new one, for a user without a
   /// password): each user gets a new form.
-  FormModel _password = FormModel(fields: _passwordFields(true));
+  FormModel _password = FormModel(fields: loginPasswordFields(true));
   GlobalKey<FormBuilderState> _passwordForm = GlobalKey();
 
   /// The password the administrator gave, which the server accepted with
@@ -247,6 +201,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     });
   }
 
+  /// The server lists neither its databases nor their users before the login:
+  /// the form asks for their names ([LoginByName]).
+  bool get _byName => ref.read(authProvider).status?.loginByName ?? false;
+
   /// «Керування базами…»: the password of the program administrator is asked
   /// for on entry, once for everything done with the databases; without it the
   /// login form stays. A server without the password (its operator sets it)
@@ -299,7 +257,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     // meanwhile goes there too), so the model is disposed after the frame.
     final old = _password;
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
-    _password = FormModel(fields: _passwordFields(hasPassword));
+    _password = FormModel(fields: loginPasswordFields(hasPassword));
     _passwordForm = GlobalKey();
   }
 
@@ -365,7 +323,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (form == null) {
       _listFocus.requestFocus();
     } else {
-      form.focusField(_passwordField.name);
+      form.focusField(loginPasswordField.name);
     }
   }
 
@@ -387,7 +345,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _passwordForm.currentState?.focusField(_newPasswordField.name);
+      _passwordForm.currentState?.focusField(newPasswordField.name);
     });
   }
 
@@ -397,7 +355,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     setState(() => _clearPassword(true));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _refuseWith([FieldMessage(field: _passwordField.name, message: message)]);
+      _refuseWith([
+        FieldMessage(field: loginPasswordField.name, message: message),
+      ]);
     });
   }
 
@@ -428,7 +388,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// («Задайте пароль, щоб увійти»: `auth.password.set` signs in).
   Future<String?> _login(String baseId, UserInfo user, _Mode mode) async {
     if (mode == _Mode.adminSets) return null;
-    final password = _password.values[_passwordField.name]?.toString() ?? '';
+    final password =
+        _password.values[loginPasswordField.name]?.toString() ?? '';
     if (mode == _Mode.password && password.isEmpty) {
       _refuseWith(const [
         FieldMessage(field: 'password', message: 'Введіть пароль'),
@@ -437,7 +398,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
     final current = _changeFrom;
     if (mode != _Mode.password) {
-      final repeat = _password.values[_repeatField.name]?.toString() ?? '';
+      final repeat =
+          _password.values[repeatPasswordField.name]?.toString() ?? '';
       final messages = [
         ...newPasswordMessages(
           password,
@@ -445,12 +407,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           repeat: repeat,
         ),
         if (current != null && password.isNotEmpty && password == current)
-          const FieldMessage(
-            field: 'password',
-            message:
-                'Новий пароль має відрізнятися від пароля, який дав '
-                'адміністратор',
-          ),
+          const FieldMessage(field: 'password', message: sameAsGivenText),
       ];
       if (messages.isNotEmpty) {
         _refuseWith(messages);
@@ -509,7 +466,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         if (mounted) _backToPassword(message);
         return null;
       }
-      if (errors.fieldMessage(_passwordField.name) == null) rethrow;
+      if (errors.fieldMessage(loginPasswordField.name) == null) rethrow;
       if (mounted) {
         setState(() => _wrongPassword = mode == _Mode.password);
         _refuse(errors);
@@ -523,15 +480,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     // screen (`/open?t=…`) is one the user has just followed, not someone
     // else's page: it opens for whoever signs in, and the server checks it for
     // that user.
-    if (mounted) finishLogin(context, ref, _returnTo(previous, user.id));
+    if (mounted) {
+      final same = previous == null || previous == user.id;
+      finishLogin(context, ref, _returnTo(same: same));
+    }
     return null;
   }
 
-  /// Where the shell starts after [userId] signs in, when [previous] last
-  /// worked in this window (see above): [LoginPage.from] for the same user or a
-  /// link, otherwise the user's Головна.
-  String? _returnTo(String? previous, String? userId) {
-    final same = previous == null || previous == userId;
+  /// Where the shell starts after the login (see above): [LoginPage.from] if
+  /// the [same] person last worked in this window, or for a link, otherwise the
+  /// user's Головна.
+  String? _returnTo({required bool same}) {
     final link = widget.from?.startsWith('${AppRoutes.open}?') ?? false;
     return same || link ? widget.from : null;
   }
@@ -562,7 +521,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     );
     if (done == true && mounted) {
       final user = ref.read(authProvider).user?.id;
-      finishLogin(context, ref, _returnTo(previous, user));
+      final same = previous == null || previous == user;
+      finishLogin(context, ref, _returnTo(same: same));
     }
   }
 
@@ -570,26 +530,39 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final registry = ref.watch(basesRegistryProvider);
+    // The server began to hide its databases after this client read its status
+    // (the first database appeared on it): the status says to ask for names.
+    ref.listen(basesRegistryProvider, (before, now) {
+      if (before?.error != now.error &&
+          refusalReason(now.error) == 'LOGIN_BY_NAME') {
+        unawaited(ref.read(authProvider.notifier).refreshStatus());
+      }
+    });
     return Scaffold(
       body: registry.when(
         skipLoadingOnReload: true,
         loading: () => const LoadingIndicator(),
-        error: (e, _) => ErrorPanel(
-          error: e,
-          onRetry: () => ref.invalidate(basesRegistryProvider),
-        ),
+        error: (e, _) => refusalReason(e) == 'LOGIN_BY_NAME'
+            ? const LoadingIndicator()
+            : ErrorPanel(
+                error: e,
+                onRetry: () => ref.invalidate(basesRegistryProvider),
+              ),
         data: (r) {
           if (r != null && r.bases.isEmpty) _firstStart = true;
-          if (r != null && (_firstStart || _view == _View.newBase)) {
+          if ((r != null || _byName) &&
+              (_firstStart || _view == _View.newBase)) {
             return ColoredBox(
               color: DsColors.of(context).page,
               child: FirstRunWizard(
                 target: FirstRunTarget.newBase,
-                dataDir: r.dataDir,
+                dataDir: r?.dataDir,
                 name: _firstStart ? null : 'Нова база',
                 // Goes back to the list or the form it was opened from; an empty
                 // registry has nothing to go back to.
-                onBack: r.bases.isEmpty ? null : () => _show(_newBaseFrom),
+                onBack: r != null && r.bases.isEmpty
+                    ? null
+                    : () => _show(_newBaseFrom),
                 frameActions: const [_ReportButton()],
                 reports: _reportsHere(ref),
               ),
@@ -607,6 +580,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   // database's form appears in a later frame, and a password
                   // typed immediately waits for it ([_select]).
                   TypedIntoField.beginIn(_whoFocus);
+                  _baseName = r.byId(id)?.name;
                   _selectBase(id);
                   _show(_View.login);
                 },
@@ -614,6 +588,23 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 onBack: () => _show(_View.login),
                 // Reloads the users of a database that was reset or deleted.
                 onChanged: (id) => ref.invalidate(loginUsersProvider(id)),
+              ),
+            );
+          }
+          if (_byName) {
+            return _Frame(
+              child: LoginByName(
+                // Another database chosen in the list has its own names.
+                key: ValueKey(_base),
+                baseId: base,
+                baseName: _baseName,
+                otherBase: widget.bases && _base == null,
+                onSignedIn: ({required same}) =>
+                    finishLogin(context, ref, _returnTo(same: same)),
+                onManageBases:
+                    ref.watch(serverAdminStatusProvider)?.passwordSet ?? false
+                    ? () => unawaited(_manageBases())
+                    : null,
               ),
             );
           }
@@ -969,14 +960,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 listenable: _password,
                 builder: (context, _) => FormBuilder(
                   key: _passwordForm,
-                  fields: _passwordFields(mode == _Mode.password),
+                  fields: loginPasswordFields(mode == _Mode.password),
                   values: _password.values,
                   errors: _password.errors,
                   // Under the form of the first user, only a user chosen in the
                   // list moves the focus to their password.
                   autofocus: aside && _user == null
                       ? null
-                      : _passwordField.name,
+                      : loginPasswordField.name,
                   onChanged: _password.set,
                 ),
               ),
@@ -1072,9 +1063,8 @@ class _Frame extends ConsumerWidget {
               mark: BrandWordmark(
                 key: const Key('login-logo'),
                 label: BrandLogo.name,
-                height: 24,
+                height: 30,
                 color: BrandLogo.colorOnSurface(context),
-                tickColor: BrandLogo.tickOnSurface(context),
               ),
               // Where the server accepts it, a problem can be reported before
               // the login too.

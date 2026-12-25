@@ -100,18 +100,18 @@ void main() {
     expect(paths, hasLength(2));
     _same(BrandOutlines.letters, _outlineOf(paths.first), 'letters');
     _same(BrandOutlines.tick, _outlineOf(paths.last), 'tick');
-    expect(_viewBox('$_assets/logo.svg'), '0 0 592.9 150');
-    expect(BrandOutlines.logoSize, const Size(592.9, 150));
+    expect(_viewBox('$_assets/logo.svg'), '0 0 485.9 150');
+    expect(BrandOutlines.logoSize, const Size(485.9, 150));
   });
 
   test('the outlines fill the view box: the check mark at the left, on the '
-      'line of the letters and as tall as they are', () {
+      'line of the letters and rising above them', () {
     final letters = _drawn(BrandOutlines.letters);
     final tick = _drawn(BrandOutlines.tick);
     final logo = letters.expandToInclude(tick);
     expect(logo.left, closeTo(0, 0.5));
     expect(logo.top, closeTo(0, 0.5));
-    expect(logo.right, closeTo(592.9, 0.5));
+    expect(logo.right, closeTo(485.9, 0.5));
     expect(logo.bottom, closeTo(150, 0.5));
     expect(tick.right, lessThan(letters.left));
     const box = BrandOutlines.tickBox;
@@ -119,8 +119,7 @@ void main() {
     expect(box.top, closeTo(tick.top, 0.5));
     expect(box.right, closeTo(tick.right, 0.5));
     expect(box.bottom, closeTo(tick.bottom, 0.5));
-    // The round letters stand out of the line a little, the mark does not.
-    expect(tick.top, closeTo(letters.top, 5));
+    expect(letters.top - tick.top, greaterThan(20));
     expect(tick.bottom, closeTo(letters.bottom, 5));
   });
 }

@@ -90,9 +90,8 @@ class FirstRunFrame extends StatelessWidget {
               BrandWordmark(
                 key: const Key('first-run-logo'),
                 label: BrandLogo.name,
-                height: 22,
+                height: 28,
                 color: BrandLogo.colorOnSurface(context),
-                tickColor: BrandLogo.tickOnSurface(context),
               ),
               const SizedBox(width: DsSpace.lg),
               Expanded(

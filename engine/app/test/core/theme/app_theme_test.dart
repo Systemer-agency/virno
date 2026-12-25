@@ -80,11 +80,9 @@ void main() {
       // The selected section is a crocus pill, the same in every section.
       expect(c.navSelectedBackground, const Color(0xFFC8B6F6));
       expect(c.navSelectedBar, const Color(0xFF5A3FBF));
-      // The logo: white and crocus on the fir, fir and violet on a sheet.
+      // The logo: white on the fir, fir on a sheet.
       expect(c.navBrand, const Color(0xFFFFFFFF));
-      expect(c.navBrandTick, const Color(0xFFC8B6F6));
       expect(c.surfaceBrand, const Color(0xFF12382F));
-      expect(c.surfaceBrandTick, const Color(0xFF5A3FBF));
       expect(c.topBarBackground, const Color(0xFFFFFFFF));
       expect(c.focusRing, const Color(0xFF5A3FBF));
       expect(c.debit, const Color(0xFF1F5C94));

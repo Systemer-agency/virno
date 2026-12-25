@@ -1,8 +1,8 @@
 <div align="center">
 
 <h1><picture>
-<source media="(prefers-color-scheme: dark)" srcset="docs/brand/logos/halochka-mala/logo-inverse.svg">
-<img src="docs/brand/logos/halochka-mala/logo.svg" alt="virno" width="260">
+<source media="(prefers-color-scheme: dark)" srcset="docs/brand/logos/halochka-dovha/logo-inverse.svg">
+<img src="docs/brand/logos/halochka-dovha/logo.svg" alt="virno" width="260">
 </picture></h1>
 
 **Українська бухгалтерія**

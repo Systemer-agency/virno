@@ -12,6 +12,7 @@ pub mod demo_extend;
 pub mod derived_check;
 pub mod derived_rebuild;
 pub mod list;
+pub mod list_all;
 pub mod rename;
 pub mod reset;
 pub mod restore;

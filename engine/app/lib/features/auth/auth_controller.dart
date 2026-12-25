@@ -70,7 +70,7 @@ class AuthState {
 }
 
 /// Store keys for the login (the token per database, the last database of this
-/// client, the last user of each database). On the client, a database is the
+/// client, the last user of each database and the names they sign in with). On the client, a database is the
 /// pair (server address, base id), and everything the client remembers is keyed
 /// by the server address, so database `abc` of one server never mixes with
 /// database `abc` of another. [server] is the normalised address of the server
@@ -81,6 +81,10 @@ abstract final class AuthStoreKeys {
       'auth.token.$baseId@$server';
   static String lastUser(String server, String baseId) =>
       'auth.lastUser.$baseId@$server';
+  static String baseName(String server, String baseId) =>
+      'auth.baseName.$baseId@$server';
+  static String userName(String server, String baseId) =>
+      'auth.userName.$baseId@$server';
 
   /// The keys without the server address of the older clients: read
   /// once as a fallback and moved under the keyed ones, so the update does
@@ -170,6 +174,14 @@ class AuthController extends Notifier<AuthState> {
   String? lastUser(String baseId) => _read(
     AuthStoreKeys.lastUser(_server, baseId),
     AuthStoreKeys.legacyLastUser(baseId),
+  );
+
+  /// The names of [baseId] and of the user who signed in to it last, for the
+  /// login by name ([AuthStatus.loginByName]): only the password is typed
+  /// again. A name is empty if this client does not know it.
+  ({String base, String user}) lastNames(String baseId) => (
+    base: _store.getString(AuthStoreKeys.baseName(_server, baseId)) ?? '',
+    user: _store.getString(AuthStoreKeys.userName(_server, baseId)) ?? '',
   );
 
   String? _token(String baseId) => _read(
@@ -340,6 +352,12 @@ class AuthController extends Notifier<AuthState> {
     unawaited(
       _store.setString(AuthStoreKeys.lastUser(server, base), session.user.id),
     );
+    unawaited(
+      _store.setString(AuthStoreKeys.baseName(server, base), session.base.name),
+    );
+    unawaited(
+      _store.setString(AuthStoreKeys.userName(server, base), session.user.name),
+    );
     if (token != null && token.isNotEmpty) {
       unawaited(_store.setString(AuthStoreKeys.token(server, base), token));
     }
@@ -373,6 +391,44 @@ class AuthController extends Notifier<AuthState> {
       password: password,
     );
     adopt(s);
+  }
+
+  /// `auth.name.login`: the login with typed names. Returns whether the same
+  /// person goes on in the same database of this window, so that the page they
+  /// were on is theirs ([leftBy], [lastUser]).
+  Future<bool> loginByName({
+    required String base,
+    required String user,
+    required String password,
+  }) => _goesOn(
+    () => _api.loginByName(base: base, user: user, password: password),
+  );
+
+  /// The user's own password in place of the one the administrator gave, after
+  /// [loginByName] answered `PASSWORD_CHANGE_REQUIRED`; returns the same.
+  Future<bool> changeGivenPassword({
+    required String baseId,
+    required String userId,
+    required String given,
+    required String password,
+  }) => _goesOn(
+    () => _api.setFirstPassword(
+      baseId: baseId,
+      userId: userId,
+      password: password,
+      currentPassword: given,
+    ),
+  );
+
+  /// Adopts the session [open] opens and compares it with who worked in this
+  /// window before.
+  Future<bool> _goesOn(Future<AuthSession> Function() open) async {
+    final base = lastBase;
+    final person = _leftBy ?? (base == null ? null : lastUser(base));
+    final s = await open();
+    adopt(s);
+    return base == null ||
+        (s.baseId == base && (person == null || person == s.session.user.id));
   }
 
   /// The [AuthEntry] that serves [status], this server's way into the program;

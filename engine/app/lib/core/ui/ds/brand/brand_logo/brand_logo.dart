@@ -6,39 +6,31 @@ import '../../tokens/ds_colors.dart';
 
 import '../brand_outlines.dart';
 
-/// The virno logo: the word «virno» with a small check mark in place of the
-/// letter «v», [height] high; its width follows the proportions of the logo,
-/// which is never stretched. It marks the program in every theme (it is a mark,
-/// not a theme): the side menu, the login screen, «Про програму».
+/// The virno logo: the word «virno» with a long check mark in place of the
+/// letter «v», in one colour, [height] high; its width follows the proportions
+/// of the logo, which is never stretched. It marks the program in every theme
+/// (it is a mark, not a theme): the side menu, the login screen, «Про
+/// програму».
 ///
-/// The theme sets the colours. In «virno» the check mark has a colour of its
-/// own, the ink: crocus beside white letters on the fir menu
-/// (`DsColors.navBrand`, `navBrandTick`), violet beside fir letters on a sheet
-/// (`surfaceBrand`, `surfaceBrandTick`). The other themes paint the whole logo
-/// in one colour, the brand colour of their menu; on a surface
-/// ([colorOnSurface]) it stays where it is legible, else the logo takes the
-/// text colour of the theme. A screen reader reads it as «virno».
+/// The theme sets the colour: the brand colour of the menu
+/// (`DsColors.navBrand`), white on the fir menu of «virno». On a surface
+/// ([colorOnSurface]) «virno» paints it fir (`surfaceBrand`); in the other
+/// themes the colour of the menu stays where it is legible, else the logo takes
+/// the text colour of the theme. A screen reader reads it as «virno».
 ///
 /// [BrandLogo.mark] is the check mark alone, for the narrow menu, where the
 /// whole word would be too small to read.
 class BrandLogo extends StatelessWidget {
-  const BrandLogo({
-    super.key,
-    this.height = minHeight,
-    this.color,
-    this.tickColor,
-  }) : markOnly = false;
+  const BrandLogo({super.key, this.height = minHeight, this.color})
+    : markOnly = false;
 
-  const BrandLogo.mark({
-    super.key,
-    this.height = compactHeight,
-    this.color,
-    this.tickColor,
-  }) : markOnly = true;
+  const BrandLogo.mark({super.key, this.height = compactHeight, this.color})
+    : markOnly = true;
 
-  /// The height of the logo on screen: the letters fill it, and the word is
-  /// 79 px wide (the brand book allows no less than 72).
-  static const double minHeight = 20;
+  /// The height of the logo on screen: the check mark fills it and rises above
+  /// the letters, and the word is 78 px wide (the brand book allows no less
+  /// than 72).
+  static const double minHeight = 24;
 
   /// The height of the check mark in the narrow icon panel.
   static const double compactHeight = 22;
@@ -48,17 +40,13 @@ class BrandLogo extends StatelessWidget {
 
   final double height;
 
-  /// The colour of the letters. If `null`, [colorOnSurface] is used.
+  /// The colour of the logo. If `null`, [colorOnSurface] is used.
   final Color? color;
-
-  /// The colour of the check mark. If `null`, that of the letters ([color]),
-  /// or [tickOnSurface] if they have none either.
-  final Color? tickColor;
 
   /// Whether only the check mark is drawn ([BrandLogo.mark]).
   final bool markOnly;
 
-  /// The colour of the letters on a surface of the [context] theme (the login
+  /// The colour of the logo on a surface of the [context] theme (the login
   /// card, a dialog): that of the theme (`DsColors.surfaceBrand`), else the
   /// menu's brand colour where it is legible on the surface (3 : 1, as for a
   /// graphic), else the surface text colour. Otherwise the white mark of the
@@ -73,11 +61,6 @@ class BrandLogo extends StatelessWidget {
     final ratio = (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
     return ratio >= 3 ? brand : scheme.onSurface;
   }
-
-  /// The colour of the check mark on a surface: that of the theme
-  /// (`DsColors.surfaceBrandTick`), else the colour of the letters.
-  static Color tickOnSurface(BuildContext context) =>
-      DsColors.of(context).surfaceBrandTick ?? colorOnSurface(context);
 
   /// The width of a logo [height] high.
   static double widthOf(double height) =>
@@ -101,7 +84,6 @@ class BrandLogo extends StatelessWidget {
         child: CustomPaint(
           painter: BrandLogoPainter(
             color ?? colorOnSurface(context),
-            tickColor: tickColor ?? color ?? tickOnSurface(context),
             markOnly: markOnly,
           ),
         ),
@@ -110,23 +92,19 @@ class BrandLogo extends StatelessWidget {
   );
 }
 
-/// Paints [BrandLogo] over its whole box: the letters in [color], the check
-/// mark in [tickColor].
+/// Paints [BrandLogo] in [color] over its whole box.
 class BrandLogoPainter extends CustomPainter {
-  BrandLogoPainter(this.color, {Color? tickColor, this.markOnly = false})
-    : tickColor = tickColor ?? color;
+  const BrandLogoPainter(this.color, {this.markOnly = false});
 
-  /// The colour the letters are painted in.
+  /// The colour the logo is painted in.
   final Color color;
-
-  /// The colour the check mark is painted in.
-  final Color tickColor;
 
   /// Whether the check mark alone fills the box.
   final bool markOnly;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final ink = Paint()..color = color;
     canvas.save();
     if (markOnly) {
       const box = BrandOutlines.tickBox;
@@ -136,16 +114,14 @@ class BrandLogoPainter extends CustomPainter {
     } else {
       canvas
         ..scale(size.height / BrandOutlines.logoSize.height)
-        ..drawPath(BrandLogo._letters, Paint()..color = color);
+        ..drawPath(BrandLogo._letters, ink);
     }
     canvas
-      ..drawPath(BrandLogo._tick, Paint()..color = tickColor)
+      ..drawPath(BrandLogo._tick, ink)
       ..restore();
   }
 
   @override
   bool shouldRepaint(BrandLogoPainter old) =>
-      old.color != color ||
-      old.tickColor != tickColor ||
-      old.markOnly != markOnly;
+      old.color != color || old.markOnly != markOnly;
 }

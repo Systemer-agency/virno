@@ -37,6 +37,9 @@ pub enum Action {
     BugTokensChanged,
     /// The journal of the server read (`server.journal.list`): only its refusals are rows.
     JournalRead,
+    /// Every database listed for the server administrator (`infobase.listAll`): only its refusals
+    /// are rows.
+    BasesListed,
     /// A database upgraded to this build in the background after the start (`crate::upgrade`).
     BaseUpgraded,
     /// A database's months closed again after a program upgrade (`crate::upgrade`). `REFUSED` means
@@ -53,7 +56,7 @@ pub enum Action {
 }
 
 impl Action {
-    pub const ALL: [Action; 18] = [
+    pub const ALL: [Action; 19] = [
         Action::BaseCreated,
         Action::BaseCopied,
         Action::BaseDeleted,
@@ -68,6 +71,7 @@ impl Action {
         Action::UserPasswordSet,
         Action::BugTokensChanged,
         Action::JournalRead,
+        Action::BasesListed,
         Action::BaseUpgraded,
         Action::BaseReclosed,
         Action::SigningKeysRotated,
@@ -90,6 +94,7 @@ impl Action {
             Action::UserPasswordSet => "USER_PASSWORD_SET",
             Action::BugTokensChanged => "BUG_TOKENS_CHANGED",
             Action::JournalRead => "JOURNAL_READ",
+            Action::BasesListed => "BASES_LISTED",
             Action::BaseUpgraded => "BASE_UPGRADED",
             Action::BaseReclosed => "BASE_RECLOSED",
             Action::SigningKeysRotated => "SIGNING_KEYS_ROTATED",

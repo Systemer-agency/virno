@@ -24,6 +24,7 @@
             "since": "2026-11-02T10:00:00Z"
           },
           "lastBase": "$base",
+          "loginByName": false,
           "network": {
             "enabled": false,
             "local": true

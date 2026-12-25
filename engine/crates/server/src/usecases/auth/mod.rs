@@ -4,6 +4,7 @@
 pub mod first_user_create;
 pub mod login;
 pub mod logout;
+pub mod name_login;
 pub mod password_set;
 pub mod status_get;
 pub mod user_list;
@@ -209,6 +210,52 @@ pub(crate) fn logged_in(
         token: engine::usecase::Secret::new(token),
         session: info.view(&name),
         meta_hash,
+    }
+}
+
+/// Whether this server keeps its databases and their users to itself until the login
+/// (`OBLIK_LOGIN_BY_NAME`): then `infobase.list` and `auth.user.list` answer only within a session,
+/// and people sign in with typed names (`auth.name.login`). An empty server hides nothing: the first
+/// start shows its steps as on any other.
+pub(crate) fn lists_hidden(services: &crate::services::Services) -> Result<bool, Error> {
+    if !names_are_typed(services) {
+        return Ok(false);
+    }
+    Ok(!services.bases()?.registry()?.bases.is_empty())
+}
+
+/// Whether people type the names of their database and their own (`OBLIK_LOGIN_BY_NAME`); only a
+/// server over a data directory has names to hide.
+fn names_are_typed(services: &crate::services::Services) -> bool {
+    services.is_app_mode() && services.server().login_names == crate::profile::LoginNames::Typed
+}
+
+/// Rejects an unknown database exactly as an unknown user of a known one, where the databases are
+/// hidden ([`lists_hidden`]): their ids are made from their names, so «no such database» would
+/// confirm a guessed name.
+pub(crate) fn keep_unknown_base_secret(
+    ctx: &Ctx<'_>,
+    base: &str,
+) -> Result<(), login::LoginRefusal> {
+    let unknown = |dir: &crate::directory::CatalogDirectory| {
+        dir.registry()
+            .is_ok_and(|r| r.bases.iter().all(|b| b.id != base))
+    };
+    match ctx.services().bases() {
+        Ok(dir) if names_are_typed(ctx.services()) && unknown(dir) => {
+            Err(login::LoginRefusal::UnknownUser)
+        }
+        _ => Ok(()),
+    }
+}
+
+/// 1007 `FORBIDDEN`, `reason: LOGIN_BY_NAME`: a list this server shows to nobody before the login
+/// ([`lists_hidden`]).
+pub(crate) fn hidden_before_login(method: &str) -> Error {
+    Error::Auth {
+        kind: engine::AuthErrorKind::Forbidden,
+        message: "Цей сервер не показує баз і людей до входу: увійдіть за назвою бази, своїм ім'ям і паролем".into(),
+        data: Some(json!({"method": method, "reason": "LOGIN_BY_NAME"})),
     }
 }
 
