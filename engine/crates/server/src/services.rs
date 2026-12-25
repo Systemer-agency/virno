@@ -55,6 +55,8 @@ pub struct ServerInfo {
     /// Whether the databases and their users are shown before the login (`OBLIK_LOGIN_BY_NAME`,
     /// `crate::usecases::auth::lists_hidden`).
     pub login_names: crate::profile::LoginNames,
+    /// The state of the copies outside this server (`OBLIK_OFFSITE_STATUS`, `crate::offsite`).
+    pub offsite_status: Option<std::path::PathBuf>,
     /// The access token of the local clients (`crate::local_token`): `ledgerd app` has one, and its
     /// loopback counts as «this computer» only for a request that carries it. With `None`, the
     /// profile alone makes the loopback this computer (`serve --db`, a test).

@@ -7,6 +7,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show SizedBox;
+import 'package:oblik/core/json.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/auth/auth_controller.dart';
 
 import '../../../harness_core/harness.dart';
@@ -233,6 +236,46 @@ void main() {
     final login = app.loginByName;
     expect(login.base.text, _base);
     expect(login.user.hasFocus, isTrue);
+  });
+
+  testWidgets('«Керування базами» says how the copies outside the server are '
+      'doing', (tester) async {
+    Future<NoticeBannerHarness> noticeOf(Map<String, Object?> offsite) async {
+      final rpc = withLoginByName(standardRpc());
+      final all = rpc.handlerOf('infobase.listAll')!;
+      rpc.on(
+        'infobase.listAll',
+        (p) async => {...asJsonMap(await all(p)), 'offsite': offsite},
+      );
+      await tester.pumpWidget(const SizedBox());
+      final app = await pumpApp(tester, rpc);
+      await app.loginByName.basesButton.tap();
+      await ServerPasswordDialogHarness.on(app.screen).enter('admin123');
+      return app.screen.first(BasesManagerHarness.kind).offsiteNotice;
+    }
+
+    final ok = await noticeOf({
+      'state': 'OK',
+      'successAt': '2026-03-19T10:00:00Z',
+      'everyMinutes': 60,
+      'snapshots': 34,
+      'bytes': 13056000,
+    });
+    expect(ok.tone, StatusTone.success);
+    expect(ok.message, contains('надіслано 19.03.2026'));
+    expect(ok, showsTextContaining('станів у сховищі: 34 · 12,4 МБ'));
+
+    final failed = await noticeOf({
+      'state': 'FAILED',
+      'error': 'сховище копій не відповідає',
+    });
+    expect(failed.tone, StatusTone.error);
+    expect(failed, showsTextContaining('сховище копій не відповідає'));
+    expect(failed, showsTextContaining('ще жодного разу не надіслано'));
+
+    final off = await noticeOf({'state': 'OFF'});
+    expect(off.tone, StatusTone.warning);
+    expect(off.message, 'Копії баз лежать лише на цьому сервері');
   });
 
   testWidgets('«Вийти й обрати іншу базу» starts from the name of the '

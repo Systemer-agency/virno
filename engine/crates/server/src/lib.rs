@@ -64,6 +64,7 @@ pub mod jobs;
 pub mod local_token;
 pub mod logging;
 pub mod number_prefixes;
+pub mod offsite;
 pub mod paths;
 pub mod pool;
 pub mod portable;

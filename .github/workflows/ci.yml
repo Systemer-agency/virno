@@ -9,7 +9,8 @@
 #             of the module clients)
 #   build     make build (the web client embedded in a release ledgerd), then make smoke
 #   audit     make audit (cargo deny: no known vulnerability, yanked or unmaintained crate)
-#   site      make site-check (the website: links, generated pages)
+#   site      make site-check (the website: links, generated pages) and make deploy-check (the
+#             script that sends the copies of the bases outside the server)
 #   licenses  make licenses (cargo deny: every Rust dependency is permissive; reuse lint)
 #
 # Rules for every workflow file here:
@@ -310,6 +311,7 @@ jobs:
         with:
           persist-credentials: false
       - run: make site-check
+      - run: make deploy-check
 
   licenses:
     name: licenses (cargo deny, reuse lint)
