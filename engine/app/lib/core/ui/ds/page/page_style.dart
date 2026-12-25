@@ -53,7 +53,8 @@ abstract final class DsWorkspace {
 
   /// The minimum width of a «Створити» cell. The grid has as many equal-width
   /// columns as fit (`auto-fill`, as [signalTileMinWidth]), and fewer when a
-  /// displayed name would not fit whole in [actionGridLines] lines.
+  /// displayed name would not fit whole in [actionGridLines] lines (in
+  /// [actionRowLines] if all the cells then stand in one row).
   static const double actionTileMinWidth = 200;
 
   /// Rows of «Створити» cells in a wider window; what does not fit goes behind
@@ -63,6 +64,10 @@ abstract final class DsWorkspace {
   /// Lines the name of a «Створити» cell takes before «…» (on a phone and a
   /// wider window alike).
   static const int actionGridLines = 2;
+
+  /// Lines of the names when a third one keeps every cell in one row: five long
+  /// names side by side, not four and one alone under them.
+  static const int actionRowLines = 3;
 
   /// Buttons «Створити» in the grid of a phone before «Ще N» (two rows of
   /// two).

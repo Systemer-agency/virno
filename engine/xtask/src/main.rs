@@ -16,7 +16,8 @@ use std::process::ExitCode;
 
 use checks::{CHECKS, Check};
 use xtask::{
-    affected, checks, client_affected, lint_census, metrics, ratchet, rules, sweep, workspace,
+    affected, checks, client_affected, lint_census, metrics, ratchet, rules, sweep, web_compress,
+    workspace,
 };
 
 const USAGE: &str = "\
@@ -44,6 +45,8 @@ USAGE:
                                               [workspace.lints]) per crate: one clippy
                                               run with -W for each, or saved messages; --crate
                                               repeats or takes a,b
+    cargo xtask web-compress <DIR>            the .br and .gz copies of a web build of the client
+                                              (make build-web)
 
 CHECKS: deps, layers, raw-sql, engine-root, layout, module-tree, domain-pure, coupling, ports,
         diia-regime, area-refs, silent-fallbacks, law-literals, sql-format,
@@ -92,6 +95,7 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
         "lint-census" => lint_census::run(rest),
         "rules" => rules_report(rest),
         "modules" => xtask::modules::run(rest),
+        "web-compress" => web_compress::run(rest),
         "help" | "--help" | "-h" => {
             println!("{USAGE}");
             Ok(ExitCode::SUCCESS)

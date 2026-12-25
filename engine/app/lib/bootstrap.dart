@@ -24,6 +24,7 @@ import 'core/rpc/local_token.dart';
 import 'core/rpc/user_input.dart';
 import 'core/storage/artifact_store.dart';
 import 'core/storage/key_value_store.dart';
+import 'core/theme/late_fonts.dart';
 import 'core/ui/catalog_card.dart';
 import 'core/ui/focus_action_guard.dart';
 import 'core/ui/semantics_focus_keeper.dart';
@@ -54,6 +55,12 @@ Future<void> runOblik({required List<ClientModule> modules}) async {
   unawaited(
     WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
       (_) => ClientDiagnostics.instance.noteFirstFrame(navigationTiming()),
+    ),
+  );
+  // The fonts the first screen does not need come after it.
+  unawaited(
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+      (_) => LateFonts.load(),
     ),
   );
   // Calls made while nobody touches the keyboard or the mouse do not keep

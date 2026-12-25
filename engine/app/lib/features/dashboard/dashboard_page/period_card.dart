@@ -62,7 +62,7 @@ class DashboardPeriodCard extends ConsumerWidget {
     };
     return TitledCard(
       key: const Key('dash-period'),
-      title: 'Поточний період — ${period.label}',
+      title: 'Поточний період',
       icon: Icons.event_note_outlined,
       actions: [
         if (closing)
@@ -77,6 +77,11 @@ class DashboardPeriodCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          KeyValueLine(
+            key: const Key('dash-period-month'),
+            label: 'Місяць',
+            value: period.label,
+          ),
           if (!closing)
             const SizedBox.shrink()
           else if (status.hasError && month == null)

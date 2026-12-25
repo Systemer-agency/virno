@@ -43,15 +43,16 @@ class ListRows {
 }
 
 /// A screen of one [ListBuilder] of [data] (a column «Назва») with the
-/// [actions] of the selected row, in a 1280×700 window.
+/// [actions] of the selected row, in a [window] (1280×700).
 Future<ScreenHarness> pumpListScreen(
   WidgetTester tester,
   ListRows data, {
   List<AppAction> Function(String? selected)? actions,
   Widget? filters,
   String emptyText = 'Рядків немає',
+  Size window = const Size(1280, 700),
 }) async {
-  tester.view.physicalSize = const Size(1280, 700);
+  tester.view.physicalSize = window;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(

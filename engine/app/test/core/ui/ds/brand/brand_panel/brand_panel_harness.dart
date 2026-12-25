@@ -24,7 +24,7 @@ class BrandPanelHarness extends Harness {
   ];
 
   /// The blocks that come in one after another.
-  List<DsEntranceHarness> get blocks => all(DsEntranceHarness.kind);
+  List<DsEnterHarness> get blocks => all(DsEnterHarness.kind);
 
   /// The surface of the panel.
   BrandBackdropHarness get backdrop => first(BrandBackdropHarness.kind);

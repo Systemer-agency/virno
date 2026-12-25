@@ -1,4 +1,4 @@
-// Architecture guard for motion (smooth, not fast): every motion of the
+// Architecture guard for motion (light and short): every motion of the
 // interface takes its duration from `DsDuration` and its curve from `DsMotion`
 // (lib/core/ui/ds/tokens/ds_tokens.dart), through `DsMotion.of(context, …)`, so
 // that it takes no time when the system asks for no animations. A feature that

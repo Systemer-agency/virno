@@ -2,13 +2,14 @@
 // no monospace font of its own (CanvasKit draws «monospace» with the
 // proportional fallback), and a monospace font without Cyrillic draws the
 // Ukrainian letters of a JSON or an XML in another font, with other widths. The
-// family the code requests is declared in pubspec.yaml with Liberation Mono,
-// whose Ukrainian letters are exactly as wide as the Latin ones.
+// family the code requests is Liberation Mono, whose Ukrainian letters are
+// exactly as wide as the Latin ones; `LateFonts` loads it after the first frame.
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/theme/late_fonts.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 
 double _width(String text) {
@@ -25,17 +26,8 @@ double _width(String text) {
 }
 
 void main() {
-  test('pubspec.yaml ships the family of DsFont.mono as Liberation Mono', () {
-    final pubspec = File('pubspec.yaml').readAsStringSync();
-    final family = RegExp(
-      r'- family: (\S+)\n\s+fonts:\n((?:\s+- asset: \S+\n(?:\s+(?:weight|style): \S+\n)*)+)',
-    );
-    final declared = {for (final m in family.allMatches(pubspec)) m[1]!: m[2]!};
-    expect(declared.keys, contains(DsFont.mono));
-    final assets = RegExp(r'asset: (\S+)')
-        .allMatches(declared[DsFont.mono]!)
-        .map((m) => m[1]!)
-        .toList();
+  test('the client ships the family of DsFont.mono as Liberation Mono', () {
+    final assets = LateFonts.files[DsFont.mono]!;
     expect(assets, [
       'assets/fonts/LiberationMono-Regular.ttf',
       'assets/fonts/LiberationMono-Bold.ttf',

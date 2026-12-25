@@ -18,6 +18,7 @@
 
 use serde_json::json;
 
+use crate::accounting::chart::subconto::Employee;
 use crate::accounting::docs::{ManualOperation, OpeningBalance, PreStartTurnovers};
 use crate::accounting::kinds::{
     BankAccount, CashDesk, CashFlowItem, Contract, Counterparty, Currency, Item, Organization,
@@ -536,7 +537,8 @@ pub fn default_layout() -> Vec<(ItemKind, &'static str, Placement)> {
 
 /// The «Створити» actions over core objects on the section workplaces: «Ручна операція» and
 /// «Введення залишків» in «Головне», «Оборотно-сальдова відомість» and «Усі звіти» in «Звітність»,
-/// «Закриття місяця і року» in «Закриття». The numbering leaves places 1…2 of «Звітність» to the
+/// «Закриття місяця і року» in «Закриття», the catalogs opened every day in «Довідники» (the index
+/// under them lists some fifty by name). The numbering leaves places 1…2 of «Звітність» to the
 /// regulated and financial reporting of their modules.
 pub fn standard_actions() -> Vec<Action> {
     vec![
@@ -554,6 +556,12 @@ pub fn standard_actions() -> Vec<Action> {
             10,
         )
         .hint("кроки закриття, перевірка, перезакриття"),
+        Action::catalog::<Counterparty>(Section::Catalogs, 10)
+            .hint("покупці, постачальники та інші"),
+        Action::catalog::<Item>(Section::Catalogs, 20).hint("товари, матеріали, послуги"),
+        Action::catalog::<Contract>(Section::Catalogs, 30).hint("умови й строки розрахунків"),
+        Action::catalog::<Employee>(Section::Catalogs, 40).hint("кадрові дані"),
+        Action::catalog::<Warehouse>(Section::Catalogs, 50).hint("місця зберігання запасів"),
     ]
 }
 

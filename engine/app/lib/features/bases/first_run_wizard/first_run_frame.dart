@@ -189,7 +189,7 @@ class _StepsLine extends StatelessWidget {
                   child: SizedBox(
                     height: DsSpace.xs,
                     child: AnimatedFractionallySizedBox(
-                      duration: DsMotion.of(context, DsDuration.entrance),
+                      duration: DsMotion.of(context, DsDuration.blockIn),
                       curve: DsMotion.standard,
                       alignment: AlignmentDirectional.centerStart,
                       widthFactor: i <= step ? 1 : 0,

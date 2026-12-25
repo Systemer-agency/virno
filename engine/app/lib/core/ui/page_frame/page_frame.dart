@@ -75,6 +75,7 @@ class PageFrame extends StatelessWidget {
     this.toolbar,
     this.busy,
     this.padded = false,
+    this.enters = true,
   });
 
   /// The page name, as it is copied: without the mark of [dirty].
@@ -129,6 +130,11 @@ class PageFrame extends StatelessWidget {
 
   /// Whether the [child] sits in the page gutter ([DsPage.body]).
   final bool padded;
+
+  /// Whether the [child] comes in as one block when the page opens ([DsEnter]);
+  /// `false` for a page whose blocks come in one after another themselves (the
+  /// dashboard, a section page).
+  final bool enters;
 
   /// Window width below which the title wraps to two lines.
   static const narrowWidth = 1366.0;
@@ -251,6 +257,7 @@ class PageFrame extends StatelessWidget {
     Widget ordered(double order, Widget w) => fieldsFirst
         ? FocusTraversalOrder(order: NumericFocusOrder(order), child: w)
         : w;
+    final body = padded ? Padding(padding: DsPage.body, child: child) : child;
     final frame = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -323,9 +330,7 @@ class PageFrame extends StatelessWidget {
             Semantics(
               container: true,
               explicitChildNodes: true,
-              child: padded
-                  ? Padding(padding: DsPage.body, child: child)
-                  : child,
+              child: enters ? DsEnter(child: body) : body,
             ),
           ),
         ),

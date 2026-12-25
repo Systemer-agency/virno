@@ -149,27 +149,31 @@ void main() {
     expect(shiftIsoDate('2025-12-31', 1), '2026-01-01');
   });
 
-  testWidgets('1440×900: the key balances come first, the panels in a row '
-      'have one height, the organization is a strip across the page', (
-    tester,
-  ) async {
+  testWidgets('1440×900: the key balances are the first panel, the panels of '
+      'the period have one height, the organization is the last one, across '
+      'the window', (tester) async {
     final app = await pumpApp(tester, _rpc());
     tester.view.physicalSize = const Size(1440, 900);
     await tester.pumpAndSettle();
     final dash = app.harness(DashboardPageHarness.kind);
+    final heights = [
+      for (final k in ['dash-period', 'dash-closing', 'dash-favourites'])
+        dash.card(k).size.height,
+    ];
+    expect(heights[1], heights[0]);
+    expect(heights[2], heights[0]);
     final balances = dash.balancesCard.rect;
-    final period = dash.periodCard.rect;
-    final closing = dash.closingCard.rect;
-    expect(balances.bottom, lessThan(period.top));
-    expect(closing.top, period.top);
-    expect(closing.height, period.height);
-    expect(closing.bottom, lessThanOrEqualTo(900));
-    expect(dash.vatCard.rect.top, dash.unpostedCard.rect.top);
-    expect(dash.vatCard.size.height, dash.unpostedCard.size.height);
-    final org = dash.orgCard.rect;
-    expect(org.left, balances.left);
-    expect(org.right, balances.right);
+    final unposted = dash.card('dash-unposted').rect;
+    final period = dash.card('dash-period').rect;
+    final org = dash.card('dash-org').rect;
+    expect(balances.bottom, lessThan(unposted.top));
+    expect(unposted.bottom, lessThan(period.top));
+    expect(period.bottom, lessThan(org.top));
+    expect(org.width, balances.width);
+    // Its details stand side by side: a strip, not a column of lines.
     expect(org.height, lessThan(period.height));
+    // What needs an answer is on the first screen.
+    expect(unposted.bottom, lessThanOrEqualTo(900));
   });
 
   testWidgets('the organization card shows the key requisites and links to '
@@ -351,14 +355,14 @@ void main() {
     expect(app.store.getString(StoreKeys.period), '2026-03');
     expect(app.store.getString('ui.pref.hint.demoClosedYear'), 'true');
     expect(dash.closedHint, isNotShown);
-    expect(app.screen, showsText('Поточний період — Березень 2026'));
+    expect(dash.periodCard, showsText('Березень 2026'));
 
     // Back to the closed month: the hint is not shown again.
     final previous = app.shell.buttonWithTooltip('Попередній місяць');
     await previous.tap();
     await previous.tap();
     await previous.tap();
-    expect(app.screen, showsText('Поточний період — Грудень 2025'));
+    expect(dash.periodCard, showsText('Грудень 2025'));
     expect(dash.closedHint, isNotShown);
   });
 

@@ -40,7 +40,7 @@ export 'feedback/appear/appear.dart';
 export 'feedback/attention_flash/attention_flash.dart';
 export 'feedback/changed_mark/changed_mark.dart';
 export 'feedback/data_switcher/data_switcher.dart';
-export 'feedback/entrance/entrance.dart';
+export 'feedback/enter/enter.dart';
 export 'feedback/loading_delay/loading_delay.dart';
 export 'feedback/notice_banner/notice_banner.dart';
 export 'feedback/server_notices/server_notices.dart';

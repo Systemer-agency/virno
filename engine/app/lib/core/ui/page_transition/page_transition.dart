@@ -9,7 +9,7 @@ import '../ds/tokens/ds_tokens.dart';
 /// An object page (a document, a catalog card: a route with `builder:`, so a
 /// `MaterialPage`) comes in over the page that opened it. It is opaque from the
 /// first frame and slides in from the right ([DsDuration.pageOpen],
-/// [DsMotion.pageCurve]: smooth, not fast) with a shadow along its left edge.
+/// [DsMotion.pageCurve]: short and soft) with a shadow along its left edge.
 /// The page under it moves a quarter of its width to the left and darkens under
 /// a scrim; it never shows through the new one. Going back mirrors this
 /// ([DsDuration.pageClose], [DsMotion.pageReverseCurve]). Only offsets move:

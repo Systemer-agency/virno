@@ -14,22 +14,13 @@ import '../../../shell/routes.dart';
 // --- organization ------------------------------------------------------------
 
 class DashboardOrgCard extends ConsumerWidget {
-  const DashboardOrgCard({
-    super.key,
-    required this.org,
-    this.opens = true,
-    this.strip = false,
-  });
+  const DashboardOrgCard({super.key, required this.org, this.opens = true});
 
   final CatalogItem org;
 
   /// The user may view the organizations catalog, so the organization's card
   /// opens from here (what the user cannot view is not offered).
   final bool opens;
-
-  /// The details side by side over the whole width (a wide window), not one
-  /// under another.
-  final bool strip;
 
   /// The key details the card shows; the rest are in the organization's card
   /// («Усі реквізити →»). Each entry is a list of alternatives, and the first
@@ -44,7 +35,7 @@ class DashboardOrgCard extends ConsumerWidget {
     ['accountantName'],
   ];
 
-  /// Labels shorter than the catalog's own ones (the card is narrow).
+  /// Labels shorter than the catalog's own ones (the labels stand over the values).
   static const _labels = {
     'edrpou': 'ЄДРПОУ / РНОКПП',
     'ipn': 'ІПН',
@@ -69,40 +60,34 @@ class DashboardOrgCard extends ConsumerWidget {
     void open() => unawaited(
       context.push(AppRoutes.catalogItem(organizationCatalog, org.id!)),
     );
-    final all = keyedAction(
-      TextButton(
-        key: const Key('dash-org-all'),
-        onPressed: open,
-        child: const Text('Усі реквізити →'),
-      ),
-    );
     return TitledCard(
       key: const Key('dash-org'),
       title: 'Організація',
       icon: Icons.business_outlined,
       actions: [
-        if (opens && strip) all,
         if (opens)
-          ToolbarIconButton(
-            key: const Key('dash-org-open'),
-            tooltip: 'Відкрити картку організації',
-            icon: Icons.open_in_new,
-            onPressed: open,
+          keyedAction(
+            TextButton(
+              key: const Key('dash-org-all'),
+              onPressed: open,
+              child: const Text('Усі реквізити →'),
+            ),
           ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          KeyValueList(
-            layout: strip ? KeyValueLayout.wrap : KeyValueLayout.lines,
-            items: [for (final (label, value) in lines) KeyValue(label, value)],
-          ),
-          if (opens && !strip)
-            Align(alignment: Alignment.centerLeft, child: all),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) => KeyValueList(
+          layout: box.maxWidth < _stripFrom
+              ? KeyValueLayout.lines
+              : KeyValueLayout.wrap,
+          items: [for (final (label, value) in lines) KeyValue(label, value)],
+        ),
       ),
     );
   }
+
+  /// The width from which the details stand side by side, so the card is a
+  /// strip under the panels and not a tall column of short lines.
+  static const double _stripFrom = 700;
 
   (FieldMeta, String)? _first(List<String> names, Map<String, FieldMeta> meta) {
     for (final n in names) {

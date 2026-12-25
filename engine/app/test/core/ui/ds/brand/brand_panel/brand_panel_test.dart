@@ -28,7 +28,7 @@ void main() {
     expect(panel.logo.shown, 0);
     await tester.pump(DsDuration.draw ~/ 2);
     expect(panel.logo.shown, inExclusiveRange(0, 1));
-    final orders = [for (final b in panel.blocks) b.order];
+    final orders = [for (final b in panel.blocks) b.index];
     expect(orders, [...orders]..sort());
     await tester.pumpAndSettle();
     expect(panel.logo.shown, 1);

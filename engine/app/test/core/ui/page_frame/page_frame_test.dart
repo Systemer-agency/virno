@@ -44,6 +44,8 @@ void main() {
       );
       final screen = ScreenHarness(tester);
       await _pump(tester, page(busy: false));
+      // The body comes in (DsEnter); its place is where it settles.
+      await tester.pumpAndSettle();
       final body = screen.box(const Key('body')).rect.topLeft;
       final toolbar = screen.box(const Key('toolbar')).rect;
       expect(body.dx, DsPage.gutter);

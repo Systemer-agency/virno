@@ -30,7 +30,7 @@ final _half = Duration(milliseconds: DsDuration.dockOpen.inMilliseconds ~/ 2);
 void main() {
   setUp(testPanelText.clear);
 
-  test('smooth, not fast: as long as a page, the way back shorter; the '
+  test('as long as a page, the way back shorter; the '
       'curve takes a fifth of the time to half of the way, not its first '
       'frames', () {
     expect(DsDuration.dockOpen, DsDuration.pageOpen);
@@ -41,8 +41,8 @@ void main() {
     expect(curve.transform(0.25), inInclusiveRange(0.55, 0.66));
     expect(curve.transform(0.5), inInclusiveRange(0.85, 0.91));
     expect(curve.transform(0.75), inInclusiveRange(0.95, 0.99));
-    // Half of the way: not before a sixth of the time (≈ 67 ms of 400);
-    // the emphasized deceleration put it at 0,06 (24 ms).
+    // Half of the way: not before a sixth of the time (≈ 47 ms of 280);
+    // the emphasized deceleration would put it at 0,06.
     expect(curve.transform(1 / 6), lessThan(0.5));
     // The way back mirrors the way in.
     expect(

@@ -382,11 +382,11 @@ abstract final class DsOpacity {
 
 /// Durations of the reactions and motion of the interface.
 ///
-/// The rule: motion is **smooth, not fast**. A motion lasts long enough for the
-/// eye to follow where a thing came from and where it went, and it never delays
-/// the next action: input continues during it and no typed key is lost. The
-/// numbers follow the duration scale of Material 3 (short 50–200 ms, medium
-/// 250–400 ms, long 450–600 ms; the longer the way, the longer the motion); an
+/// The rule: motion is **light and short**. A motion lasts long enough for the
+/// eye to follow where a thing came from and where it went, and not a moment
+/// longer, because the accountant sees it hundreds of times a day; it never
+/// delays the next action: input continues during it and no typed key is lost.
+/// Every motion fits 150–300 ms (the longer the way, the longer the motion); an
 /// element that leaves takes less time than one that comes in. With system
 /// animations off every motion takes no time: a widget takes a duration through
 /// [DsMotion.of]. The curves are in [DsMotion]; nothing outside the design
@@ -403,19 +403,20 @@ abstract final class DsDuration {
 
   /// The page of an object (a document, a card of a catalog) slides in over the
   /// page that opened it (`PageSlideTransitionsBuilder`, [DsMotion]). It
-  /// travels the whole page width, the longest way in the interface, hence
-  /// medium4 of Material 3, as long as a panel of the shell coming in.
-  static const pageOpen = Duration(milliseconds: 400);
+  /// travels the whole page width, the longest way in the interface, so it is
+  /// the longest motion too, as long as a panel of the shell coming in. The
+  /// content of the object is built when the page has come in (`PageEntrance`),
+  /// so every millisecond here is waited for at every opening.
+  static const pageOpen = Duration(milliseconds: 280);
 
   /// The page of an object going back: the mirror of [pageOpen], shorter, as
-  /// for anything that leaves (medium2).
-  static const pageClose = Duration(milliseconds: 300);
+  /// for anything that leaves.
+  static const pageClose = Duration(milliseconds: 220);
 
   /// A side panel of a module (`ShellDockArea`) comes in from the right edge,
   /// beside or over the page, and takes the whole window on a phone. Its way is
   /// as long as that of a page on a phone (360–420 px elsewhere), so it lasts
-  /// as long as a page ([pageOpen]), with [DsMotion.dockCurve]. Smooth rather
-  /// than fast.
+  /// as long as a page ([pageOpen]), with [DsMotion.dockCurve].
   static const dockOpen = pageOpen;
 
   /// The side panel going back to the right edge: like a page going back
@@ -424,30 +425,43 @@ abstract final class DsDuration {
 
   /// A card or a section opening: its content unfolds below its title (the card
   /// of a table row, an expandable card, a group of a form). An on-screen
-  /// change of size: medium2, with [DsMotion.standard].
-  static const expand = Duration(milliseconds: 300);
+  /// change of size, with [DsMotion.standard].
+  static const expand = Duration(milliseconds: 220);
 
-  /// A card or a section folds back to its title: shorter than [expand]
-  /// (medium1), with [DsMotion.standard].
-  static const collapse = Duration(milliseconds: 250);
+  /// A card or a section folds back to its title: shorter than [expand], with
+  /// [DsMotion.standard].
+  static const collapse = Duration(milliseconds: 180);
 
   /// A row or a card appearing where it was added (a new row of a table, a new
   /// card): it grows from nothing and becomes visible ([DsMotion.enter]). Long
   /// enough to see that something was added.
-  static const itemIn = Duration(milliseconds: 300);
+  static const itemIn = Duration(milliseconds: 220);
 
   /// A row or a card being removed: it fades and folds away ([DsMotion.exit])
   /// before its neighbour moves up or opens, so the removal is seen as a
   /// separate event.
-  static const itemOut = Duration(milliseconds: 250);
+  static const itemOut = Duration(milliseconds: 180);
+
+  /// A block of a page (the content of a section page, a card of the
+  /// dashboard) comes in when it is first shown: it becomes visible and rises
+  /// by [DsMotion.blockRise] (`DsEnter`, [DsMotion.enter]). The content is laid
+  /// out, readable and clickable from the first frame, so the motion delays
+  /// nothing.
+  static const blockIn = Duration(milliseconds: 200);
+
+  /// How much later each next block of a page starts to come in than the one
+  /// before it: the eye goes down the page. Blocks past
+  /// [DsMotion.blockSteps] start together, so a whole page is in place within
+  /// 300 ms, before the indicator of a slow load may appear ([loadingDelay]).
+  static const blockStep = Duration(milliseconds: 20);
 
   /// A dialog appears over the screen (a desktop or a tablet window): a
   /// short way, it scales up a little and becomes visible
   /// ([DsMotion.enter]).
-  static const dialogOpen = Duration(milliseconds: 250);
+  static const dialogOpen = Duration(milliseconds: 200);
 
-  /// A dialog closing: shorter than [dialogOpen] (short4, [DsMotion.exit]).
-  static const dialogClose = Duration(milliseconds: 200);
+  /// A dialog closing: shorter than [dialogOpen] ([DsMotion.exit]).
+  static const dialogClose = Duration(milliseconds: 150);
 
   /// A dialog that fills the window of a phone (`DsDialog.fillsScreen`) and a
   /// bottom sheet (`AppSheet`) slide up from the bottom edge over the whole
@@ -469,12 +483,12 @@ abstract final class DsDuration {
 
   /// The side menu of a phone (the drawer «☰», `ShellDrawer`) slides in from
   /// the left edge over the page. The way is short (the 200 px of the menu), so
-  /// it takes medium2, like an opening section ([expand]), with
+  /// it takes as long as an opening section ([expand]), with
   /// [DsMotion.standard]; its scrim comes with it.
   static const drawerOpen = expand;
 
-  /// The drawer slides back to the left edge: shorter (medium1,
-  /// [collapse]), with [DsMotion.standardReverse].
+  /// The drawer slides back to the left edge: shorter ([collapse]), with
+  /// [DsMotion.standardReverse].
   static const drawerClose = collapse;
 
   /// The side menu changing between its panel of icons and its panel with
@@ -484,18 +498,17 @@ abstract final class DsDuration {
   static const navResize = expand;
 
   /// The mark of the selected section sliding to another entry of the side menu:
-  /// a way of a few entries (medium2, [DsMotion.standard]).
-  static const navSelect = Duration(milliseconds: 280);
+  /// a way of a few entries, as long as a page coming in ([DsMotion.standard]).
+  static const navSelect = pageOpen;
 
-  /// A block of a page coming in with the page (`DsEntrance`): a short rise with
-  /// [DsMotion.enter] (medium3), each block [entranceStep] after the one before
-  /// it.
-  static const entrance = Duration(milliseconds: 380);
-  static const entranceStep = Duration(milliseconds: 45);
+  /// A figure of the dashboard drawing itself (the ring of the closed months):
+  /// long enough to see it grow ([DsMotion.standard]).
+  static const draw = Duration(milliseconds: 300);
 
-  /// A figure of the dashboard drawing itself (the ring of the closed months, the
-  /// line of a balance): long enough to see it grow (long4, [DsMotion.standard]).
-  static const draw = Duration(milliseconds: 700);
+  /// The logo of the login page writing itself: the check mark, then the letters
+  /// ([DsMotion.standard]). The one motion of the program that takes its time:
+  /// it is seen once, before the work, and the form beside it does not wait.
+  static const logo = Duration(milliseconds: 700);
 
   /// The «just changed» mark appearing on a row, a field or a block (after a
   /// save, after a copy): quick, so it is noticed immediately (short3).
@@ -511,17 +524,17 @@ abstract final class DsDuration {
   /// A smooth scroll to a target (`Scrollable.ensureVisible`,
   /// `ScrollController.animateTo`): a field with an error, a heading of the
   /// help, a step of the month closing. With [DsMotion.standard].
-  static const scroll = Duration(milliseconds: 400);
+  static const scroll = Duration(milliseconds: 300);
 
   /// Tabs switch: the line under the tab moves, the content changes
-  /// (medium1, [DsMotion.standard]).
-  static const tab = Duration(milliseconds: 250);
+  /// ([DsMotion.standard]).
+  static const tab = Duration(milliseconds: 180);
 
   /// A quiet sign of work over data that stays on screen fades in and out
-  /// (`BusyBar(fade: true)`, a list reloading): medium1, [DsMotion.standard].
-  /// The data itself never fades in: it replaces the previous content
-  /// immediately (`DsDataSwitcher`).
-  static const dataIn = Duration(milliseconds: 250);
+  /// (`BusyBar(fade: true)`, a list reloading), with [DsMotion.standard]. The
+  /// data itself never waits: it replaces the previous content immediately
+  /// (`DsDataSwitcher`).
+  static const dataIn = Duration(milliseconds: 180);
 
   /// Not a motion: how long a load may take before its indicator appears (the
   /// spinner of a page or a block, «…» in place of a value; `DsLoadingDelay`,
@@ -570,6 +583,14 @@ abstract final class DsMotion {
   /// would jump some 40 % of the window in the first frame.
   static const Curve enter = Cubic(0.05, 0.7, 0.1, 1.0);
 
+  /// How far below its place a block of a page starts ([DsDuration.blockIn]):
+  /// a hint of motion, less than a line of text, so nothing seems to jump.
+  static const double blockRise = DsSpace.md;
+
+  /// The most steps ([DsDuration.blockStep]) a block of a page waits for: the
+  /// last block is in place within a blink, however many there are.
+  static const int blockSteps = 5;
+
   /// The curve of a leaving element, for an animation that runs forward
   /// (`Easing.emphasizedAccelerate`), such as an implicit animation of a size
   /// or an opacity to zero: it starts gently and gathers speed.
@@ -591,13 +612,10 @@ abstract final class DsMotion {
   /// whole width.
   static const double tabShift = DsSpace.xxl;
 
-  /// How far a block of a page rises as it comes in (`DsEntrance`).
-  static const double entranceRise = DsSpace.lg;
-
   /// The curve of a page coming in: [standard]. The page starts moving gently
   /// and settles softly: in a window 1440 px wide its fastest frame moves it
-  /// about 225 px, whereas an `easeOutCubic` of 220 ms would jump 300 px in the
-  /// very first frame.
+  /// about 300 px, in the third frame, whereas an `easeOutCubic` would jump
+  /// that far in the very first one.
   static const Curve pageCurve = standard;
 
   /// The curve of a page going back, for the reverse run of its animation:

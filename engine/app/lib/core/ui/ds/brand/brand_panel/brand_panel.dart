@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../feedback/entrance/entrance.dart';
+import '../../feedback/enter/enter.dart';
 import '../../tokens/ds_colors.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
@@ -46,8 +46,8 @@ class BrandPanel extends StatelessWidget {
                   tickColor: colors.navBrandTick ?? colors.navBrand,
                 ),
                 const SizedBox(height: DsSpace.xxl * 2),
-                DsEntrance(
-                  order: 2,
+                DsEnter(
+                  index: 2,
                   child: Text(
                     title,
                     style: DsText.display(context)
@@ -55,8 +55,8 @@ class BrandPanel extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: DsSpace.md),
-                DsEntrance(
-                  order: 3,
+                DsEnter(
+                  index: 3,
                   child: Text(
                     text,
                     style: TextStyle(color: colors.navForeground),
@@ -64,8 +64,8 @@ class BrandPanel extends StatelessWidget {
                 ),
                 const SizedBox(height: DsSpace.xxl),
                 for (final (i, (icon, point)) in points.indexed)
-                  DsEntrance(
-                    order: 4 + i,
+                  DsEnter(
+                    index: 4 + i,
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: DsSpace.lg),
                       child: _Point(icon: icon, text: point),
@@ -163,7 +163,7 @@ class _Point extends StatelessWidget {
 }
 
 /// The logo appearing from its left edge to its right one: first the check mark
-/// is drawn, then the letters follow ([DsDuration.draw]).
+/// is drawn, then the letters follow ([DsDuration.logo]).
 class BrandLogoWriting extends StatelessWidget {
   const BrandLogoWriting({
     super.key,
@@ -179,7 +179,7 @@ class BrandLogoWriting extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: DsMotion.reduced(context) ? 1 : 0, end: 1),
-    duration: DsMotion.of(context, DsDuration.draw),
+    duration: DsMotion.of(context, DsDuration.logo),
     curve: DsMotion.standard,
     builder: (context, shown, logo) =>
         ClipRect(clipper: _FromLeft(shown), child: logo),

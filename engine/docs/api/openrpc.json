@@ -89052,7 +89052,7 @@
         "type": "object",
         "properties": {
           "code": {
-            "description": "The code of the object: a document type, a processor, a report.",
+            "description": "The code of the object: a document type, a processor, a report, a catalog.",
             "type": "string"
           },
           "label": {
@@ -89087,7 +89087,7 @@
         ]
       },
       "ActionTarget": {
-        "description": "The `Target` an action opens: one of three kinds.",
+        "description": "The `Target` an action opens: one of four kinds.",
         "oneOf": [
           {
             "type": "object",
@@ -89135,6 +89135,22 @@
             "required": [
               "kind",
               "code"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "CATALOG"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "type"
             ]
           }
         ]
@@ -179246,7 +179262,7 @@
       }
     ]
   },
-  "x-apiHash": "sha256:dc0a627217f323b5",
+  "x-apiHash": "sha256:d5a4ef972ba1f5f9",
   "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
   "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
 }

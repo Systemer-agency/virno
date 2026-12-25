@@ -141,13 +141,15 @@ class SectionPageHarness extends Harness {
   EmptyStateHarness get noOrganization =>
       byKey(EmptyStateHarness.kind, const Key('ws-no-org'));
 
-  /// The titles of the blocks from the top: «Створити», «Потребує уваги»,
+  /// The titles of the blocks from the top: «Створити» (or «Відкрити»),
+  /// «Потребує уваги»,
   /// «Нещодавні», «Усе в розділі».
   List<String> get blockTitles => [
     for (final t in all(SectionTitleHarness.kind))
       if (!t.isMinor &&
           const [
             'Створити',
+            'Відкрити',
             'Потребує уваги',
             'Нещодавні',
             'Усе в розділі',
