@@ -1,5 +1,6 @@
 //! `auth.user.list {baseId}`: lists a database's users for the login screen (opens the database,
-//! running the migrations and the backup before them).
+//! running the migrations and the backup before them). A server with `OBLIK_LOGIN_BY_NAME` answers
+//! only a session in that database ([`super::lists_hidden`]).
 
 use engine::Error;
 use schemars::JsonSchema;
@@ -61,6 +62,10 @@ impl ServerUseCase for AuthUserList {
     }
 
     fn execute(&self, input: UsersInput, ctx: &mut Ctx<'_>) -> Result<LoginUsers, Error> {
+        if super::lists_hidden(ctx.services())? && ctx.who().is_none_or(|s| s.base != input.base_id)
+        {
+            return Err(super::hidden_before_login(Self::NAME));
+        }
         let (users, needs_first_user) = super::people(ctx, &input.base_id)?;
         let users = users
             .iter()

@@ -168,14 +168,8 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
       text('navForeground / navGlow (світло меню)', c.navForeground, navLit),
       text('navBrand / navGlow (світло меню)', c.navBrand, navLit),
     ],
-    // The check mark of the logo is its first letter, so it is held to the
-    // text threshold.
-    if (c.navBrandTick case final tick?)
-      text('navBrandTick / navBackground', tick, c.navBackground),
     if (c.surfaceBrand case final brand?)
       text('surfaceBrand / surface', brand, s.surface),
-    if (c.surfaceBrandTick case final tick?)
-      text('surfaceBrandTick / surface', tick, s.surface),
     for (final a in AccountingArea.values)
       text(
         'navSelectedForeground / вибраний пункт: ${areaNames[a]}',

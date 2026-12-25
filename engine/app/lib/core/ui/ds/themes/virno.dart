@@ -14,13 +14,11 @@ import 'ds_theme_spec.dart';
 /// White sheets lie on a very light misty page, each with a hairline border and
 /// a soft shadow of the fir; beside them stands a deep fir menu that darkens to
 /// its bottom, with a light of the crocus in its corner. The identity has one
-/// accent, the violet ink of the check mark in the logo, and it marks one thing
-/// at a time:
+/// accent, the violet ink, and it marks one thing at a time:
 ///
-/// - crocus, the ink on the fir: the check mark of the logo and the selected
-///   section of the menu;
-/// - violet, the ink on the white: the check mark of the logo, the cursor of a
-///   grid, the bar of the selected row, the focus;
+/// - crocus, the ink on the fir: the selected section of the menu;
+/// - violet, the ink on the white: the cursor of a grid, the bar of the selected
+///   row, the focus;
 /// - fir: the buttons, the links, «Всього». It is lighter than the fir of the
 ///   menu, so that a report full of linked figures reads apart from the text.
 ///
@@ -36,8 +34,7 @@ abstract final class VirnoTheme {
   // The fir of buttons and links, a step lighter than the menu.
   static const _firLight = Color(0xFF17594A);
 
-  // The violet ink on the white: the check mark of the logo and a frame that
-  // reads on the selected row.
+  // The violet ink on the white: a frame that reads on the selected row.
   static const _ink = Color(0xFF5A3FBF);
 
   // The mist of the identity, lighter where a large area lies under the sheets.
@@ -133,12 +130,9 @@ abstract final class VirnoTheme {
     // Not used, because the theme has its own fill for the selected entry.
     navSelectedTint: 0.14,
     navSelectedBar: _ink,
-    // The logo: white letters and a crocus check mark on the fir, fir letters
-    // and a violet one on a sheet.
+    // The logo: white on the fir, fir on a sheet.
     navBrand: _white,
-    navBrandTick: _crocus,
     surfaceBrand: _fir,
-    surfaceBrandTick: _ink,
     navDivider: Color(0xFF2A574B),
     topBarBackground: _white,
     // The same hues on the fir of the menu: light and quiet, so that an icon

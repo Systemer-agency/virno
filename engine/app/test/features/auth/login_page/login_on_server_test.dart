@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/ui/url_opener.dart';
 import 'package:oblik/features/auth/auth_controller.dart';
-import 'package:oblik/features/auth/login_page/login_page.dart';
+import 'package:oblik/features/auth/login_fields.dart';
 import 'package:oblik/features/bug_report/bug_report_scope.dart';
 
 import '../../../harness_core/harness.dart';

@@ -3995,6 +3995,7 @@ mod tests {
             "auth.status.get",
             "auth.user.list",
             "auth.login",
+            "auth.name.login",
             "auth.firstUser.create",
             "infobase.list",
             "infobase.create",
@@ -4008,6 +4009,7 @@ mod tests {
             "server.network.set",
             "server.adminPassword.set",
             "server.journal.list",
+            "infobase.listAll",
             "bug.token.set",
             "bug.token.reset",
             "auth.password.set",
@@ -4087,6 +4089,7 @@ mod tests {
             // Sessions through `AuthService` and database rows.
             "auth.firstUser.create",
             "auth.login",
+            "auth.name.login",
             "auth.password.set",
             "auth.logout",
             "session.end",

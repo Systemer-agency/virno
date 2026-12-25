@@ -64,13 +64,7 @@ void main() {
     final screen = await pumpComponent(
       tester,
       const BrandBackdrop(
-        child: Center(
-          child: BrandLogoWriting(
-            height: 40,
-            color: Colors.white,
-            tickColor: Colors.white,
-          ),
-        ),
+        child: Center(child: BrandLogoWriting(height: 40, color: Colors.white)),
       ),
     );
     final backdrop = screen.first(BrandBackdropHarness.kind);

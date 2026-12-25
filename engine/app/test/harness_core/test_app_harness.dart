@@ -6,6 +6,7 @@ import '../features/catalogs/catalog_item_page/catalog_item_page_harness.dart';
 import '../features/catalogs/catalog_list_page/catalog_list_page_harness.dart';
 import '../features/documents/document_form_page/document_form_page_harness.dart';
 import '../features/documents/document_journal_page/document_journal_page_harness.dart';
+import '../features/auth/login_by_name/login_by_name_harness.dart';
 import '../features/auth/login_page/login_page_harness.dart';
 import '../features/sections/processor_page/processor_page_harness.dart';
 import '../features/reports/report_viewer_page/report_viewer_page_harness.dart';
@@ -26,4 +27,7 @@ extension TestAppHarnesses on TestApp {
   ReportViewerHarness get report => harness(ReportViewerHarness.kind);
   ProcessorHarness get processor => harness(ProcessorHarness.kind);
   LoginHarness get login => harness(LoginHarness.kind);
+
+  /// The login screen of a server that lists no databases before the login.
+  LoginByNameHarness get loginByName => harness(LoginByNameHarness.kind);
 }

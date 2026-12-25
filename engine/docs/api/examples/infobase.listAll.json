@@ -1,0 +1,48 @@
+{
+  "method": "infobase.listAll",
+  "examples": [
+    {
+      "name": "Усі бази — за паролем адміністратора програми",
+      "description": "Сценарій «Рівень сервера: вхід за назвою бази», крок 4 «Усі бази — за паролем адміністратора програми»",
+      "params": [
+        {
+          "name": "serverPassword",
+          "value": "пароль-адміністратора"
+        }
+      ],
+      "result": {
+        "name": "result",
+        "value": {
+          "bases": [
+            {
+              "id": "$base",
+              "name": "Приклад 2026",
+              "template": "demo_trade",
+              "templateYear": 2026,
+              "createdAt": "2026-11-02T10:00:00Z",
+              "lastOpenedAt": "2026-11-02T10:00:00Z",
+              "sizeBytes": 48234496,
+              "schemaVersion": "migration_e9_001"
+            },
+            {
+              "id": "$branch",
+              "name": "Філія",
+              "template": "empty",
+              "templateYear": null,
+              "createdAt": "2026-11-02T10:00:00Z",
+              "lastOpenedAt": "2026-11-02T10:00:00Z",
+              "sizeBytes": 3145728,
+              "schemaVersion": "migration_e9_001"
+            }
+          ]
+        }
+      },
+      "x-source": {
+        "case": "login_by_name",
+        "step": 4,
+        "implicit": false
+      }
+    }
+  ],
+  "errorExamples": []
+}

@@ -57,69 +57,110 @@ impl ServerUseCase for Login {
     }
 
     fn execute(&self, input: LoginInput, ctx: &mut Ctx<'_>) -> Result<LoginOutput, Error> {
-        let base = input.base_id.clone();
-        let peer = ctx.caller().peer.clone();
-        let network = crate::auth::peer_network(&peer);
-        let auth = &ctx.services().auth;
-        // The per-address limit is kept in this process, the per-user limit in the database.
-        auth.check_peer(&peer)
-            .map_err(|e| paused_or(e, LoginRefusal::AddressPaused))?;
-        let app = ctx.app();
-        let (user, hash) = ctx.with_base(&base, |conn| {
-            auth.check_user(conn, &input.user_id, &network)
-                .map_err(|e| paused_or(e, LoginRefusal::UserPaused))?;
-            let read = engine::ReadCtx::new(app, conn);
-            match read.user_opt(&input.user_id)? {
-                // An allow-list: only a person logs in with a password.
-                Some(u) if u.is_person() => Ok((u, read.user_password_hash(&input.user_id)?)),
-                _ => Err(LoginRefusal::UnknownUser.refuse()),
-            }
-        })?;
-        if user.disabled {
-            return Err(LoginRefusal::UserDisabled { name: &user.name }.refuse());
-        }
-        // A password is always required: a user without one sets it first (`auth.password.set`,
-        // «Задайте пароль, щоб увійти»).
-        let Some(hash) = &hash else {
-            return Err(LoginRefusal::PasswordNotSet.refuse());
-        };
-        // saturate: a login without a password yields an empty one, which is rejected below
+        // saturate: a login without a password yields an empty one, which is rejected
         let given = input.password.as_deref().unwrap_or_default();
-        if given.is_empty() {
-            return Err(LoginRefusal::EmptyPassword.refuse());
-        }
-        // The attempt is counted before the password is checked, atomically with the pause check,
-        // so parallel attempts cannot all pass the check before one of them fails (the address
-        // count under the cache lock, the user count in one database statement). A correct password
-        // returns the attempt.
-        let peer_attempt = auth
-            .reserve_peer(&peer)
-            .map_err(|e| paused_or(e, LoginRefusal::AddressPaused))?;
-        let failures =
-            match ctx.with_base(&base, |conn| auth.reserve_user(conn, &user.id, &network)) {
-                Ok(n) => n,
-                Err(e) => {
-                    auth.release_peer(&peer, peer_attempt);
-                    return Err(paused_or(e, LoginRefusal::UserPaused));
-                }
-            };
-        if !engine::users::verify_password(given, hash) {
-            auth.failed(&base, &user.id, &peer, failures);
-            return Err(LoginRefusal::WrongPassword.refuse());
-        }
-        auth.release_peer(&peer, peer_attempt);
-        ctx.with_base(&base, |conn| auth.succeeded(conn, &user.id, &network))?;
-        // The administrator issued this password: the user sets their own before working.
-        if user.must_change_password {
-            return Err(LoginRefusal::PasswordChangeRequired.refuse());
-        }
-        // The user and the hash are checked again where the session is opened, because the reads
-        // above used earlier acquisitions of the database.
-        let verified = super::Verified::Login {
-            password_hash: Some(hash.as_str()),
-        };
-        super::login(ctx, &base, &user, verified)
+        attempt(ctx, &input.base_id, &input.user_id, given).map_err(NotIn::into_error)
     }
+}
+
+/// Why an attempt opened no session: the login was rejected, or something failed on the way (the
+/// database cannot be read).
+#[derive(Debug)]
+pub(crate) enum NotIn {
+    Refused(LoginRefusal),
+    Failed(Error),
+}
+
+impl NotIn {
+    /// The answer of `auth.login`: the rejection as it is.
+    pub(crate) fn into_error(self) -> Error {
+        match self {
+            NotIn::Refused(r) => r.refuse(),
+            NotIn::Failed(e) => e,
+        }
+    }
+}
+
+impl From<Error> for NotIn {
+    fn from(e: Error) -> Self {
+        NotIn::Failed(e)
+    }
+}
+
+impl From<LoginRefusal> for NotIn {
+    fn from(r: LoginRefusal) -> Self {
+        NotIn::Refused(r)
+    }
+}
+
+/// One attempt to sign in as user `user_id` of `base` with the password `given`: the pauses, the
+/// user, the password, then the session. `auth.login` and `auth.name.login` share it.
+pub(crate) fn attempt(
+    ctx: &mut Ctx<'_>,
+    base: &str,
+    user_id: &engine::kernel::Id,
+    given: &str,
+) -> Result<LoginOutput, NotIn> {
+    let peer = ctx.caller().peer.clone();
+    let network = crate::auth::peer_network(&peer);
+    let auth = &ctx.services().auth;
+    // The per-address limit is kept in this process, the per-user limit in the database.
+    auth.check_peer(&peer)
+        .map_err(|e| paused_or(e, LoginRefusal::AddressPaused))?;
+    super::keep_unknown_base_secret(ctx, base)?;
+    let app = ctx.app();
+    let (user, hash) = ctx.with_base(base, |conn| {
+        if let Err(e) = auth.check_user(conn, user_id, &network) {
+            return Ok(Err(paused_or(e, LoginRefusal::UserPaused)));
+        }
+        let read = engine::ReadCtx::new(app, conn);
+        Ok(match read.user_opt(user_id)? {
+            // An allow-list: only a person logs in with a password.
+            Some(u) if u.is_person() => Ok((u, read.user_password_hash(user_id)?)),
+            _ => Err(LoginRefusal::UnknownUser.into()),
+        })
+    })??;
+    if user.disabled {
+        return Err(LoginRefusal::UserDisabled { name: user.name }.into());
+    }
+    // A password is always required: a user without one sets it first (`auth.password.set`,
+    // «Задайте пароль, щоб увійти»).
+    let Some(hash) = &hash else {
+        return Err(LoginRefusal::PasswordNotSet.into());
+    };
+    if given.is_empty() {
+        return Err(LoginRefusal::EmptyPassword.into());
+    }
+    // The attempt is counted before the password is checked, atomically with the pause check,
+    // so parallel attempts cannot all pass the check before one of them fails (the address
+    // count under the cache lock, the user count in one database statement). A correct password
+    // returns the attempt.
+    let peer_attempt = auth
+        .reserve_peer(&peer)
+        .map_err(|e| paused_or(e, LoginRefusal::AddressPaused))?;
+    let failures = match ctx.with_base(base, |conn| auth.reserve_user(conn, &user.id, &network)) {
+        Ok(n) => n,
+        Err(e) => {
+            auth.release_peer(&peer, peer_attempt);
+            return Err(paused_or(e, LoginRefusal::UserPaused));
+        }
+    };
+    if !engine::users::verify_password(given, hash) {
+        auth.failed(base, &user.id, &peer, failures);
+        return Err(LoginRefusal::WrongPassword.into());
+    }
+    auth.release_peer(&peer, peer_attempt);
+    ctx.with_base(base, |conn| auth.succeeded(conn, &user.id, &network))?;
+    // The administrator issued this password: the user sets their own before working.
+    if user.must_change_password {
+        return Err(LoginRefusal::PasswordChangeRequired.into());
+    }
+    // The user and the hash are checked again where the session is opened, because the reads
+    // above used earlier acquisitions of the database.
+    let verified = super::Verified::Login {
+        password_hash: Some(hash.as_str()),
+    };
+    Ok(super::login(ctx, base, &user, verified)?)
 }
 
 /// Why `auth.login` rejected the attempt: both the response to the user ([`LoginRefusal::refuse`])
@@ -127,12 +168,12 @@ impl ServerUseCase for Login {
 /// `&'static str` from this closed list, so the user's name (used in the message of
 /// [`LoginRefusal::UserDisabled`]) and the password never reach the log.
 #[derive(Debug)]
-pub enum LoginRefusal<'a> {
+pub enum LoginRefusal {
     /// No such user in the database: the id matches nobody, or something that is not a person (1007
     /// `UNKNOWN_USER`).
     UnknownUser,
     /// The user is disabled (1007 `USER_DISABLED`); the name is used only in the message.
-    UserDisabled { name: &'a str },
+    UserDisabled { name: String },
     /// The user has no password yet (1006 `PASSWORD_NOT_SET`).
     PasswordNotSet,
     /// No password typed (1001 under «Пароль»).
@@ -149,7 +190,7 @@ pub enum LoginRefusal<'a> {
     UserPaused(Error),
 }
 
-impl LoginRefusal<'_> {
+impl LoginRefusal {
     /// The code in the request log line (`refusal`).
     pub fn code(&self) -> &'static str {
         match self {
@@ -189,11 +230,11 @@ impl LoginRefusal<'_> {
 /// Converts an error from a pause check (`AuthService::check_peer`, `reserve_peer`, `check_user`,
 /// `reserve_user`): the pause itself (1006, the only business error they return) becomes the
 /// rejection `pause`; anything else (the database cannot be read) passes through unchanged.
-fn paused_or(e: Error, pause: fn(Error) -> LoginRefusal<'static>) -> Error {
+pub(crate) fn paused_or(e: Error, pause: fn(Error) -> LoginRefusal) -> NotIn {
     if matches!(e, Error::Business(_)) {
-        pause(e).refuse()
+        NotIn::Refused(pause(e))
     } else {
-        e
+        NotIn::Failed(e)
     }
 }
 

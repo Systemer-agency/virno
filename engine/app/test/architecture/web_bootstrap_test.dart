@@ -72,6 +72,23 @@ void main() {
     );
   });
 
+  // The start screen draws the logo in the page itself, before any file of the
+  // client is there: a changed logo would stay the old one there.
+  test('the start screen shows the logo of the program', () {
+    List<String?> outline(String text) => [
+      RegExp(r'viewBox="([^"]*)"').firstMatch(text)?[1],
+      for (final m in RegExp(r'<path [^>]*?d="([^"]*)"').allMatches(text)) m[1],
+    ];
+    final index = File('web/index.html').readAsStringSync();
+    final start = RegExp(r'<div id="start"[\s\S]*?</svg>').firstMatch(index);
+    expect(start, isNotNull, reason: 'web/index.html has no start screen');
+    expect(
+      outline(start![0]!),
+      outline(File('assets/brand/logo.svg').readAsStringSync()),
+      reason: 'run tool/brand_marks.py',
+    );
+  });
+
   // The browser is told of the files of the start at once, not one after
   // another. A font renamed in pubspec.yaml would be asked for in vain, and a
   // new one would wait for its turn again.

@@ -279,6 +279,7 @@ const LOGIN_SCREEN: &[&str] = &[
     "auth.status.get",
     "auth.user.list",
     "auth.login",
+    "auth.name.login",
     // A user changes their own password with the current one (`PASSWORD_CHANGE_REQUIRED`); only the
     // database or server administrator can set the first one.
     "auth.password.set",

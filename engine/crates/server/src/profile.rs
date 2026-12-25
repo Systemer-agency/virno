@@ -239,6 +239,24 @@ fn parse_hop(hop: &str) -> Option<IpAddr> {
     hop.rsplit_once(':')?.0.parse().ok()
 }
 
+/// How the login screen learns the database and the person.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum LoginNames {
+    /// It lists them, and the person picks: a server of the office network.
+    #[default]
+    Listed,
+    /// The person types both, and the server names nobody before the login
+    /// (`OBLIK_LOGIN_BY_NAME`): a server open to the internet.
+    Typed,
+}
+
+impl LoginNames {
+    /// The value of the switch `OBLIK_LOGIN_BY_NAME`.
+    pub fn of_switch(on: bool) -> Self {
+        if on { Self::Typed } else { Self::Listed }
+    }
+}
+
 /// The log format (`--log-format`, `OBLIK_LOG_FORMAT`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LogFormat {

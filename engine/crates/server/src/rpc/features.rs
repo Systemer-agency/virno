@@ -212,6 +212,7 @@ pub const TABLE: &[(&str, Feature)] = &[
     ("infobase.list", Feature::LoginScreen),
     ("auth.user.list", Feature::LoginScreen),
     ("auth.login", Feature::LoginScreen),
+    ("auth.name.login", Feature::LoginScreen),
     ("auth.password.set", Feature::LoginScreen),
     // Consent comes before the first screen, and the new version notice appears on the login
     // screen.
@@ -235,6 +236,7 @@ pub const TABLE: &[(&str, Feature)] = &[
         Feature::Journal(Action::AdminPasswordSet),
     ),
     ("server.journal.list", Feature::Journal(Action::JournalRead)),
+    ("infobase.listAll", Feature::Journal(Action::BasesListed)),
     (
         "server.referenceData.upload",
         Feature::Journal(Action::ReferenceDataChanged),
@@ -544,6 +546,7 @@ mod tests {
             "server.network.set",
             "server.adminPassword.set",
             "server.journal.list",
+            "infobase.listAll",
             "bug.token.set",
             "bug.token.reset",
             // The server's reference data packs.
@@ -585,6 +588,7 @@ mod tests {
                 "infobase.list",
                 "auth.user.list",
                 "auth.login",
+                "auth.name.login",
                 "auth.password.set",
                 "server.consent.get",
                 "server.consent.set",

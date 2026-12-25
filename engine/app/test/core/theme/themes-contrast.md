@@ -52,9 +52,7 @@
 | navBrand / navBackgroundEnd | 4,50 | 15,32 | — | 18,97 | — |
 | navForeground / navGlow (світло меню) | 4,50 | 6,98 | — | 10,12 | — |
 | navBrand / navGlow (світло меню) | 4,50 | 8,96 | — | 13,96 | — |
-| navBrandTick / navBackground | 4,50 | 5,98 | — | 9,19 | — |
 | surfaceBrand / surface | 4,50 | 12,86 | — | 16,75 | — |
-| surfaceBrandTick / surface | 4,50 | 7,25 | — | 9,15 | — |
 | navSelectedForeground / вибраний пункт: загальне | 4,50 | 9,10 | 10,40 | 9,10 | 10,65 |
 | navSelectedForeground / вибраний пункт: гроші | 4,50 | 9,10 | 10,40 | 9,10 | 10,87 |
 | navSelectedForeground / вибраний пункт: продаж | 4,50 | 9,10 | 10,40 | 9,10 | 10,76 |

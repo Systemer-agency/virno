@@ -3,13 +3,14 @@
 
 Бази (режим app), вхід, сеанси
 
-[← Зміст](README.md). Методів: 43; типів документів: 0; звітів: 0. Для агента те саме дає `api.module {code: "server"}`.
+[← Зміст](README.md). Методів: 45; типів документів: 0; звітів: 0. Для агента те саме дає `api.module {code: "server"}`.
 
 ## Методи
 
 - [`auth.firstUser.create`](#authfirstusercreate) — Перший користувач бази без користувачів і вхід від його імені
 - [`auth.login`](#authlogin) — Вхід у базу від імені користувача
 - [`auth.logout`](#authlogout) — Вихід: завершує сеанс
+- [`auth.name.login`](#authnamelogin) — Вхід у базу за її назвою та ім'ям користувача
 - [`auth.password.set`](#authpasswordset) — Пароль людини під час входу — перший або свій замість пароля від адміністратора — і вхід
 - [`auth.status.get`](#authstatusget) — Стан входу: режим сервера, сеанс за токеном, остання база, мережевий доступ
 - [`auth.user.list`](#authuserlist) — Користувачі бази для екрана входу і чи потрібен перший користувач
@@ -30,6 +31,7 @@
 - [`infobase.derived.check`](#infobasederivedcheck) — Звіряє похідні дані бази (обороти рахунків і регістрів за місяцями та інші таблиці drv_*) з перерахунком з книги
 - [`infobase.derived.rebuild`](#infobasederivedrebuild) — Перебудовує всі похідні дані бази з книги однією транзакцією; первинних даних і проводок не змінює
 - [`infobase.list`](#infobaselist) — Список баз теки даних
+- [`infobase.listAll`](#infobaselistall) — Список усіх баз теки даних для адміністратора програми
 - [`infobase.rename`](#infobaserename) — Перейменовує базу
 - [`infobase.reset`](#infobasereset) — Скидає базу після резервної копії: порожня або демо-шаблон
 - [`infobase.restore`](#infobaserestore) — Відновлює базу з резервної копії після копії поточного стану
@@ -129,6 +131,40 @@
 → {"ok":true}
 ```
 
+### auth.name.login
+
+Вхід у базу за її назвою та ім'ям користувача
+
+> Для сервера, який не показує переліку баз і людей до входу (auth.status.get → loginByName). Регістр літер, пробіли, лапки, апострофи й дефіси в назвах не мають значення. Невідома база, невідоме ім'я й неправильний пароль мають одну відповідь — 1001 на полі password. 1006 PASSWORD_CHANGE_REQUIRED містить baseId і userId для auth.password.set.
+
+вид `COMMAND`; ефект `ACCESS`; квитанція `CREDENTIAL`; журнал `AUTO`/`USERS`; лише в режимі APP.
+
+| Параметр | Тип | Обов'язковий | Назва | LIVR |
+|---|---|---|---|---|
+| `base` | string | так | Назва бази | `["trim","required","string",{"max_length":200}]` |
+| `user` | string | так | Ваше ім'я | `["trim","required","string",{"max_length":200}]` |
+| `password` | string |  | Пароль | `"string"` |
+
+Результат: об'єкт.
+ Поля: `token`, `session`, `metaHash`.
+
+| Помилка | Код | Що робити |
+|---|---:|---|
+| `VALIDATION` | 1001 | Виправте поля з data.messages (pointer) і повторіть |
+| `BUSINESS` | 1006 | Правило обліку не дозволяє: прочитайте message, без змін не повторюйте |
+
+Приклад (Сценарій «Рівень сервера: вхід за назвою бази», крок 1):
+
+```json
+{"base":"приклад 2026","user":"Ірина Бухгалтер","password":"пароль-ірини"}
+→ {"session":{"id":"$id6","base":{"id":"$base","name":"Приклад 2026"},"user":{"id":"$user:accountant","name":"Ірина Бухгалтер","hasPassword":true},"since":"2026-11-02T10:00:00Z"}}
+```
+
+Помилки з випадків:
+
+- `1001` «Неправильна назва бази, ім'я або пароль» — Сценарій «Рівень сервера: вхід за назвою бази», крок 2
+- `1006` «Адміністратор бази просить задати свій пароль: введіть новий пароль двічі» — Сценарій «Рівень сервера: вхід за назвою бази», крок 3
+
 ### auth.password.set
 
 Пароль людини під час входу — перший або свій замість пароля від адміністратора — і вхід
@@ -173,13 +209,13 @@
 Параметрів немає (`{}`).
 
 Результат: об'єкт.
- Поля: `mode`, `authenticated`, `session`, `agent`, `lastBase`, `network`, `serverAdmin`, `bugReportWithoutLogin`, `extensions`.
+ Поля: `mode`, `authenticated`, `session`, `agent`, `lastBase`, `loginByName`, `network`, `serverAdmin`, `bugReportWithoutLogin`, `extensions`.
 
 Приклад (Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 6):
 
 ```json
 {}
-→ {"mode":"optional","authenticated":true,"session":{"id":"$id1","base":{"id":"$base","name":"Приклад"},"user":{"id":"$user:accountant","name":"Ірина Бухгалтер","hasPassword":true},"since":"2026-11-02T10:00:00Z"},"lastBase":"$base","network":{"enabled":false,"local":true},"serverAdmin":{"passwordSet":true,"source":"CATALOG","setAt":"2026-11-02T10:00:00Z","canSetFirst":false},"bugReportWithoutLogin":true}
+→ {"mode":"optional","authenticated":true,"session":{"id":"$id1","base":{"id":"$base","name":"Приклад"},"user":{"id":"$user:accountant","name":"Ірина Бухгалтер","hasPassword":true},"since":"2026-11-02T10:00:00Z"},"lastBase":"$base","loginByName":false,"network":{"enabled":false,"local":true},"serverAdmin":{"passwordSet":true,"source":"CATALOG","setAt":"2026-11-02T10:00:00Z","canSetFirst":false},"bugReportWithoutLogin":true}
 ```
 
 ### auth.user.list
@@ -661,6 +697,30 @@
 ```json
 {}
 → {"dataDir":"<path>","bases":[]}
+```
+
+### infobase.listAll
+
+Список усіх баз теки даних для адміністратора програми
+
+вид `QUERY`; ефект `NONE`; швидкість `FAST`; лише в режимі APP.
+
+| Параметр | Тип | Обов'язковий | Назва | LIVR |
+|---|---|---|---|---|
+| `serverPassword` | string | так |  | `["required","string",{"max_length":128}]` |
+
+Результат: об'єкт.
+ Поля: `dataDir`, `bases`.
+
+| Помилка | Код | Що робити |
+|---|---:|---|
+| `VALIDATION` | 1001 | Виправте поля з data.messages (pointer) і повторіть |
+
+Приклад (Сценарій «Рівень сервера: вхід за назвою бази», крок 4):
+
+```json
+{"serverPassword":"пароль-адміністратора"}
+→ {"bases":[{"id":"$base","name":"Приклад 2026","template":"demo_trade","templateYear":2026,"createdAt":"2026-11-02T10:00:00Z","lastOpenedAt":"2026-11-02T10:00:00Z","sizeBytes":48234496,"schemaVersion":"migration_e9_001"},{"id":"$branch","name":"Філія","template":"empty","templateYear":null,"createdAt":"2026-11-02T10:00:00Z","lastOpenedAt":"2026-11-02T10:00:00Z","sizeBytes":3145728,"schemaVersion":"migration_e9_001"}]}
 ```
 
 ### infobase.rename

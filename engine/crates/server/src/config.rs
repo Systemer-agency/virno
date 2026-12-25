@@ -46,6 +46,7 @@ pub mod names {
     pub const ALLOW_ORIGINS: &str = "OBLIK_ALLOW_ORIGINS";
     pub const TRUSTED_PROXIES: &str = "OBLIK_TRUSTED_PROXIES";
     pub const SESSION_IDLE_HOURS: &str = "OBLIK_SESSION_IDLE_HOURS";
+    pub const LOGIN_BY_NAME: &str = "OBLIK_LOGIN_BY_NAME";
     pub const MIGRATIONS: &str = "OBLIK_MIGRATIONS";
     pub const RECLOSE_AFTER_UPDATE: &str = "OBLIK_RECLOSE_AFTER_UPDATE";
     pub const LOG_FORMAT: &str = "OBLIK_LOG_FORMAT";
@@ -250,6 +251,12 @@ pub const VARS: &[Var] = &[
         None,
         Scope::Both,
         "через скільки годин бездіяльності сеанс завершується, від 1 до 168 (`settings.json` → `network.idleHours`, типово 12); задане змінною інтерфейс не змінює",
+    ),
+    active(
+        names::LOGIN_BY_NAME,
+        None,
+        Scope::Serve,
+        "`on` або `off` (типово): сервер з текою даних не показує назв баз та імен людей до входу, а екран входу просить їх ввести; після входу людина бачить лише свою базу. Для сервера, відкритого в інтернет",
     ),
     active(
         names::MIGRATIONS,

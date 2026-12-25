@@ -67,7 +67,7 @@ void main() {
     expect(app.screen, showsText('Головне'));
     expect(app.screen, showsText('Банк і каса'));
     expect(app.shell.topBar, showsText('ТОВ «Приклад Трейд»'));
-    expect(app.screen, showsText('Березень 2026'));
+    expect(app.shell.periodLabel, 'Березень 2026');
     expect(app.screen, showsText('База: demo.db'));
     expect(app.location, '/');
   });
@@ -328,14 +328,14 @@ void main() {
   ) async {
     final app = await pumpApp(tester, standardRpc());
     await app.shell.buttonWithTooltip('Наступний місяць').tap();
-    expect(app.screen, showsText('Квітень 2026'));
+    expect(app.shell.periodLabel, 'Квітень 2026');
     expect(app.store.getString(StoreKeys.period), '2026-04');
 
     final picker = await app.shell.openPeriod();
     await picker.previousYear();
     expect(picker.month(12).label, 'Грудень');
     await picker.choose(12);
-    expect(app.screen, showsText('Грудень 2025'));
+    expect(app.shell.periodLabel, 'Грудень 2025');
     expect(app.store.getString(StoreKeys.period), '2025-12');
   });
 
@@ -377,7 +377,7 @@ void main() {
       ..onValue('ui.prefs.set', {});
     final app = await pumpApp(tester, rpc);
     expect(app.shell.topBar, showsText('ФОП Петренко'));
-    expect(app.screen, showsText('Грудень 2025'));
+    expect(app.shell.periodLabel, 'Грудень 2025');
     // Restoring does not write the values back.
     expect(rpc.count('ui.prefs.set'), 0);
     await app.shell.buttonWithTooltip('Наступний місяць').tap();

@@ -1118,6 +1118,18 @@ fn serve_plan(
     )
     .map_err(bad)?
     .value;
+    let login_by_name = resolve(
+        None,
+        env,
+        names::LOGIN_BY_NAME,
+        crate::config::parse_switch,
+        crate::config::SWITCH,
+        None,
+        false,
+    )
+    .map_err(bad)?
+    .value;
+    let login_names = crate::profile::LoginNames::of_switch(login_by_name);
     let log_files = resolve(
         None,
         env,
@@ -1139,6 +1151,7 @@ fn serve_plan(
         log_files,
         network_env,
         admin_password,
+        login_names,
         web_dir: a.web_dir.clone(),
         skip_instance_lock_for_tests: a.test_only_skip_instance_lock,
         reclose_after_update,

@@ -60,11 +60,7 @@ class AccentCard extends StatelessWidget {
                 right: -_markOut,
                 bottom: -_markOut,
                 child: ExcludeSemantics(
-                  child: BrandLogo.mark(
-                    height: _mark,
-                    color: mark,
-                    tickColor: mark,
-                  ),
+                  child: BrandLogo.mark(height: _mark, color: mark),
                 ),
               ),
               content,

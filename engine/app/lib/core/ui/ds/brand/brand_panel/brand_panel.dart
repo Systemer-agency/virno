@@ -40,11 +40,7 @@ class BrandPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                BrandLogoWriting(
-                  height: _logoHeight,
-                  color: colors.navBrand,
-                  tickColor: colors.navBrandTick ?? colors.navBrand,
-                ),
+                BrandLogoWriting(height: _logoHeight, color: colors.navBrand),
                 const SizedBox(height: DsSpace.xxl * 2),
                 DsEnter(
                   index: 2,
@@ -108,11 +104,7 @@ class BrandBackdrop extends StatelessWidget {
                 right: -_markOut,
                 bottom: -_markOut,
                 child: ExcludeSemantics(
-                  child: BrandLogo.mark(
-                    height: _markHeight,
-                    color: pale,
-                    tickColor: pale,
-                  ),
+                  child: BrandLogo.mark(height: _markHeight, color: pale),
                 ),
               ),
               child,
@@ -136,20 +128,19 @@ class _Point extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = DsColors.of(context);
-    final tick = colors.navBrandTick ?? colors.navBrand;
     return Row(
       children: [
         ExcludeSemantics(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: tick.withValues(alpha: _blockOpacity),
+              color: colors.navBrand.withValues(alpha: _blockOpacity),
               borderRadius: BorderRadius.circular(
                 DsShape.of(context).radiusControl,
               ),
             ),
             child: SizedBox.square(
               dimension: DsSize.control,
-              child: Icon(icon, size: DsSize.iconMd, color: tick),
+              child: Icon(icon, size: DsSize.iconMd, color: colors.navBrand),
             ),
           ),
         ),
@@ -169,12 +160,10 @@ class BrandLogoWriting extends StatelessWidget {
     super.key,
     required this.height,
     required this.color,
-    required this.tickColor,
   });
 
   final double height;
   final Color color;
-  final Color tickColor;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
@@ -183,7 +172,7 @@ class BrandLogoWriting extends StatelessWidget {
     curve: DsMotion.standard,
     builder: (context, shown, logo) =>
         ClipRect(clipper: _FromLeft(shown), child: logo),
-    child: BrandLogo(height: height, color: color, tickColor: tickColor),
+    child: BrandLogo(height: height, color: color),
   );
 }
 

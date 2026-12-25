@@ -1615,6 +1615,10 @@ fn is_json(headers: &HeaderMap) -> bool {
 /// covers the service job queue, the heavy work, the service writes, the copies and free space, and
 /// the WAL (`crate::jobs::health`). `metaHash` is the one a caller without a session sees
 /// (`engine::artifacts`); the `Warmup` job computes it at startup, and it is absent until then.
+///
+/// A server that names no database before the login (`OBLIK_LOGIN_BY_NAME`) keeps the ids of the
+/// databases (they are made from the names) and the state of its machine out of this open page:
+/// there `service` and `upgrade.bases` are absent.
 async fn health_handler(State(state): State<AppState>) -> impl IntoResponse {
     let services = state.services.clone();
     let app = state.app.clone();
@@ -1644,6 +1648,14 @@ async fn health_handler(State(state): State<AppState>) -> impl IntoResponse {
         "build": BUILD,
         "webUi": state.web.is_available(),
     });
+    if state.services.server().login_names == profile::LoginNames::Typed
+        && let Some(map) = health.as_object_mut()
+    {
+        map.remove("service");
+        if let Some(Value::Object(upgrade)) = map.get_mut("upgrade") {
+            upgrade.remove("bases");
+        }
+    }
     // Absent while the server warms up: the client takes it from its next poll.
     if let (Some(hash), Some(map)) = (meta_hash, health.as_object_mut()) {
         map.insert("metaHash".into(), Value::String(hash));

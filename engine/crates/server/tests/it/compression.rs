@@ -320,6 +320,7 @@ async fn the_rule_reads_the_declared_secrets() {
     for m in [
         // Results with a session token or a stored or delegated agent token.
         "auth.login",
+        "auth.name.login",
         "auth.firstUser.create",
         "auth.password.set",
         "infobase.create",
@@ -333,6 +334,7 @@ async fn the_rule_reads_the_declared_secrets() {
         "bug.token.check",
         // `serverPassword`
         "infobase.delete",
+        "infobase.listAll",
         "server.journal.list",
     ] {
         assert!(secret.contains(&m), "{m}: {secret:?}");

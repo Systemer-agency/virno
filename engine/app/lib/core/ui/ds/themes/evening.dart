@@ -138,11 +138,9 @@ abstract final class EveningTheme {
     navSelectedBackground: Color(0xFFC8B6F6),
     navSelectedTint: 0.24,
     navSelectedBar: Color(0xFF5A3FBF),
-    // The logo: white letters and a crocus check mark on every surface.
+    // The logo: white on every surface.
     navBrand: Color(0xFFFFFFFF),
-    navBrandTick: Color(0xFFC8B6F6),
     surfaceBrand: Color(0xFFFFFFFF),
-    surfaceBrandTick: Color(0xFFC8B6F6),
     navDivider: Color(0xFF22332D),
     topBarBackground: _sheet,
     accents: {

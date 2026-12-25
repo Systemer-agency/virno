@@ -52,6 +52,9 @@ pub struct ServerInfo {
     /// `OBLIK_SERVER_ADMIN_PASSWORD` (or its `_FILE`) as at start: while it is set, it is the
     /// server administrator password.
     pub admin_password: Option<crate::config::Secret>,
+    /// Whether the databases and their users are shown before the login (`OBLIK_LOGIN_BY_NAME`,
+    /// `crate::usecases::auth::lists_hidden`).
+    pub login_names: crate::profile::LoginNames,
     /// The access token of the local clients (`crate::local_token`): `ledgerd app` has one, and its
     /// loopback counts as «this computer» only for a request that carries it. With `None`, the
     /// profile alone makes the loopback this computer (`serve --db`, a test).
