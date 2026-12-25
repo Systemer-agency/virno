@@ -54,6 +54,7 @@ impl Default for Limits {
 
 /// The key of a session: the digest of its token, so the memory holds no token.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[repr(transparent)]
 pub struct Token(String);
 
 impl Token {

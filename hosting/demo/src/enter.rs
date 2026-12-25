@@ -122,7 +122,7 @@ fn own_copy(
     match sign_in(ctx, &made.id, &sample.owner) {
         Ok(login) => {
             guests.desk().made(
-                Token::of(&login.token.expose()),
+                Token::of(login.token.expose()),
                 made.id.clone(),
                 made.file,
                 sample.size.saturating_add(guests.limits.growth),

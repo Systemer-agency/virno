@@ -12,11 +12,12 @@ import 'package:oblik/features/auth/entry_page/entry_page.dart';
 import 'package:oblik/core/providers.dart';
 import 'package:oblik/core/rpc/rpc_exception.dart';
 
-import '../../harness_core/harness.dart';
-import '../../support/fake_rpc.dart';
-import '../../support/fixtures.dart';
-import '../../support/fixtures_auth.dart';
-import '../../support/test_app.dart';
+import '../../../harness_core/harness.dart';
+import '../../../support/fake_rpc.dart';
+import '../../../support/fixtures.dart';
+import '../../../support/fixtures_auth.dart';
+import '../../../support/test_app.dart';
+import 'entry_page_harness.dart';
 
 class _Browser implements EntryBrowser {
   _Browser([this.handed]);
@@ -102,7 +103,25 @@ void main() {
     );
     await _settle(tester);
     expect(browser.opened, ['/?out']);
-    expect(app.screen, showsText('Перейти до входу'));
+    await app.harness(EntryPageRedirectHarness.kind).go();
+    expect(browser.opened, ['/?out', '/?out']);
+  });
+
+  testWidgets('the address of the login screen leads there too', (
+    tester,
+  ) async {
+    final browser = _Browser();
+    await pumpApp(
+      tester,
+      _server({}),
+      location: '/login',
+      overrides: [
+        entryPageShownProvider.overrideWithValue(true),
+        entryBrowserProvider.overrideWithValue(browser),
+      ],
+    );
+    await _settle(tester);
+    expect(browser.opened, ['/?out']);
   });
 
   testWidgets('the session the page left is taken; when it ends, the page '

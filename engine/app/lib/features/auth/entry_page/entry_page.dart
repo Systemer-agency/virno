@@ -119,30 +119,24 @@ class _EntryPageRedirectState extends ConsumerState<EntryPageRedirect> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const LoadingIndicator(label: 'Відкриваємо сторінку входу…'),
-          TextButton(onPressed: _go, child: const Text('Перейти до входу')),
+          TextButton(
+            key: const Key('entry-page-go'),
+            onPressed: _go,
+            child: const Text('Перейти до входу'),
+          ),
         ],
       ),
     ),
   );
 }
 
-/// The login screen [child], unless the server has an entry page of its own:
-/// the address `/login` leads there too.
-class EntryPageOr extends ConsumerWidget {
-  const EntryPageOr({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final auth = ref.watch(authProvider);
-    final page = switch (auth.status) {
-      final status? when ref.watch(entryPageShownProvider) => entryPageOf(
-        status,
-      ),
-      _ => null,
-    };
-    if (page == null || auth.phase != AuthPhase.signedOut) return child;
-    return EntryPageRedirect(page: page, ended: auth.message != null);
-  }
+/// What the login screen shows instead of itself for a server with an entry page
+/// of its own (the address `/login` leads there too); `null`: the login screen.
+Widget? entryPageInsteadOfLogin(WidgetRef ref) {
+  final auth = ref.watch(authProvider);
+  final status = auth.status;
+  if (status == null || !ref.watch(entryPageShownProvider)) return null;
+  final page = entryPageOf(status);
+  if (page == null || auth.phase != AuthPhase.signedOut) return null;
+  return EntryPageRedirect(page: page, ended: auth.message != null);
 }
