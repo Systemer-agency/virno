@@ -6,3 +6,5 @@
 engine/app/build
 **/.dart_tool
 deploy/.env
+# instructions for AI sessions, not a part of the program
+/.claude
