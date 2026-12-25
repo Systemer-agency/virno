@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -85,6 +86,7 @@ abstract final class AuthStoreKeys {
       'auth.baseName.$baseId@$server';
   static String userName(String server, String baseId) =>
       'auth.userName.$baseId@$server';
+  static String recentBases(String server) => 'auth.recentBases@$server';
 
   /// The keys without the server address of the older clients: read
   /// once as a fallback and moved under the keyed ones, so the update does
@@ -137,6 +139,12 @@ class SessionLeave {
   }
 }
 
+/// A database this client has signed in to, and the user's name there.
+typedef RecentBase = ({String id, String base, String user});
+
+/// How many databases [AuthController.recentBases] keeps.
+const maxRecentBases = 10;
+
 /// The client's login state and its transitions: the check at startup with the
 /// stored token, login, logout, another database, and the loss of the session
 /// (a 1007 that ends it, from any call, including the `changes.since` poll). A
@@ -183,6 +191,51 @@ class AuthController extends Notifier<AuthState> {
     base: _store.getString(AuthStoreKeys.baseName(_server, baseId)) ?? '',
     user: _store.getString(AuthStoreKeys.userName(_server, baseId)) ?? '',
   );
+
+  /// The databases this client has signed in to on this server, with the
+  /// user's name in each, the latest first: what the login by name offers. The
+  /// server names no database before the login, so this is the client's own
+  /// memory.
+  List<RecentBase> get recentBases {
+    final stored = _store.getString(AuthStoreKeys.recentBases(_server));
+    if (stored != null) return _recentFrom(stored);
+    // A client that signed in before this list existed remembers one.
+    final id = lastBase;
+    if (id == null) return const [];
+    final names = lastNames(id);
+    if (names.base.isEmpty) return const [];
+    return [(id: id, base: names.base, user: names.user)];
+  }
+
+  static List<RecentBase> _recentFrom(String stored) {
+    final Object? json;
+    try {
+      json = jsonDecode(stored);
+    } on FormatException {
+      return const [];
+    }
+    if (json is! List) return const [];
+    return [
+      for (final entry in json)
+        if (entry case {
+          'id': final String id,
+          'base': final String base,
+          'user': final String user,
+        })
+          (id: id, base: base, user: user),
+    ];
+  }
+
+  Future<void> _keepRecent(Iterable<RecentBase> bases) => _store.setString(
+    AuthStoreKeys.recentBases(_server),
+    jsonEncode([
+      for (final b in bases) {'id': b.id, 'base': b.base, 'user': b.user},
+    ]),
+  );
+
+  /// A deleted database leaves [recentBases].
+  Future<void> forgetRecentBase(String baseId) =>
+      _keepRecent(recentBases.where((b) => b.id != baseId));
 
   String? _token(String baseId) => _read(
     AuthStoreKeys.token(_server, baseId),
@@ -348,6 +401,16 @@ class AuthController extends Notifier<AuthState> {
     final base = session.base.id;
     if (base.isEmpty) return;
     final server = _server;
+    // Read before «the last database» below becomes this one.
+    final others = recentBases.where((b) => b.id != base).toList();
+    unawaited(
+      _keepRecent(
+        [
+          (id: base, base: session.base.name, user: session.user.name),
+          ...others,
+        ].take(maxRecentBases),
+      ),
+    );
     unawaited(_store.setString(AuthStoreKeys.lastBase(server), base));
     unawaited(
       _store.setString(AuthStoreKeys.lastUser(server, base), session.user.id),

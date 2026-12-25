@@ -200,6 +200,9 @@ void main() {
       expect(wizard.userPassword.hasFocus, isTrue);
       await wizard.keys.typeText('секрет1');
       await wizard.keys.enterAsTheBrowser();
+      expect(wizard.userRepeat.hasFocus, isTrue);
+      await wizard.keys.typeText('секрет1');
+      await wizard.keys.enterAsTheBrowser();
 
       expect(rpc.lastParams('server.adminPassword.set'), {
         'password': 'admin123',
@@ -279,21 +282,33 @@ void main() {
     expect(rpc.count('infobase.create'), 0);
   });
 
-  testWidgets('the password of the person is typed once and shown; the eye '
-      'hides it; that of the administrator is hidden and repeated', (
-    tester,
-  ) async {
+  testWidgets('the password of the person is hidden and repeated, as that of '
+      'the administrator; the eye shows it', (tester) async {
     final (_, wizard) = await open(tester, firstStart());
     expect(wizard.adminPassword.isObscured, isTrue);
     expect(wizard.adminRepeat, isShown);
     await wizard.setAdminPassword('admin123');
     await wizard.startDemo();
     await wizard.next();
-    expect(wizard.userPassword.isObscured, isFalse);
-    // Still a password for the browser and the keyboard of a phone.
+    expect(wizard.userPassword.isObscured, isTrue);
+    expect(wizard.userRepeat.isObscured, isTrue);
+    // A password for the browser and the keyboard of a phone.
     expect(wizard.userPassword.offersSuggestions, isFalse);
     await wizard.userPassword.revealButton.tap();
-    expect(wizard.userPassword.isObscured, isTrue);
+    expect(wizard.userPassword.isObscured, isFalse);
+  });
+
+  testWidgets('passwords that differ make no database', (tester) async {
+    final rpc = firstStart();
+    final (_, wizard) = await open(tester, rpc);
+    await wizard.setAdminPassword('admin123');
+    await wizard.nameOwnCompany('ТОВ «Сонях»');
+    await wizard.fillUser('Олена', 'секрет1');
+    await wizard.userRepeat.enterText('секрет2');
+    await wizard.create();
+    expect(wizard.userRepeat.errorText, 'Паролі не збігаються');
+    expect(wizard.userRepeat.hasFocus, isTrue);
+    expect(rpc.count('infobase.create'), 0);
   });
 
   testWidgets('the base being made: the stages are on the screen, no button '
@@ -400,6 +415,7 @@ void main() {
     expect(wizard.userPassword.hasFocus, isTrue);
 
     await wizard.userPassword.enterText('секрет22');
+    await wizard.userRepeat.enterText('секрет22');
     await wizard.create();
     expect(wizard.step, 'own');
     expect(
