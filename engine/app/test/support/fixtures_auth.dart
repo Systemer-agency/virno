@@ -124,7 +124,11 @@ FakeRpc withServerAdmin(FakeRpc rpc, {Map<String, Object?> also = const {}}) {
 /// Петренко» with «secret1» into «Приклад Трейд»; with [change], the
 /// administrator gave him that password, and he sets his own first. The program
 /// administrator («admin123») reads the databases with `infobase.listAll`.
-FakeRpc withLoginByName(FakeRpc rpc, {bool change = false}) {
+FakeRpc withLoginByName(
+  FakeRpc rpc, {
+  bool change = false,
+  bool signedIn = false,
+}) {
   final server = withServerAdmin(
     withAuth(rpc, serverAdmin: serverAdminSet, network: true),
     also: {'infobase.listAll': registryJson},
@@ -132,7 +136,7 @@ FakeRpc withLoginByName(FakeRpc rpc, {bool change = false}) {
   final status = server.handlerOf('auth.status.get')!;
   final list = server.handlerOf('infobase.list')!;
   final logout = server.handlerOf('auth.logout')!;
-  var inside = false;
+  var inside = signedIn;
   var changed = !change;
   RpcException hidden(String method) => RpcException(
     code: RpcErrorCode.auth,
