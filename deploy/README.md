@@ -97,6 +97,32 @@ sudo certbot certonly --webroot -w /var/www/virno-acme -d virno.com.ua --deploy-
 
 3. Додайте другий блок `server` (порт 443) і знову `sudo nginx -t && sudo systemctl reload nginx`. Команда `nginx -t` перевіряє налаштування всіх сайтів: якщо вона показує помилку, `reload` не виконується й сайти працюють, як працювали.
 
+## Сайт і окрема адреса програми
+
+Без `VIRNO_WWW` у `.env` сайту немає: за адресою `VIRNO_DOMAIN` відкривається вхід у програму. Щоб `virno.com.ua` показував [сайт](../site/README.md), програма переїздить на `app.virno.com.ua`:
+
+1. У DNS додайте запис `A` для `app.virno.com.ua` на адресу цього сервера.
+2. Оновіть сервер (див. [«Оновлення»](#оновлення)). Доки `.env` той самий, нічого не зміниться.
+3. Лише якщо перед Caddy стоїть nginx: додайте з [nginx.conf.example](nginx.conf.example) блок порту 80 для `app.virno.com.ua`, отримайте сертифікат, потім додайте блок порту 443:
+
+```sh
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certonly --webroot -w /var/www/virno-acme -d app.virno.com.ua --deploy-hook 'systemctl reload nginx'
+```
+
+4. У `.env` запишіть обидві адреси й виконайте `docker compose up -d`:
+
+```sh
+VIRNO_DOMAIN=app.virno.com.ua
+VIRNO_WWW=http://virno.com.ua    # без nginx перед Caddy — просто virno.com.ua
+```
+
+5. Перевірте: `virno.com.ua` — сайт, `app.virno.com.ua` — вхід, `virno.com.ua/support` — підтримка.
+
+Бази лишаються на місці. Браузер зберігає вхід окремо для кожної адреси, тому кожен один раз знову введе назву бази, ім'я і пароль, а встановлену з браузера програму треба встановити з нової адреси. Старі закладки виду `virno.com.ua/#/…` сайт сам веде в програму. Інтеграціям і скриптам дайте нову адресу `https://app.virno.com.ua/rpc`: зі старої йде переспрямування 308, але не кожна програма передасть за ним ключ.
+
+Повернути все, як було: у `.env` знову `VIRNO_DOMAIN=virno.com.ua`, порожній `VIRNO_WWW` і `docker compose up -d`.
+
 ## Зібрати образ самому
 
 Потрібно близько 8 ГБ пам'яті, 15 ГБ диска і від пів години:

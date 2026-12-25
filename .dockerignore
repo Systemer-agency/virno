@@ -3,6 +3,7 @@
 /target
 /print-samples
 /docs
+/site
 engine/app/build
 **/.dart_tool
 deploy/.env

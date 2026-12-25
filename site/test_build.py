@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Tests of site/build.py: `make site-check`."""
+import tempfile
+import unittest
+from pathlib import Path
+
+import build
+
+PAGE = "<!--\ntitle: {0}\ndescription: Про {0}\n-->\n<h1 id=\"zmist\">{0}</h1>{1}"
+
+
+class Build(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.src, self.public = Path(tmp.name, "src"), Path(tmp.name, "public")
+        for d in ("src/pages/blog", "public/css", "public/js", "public/img", "public/fonts"):
+            Path(tmp.name, d).mkdir(parents=True)
+        for f in ("css/site.css", "js/site.js", "img/favicon.svg", "img/favicon-32.png",
+                  "img/apple-touch-icon-180.png", "fonts/IBMPlexSans-cyrillic.woff2"):
+            (self.public / f).write_text("x")
+        (self.src / "header.html").write_text('<a data-nav="blog" href="/blog/">Блог</a><a href="{{app}}">Увійти</a>')
+        (self.src / "footer.html").write_text('<a href="/support">Підтримка</a>')
+        self.page("holovna")
+        self.page("blog")
+
+    def page(self, name, body=""):
+        (self.src / "pages" / f"{name}.html").write_text(PAGE.format(name, body), "utf-8")
+
+    def build(self):
+        return build.build(self.src, self.public)
+
+    def test_every_page_gets_its_own_address(self):
+        self.page("blog/a")
+        files = self.build()
+        self.assertLessEqual({"index.html", "blog/index.html", "blog/a/index.html"}, set(files))
+        self.assertIn(f'rel="canonical" href="{build.SITE}/blog/a/"', files["blog/a/index.html"])
+        self.assertIn(f"<loc>{build.SITE}/blog/a/</loc>", files["sitemap.xml"])
+
+    def test_the_menu_marks_the_section_of_the_page(self):
+        self.page("blog/a")
+        files = self.build()
+        self.assertIn('data-nav="blog" aria-current="page"', files["blog/a/index.html"])
+        self.assertNotIn("aria-current", files["index.html"])
+
+    def test_the_login_leads_to_the_program(self):
+        self.assertIn(f'href="{build.APP}">Увійти', self.build()["index.html"])
+
+    def test_the_missing_page_is_not_offered_to_search(self):
+        self.page("404")
+        files = self.build()
+        self.assertIn("noindex", files["404.html"])
+        self.assertNotIn("404", files["sitemap.xml"])
+
+    def test_a_link_to_no_page_is_refused(self):
+        self.page("blog", '<a href="/nema/">x</a>')
+        with self.assertRaisesRegex(build.SiteError, "/nema/"):
+            self.build()
+
+    def test_a_link_to_no_place_of_a_page_is_refused(self):
+        self.page("holovna", '<a href="/blog/#zmist">x</a>')
+        self.build()
+        self.page("holovna", '<a href="/blog/#nema">x</a>')
+        with self.assertRaisesRegex(build.SiteError, "#nema"):
+            self.build()
+
+    def test_the_same_id_twice_is_refused(self):
+        self.page("blog", '<p id="a"></p><p id="a"></p>')
+        with self.assertRaisesRegex(build.SiteError, "twice"):
+            self.build()
+
+    def test_a_page_without_a_description_is_refused(self):
+        (self.src / "pages/blog.html").write_text('<!--\ntitle: Блог\n-->\n<h1 id="a">x</h1>')
+        with self.assertRaisesRegex(build.SiteError, "description"):
+            self.build()
+
+    def test_a_changed_script_gets_a_new_address(self):
+        before = self.build()["index.html"]
+        (self.public / "js/site.js").write_text("y")
+        self.assertNotEqual(before, self.build()["index.html"])
+
+
+if __name__ == "__main__":
+    unittest.main()

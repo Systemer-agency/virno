@@ -1,0 +1,17 @@
+<!--
+title: Почати облік у virno
+description: Як почати облік у virno: увійти в готову базу, поставити програму на свій сервер або зібрати її з відкритого коду.
+-->
+<section class="top" data-shape="1"><div class="flood on"></div><canvas class="gl" aria-hidden="true"></canvas><div class="v-wrap"><h1 id="zmist-pochaty">Почати облік</h1><p class="v-lead">Виберіть спосіб, який підходить вам. Готових файлів для встановлення поки немає.</p></div></section>
+<section class="v-section v-section--white" style="padding-top:72px"><div class="v-wrap"><p class="s-warn" style="margin-bottom:72px">Програма в активній розробці. Перед поданням звітності й сплатою податків звіряйте суми.</p>
+<ul class="s-ways"><li><h2 class="v-h2">Увійти</h2><div><p class="v-lead">Якщо адміністратор уже створив для вас базу, потрібні її назва, ваше ім’я і пароль. Їх дає адміністратор.</p><a class="v-btn" href="{{app}}">Увійти</a></div></li>
+<li><h2 class="v-h2">Поставити на свій сервер</h2><div><p class="v-lead">Для кількох людей у різних місцях. Потрібні Linux, Docker і домен. Сертифікат HTTPS налаштується сам.</p><div class="s-code"><pre tabindex="0">git clone https://github.com/Systemer-agency/virno.git /opt/virno
+cd /opt/virno/deploy
+cp .env.example .env
+nano .env
+docker compose up -d</pre><button class="v-link" type="button" data-copy>Скопіювати команди</button></div><p>У файлі .env задайте надійний пароль адміністратора. <a class="v-link" href="https://github.com/Systemer-agency/virno/blob/main/deploy/README.md">Повна інструкція</a></p></div></li>
+<li><h2 class="v-h2">Зібрати на своєму комп’ютері</h2><div><p class="v-lead">Для одного робочого місця або офісної мережі. Потрібні Rust 1.99, Flutter 3.47 і make.</p><div class="s-code"><pre tabindex="0">git clone https://github.com/Systemer-agency/virno.git
+cd virno
+make build
+./target/release/ledgerd</pre><button class="v-link" type="button" data-copy>Скопіювати команди</button></div><p>Програма відкриється в браузері. Довідники КВЕД, податкових інспекцій і країн спершу порожні, їх завантажують окремим файлом. <a class="v-link" href="https://github.com/Systemer-agency/virno#зібрати-з-коду">Подробиці збирання</a></p></div></li></ul></div></section>
+<section class="v-section"><div class="v-wrap"><div class="v-head"><h2 class="v-h2">Перші кроки в програмі</h2></div><ol class="v-steps"><li><h3 class="v-h3">Створіть базу</h3><p>Майстер спитає назву підприємства, систему оподаткування й дату початку обліку.</p></li><li><h3 class="v-h3">Перенесіть залишки</h3><p>Завантажте довідники й залишки з файлів XLSX чи CSV. Результат видно до запису.</p></li><li><h3 class="v-h3">Завантажте виписку</h3><p>Програма розпізнає платежі й запропонує створити документи, яких бракує.</p></li></ol><p style="margin-top:56px" class="v-text">Щось не виходить? <a class="v-link" href="/support">Напишіть у підтримку</a></p></div></section>
