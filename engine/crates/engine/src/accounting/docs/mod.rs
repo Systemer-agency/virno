@@ -18,8 +18,9 @@ pub use manual_operation::{
     EntryLine, ManualOperation, ManualOperationTables, ManualOperationTotals, ManualOperationType,
 };
 pub use opening_balance::{
-    AccountLine, CashKind, CashLine, OpeningBalance, OpeningBalanceTables, OpeningBalanceTotals,
-    OpeningBalanceType, OpeningSide, SettlementLine, StockLine,
+    AccountLine, BLANK_BALANCE, BLANK_STOCK, CashKind, CashLine, OpeningBalance,
+    OpeningBalanceTables, OpeningBalanceTotals, OpeningBalanceType, OpeningSide, SettlementLine,
+    StockLine,
 };
 pub use opening_contributor::{MirrorOpening, OpeningContributor, OpeningContributors};
 pub use pre_start_turnovers::{

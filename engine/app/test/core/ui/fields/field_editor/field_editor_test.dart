@@ -1126,6 +1126,35 @@ void main() {
     });
   }
 
+  testWidgets('period: a whole date typed by its first day is that month', (
+    tester,
+  ) async {
+    final (changes, host) = await _pump(tester, _periodMeta);
+    const typed = '01.12.2026';
+    for (var i = 1; i <= typed.length; i++) {
+      await host.editor.enterText(typed.substring(0, i));
+      expect(host.editor.errorText, isNull, reason: typed.substring(0, i));
+    }
+    expect(changes.map((c) => c.value), everyElement('2026-12'));
+    await host.other.tap();
+    expect(changes.last, (value: '2026-12', repr: null, commit: true));
+  });
+
+  testWidgets('period: another day stays as typed, and the field asks for the '
+      'month', (tester) async {
+    final (changes, host) = await _pump(tester, _periodMeta);
+    await host.editor.enterText('15.12.2026');
+    await host.other.tap();
+    expect(host.editor.text, '15.12.2026');
+    expect(host.editor.errorText, 'Потрібен місяць, а не день: 12.2026');
+    expect(changes.last, (value: null, repr: null, commit: true));
+
+    await host.editor.enterText('12.2026');
+    await host.other.tap();
+    expect(host.editor.errorText, isNull);
+    expect(changes.last, (value: '2026-12', repr: null, commit: true));
+  });
+
   testWidgets('period: short forms commit on Enter and blur, current year', (
     tester,
   ) async {

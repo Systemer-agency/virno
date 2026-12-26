@@ -75,8 +75,12 @@ const _envelopeLabels = {
   'totals': 'Підсумки',
 };
 
-LivrFieldLabel _metaLabel(FieldMeta f, [String? row]) =>
-    LivrFieldLabel(label: f.label, row: row, kind: f.kind);
+LivrFieldLabel _metaLabel(FieldMeta f, [String? row]) => LivrFieldLabel(
+  label: f.label,
+  row: row,
+  kind: f.kind,
+  blankText: f.blankText,
+);
 
 LivrFieldLabel _documentLabel(DocumentTypeMeta meta, List<PathSeg> path) {
   final first = _segName(path.firstOrNull);
@@ -146,6 +150,23 @@ void _sortDocumentMessages(List<FieldMessage> messages, List<String> tables) {
     ..addAll(indexed.map((e) => e.$2));
 }
 
+/// [data] of a document without the rows its tables do not store
+/// ([TableMeta.skipsBlankRows]).
+JsonMap _withoutBlankRows(DocumentTypeMeta meta, JsonMap data) {
+  final skipping = meta.tables.where((t) => t.skipsBlankRows);
+  if (skipping.isEmpty) return data;
+  final tables = {...asJsonMap(data['tables'] ?? const {})};
+  for (final t in skipping) {
+    final rows = [...asJsonList(tables[t.name])];
+    while (rows.isNotEmpty &&
+        asJsonMap(rows.last).values.every((v) => v == null || v == '')) {
+      rows.removeLast();
+    }
+    if (tables.containsKey(t.name)) tables[t.name] = rows;
+  }
+  return {...data, 'tables': tables};
+}
+
 /// Field errors of [doc] by the rules of its type: the formats for saving,
 /// with the required fields when [post]ing. Empty when the document passes
 /// or the server publishes no rules.
@@ -158,7 +179,7 @@ List<FieldMessage> validateDocument(
   if (schema == null) return const [];
   final validator = _validatorOf(schema);
   if (validator == null) return const [];
-  final data = doc.toJson();
+  final data = _withoutBlankRows(meta, doc.toJson());
   final result = validator.validate(data);
   if (result is! ValidationFailure) return const [];
   final messages = [

@@ -2350,6 +2350,80 @@ void main() {
     expect(w.balanceFigure('state'), 'збалансовано');
   });
 
+  // The errors stand under every tab of «Залишки»: the line of a row of «Гроші»
+  // read on another tab opens «Гроші» with the cursor in the amount, and a
+  // typed 0 (no balance) is sent as typed.
+  testWidgets('balances: the line of an error opens the tab and the field of '
+      'its row, with a click and from the keyboard; a 0 is accepted', (
+    tester,
+  ) async {
+    final rpc = standardRpc()
+      ..onValue('setup.draft.get', {
+        'draft': {
+          ...llcSetupDraft('7'),
+          'balances': {
+            'cash': [
+              {'uid': '1', 'kind': 'CASH', 'amount': ''},
+              {'uid': '2', 'kind': 'BANK', 'account': 'b1', 'amount': ''},
+            ],
+          },
+        },
+      })
+      ..onValue('setup.draft.set', {})
+      ..on('setup.preview', (p) {
+        final cash = asJsonList(
+          asJsonMap(asJsonMap(p['draft'])['balances'])['cash'],
+        );
+        if (asJsonMap(cash[1])['amount'] != null) return setupAnswer();
+        throw const RpcException(
+          code: RpcErrorCode.validation,
+          message: 'Помилки в даних майстра',
+          data: {
+            'messages': [
+              {
+                'field': 'draft.balances.cash[1].amount',
+                'message':
+                    'Гроші, рядок 2: вкажіть суму або 0, якщо залишку немає',
+              },
+            ],
+          },
+        );
+      });
+    final app = await pumpApp(tester, rpc, location: '/setup');
+    final w = _wizard(app);
+    await w.previewed();
+    await w.openBalanceTab('taxes');
+    // The row is named once.
+    expect(w.messages('setup-balance-errors'), [
+      'Помилки в даних майстра',
+      'Залишки, Гроші, рядок 2: вкажіть суму або 0, якщо залишку немає',
+    ]);
+
+    await w.errorLink(1).tap();
+    expect(w.balanceTabs.selectedLabel, 'Гроші');
+    expect(w.rowField('cash', 1, 'amount').hasFocus, isTrue);
+
+    await w.openBalanceTab('taxes');
+    await w.errorLink(1).focus();
+    await w.keys.enter();
+    expect(w.balanceTabs.selectedLabel, 'Гроші');
+    expect(w.rowField('cash', 1, 'amount').hasFocus, isTrue);
+
+    await w.rowField('cash', 1, 'amount').enterText('0');
+    await w.previewed();
+    final sent = asJsonList(
+      asJsonMap(
+        asJsonMap(rpc.lastParams('setup.preview')['draft'])['balances'],
+      )['cash'],
+    );
+    expect(asJsonMap(sent[1])['amount'], '0.00');
+    expect(w.hasId('status:setup-balance-errors'), isFalse);
+    expect(w.balanceFigure('state'), 'збалансовано');
+    await w.next();
+    expect(w.stepTitle, 'Крок 9 з 9: Підсумок');
+    expect(app.screen, showsText('Залишків не введено.'));
+  });
+
   // A server rejection on «Далі» of «Залишки» may name a field of another step:
   // the wizard goes there, with the error under the field, and does not skip
   // past it to the next step.

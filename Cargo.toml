@@ -51,7 +51,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.24.0"
+version = "0.24.1"
 edition = "2024"
 rust-version = "1.99"
 # AGPL-3.0-only, as the original program. `authors` stays empty: NOTICE names the rights holders, not

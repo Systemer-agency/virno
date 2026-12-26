@@ -38,6 +38,20 @@ enum _PackageTab {
   final String label;
 }
 
+/// What the accountant sets in the package of a form: the kind of the return
+/// and the values of its parameters. Whoever shows the panel keeps it, so that
+/// a panel built again shows the same package.
+class RegPackageChoice {
+  RegPackageChoice({this.state});
+
+  /// The kind of the return; when the form does not have it, its first.
+  RegformDocState? state;
+
+  /// The form's parameter values ([RegForm.params]) and their texts.
+  final Map<String, Object?> params = {};
+  final Map<String, String> paramReprs = {};
+}
+
 /// A form for one period: «Сформувати» (Ctrl+Enter) builds the package from the
 /// books without saving anything, «Перевірити» checks each file again against
 /// the DPS XSD, «Завантажити XML» (Ctrl+S) exports the file (a ZIP if there are
@@ -54,7 +68,7 @@ class RegPackagePanel extends ConsumerStatefulWidget {
     required this.onExported,
     this.docId,
     this.docLabel,
-    this.initialState,
+    required this.choice,
   });
 
   final CatalogItem org;
@@ -63,8 +77,8 @@ class RegPackagePanel extends ConsumerStatefulWidget {
   final String? docId;
   final String? docLabel;
 
-  /// The state to build first, when the form has it; otherwise its first.
-  final RegformDocState? initialState;
+  /// What is set in the package; the panel writes the changes into it.
+  final RegPackageChoice choice;
 
   /// All registered forms (titles and fields of annexes).
   final List<RegForm> forms;
@@ -84,9 +98,13 @@ const _busyLabels = {
 };
 
 class _RegPackagePanelState extends ConsumerState<RegPackagePanel> {
-  late RegformDocState _state = widget.form.states.contains(widget.initialState)
-      ? widget.initialState!
-      : widget.form.states.firstOrNull ?? RegformDocState.original;
+  RegformDocState get _state {
+    final chosen = widget.choice.state;
+    return chosen != null && widget.form.states.contains(chosen)
+        ? chosen
+        : widget.form.states.firstOrNull ?? RegformDocState.original;
+  }
+
   _PackageTab _tab = _PackageTab.figures;
   int _file = 0;
 
@@ -96,9 +114,8 @@ class _RegPackagePanelState extends ConsumerState<RegPackagePanel> {
   RegDownload? _exported;
   bool _suggestNext = false;
 
-  /// The form's parameter values ([RegForm.params]) and their texts.
-  final Map<String, Object?> _params = {};
-  final Map<String, String> _paramReprs = {};
+  Map<String, Object?> get _params => widget.choice.params;
+  Map<String, String> get _paramReprs => widget.choice.paramReprs;
 
   /// A required parameter is not chosen yet: the package is not built.
   List<String> get _missingParams => [
@@ -307,7 +324,7 @@ class _RegPackagePanelState extends ConsumerState<RegPackagePanel> {
   void _setState(RegformDocState s) {
     if (s == _state) return;
     setState(() {
-      _state = s;
+      widget.choice.state = s;
       _suggestNext = false;
       _exported = null;
     });

@@ -4,6 +4,7 @@ use crate::acc;
 use kernel::{Amount, CurAmount, Entered, Id, Percent, Qty};
 use serde_json::{Map, Value, json};
 
+use super::draft::{balance_table_label, blank_balance};
 use super::{cur_in, remap, rows};
 use crate::accounting::catalogs::{ContractData, CounterpartyData, ItemData};
 use crate::accounting::catalogs::{CounterpartyKind, ItemKind};
@@ -14,14 +15,14 @@ use crate::ctx::{ReadCtx, WriteCtx};
 use crate::error::{Error, Result};
 use crate::fields::{Fields, Row};
 use crate::notice::{EngineRecordNotice, Notice};
-use crate::platform::setup::{SetupDraft, SetupState, SetupStep};
+use crate::platform::setup::{DraftPlace, OpeningRow, SetupDraft, SetupState, SetupStep};
 use crate::typed::TypedRow;
 
 use super::labels;
 
 use super::model::{
-    CashBalance, CashHolder, CurrencyGiven, PayrollBalance, SettlementBalance, StockBalance,
-    VatRegime,
+    AccountBalance, CashBalance, CashHolder, CurrencyGiven, PayrollBalance, SettlementBalance,
+    StockBalance, VatRegime,
 };
 
 /// The foreign currency of a balances row, read once from the «Валюти» catalog: the card (`id`)
@@ -655,6 +656,9 @@ impl SetupStep for BalancesStep {
             // saturate: a wizard row that is not an object has no fields (the check of the step
             // reports it)
             let r = r.as_object().cloned().unwrap_or_default();
+            if blank_balance("cash", &r) {
+                continue;
+            }
             let f = CashBalance::F;
             let currency_code = r.read(f.currency)?;
             let currency = Self::row_currency(&ctx.read(), currency_code.clone(), &path)?;
@@ -667,7 +671,7 @@ impl SetupStep for BalancesStep {
             // saturate(input): a damaged kind of the row counts as blank here (the check of the
             // step reports it)
             let kind = r.read(f.kind).ok().flatten();
-            if let (Some(_), None, Some(c)) = (currency, amount, cur_amount) {
+            if let (None, Some(c)) = (amount, cur_amount.filter(|c| !c.amount().is_zero())) {
                 let field = format!("{path}.amount");
                 let (uah, note) = uah_of(ctx, c, draft.opening, &field)?;
                 state.derive(field, uah, note);
@@ -736,7 +740,12 @@ impl SetupStep for BalancesStep {
             if let Some(a) = r.read(f.account)? {
                 row.insert("account".into(), json!(a));
             }
-            state.opening.cash.push(row);
+            // No money: the account and its holder are created, and there is nothing to enter.
+            if amount.is_none_or(|a| a.is_zero()) && cur_amount.is_none_or(|c| c.amount().is_zero())
+            {
+                continue;
+            }
+            state.opening.cash.push(opening_row("cash", i, row, &[]));
         }
         // Покупці і постачальники: Дт 361 / Кт 631, аванси Кт 681 / Дт 371, ПДВ з авансів
         // the basic rate on the opening date (the row «основна» of the list `vat_rates`)
@@ -756,6 +765,9 @@ impl SetupStep for BalancesStep {
                 // saturate: a wizard row that is not an object has no fields (the check of the step
                 // reports it)
                 let r = r.as_object().cloned().unwrap_or_default();
+                if blank_balance(table, &r) {
+                    continue;
+                }
                 let f = SettlementBalance::F;
                 let currency = Self::row_currency(&ctx.read(), r.read(f.currency)?, &path)?;
                 let cp = Self::counterparty(
@@ -788,13 +800,13 @@ impl SetupStep for BalancesStep {
                 };
                 let debt = match (r.read(f.debt)?, cur_amount) {
                     (Some(debt), _) => debt,
-                    (None, Some(c)) => {
+                    (None, Some(c)) if !c.amount().is_zero() => {
                         let field = format!("{path}.{}", f.debt.name());
                         let (uah, note) = uah_of(ctx, c, draft.opening, &field)?;
                         state.derive(field, uah, note);
                         uah
                     }
-                    (None, None) => Amount::ZERO,
+                    (None, _) => Amount::ZERO,
                 };
                 // saturate: a row without an advance has none
                 let advance = r.read(f.advance)?.unwrap_or(Amount::ZERO);
@@ -833,7 +845,15 @@ impl SetupStep for BalancesStep {
                             row.insert("curAmount".into(), json!(c));
                         }
                     }
-                    state.opening.settlements.push(row);
+                    let fields: &[(&str, &str)] = if amount.is_negative() {
+                        &[("amount", "advance"), ("vatAmount", "advanceVat")]
+                    } else {
+                        &[("amount", "debt"), ("vatAmount", "debtVat")]
+                    };
+                    state
+                        .opening
+                        .settlements
+                        .push(opening_row(table, i, row, fields));
                 };
                 if !debt.is_zero() {
                     // The debt comes from a shipment made before the start of accounting: the first
@@ -970,7 +990,17 @@ impl SetupStep for BalancesStep {
                                 crate::accounting::vat::Kind643::Advance,
                             )?);
                         }
-                        state.opening.accounts.push(Self::row(line));
+                        state.opening.accounts.push(opening_row(
+                            table,
+                            i,
+                            Self::row(line),
+                            &[
+                                ("dr", "advanceVat"),
+                                ("cr", "advanceVat"),
+                                ("sub1", "counterparty"),
+                                ("sub2", "contract"),
+                            ],
+                        ));
                     }
                 }
             }
@@ -992,6 +1022,9 @@ impl SetupStep for BalancesStep {
             // saturate: a row of the wizard that is no object has no fields (the check of the step
             // names it)
             let r = r.as_object().cloned().unwrap_or_default();
+            if blank_balance("stock", &r) {
+                continue;
+            }
             let f = StockBalance::F;
             let account = r.read(f.account)?;
             let item = Self::item(
@@ -1006,17 +1039,21 @@ impl SetupStep for BalancesStep {
                     .ok_or_else(|| Error::internal("політику не прочитано"))?,
             )?;
             let wh = Self::warehouse(ctx, state, r.get("warehouse"), &format!("{path}.warehouse"))?;
+            // saturate: a row without a quantity has none (the check of the step names it)
+            let qty = r.read(f.qty)?.unwrap_or(Qty::ZERO);
+            // saturate: a row without an amount has none (the check of the step names it)
+            let amount = r.read(f.amount)?.unwrap_or(Amount::ZERO);
+            // No stock: the card of the item is created, and there is nothing to enter.
+            if qty.is_zero() && amount.is_zero() {
+                continue;
+            }
             let mut row = Self::row(json!({
-                "warehouse": wh, "item": item,
-                // saturate: a row without a quantity has none (the check of the step names it)
-                "qty": r.read(f.qty)?.unwrap_or(Qty::ZERO),
-                // saturate: a row without an amount has none (the check of the step names it)
-                "amount": r.read(f.amount)?.unwrap_or(Amount::ZERO),
+                "warehouse": wh, "item": item, "qty": qty, "amount": amount,
             }));
             if let Some(a) = account {
                 row.insert("account".into(), json!(a));
             }
-            state.opening.stock.push(row);
+            state.opening.stock.push(opening_row("stock", i, row, &[]));
         }
         // «Зарплата»: Кт 661 (or another account 66) by employee, whose card is created here
         // (Інструкція № 291 рах. 66: analytical accounting for each employee).
@@ -1025,12 +1062,10 @@ impl SetupStep for BalancesStep {
             // saturate: a wizard row that is not an object has no fields (the check of the step
             // reports it)
             let r = r.as_object().cloned().unwrap_or_default();
-            let f = PayrollBalance::F;
-            // saturate: a row without an amount has none (the check of the step names it)
-            let amount = r.read(f.amount)?.unwrap_or(Amount::ZERO);
-            if amount.is_zero() {
+            if blank_balance("payroll", &r) {
                 continue;
             }
+            let f = PayrollBalance::F;
             let employee = Self::employee(
                 ctx,
                 state,
@@ -1039,6 +1074,10 @@ impl SetupStep for BalancesStep {
                 r.get("employee").unwrap_or(&Value::Null),
                 &format!("{path}.employee"),
             )?;
+            // No debt: the card of the employee is created, and there is nothing to enter.
+            let Some(amount) = r.read(f.amount)?.filter(|a| !a.is_zero()) else {
+                continue;
+            };
             let account = r
                 .read(f.account)?
                 .unwrap_or_else(|| acc::WAGES.code().to_string());
@@ -1048,9 +1087,15 @@ impl SetupStep for BalancesStep {
             } else {
                 ("cr", amount)
             };
-            state.opening.accounts.push(Self::row(json!({
+            let row = Self::row(json!({
                 "account": account, side: value, "sub1": employee,
-            })));
+            }));
+            state.opening.accounts.push(opening_row(
+                "payroll",
+                i,
+                row,
+                &[("dr", "amount"), ("cr", "amount"), ("sub1", "employee")],
+            ));
         }
         // Capital, taxes and other accounts. An account whose balance a module keeps split by its
         // own analytics (471: vacation pay and ЄСВ) gets the module's rows
@@ -1060,6 +1105,9 @@ impl SetupStep for BalancesStep {
             // saturate: a wizard row that is not an object has no fields (the check of the step
             // reports it)
             let mut row = r.as_object().cloned().unwrap_or_default();
+            if blank_balance("accounts", &row) {
+                continue;
+            }
             let path = format!("draft.balances.accounts[{i}]");
             let mut parts = None;
             for s in &steps {
@@ -1069,7 +1117,16 @@ impl SetupStep for BalancesStep {
                 }
             }
             if let Some(parts) = parts {
+                let parts = parts
+                    .into_iter()
+                    .map(|row| opening_row("accounts", i, row, &[]));
                 state.opening.accounts.extend(parts);
+                continue;
+            }
+            // A balance of zero: there is nothing to enter.
+            let f = AccountBalance::F;
+            let none = |a: Option<Amount>| a.is_none_or(|a| a.is_zero());
+            if none(row.read(f.dr)?) && none(row.read(f.cr)?) {
                 continue;
             }
             row.retain(|k, _| {
@@ -1086,9 +1143,34 @@ impl SetupStep for BalancesStep {
                         | "curAmount"
                 )
             });
-            state.opening.accounts.push(row);
+            state
+                .opening
+                .accounts
+                .push(opening_row("accounts", i, row, &[]));
         }
         Ok(())
+    }
+}
+
+/// The row `row` of the opening document made of the row `index` of the draft's table `table`;
+/// `fields` are the fields of the draft row that the document names otherwise (`(document,
+/// draft)`).
+fn opening_row(
+    table: &'static str,
+    index: usize,
+    row: Row,
+    fields: &'static [(&'static str, &'static str)],
+) -> OpeningRow {
+    OpeningRow {
+        row,
+        from: DraftPlace {
+            path: format!("draft.balances.{table}[{index}]"),
+            label: match balance_table_label(table) {
+                Some(label) => format!("{label}, рядок {}", index + 1),
+                None => format!("рядок {}", index + 1),
+            },
+            fields,
+        },
     }
 }
 

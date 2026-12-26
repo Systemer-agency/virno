@@ -161,11 +161,16 @@ abstract final class Fmt {
 
   /// Parses a month typed by the user: `03.2026`, `3.2026`, `3/2026`,
   /// `2026-03`, `03.26`, digits only as a date is typed without dots (`032026`,
-  /// `0326`), or a bare month number (`3`, in the year of [reference]). Returns
-  /// `YYYY-MM` or `null`.
+  /// `0326`), a bare month number (`3`, in the year of [reference]), or the
+  /// first day of the month as a whole date (`01.03.2026`). Returns `YYYY-MM`
+  /// or `null`.
   static String? parsePeriodInput(String input, {DateTime? reference}) {
     final s = input.trim();
     if (s.isEmpty) return null;
+    if (_wholeDate.hasMatch(s)) {
+      final day = parseDateInput(s.replaceAll(' ', '.'), reference: reference);
+      return day != null && day.endsWith('-01') ? day.substring(0, 7) : null;
+    }
     final iso = Period.tryParse(s);
     if (iso != null) return iso.toString();
     final m =
@@ -189,6 +194,28 @@ abstract final class Fmt {
     return Period(year, month).toString();
   }
 
+  /// A whole date: `01.03.2026`, `1/3/26`, `2026-03-01`, `01032026`.
+  static final _wholeDate = RegExp(
+    r'^(?:\d{1,2}[./\- ]\d{1,2}[./\- ](?:\d{2}|\d{4})|\d{4}-\d{1,2}-\d{1,2}|\d{8})$',
+  );
+
+  /// The start of a whole date that is the first day of a month (`01.03.`,
+  /// `0103202`, `2026-03-0`).
+  static final _firstDayPrefix = RegExp(
+    r'^(?:0?1[./\- ](?:0?[1-9]|1[0-2])[./\- ]\d{0,4}|01(?:0[1-9]|1[0-2])\d{3,4}|\d{4}-(?:0[1-9]|1[0-2])-0?1?)$',
+  );
+
+  /// What to say of a whole date typed as a month when it is not the first day
+  /// (`15.12.2026` → «Потрібен місяць, а не день: 12.2026»); `null` for any
+  /// other text.
+  static String? periodInputIsDay(String input, {DateTime? reference}) {
+    final s = input.trim();
+    if (!_wholeDate.hasMatch(s)) return null;
+    final day = parseDateInput(s.replaceAll(' ', '.'), reference: reference);
+    if (day == null || day.endsWith('-01')) return null;
+    return 'Потрібен місяць, а не день: ${period(day.substring(0, 7))}';
+  }
+
   /// Whether [input] is a complete month that further typing cannot turn into
   /// another one: a four-digit year after the month (`12.2025`, `3 2026`) or
   /// ISO `2025-12`.
@@ -201,6 +228,9 @@ abstract final class Fmt {
     final s = input.trim();
     return RegExp(r'^\d{1,2}[./\- ]\d{4}$').hasMatch(s) ||
         RegExp(r'^\d{6}$').hasMatch(s) ||
+        (RegExp(r'\d{4}$|^\d{4}-').hasMatch(s) &&
+            _wholeDate.hasMatch(s) &&
+            parsePeriodInput(s) != null) ||
         Period.tryParse(s) != null;
   }
 
@@ -489,7 +519,7 @@ abstract final class Fmt {
   /// [parsePeriodInput] accepts; see [isDateInputPrefix].
   static bool isPeriodInputPrefix(String input) {
     final s = input.trim();
-    if (s.isEmpty) return true;
+    if (s.isEmpty || _firstDayPrefix.hasMatch(s)) return true;
     final sep = RegExp(r'^(\d{1,2})[./\- ](\d{0,4})$').firstMatch(s);
     if (sep != null) {
       return _partPrefix(sep.group(1)!, 12, closed: true, twoDigits: false);

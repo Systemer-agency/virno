@@ -1103,6 +1103,92 @@ void main() {
     );
   });
 
+  testWidgets('a window made narrow and wide again keeps the package as the '
+      'accountant set it: the state, the parameters, the tab, the year', (
+    tester,
+  ) async {
+    final rpc = regRpc()
+      ..onValue('regforms.form.list', [
+        formsJson.first,
+        {
+          ...formsJson.last,
+          'params': [
+            {'name': 'addendum', 'label': 'Текст доповнення', 'kind': 'STRING'},
+          ],
+        },
+      ]);
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/regforms?year=2025',
+      window: const Size(1920, 1080),
+    );
+    final page = app.harness(RegformsPageHarness.kind);
+    await page.filterModule('closing');
+    await page.openCell('J0100130', '2025-Y');
+    final package = page.package;
+    await package.chooseState('Уточнюючий');
+    await package.param('addendum').commitText('Виправлено');
+    await package.tabs.select('XML');
+    expect(rpc.lastParams('regforms.preview')['state'], 'CLARIFYING');
+
+    for (final window in const [
+      Size(1280, 700),
+      WindowSize.phone,
+      Size(1920, 1080),
+    ]) {
+      tester.view.physicalSize = window;
+      await tester.pumpAndSettle();
+      final request = rpc.lastParams('regforms.preview');
+      expect(request['state'], 'CLARIFYING', reason: '$window');
+      expect(request['form'], 'J0100130', reason: '$window');
+      expect(request['period'], '2025-Y', reason: '$window');
+      expect(package.stateSwitch.selectedLabel, 'Уточнюючий');
+      expect(package.param('addendum').text, 'Виправлено', reason: '$window');
+      expect(package.tabs.selectedIndex, 2, reason: '$window');
+    }
+    expect(page.cell('J0100130', '2025-Y'), isShown);
+    expect(page.cell('J0200126', '2025-03'), isNotShown);
+  });
+
+  testWidgets('a look at the journal and back keeps the kind of the return and '
+      'its parameters; another period starts anew', (tester) async {
+    final rpc = regRpc()
+      ..onValue('regforms.form.list', [
+        formsJson.first,
+        {
+          ...formsJson.last,
+          'params': [
+            {'name': 'addendum', 'label': 'Текст доповнення', 'kind': 'STRING'},
+          ],
+        },
+      ]);
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/regforms?year=2025',
+      window: const Size(1920, 1080),
+    );
+    final page = app.harness(RegformsPageHarness.kind);
+    await page.filterModule('closing');
+    await page.openCell('J0100130', '2025-Y');
+    final package = page.package;
+    await package.chooseState('Уточнюючий');
+    await package.param('addendum').commitText('Виправлено');
+    await page.view.select('Журнал подань');
+    expect(page.journal, isShown);
+    await page.view.select('Форми');
+    expect(package.stateSwitch.selectedLabel, 'Уточнюючий');
+    expect(package.param('addendum').text, 'Виправлено');
+    final request = rpc.lastParams('regforms.preview');
+    expect(request['state'], 'CLARIFYING');
+    expect(request['params'], {'addendum': 'Виправлено'});
+
+    await page.openCell('J0100130', '2025-9M');
+    expect(package.stateSwitch.selectedLabel, 'Звітний');
+    expect(package.param('addendum').text, '');
+  });
+
   testWidgets('a VAT return changed after filing warns in the panel; '
       '«Звітна нова» switches it to «Звітний новий»', (tester) async {
     final rpc = regRpc()

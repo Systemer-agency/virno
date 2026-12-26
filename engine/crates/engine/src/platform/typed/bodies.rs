@@ -335,7 +335,8 @@ fn read_values(
 }
 
 /// Damaged stored values of `doc`: every body value that its field cannot read, in a draft or a
-/// posted document alike (a blank required field in a draft is not damage: posting asks for it).
+/// posted document alike. What a draft has not got yet is not damage, posting asks for it: a blank
+/// required field, the blank account of a cost address whose analytics is entered first.
 /// Each error names the field by its label and has the code [`crate::error::DAMAGED`]; an empty
 /// result means the body reads. Keys that are not fields of the type are not damage: nobody reads
 /// them, and the next save drops them.
@@ -349,6 +350,7 @@ pub fn damaged_fields(
 ) -> Vec<FieldError> {
     unreadable_values(app, doc, currencies)
         .into_iter()
+        .filter(|m| doc.is_posted() || !crate::analytics::CostAddress::is_blank_account(m))
         .map(|m| m.with_code(crate::error::DAMAGED))
         .collect()
 }

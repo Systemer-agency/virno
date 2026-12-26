@@ -945,12 +945,10 @@ impl DocumentType for ManualOperationType {
         }
         out.notices(payment_without_vat_event(ctx, doc, &accounts)?);
         // A move of an advance between contracts of the same buyer: the program follows the tax
-        // authority's reading.
-        let drafts: Vec<EntryLineDraft> = doc
-            .table_in(ENTRIES, &crate::typed::Currencies::of(ctx))?
-            .into_iter()
-            .map(EntryLineDraft::from)
-            .collect();
+        // authority's reading. A row of a draft may have no amount yet.
+        let drafts = doc
+            .table_draft_in(ENTRIES, &crate::typed::Currencies::of(ctx))
+            .value;
         let rows = lines(doc, drafts);
         for m in advance::moves(ctx, &doc.org, doc.date, &accounts, &rows)? {
             if let Some(text) = advance::same_buyer_warning(ctx, &doc.org, doc.date, &m)? {
@@ -1061,11 +1059,10 @@ fn payment_without_vat_event(
         chart.is_under(code, crate::acc::CASH.code())
             || chart.is_under(code, crate::acc::BANK_ACCOUNTS.code())
     };
-    let drafts: Vec<EntryLineDraft> = doc
-        .table_in(ENTRIES, &crate::typed::Currencies::of(ctx))?
-        .into_iter()
-        .map(EntryLineDraft::from)
-        .collect();
+    // The form of a draft asks too: a row may have no amount yet.
+    let drafts = doc
+        .table_draft_in(ENTRIES, &crate::typed::Currencies::of(ctx))
+        .value;
     for (i, (_, line)) in lines(doc, drafts).iter().enumerate() {
         let (dr, cr) = (EntrySide::Dr.account(line), EntrySide::Cr.account(line));
         let other = if is_money(dr) {

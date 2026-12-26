@@ -922,12 +922,19 @@ SetupFieldRef? setupFieldOfPath(String? path, SetupDraft d) {
       );
     case 'balances':
       final table = fieldName;
-      final rows = d.rows('balances.$table');
+      final preStart = table == BalanceTab.preStart.name;
+      final rows = preStart ? preStartRows(d) : d.rows('balances.$table');
       // A requisite of the new card (`….counterparty.ipn`) maps to the row's
       // field; its name maps to the field «Покупець» / «Постачальник».
       final rowField = switch (parts.length > 3 ? parts[2] : '') {
         'counterparty' when parts[3] == 'name' => 'counterparty',
         'counterparty' => parts[3],
+        // The card of an item or of an employee: its name is the field of the
+        // row, its other requisites are fields of their own.
+        'item' || 'employee' when parts[3] == 'name' => parts[2],
+        'item' || 'employee' => parts[3],
+        _ when parts.length <= 2 => '',
+        _ when preStart && (parts[2] == 'dr' || parts[2] == 'cr') => 'amount',
         _ => parts.length > 2 ? parts[2] : '',
       };
       final uid = fieldIndex != null && fieldIndex < rows.length
@@ -1022,26 +1029,46 @@ String? signatoryNameWarning(String label, String value) {
       'форм буде «$signature»';
 }
 
-/// Lines shown after a failed `org.create`: the server message once, then
-/// each field message with the step it belongs to. A field message the
-/// header already repeats is not shown twice.
+/// A line of a failed `org.create` or `setup.preview`: its text and the draft
+/// path of the field it is about (`null` for the message of the whole draft).
+typedef SetupErrorLine = ({String text, String? path});
+
+/// The texts of [setupErrorEntries].
 List<String> setupErrorLines(
   String message,
   List<({String? field, String message})> fields,
   SetupDraft draft,
+) => [for (final line in setupErrorEntries(message, fields, draft)) line.text];
+
+/// The row a server message starts with («Гроші, рядок 1: …»): the line names
+/// the row itself, with the name of its party or item.
+final _rowOfMessage = RegExp(r'^[^:]*, рядок \d+: ');
+
+/// Lines shown after a failed `org.create`: the server message once, then
+/// each field message with the step it belongs to. A field message the
+/// header already repeats is not shown twice.
+List<SetupErrorLine> setupErrorEntries(
+  String message,
+  List<({String? field, String message})> fields,
+  SetupDraft draft,
 ) {
-  final out = <String>[];
-  void add(String line) {
-    if (line.trim().isNotEmpty && !out.contains(line)) out.add(line);
+  final out = <SetupErrorLine>[];
+  void add(String text, [String? path]) {
+    if (text.trim().isEmpty || out.any((l) => l.text == text)) return;
+    out.add((text: text, path: path));
   }
 
   final texts = {for (final f in fields) f.message.trim()};
   if (!texts.contains(message.trim())) add(message);
   for (final f in fields) {
     final row = setupBalanceRowLabel(f.field, draft);
+    final text = row == null
+        ? f.message
+        : f.message.replaceFirst(_rowOfMessage, '');
     add(
       '${setupStepOfPath(f.field, draft)?.label ?? 'Підсумок'}'
-      '${row == null ? '' : ', $row'}: ${f.message}',
+      '${row == null ? '' : ', $row'}: $text',
+      f.field,
     );
   }
   return out;
@@ -1070,7 +1097,9 @@ String? setupBalanceRowLabel(String? path, SetupDraft d) {
     if (i < 0) return null;
   }
   final tab = allBalanceTabs(d).where((t) => t.name == table).firstOrNull;
-  final rows = d.rows('balances.$table');
+  final rows = table == BalanceTab.preStart.name
+      ? preStartRows(d)
+      : d.rows('balances.$table');
   if (tab == null || i >= rows.length) return null;
   final row = rows[i];
   final name = switch (tab) {
@@ -1818,15 +1847,19 @@ bool asksPreStart(SetupDraft d) => !d.isFop && (d.startPeriod?.month ?? 1) != 1;
 /// turnover Дт or Кт as entered (`draft.balances.preStart[i]`, the server
 /// creates «Обороти до початку обліку» of them).
 List<JsonMap> preStartRequest(SetupDraft d) => [
+  for (final r in preStartRows(d))
+    {
+      'account': r['account']?.toString().trim(),
+      SetupBalanceSide.parse(r['side']) == SetupBalanceSide.debit ? 'dr' : 'cr':
+          draftEntered(r['amount']),
+    },
+];
+
+/// The «Обороти з 1 січня» rows with an amount, in request order: the row of a
+/// `draft.balances.preStart[i]` error is the i-th of them.
+List<JsonMap> preStartRows(SetupDraft d) => [
   for (final r in d.rows('balances.${BalanceTab.preStart.name}'))
-    if (draftEntered(r['amount']) case final amount?)
-      {
-        'account': r['account']?.toString().trim(),
-        SetupBalanceSide.parse(r['side']) == SetupBalanceSide.debit
-                ? 'dr'
-                : 'cr':
-            amount,
-      },
+    if (draftEntered(r['amount']) != null) r,
 ];
 
 /// Units of the core catalog `unit` by code.

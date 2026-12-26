@@ -821,24 +821,25 @@ impl Kept {
 
 /// For a closed month whose trial re-closing produced exactly the rows its closing already has
 /// ([`super::trial`]): stores what it reads now (the input fingerprint, the norm stamp, the step
-/// versions, the check of its marks and its snapshot figures), so the month is current again
-/// without being closed again. The closing document, its rows and the closing time stay.
+/// versions and the check of its marks), so the month is current again without being closed again.
+/// The closing document, its rows, the closing time and the snapshot of its figures stay. The
+/// snapshot is what the month was closed and its return filed with: the closing rows can be the
+/// same while the return is not (a purchase left in stock), and the impact report must still show
+/// that the filed return needs an amendment.
 pub(crate) fn rekey_closed_month(ctx: &mut WriteCtx<'_>, org: &Id, period: Period) -> Result<()> {
     let kept = Kept::now(ctx, org, period)?;
-    let snapshot = serde_json::to_string(&super::impact::take_snapshot(ctx, org, period)?)?;
     let changed = crate::platform::write_guard::platform_write(|| {
         ctx.conn().execute(
             "UPDATE pri_core_closing_periods
-                SET fingerprint = ?3, norms = ?4, versions = ?5, snapshot = ?6, trial = NULL,
-                    sections = ?7, analytics_fingerprint = ?8
-              WHERE org_id = ?1 AND period = ?2 AND state = ?9",
+                SET fingerprint = ?3, norms = ?4, versions = ?5, trial = NULL,
+                    sections = ?6, analytics_fingerprint = ?7
+              WHERE org_id = ?1 AND period = ?2 AND state = ?8",
             rusqlite::params![
                 org,
                 period,
                 kept.full.inputs,
                 kept.norms,
                 kept.versions,
-                snapshot,
                 kept.sections,
                 kept.full.analytics,
                 ClosingState::Closed.sql()
@@ -1426,6 +1427,16 @@ fn write_outcome(
 /// reason is visible without scrolling the table of steps, plus one sentence of advice (the client
 /// adds none of its own).
 pub(crate) fn failure_text(period: Period, steps: &[StepResult]) -> String {
+    format!(
+        "{} не закрито: {}. Виправте причини й повторіть закриття.",
+        period_title(period),
+        failure_cause(steps)
+    )
+}
+
+/// What stopped a closing: the failed steps and the text of the first error («помилка на кроці
+/// «Перевірка зарплати» — …»).
+pub(crate) fn failure_cause(steps: &[StepResult]) -> String {
     let failed: Vec<&StepResult> = steps
         .iter()
         .filter(|s| s.status == StepStatus::Error)
@@ -1437,8 +1448,7 @@ pub(crate) fn failure_text(period: Period, steps: &[StepResult]) -> String {
         .find(|d| d.severity == Severity::Error)
         .map(|d| d.message.trim_end_matches('.').to_string());
     format!(
-        "{} не закрито: {} «{}»{}. Виправте причини й повторіть закриття.",
-        period_title(period),
+        "{} «{}»{}",
         if labels.len() > 1 {
             "помилки на кроках"
         } else {
@@ -2184,6 +2194,8 @@ fn month_states(
         None
     };
     let left = super::after_update::left(ctx, org)?;
+    let refused = super::trial::refused(rows)?;
+    let opened_again = super::after_update::opened_again(ctx, org, rows)?;
     let mut user = None;
     let mut months = Vec::new();
     for &period in periods {
@@ -2208,6 +2220,15 @@ fn month_states(
         };
         let note = match (&stale, &left) {
             _ if opened.is_some() => opened.map(|(short, text)| MonthNote { short, text }),
+            // The program did not close the months again after an update: why, on each of them.
+            (Some(stale), _)
+                if !stale.inputs && refused.as_ref().is_some_and(|(first, _)| period >= *first) =>
+            {
+                refused.as_ref().map(|(_, l)| MonthNote {
+                    short: "Програма не перезакрила".into(),
+                    text: l.reason.clone(),
+                })
+            }
             (Some(stale), _) => {
                 let user = match &mut user {
                     Some(u) => u,
@@ -2221,6 +2242,12 @@ fn month_states(
                     // Elsewhere the reason continues «ТОВ «Альфа», вересень 2026: …»; standing
                     // alone, it is a separate sentence.
                     text: upper_first(&l.reason),
+                })
+            }
+            (None, _) if status == MonthStatus::Open => {
+                opened_again.note(period).map(|text| MonthNote {
+                    short: "Відкрила програма".into(),
+                    text,
                 })
             }
             _ => None,

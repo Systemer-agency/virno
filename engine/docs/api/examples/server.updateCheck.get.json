@@ -9,7 +9,7 @@
         "name": "result",
         "value": {
           "status": "WAITING",
-          "currentVersion": "0.24.0",
+          "currentVersion": "0.24.1",
           "postponed": false,
           "mayChange": true
         }

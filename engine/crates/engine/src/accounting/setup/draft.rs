@@ -13,7 +13,9 @@ use kernel::{Amount, Id};
 use serde_json::{Map, Value};
 
 use super::OrgSetupDraft;
-use super::model::{AccountBalance, CashBalance, SettlementBalance, StockBalance};
+use super::model::{
+    AccountBalance, CashBalance, CashHolder, PayrollBalance, SettlementBalance, StockBalance,
+};
 use super::{amount_of, cur_number, cur_number_of, obj, rows};
 use crate::accounting::cash::BankAccountData;
 use crate::accounting::catalogs::{ActivityRow, OrganizationData};
@@ -30,16 +32,49 @@ use crate::platform::setup::SetupDraft;
 use crate::typed::TypedRow;
 
 use super::labels;
+use crate::accounting::docs::{BLANK_BALANCE, BLANK_STOCK};
 
 /// The tables of the balances the rows of which the check reads, with their names for the
 /// accountant.
-const BALANCE_TABLES: [(&str, &str); 5] = [
+const BALANCE_TABLES: [(&str, &str); 6] = [
     ("cash", "Гроші"),
     ("customers", "Покупці"),
     ("suppliers", "Постачальники"),
     ("stock", "Запаси"),
+    ("payroll", "Зарплата"),
     ("accounts", "Інші залишки"),
 ];
+
+/// The name of the table `code` of the balances for the accountant (`None` for one the check does
+/// not read).
+pub(super) fn balance_table_label(code: &str) -> Option<&'static str> {
+    BALANCE_TABLES
+        .iter()
+        .find(|(table, _)| *table == code)
+        .map(|(_, label)| *label)
+}
+
+/// Whether nothing is entered in the row `r` of the table `table` of the balances: the wizard
+/// leaves such a row out. What a new row has by itself (the money of a cash desk, the unit of an
+/// item, the VAT of the supplies, the main place of work) is not entered.
+pub(super) fn blank_balance(table: &str, r: &Map<String, Value>) -> bool {
+    fn nothing(v: &Value) -> bool {
+        match v {
+            Value::Null | Value::Bool(false) => true,
+            Value::String(s) => s.trim().is_empty(),
+            Value::Array(a) => a.iter().all(nothing),
+            Value::Object(o) => o
+                .iter()
+                .all(|(key, v)| nothing(v) || matches!(key.as_str(), "unit" | "employmentType")),
+            Value::Bool(true) | Value::Number(_) => false,
+        }
+    }
+    r.iter().all(|(key, v)| {
+        nothing(v)
+            || key == "vatRegime"
+            || (table == "cash" && key == "kind" && v.as_str() == Some(CashHolder::Cash.code()))
+    })
+}
 
 /// The draft's kind; a blank kind means a legal entity. `Ok(Err)` holds a given code that matches
 /// no kind; `Err` means the value is not text.
@@ -106,7 +141,7 @@ fn start_of(raw: &Map<String, Value>) -> std::result::Result<chrono::NaiveDate, 
 /// `setup.preview`, [`OrgSetupDraft`] as `ParsedObject`), with every error reported at once at
 /// `path.…` (`draft.…`):
 ///
-/// * cell values, by the rules worded for the accountant («Гроші, рядок 1: не заповнено суму»):
+/// * cell values, by the rules worded for the accountant («Гроші, рядок 1: вкажіть суму або 0, якщо залишку немає»):
 ///   dates, sums, codes, the rows of the balances, the profile codes, bank accounts, subaccounts,
 ///   the policy, the status of Дія Сіті;
 /// * the parts of the modules, by their types (`app` supplies the steps of the build; `None` checks
@@ -186,6 +221,9 @@ fn errors_at_draft(app: Option<&App>, draft: &Value) -> Vec<FieldError> {
                 ));
                 continue;
             };
+            if blank_balance(table, r) {
+                continue;
+            }
             let row = BalanceRow {
                 r,
                 path: &path,
@@ -196,7 +234,8 @@ fn errors_at_draft(app: Option<&App>, draft: &Value) -> Vec<FieldError> {
                 "cash" => row.cash_errors(&mut errors),
                 "customers" | "suppliers" => row.settlement_errors(table, &mut errors),
                 "stock" => row.stock_errors(&mut errors),
-                // «Інші залишки» (`pri_core_accounts`): the tables are the five of the loop
+                "payroll" => row.payroll_errors(&mut errors),
+                // «Інші залишки» (`pri_core_accounts`): the tables are the six of the loop
                 _ => row.account_errors(&mut errors),
             }
         }
@@ -466,8 +505,10 @@ impl BalanceRow<'_> {
         if a.is_some_and(Amount::is_negative) || c.is_some_and(Amount::is_negative) {
             errors.push(self.err(f.amount.name(), "залишок грошей не може бути від'ємним"));
         }
+        // An amount in a currency is of a currency row only.
+        let c = c.filter(|_| !matches!(row_currency(r), RowCurrency::Hryvnia));
         if a.is_none() && c.is_none() {
-            errors.push(self.err(f.amount.name(), "не заповнено суму"));
+            errors.push(self.err(f.amount.name(), BLANK_BALANCE));
         }
     }
 
@@ -574,10 +615,9 @@ impl BalanceRow<'_> {
         let adv = r.read(f.advance).ok().flatten();
         // A debt in a currency is entered by its amount in the currency: its hryvnias are those of
         // the НБУ rate of the opening date (`balances`).
-        let debt_cur =
-            foreign && matches!(cur_number(r, f.cur_amount), Ok(Some(c)) if !c.is_zero());
-        if debt.is_none_or(|a| a.is_zero()) && adv.is_none_or(|a| a.is_zero()) && !debt_cur {
-            errors.push(self.err(f.debt.name(), "вкажіть суму боргу або авансу"));
+        let debt_cur = foreign && matches!(cur_number(r, f.cur_amount), Ok(Some(_)));
+        if debt.is_none() && adv.is_none() && !debt_cur {
+            errors.push(self.err(f.debt.name(), BLANK_BALANCE));
         }
         if !foreign {
             return;
@@ -603,7 +643,19 @@ impl BalanceRow<'_> {
             errors.push(self.err("item", "не вказано номенклатуру"));
         }
         let f = StockBalance::F;
-        match r.read(f.qty) {
+        let (qty, amount) = (r.read(f.qty), r.read(f.amount));
+        if let (Ok(None), Ok(None)) = (&qty, &amount) {
+            errors.push(self.err(f.qty.name(), BLANK_STOCK));
+            return;
+        }
+        // No stock of the item: a quantity and an amount of zero (one of them may be blank).
+        if let (Ok(qty), Ok(amount)) = (&qty, &amount)
+            && qty.is_none_or(|q| q.is_zero())
+            && amount.is_none_or(|a| a.is_zero())
+        {
+            return;
+        }
+        match qty {
             Ok(Some(q)) if q.is_positive() => {}
             _ => errors.push(self.err(f.qty.name(), "кількість має бути більшою за нуль")),
         }
@@ -613,16 +665,29 @@ impl BalanceRow<'_> {
         }
     }
 
+    /// The salary debt of an employee: an amount, 0 for an employee without a debt (their card is
+    /// created all the same).
+    fn payroll_errors(&self, errors: &mut Vec<FieldError>) {
+        let f = PayrollBalance::F;
+        let mut own = Vec::new();
+        let amount = amount_of(self.r, f.amount, self.path, &mut own);
+        if own.is_empty() && amount.is_none() {
+            own.push(self.err(f.amount.name(), BLANK_BALANCE));
+        }
+        errors.extend(own);
+    }
+
     /// Checks what needs no database in an «Інші залишки» row: the amounts (the account is checked
     /// against the chart by [`parse_draft`]).
     fn account_errors(&self, errors: &mut Vec<FieldError>) {
         let (r, path) = (self.r, self.path);
         let f = AccountBalance::F;
-        // An amount that is not entered counts as no amount on its side, like a zero one.
-        let entered = |a: Option<Amount>| a.is_some_and(|a| !a.is_zero());
-        let dr = entered(amount_of(r, f.dr, path, errors));
-        let cr = entered(amount_of(r, f.cr, path, errors));
-        if dr == cr {
+        let dr = amount_of(r, f.dr, path, errors);
+        let cr = amount_of(r, f.cr, path, errors);
+        let some = |a: Option<Amount>| a.is_some_and(|a| !a.is_zero());
+        if dr.is_none() && cr.is_none() {
+            errors.push(self.err(f.dr.name(), BLANK_BALANCE));
+        } else if some(dr) && some(cr) {
             errors.push(self.err(f.dr.name(), "вкажіть суму або в Дт, або в Кт"));
         }
     }
@@ -659,7 +724,7 @@ pub fn parse_draft(ctx: &ReadCtx<'_>, draft: &Value) -> Result<SetupDraft> {
     for (table, label) in BALANCE_TABLES {
         for (i, r) in rows(balances.and_then(|b| b.get(table))).iter().enumerate() {
             let path = format!("draft.balances.{table}[{i}]");
-            let Some(r) = r.as_object() else {
+            let Some(r) = r.as_object().filter(|r| !blank_balance(table, r)) else {
                 continue;
             };
             let row = BalanceRow {

@@ -12,7 +12,7 @@ import '../format/plural.dart';
 
 /// How a field is named in messages.
 class LivrFieldLabel {
-  const LivrFieldLabel({this.label, this.row, this.kind});
+  const LivrFieldLabel({this.label, this.row, this.kind, this.blankText});
 
   /// Human label (`Сума`); `null` → the message names the path.
   final String? label;
@@ -22,6 +22,9 @@ class LivrFieldLabel {
 
   /// Kind of a metadata field (some texts depend on it).
   final FieldKind? kind;
+
+  /// What the required field left blank asks for ([FieldMeta.blankText]).
+  final String? blankText;
 }
 
 /// One part of a path into the data.
@@ -456,6 +459,7 @@ String livrMessage(
   final required = code == livrRequiredCode || code == 'CANNOT_BE_EMPTY';
   final l = label.label;
   final text = switch ((l, required)) {
+    (_, true) when label.blankText != null => label.blankText!,
     (final String l, true) => 'Не заповнено поле «$l»',
     (null, true) => 'Не заповнено параметр «$path»',
     (final String l, false) =>

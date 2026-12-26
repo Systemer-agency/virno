@@ -41,7 +41,9 @@ pub(crate) fn register(m: &mut ModuleBuilder<'_>) {
     );
     m.derive_rule(
         PRRO_FISCAL_NUMBER,
-        engine::meta::derived::or_undecided(|ctx: &ReadCtx<'_>, s: &DeriveScope<'_>| {
+        // The number names the fiscal report: a stored Z-report keeps the one of its PRRO when the
+        // card of the store gets another.
+        engine::meta::derived::offers(|ctx: &ReadCtx<'_>, s: &DeriveScope<'_>| {
             let (Some(org), Some(store)) = (s.org, s.id("store")) else {
                 return Ok(None);
             };
