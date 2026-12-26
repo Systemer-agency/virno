@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests of site/build.py: `make site-check`."""
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -102,6 +103,20 @@ class Build(unittest.TestCase):
         before = self.build()["index.html"]
         (self.public / "js/site.js").write_text("y")
         self.assertNotEqual(before, self.build()["index.html"])
+
+
+class Website(unittest.TestCase):
+    """The pages as they are in site/public."""
+
+    def test_the_demo_is_in_both_menus_and_the_footer_of_every_page(self):
+        pages = sorted((Path(__file__).parent / "public").rglob("*.html"))
+        self.assertTrue(pages)
+        for page in pages:
+            text = page.read_text("utf-8")
+            with self.subTest(page=page.name):
+                for part, times in ((r"<header.*?</header>", 2), (r"<footer.*?</footer>", 1)):
+                    found = re.search(part, text, re.S)
+                    self.assertEqual(len(re.findall(r'href="[^"]*/demo/"', found[0])), times)
 
 
 if __name__ == "__main__":
