@@ -67,9 +67,14 @@ class AppShellHarness extends Harness {
   ButtonHarness get pinMenuButton =>
       byKey(ButtonHarness.kind, const Key('nav-pin'));
 
-  /// The logo of the strip of icons, which slides the menu out (`nav-expand`).
+  /// «☰» of the bar beside the strip of icons, which slides the whole menu out
+  /// (`nav-expand`).
   ButtonHarness get expandMenuButton =>
       byKey(ButtonHarness.kind, const Key('nav-expand'));
+
+  /// «Вийти» at the bottom of the strip of icons (`rail-logout`).
+  WidgetHarness get railLogout =>
+      byKey(WidgetHarness.kind, const Key('rail-logout'));
 
   /// The «☰» drawer with the side menu (`nav-drawer`).
   WidgetHarness get navDrawer =>
@@ -352,11 +357,21 @@ class SideNavigationHarness extends Harness {
   /// The mark under the selected entry.
   NavHighlightHarness get highlight => first(NavHighlightHarness.kind);
 
+  /// The sections with an entry under the logo.
+  List<String> get listed => [
+    for (final s in widgetAs<SideNavigation>().sections)
+      if (s.code != SideNavigation.homeCode) s.code,
+  ];
+
   /// The bounds of the mark of section [code]: where it is painted when the
   /// section is the selected one.
-  Rect fillRectOf(String code) => highlight.rectOf(
-    widgetAs<SideNavigation>().sections.indexWhere((s) => s.code == code),
-  );
+  Rect fillRectOf(String code) => code == SideNavigation.homeCode
+      ? _brandTab.rect
+      : highlight.rectOf(listed.indexOf(code));
+
+  /// The tab under the logo, painted while «Головне» is open.
+  WidgetHarness get _brandTab =>
+      byKey(WidgetHarness.kind, const Key('nav-brand-tab'));
 
   /// The bounds of the icon in the entry of section [code].
   Rect iconRectOf(String code) => tester.getRect(
@@ -415,6 +430,9 @@ class SideNavigationHarness extends Harness {
   /// lies under.
   String? get paintedSelectedKey {
     final mark = highlight.drawnRect;
+    final home = (_brandTab.element.widget as Material).color!.a > 0;
+    if (home && mark != null) return 'two marks';
+    if (home) return 'nav-${SideNavigation.homeCode}';
     if (mark == null) return null;
     for (final s in widgetAs<SideNavigation>().sections) {
       if (entryRectOf(s.code).contains(mark.center)) return 'nav-${s.code}';

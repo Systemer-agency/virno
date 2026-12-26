@@ -508,6 +508,7 @@ class AppMenuButton extends ConsumerWidget {
     this.color,
     this.holdsUser = true,
     this.holdsBase = false,
+    this.holdsMonths = false,
     this.hasPeriod = false,
     required this.onHelp,
     this.actions = const [],
@@ -522,11 +523,15 @@ class AppMenuButton extends ConsumerWidget {
   /// on a [phone]).
   final bool holdsBase;
 
+  /// «Попередній місяць» and «Наступний місяць» are menu items because the bar has
+  /// no room for the arrows of the period (always so on a [phone]).
+  final bool holdsMonths;
+
   /// The items of the user are here in a window without the side panel; `false`
   /// where the panel shows them at its foot (`UserChip`).
   final bool holdsUser;
 
-  /// The bar has a working period: its months are items on a [phone].
+  /// The bar has a working period: its months are items here if [holdsMonths].
   final bool hasPeriod;
   final VoidCallback onHelp;
 
@@ -571,8 +576,7 @@ class AppMenuButton extends ConsumerWidget {
   /// The value prefix of an organization item.
   static const _org = 'org:';
 
-  /// The items of a phone's menu the bar has no room for: the
-  /// organization and the months.
+  /// The items of a phone's menu the bar has no room for: the organizations.
   List<PopupMenuEntry<String>> _phoneItems(WidgetRef ref) {
     final orgs = ref.read(organizationsProvider).value ?? const [];
     final active = ref.read(activeOrganizationProvider).value;
@@ -592,6 +596,12 @@ class AppMenuButton extends ConsumerWidget {
           ),
         const PopupMenuDivider(),
       ],
+    ];
+  }
+
+  /// The months of a bar without the arrows of the period.
+  List<PopupMenuEntry<String>> _monthItems() {
+    return [
       if (hasPeriod) ...[
         PopupMenuItem<String>(
           key: const Key('app-menu-period-previous'),
@@ -753,6 +763,7 @@ class AppMenuButton extends ConsumerWidget {
               ),
               const PopupMenuDivider(),
               if (phone) ..._phoneItems(ref),
+              if (phone || holdsMonths) ..._monthItems(),
               ..._helpItems(context, ref, ref.read(currentBaseNameProvider)),
               if (phone) ..._actionItems(context),
               const PopupMenuDivider(),

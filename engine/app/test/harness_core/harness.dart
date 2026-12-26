@@ -52,7 +52,6 @@ export '../features/documents/document_form_page/document_panels/document_panels
 export '../features/documents/document_journal_page/document_journal_page_harness.dart';
 export '../features/auth/login_page/login_page_harness.dart';
 export '../features/auth/password_dialog/password_dialog_harness.dart';
-export '../features/program_updates/community_links_line/community_links_line_harness.dart';
 export '../features/program_updates/consent_page/consent_page_harness.dart';
 export '../features/program_updates/update_notice/update_notice_harness.dart';
 export '../features/sections/processor_page/processor_page_harness.dart';

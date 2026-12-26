@@ -1,7 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ds/ds.dart';
+import '../../../features/auth/auth_controller.dart';
 import '../../../features/auth/user_chip.dart';
+import '../nav_ink/nav_ink.dart';
 import '../top_bar/bar_parts.dart';
 
 /// The top of the side panel of a wide window, under the logo: whose books they
@@ -66,6 +71,57 @@ class SidePanelFoot extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The bottom of the strip of icons: «Вийти», in sight as an entry of the menu is.
+/// The other items of the user are in the `⋮` of the bar over the page. Nothing
+/// without a session (a server without users).
+class SidePanelExit extends ConsumerWidget {
+  const SidePanelExit({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+    if (user == null) return const SizedBox.shrink();
+    final colors = DsColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: colors.navDivider)),
+      ),
+      child: withSemanticsId(
+        'action:rail-logout',
+        Tooltip(
+          message: 'Вийти: ${user.name}',
+          child: Material(
+            type: MaterialType.transparency,
+            child: NavInk(
+              inkKey: const Key('rail-logout'),
+              onTap: () => unawaited(UserChip.logout(context, ref)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: SidePanelFoot.height,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(DsIcons.logOut, size: 20, color: colors.navForeground),
+                    Text(
+                      'Вийти',
+                      style: TextStyle(
+                        color: colors.navForeground,
+                        fontSize: DsFontSize.small,
+                        height: 1.05,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

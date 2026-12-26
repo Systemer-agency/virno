@@ -52,11 +52,19 @@ void main() {
       standardRpc(),
       window: const Size(1440, 900),
     );
-    final first = app.shell.sections.first;
     final nav = app.shell.sideNavigation;
+    final first = nav.listed.first;
     final before = nav.labelRectOf(first);
+    final logo = nav.logo.rect;
     await app.shell.holdAlt(longer);
-    expect(nav.keyTipOf(first), '1');
+    expect(nav.keyTipOf('main'), '1');
+    expect(nav.logo.rect, logo);
+    expect(nav.keyTipRectOf('main').overlaps(logo), isFalse);
+    expect(
+      nav.keyTipRectOf('main').overlaps(app.shell.pinMenuButton.rect),
+      isFalse,
+    );
+    expect(nav.keyTipOf(first), '2');
     expect(nav.labelRectOf(first), before);
     // A small box inside the entry, not a bar over its height (live 1440×900
     // showed the first build stretched to the whole entry).

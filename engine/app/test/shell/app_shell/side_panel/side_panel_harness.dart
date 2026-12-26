@@ -44,3 +44,23 @@ class SidePanelFootHarness extends Harness {
   StatusDotHarness get liveStatus =>
       byKey(StatusDotHarness.kind, const Key('live-status'));
 }
+
+/// `SidePanelExit`: «Вийти» at the bottom of the strip of icons.
+class SidePanelExitHarness extends Harness {
+  SidePanelExitHarness(super.tester, super.root, super.description);
+
+  static const kind = HarnessKind<SidePanelExitHarness>(
+    '«Вийти» смуги значків',
+    _isExit,
+    SidePanelExitHarness.new,
+  );
+
+  static bool _isExit(Widget w) => w is SidePanelExit;
+
+  /// The press area; absent without a session.
+  WidgetHarness get button =>
+      byKey(WidgetHarness.kind, const Key('rail-logout'));
+
+  /// «Вийти: Анна Коваль».
+  String? get tooltip => tooltipMessages.firstOrNull;
+}

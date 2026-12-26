@@ -178,6 +178,26 @@ abstract final class LeaveGuards {
     }();
   }
 
+  /// Asks every open form before the session ends («Вийти»): the dialogs over
+  /// the page, then the forms and the parts of the pages. The end of a session
+  /// takes the pages away without a navigation, so no `onExit` asks. `false` if
+  /// the user keeps editing.
+  static Future<bool> askAll() async {
+    asking.value++;
+    try {
+      if (!await _askDialogs()) return false;
+      for (final check in [
+        ..._checks.values,
+        for (final parts in _parts.values) ...parts,
+      ]) {
+        if (!await check()) return false;
+      }
+      return true;
+    } finally {
+      asking.value--;
+    }
+  }
+
   static void registerDialog(LeaveCheck check) => _dialogChecks.add(check);
 
   static void unregisterDialog(LeaveCheck check) => _dialogChecks.remove(check);
