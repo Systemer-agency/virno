@@ -107,6 +107,17 @@ abstract final class AppRoutes {
   static String loginPage({String? base, String? from, bool bases = false}) =>
       _uri(login, {'base': ?base, 'from': ?from, if (bases) 'bases': '1'});
 
+  /// The address that opens the login of the database called [name] in any
+  /// browser: what the administrator of a server open to the internet sends to
+  /// its people. [client] is the address of the program itself.
+  static String loginLink(Uri client, String name) => Uri(
+    scheme: client.scheme,
+    host: client.host,
+    port: client.hasPort ? client.port : null,
+    path: client.path.isEmpty ? '/' : client.path,
+    fragment: _uri(login, {'name': name}),
+  ).toString();
+
   /// The «Перший користувач» screen of database [base].
   static String firstUserPage({required String base, String? from}) =>
       _uri(firstUser, {'base': base, 'from': ?from});
