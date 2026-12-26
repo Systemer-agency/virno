@@ -533,4 +533,14 @@ Field.prototype.point = function (host) {
     });
     addEventListener('resize', function () { if (field && field.ok && s.offsetHeight && field.w !== cv.clientWidth) field.size(); });
   });
+  /* ---- демо: запис із програми грає, лише поки його видно; на телефоні його немає ---- */
+  document.querySelectorAll('[data-live]').forEach(function (f) {
+    var v = f.querySelector('video'), b = f.querySelector('[data-pause]'), seen = false;
+    var on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function show() { b.textContent = on ? 'Зупинити' : 'Відтворити'; }
+    function go() { if (on && seen) { var p = v.play(); if (p) p.catch(function (e) { if (e.name === 'NotAllowedError') { on = false; show(); } }); } else v.pause(); }
+    v.controls = false; b.hidden = false; show();
+    b.addEventListener('click', function () { on = !on; show(); go(); });
+    new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; go(); }, { threshold: .25 }).observe(v);
+  });
 })();

@@ -120,7 +120,7 @@ def check_links(files, public):
             ids[path] = set(found)
     broken = []
     for path in ids:
-        for link in re.findall(r'\s(?:href|src)="([^"]*)"', files[path]):
+        for link in re.findall(r'\s(?:href|src|poster)="([^"]*)"', files[path]):
             link = html.unescape(link)
             if re.match(r"(https?|tel|mailto):", link):
                 continue

@@ -997,3 +997,15 @@ main{display:block}
 #vybir .v-wrap>.d-say,#vybir .d-back{margin:32px 0}
 .d-say[hidden],.d-back[hidden]{display:none}
 .d-check:not(:empty){margin:32px 0}
+
+/* Демо на головній: запис із програми й по одному фрагменту на картку. */
+.dm{padding-bottom:var(--space-8)}
+.dm-w{border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--paper);box-shadow:0 28px 60px -28px rgb(23 32 26/.45)}
+.dm video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.dm figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding-top:12px}
+.dm .v-link{font-size:15px}
+.dm .v-link[hidden]{display:none}
+.pk-demo .pk-g h3+p{min-height:0}
+.pk-demo .dm-q{margin:14px 0 28px;font-size:19px;line-height:28px;font-weight:500}
+.dm-pic{display:block;width:100%;height:auto;max-width:430px;margin-top:36px;border:1px solid var(--line);border-top:2px solid var(--ink);background:var(--paper)}
+@media (max-width:767px){.dm{display:none}}

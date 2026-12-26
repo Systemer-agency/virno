@@ -118,6 +118,18 @@ class Website(unittest.TestCase):
                     found = re.search(part, text, re.S)
                     self.assertEqual(len(re.findall(r'href="[^"]*/demo/"', found[0])), times)
 
+    def test_the_home_page_shows_the_program_before_the_demo_is_opened(self):
+        text = (Path(__file__).parent / "public/index.html").read_text("utf-8")
+        demo = re.search(r'<section class="pk pk-demo" id="demo">.*?</section>', text, re.S)[0]
+        # It plays by itself, so it is silent, and it is downloaded only when seen (site.js).
+        video = re.search(r"<video ([^>]*)>", demo)[1]
+        for part in ("muted", "playsinline", 'preload="none"', 'poster="/img/', 'aria-label="'):
+            self.assertIn(part, video)
+        for company in ("trade", "fop", "it"):
+            with self.subTest(company=company):
+                self.assertIn(f'href="/demo/?company={company}"', demo)
+                self.assertRegex(demo, rf'<img [^>]*src="/img/demo-{company}\.webp"[^>]*alt="[^"]+"')
+
 
 if __name__ == "__main__":
     unittest.main()
