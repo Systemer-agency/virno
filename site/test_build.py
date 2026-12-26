@@ -108,15 +108,44 @@ class Build(unittest.TestCase):
 class Website(unittest.TestCase):
     """The pages as they are in site/public."""
 
-    def test_the_demo_is_in_both_menus_and_the_footer_of_every_page(self):
+    def test_the_demo_is_a_button_of_the_header_and_a_link_of_the_menu_and_the_footer(self):
         pages = sorted((Path(__file__).parent / "public").rglob("*.html"))
         self.assertTrue(pages)
         for page in pages:
             text = page.read_text("utf-8")
             with self.subTest(page=page.name):
-                for part, times in ((r"<header.*?</header>", 2), (r"<footer.*?</footer>", 1)):
+                for part, times in (
+                    (r"<header.*?</header>", 2),
+                    (r'<nav aria-label="Меню">.*?</nav>', 1),
+                    (r"<footer.*?</footer>", 1),
+                ):
                     found = re.search(part, text, re.S)
                     self.assertEqual(len(re.findall(r'href="[^"]*/demo/"', found[0])), times)
+                button = re.search(r"<header.*?(<a [^>]*v-demo[^>]*>)", text, re.S)[1]
+                self.assertIn("v-btn", button)
+                self.assertRegex(button, r'href="[^"]*/demo/"')
+
+    def test_the_film_of_the_home_page_is_as_long_as_its_scenes(self):
+        """Every scene of the window has its story and its button, and the height of the film fits them."""
+        public = Path(__file__).parent / "public"
+        text = (public / "index.html").read_text("utf-8")
+        film = re.search(r'<section class="film".*?</section>', text, re.S)[0]
+        scenes = len(re.findall(r'<div class="sc"', film))
+        self.assertEqual(len(re.findall(r'<article data-num="\d+">', film)), scenes)
+        self.assertEqual(re.findall(r'<li><button type="button" data-film="(\d)">', film), [str(i) for i in range(scenes)])
+        script = (public / "js/site.js").read_text("utf-8")
+        intro, step = map(float, re.search(r"INTRO = ([\d.]+), STEP = ([\d.]+)", script).groups())
+        height = re.search(r"\.film\{[^}]*height:(\d+)svh", (public / "css/site.css").read_text("utf-8"))[1]
+        self.assertEqual(int(height), round(100 * (1 + intro + step * scenes)))
+        # The demo is the main thing on the page: it follows within four screens, or by one press.
+        self.assertLessEqual(int(height), 400)
+        self.assertIn('href="#demo"', film)
+
+    def test_the_way_to_start_begins_with_the_demo_and_ends_with_the_commands(self):
+        text = (Path(__file__).parent / "public/pochaty/index.html").read_text("utf-8")
+        main = re.search(r"<main.*?</main>", text, re.S)[0]
+        order = [main.index(part) for part in ('href="/demo/"', "systemer.agency/meeting", 'href="/login#/login"', "<pre")]
+        self.assertEqual(order, sorted(order))
 
     def test_the_home_page_shows_the_program_before_the_demo_is_opened(self):
         text = (Path(__file__).parent / "public/index.html").read_text("utf-8")
