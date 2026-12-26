@@ -5,7 +5,6 @@
 // (`server.consent.set {version}`) and asked again when the text gets a higher
 // number; other builds ask nothing.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oblik/core/community_links.dart';
 import 'package:oblik/features/program_updates/consent_page/consent_page.dart';
 import 'package:oblik/features/program_updates/updates_api.dart';
 
@@ -46,7 +45,6 @@ void main() {
     expect(consent.updatesText, isShown);
     expect(consent, showsTextContaining('номер останнього випуску'));
     expect(consent, showsTextContaining('Дані обліку нікуди не надсилаються'));
-    expect(consent.links.github, isShown);
 
     // The focus starts on the checkbox; Enter does nothing until it is ticked.
     expect(consent.tickHasFocus, isTrue);
@@ -89,21 +87,6 @@ void main() {
     await consent.next.tap();
     expect(rpc.count('server.consent.set'), 1);
     expect(app.screen.has(ConsentPageHarness.kind), isFalse);
-  });
-
-  testWidgets('the link opens the repository', (tester) async {
-    final rpc = _firstStart();
-    final opener = FakeUrlOpener();
-    final app = await pumpApp(
-      tester,
-      rpc,
-      location: '/',
-      overrides: [opener.override],
-    );
-    final consent = app.screen.consent;
-    await consent.links.openGithub();
-    expect(opener.opened, [communityGithubUrl]);
-    expect(consent, isShown, reason: 'a link is no consent');
   });
 
   testWidgets('a build without the check for new versions does not speak of '

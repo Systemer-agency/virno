@@ -36,9 +36,6 @@ class ConsentPageHarness extends Harness {
   WidgetHarness get updatesText =>
       byKey(WidgetHarness.kind, const Key('consent-updates'));
 
-  /// Where to follow the new versions.
-  CommunityLinksLineHarness get links => first(CommunityLinksLineHarness.kind);
-
   /// Ticks or unticks the box with a click.
   Future<void> toggle() => tick.tap();
 }

@@ -31,7 +31,7 @@ void main() {
     final faults = <String>[];
     Rect? first;
     double? iconTop;
-    for (final code in shell.sections) {
+    for (final code in nav.listed) {
       if (finger) {
         await shell.revealSection(code);
         await shell.section(code).touch();
@@ -118,9 +118,35 @@ void main() {
       expect(nav.logo.markOnly, isFalse);
       expect(nav.logo.size.height, BrandLogo.panelHeight);
       // On one line with the icons of the sections.
-      final first = wide.shell.sections.first;
-      expect(nav.logo.rect.left, nav.iconRectOf(first).left);
+      expect(nav.logo.rect.left, nav.iconRectOf(nav.listed.first).left);
       expect(nav.logo.center.dy, closeTo(nav.brandBand.center.dy, 0.01));
+    },
+  );
+
+  testWidgets(
+    'the logo is the entry of «Головне»: on it the logo stands on the '
+    'tab of the open section, which reaches the page',
+    (tester) async {
+      for (final window in const [Size(1024, 768), Size(1440, 900)]) {
+        final app = await pumpApp(tester, standardRpc(), window: window);
+        final shell = app.shell;
+        final nav = shell.sideNavigation;
+        expect(shell.sections.first, 'main');
+        expect(nav.listed, isNot(contains('main')));
+        expect(nav.paintedSelectedKey, 'nav-main');
+        final tab = nav.fillRectOf('main');
+        final other = nav.fillRectOf(nav.listed.first);
+        expect(tab.left, other.left);
+        expect(tab.right, nav.rect.right);
+        expect(tab.contains(nav.logo.center), isTrue);
+
+        await shell.openSection('sales');
+        expect(app.location, '/section/sales');
+        expect(nav.paintedSelectedKey, 'nav-sales');
+        await shell.section('main').tap();
+        expect(app.location, '/');
+        expect(nav.paintedSelectedKey, 'nav-main');
+      }
     },
   );
 
@@ -138,7 +164,7 @@ void main() {
       window: const Size(1024, 768),
     );
     final nav = app.shell.sideNavigation;
-    final first = app.shell.sections.first;
+    final first = nav.listed.first;
     await app.shell.holdAlt(const Duration(milliseconds: 300));
     final tip = nav.keyTipRectOf(first);
     final icon = nav.iconRectOf(first);
