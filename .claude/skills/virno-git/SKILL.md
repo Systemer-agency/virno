@@ -50,7 +50,7 @@ description: Start any change in the virno repository - connect to GitHub, branc
 
 - CI (policy, rust, arch, flutter у шести частинах, build, audit, licenses) має бути повністю зеленим. Червоне — знайти причину й виправити.
 - Рецензенти — `.github/CODEOWNERS`.
-- **Зливає лише людина або на її пряме прохання**, одним комітом (squash):
+- **Зливає лише людина або на її пряме прохання**, одним комітом (squash); виняток — перенесення змін chekchek, його зливають merge-комітом (навичка `virno-upstream`):
 
   ```sh
   gh api -X PUT repos/Systemer-agency/virno/pulls/<N>/merge -f merge_method=squash
