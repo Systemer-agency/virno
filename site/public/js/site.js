@@ -263,7 +263,7 @@ Field.prototype.point = function (host) {
     var slots = function () {
       var st = win.style.transform; win.style.transform = 'none';
       var a = appEl.getBoundingClientRect(), s = stage.getBoundingClientRect(), e = parseFloat(getComputedStyle(appEl).fontSize); win.style.transform = st;
-      var side = getComputedStyle($('aside', appEl)).display !== 'none', x0 = a.left - s.left + (side ? 16.4 : 1.8) * e, x1 = a.right - s.left - 1.8 * e, y0 = a.top - s.top + 6 * e, y1 = a.bottom - s.top - 2 * e, o = [], cw = .66 * e, cols = side ? [.26, .5, .68, .84, 1] : [.42, .72, 1];
+      var side = getComputedStyle($('aside', appEl)).display !== 'none', x0 = a.left - s.left + (side ? 17 : 1.4) * e, x1 = a.right - s.left - 1.4 * e, y0 = a.top - s.top + 6 * e, y1 = a.bottom - s.top - 2 * e, o = [], cw = .66 * e, cols = side ? [.26, .5, .68, .84, 1] : [.42, .72, 1];
       for (var y = y0; y < y1; y += 2.15 * e) cols.forEach(function (c, ci) { var n = ci ? 8 : 14, r = x0 + (x1 - x0) * c; for (var i = 0; i < n; i++) { var x = r - (i + (i > 1) * .4 + (i > 4) * .4) * cw; if (x > x0) o.push([x, y, 1.12 * e]); } });
       return o;
     };
@@ -271,7 +271,7 @@ Field.prototype.point = function (host) {
       if (i === cur) return; film.style.setProperty('--dir', i > cur ? 1 : -1); cur = i;
       film.classList.toggle('in', i >= 0); film.dataset.scene = i; win.classList.toggle('blank', i < 0);
       arts.forEach(function (a, k) { a.classList.toggle('on', k === i); });
-      var want = i < 0 ? 0 : [12, 12, 14, 30, 30, 30, 21][i]; $$('.num span', film).forEach(function (s) { var on = +s.dataset.num === want; if (s.classList.contains('on') !== on) { s.classList.toggle('was', !on && true); if (on) { s.classList.remove('was'); void s.offsetWidth; } s.classList.toggle('on', on); } });
+      var want = i < 0 ? 0 : [12, 12, 27, 30, 30, 30, 21][i]; $$('.num span', film).forEach(function (s) { var on = +s.dataset.num === want; if (s.classList.contains('on') !== on) { s.classList.toggle('was', !on && true); if (on) { s.classList.remove('was'); void s.offsetWidth; } s.classList.toggle('on', on); } });
       scenes.forEach(function (s, k) { s.classList.toggle('on', k === i); if (k === i) { menu.forEach(function (p) { p.classList.toggle('on', p.dataset.m === s.dataset.m); }); roll(s); } });
       days.forEach(function (d, k) { d.classList.toggle('done', k <= i); d.classList.toggle('now', k === i); if (k === i) $('button', d).setAttribute('aria-current', 'step'); else $('button', d).removeAttribute('aria-current'); });
     };
