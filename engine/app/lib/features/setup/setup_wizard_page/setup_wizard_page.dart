@@ -494,7 +494,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
   /// show each line twice.
   List<String> get _serverErrorsToShow {
     final shown = switch (_step) {
-      SetupStep.balances || SetupStep.summary => _previewErrorLines.toSet(),
+      SetupStep.balances ||
+      SetupStep.summary => {for (final l in _previewErrorLines) l.text},
       _ => const <String>{},
     };
     return [
@@ -505,13 +506,13 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
 
   /// The lines of the rejection or failure of the preview of the draft as it is
   /// now, with the step and the row each field error belongs to
-  /// ([setupErrorLines]).
-  List<String> get _previewErrorLines {
+  /// ([setupErrorEntries]).
+  List<SetupErrorLine> get _previewErrorLines {
     if (!_previewFresh) return const [];
     return [
-      ?_previewFailure,
+      if (_previewFailure case final failure?) (text: failure, path: null),
       if (_previewRefusal case final e?)
-        ...setupErrorLines(e.message, [
+        ...setupErrorEntries(e.message, [
           for (final m in ValidationErrors.of(e).all)
             (field: m.fieldPath, message: m.message),
         ], d),
@@ -870,7 +871,11 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
   /// itself (the band of 00, always for the current draft), so it is not also
   /// kept under the step. A line kept there would go stale once the field is
   /// changed («Вкажіть ЄСВ…» would stay under «ЄСВ 30 000,00 більший…»).
-  void _showRefusal(RpcException e, {bool preview = false}) {
+  ///
+  /// [at] is the draft path of the error whose line the user opened
+  /// ([_previewErrorTexts]): the wizard goes to its field, not to that of the
+  /// first error.
+  void _showRefusal(RpcException e, {bool preview = false, String? at}) {
     final errors = ValidationErrors.of(e).all;
     setState(() {
       _serverErrors = e.code == RpcErrorCode.methodNotFound
@@ -887,18 +892,50 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
         for (final m in errors) (setupFieldOfPath(m.fieldPath, d), m),
       ];
       _fieldErrors = {for (final (ref, m) in refs) ?ref?.field: m.message};
-      final first = refs
-          .map((r) => r.$1?.step)
-          .whereType<SetupStep>()
-          .firstOrNull;
-      final at = first == null ? -1 : _steps.indexOf(first);
-      if (e.isValidation && at >= 0) _index = at;
+      final first = at == null
+          ? refs.map((r) => r.$1?.step).whereType<SetupStep>().firstOrNull
+          : setupStepOfPath(at, d);
+      final step = first == null ? -1 : _steps.indexOf(first);
+      if (e.isValidation && step >= 0) _index = step;
       if (preview &&
           (_step == SetupStep.balances || _step == SetupStep.summary)) {
         _serverErrors = const [];
       }
     });
-    _focusErrors();
+    _focusErrors(only: setupFieldOfPath(at, d)?.field);
+  }
+
+  /// The lines of the refusal of `setup.preview`: a line about a field is a
+  /// link to it (Tab and Enter, or a click), which opens its step, its tab of
+  /// «Залишки» and the field itself. The lines stand under every tab, so
+  /// otherwise the error of a row of «Гроші» would be read on «Дохід з початку
+  /// року» with no way to it.
+  List<Widget> _previewErrorTexts(List<SetupErrorLine> lines) {
+    final color = Theme.of(context).colorScheme.error;
+    return [
+      for (final (i, l) in lines.indexed)
+        if ((l.path, _previewRefusal) case (final path?, final refusal?)
+            when setupStepOfPath(path, d) != SetupStep.summary)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: keyedAction(
+              TextButton(
+                key: Key('setup-open-error-$i'),
+                onPressed: () => _showRefusal(refusal, preview: true, at: path),
+                child: Text(
+                  l.text,
+                  style: TextStyle(
+                    color: color,
+                    decoration: TextDecoration.underline,
+                    decorationColor: color,
+                  ),
+                ),
+              ),
+            ),
+          )
+        else
+          Text(l.text, style: TextStyle(color: color)),
+    ];
   }
 
   /// After `org.create` rejects the draft, focus is placed at once (otherwise
@@ -908,15 +945,16 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
   /// in the wrong field of the row (otherwise a customer's country error would
   /// open «Гроші»). Otherwise the first field of the step with an error, in Tab
   /// order, gets focus; an error that names no field of the step leaves focus
-  /// in its first field.
-  void _focusErrors() {
+  /// in its first field. With [only], the field of that key is the one.
+  void _focusErrors({String? only}) {
     final step = _index;
+    final wrong = only == null ? _fieldErrors.keys.toList() : [only];
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _index != step) return;
       final tables = _tablesKey.currentState;
       tables?.revealErrors(_fieldErrors);
       // The tab of the first row of «Залишки» with an error.
-      final tab = _fieldErrors.keys
+      final tab = wrong
           .map((k) => balanceTabOfField(k, d))
           .nonNulls
           .firstOrNull;
@@ -931,9 +969,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
       void focusField(Duration _) {
         if (!mounted || _index != step) return;
         final node = _fieldNode(
-          (name, path) =>
-              _fieldErrors.containsKey(name) ||
-              (path != null && _fieldErrors.containsKey(path)),
+          (name, path) => wrong.contains(name) || wrong.contains(path),
         );
         if (node != null) {
           node.requestFocus();

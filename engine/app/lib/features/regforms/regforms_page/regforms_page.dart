@@ -106,9 +106,14 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
   ({RegForm form, RegPeriod period, String? docId, String? docLabel})? _open;
   bool _restored = false;
 
-  /// [RegformsPage.initialState] for the package opened from the address;
-  /// dropped once another package is chosen.
-  RegformDocState? _restoredState;
+  /// What the accountant set in the open package. The page keeps it, because
+  /// the journal takes the place of the package; another package starts anew.
+  /// For the package of the address it begins with [RegformsPage.initialState].
+  RegPackageChoice _choice = RegPackageChoice();
+
+  /// Keeps the open package (its state, parameters, tab and what is typed) when
+  /// the window crosses the width at which the grid is shown beside it.
+  final _packageKey = GlobalKey();
 
   @override
   void initState() {
@@ -128,13 +133,22 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
     } else if (widget.initialDocId case final doc?) {
       _open = (form: form, period: period, docId: doc, docLabel: null);
     }
-    if (_open != null) _restoredState = widget.initialState;
+    if (_open != null) _choice = RegPackageChoice(state: widget.initialState);
   }
 
+  /// Shows the package of [form] for [period]; the one already open keeps what
+  /// the accountant set in it.
   void _select(RegForm form, RegPeriod period, {String? docId, String? doc}) {
+    final open = _open;
+    final same =
+        open != null &&
+        open.form.code == form.code &&
+        open.period.wire == period.wire &&
+        open.docId == docId;
     setState(() {
+      _journal = false;
+      if (!same) _choice = RegPackageChoice();
       _open = (form: form, period: period, docId: docId, docLabel: doc);
-      _restoredState = null;
     });
   }
 
@@ -332,16 +346,12 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
             final form = forms.where((f) => f.code == s.form).firstOrNull;
             final period = s.regPeriod;
             if (form == null || period == null) return;
-            setState(() {
-              _journal = false;
-              _restoredState = null;
-              _open = (
-                form: form,
-                period: period,
-                docId: s.docId,
-                docLabel: s.docId == null ? null : s.fileName,
-              );
-            });
+            _select(
+              form,
+              period,
+              docId: s.docId,
+              doc: s.docId == null ? null : s.fileName,
+            );
           },
         ),
       );
@@ -425,34 +435,36 @@ class _RegformsPageState extends ConsumerState<RegformsPage> {
       period: open.period,
       docId: open.docId,
       docLabel: open.docLabel,
-      initialState: _restoredState,
+      choice: _choice,
       forms: forms,
       onClose: () => setState(() => _open = null),
       onExported: () => _refreshJournal(org.id!),
     );
     // The period's filing state above its package, with the accountant's mark
     // (a mark set in the calendar is shown and can be removed here too).
-    final panel = filing == null
-        ? package
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              RegFilingStrip(
-                key: ValueKey('filing/${open.form.code}/${open.period.wire}'),
-                org: org.id!,
-                filing: filing,
-                // The package is rebuilt too: its document kind («звітний»,
-                // «звітний новий», «уточнюючий») follows the period's filing,
-                // and the server refuses to export a package built before the
-                // mark changed.
-                onChanged: () {
-                  ref.invalidate(regBuildProvider);
-                  _refreshJournal(org.id!);
-                },
-              ),
-              Expanded(child: package),
-            ],
-          );
+    final panel = KeyedSubtree(
+      key: _packageKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (filing != null)
+            RegFilingStrip(
+              key: ValueKey('filing/${open.form.code}/${open.period.wire}'),
+              org: org.id!,
+              filing: filing,
+              // The package is rebuilt too: its document kind («звітний»,
+              // «звітний новий», «уточнюючий») follows the period's filing,
+              // and the server refuses to export a package built before the
+              // mark changed.
+              onChanged: () {
+                ref.invalidate(regBuildProvider);
+                _refreshJournal(org.id!);
+              },
+            ),
+          Expanded(child: package),
+        ],
+      ),
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < 1100) return panel;

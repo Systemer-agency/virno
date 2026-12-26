@@ -2,7 +2,7 @@
   "openrpc": "1.4.1",
   "info": {
     "title": "chekchek — JSON-RPC API",
-    "version": "0.24.0",
+    "version": "0.24.1",
     "description": "Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.\n\nЗ чого почати: api.overview — поняття, конвенції, модулі й рецепти (кілька КБ); далі api.module {code}, api.method {name}, api.schema {ref}, api.search {query}, api.guide {topic}. Параметри — завжди об'єкт з іменованими полями; суми — рядки «1200.50»; дати — «РРРР-ММ-ДД»; тексти — українською."
   },
   "servers": [
@@ -3806,7 +3806,7 @@
               "system": {
                 "name": "chekchek",
                 "summary": "Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.",
-                "version": "0.24.0",
+                "version": "0.24.1",
                 "openrpc": "1.4.1",
                 "transport": "…"
               },
@@ -8772,7 +8772,7 @@
               "name": "context",
               "value": {
                 "route": "/documents",
-                "appVersion": "0.24.0"
+                "appVersion": "0.24.1"
               }
             }
           ],
@@ -20930,7 +20930,7 @@
                 {
                   "code": "engine",
                   "label": "Ядро",
-                  "version": "0.24.0"
+                  "version": "0.24.1"
                 }
               ]
             }
@@ -23952,7 +23952,7 @@
                 "module": {
                   "code": "engine",
                   "label": "Ядро",
-                  "version": "0.24.0"
+                  "version": "0.24.1"
                 }
               }
             ]
@@ -57744,7 +57744,7 @@
                   "cDocType": 1,
                   "cDocCnt": 1,
                   "state": "NEW",
-                  "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"S0220104.xsd\"><DECLARHEAD><TIN>38710018</TIN><C_DOC>S02</C_DOC><C_DOC_SUB>201</C_DOC_SUB><C_DOC_VER>04</C_DOC_VER><C_DOC_TYPE>1</C_DOC_TYPE><C_DOC_CNT>1</C_DOC_CNT><C_REG>80</C_REG><C_RAJ>007</C_RAJ><PERIOD_MONTH>10</PERIOD_MONTH><PERIOD_TYPE>1</PERIOD_TYPE><PERIOD_YEAR>2026</PERIOD_YEAR><D_FILL>20112026</D_FILL><SOFTWARE>chekchek 0.24.0</SOFTWARE></DECLARHEAD><DECLARBODY><FIRM_EDRPOU>38710018</FIRM_EDRPOU><FIRM_NAME>ТОВ «Тестова організація»</FIRM_NAME><OBL>80</OBL><RAY>007</RAY><A2010_1>15.4</A2010_1><A2020_1>0.0</A2020_1><A2030_1>1</A2030_1><A2040_1>0.0</A2040_1><A2050_1>0.0</A2050_1><KATOTTG_FACT>80000000000719633</KATOTTG_FACT><YY>2026</YY><MY_DATE>листопада</MY_DATE></DECLARBODY></DECLAR>"
+                  "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"S0220104.xsd\"><DECLARHEAD><TIN>38710018</TIN><C_DOC>S02</C_DOC><C_DOC_SUB>201</C_DOC_SUB><C_DOC_VER>04</C_DOC_VER><C_DOC_TYPE>1</C_DOC_TYPE><C_DOC_CNT>1</C_DOC_CNT><C_REG>80</C_REG><C_RAJ>007</C_RAJ><PERIOD_MONTH>10</PERIOD_MONTH><PERIOD_TYPE>1</PERIOD_TYPE><PERIOD_YEAR>2026</PERIOD_YEAR><D_FILL>20112026</D_FILL><SOFTWARE>chekchek 0.24.1</SOFTWARE></DECLARHEAD><DECLARBODY><FIRM_EDRPOU>38710018</FIRM_EDRPOU><FIRM_NAME>ТОВ «Тестова організація»</FIRM_NAME><OBL>80</OBL><RAY>007</RAY><A2010_1>15.4</A2010_1><A2020_1>0.0</A2020_1><A2030_1>1</A2030_1><A2040_1>0.0</A2040_1><A2050_1>0.0</A2050_1><KATOTTG_FACT>80000000000719633</KATOTTG_FACT><YY>2026</YY><MY_DATE>листопада</MY_DATE></DECLARBODY></DECLAR>"
                 }
               ],
               "packageId": "$id5",
@@ -58959,7 +58959,7 @@
                   "cDocType": 0,
                   "cDocCnt": 2,
                   "state": "ORIGINAL",
-                  "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"J1201016.xsd\"><DECLARHEAD><TIN>38710018</TIN><C_DOC>J12</C_DOC><C_DOC_SUB>010</C_DOC_SUB><C_DOC_VER>16</C_DOC_VER><C_DOC_TYPE>0</C_DOC_TYPE><C_DOC_CNT>2</C_DOC_CNT><C_REG>26</C_REG><C_RAJ>50</C_RAJ><PERIOD_MONTH>3</PERIOD_MONTH><PERIOD_TYPE>1</PERIOD_TYPE><PERIOD_YEAR>2026</PERIOD_YEAR><C_STI_ORIG>2650</C_STI_ORIG><C_DOC_STAN>1</C_DOC_STAN><D_FILL>10042026</D_FILL><SOFTWARE>chekchek 0.24.0</SOFTWARE></DECLARHEAD><DECLARBODY><HFILL>06032026</HFILL><HNUM>2</HNUM><HNAMESEL>ТОВ «Тестова організація»</HNAMESEL><HNAMEBUY>ТОВ «Покупець»</HNAMEBUY><HKSEL>387100180126</HKSEL><HTINSEL>38710018</HTINSEL><HKS>1</HKS><HKBUY>410000070001</HKBUY><HTINBUY>41000007</HTINBUY><HKB>1</HKB><R04G11>3000.00</R04G11><R01G8>3000.00</R01G8><RXXXXG3S ROWNUM=\"1\">Товар</RXXXXG3S><RXXXXG4 ROWNUM=\"1\">1701</RXXXXG4><RXXXXG4S ROWNUM=\"1\">шт</RXXXXG4S><RXXXXG105_2S ROWNUM=\"1\">2009</RXXXXG105_2S><RXXXXG008 ROWNUM=\"1\">902</RXXXXG008><RXXXXG010 ROWNUM=\"1\">3000.00</RXXXXG010><HBOS>Іван ПЕТРЕНКО</HBOS><HKBOS>1234567890</HKBOS></DECLARBODY></DECLAR>",
+                  "xml": "<?xml version=\"1.0\" encoding=\"windows-1251\"?><DECLAR xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"J1201016.xsd\"><DECLARHEAD><TIN>38710018</TIN><C_DOC>J12</C_DOC><C_DOC_SUB>010</C_DOC_SUB><C_DOC_VER>16</C_DOC_VER><C_DOC_TYPE>0</C_DOC_TYPE><C_DOC_CNT>2</C_DOC_CNT><C_REG>26</C_REG><C_RAJ>50</C_RAJ><PERIOD_MONTH>3</PERIOD_MONTH><PERIOD_TYPE>1</PERIOD_TYPE><PERIOD_YEAR>2026</PERIOD_YEAR><C_STI_ORIG>2650</C_STI_ORIG><C_DOC_STAN>1</C_DOC_STAN><D_FILL>10042026</D_FILL><SOFTWARE>chekchek 0.24.1</SOFTWARE></DECLARHEAD><DECLARBODY><HFILL>06032026</HFILL><HNUM>2</HNUM><HNAMESEL>ТОВ «Тестова організація»</HNAMESEL><HNAMEBUY>ТОВ «Покупець»</HNAMEBUY><HKSEL>387100180126</HKSEL><HTINSEL>38710018</HTINSEL><HKS>1</HKS><HKBUY>410000070001</HKBUY><HTINBUY>41000007</HTINBUY><HKB>1</HKB><R04G11>3000.00</R04G11><R01G8>3000.00</R01G8><RXXXXG3S ROWNUM=\"1\">Товар</RXXXXG3S><RXXXXG4 ROWNUM=\"1\">1701</RXXXXG4><RXXXXG4S ROWNUM=\"1\">шт</RXXXXG4S><RXXXXG105_2S ROWNUM=\"1\">2009</RXXXXG105_2S><RXXXXG008 ROWNUM=\"1\">902</RXXXXG008><RXXXXG010 ROWNUM=\"1\">3000.00</RXXXXG010><HBOS>Іван ПЕТРЕНКО</HBOS><HKBOS>1234567890</HKBOS></DECLARBODY></DECLAR>",
                   "data": {
                     "code": "J1201016",
                     "values": {
@@ -64861,7 +64861,7 @@
               "openrpc": "1.4.1",
               "info": {
                 "title": "chekchek — JSON-RPC API",
-                "version": "0.24.0",
+                "version": "0.24.1",
                 "description": "Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.\n\nЗ чого почати: api.overview — поняття, конвенції, модулі й рецепти (кілька КБ); далі api.module {code}, api.method {name}, api.schema {ref}, api.search {query}, api.guide {topic}. Параметри — завжди об'єкт з іменованими полями; суми — рядки «1200.50»; дати — «РРРР-ММ-ДД»; тексти — українською."
               },
               "servers": [
@@ -66192,7 +66192,7 @@
             "name": "result",
             "value": {
               "status": "WAITING",
-              "currentVersion": "0.24.0",
+              "currentVersion": "0.24.1",
               "postponed": false,
               "mayChange": true
             }
@@ -73071,7 +73071,7 @@
           "result": {
             "name": "result",
             "value": {
-              "version": "0.24.0",
+              "version": "0.24.1",
               "dbPath": ":memory:",
               "modules": [
                 {
@@ -86356,6 +86356,13 @@
             "description": "A blank field is filled in if exactly one value satisfies the strict conditions.",
             "type": "boolean"
           },
+          "blankText": {
+            "description": "The error of the required field left blank, instead of «Не заповнено поле «…»».",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "skipOnTab": {
             "description": "Tab skips the column (computed amounts of a row). Display only.",
             "type": "boolean"
@@ -87413,6 +87420,10 @@
                 "type": "null"
               }
             ]
+          },
+          "skipsBlankRows": {
+            "description": "Rows left blank at the end of the table are not stored, and are not an error.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -180401,7 +180412,7 @@
       }
     ]
   },
-  "x-apiHash": "sha256:5130f5458f0c2ade",
+  "x-apiHash": "sha256:e34da6d048be120b",
   "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
   "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
 }

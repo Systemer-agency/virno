@@ -689,7 +689,7 @@
 
 ```json
 {}
-→ {"system":{"name":"chekchek","summary":"Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.","version":"0.24.0","openrpc":"1.4.1","transport":"…"},"concepts":["…","…","…"],"conventions":["…","…","…"],"errors":["…","…","…"],"modules":["…","…","…"],"namespaces":["…","…","…"],"start":["api.guide — усі рецепти типових завдань (readOnly — лише читає); api.guide {topic} — кроки","api.search {query} — методи, документи, довідники, звіти","api.module {code} — модуль; {code: \"ns.<простір>\"}…
+→ {"system":{"name":"chekchek","summary":"Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.","version":"0.24.1","openrpc":"1.4.1","transport":"…"},"concepts":["…","…","…"],"conventions":["…","…","…"],"errors":["…","…","…"],"modules":["…","…","…"],"namespaces":["…","…","…"],"start":["api.guide — усі рецепти типових завдань (readOnly — лише читає); api.guide {topic} — кроки","api.search {query} — методи, документи, довідники, звіти","api.module {code} — модуль; {code: \"ns.<простір>\"}…
 ```
 
 ### api.prompt
@@ -2030,7 +2030,7 @@
 
 ```json
 {"id":"$rent"}
-→ {"gl":[{"lineNo":1,"source":"primary","sourceLabel":"Документ","date":"2026-03-31","dr":"92","dr$":"Адміністративні витрати","drSub":[],"drSub$":[],"cr":"685","cr$":"Розрахунки з іншими кредиторами","crSub":["$landlord"],"crSub$":["ТОВ «Орендодавець»"],"amount":"300.00","content":""}],"glTotal":{"amount":"300.00"},"registers":[],"authors":[{"code":"engine","label":"Ядро","version":"0.24.0"}]}
+→ {"gl":[{"lineNo":1,"source":"primary","sourceLabel":"Документ","date":"2026-03-31","dr":"92","dr$":"Адміністративні витрати","drSub":[],"drSub$":[],"cr":"685","cr$":"Розрахунки з іншими кредиторами","crSub":["$landlord"],"crSub$":["ТОВ «Орендодавець»"],"amount":"300.00","content":""}],"glTotal":{"amount":"300.00"},"registers":[],"authors":[{"code":"engine","label":"Ядро","version":"0.24.1"}]}
 ```
 
 ### doc.new
@@ -2356,7 +2356,7 @@
 
 ```json
 {"id":"$opening_balance:ВЗ-000001:2025-12-31"}
-→ [{"version":1,"action":"POST","actionLabel":"Проведено","status":"POSTED","changedAt":"2026-01-15T10:00:00Z","user":{"id":"$user:Система","name":"Система"},"contentChanged":true,"module":{"code":"engine","label":"Ядро","version":"0.24.0"}}]
+→ [{"version":1,"action":"POST","actionLabel":"Проведено","status":"POSTED","changedAt":"2026-01-15T10:00:00Z","user":{"id":"$user:Система","name":"Система"},"contentChanged":true,"module":{"code":"engine","label":"Ядро","version":"0.24.1"}}]
 ```
 
 ### doc.version.restore
@@ -4343,7 +4343,7 @@
 
 ```json
 {}
-→ {"openrpc":"1.4.1","info":{"title":"chekchek — JSON-RPC API","version":"0.24.0","description":"Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.\n\nЗ чого почати: api.overview — поняття, конвенції, модулі й рецепти (кілька КБ); далі api.module {code}, api.method {name}, api.schema {ref}, api.search {query}, api.guide {topic}. Параметри — завжди об'єкт з іменованими полями; суми — рядки «1200.50»; дати — «РРРР-ММ-ДД»; тексти — українською."},"servers":["…"],"methods":["…","…","…"],"…
+→ {"openrpc":"1.4.1","info":{"title":"chekchek — JSON-RPC API","version":"0.24.1","description":"Бухгалтерський і податковий облік за законодавством України (заміна BAS/1С): документи з проводками, ПДВ, зарплата, ОЗ, закриття періодів, звітність і XML для ДПС.\n\nЗ чого почати: api.overview — поняття, конвенції, модулі й рецепти (кілька КБ); далі api.module {code}, api.method {name}, api.schema {ref}, api.search {query}, api.guide {topic}. Параметри — завжди об'єкт з іменованими полями; суми — рядки «1200.50»; дати — «РРРР-ММ-ДД»; тексти — українською."},"servers":["…"],"methods":["…","…","…"],"…
 ```
 
 ### settings.list
@@ -4645,7 +4645,7 @@
 
 ```json
 {}
-→ {"version":"0.24.0","dbPath":":memory:","modules":[{"code":"engine","label":"Ядро","reportGroup":"Бухгалтерський облік"},{"code":"print","label":"Друковані форми","reportGroup":"Друковані форми"},{"code":"regforms","label":"Регламентована звітність","reportGroup":"Регламентована звітність"}],"today":"2027-01-15"}
+→ {"version":"0.24.1","dbPath":":memory:","modules":[{"code":"engine","label":"Ядро","reportGroup":"Бухгалтерський облік"},{"code":"print","label":"Друковані форми","reportGroup":"Друковані форми"},{"code":"regforms","label":"Регламентована звітність","reportGroup":"Регламентована звітність"}],"today":"2027-01-15"}
 ```
 
 ### system.reset

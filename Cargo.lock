@@ -528,7 +528,7 @@ dependencies = [
 
 [[package]]
 name = "channel"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
@@ -1058,7 +1058,7 @@ dependencies = [
 
 [[package]]
 name = "edition-community"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -1122,7 +1122,7 @@ dependencies = [
 
 [[package]]
 name = "engine"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "argon2",
  "base64 0.22.1",
@@ -1157,7 +1157,7 @@ dependencies = [
 
 [[package]]
 name = "engine-macros"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1166,7 +1166,7 @@ dependencies = [
 
 [[package]]
 name = "engine-seal"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "engine",
  "rusqlite",
@@ -2263,7 +2263,7 @@ dependencies = [
 
 [[package]]
 name = "kernel"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "jiff",
@@ -2629,7 +2629,7 @@ dependencies = [
 
 [[package]]
 name = "mod-assets"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2652,7 +2652,7 @@ dependencies = [
 
 [[package]]
 name = "mod-cash"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2678,7 +2678,7 @@ dependencies = [
 
 [[package]]
 name = "mod-closing"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2699,7 +2699,7 @@ dependencies = [
 
 [[package]]
 name = "mod-consignment"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2714,7 +2714,7 @@ dependencies = [
 
 [[package]]
 name = "mod-demo"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2728,7 +2728,7 @@ dependencies = [
 
 [[package]]
 name = "mod-finance"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2751,7 +2751,7 @@ dependencies = [
 
 [[package]]
 name = "mod-fop"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2775,7 +2775,7 @@ dependencies = [
 
 [[package]]
 name = "mod-fuel"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2796,7 +2796,7 @@ dependencies = [
 
 [[package]]
 name = "mod-inventory"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2819,7 +2819,7 @@ dependencies = [
 
 [[package]]
 name = "mod-localtax"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2841,7 +2841,7 @@ dependencies = [
 
 [[package]]
 name = "mod-migration"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2868,7 +2868,7 @@ dependencies = [
 
 [[package]]
 name = "mod-payroll"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2894,7 +2894,7 @@ dependencies = [
 
 [[package]]
 name = "mod-production"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2918,7 +2918,7 @@ dependencies = [
 
 [[package]]
 name = "mod-retail"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2942,7 +2942,7 @@ dependencies = [
 
 [[package]]
 name = "mod-statements"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -2963,7 +2963,7 @@ dependencies = [
 
 [[package]]
 name = "mod-template"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "engine",
  "kernel",
@@ -2977,7 +2977,7 @@ dependencies = [
 
 [[package]]
 name = "mod-trade"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -3000,7 +3000,7 @@ dependencies = [
 
 [[package]]
 name = "mod-vat"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3027,7 +3027,7 @@ dependencies = [
 
 [[package]]
 name = "module-host"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "engine",
@@ -3039,7 +3039,7 @@ dependencies = [
 
 [[package]]
 name = "module-sdk"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "chrono",
  "kernel",
@@ -3511,7 +3511,7 @@ dependencies = [
 
 [[package]]
 name = "print"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3851,7 +3851,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "regforms"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3937,7 +3937,7 @@ dependencies = [
 
 [[package]]
 name = "rpc-kit"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "indexmap",
  "livr",
@@ -4165,7 +4165,7 @@ dependencies = [
 
 [[package]]
 name = "sample-module"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "module-sdk",
  "serde",
@@ -4324,7 +4324,7 @@ dependencies = [
 
 [[package]]
 name = "server"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -4533,7 +4533,7 @@ dependencies = [
 
 [[package]]
 name = "store"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "rusqlite",
  "tempfile",
@@ -5425,7 +5425,7 @@ dependencies = [
 
 [[package]]
 name = "uk-words"
-version = "0.24.0"
+version = "0.24.1"
 
 [[package]]
 name = "unarray"
@@ -6146,7 +6146,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "0.24.0"
+version = "0.24.1"
 dependencies = [
  "serde_json",
  "toml 1.2.3+spec-1.1.0",

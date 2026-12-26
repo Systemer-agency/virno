@@ -477,6 +477,72 @@ void main() {
       expect(validateDocument(bare, saleDoc(amount: 'x'), post: true), isEmpty);
     });
 
+    test('a table that does not store blank rows: those at its end are not '
+        'checked, and a blank required cell says what it asks for', () {
+      final json = {
+        'code': 'opening_balance',
+        'label': 'Введення залишків',
+        'labelPlural': 'Введення залишків',
+        'tables': [
+          {
+            'name': 'goods',
+            'label': 'Грошові кошти',
+            'skipsBlankRows': true,
+            'fields': [
+              {
+                'name': 'qty',
+                'label': 'Сума, грн',
+                'kind': 'AMOUNT',
+                'required': true,
+                'blankText': 'вкажіть суму або 0, якщо залишку немає',
+              },
+              {'name': 'price', 'label': 'Каса', 'kind': 'STRING'},
+            ],
+          },
+        ],
+        'livr': {
+          'post': {
+            'tables': {
+              'nested_object': {
+                'goods': {
+                  'list_of_objects': {
+                    'qty': ['required', 'amount'],
+                  },
+                },
+              },
+            },
+          },
+        },
+      };
+      List<String> errors(List<Map<String, Object?>> rows) => [
+        for (final m in validateDocument(
+          DocumentTypeMeta.fromJson(json),
+          saleDoc(goods: rows),
+          post: true,
+        ))
+          '${m.field}: ${m.message}',
+      ];
+      expect(
+        errors([
+          {'qty': '0'},
+          {'qty': null, 'price': ''},
+        ]),
+        isEmpty,
+      );
+      expect(
+        errors([
+          {},
+          {'price': 'Основна'},
+          {},
+        ]),
+        [
+          for (final i in [0, 1])
+            'goods[$i].qty: Грошові кошти, рядок ${i + 1}: вкажіть суму або 0, '
+                'якщо залишку немає',
+        ],
+      );
+    });
+
     test('catalog element: name and required data, groups formats only', () {
       final meta = CatalogTypeMeta.fromJson({
         'code': 'counterparty',

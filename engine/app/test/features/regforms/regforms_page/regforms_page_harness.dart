@@ -49,6 +49,10 @@ class RegformsPageHarness extends Harness {
 
   Future<void> filterModule(String module) => moduleTab(module).tap();
 
+  /// «Форми» / «Журнал подань».
+  AppSegmentedHarness get view =>
+      byKey(AppSegmentedHarness.kind, const Key('regforms-view'));
+
   /// «‹» of the year switcher.
   Future<void> previousYear() => button(const Key('regforms-year-prev')).tap();
 
@@ -162,6 +166,13 @@ class RegPackagePanelHarness extends Harness {
       byKey(AppSegmentedHarness.kind, const Key('regforms-state'));
 
   Future<void> chooseState(String label) => stateSwitch.select(label);
+
+  /// The parameter [name] of the form (`RegForm.params`).
+  FieldHarness param(String name) => field(name);
+
+  /// The tabs of the built package: «Показники», «Перевірка», «XML».
+  AppTabBarHarness get tabs =>
+      byKey(AppTabBarHarness.kind, const Key('regforms-tabs'));
 
   /// The note «уже вивантажено — подайте звітний новий».
   WidgetHarness get filedNote =>

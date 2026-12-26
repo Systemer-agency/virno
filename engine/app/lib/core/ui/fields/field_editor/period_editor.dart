@@ -24,6 +24,10 @@ class _PeriodEditorState extends State<_PeriodEditor> with PausableEditor {
   String? _localError;
   bool _dirty = false;
 
+  /// The text left in the field is a day and not a month: the field has no
+  /// value, and [_localError] says what to type.
+  bool _refused = false;
+
   FieldEditor get e => widget.editor;
   FocusNode get _focus => e.focusNode ?? (_ownFocus ??= FocusNode());
 
@@ -37,7 +41,12 @@ class _PeriodEditorState extends State<_PeriodEditor> with PausableEditor {
   @override
   void didUpdateWidget(_PeriodEditor old) {
     super.didUpdateWidget(old);
-    if (!_focus.hasFocus && !paused) {
+    if (_refused && e.value != null) {
+      // The form gave a month of its own.
+      _refused = false;
+      _localError = null;
+    }
+    if (!_focus.hasFocus && !paused && !_refused) {
       final text = Fmt.period(e.value?.toString());
       if (text != _controller.text) _controller.text = text;
     }
@@ -70,6 +79,7 @@ class _PeriodEditorState extends State<_PeriodEditor> with PausableEditor {
 
   void _onChanged(String text) {
     _dirty = true;
+    _refused = false;
     if (text.trim().isEmpty) {
       setState(() => _localError = null);
       e.onChanged(null, null, commit: false);
@@ -78,7 +88,7 @@ class _PeriodEditorState extends State<_PeriodEditor> with PausableEditor {
     final wire = Fmt.parsePeriodInput(text, reference: _reference);
     setState(
       () => _localError = wire == null && !Fmt.isPeriodInputPrefix(text)
-          ? _periodFormat
+          ? Fmt.periodInputIsDay(text, reference: _reference) ?? _periodFormat
           : null,
     );
     // As in the date field: `12.20` on the way to `12.2025` would be December
@@ -123,6 +133,15 @@ class _PeriodEditorState extends State<_PeriodEditor> with PausableEditor {
     final wire = text.trim().isEmpty
         ? null
         : Fmt.parsePeriodInput(text, reference: _reference);
+    final day = Fmt.periodInputIsDay(text, reference: _reference);
+    if (day != null) {
+      // What is typed stays, with what is wrong with it; the month the field
+      // had before is not the one the user means.
+      _refused = true;
+      setState(() => _localError = day);
+      e.onChanged(null, null, commit: true);
+      return;
+    }
     if (wire == null && text.trim().isNotEmpty) {
       setState(() {
         _localError = null;
@@ -148,6 +167,9 @@ class _PeriodEditorState extends State<_PeriodEditor> with PausableEditor {
     );
     if (picked == null || !mounted) return;
     final wire = picked.toString();
+    _dirty = false;
+    _refused = false;
+    setState(() => _localError = null);
     _controller.text = Fmt.period(wire);
     e.onChanged(wire, null, commit: true);
   }

@@ -9,7 +9,7 @@
 //!   error at its field (`ParsedObject`, 1001).
 //! * **A value of a cell is the domain's.** Dates, sums, codes and marks of the rows are [`Cell`]s:
 //!   the type carries their schema (`Date`, `Amount`, the codes allowed), and `parse_draft` judges
-//!   them with texts for the accountant («Гроші, рядок 1: не заповнено суму»), all together, as the
+//!   them with texts for the accountant («Гроші, рядок 1: вкажіть суму або 0, якщо залишку немає»), all together, as the
 //!   rows of a document are read (`engine::typed`: a blank value is absent, a sum is a number or a
 //!   string with a comma).
 //! * **What is defined by the metadata stays open, and says so:** the details of the organization

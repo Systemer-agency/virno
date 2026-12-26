@@ -701,8 +701,7 @@ extension _BalancesStep on _SetupWizardPageState {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final e in errors)
-                  Text(e, style: TextStyle(color: theme.colorScheme.error)),
+                ..._previewErrorTexts(errors),
                 if (_previewFailure != null)
                   Align(
                     alignment: Alignment.centerLeft,
