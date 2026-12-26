@@ -200,10 +200,51 @@ pub struct SetupDerived {
 /// `opening_balance`).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct OpeningRows {
-    pub accounts: Vec<Row>,
-    pub stock: Vec<Row>,
-    pub settlements: Vec<Row>,
-    pub cash: Vec<Row>,
+    pub accounts: Vec<OpeningRow>,
+    pub stock: Vec<OpeningRow>,
+    pub settlements: Vec<OpeningRow>,
+    pub cash: Vec<OpeningRow>,
+}
+
+/// A row of the opening document with the row of the draft it was made of.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OpeningRow {
+    pub row: Row,
+    pub from: DraftPlace,
+}
+
+/// A row of the draft behind a row of the opening document: an error of the document is reported
+/// there, where the accountant entered the value.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DraftPlace {
+    /// `draft.balances.customers[0]`.
+    pub path: String,
+    /// «Покупці, рядок 1».
+    pub label: String,
+    /// The fields of the draft row whose names differ from those of the document row (`(document,
+    /// draft)`).
+    pub fields: &'static [(&'static str, &'static str)],
+}
+
+impl DraftPlace {
+    /// The path of the draft behind the field `field` of the document row.
+    fn at(&self, field: &str) -> String {
+        let renamed = self.fields.iter().find(|(document, _)| *document == field);
+        match renamed {
+            Some((_, draft)) => format!("{}.{draft}", self.path),
+            None => format!("{}.{field}", self.path),
+        }
+    }
+
+    /// The error `e` of the field `field` of the document row, at the field of the draft. The row
+    /// the text names («Грошові кошти, рядок 1: …») is that of the draft.
+    fn error(&self, row_mark: &str, field: &str, e: FieldError) -> FieldError {
+        let text = match e.message.split_once(row_mark) {
+            Some((_, text)) => format!("{}: {text}", self.label),
+            None => e.message,
+        };
+        FieldError::new(self.at(field), text)
+    }
 }
 
 impl OpeningRows {
@@ -213,6 +254,41 @@ impl OpeningRows {
             && self.settlements.is_empty()
             && self.cash.is_empty()
     }
+}
+
+/// The error of the opening document made of `tables` (`(table, places of its rows)`) as an error
+/// of the draft; what names no row of the draft goes under `opening`.
+pub(crate) fn opening_error(tables: &[(&str, Vec<DraftPlace>)], e: Error) -> Error {
+    let Error::Validation { messages } = e else {
+        return e;
+    };
+    Error::Validation {
+        messages: messages
+            .into_iter()
+            .map(|m| match place_of(tables, &m.field) {
+                Some((place, index, field)) => {
+                    let row_mark = format!(", рядок {}: ", index + 1);
+                    place.error(&row_mark, &field, m)
+                }
+                None if m.field.is_empty() => FieldError::new("opening", m.message),
+                None => FieldError::new(format!("opening.{}", m.field), m.message),
+            })
+            .collect(),
+    }
+}
+
+/// The place behind the document path `cash[0].amount`: the row of the draft, the index and the
+/// field of the document row.
+fn place_of<'a>(
+    tables: &'a [(&str, Vec<DraftPlace>)],
+    path: &str,
+) -> Option<(&'a DraftPlace, usize, String)> {
+    tables.iter().find_map(|(table, places)| {
+        places.iter().enumerate().find_map(|(index, place)| {
+            let field = path.strip_prefix(&format!("{table}[{index}]."))?;
+            Some((place, index, field.to_string()))
+        })
+    })
 }
 
 /// State shared by the steps of one `org.create` call.

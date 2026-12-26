@@ -264,6 +264,11 @@ class SetupWizardPageHarness extends Harness {
   List<String> messages(String id) =>
       byId(WidgetHarness.kind, 'status:$id').texts;
 
+  /// The line [index] of the errors under «Залишки» or on «Підсумок», which
+  /// opens the field it is about (`action:setup-open-error-<index>`).
+  ButtonHarness errorLink(int index) =>
+      byKey(ButtonHarness.kind, Key('setup-open-error-$index'));
+
   /// The creation result (`setup-result`), shown in the overlay.
   AppDialogHarness get resultDialog =>
       screen.byKey(AppDialogHarness.kind, const Key('setup-result'));

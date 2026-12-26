@@ -647,6 +647,10 @@ pub struct FieldMeta {
     /// applies it, and the form shows the hint of the field.
     #[serde(skip)]
     pub fill_on_save: Option<&'static str>,
+    /// The error of the required field left blank, instead of «Не заповнено поле «…»».
+    // [`FieldMeta::when_blank`]; the client that checks the form itself writes the same text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blank_text: Option<String>,
     /// Tab skips the column (computed amounts of a row). Display only.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub skip_on_tab: bool,
@@ -1468,6 +1472,7 @@ impl FieldMeta {
             affects_posting: false,
             auto_fill: false,
             fill_on_save: None,
+            blank_text: None,
             skip_on_tab: false,
             plain: false,
             enum_source: None,
@@ -2051,6 +2056,13 @@ impl FieldMeta {
         self
     }
 
+    /// The error of the required field left blank says `text` («вкажіть суму або 0, якщо залишку
+    /// немає»): what to enter, where «Не заповнено поле «…»» leaves the accountant guessing.
+    pub fn when_blank(mut self, text: &'static str) -> Self {
+        self.blank_text = Some(text.to_string());
+        self
+    }
+
     /// The client's Tab skips the column (computed amounts); the value is `computed`.
     pub fn skip_on_tab(mut self) -> Self {
         self.skip_on_tab = true;
@@ -2231,6 +2243,10 @@ pub struct TableMeta {
     // legal entity on the single tax.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub applies: Option<Visibility>,
+    /// Rows left blank at the end of the table are not stored, and are not an error.
+    // The type drops them in `DocumentType::fill_on_save`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub skips_blank_rows: bool,
 }
 
 impl TableMeta {
@@ -2242,6 +2258,7 @@ impl TableMeta {
             shape: TableShape::Rows,
             service_keys: Vec::new(),
             applies: None,
+            skips_blank_rows: false,
         }
     }
 

@@ -421,6 +421,40 @@ void main() {
       expect(Fmt.isCompletePeriodInput('1026'), isFalse);
     });
 
+    test('the first day of a month is that month, another day is not', () {
+      final ref = DateTime(2026, 3, 10);
+      for (final typed in [
+        '01.12.2026',
+        '1.12.2026',
+        '01/12/26',
+        '2026-12-01',
+        '01122026',
+      ]) {
+        expect(
+          Fmt.parsePeriodInput(typed, reference: ref),
+          '2026-12',
+          reason: typed,
+        );
+        expect(Fmt.periodInputIsDay(typed, reference: ref), isNull);
+      }
+      for (final typed in ['15.12.2026', '15.12.26', '2026-12-15']) {
+        expect(Fmt.parsePeriodInput(typed, reference: ref), isNull);
+        expect(
+          Fmt.periodInputIsDay(typed, reference: ref),
+          'Потрібен місяць, а не день: 12.2026',
+          reason: typed,
+        );
+      }
+      expect(Fmt.periodInputIsDay('13.2026', reference: ref), isNull);
+      expect(Fmt.isCompletePeriodInput('01.12.2026'), isTrue);
+      expect(Fmt.isCompletePeriodInput('01.12.20'), isFalse);
+      const whole = '01.12.2026';
+      for (var i = 1; i <= whole.length; i++) {
+        final prefix = whole.substring(0, i);
+        expect(Fmt.isPeriodInputPrefix(prefix), isTrue, reason: prefix);
+      }
+    });
+
     test('isPeriodInputPrefix: text further typing can turn into a month', () {
       for (final prefix in [
         '',

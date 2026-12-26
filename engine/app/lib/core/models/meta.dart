@@ -263,6 +263,7 @@ class FieldMeta {
     this.enumValues = const [],
     this.defaultValue,
     this.hint,
+    this.blankText,
     this.subcontoOf,
     this.refTypeOf,
     this.choice = const [],
@@ -317,6 +318,7 @@ class FieldMeta {
       ],
       defaultValue: json['default'],
       hint: r.optString('hint'),
+      blankText: r.optString('blankText'),
       subcontoOf: switch (r.optMap('subcontoOf')) {
         final JsonMap m => SubcontoOf.fromJson(m),
         null => null,
@@ -389,6 +391,10 @@ class FieldMeta {
   final List<EnumValue> enumValues;
   final Object? defaultValue;
   final String? hint;
+
+  /// The error of the required field left blank, instead of «Не заповнено поле
+  /// «…»»: the opening balances ask for the amount «або 0».
+  final String? blankText;
   final SubcontoOf? subcontoOf;
 
   /// Name of the field holding a subconto kind (`meta.subcontoKinds` code)
@@ -643,6 +649,7 @@ class FieldMeta {
     enumValues: enumValues,
     defaultValue: defaultValue,
     hint: hint ?? this.hint,
+    blankText: blankText,
     subcontoOf: subcontoOf,
     refTypeOf: refTypeOf,
     choice: choice,
@@ -1275,6 +1282,7 @@ class TableMeta {
     this.fields = const [],
     this.shape = TableShape.rows,
     this.applies,
+    this.skipsBlankRows = false,
   });
 
   factory TableMeta.fromJson(JsonMap json) {
@@ -1286,6 +1294,7 @@ class TableMeta {
       fields: _fields(r, 'fields'),
       shape: TableShape.fromJson(r.optMap('shape')),
       applies: ProfileCondition.optFrom(r, 'applies'),
+      skipsBlankRows: r.boolOr('skipsBlankRows', false),
     );
   }
 
@@ -1300,6 +1309,10 @@ class TableMeta {
 
   /// The shape of the data: rows (the default) or a matrix.
   final TableShape shape;
+
+  /// The rows left blank at the end (the one Ins adds) are not stored, so they
+  /// are not checked either.
+  final bool skipsBlankRows;
 
   FieldMeta? field(String name) {
     for (final f in fields) {

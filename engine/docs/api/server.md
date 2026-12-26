@@ -271,7 +271,7 @@
 Приклад (Сценарій «Рівень сервера: бази, вхід, сеанси, мережа», крок 30):
 
 ```json
-{"title":"Не друкується акт","description":"Після запису акта кнопка «Друк» неактивна","context":{"route":"/documents","appVersion":"0.24.0"}}
+{"title":"Не друкується акт","description":"Після запису акта кнопка «Друк» неактивна","context":{"route":"/documents","appVersion":"0.24.1"}}
 → {"queued":true,"id":"$report","reason":"на цьому сервері не задано токенів GitHub для повідомлень"}
 ```
 
@@ -1109,7 +1109,7 @@
 
 ```json
 {}
-→ {"status":"WAITING","currentVersion":"0.24.0","postponed":false,"mayChange":true}
+→ {"status":"WAITING","currentVersion":"0.24.1","postponed":false,"mayChange":true}
 ```
 
 ### server.updateCheck.set

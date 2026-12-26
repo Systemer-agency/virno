@@ -93,6 +93,24 @@ fn previous() -> PathBuf {
     bin
 }
 
+/// The version of a `ledgerd` («ledgerd 0.24.0 (…)» of `--version`): an expectation about what the
+/// previous release does depends on it.
+fn release_of(bin: &Path) -> (u32, u32, u32) {
+    let out = Command::new(bin).arg("--version").output().unwrap();
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    let numbers: Vec<u32> = text
+        .split_whitespace()
+        .nth(1)
+        .into_iter()
+        .flat_map(|v| v.split('.'))
+        .map(|n| n.parse().unwrap_or_else(|_| panic!("no version: {text}")))
+        .collect();
+    match numbers[..] {
+        [major, minor, patch] => (major, minor, patch),
+        _ => panic!("no version: {text}"),
+    }
+}
+
 fn this_build() -> PathBuf {
     PathBuf::from(env!("CARGO_BIN_EXE_ledgerd"))
 }
@@ -2492,10 +2510,10 @@ fn vat_line(s: &Server, org: &str, period: &str, code: &str) -> f64 {
 }
 
 /// A closed month keeps the rule it was closed by (`engine::rule_start`): the supplier lowered the
-/// price, the adjustment is not registered, the previous release books no line 15 for it and
-/// closes the month. This build books line 15 for such a decrease, but not in that month: its
-/// entries and its return stay as they were, a payment of the same contract in the next month is
-/// posted, and the rule acts from that month on.
+/// price, the adjustment is not registered, and the previous release closes the month, with line 15
+/// for such a decrease or without it (its version tells). This build leaves the month as it was
+/// closed: its entries and its return do not change, a payment of the same contract in the next
+/// month is posted, and line 15 is booked in that month.
 #[test]
 #[ignore = "needs the binary of the previous release: OBLIK_UPGRADE_FROM_BIN"]
 fn a_month_closed_by_the_previous_release_keeps_its_rule_and_does_not_stop_the_next_one() {
@@ -2598,10 +2616,10 @@ fn a_month_closed_by_the_previous_release_keeps_its_rule_and_does_not_stop_the_n
     }
     let entries = |s: &Server| s.ok("doc.movements.get", json!({"id": adjustment}))["gl"].clone();
     let (entries_before, line_before) = (entries(&s), vat_line(&s, &org, "2026-03", "15"));
-    assert_eq!(
-        line_before, 0.0,
-        "the previous release books line 15 already"
-    );
+    // The decrease of March: 100 × (100 − 90) = 1 000,00, VAT 200,00.
+    let release = release_of(&old);
+    let booked = if release < (0, 24, 0) { 0.0 } else { -200.0 };
+    assert_eq!(line_before, booked, "line 15 of March of {release:?}");
     s.stop();
 
     let s = Server::start(&this_build(), &data, &home, "upgraded-rules", &[]);
@@ -2630,7 +2648,7 @@ fn a_month_closed_by_the_previous_release_keeps_its_rule_and_does_not_stop_the_n
         json!({"goods": [{"item": sugar, "qty": "100", "newPrice": "85"}]}),
     );
     assert_eq!(entries(&s), entries_before, "the entries of March changed");
-    assert_eq!(vat_line(&s, &org, "2026-03", "15"), 0.0);
+    assert_eq!(vat_line(&s, &org, "2026-03", "15"), booked);
     assert_eq!(vat_line(&s, &org, "2026-04", "15"), -100.0);
     let march = month_statuses(&s, &org, &[2026])
         .remove("2026-03")
@@ -2646,8 +2664,8 @@ fn a_month_closed_by_the_previous_release_keeps_its_rule_and_does_not_stop_the_n
 /// «потребує перезакриття» are closed again: every whole month up to the cutoff is «Закритий», the
 /// database list does not offer «Дозаповнити демо-дані», the server journal records both, and the
 /// next calendar month (October 2026) closes. If the previous release's database is already current
-/// for this build ([`current_for_this_build`]: no new migration or seeder since that release), the
-/// server must leave it as it is (no upgrade, no re-closing, nothing in the journal), and
+/// for this build ([`current_for_this_build`]: it stores the revision of this build), the server
+/// must leave it as it is (no upgrade, no re-closing, nothing in the journal), and
 /// everything else still holds.
 #[test]
 #[ignore = "needs the binary of the previous release: OBLIK_UPGRADE_FROM_BIN"]
@@ -2665,9 +2683,8 @@ fn a_volume_base_is_closed_again_by_the_server_after_its_start() {
     let (template, cutoff, next_cutoff) = VOLUME;
     let mut failures: Vec<String> = Vec::new();
     // Decided from the files, not by asking the server, before this build's server touches the
-    // database: a release of the same format that changes neither the migrations nor the built-in
-    // data (0.16.0 → the next build before its first new migration or seeder) leaves the database
-    // current, so the server has nothing to upgrade and nothing to close again.
+    // database: a database that stores the revision of this build is current, so the server has
+    // nothing to upgrade and nothing to close again.
     let probe = _work.path().join("probe");
     std::fs::create_dir_all(&probe).unwrap();
     let current = current_for_this_build(&data.join("bases").join(&id).join("oblik.db"), &probe);
@@ -2816,10 +2833,11 @@ fn a_volume_base_is_closed_again_by_the_server_after_its_start() {
     }
 }
 
-/// Whether the database at `file` (of the previous release) is current for this build: every
-/// migration and every seeder of a fresh database of this build (`ledgerd init` in `dir`) is
-/// applied to it, and its format epoch is this build's. Matches `App::is_current`, but reads the
-/// files: it shows whether this build's server would upgrade the database after starting.
+/// Whether the database at `file` (of the previous release) is current for this build: the revision
+/// it stores is the one a fresh database of this build stores (`ledgerd init` in `dir`). Matches
+/// `App::is_current`, but reads the files: it shows whether this build's server would upgrade the
+/// database after starting. The build is part of the revision, so a database of another release is
+/// not current even when this one brings no new migration.
 fn current_for_this_build(file: &Path, dir: &Path) -> bool {
     let fresh = dir.join("fresh.db");
     let out = Command::new(this_build())
@@ -2836,17 +2854,15 @@ fn current_for_this_build(file: &Path, dir: &Path) -> bool {
         String::from_utf8_lossy(&out.stderr)
     );
     let (new, old) = (read_only(&fresh), read_only(file));
-    let applied = |sql: &str| -> bool {
-        let have: BTreeSet<String> = strings(&old, sql).into_iter().collect();
-        strings(&new, sql).iter().all(|k| have.contains(k))
+    let revision = |db: &rusqlite::Connection| {
+        strings(
+            db,
+            "SELECT value FROM sys_core_base_meta WHERE key = 'revision'",
+        )
     };
-    let epoch = |db: &rusqlite::Connection| -> i64 {
-        db.query_row("PRAGMA user_version", [], |r| r.get(0))
-            .unwrap()
-    };
-    applied("SELECT id FROM sys_core_migrations")
-        && applied("SELECT name FROM sys_core_seeders")
-        && epoch(&new) == epoch(&old)
+    let fresh = revision(&new);
+    assert_eq!(fresh.len(), 1, "a fresh database stores its revision");
+    fresh == revision(&old)
 }
 
 // ---------------------------------------------------------------------------------------------

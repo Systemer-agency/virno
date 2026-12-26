@@ -26,7 +26,7 @@
 //!    free. A writer waits for one such check at most (`platform::writers::most_looks_waited`);
 //! 3. the verdict, in the same transaction after the rollback of the run: if the rows are the same,
 //!    the month keeps what it reads now ([`super::orchestrator::rekey_closed_month`]: a new mark,
-//!    no longer «потребує перезакриття»), and the change journal records «зміни не впливають на
+//!    no longer «потребує перезакриття»; the figures it was closed with stay), and the change journal records «зміни не впливають на
 //!    закриття» (`TRIAL_KEPT`, also where the causes of a later change are read from). If the rows
 //!    differ (or the closing fails), the month stays «потребує перезакриття», the attempt is kept
 //!    with the state of the inputs at which it was made ([`state_of`]) and the named causes
@@ -43,6 +43,7 @@ use serde::{Deserialize, Serialize};
 
 use kernel::{Id, Period};
 
+use super::after_update::LeftMonth;
 use super::fingerprint::{RecloseCause, RecloseCauses, Staleness, inputs_fingerprints};
 use super::orchestrator::{
     ClosingState, PeriodRow, closed_with_lock, ensure_org, load_rows, rekey_closed_month,
@@ -60,6 +61,11 @@ struct Tried {
     /// The state of the inputs at which it was tried ([`state_of`]).
     state: String,
     causes: RecloseCauses,
+    /// The closing of the chain of months from this one did not pass after an update of the
+    /// program, so none of them was opened ([`super::after_update`]): the month that failed and
+    /// the text for the accountant.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    refused: Option<LeftMonth>,
 }
 
 /// What one [`step`] did.
@@ -167,6 +173,50 @@ fn candidate(ctx: &ReadCtx<'_>, org: &Id) -> Result<Option<Candidate>> {
     }))
 }
 
+/// The months the program did not close again after its update ([`Tried::refused`]): the first of
+/// them and why. A closing of the month, or a trial that keeps it, removes the record.
+pub(super) fn refused(rows: &[PeriodRow]) -> Result<Option<(Period, LeftMonth)>> {
+    for row in rows.iter().filter(|r| r.state == ClosingState::Closed) {
+        let Some(text) = &row.trial else { continue };
+        if let Some(left) = serde_json::from_str::<Tried>(text)?.refused {
+            return Ok(Some((row.period, left)));
+        }
+    }
+    Ok(None)
+}
+
+/// Keeps on the first stale closed month why its chain was not begun ([`refused`]). A chain begun
+/// by the closing of an older release has no stale month: the server journal alone says it.
+pub(super) fn keep_refusal(ctx: &mut WriteCtx<'_>, org: &Id, left: &LeftMonth) -> Result<()> {
+    let Some(mut c) = candidate(&ctx.read(), org)? else {
+        return Ok(());
+    };
+    let causes = match c.tried.take() {
+        Some(tried) => tried.causes,
+        None => named(&ctx.read(), org, &c)?,
+    };
+    let tried = Tried {
+        state: c.state,
+        causes,
+        refused: Some(left.clone()),
+    };
+    keep(ctx, org, c.row.period, &tried)
+}
+
+/// Writes the attempt of the closed month `period`.
+fn keep(ctx: &mut WriteCtx<'_>, org: &Id, period: Period, tried: &Tried) -> Result<()> {
+    let tried = serde_json::to_string(tried)?;
+    crate::platform::write_guard::platform_write(|| {
+        ctx.conn().execute(
+            "UPDATE pri_core_closing_periods SET trial = ?3 WHERE org_id = ?1 AND period = ?2",
+            rusqlite::params![org, period, tried],
+        )
+    })?;
+    // The closing record changed (its trial, read as `ClosingRecord`).
+    super::orchestrator::note_closing_record(ctx, org, period);
+    Ok(())
+}
+
 /// The causes of the candidate month, at least one.
 fn named(ctx: &ReadCtx<'_>, org: &Id, c: &Candidate) -> Result<RecloseCauses> {
     let period = c.row.period;
@@ -252,18 +302,12 @@ pub fn step(ctx: &mut WriteCtx<'_>, org: &Id) -> Result<Outcome> {
     }
     let causes = named(&ctx.read(), org, &c)?;
     let program = only_program(&causes);
-    let tried = serde_json::to_string(&Tried {
+    let tried = Tried {
         state: c.state,
         causes: causes.clone(),
-    })?;
-    crate::platform::write_guard::platform_write(|| {
-        ctx.conn().execute(
-            "UPDATE pri_core_closing_periods SET trial = ?3 WHERE org_id = ?1 AND period = ?2",
-            rusqlite::params![org, period, tried],
-        )
-    })?;
-    // The closing record changed (its trial, read as `ClosingRecord`).
-    super::orchestrator::note_closing_record(ctx, org, period);
+        refused: None,
+    };
+    keep(ctx, org, period, &tried)?;
     Ok(Outcome::Differs {
         period,
         causes,

@@ -30,28 +30,36 @@ final payrollSetupParts = <SetupPart>[
   ),
 ];
 
-/// A salary debt on the balances step: employee, РНОКПП, amount, and the hire
-/// date and salary of the employee taken over (`null` if not given).
+/// A salary debt on the balances step: employee, РНОКПП, amount (`null` if not
+/// entered), and the hire date and salary of the employee taken over (`null` if
+/// not given).
 typedef PayrollBalance = ({
   String name,
   String rnokpp,
-  String amount,
+  String? amount,
   String? hireDate,
   String? salary,
 });
 
-/// Non-zero salary debts of the draft.
+/// The salary debts of the draft, every row in order: an employee without a debt
+/// (0) gets the card too, and the server leaves a blank row out. An error of
+/// `draft.balances.payroll[i]` is that of row i.
 List<PayrollBalance> payrollBalances(SetupDraft d) => [
   for (final r in d.rows('balances.payroll'))
-    if (draftNonZero(r['amount']))
-      (
-        name: r['employee']?.toString().trim() ?? '',
-        rnokpp: r['rnokpp']?.toString().trim() ?? '',
-        amount: draftWire(r['amount']),
-        hireDate: Fmt.parseDateInput(r['hireDate']?.toString() ?? ''),
-        salary: draftNonZero(r['salary']) ? draftWire(r['salary']) : null,
-      ),
+    (
+      name: r['employee']?.toString().trim() ?? '',
+      rnokpp: r['rnokpp']?.toString().trim() ?? '',
+      amount: draftEntered(r['amount']),
+      hireDate: Fmt.parseDateInput(r['hireDate']?.toString() ?? ''),
+      salary: draftNonZero(r['salary']) ? draftWire(r['salary']) : null,
+    ),
 ];
+
+/// Whether the row [r] has nothing entered: it is left out.
+bool _blank(Map<String, Object?> r) => [
+  for (final f in const ['employee', 'rnokpp', 'amount', 'hireDate', 'salary'])
+    r[f]?.toString().trim() ?? '',
+].every((v) => v.isEmpty);
 
 /// Salary debts per employee (наказ Мінфіну № 291: аналітичний облік 661 — за
 /// працівниками): `org.create` creates each employee's card in the new
@@ -71,7 +79,7 @@ Object _request(SetupDraft d) => [
         // the card does (the division's account, otherwise its default); the
         // accountant sets the division and the account in the card.
       },
-      'amount': b.amount,
+      'amount': ?b.amount,
     },
 ];
 
@@ -85,7 +93,7 @@ StepCheck _control(SetupDraft d) {
   final errors = <String>[];
   final codes = <String>{};
   for (final r in d.rows('balances.payroll')) {
-    if (!draftNonZero(r['amount'])) continue;
+    if (_blank(r)) continue;
     final name = r['employee']?.toString().trim() ?? '';
     final code = r['rnokpp']?.toString().trim() ?? '';
     if (name.isEmpty) {

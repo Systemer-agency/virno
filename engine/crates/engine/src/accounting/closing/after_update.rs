@@ -21,6 +21,13 @@
 //!    itself needs a re-closing, the chain is left alone and nothing is reopened ([`Plan::Left`]).
 //!    [`Scope::Any`] (seeding a demo database, «Дозаповнити демо-дані», which the accountant asked
 //!    for) closes the chain again regardless of what changed.
+//!
+//!    **Nothing is opened before the closing of the whole chain has passed** ([`rehearse`]): the
+//!    chain is reopened and closed in one transaction that is always rolled back. A month may no
+//!    longer close for a reason that is not an input of it (an employee's card changed after the
+//!    closing, and the payroll of the month no longer agrees with it); then every month stays
+//!    closed as it was, and the reason, with the step and the document, stays on the months
+//!    ([`super::trial::refused`]) and goes to the server journal ([`Did::Left`]).
 //! 2. **The reopening**, one month per call, from the last month of the chain back to its first
 //!    (`closing.month.reopen` with [`REASON`], recorded in the closing journal and the journal of
 //!    changes; a month of a year with filed statements gets the reason it needs). A call unposts
@@ -29,9 +36,10 @@
 //!    lock date.
 //! 3. **The closings**, one month per call, in order (`closing.month.close` with the lock the month
 //!    had). A month the accountant closed meanwhile counts as done; a month of the chain reopened
-//!    meanwhile stops the chain (the accountant is working on it); a closing that fails ends the
-//!    chain with its reason, and the months after it stay open, as after a failed closing from the
-//!    screen. A partial chain stops before the month it leaves: the months from it on stay open
+//!    meanwhile stops the chain (the accountant is working on it); a closing that fails after all
+//!    (the data changed while the chain ran) ends the chain with its reason, and the months after
+//!    it stay open, as after a failed closing from the screen: they say that the program opened
+//!    them ([`opened_again`]). A partial chain stops before the month it leaves: the months from it on stay open
 //!    (reopening a month reopens every later one, so they cannot stay closed), and the chain stays
 //!    in the database as left ([`left`]). The next automatic step says the reason again (the server
 //!    after each start, the list of databases on the login screen), `closing.month.list` names it
@@ -72,13 +80,18 @@ use kernel::{Id, Period};
 use serde::{Deserialize, Serialize};
 
 use super::fingerprint::Staleness;
-use super::orchestrator::{ClosingState, ReopenReport, load_rows, staleness_of};
+use super::orchestrator::{
+    ClosingState, PeriodRow, ReopenReport, close_month, failure_cause, load_rows, reopen_month,
+    staleness_of,
+};
 use super::usecases::MonthClosed;
+use crate::accounting::format::period_title;
 use crate::codes::CodeEnum;
 use crate::ctx::{ReadCtx, WriteCtx};
 use crate::error::{Error, Result};
 use crate::platform::ledger::norms::Origin;
 use crate::platform::sql::{self, Sql};
+use crate::platform::writers::Rank;
 
 /// The reason of the reopening the chain records (`closing.month.reopen {reason}`).
 pub const REASON: &str = "Оновлення програми змінило значення вбудованих норм, які брали розрахунки закритих місяців: програма перезакриває ці місяці";
@@ -539,6 +552,78 @@ pub fn any_running(ctx: &ReadCtx<'_>) -> Result<bool> {
     Ok(n > 0)
 }
 
+/// The months that a chain opened and that are not closed again, with what their note says.
+pub(super) struct OpenedAgain {
+    /// The months in order.
+    months: Vec<Period>,
+    /// The chain is still in the database: the server goes on with it.
+    running: bool,
+}
+
+/// The open months of `org` that were last reopened by a chain, not by the accountant: the reason
+/// of the reopening in the journal of changes says so (also in a database where an earlier release
+/// left them open). `rows` are the closing records of the organization.
+pub(super) fn opened_again(ctx: &ReadCtx<'_>, org: &Id, rows: &[PeriodRow]) -> Result<OpenedAgain> {
+    use rusqlite::OptionalExtension;
+    let mut months = Vec::new();
+    for row in rows.iter().filter(|r| r.state != ClosingState::Closed) {
+        let details: Option<String> = ctx
+            .conn()
+            .prepare_cached(
+                "SELECT details FROM pri_core_audit_entries
+                  WHERE entity = ?1 AND entity_id = ?2 AND action = 'REOPEN_MONTH'
+                  ORDER BY id DESC LIMIT 1",
+            )?
+            .query_row(
+                rusqlite::params![
+                    crate::audit::AuditEntity::Period.code(),
+                    format!("{org}:{}", row.period)
+                ],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let details: Option<serde_json::Value> = details
+            .map(|d| serde_json::from_str(&d))
+            .transpose()
+            .map_err(|e| {
+                crate::error::Error::internal(format!(
+                    "деталі запису журналу змін про місяць {} не є JSON: {e}",
+                    row.period
+                ))
+            })?;
+        let reason = details.as_ref().and_then(|d| d["reason"].as_str());
+        if reason.is_some_and(|r| {
+            [REASON, REASON_CLASS8, REASON_SALES_DEDUCTIONS, REASON_STEPS]
+                .iter()
+                .any(|own| r.starts_with(own))
+        }) {
+            months.push(row.period);
+        }
+    }
+    Ok(OpenedAgain {
+        running: !months.is_empty() && running(ctx, org)?,
+        months,
+    })
+}
+
+impl OpenedAgain {
+    /// The note of the open month `period`; `None` if no chain opened it.
+    pub(super) fn note(&self, period: Period) -> Option<String> {
+        let first = self
+            .months
+            .first()
+            .filter(|_| self.months.contains(&period))?;
+        Some(if self.running {
+            "Місяць відкрила програма після оновлення, щоб закрити його ще раз, і ще не закрила. Якщо за кілька хвилин він не закриється, перезапустіть програму: вона продовжить".to_string()
+        } else {
+            format!(
+                "Місяць відкрила програма після оновлення, щоб закрити його ще раз, і не змогла закрити {}: причина — у кроках закриття того місяця. Виправте її й закрийте відкриті місяці по черзі, починаючи з нього",
+                first.label_ua()
+            )
+        })
+    }
+}
+
 /// What one [`step`] did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Did {
@@ -756,7 +841,7 @@ fn begin(ctx: &mut WriteCtx<'_>, org: &Id, scope: Scope) -> Result<Step> {
         norms: norms || !(class8 || sales_deductions),
         steps: Vec::new(),
     };
-    reopen_next(ctx, org, chain, &closed)
+    start(ctx, org, scope, chain, &closed)
 }
 
 /// Neither the norms nor a corrected step started a chain, so this runs the trial re-closing of the
@@ -821,7 +906,76 @@ fn trial_step(ctx: &mut WriteCtx<'_>, org: &Id, scope: Scope) -> Result<Step> {
         norms: false,
         steps,
     };
-    reopen_next(ctx, org, chain, &closed)
+    start(ctx, org, scope, chain, &closed)
+}
+
+/// Begins `chain`: the months are reopened only if the closing of the whole chain passes
+/// ([`rehearse`]); otherwise they stay closed with the reason. The seeding of a demo database
+/// ([`Scope::Any`]) was asked for and runs in steps within its budget, so it is not rehearsed.
+fn start(
+    ctx: &mut WriteCtx<'_>,
+    org: &Id,
+    scope: Scope,
+    chain: Chain,
+    closed: &BTreeSet<Period>,
+) -> Result<Step> {
+    if scope == Scope::Builtin
+        && let Some((period, why)) = rehearse(ctx, org, &chain)?
+    {
+        let left = LeftMonth {
+            period,
+            reason: format!(
+                "Оновлення програми змінило розрахунок закриття, але закрити місяці ще раз зараз не вийде. {}: {why}. Програма нічого не відкривала: місяці лишилися закритими, проводки й суми ті самі. Виправте причину й перезакрийте місяці в «Закритті періоду»",
+                period_title(period)
+            ),
+        };
+        super::trial::keep_refusal(ctx, org, &left)?;
+        return Ok(Step::of(
+            Did::Left {
+                period,
+                reason: left.reason,
+            },
+            0,
+            0,
+        ));
+    }
+    reopen_next(ctx, org, chain, closed)
+}
+
+/// Reopens the months of `chain` and closes them again, all in a probe of this transaction that is
+/// rolled back: the first month that does not close and why. It gives way to a waiting writer
+/// (1009 `GAVE_WAY`, nothing kept), like the trial of one month ([`super::trial`]).
+fn rehearse(ctx: &mut WriteCtx<'_>, org: &Id, chain: &Chain) -> Result<Option<(Period, String)>> {
+    let Some(first) = chain.months.first().map(|m| m.period) else {
+        return Ok(None);
+    };
+    let again = chain.months.iter().take(chain.until(Scope::Builtin));
+    let conn = ctx.conn();
+    crate::platform::trial::run(conn, Rank::Computation, || {
+        ctx.probe(|c| {
+            if let Err(e) = reopen_month(c, org, first) {
+                return Ok(Some((first, refusal(e)?)));
+            }
+            for m in again {
+                let why = match close_month(c, org, m.period, m.lock) {
+                    Ok(report) if report.closed => continue,
+                    Ok(report) => failure_cause(&report.steps),
+                    Err(e) => refusal(e)?,
+                };
+                return Ok(Some((m.period, why.trim_end_matches('.').to_string())));
+            }
+            Ok(None)
+        })
+    })
+}
+
+/// The text of an error that refuses a month of the chain. A busy database and a lost transaction
+/// are no verdict on the month: they end the call.
+fn refusal(e: Error) -> Result<String> {
+    if e.is_fatal() || matches!(e, Error::Busy { .. }) {
+        return Err(e);
+    }
+    Ok(e.to_string())
 }
 
 /// Reopens the next month of the chain, going back from its last one (`closing.month.reopen` with

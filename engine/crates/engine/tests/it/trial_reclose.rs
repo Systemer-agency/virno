@@ -14,6 +14,8 @@ use serde_json::{Value, json};
 struct VersionedStep {
     version: Arc<AtomicU32>,
     amount: Arc<AtomicI64>,
+    /// The month (1–12) the step stops with an error; 0: none.
+    fails_in: Arc<AtomicU32>,
 }
 
 impl ClosingStep for VersionedStep {
@@ -35,8 +37,13 @@ impl ClosingStep for VersionedStep {
     fn posts_to(&self) -> &[&str] {
         &["92", "471"]
     }
-    fn run(&self, _tx: &mut StepCtx<'_, '_>, _org: &Id, _period: Period) -> Result<StepOutcome> {
+    fn run(&self, _tx: &mut StepCtx<'_, '_>, _org: &Id, period: Period) -> Result<StepOutcome> {
         let mut out = StepOutcome::default();
+        if period.month() == self.fails_in.load(Ordering::SeqCst) {
+            return Err(Error::business(
+                "Податки в документі «Нарахування НЗ-000001» застаріли",
+            ));
+        }
         let amount = Amount::from_int(self.amount.load(Ordering::SeqCst));
         out.movements
             .entry(GlEntry::new("92", "471", amount).content("Тестова проводка"));
@@ -49,19 +56,22 @@ struct Setup {
     org: Id,
     version: Arc<AtomicU32>,
     amount: Arc<AtomicI64>,
+    fails_in: Arc<AtomicU32>,
 }
 
 /// January and February closed by version 1 of the step, 100,00 a month.
 fn setup() -> Setup {
     let version = Arc::new(AtomicU32::new(1));
     let amount = Arc::new(AtomicI64::new(100));
-    let (v, a) = (version.clone(), amount.clone());
+    let fails_in = Arc::new(AtomicU32::new(0));
+    let (v, a, f) = (version.clone(), amount.clone(), fails_in.clone());
     let mut t = TestApp::builder()
         .today(kernel::parse_date("2026-03-20").unwrap())
         .configure(move |m| {
             m.closing_step(VersionedStep {
                 version: v.clone(),
                 amount: a.clone(),
+                fails_in: f.clone(),
             });
         })
         .build();
@@ -75,6 +85,7 @@ fn setup() -> Setup {
         org,
         version,
         amount,
+        fails_in,
     }
 }
 
@@ -193,6 +204,7 @@ fn a_new_version_of_a_step_that_changes_the_rows_begins_the_chain() {
         org,
         version,
         amount,
+        ..
     } = setup();
     amount.store(150, Ordering::SeqCst);
     version.store(2, Ordering::SeqCst);
@@ -253,4 +265,130 @@ fn a_change_of_the_accountant_that_changes_the_closing_keeps_its_cause() {
             .contains("проведено після закриття"),
         "{impact:#}"
     );
+}
+
+/// The closing records, the closing entries and the lock date: what must stay as it was.
+fn closing_state(t: &TestApp, org: Id) -> Vec<String> {
+    t.read(|ctx| {
+        let mut out: Vec<String> = Vec::new();
+        for sql in [
+            "SELECT period || state || ran_at || fingerprint || versions || steps || locked || snapshot
+               FROM pri_core_closing_periods WHERE org_id = ?1 ORDER BY period",
+            "SELECT id || date || dr_account || cr_account || amount FROM led_core_gl_entries
+              WHERE source = 'test_versioned' AND org_id = ?1 ORDER BY id",
+            "SELECT lock_date FROM pri_core_period_locks WHERE org_id = ?1",
+        ] {
+            let mut stmt = ctx.test_conn().prepare(sql)?;
+            let rows = stmt.query_map([org], |r| r.get::<_, String>(0))?;
+            out.extend(rows.collect::<rusqlite::Result<Vec<_>>>()?);
+        }
+        Ok(out)
+    })
+}
+
+fn notes(t: &mut TestApp, org: Id) -> Vec<Value> {
+    t.ok("closing.month.list", json!({"org": org, "year": 2026}))["months"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .take(2)
+        .map(|m| m["note"].clone())
+        .collect()
+}
+
+/// The closing of a month can no longer pass: an employee's card changed after the closing, which
+/// is not an input of the month, so only the program seems to have changed. The program tries the
+/// closing of the whole chain before it opens anything: both months stay closed exactly as they
+/// were, whichever of them fails, and the screen names the month, the step and the document.
+#[test]
+fn a_chain_whose_trial_fails_opens_no_month() {
+    for (failing, period, title) in [(1, "2026-01", "Січень 2026"), (2, "2026-02", "Лютий 2026")]
+    {
+        let Setup {
+            mut t,
+            org,
+            version,
+            amount,
+            fails_in,
+        } = setup();
+        amount.store(150, Ordering::SeqCst);
+        version.store(2, Ordering::SeqCst);
+        fails_in.store(failing, Ordering::SeqCst);
+        let before = closing_state(&t, org);
+        let r = t.ok("closing.afterUpdate.step", json!({"org": org}));
+        assert_eq!(r["did"], "LEFT", "{r:#}");
+        assert_eq!(r["period"], period, "{r:#}");
+        assert_eq!(r["more"], false, "{r:#}");
+        let reason = r["reason"].as_str().unwrap().to_string();
+        for part in [
+            title,
+            "«Тестовий крок із версією»",
+            "Податки в документі «Нарахування НЗ-000001» застаріли",
+            "лишилися закритими",
+        ] {
+            assert!(reason.contains(part), "{part}: {reason}");
+        }
+        assert_eq!(closing_state(&t, org), before);
+        assert_eq!(statuses(&mut t, org), ["NEEDS_RECLOSE", "NEEDS_RECLOSE"]);
+        for note in notes(&mut t, org) {
+            assert_eq!(note["text"], reason.as_str(), "{note:#}");
+        }
+        // Asked again (the console): the same answer, and nothing is opened.
+        assert_eq!(
+            after_update(&mut t, org),
+            [("LEFT".to_string(), json!(period))]
+        );
+        assert_eq!(closing_state(&t, org), before);
+
+        // The accountant removed the obstacle: the chain passes, as any other.
+        fails_in.store(0, Ordering::SeqCst);
+        let did: Vec<String> = after_update(&mut t, org)
+            .into_iter()
+            .map(|(d, _)| d)
+            .collect();
+        assert_eq!(did, ["REOPENED", "REOPENED", "CLOSED", "CLOSED"]);
+        assert_eq!(statuses(&mut t, org), ["CLOSED", "CLOSED"]);
+        assert_eq!(notes(&mut t, org), [Value::Null, Value::Null]);
+    }
+}
+
+/// The data changed while the chain was closing the months again: the months that stay open say
+/// that the program opened them after an update and what to do. A base in which 0.24.0 left the
+/// months open says the same: the note is read from the journal of changes.
+#[test]
+fn a_month_the_program_opened_and_did_not_close_says_so() {
+    let Setup {
+        mut t,
+        org,
+        version,
+        amount,
+        fails_in,
+    } = setup();
+    amount.store(150, Ordering::SeqCst);
+    version.store(2, Ordering::SeqCst);
+    let r = t.ok("closing.afterUpdate.step", json!({"org": org}));
+    assert_eq!(r["did"], "REOPENED", "{r:#}");
+    fails_in.store(1, Ordering::SeqCst);
+    let did: Vec<String> = after_update(&mut t, org)
+        .into_iter()
+        .map(|(d, _)| d)
+        .collect();
+    assert_eq!(did, ["REOPENED", "FAILED"]);
+    assert_eq!(statuses(&mut t, org), ["OPEN", "OPEN"]);
+    for note in notes(&mut t, org) {
+        assert_eq!(note["short"], "Відкрила програма", "{note:#}");
+        let text = note["text"].as_str().unwrap();
+        assert!(
+            text.contains("після оновлення") && text.contains("січень 2026"),
+            "{text}"
+        );
+    }
+    // The accountant closes January: February still waits, and once closed it has no note.
+    fails_in.store(0, Ordering::SeqCst);
+    for (period, left) in [("2026-01", 1), ("2026-02", 0)] {
+        let r = t.close_month(json!({"org": org, "period": period, "lock": false}));
+        assert_eq!(r["closed"], true, "{r:#}");
+        let open = notes(&mut t, org).iter().filter(|n| !n.is_null()).count();
+        assert_eq!(open, left);
+    }
 }

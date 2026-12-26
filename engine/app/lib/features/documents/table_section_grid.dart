@@ -1422,12 +1422,15 @@ class TableSectionGridState extends State<TableSectionGrid> {
     }
     if (f.kind == FieldKind.period) {
       if (text.trim().isEmpty) return (true, null, null);
-      final wire = Fmt.parsePeriodInput(
-        text,
-        reference: inputReferenceOf(context),
-      );
+      final reference = inputReferenceOf(context);
+      final wire = Fmt.parsePeriodInput(text, reference: reference);
       return wire == null
-          ? (false, null, 'Формат місяця: ММ.РРРР')
+          ? (
+              false,
+              null,
+              Fmt.periodInputIsDay(text, reference: reference) ??
+                  'Формат місяця: ММ.РРРР',
+            )
           : (true, wire, null);
     }
     return (true, text, null);
