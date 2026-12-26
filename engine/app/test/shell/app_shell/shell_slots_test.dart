@@ -88,6 +88,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
+      pinnedMenu: true,
     );
     final menu = await app.screen.userChip.openMenu();
     await menu.choose(const Key('user-chip-logout'));

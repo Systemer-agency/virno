@@ -16,6 +16,7 @@ void main() {
       tester,
       standardRpc(),
       window: WindowSize.tabletLandscape,
+      pinnedMenu: true,
     );
     final shell = app.shell;
     final before = app.location;
@@ -31,6 +32,7 @@ void main() {
       tester,
       standardRpc(),
       window: WindowSize.tabletLandscape,
+      pinnedMenu: true,
     );
     await longPressDeliveredLate(
       app.shell.section('cash'),
@@ -40,7 +42,7 @@ void main() {
   });
 
   testWidgets('the mouse held down on an entry still opens it', (tester) async {
-    final app = await pumpApp(tester, standardRpc());
+    final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
     await app.shell
         .section('cash')
         .click(hold: const Duration(milliseconds: 900));

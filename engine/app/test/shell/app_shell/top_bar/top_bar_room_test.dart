@@ -3,8 +3,8 @@
 // Between 840 and 1100 px of the window the labelled bar would overflow beside the
 // panel of icons and «☰», which slides the whole menu out. The database fits
 // beside the organization from 680 px, and the arrows of the period from 636. From
-// 1100 px there is no bar: the side panel holds the same with the labels at every
-// width, also beside a module dock. A widget test fails on an overflow, so every width here also
+// 1100 px the whole side panel can be pinned: then there is no bar, and the panel
+// holds the same with the labels at every width, also beside a module dock. A widget test fails on an overflow, so every width here also
 // checks that nothing overflows.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -128,13 +128,14 @@ void main() {
     });
   }
 
-  // From 1100 px the side panel has them, always with their labels.
+  // From 1100 px the pinned side panel has them, always with their labels.
   for (final width in const [1100.0, 1170.0, 1280.0, 1440.0, 1920.0]) {
     testWidgets('$width px: the labels', (tester) async {
       final app = await pumpApp(
         tester,
         standardRpc(),
         window: Size(width, 800),
+        pinnedMenu: true,
       );
       final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
       expect(bar.paletteButton.label, contains('Пошук і команди'));

@@ -5,16 +5,20 @@
 // panel, its icon on the middle line and at the same height whether the label
 // takes one line or two), and no label is cut («Банк і к…», «Місцеві …»,
 // «Адмініст…» at 76 px), at the widths of a tablet held either way, with a
-// mouse and with a finger. The test uses the program's fonts, because whether a
-// label is cut depends on the real width of the text.
+// mouse and with a finger. In a low window the entries draw together until the
+// whole menu is in sight; only a label of two lines keeps its room there. The
+// test uses the program's fonts, because whether a label is cut depends on the
+// real width of the text.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
+import 'package:oblik/features/auth/auth_controller.dart';
 import 'package:oblik/shell/app_shell/app_shell.dart';
 
 import '../../harness_core/harness.dart';
 import '../../support/app_fonts.dart';
 import '../../support/fixtures.dart';
+import '../../support/fixtures_auth.dart';
 import '../../support/test_app.dart';
 
 void main() {
@@ -25,12 +29,15 @@ void main() {
   Future<List<String>> faultsOf(
     AppShellHarness shell, {
     bool finger = false,
+    bool low = false,
   }) async {
     final nav = shell.sideNavigation;
     final rail = nav.rect;
     final faults = <String>[];
     Rect? first;
     double? iconTop;
+    // The height of the fill, by the lines of the label.
+    final heights = <int, double>{};
     for (final code in nav.listed) {
       if (finger) {
         await shell.revealSection(code);
@@ -51,11 +58,15 @@ void main() {
           'of its fill, not $iconTop as in the first one',
         );
       }
-      if (fill.size != first.size || fill.left != first.left) {
+      if (fill.width != first.width || fill.left != first.left) {
         faults.add(
-          '«$code»: the fill $fill, not where and as big as the '
-          'first one, $first',
+          '«$code»: the fill $fill is not where the first one, $first',
         );
+      }
+      final lines = (nav.labelRectOf(code).height / DsFontSize.small).floor();
+      final height = heights.putIfAbsent(lines, () => fill.height);
+      if (fill.height != height) {
+        faults.add('«$code»: the fill is ${fill.height} px high, not $height');
       }
       // The fill of the open section goes into the page, as the tab of a folder:
       // it reaches the edge of the panel.
@@ -70,6 +81,10 @@ void main() {
       if (nav.labelCutOf(code)) {
         faults.add('«$code»: the label is cut');
       }
+    }
+    // Where there is room, every entry is as high as the one of two lines.
+    if (heights.values.toSet().length > 1 && !low) {
+      faults.add('the fills are of different heights: $heights');
     }
     return faults;
   }
@@ -86,10 +101,53 @@ void main() {
 
     testWidgets('$name: the selected fill is the same box for every entry, '
         'no label is cut', (tester) async {
-      final app = await pumpApp(tester, standardRpc(), window: window);
+      final app = await pumpApp(
+        tester,
+        standardRpc(),
+        window: window,
+        pinnedMenu: true,
+      );
       expect(app.shell.sideNavigation.width, SideNavigation.railWidth);
       expect(app.shell.sections, hasLength(greaterThan(9)));
-      expect(await faultsOf(app.shell), isEmpty);
+      expect(await faultsOf(app.shell, low: window.height < 768), isEmpty);
+    });
+  }
+
+  // The insides of a browser on a laptop of 1366×768 and of 1280×720, where the
+  // program starts with this menu.
+  for (final window in const [
+    Size(1280, 700),
+    Size(1366, 650),
+    Size(1280, 620),
+  ]) {
+    final name = '${window.width.toInt()}×${window.height.toInt()}';
+
+    testWidgets('$name: the whole menu is in sight over «Вийти», no label is '
+        'cut', (tester) async {
+      final app = await pumpApp(
+        tester,
+        withAuth(standardRpc(), signedIn: annaId),
+        window: window,
+        store: {
+          'session.period': '2026-03',
+          AuthStoreKeys.lastBase(testServer): baseId,
+          AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
+        },
+      );
+      final nav = app.shell.sideNavigation;
+      expect(nav.width, SideNavigation.railWidth);
+      expect(nav.listed, hasLength(13));
+      final exit = app.shell.railLogout.rect;
+      expect(exit.bottom, lessThanOrEqualTo(window.height));
+      var above = nav.brandBand.rect.bottom;
+      for (final code in nav.listed) {
+        final entry = nav.entryRectOf(code);
+        expect(entry.top, greaterThanOrEqualTo(above), reason: code);
+        expect(nav.labelRectOf(code).bottom, lessThanOrEqualTo(entry.bottom));
+        above = entry.bottom;
+      }
+      expect(above, lessThanOrEqualTo(exit.top));
+      expect(await faultsOf(app.shell, low: true), isEmpty);
     });
   }
 
@@ -101,6 +159,7 @@ void main() {
         tester,
         standardRpc(),
         window: const Size(1024, 768),
+        pinnedMenu: true,
       );
       var nav = rail.shell.sideNavigation;
       expect(nav.logo.markOnly, isTrue);
@@ -113,6 +172,7 @@ void main() {
         tester,
         standardRpc(),
         window: const Size(1440, 900),
+        pinnedMenu: true,
       );
       nav = wide.shell.sideNavigation;
       expect(nav.logo.markOnly, isFalse);
@@ -128,7 +188,12 @@ void main() {
     'tab of the open section, which reaches the page',
     (tester) async {
       for (final window in const [Size(1024, 768), Size(1440, 900)]) {
-        final app = await pumpApp(tester, standardRpc(), window: window);
+        final app = await pumpApp(
+          tester,
+          standardRpc(),
+          window: window,
+          pinnedMenu: true,
+        );
         final shell = app.shell;
         final nav = shell.sideNavigation;
         expect(shell.sections.first, 'main');
@@ -151,7 +216,12 @@ void main() {
   );
 
   testWidgets('a finger (no digits of Alt): the same boxes', (tester) async {
-    final app = await pumpApp(tester, standardRpc(), window: WindowSize.tablet);
+    final app = await pumpApp(
+      tester,
+      standardRpc(),
+      window: WindowSize.tablet,
+      pinnedMenu: true,
+    );
     expect(await faultsOf(app.shell, finger: true), isEmpty);
   });
 
@@ -162,6 +232,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1024, 768),
+      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     final first = nav.listed.first;

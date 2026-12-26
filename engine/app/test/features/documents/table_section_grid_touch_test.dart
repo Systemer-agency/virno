@@ -116,7 +116,7 @@ void main() {
     expect(picker, isShown);
     expect(picker.searchText, '', reason: 'opened on the value of the cell');
     expect(marks.isSuggesting, isFalse);
-    await picker.chooseText('Рислінг');
+    await picker.table.rowWithText('Рислінг').touch();
     expect(marks.cell(0, 'Сорт').text, 'Рислінг');
     expect(_sentRow(rpc, 'marks', 0)['variety'], rieslingId);
 
@@ -127,7 +127,7 @@ void main() {
     expect(marks.suggest.rows, ['Сапераві']);
     await marks.pickButton.touch();
     expect(app.screen.picker.searchText, 'сап');
-    await app.screen.picker.chooseText('Сапераві');
+    await app.screen.picker.table.rowWithText('Сапераві').touch();
     expect(marks.cell(1, 'Сорт').text, 'Сапераві');
   });
 

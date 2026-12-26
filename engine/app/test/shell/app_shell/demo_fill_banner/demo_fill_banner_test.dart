@@ -152,6 +152,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
+      pinnedMenu: true,
     );
     _start(app);
     await app.screen.pump();

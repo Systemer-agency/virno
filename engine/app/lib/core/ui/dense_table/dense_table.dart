@@ -357,12 +357,16 @@ List<({double? width, int flex, double minWidth})> giveEmptyRoom(
 /// below their minimums to make room, in proportion to their widths (if there
 /// are none, the widest column does). So a table that fits without the switch
 /// does not start to scroll sideways because of it (Дія Сіті at 1440×900, the
-/// registry of tax invoices at 1280×700).
+/// registry of tax invoices at 1280×700). The columns of [names]
+/// ([ColumnRole.name]) keep their words while the other stretching columns can
+/// make the room with a quarter of their widths («Працівник» of an accrual on a
+/// page of 1844 px).
 List<double> layoutColumnsWithGutter(
   List<({double? width, int flex, double minWidth})> cols,
   double available,
-  double gutter,
-) {
+  double gutter, {
+  Set<int> names = const {},
+}) {
   final place = math.max(0.0, available - gutter);
   final widths = layoutColumns(cols, place);
   final total = widths.fold<double>(0, (a, b) => a + b);
@@ -380,13 +384,28 @@ List<double> layoutColumnsWithGutter(
     if (full[i] > full[widest]) widest = i;
   }
   final givers = stretching.isNotEmpty ? stretching : [widest];
-  final share = givers.fold<double>(0, (a, i) => a + full[i]);
-  if (share <= excess) return widths;
+  double sum(Iterable<int> of) => of.fold<double>(0, (a, i) => a + full[i]);
+  if (sum(givers) <= excess) return widths;
+  final kept = [...givers.where(names.contains)];
+  final first = [...givers.where((i) => !names.contains(i))];
+  final fromFirst = kept.isEmpty
+      ? excess
+      : math.min(excess, sum(first) * _gutterShare);
   return [
     for (var i = 0; i < full.length; i++)
-      givers.contains(i) ? full[i] - excess * full[i] / share : full[i],
+      if (first.contains(i))
+        full[i] - fromFirst * full[i] / sum(first)
+      else if (kept.contains(i))
+        full[i] - (excess - fromFirst) * full[i] / sum(kept)
+      else
+        full[i],
   ];
 }
+
+/// The share of its width that a column of text gives up for the switch
+/// «Таблиця / Картки» before a column of names gives up any
+/// ([layoutColumnsWithGutter]).
+const _gutterShare = 0.25;
 
 /// [columns] with the essential ones ([GridColumn.essential]) first, each group
 /// in its original order, so that a table wider than its space keeps them in
@@ -2422,6 +2441,10 @@ class DenseTableState<T> extends State<DenseTable<T>>
       ),
       available,
       gutter,
+      names: {
+        for (final (i, c) in columns.indexed)
+          if (c.role == ColumnRole.name) i,
+      },
     );
   }
 

@@ -77,7 +77,9 @@ class TestApp {
 
 /// Pumps the whole application (shell + router) on a desktop-sized surface
 /// ([window], 1600×1000 by default) with [rpc] as the server. Feature tests may
-/// pass extra provider [overrides] (e.g. a fake file picker). The client
+/// pass extra provider [overrides] (e.g. a fake file picker). The side menu
+/// starts as the strip of icons, as for a new user; a test about the whole panel
+/// beside the page pins it ([pinnedMenu]). The client
 /// modules are those of `lib/modules.dart`, as `main.dart` passes them to
 /// `runOblik`; a test of a build without some of them passes its own [modules].
 /// The provider scope is the one `runOblik` builds (`clientApp`,
@@ -91,6 +93,7 @@ Future<TestApp> pumpApp(
   HelpSource? help,
   List<ClientModule>? modules,
   Size window = const Size(1600, 1000),
+  bool pinnedMenu = false,
 }) async {
   await initializeDateFormatting('uk_UA');
   // As runOblik: the engine's late «focus» the keeper noted is dropped.
@@ -120,6 +123,7 @@ Future<TestApp> pumpApp(
   // The suite's theme (OBLIK_TEST_THEME) unless the test stores one.
   final kv = MemoryKeyValueStore({
     StoreKeys.themeVariant: testThemeVariant.name,
+    if (pinnedMenu) 'ui.navCollapsed': 'false',
     ...store,
   });
   final feed = FakeChangeFeed()..install(rpc);

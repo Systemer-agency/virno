@@ -20,6 +20,7 @@ void main() {
         standardRpc(),
         location: '/catalogs/counterparty',
         modules: modules,
+        pinnedMenu: true,
       );
       final tools = app.screen.first(PageToolsHarness.kind);
       expect(tools.isShown, isTrue);
@@ -42,6 +43,7 @@ void main() {
       tester,
       standardRpc(),
       location: '/catalogs/counterparty',
+      pinnedMenu: true,
     );
     final tools = app.screen.first(PageToolsHarness.kind);
     await app.catalogList.search('Бета');

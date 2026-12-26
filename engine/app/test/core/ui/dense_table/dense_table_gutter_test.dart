@@ -219,6 +219,38 @@ void main() {
       expect(sum(w), closeTo(560 - 32, 1e-9));
     });
 
+    group('with a column of names', () {
+      const text = (width: null, flex: 1, minWidth: 100.0);
+      const name = (width: null, flex: 3, minWidth: 200.0);
+
+      test('the other columns of words give the place, the names stay '
+          'whole', () {
+        final w = layoutColumnsWithGutter(
+          const [name, text, text],
+          400,
+          32,
+          names: const {0},
+        );
+        expect(w, [200, 100 - 16, 100 - 16]);
+      });
+
+      test('they give a quarter of their widths at most, the names the '
+          'rest', () {
+        final w = layoutColumnsWithGutter(
+          const [name, text],
+          300,
+          32,
+          names: const {0},
+        );
+        expect(w, [200 - 7, 100 - 25]);
+      });
+
+      test('no other column of words: the names give the place', () {
+        final w = layoutColumnsWithGutter(const [name], 200, 32, names: {0});
+        expect(w, [200 - 32]);
+      });
+    });
+
     test('too wide either way: the least widths, the table scrolls', () {
       final w = layoutColumnsWithGutter(cols, 400, 32);
       expect(w, [150, 300, 90]);

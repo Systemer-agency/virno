@@ -76,19 +76,24 @@ void main() {
   }
 
   // What a module does is read by its first words even where the list scrolls
-  // sideways (1280); at 1440 only its module lies past the edge, and a wider
-  // window fits the whole list.
-  for (final size in [
-    const Size(1440, 900),
-    const Size(1600, 900),
-    ..._sizes,
+  // sideways (1280); at 1440 the whole list fits beside the strip of icons, and
+  // beside the whole menu only its module lies past the edge; a wider window
+  // fits it all either way.
+  for (final (size, :pinned) in [
+    (const Size(1440, 900), pinned: false),
+    (const Size(1440, 900), pinned: true),
+    (const Size(1600, 900), pinned: true),
+    for (final size in _sizes) (size, pinned: false),
   ]) {
-    final at = '${size.width.toInt()}×${size.height.toInt()}';
+    final at =
+        '${size.width.toInt()}×${size.height.toInt()}'
+        '${pinned ? ' beside the whole menu' : ''}';
+    final fitsFrom = pinned ? 1600 : 1440;
     testWidgets('$at: «Що в ньому» is at least 220 px wide — the first three '
-        'or four words; the list scrolls sideways only below 1600', (
+        'or four words; the list scrolls sideways only below $fitsFrom', (
       tester,
     ) async {
-      final app = await pumpApiDocs(tester);
+      final app = await pumpApiDocs(tester, pinnedMenu: pinned);
       await resizeWindow(tester, size);
       final page = app.harness(ApiOverviewPageHarness.kind);
       await page.tabs.select('Модулі й простори (48)');
@@ -97,7 +102,7 @@ void main() {
       // column, leaving it a few px below the sample, rather than scrolling.
       final about = page.places.row(0).cell('Що в ньому').rect.width;
       expect(about, greaterThanOrEqualTo(220));
-      expect(page.places.scrollsHorizontally, size.width < 1600);
+      expect(page.places.scrollsHorizontally, size.width < fitsFrom);
       if (size.width >= 1440) {
         final methods = page.places.row(0).cell('Методів').rect;
         expect(methods.right, lessThanOrEqualTo(page.places.rect.right));

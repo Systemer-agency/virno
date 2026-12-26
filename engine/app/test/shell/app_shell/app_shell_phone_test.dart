@@ -14,7 +14,7 @@ void main() {
     testWidgets('the side menu hides under «☰»: the same sections from the '
         'same menu, over the page; a section closes it; a wide window '
         'brings the panel back', (tester) async {
-      final app = await pumpApp(tester, standardRpc());
+      final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
       final shell = app.shell;
       final desktop = shell.sections;
       expect(desktop, contains('reporting'));

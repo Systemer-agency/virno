@@ -46,6 +46,7 @@ Future<TestApp> _pump(
   window: window,
   store: store,
   modules: withTestPanel(extra: extra),
+  pinnedMenu: true,
 );
 
 /// Ctrl+Shift+L, the key of «Тестова панель».
@@ -89,6 +90,7 @@ void main() {
         tester,
         standardRpc(),
         window: const Size(1440, 900),
+        pinnedMenu: true,
       );
       final without = plain.shell.topBar.rect;
       final app = await _pump(tester);

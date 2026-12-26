@@ -671,6 +671,7 @@ void main() {
         'auth.lastBase': baseId,
         'auth.token.$baseId': '$baseId.secret-$annaId',
       },
+      pinnedMenu: true,
     );
     for (final location in [
       AppRoutes.adminUsers,

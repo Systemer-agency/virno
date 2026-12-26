@@ -1,15 +1,17 @@
 // The generic run of the screens: every screen of the fixture
-// (`test/support/screen_fixtures.dart`) is opened at 1280×700 and at 1920×1080
-// and checked against each rule of `test/harness_core/screen_rules.dart`. A
-// rule in the gate fails the test of the screen with its breaches. The breaches
-// of a rule that only reports go, with `SCREENS_REPORT=<file>`, to that file as
-// JSON lines (`{screen, window, rule, code, place, detail}`): a census of the
-// screens for whoever fixes them.
+// (`test/support/screen_fixtures.dart`) is opened at 1280×700, with the whole
+// menu pinned and with the strip of icons, and at 1920×1080, and is checked
+// against each rule of `test/harness_core/screen_rules.dart`. A rule in the gate
+// fails the test of the screen with its breaches. The breaches of a rule that
+// only reports go, with `SCREENS_REPORT=<file>`, to that file as JSON lines
+// (`{screen, window, rule, code, place, detail}`): a census of the screens for
+// whoever fixes them.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oblik/core/ui_prefs.dart';
 
 import '../../harness_core/harness.dart';
 import '../../harness_core/screen_rules.dart';
@@ -21,6 +23,16 @@ import '../../support/test_app.dart';
 /// The window sizes of the run: the smallest a laptop leaves and a common
 /// monitor.
 const runWindows = [Size(1280, 700), Size(1920, 1080)];
+
+/// How each screen is laid out in the run: the window and whether the whole
+/// menu is pinned beside the page. The smallest window has both: the pinned
+/// menu leaves the page the least width, the strip of icons with the bar over
+/// the page, as the program starts, the least height.
+final _runLayouts = [
+  (window: runWindows.first, pinned: true),
+  (window: runWindows.first, pinned: false),
+  (window: runWindows.last, pinned: false),
+];
 
 /// A screen of the run.
 class ScreenCase {
@@ -106,6 +118,7 @@ void runScreens(List<ScreenCase> screens, FakeRpc Function() rpc) {
           rpc(),
           location: screen.location,
           window: runWindows.first,
+          pinnedMenu: _runLayouts.first.pinned,
         );
         await screen.open?.call(app);
         // A screen the fixture has no data for shows an error: the report says
@@ -127,7 +140,10 @@ void runScreens(List<ScreenCase> screens, FakeRpc Function() rpc) {
           ]);
         }
         final gated = <String>[];
-        for (final window in runWindows) {
+        for (final (:window, :pinned) in _runLayouts) {
+          app.container.read(interfacePrefsProvider.notifier).restore({
+            UiPrefKeys.navCollapsed: !pinned,
+          });
           tester.view.physicalSize = window;
           await tester.pumpAndSettle();
           final found = [
@@ -145,7 +161,7 @@ void runScreens(List<ScreenCase> screens, FakeRpc Function() rpc) {
           gated.addAll([
             for (final b in found)
               if (b.rule?.state == RuleState.gate)
-                '${window.width.round()}: $b',
+                '${window.width.round()}${pinned ? ', whole menu' : ''}: $b',
           ]);
         }
         FlutterError.onError = previous;

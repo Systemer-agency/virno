@@ -134,35 +134,45 @@ void main() {
     );
   });
 
-  testWidgets('without a menu (the server cannot be reached) the panel says '
-      'so and «Повторити» loads it; the page shows the error', (tester) async {
-    var fail = true;
-    final rpc = standardRpc();
-    rpc.on('meta.sections', (p) {
-      if (fail) {
-        throw RpcException(
-          code: RpcErrorCode.network,
-          message: 'Сервер недоступний',
-        );
+  for (final pinned in [true, false]) {
+    testWidgets('without a menu (the server cannot be reached) the '
+        '${pinned ? 'panel' : 'strip of icons'} says so and «Повторити» loads '
+        'it; the page shows the error', (tester) async {
+      var fail = true;
+      final rpc = standardRpc();
+      rpc.on('meta.sections', (p) {
+        if (fail) {
+          throw RpcException(
+            code: RpcErrorCode.network,
+            message: 'Сервер недоступний',
+          );
+        }
+        return visibleOnly(recordedSections('trade'));
+      });
+      final app = await pumpApp(
+        tester,
+        rpc,
+        location: '/section/sales',
+        pinnedMenu: pinned,
+      );
+      expect(app.shell.sectionsError, isShown);
+      const said = 'Не вдалося завантажити розділи';
+      if (pinned) {
+        expect(app.shell.sectionsError, showsText(said));
+      } else {
+        expect(app.shell.sectionsError.tooltipMessages, ['$said. Повторити']);
       }
-      return visibleOnly(recordedSections('trade'));
-    });
-    final app = await pumpApp(tester, rpc, location: '/section/sales');
-    expect(app.shell.sectionsError, isShown);
-    expect(
-      app.shell.sectionsError,
-      showsText('Не вдалося завантажити розділи'),
-    );
-    expect(app.shell.sections, isEmpty);
-    // The section page reports the error too, with its own «Повторити».
-    expect(app.screen, showsText('Сервер недоступний', times: null));
+      expect(app.shell.sections, isEmpty);
+      // The section page reports the error too, with its own «Повторити».
+      expect(app.screen, showsText('Сервер недоступний', times: null));
 
-    fail = false;
-    await app.shell.retrySections();
-    expect(app.shell.sectionsError, isNotShown);
-    expect(app.shell.section('sales'), isShown);
-    expect(app.shell.sections.first, 'main');
-  });
+      fail = false;
+      await app.shell.retrySections();
+      expect(app.shell.sectionsError, isNotShown);
+      expect(app.shell.section('sales'), isShown);
+      expect(app.shell.sections.first, 'main');
+    });
+  }
 
   testWidgets('the menu received last is drawn while the server cannot be '
       'reached', (tester) async {

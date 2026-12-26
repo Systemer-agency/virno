@@ -20,7 +20,7 @@ void main() {
     'the buttons of the shell stay at the right edge of the window at '
     'every size, on the line of the title of the page',
     (tester) async {
-      final app = await pumpApp(tester, standardRpc());
+      final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
       final topBar = app.screen.topBar;
       // One window resized live through the sizes of the checks.
       for (final size in const [
@@ -53,7 +53,7 @@ void main() {
   testWidgets(
     '«Тема» and «Можливості програми» are the first items of «⋮» at any width, not buttons of the bar',
     (tester) async {
-      final app = await pumpApp(tester, standardRpc());
+      final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
       for (final size in const [Size(1280, 700), Size(1920, 1080)]) {
         tester.view.physicalSize = size;
         await tester.pumpAndSettle();
@@ -86,7 +86,7 @@ void main() {
       'and the search stand at the head of the side panel, over the sections', (
     tester,
   ) async {
-    final app = await pumpApp(tester, standardRpc());
+    final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
     final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
     expect(bar.isInPanel, isTrue);
     expect(bar.baseButton, showsText('База: demo.db'));
@@ -118,6 +118,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1040, 800),
+      pinnedMenu: true,
     );
     final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
     expect(bar.isInPanel, isFalse);
@@ -152,7 +153,7 @@ void main() {
     testWidgets('a call repeated after 1009 for over 2 s says the user waits '
         'for another operation; its end hides it', (tester) async {
       final rpc = standardRpc();
-      final app = await pumpApp(tester, rpc);
+      final app = await pumpApp(tester, rpc, pinnedMenu: true);
       final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
       expect(bar.waitingNotice, isNotShown);
 
@@ -186,7 +187,7 @@ void main() {
     testWidgets('a repeat that ends within 2 s, a lost connection and the poll '
         'say nothing', (tester) async {
       final rpc = standardRpc();
-      final app = await pumpApp(tester, rpc);
+      final app = await pumpApp(tester, rpc, pinnedMenu: true);
       final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
 
       rpc.tellRetry(waiting('r1', 'doc.save', 1));
@@ -213,7 +214,7 @@ void main() {
       tester,
     ) async {
       final rpc = standardRpc();
-      final app = await pumpApp(tester, rpc);
+      final app = await pumpApp(tester, rpc, pinnedMenu: true);
       final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
       rpc
         ..tellRetry(waiting('r1', 'doc.post', 1))
@@ -241,7 +242,7 @@ void main() {
       tester,
     ) async {
       final rpc = standardRpc();
-      final app = await pumpApp(tester, rpc);
+      final app = await pumpApp(tester, rpc, pinnedMenu: true);
       final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
       expect(bar.upgradeNotice, isNotShown);
       rpc.tellRetry(
@@ -278,7 +279,7 @@ void main() {
   // and offers «Ця база» and «Вийти й обрати іншу базу».
   testWidgets('the menu of the base: its name and «Ця база»; without a login '
       'nothing to leave', (tester) async {
-    final app = await pumpApp(tester, standardRpc());
+    final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
     final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
     expect(bar.baseButton.tooltip, 'База: demo.db');
     final menu = await bar.openBaseMenu();
@@ -300,6 +301,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
       },
+      pinnedMenu: true,
     );
     final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
     final menu = await bar.openBaseMenu();

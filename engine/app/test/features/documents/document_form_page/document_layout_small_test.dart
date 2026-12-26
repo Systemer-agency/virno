@@ -121,31 +121,44 @@ void main() {
   });
 
   // The declaration of the single tax showed 3 of its 31 rows at 1280×700 under
-  // an empty panel «Документ не формує проводок».
-  testWidgets('a type without records (movements NONE): the panel stands '
-      'folded to its tabs and the table part shows at least twelve rows at '
-      '1280×700', (tester) async {
-    // The header of a declaration: two fields, no groups.
-    final none = {
-      ...salesInvoiceMeta,
-      'movements': 'NONE',
-      'fields': (salesInvoiceMeta['fields']! as List).take(2).toList(),
-    };
-    final rpc = standardRpc()
-      ..onValue('meta.documentTypes', [none, ...documentTypes.skip(1)])
-      ..onValue('doc.get', _withGoods(invoiceJson(status: 'POSTED'), 31));
-    final app = await pumpApp(tester, rpc, location: '/documents/$invoiceId');
-    tester.view.physicalSize = const Size(1280, 700);
-    await tester.pumpAndSettle();
-    final form = app.documentForm;
-    expect(form.split.isCollapsed, isTrue);
-    expect(app.screen.shownRows('goods'), greaterThanOrEqualTo(12));
-    // The table part reaches down to the footer, with no empty band under it.
-    expect(app.screen.stripBreaches(), isEmpty);
-    // The user opens the panel: it opens, and the choice is kept.
-    await form.split.toggle();
-    expect(form.split.isCollapsed, isFalse);
-  });
+  // an empty panel «Документ не формує проводок». The bar over the page, which
+  // comes with the strip of icons, takes the height of one row.
+  for (final (:pinned, :rows) in [
+    (pinned: true, rows: 12),
+    (pinned: false, rows: 11),
+  ]) {
+    testWidgets('a type without records (movements NONE): the panel stands '
+        'folded to its tabs and the table part shows at least $rows rows at '
+        '1280×700 beside the ${pinned ? 'whole menu' : 'strip of icons'}', (
+      tester,
+    ) async {
+      // The header of a declaration: two fields, no groups.
+      final none = {
+        ...salesInvoiceMeta,
+        'movements': 'NONE',
+        'fields': (salesInvoiceMeta['fields']! as List).take(2).toList(),
+      };
+      final rpc = standardRpc()
+        ..onValue('meta.documentTypes', [none, ...documentTypes.skip(1)])
+        ..onValue('doc.get', _withGoods(invoiceJson(status: 'POSTED'), 31));
+      final app = await pumpApp(
+        tester,
+        rpc,
+        location: '/documents/$invoiceId',
+        pinnedMenu: pinned,
+      );
+      tester.view.physicalSize = const Size(1280, 700);
+      await tester.pumpAndSettle();
+      final form = app.documentForm;
+      expect(form.split.isCollapsed, isTrue);
+      expect(app.screen.shownRows('goods'), greaterThanOrEqualTo(rows));
+      // The table part reaches down to the footer, with no empty band under it.
+      expect(app.screen.stripBreaches(), isEmpty);
+      // The user opens the panel: it opens, and the choice is kept.
+      await form.split.toggle();
+      expect(form.split.isCollapsed, isFalse);
+    });
+  }
 
   // Eight warnings of four lines each took the whole window of a payroll
   // accrual at 1280×700.
