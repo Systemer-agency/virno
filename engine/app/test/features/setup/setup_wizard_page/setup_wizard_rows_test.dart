@@ -569,7 +569,12 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1440, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final rpc = _rpc(_draft(step: '1'));
-    final app = await pumpApp(tester, rpc, location: '/setup');
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/setup',
+      pinnedMenu: true,
+    );
     final w = app.harness(SetupWizardPageHarness.kind);
     expect(w.stepTitle, 'Крок 2 з 9: Реквізити');
     // The driver types through «Реквізити» in this order with no pause (the
@@ -589,9 +594,10 @@ void main() {
     }
     // Each РНОКПП is in its person's row, to the right of the name, and the
     // other person is not in that row, in two columns of groups as in one wide
-    // column. The test font draws every letter as wide as it is high, so a
-    // narrower window, where the labels in the real font still fit, is checked
-    // live (1280×700 with the menu).
+    // column. The test font draws every letter as wide as it is high, so what
+    // it does not fit and the real font does is checked live: a narrower window
+    // (1280×700 with the menu), and the two columns that a page of 1440 px has
+    // beside the strip of icons.
     for (final size in const [Size(1440, 900), Size(2560, 1440)]) {
       await tester.binding.setSurfaceSize(size);
       await tester.pumpAndSettle();
