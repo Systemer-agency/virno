@@ -406,7 +406,7 @@ void main() {
     });
 
     test('the side menu: a fill of the panel\'s text under the mouse, none '
-        'on the selected entry, none under a press', () {
+        'on the selected entry, none under a press or the focus', () {
       const text = Color(0xFF203040);
       final entry = DsHover.navItem(text, selected: false);
       final chosen = DsHover.navItem(text, selected: true);
@@ -415,7 +415,10 @@ void main() {
       expect(fill.withValues(alpha: 1), text);
       expect(chosen.resolve(hovered), Colors.transparent);
       expect(entry.resolve(pressed), Colors.transparent);
-      expect(entry.resolve(focused), isNull);
+      // The keyboard focus is a ring, not the light fill of the theme, on which
+      // the white text of a dark panel would vanish (`nav_ink_test.dart`).
+      expect(entry.resolve(focused), Colors.transparent);
+      expect(chosen.resolve(focused), Colors.transparent);
       expect(DsHover.fade, Duration.zero);
     });
   });
