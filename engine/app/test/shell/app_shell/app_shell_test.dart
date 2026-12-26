@@ -63,7 +63,8 @@ void main() {
     }
     expect(app.shell.section('production'), isNotShown);
     expect(app.shell.section('retail'), isNotShown);
-    expect(app.screen, showsText('Головне'));
+    // The logo is «Головне»: no line of the menu repeats it.
+    expect(app.shell.sideNavigation, isNot(showsText('Головне')));
     expect(app.screen, showsText('Банк і каса'));
     expect(app.shell.topBar, showsText('ТОВ «Приклад Трейд»'));
     expect(app.shell.periodLabel, 'Березень 2026');

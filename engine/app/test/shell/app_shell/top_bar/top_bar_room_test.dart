@@ -1,10 +1,10 @@
 // The top bar takes its narrow-window form (the database and search as icons)
 // when it has less room than its labelled form needs (`TopBar.labelledWidth`).
-// Between 840 and about 1150 px of the window the labelled bar would overflow
-// beside the panel of icons. The labels fit from a window of about 1080 px, and
-// the database fits beside the organization from 640. From 1100 px there is no
-// bar: the side panel holds the same with the labels at every width, also beside
-// a module dock. A widget test fails on an overflow, so every width here also
+// Between 840 and 1100 px of the window the labelled bar would overflow beside the
+// panel of icons and «☰», which slides the whole menu out. The database fits
+// beside the organization from 680 px, and the arrows of the period from 636. From
+// 1100 px there is no bar: the side panel holds the same with the labels at every
+// width, also beside a module dock. A widget test fails on an overflow, so every width here also
 // checks that nothing overflows.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,32 +51,36 @@ void main() {
     expect(bar.appMenu.rect.right, closeTo(600 - 12, 1));
   });
 
-  testWidgets('620 px: the base is an item of «⋮», as on a phone', (
-    tester,
-  ) async {
-    final app = await pumpApp(
-      tester,
-      standardRpc(),
-      window: const Size(620, 800),
-    );
-    final shell = app.shell;
-    expect(shell.topBar.baseButton, isNotShown);
-    final menu = await shell.openAppMenu();
-    expect(
-      menu.labels,
-      containsAll([
-        'Тема',
-        'Можливості програми (F1)',
-        'База: demo.db',
-        'Ця база',
-      ]),
-    );
-    expect(menu.labels, isNot(contains('Попередній місяць')));
-    await menu.choose(const Key('app-menu-help'));
-    expect(app.location, startsWith('/help'));
-  });
+  testWidgets(
+    '620 px: the base and the months are items of «⋮», as on a phone',
+    (tester) async {
+      final app = await pumpApp(
+        tester,
+        standardRpc(),
+        window: const Size(620, 800),
+      );
+      final shell = app.shell;
+      expect(shell.topBar.baseButton, isNotShown);
+      final menu = await shell.openAppMenu();
+      expect(
+        menu.labels,
+        containsAll([
+          'Тема',
+          'Можливості програми (F1)',
+          'База: demo.db',
+          'Ця база',
+        ]),
+      );
+      expect(
+        menu.labels,
+        containsAll(['Попередній місяць', 'Наступний місяць']),
+      );
+      await menu.choose(const Key('app-menu-help'));
+      expect(app.location, startsWith('/help'));
+    },
+  );
 
-  for (final width in const [640.0, 700.0, 839.0]) {
+  for (final width in const [680.0, 700.0, 839.0]) {
     testWidgets('$width px: the base stays on the bar beside the named '
         'organization', (tester) async {
       final app = await pumpApp(
@@ -90,16 +94,17 @@ void main() {
       expect(bar.organization.size.width, greaterThan(80));
       final menu = await app.shell.openAppMenu();
       expect(menu.labels, isNot(contains('База: demo.db')));
+      expect(menu.labels, isNot(contains('Попередній місяць')));
     });
   }
 
-  testWidgets('680 px with the button of a dock: the base stays on the bar', (
+  testWidgets('720 px with the button of a dock: the base stays on the bar', (
     tester,
   ) async {
     final app = await pumpApp(
       tester,
       standardRpc(),
-      window: const Size(680, 800),
+      window: const Size(720, 800),
       modules: withTestPanel(),
     );
     final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
@@ -108,7 +113,7 @@ void main() {
     expect(bar.organization.size.width, greaterThan(80));
   });
 
-  for (final width in const [850.0, 900.0, 1000.0, 1040.0]) {
+  for (final width in const [850.0, 900.0, 1000.0, 1040.0, 1099.0]) {
     testWidgets('$width px: the icons, nothing overflows', (tester) async {
       final app = await pumpApp(
         tester,
@@ -124,15 +129,7 @@ void main() {
   }
 
   // From 1100 px the side panel has them, always with their labels.
-  for (final width in const [
-    1080.0,
-    1099.0,
-    1100.0,
-    1170.0,
-    1280.0,
-    1440.0,
-    1920.0,
-  ]) {
+  for (final width in const [1100.0, 1170.0, 1280.0, 1440.0, 1920.0]) {
     testWidgets('$width px: the labels', (tester) async {
       final app = await pumpApp(
         tester,

@@ -6,7 +6,6 @@ import '../../../core/ui/actions/action_buttons/action_buttons.dart';
 import '../../../core/ui/actions/action_host/action_host.dart';
 import '../../../core/ui/actions/app_action.dart';
 import '../../../core/ui/ds/ds.dart';
-import '../community_links_line/community_links_line.dart';
 import '../updates_api.dart';
 
 /// The first-start consent of a downloadable build: before «Перший запуск» it
@@ -45,10 +44,9 @@ class ConsentPage extends ConsumerStatefulWidget {
   /// What the program requests from the network (the server's
   /// `crate::update_check`); shown if the build checks for new versions.
   static const updatesText =
-      'Раз на добу програма запитує в GitHub (репозиторій '
-      'Systemer-agency/virno) лише номер останнього випуску, щоб повідомити '
-      'вас про нову версію. Дані обліку нікуди не надсилаються. Вимкнути '
-      'перевірку можна в «Про програму».';
+      'Раз на добу програма запитує в GitHub лише номер останнього випуску, '
+      'щоб повідомити вас про нову версію. Дані обліку нікуди не '
+      'надсилаються. Вимкнути перевірку можна в «Про програму».';
 
   /// The tick.
   static const tickLabel =
@@ -171,11 +169,6 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                             key: Key('consent-updates'),
                           ),
                         ],
-                        const SizedBox(height: DsSpace.sm),
-                        const FocusTraversalOrder(
-                          order: NumericFocusOrder(3),
-                          child: CommunityLinksLine(),
-                        ),
                         const SizedBox(height: DsSpace.lg),
                         FocusTraversalOrder(
                           order: const NumericFocusOrder(1),

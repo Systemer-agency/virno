@@ -30,6 +30,7 @@ import '../../features/sections/sections_provider.dart';
 import 'client_update_banner/client_update_banner.dart';
 import 'demo_fill_banner/demo_fill_banner.dart';
 import 'nav_highlight/nav_highlight.dart';
+import 'nav_ink/nav_ink.dart';
 import 'page_tools/page_tools.dart';
 import 'side_panel/side_panel.dart';
 import 'command_palette/command_palette.dart';
@@ -474,11 +475,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       bool whole = false,
       bool pinned = false,
       VoidCallback? onPin,
-      VoidCallback? onExpand,
     }) => SideNavigation(
       pinned: pinned,
       onPin: onPin,
-      onExpand: onExpand,
       sections: sections,
       visible: visible,
       selected: code,
@@ -487,7 +486,11 @@ class _AppShellState extends ConsumerState<AppShell> {
       head: whole
           ? SidePanelHead(onOpenPalette: () => unawaited(_openPalette()))
           : null,
-      foot: whole ? const SidePanelFoot() : null,
+      foot: whole
+          ? const SidePanelFoot()
+          : (wide ?? true)
+          ? null
+          : const SidePanelExit(),
       keyTips: _altHold,
       // Without a menu (none came, none was saved): empty while it loads,
       // then the error with «Повторити».
@@ -504,7 +507,8 @@ class _AppShellState extends ConsumerState<AppShell> {
             beside &&
             MediaQuery.sizeOf(context).width >= SideNavigation.wideFrom;
         // The panel with labels stands beside the page; otherwise the strip of
-        // icons does, and its logo slides the whole menu out over the page.
+        // icons does, and the bar over the page has the button that slides the
+        // whole menu out.
         final whole = roomy && !collapsed;
         void pin(bool value) => unawaited(
           ref.read(interfacePrefsProvider.notifier).setNavCollapsed(!value),
@@ -525,7 +529,10 @@ class _AppShellState extends ConsumerState<AppShell> {
               TopBar(
                 onOpenPalette: () => unawaited(_openPalette()),
                 onHelp: _openHelp,
-                onOpenMenu: drawer ? () => _drawer.currentState?.open() : null,
+                onOpenMenu: drawer || beside
+                    ? () => _drawer.currentState?.open()
+                    : null,
+                menuBeside: beside,
               ),
             Expanded(
               key: const ValueKey('shell-page'),
@@ -545,7 +552,6 @@ class _AppShellState extends ConsumerState<AppShell> {
                 whole: whole,
                 pinned: true,
                 onPin: whole ? () => pin(false) : null,
-                onExpand: whole ? null : () => _drawer.currentState?.open(),
               ),
             Expanded(
               key: const ValueKey('shell-beside'),
@@ -615,7 +621,8 @@ class _AppShellState extends ConsumerState<AppShell> {
 
 /// The panel of business sections; collapses to icons below 1100 px unless
 /// [wide] says otherwise (a phone's drawer, the panel the user has unpinned).
-/// An entry is `section:<code>` in the semantics tree.
+/// An entry is `section:<code>` in the semantics tree. The logo over them is the
+/// entry of «Головне» ([homeCode]): where the work starts has no line of its own.
 ///
 /// The sections come from the server (`meta.sections`). Without any (the menu
 /// has not arrived yet and none was saved), the panel waits empty; it shows
@@ -636,8 +643,10 @@ class SideNavigation extends StatelessWidget {
     this.onRetry,
     this.pinned = false,
     this.onPin,
-    this.onExpand,
   });
+
+  /// The section the logo opens.
+  static const homeCode = 'main';
 
   /// Whether the panel is pinned beside the page: what [onPin] changes.
   final bool pinned;
@@ -646,10 +655,6 @@ class SideNavigation extends StatelessWidget {
   /// pinned panel to icons (`action:nav-pin`), or pins the slid-out one; `null`
   /// where there is no choice.
   final VoidCallback? onPin;
-
-  /// Slides the menu out over the page: the logo of the panel of icons is then
-  /// a button (`action:nav-expand`).
-  final VoidCallback? onExpand;
 
   final List<SectionInfo> sections;
   final List<SectionInfo> visible;
@@ -660,8 +665,8 @@ class SideNavigation extends StatelessWidget {
   /// window width: labels from [wideFrom].
   final bool? wide;
 
-  /// What stands between the logo and the sections, and under the sections, of
-  /// the panel with labels ([SidePanelHead], [SidePanelFoot]).
+  /// What stands between the logo and the sections, and under the sections
+  /// ([SidePanelHead], [SidePanelFoot]; under the icons, [SidePanelExit]).
   final Widget? head;
   final Widget? foot;
 
@@ -714,47 +719,15 @@ class SideNavigation extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The logo; in the panel of icons its check mark alone.
-          SizedBox(
-            key: const Key('nav-brand'),
-            height: wide ? 60 : DsSize.topBar,
-            child: wide
-                ? Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: DsSpace.xl,
-                      end: DsSpace.md,
-                    ),
-                    child: Row(
-                      children: [
-                        const BrandLogo(onPanel: true, writes: true),
-                        const Spacer(),
-                        if (onPin case final onPin?)
-                          ToolbarIconButton(
-                            key: const Key('nav-pin'),
-                            tooltip: pinned
-                                ? 'Згорнути меню'
-                                : 'Закріпити меню',
-                            icon: pinned ? DsIcons.pinned : DsIcons.pin,
-                            color: colors.navForeground,
-                            dense: true,
-                            onPressed: onPin,
-                          ),
-                      ],
-                    ),
-                  )
-                : Center(
-                    child: onExpand == null
-                        ? const BrandLogo.mark(onPanel: true)
-                        : ToolbarIconButton(
-                            key: const Key('nav-expand'),
-                            tooltip: 'Розгорнути меню',
-                            icon: DsIcons.menu,
-                            face: const Center(
-                              child: BrandLogo.mark(onPanel: true),
-                            ),
-                            onPressed: onExpand,
-                          ),
-                  ),
+          _NavBrand(
+            home: sections.where((s) => s.code == homeCode).firstOrNull,
+            selected: selected == homeCode,
+            wide: wide,
+            keyTips: keyTips,
+            shortcut: _keyOf(homeCode),
+            onHome: onSelect,
+            pinned: pinned,
+            onPin: onPin,
           ),
           ?head,
           Expanded(
@@ -781,24 +754,43 @@ class SideNavigation extends StatelessWidget {
     );
   }
 
+  /// The entries under the logo: every section but the one the logo opens.
+  List<SectionInfo> get _listed => [
+    for (final s in sections)
+      if (s.code != homeCode) s,
+  ];
+
+  /// Alt+1…9 of the section [code]: its place among the visible ones.
+  SingleActivator? _keyOf(String code) => switch (visible.indexWhere(
+    (s) => s.code == code,
+  )) {
+    final i when i >= 0 && i < ShellKeys.sectionKeys => ShellKeys.section(i),
+    _ => null,
+  };
+
   /// The height of an entry with a label in a panel whose list is [room] high:
   /// in a low window (1280×700) the entries draw together, so that the whole menu
   /// is in sight without scrolling. A finger keeps its full target, and enlarged
   /// text its line.
   double _entryHeight(BuildContext context, double room) {
     if (InputModeScope.of(context) == InputMode.touch) return _NavItem.height;
-    final lines = Iterable<int>.generate(sections.length).where(_startsGroup);
+    final listed = _listed;
+    final lines = [
+      for (final i in Iterable<int>.generate(listed.length))
+        if (_startsGroup(listed, i)) i,
+    ];
     final free = room - 2 * _listMargin - lines.length * _groupGap;
     final least = MediaQuery.textScalerOf(context).scale(_NavItem.leastHeight);
-    return (free / sections.length - _NavItem.gap).floorToDouble().clamp(
+    return (free / listed.length - _NavItem.gap).floorToDouble().clamp(
       math.min(least, _NavItem.height),
       _NavItem.height,
     );
   }
 
-  /// Whether the section [i] starts a part of the menu, with a line over it.
-  bool _startsGroup(int i) =>
-      i > 0 && _groupOf(sections[i]) != _groupOf(sections[i - 1]);
+  /// Whether the entry [i] of [listed] starts a part of the menu, with a line
+  /// over it.
+  static bool _startsGroup(List<SectionInfo> listed, int i) =>
+      i > 0 && _groupOf(listed[i]) != _groupOf(listed[i - 1]);
 
   /// The entries over the mark of the selected one, which slides to the entry of
   /// the section that opens.
@@ -808,8 +800,9 @@ class SideNavigation extends StatelessWidget {
     required double height,
   }) {
     final colors = DsColors.of(context);
-    final at = sections.indexWhere((s) => s.code == selected);
-    final current = at < 0 ? null : sections[at];
+    final listed = _listed;
+    final at = listed.indexWhere((s) => s.code == selected);
+    final current = at < 0 ? null : listed[at];
     return NavHighlight(
       selected: current == null ? null : at,
       mark: current == null
@@ -820,26 +813,171 @@ class SideNavigation extends StatelessWidget {
             ),
       inset: _NavItem.insetOf(wide: wide),
       leads: [
-        for (final i in Iterable<int>.generate(sections.length))
-          _startsGroup(i) ? _groupGap : 0,
+        for (final i in Iterable<int>.generate(listed.length))
+          _startsGroup(listed, i) ? _groupGap : 0,
       ],
       children: [
-        for (final (i, s) in sections.indexed)
+        for (final (i, s) in listed.indexed)
           _NavItem(
             section: s,
-            startsGroup: _startsGroup(i),
+            startsGroup: _startsGroup(listed, i),
             selected: s.code == selected,
             wide: wide,
             entryHeight: height,
             keyTips: keyTips,
-            shortcut: switch (visible.indexOf(s)) {
-              final i when i >= 0 && i < ShellKeys.sectionKeys =>
-                ShellKeys.section(i),
-              _ => null,
-            },
+            shortcut: _keyOf(s.code),
             onTap: () => onSelect(s),
           ),
       ],
+    );
+  }
+}
+
+/// The tooltip of a section: its name, its [key] and why it is not in use.
+String _tipOf(SectionInfo section, SingleActivator? key) => [
+  if (key != null)
+    '${section.label} · ${AppCommands.hint(key)}'
+  else
+    section.label,
+  if (!section.visible) '— ${section.hiddenReason ?? 'не використовується'}',
+].join(' ');
+
+/// The top of the menu: the logo (in the panel of icons its check mark alone),
+/// which opens «Головне» as an entry opens its section (`section:main`), and the
+/// pin at its end. On «Головне» the logo stands on the tab of the open section.
+/// Without that section (the menu has not come yet) the logo is only a picture.
+class _NavBrand extends StatelessWidget {
+  const _NavBrand({
+    required this.home,
+    required this.selected,
+    required this.wide,
+    required this.onHome,
+    required this.pinned,
+    this.onPin,
+    this.keyTips,
+    this.shortcut,
+  });
+
+  final SectionInfo? home;
+  final bool selected;
+  final bool wide;
+  final ValueChanged<SectionInfo> onHome;
+  final bool pinned;
+  final VoidCallback? onPin;
+  final ValueListenable<bool>? keyTips;
+  final SingleActivator? shortcut;
+
+  /// The room over and under the tab of the panel with labels.
+  static const double _wideMargin = DsSpace.md;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = DsColors.of(context);
+    final open = selected && home != null;
+    final radius = BorderRadius.horizontal(
+      left: Radius.circular(DsShape.of(context).radiusControl),
+    );
+    final side = _NavItem.insetOf(wide: wide);
+    return SizedBox(
+      key: const Key('nav-brand'),
+      height: wide ? 60 : DsSize.topBar,
+      child: Padding(
+        padding: wide
+            ? side.copyWith(top: _wideMargin, bottom: _wideMargin)
+            : side,
+        child: Material(
+          key: const Key('nav-brand-tab'),
+          color: open ? colors.navSelectedBackground : Colors.transparent,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _home(context, open: open, radius: radius),
+              if (onPin case final onPin?)
+                PositionedDirectional(
+                  end: DsSpace.md,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: ToolbarIconButton(
+                      key: const Key('nav-pin'),
+                      tooltip: pinned ? 'Згорнути меню' : 'Закріпити меню',
+                      icon: pinned ? DsIcons.pinned : DsIcons.pin,
+                      color: open
+                          ? colors.navSelectedForeground
+                          : colors.navForeground,
+                      dense: true,
+                      onPressed: onPin,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _home(
+    BuildContext context, {
+    required bool open,
+    required BorderRadius radius,
+  }) {
+    final logo = wide
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: DsSpace.md),
+              child: BrandLogo(onPanel: true, onTab: open, writes: true),
+            ),
+          )
+        : Padding(
+            padding: const EdgeInsetsDirectional.only(end: _railMargin),
+            child: Center(child: BrandLogo.mark(onPanel: true, onTab: open)),
+          );
+    final home = this.home;
+    if (home == null) return logo;
+    final touch = InputModeScope.of(context) == InputMode.touch;
+    final digit = shortcut?.trigger.keyLabel;
+    final tips = keyTips;
+    return withSemanticsId(
+      'section:${home.code}',
+      Tooltip(
+        message: _tipOf(home, touch ? null : shortcut),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            NavInk(
+              inkKey: Key('nav-${home.code}'),
+              borderRadius: radius,
+              selected: open,
+              onTap: () => onHome(home),
+              child: logo,
+            ),
+            if (tips != null && digit != null && !touch)
+              ValueListenableBuilder<bool>(
+                valueListenable: tips,
+                builder: (context, held, _) => held
+                    ? Stack(
+                        children: [
+                          _NavKeyTip(
+                            key: Key('nav-key-${home.code}'),
+                            digit: digit,
+                            wide: wide,
+                            // After the word of the logo; the pin has the end.
+                            start: wide
+                                ? DsSpace.lg +
+                                      BrandLogo.widthOf(BrandLogo.panelHeight)
+                                : null,
+                          ),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1060,26 +1198,11 @@ class _NavItem extends StatelessWidget {
           type: MaterialType.transparency,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: Key('nav-${section.code}'),
+          child: NavInk(
+            inkKey: Key('nav-${section.code}'),
             borderRadius: radius,
-            // A finger's long press is not a tap, even when a busy page
-            // delivers its press and release late and together
-            // (InputModeScope.heldLong): it shows the entry's tooltip and opens
-            // no section.
-            onTap: () {
-              if (InputModeScope.heldLong(context)) return;
-              onTap();
-            },
-            // On hover, a barely visible fill appears immediately, in the
-            // panel's own text colour whatever the panel's fill; none on the
-            // selected entry or during a press (DsHover). Keyboard focus uses
-            // the theme's style.
-            overlayColor: DsHover.navItem(
-              colors.navForeground,
-              selected: selected,
-            ),
-            hoverDuration: DsHover.fade,
+            selected: selected,
+            onTap: onTap,
             child: Container(
               // The panel of icons: two lines of a label under the icon fit
               // its 48 px; a larger text of the system makes it taller.
@@ -1138,14 +1261,7 @@ class _NavItem extends StatelessWidget {
     );
     // The key in the tooltip after a dot, «Продаж · Alt+2» (on a Mac
     // «Продаж · ⌥2»); a finger has no Alt.
-    final tip = [
-      if (shortcut case final key? when !touch)
-        '${section.label} · ${AppCommands.hint(key)}'
-      else
-        section.label,
-      if (!section.visible)
-        '— ${section.hiddenReason ?? 'не використовується'}',
-    ].join(' ');
+    final tip = _tipOf(section, touch ? null : shortcut);
     final tips = keyTips;
     final digit = shortcut?.trigger.keyLabel;
     final entry = withSemanticsId(
@@ -1198,10 +1314,18 @@ class _NavItem extends StatelessWidget {
 /// moves, and it appears and disappears without animation. A screen reader
 /// hears the key once, from the entry's tooltip.
 class _NavKeyTip extends StatelessWidget {
-  const _NavKeyTip({super.key, required this.digit, required this.wide});
+  const _NavKeyTip({
+    super.key,
+    required this.digit,
+    required this.wide,
+    this.start,
+  });
 
   final String digit;
   final bool wide;
+
+  /// Where the badge starts in the panel with labels; at its end without it.
+  final double? start;
 
   @override
   Widget build(BuildContext context) {
@@ -1239,7 +1363,8 @@ class _NavKeyTip extends StatelessWidget {
     );
     return wide
         ? PositionedDirectional(
-            end: DsSpace.md + DsSpace.sm,
+            start: start,
+            end: start == null ? DsSpace.md + DsSpace.sm : null,
             top: 0,
             bottom: 0,
             child: Center(child: badge),

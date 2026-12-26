@@ -80,6 +80,14 @@ class DsColors extends ThemeExtension<DsColors> {
   /// The check mark of the logo on the panel.
   final Color navCheck;
 
+  /// The check mark of the logo on the tab of the open section: on a light tab
+  /// the one of a sheet, on a dark tab the one of the panel.
+  Color get navSelectedCheck =>
+      ThemeData.estimateBrightnessForColor(navSelectedBackground) ==
+          Brightness.light
+      ? check
+      : navCheck;
+
   /// Lines of the panel.
   final Color navDivider;
 

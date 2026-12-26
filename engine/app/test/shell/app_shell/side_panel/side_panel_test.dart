@@ -97,6 +97,44 @@ void main() {
     },
   );
 
+  testWidgets('the strip of icons has «Вийти» in sight at its bottom', (
+    tester,
+  ) async {
+    final rpc = withAuth(standardRpc(), signedIn: annaId);
+    final app = await pumpApp(
+      tester,
+      rpc,
+      window: const Size(1024, 700),
+      store: {
+        'session.period': '2026-03',
+        AuthStoreKeys.lastBase(testServer): baseId,
+        AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
+      },
+    );
+    final SidePanelExitHarness foot = app.screen.first(
+      SidePanelExitHarness.kind,
+    );
+    expect(foot.tooltip, startsWith('Вийти: '));
+    final exit = foot.button;
+    final strip = app.shell.sideNavigation.rect;
+    expect(exit, showsText('Вийти'));
+    expect(exit.rect.bottom, strip.bottom);
+    expect(exit.rect.width, closeTo(strip.width, 1));
+    await exit.tap();
+    expect(rpc.count('auth.logout'), 1);
+    expect(app.location, startsWith('/login'));
+  });
+
+  testWidgets('no session, no «Вийти» in the strip', (tester) async {
+    final app = await pumpApp(
+      tester,
+      standardRpc(),
+      window: const Size(1024, 700),
+    );
+    expect(app.shell.sideNavigation, isShown);
+    expect(app.shell.railLogout, isNotShown);
+  });
+
   testWidgets('a laptop: every section is in view without scrolling, and a '
       'taller window gives the entries more room', (tester) async {
     final app = await pumpApp(

@@ -11,11 +11,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
+import 'package:oblik/features/auth/auth_controller.dart';
 import 'package:oblik/shell/routes.dart';
 
 import '../../../harness_core/harness.dart';
 import '../../../support/fake_rpc.dart';
 import '../../../support/fixtures.dart';
+import '../../../support/fixtures_auth.dart';
 import '../../../support/test_app.dart';
 
 const _newId = '0192f000-0000-7000-8000-0000000000a9';
@@ -46,8 +48,20 @@ FakeRpc _rpc() => standardRpc()
 final _card = AppRoutes.catalogItem('counterparty', alphaId);
 final _list = AppRoutes.catalog('counterparty');
 
-Future<TestApp> _open(WidgetTester tester, FakeRpc rpc, [String? at]) async {
-  final app = await pumpApp(tester, rpc, location: _list);
+Future<TestApp> _open(
+  WidgetTester tester,
+  FakeRpc rpc, {
+  String? at,
+  Map<String, String> store = const {'session.period': '2026-03'},
+  Size window = const Size(1600, 1000),
+}) async {
+  final app = await pumpApp(
+    tester,
+    rpc,
+    location: _list,
+    store: store,
+    window: window,
+  );
   unawaited(app.router.push(at ?? _card));
   await tester.pumpAndSettle();
   expect(app.catalogItem, isShown);
@@ -125,6 +139,37 @@ void main() {
       expect(dialog, isNotShown);
     });
 
+    testWidgets('«Вийти» of the strip of icons: the session goes on until the '
+        'answer', (tester) async {
+      final rpc = withAuth(_rpc(), signedIn: annaId);
+      final app = await _open(
+        tester,
+        rpc,
+        window: const Size(1024, 768),
+        store: {
+          'session.period': '2026-03',
+          AuthStoreKeys.lastBase(testServer): baseId,
+          AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
+        },
+      );
+      await _makeDirty(app);
+
+      await app.shell.railLogout.tap();
+      final dialog = _dialog(app);
+      expect(dialog, isShown);
+      await dialog.stay();
+      expect(rpc.count('auth.logout'), 0);
+      expect(app.location, _card);
+      expect(app.screen, showsText(_iban));
+
+      await app.shell.railLogout.tap();
+      await dialog.discard();
+      expect(dialog, isNotShown);
+      expect(rpc.count('auth.logout'), 1);
+      expect(rpc.count('catalog.save'), 0);
+      expect(app.location, startsWith('/login'));
+    });
+
     testWidgets('Enter in the question = «Записати і закрити»', (tester) async {
       final rpc = _rpc();
       final app = await _open(tester, rpc);
@@ -144,7 +189,7 @@ void main() {
       final app = await _open(
         tester,
         rpc,
-        AppRoutes.newCatalogItem('counterparty'),
+        at: AppRoutes.newCatalogItem('counterparty'),
       );
       await app.catalogItem.field('name').enterText('ТОВ «Гамма»');
 
@@ -168,7 +213,7 @@ void main() {
       final app = await _open(
         tester,
         rpc,
-        AppRoutes.newCatalogItem('counterparty'),
+        at: AppRoutes.newCatalogItem('counterparty'),
       );
       final card = app.catalogItem;
       await card.field('name').enterText('ТОВ «Гамма»');

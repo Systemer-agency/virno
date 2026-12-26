@@ -99,7 +99,7 @@ void main() {
       bar.baseButton.rect,
       bar.period.rect,
       bar.paletteButton.rect,
-      app.shell.navEntry(app.shell.sections.first).rect,
+      app.shell.navEntry(app.shell.sideNavigation.listed.first).rect,
       bar.liveStatus.rect,
     ];
     for (final (i, part) in parts.indexed) {

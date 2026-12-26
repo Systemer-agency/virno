@@ -50,6 +50,7 @@ class TopBar extends ConsumerWidget {
     required this.onOpenPalette,
     this.onHelp,
     this.onOpenMenu,
+    this.menuBeside = false,
   });
 
   final VoidCallback onOpenPalette;
@@ -58,9 +59,13 @@ class TopBar extends ConsumerWidget {
   final VoidCallback? onHelp;
 
   /// «☰»: opens the side menu that is hidden in a phone-sized window
-  /// (`nav-menu`); `null` if the menu is beside the page, and then there is no
-  /// button.
+  /// (`nav-menu`), or slides the whole menu out from the strip of icons beside
+  /// the page (`nav-expand`, [menuBeside]); `null` if there is no menu, and then
+  /// there is no button.
   final VoidCallback? onOpenMenu;
+
+  /// Whether the strip of icons stands beside the page.
+  final bool menuBeside;
 
   /// From this bar width, plus [actionWidth] for every module action, the bar
   /// shows the database and search with their labels; a narrower bar shows them
@@ -68,6 +73,9 @@ class TopBar extends ConsumerWidget {
   /// organization no room for its name. Measured with the test font, which is
   /// wider than the client font: the name stays from 996 px.
   static const double labelledWidth = 1000;
+
+  /// The width that «☰» takes beside the strip of icons.
+  static const double menuWidth = 44;
 
   /// The width that one module action takes on the bar.
   static const double actionWidth = 40;
@@ -115,13 +123,17 @@ class TopBar extends ConsumerWidget {
     final ink = colors.navForeground;
     final width = MediaQuery.sizeOf(context).width;
     final phone = DsBreakpoint.isPhone(width);
+    final extra = actions.length * actionWidth + (menuBeside ? menuWidth : 0);
     final narrow =
         DsBreakpoint.isNarrow(width) ||
         CompactWindow.of(context) ||
-        room < labelledWidth + actions.length * actionWidth;
+        room < labelledWidth + extra;
     // The database is an item of `⋮` on a phone, and on a bar too tight to fit
     // it beside the organization and the period.
-    final tight = phone || room < roomyWidth + actions.length * actionWidth;
+    final tight = phone || room < roomyWidth + extra;
+    // «☰» of the narrowest window with the strip of icons takes the room of the
+    // arrows of the period, so the organization keeps its name.
+    final cramped = !phone && menuBeside && room < roomyWidth;
     void help() =>
         onHelp == null ? context.go(AppRoutes.helpRoot) : onHelp!.call();
     // The line under the bar lies in its padding, so the buttons keep to the
@@ -142,8 +154,8 @@ class TopBar extends ConsumerWidget {
                 children: [
                   if (onOpenMenu case final open?) ...[
                     ToolbarIconButton(
-                      key: const Key('nav-menu'),
-                      tooltip: 'Розділи',
+                      key: Key(menuBeside ? 'nav-expand' : 'nav-menu'),
+                      tooltip: menuBeside ? 'Розгорнути меню' : 'Розділи',
                       icon: DsIcons.menu,
                       color: ink,
                       onPressed: open,
@@ -170,7 +182,7 @@ class TopBar extends ConsumerWidget {
                               ? const Flexible(
                                   child: PeriodSelector(arrows: false),
                                 )
-                              : const PeriodSelector(),
+                              : PeriodSelector(arrows: !cramped),
                         const WaitingNotice(),
                       ],
                     ),
@@ -228,6 +240,7 @@ class TopBar extends ConsumerWidget {
                     phone: phone,
                     color: ink,
                     holdsBase: tight,
+                    holdsMonths: cramped,
                     hasPeriod: hasPeriod,
                     onHelp: help,
                     actions: phone
