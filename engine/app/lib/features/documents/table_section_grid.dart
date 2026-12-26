@@ -2226,6 +2226,10 @@ class TableSectionGridState extends State<TableSectionGrid> {
             ),
             place,
             gutter,
+            names: {
+              for (var c = 0; c < fields.length; c++)
+                if (_roleOf(c) == ColumnRole.name) c,
+            },
           );
           final header = GridStyle.headerHeightOf(
             context,
