@@ -299,12 +299,14 @@ Future<TestApp> pumpApiDocs(
   List<Override> overrides = const [],
   Map<String, String> store = const {'session.period': '2026-03'},
   List<ClientModule>? modules,
+  bool pinnedMenu = false,
 }) => pumpApp(
   tester,
   rpc ?? apiDocsRpc(),
   location: location,
   store: store,
   modules: modules,
+  pinnedMenu: pinnedMenu,
   overrides: [
     ...overrides,
     apiDocsFileSaverProvider.overrideWithValue((

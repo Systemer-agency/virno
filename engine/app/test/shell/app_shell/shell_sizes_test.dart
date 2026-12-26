@@ -30,7 +30,12 @@ void main() {
   testWidgets('820×1180: the strip of icons, the key in the tooltip', (
     tester,
   ) async {
-    final app = await pumpApp(tester, standardRpc(), window: WindowSize.tablet);
+    final app = await pumpApp(
+      tester,
+      standardRpc(),
+      window: WindowSize.tablet,
+      pinnedMenu: true,
+    );
     final nav = app.shell.sideNavigation;
     final first = app.shell.sections.first;
     expect(nav.width, SideNavigation.railWidth);
@@ -42,7 +47,12 @@ void main() {
   for (final size in const [Size(1280, 700), Size(1920, 1080)]) {
     testWidgets('${size.width.toInt()}×${size.height.toInt()}: the menu '
         'with labels, the digits while Alt is held', (tester) async {
-      final app = await pumpApp(tester, standardRpc(), window: size);
+      final app = await pumpApp(
+        tester,
+        standardRpc(),
+        window: size,
+        pinnedMenu: true,
+      );
       final nav = app.shell.sideNavigation;
       final sections = app.shell.sections;
       expect(nav.width, SideNavigation.wideWidth);

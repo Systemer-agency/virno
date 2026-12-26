@@ -24,6 +24,7 @@ Future<(TestApp, FakeRpc)> _signedIn(WidgetTester tester) async {
       AuthStoreKeys.lastBase(testServer): baseId,
       AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
     },
+    pinnedMenu: true,
   );
   return (app, rpc);
 }

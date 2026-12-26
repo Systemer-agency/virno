@@ -396,13 +396,12 @@ class RenderFormUnit extends RenderProxyBox {
   /// with the label and hint may not fit a low pane (two rows at 1280×700); if
   /// the unit were hidden, the focused field would not be visible at all.
   bool _holdsFocus() {
+    // The field may be leaving the tree in this very frame (the cell editor of a
+    // table that turns into cards): its box then has no way up to this unit.
+    // `findRenderObject` would not take such an element.
     final focused = FocusManager.instance.primaryFocus?.context;
-    if (focused == null || !focused.mounted) return false;
-    for (
-      RenderObject? o = focused.findRenderObject();
-      o != null;
-      o = o.parent
-    ) {
+    if (focused is! Element) return false;
+    for (RenderObject? o = focused.renderObject; o != null; o = o.parent) {
       if (identical(o, this)) return true;
     }
     return false;

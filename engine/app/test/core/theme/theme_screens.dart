@@ -106,8 +106,14 @@ final themeScreens = <ThemeScreen>[
   (
     id: 'shell',
     name: 'оболонка з меню',
-    open: (tester, window, overrides) =>
-        pumpApp(tester, _homeRpc(), window: window, overrides: overrides),
+    // The whole menu beside the page; the other screens have the strip of icons.
+    open: (tester, window, overrides) => pumpApp(
+      tester,
+      _homeRpc(),
+      window: window,
+      overrides: overrides,
+      pinnedMenu: true,
+    ),
   ),
 ];
 

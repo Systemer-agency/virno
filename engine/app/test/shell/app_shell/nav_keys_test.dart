@@ -24,6 +24,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
+      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     final sections = app.shell.sections;
@@ -51,6 +52,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
+      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     final first = nav.listed.first;
@@ -86,6 +88,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
+      pinnedMenu: true,
     );
     final first = app.shell.sections.first;
     // Immediately, not after a wait.
@@ -117,6 +120,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
+      pinnedMenu: true,
     );
     final sections = app.shell.sections;
     await app.shell.holdAlt(longer);
@@ -137,6 +141,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
+      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     final sections = app.shell.sections;
@@ -154,6 +159,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
+      pinnedMenu: true,
     );
     final second = app.shell.sections[1];
     expect(app.shell.sideNavigation.tooltipOf(second), endsWith(' · ⌥2'));
@@ -168,6 +174,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
+      pinnedMenu: true,
     );
     final first = app.shell.sections.first;
     var spoken = app.screen.semanticsTextOf('section:$first');
@@ -187,6 +194,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1000, 700),
+      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     final first = app.shell.sections.first;
@@ -209,6 +217,7 @@ void main() {
       rpc,
       location: '/settings?tab=interface',
       window: const Size(1440, 900),
+      pinnedMenu: true,
     );
     final view = app.harness(InterfaceSettingsViewHarness.kind);
     expect(view, isNot(showsText('Показувати клавіші в меню')));

@@ -27,7 +27,12 @@ void main() {
   testWidgets('without a session the shell goes to the login screen and '
       'returns to the asked page after the login', (tester) async {
     final rpc = withAuth(standardRpc());
-    final app = await pumpApp(tester, rpc, location: '/catalogs');
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/catalogs',
+      pinnedMenu: true,
+    );
     expect(app.location, startsWith('/login'));
     expect(Uri.parse(app.location).queryParameters['from'], '/catalogs');
     // The shell asked the server nothing before the login.
@@ -77,7 +82,7 @@ void main() {
   testWidgets('↓ chooses a user with a password: the password field takes '
       'the focus, a wrong password shows under the field', (tester) async {
     final rpc = withAuth(standardRpc());
-    final app = await pumpApp(tester, rpc);
+    final app = await pumpApp(tester, rpc, pinnedMenu: true);
     expect(app.location, startsWith('/login'));
 
     final login = app.login;
@@ -140,6 +145,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
+      pinnedMenu: true,
     );
     expect(app.location, '/catalogs');
     expect(rpc.count('auth.login'), 0);
@@ -159,6 +165,7 @@ void main() {
         AuthStoreKeys.legacyToken(baseId): '$baseId.secret-$olegId',
         AuthStoreKeys.legacyLastUser(baseId): olegId,
       },
+      pinnedMenu: true,
     );
     expect(app.location, '/catalogs');
     expect(rpc.count('auth.login'), 0);
@@ -482,6 +489,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
       },
+      pinnedMenu: true,
     );
     expect(app.location, '/documents/$invoiceId');
     final error = app.documentForm.loadError;
@@ -573,6 +581,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
       },
+      pinnedMenu: true,
     );
     await app.screen.userChip.logOut();
     expect(rpc.count('auth.logout'), 1);
@@ -596,7 +605,13 @@ void main() {
       AuthStoreKeys.lastBase(testServer): baseId,
       AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
     };
-    final app = await pumpApp(tester, rpc, location: '/catalogs', store: store);
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/catalogs',
+      store: store,
+      pinnedMenu: true,
+    );
     await app.screen.userChip.logOut();
     expect(app.location, startsWith('/login'));
     // Олег is the second of the list (Анна is the first)
@@ -617,6 +632,7 @@ void main() {
           AuthStoreKeys.lastUser(testServer, baseId),
         ),
       },
+      pinnedMenu: true,
     );
     expect(again.location, startsWith('/login'));
     expect(again.login.offeredUser, olegId);
@@ -636,6 +652,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
+      pinnedMenu: true,
     );
     await app.screen.userChip.logOut();
     expect(Uri.parse(app.location).queryParameters['from'], '/catalogs');
@@ -672,6 +689,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
+      pinnedMenu: true,
     );
     await app.screen.userChip.logOut();
     await app.login.user(annaId).tap();
@@ -710,6 +728,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
+      pinnedMenu: true,
     );
     rpc.onValue('auth.user.list', {
       'base': {'id': baseId, 'name': 'ТОВ «Приклад Трейд»'},
@@ -742,6 +761,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
+      pinnedMenu: true,
     );
     await app.screen.userChip.logOut();
     // {"kind":"CHART_OF_ACCOUNTS"}

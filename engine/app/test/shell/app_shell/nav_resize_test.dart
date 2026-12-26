@@ -19,6 +19,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1280, 700),
+      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     expect(nav.width, SideNavigation.wideWidth, reason: 'no motion at start');
@@ -52,6 +53,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1280, 700),
+      pinnedMenu: true,
     );
     tester.view.physicalSize = const Size(1000, 700);
     await tester.pump();

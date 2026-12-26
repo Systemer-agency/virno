@@ -418,6 +418,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
+      pinnedMenu: true,
     );
     final dash = app.harness(DashboardPageHarness.kind);
     expect(dash.unpostedTable, showsText('РН-000031'));

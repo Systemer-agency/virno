@@ -86,7 +86,11 @@ void main() {
   testWidgets('after the logout only the password is asked for', (
     tester,
   ) async {
-    final app = await pumpApp(tester, withLoginByName(standardRpc()));
+    final app = await pumpApp(
+      tester,
+      withLoginByName(standardRpc()),
+      pinnedMenu: true,
+    );
     await app.loginByName.logIn('приклад трейд', _oleg, 'secret1');
     expect(app.location, '/');
     await app.screen.userChip.logOut();
@@ -146,6 +150,7 @@ void main() {
           {'id': 'other', 'base': 'ФОП Приклад', 'user': 'Ірина'},
         ]),
       },
+      pinnedMenu: true,
     );
     await app.loginByName.logIn('приклад трейд', _oleg, 'secret1');
     await app.screen.userChip.logOut();
@@ -182,6 +187,7 @@ void main() {
           ..._remembered,
           AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
         },
+        pinnedMenu: true,
       );
       expect(app.location, '/');
       expect(app.screen, showsText(_oleg));

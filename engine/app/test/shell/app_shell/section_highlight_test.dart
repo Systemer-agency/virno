@@ -168,7 +168,12 @@ void main() {
 
   testWidgets('the shell remembers the highlighted section in the browser '
       'storage', (tester) async {
-    final app = await pumpApp(tester, _rpc(), location: '/section/vat');
+    final app = await pumpApp(
+      tester,
+      _rpc(),
+      location: '/section/vat',
+      pinnedMenu: true,
+    );
     expect(app.store.getString(LastSectionNotifier.storeKey), 'vat');
     app.router.go('/section/reporting');
     await tester.pumpAndSettle();

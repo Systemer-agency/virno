@@ -742,7 +742,11 @@ class SideNavigation extends StatelessWidget {
                         _entries(
                           context,
                           wide: wide,
-                          height: _entryHeight(context, box.maxHeight),
+                          height: _entryHeight(
+                            context,
+                            box.maxHeight,
+                            wide: wide,
+                          ),
                         ),
                       ],
                     ),
@@ -768,23 +772,38 @@ class SideNavigation extends StatelessWidget {
     _ => null,
   };
 
-  /// The height of an entry with a label in a panel whose list is [room] high:
-  /// in a low window (1280×700) the entries draw together, so that the whole menu
-  /// is in sight without scrolling. A finger keeps its full target, and enlarged
-  /// text its line.
-  double _entryHeight(BuildContext context, double room) {
-    if (InputModeScope.of(context) == InputMode.touch) return _NavItem.height;
+  /// The height of an entry in a panel whose list is [room] high: in a low window
+  /// (1280×700) the entries draw together, so that the whole menu is in sight
+  /// without scrolling. A finger keeps its full target, and enlarged text its
+  /// line. Under an icon, a label of two lines keeps the room they need, and the
+  /// other entries share the rest.
+  double _entryHeight(BuildContext context, double room, {required bool wide}) {
+    final full = wide ? _NavItem.height : _NavItem.railHeight;
+    if (InputModeScope.of(context) == InputMode.touch) return full;
     final listed = _listed;
     final lines = [
       for (final i in Iterable<int>.generate(listed.length))
         if (_startsGroup(listed, i)) i,
     ];
     final free = room - 2 * _listMargin - lines.length * _groupGap;
-    final least = MediaQuery.textScalerOf(context).scale(_NavItem.leastHeight);
-    return (free / listed.length - _NavItem.gap).floorToDouble().clamp(
-      math.min(least, _NavItem.height),
-      _NavItem.height,
-    );
+    final scaler = MediaQuery.textScalerOf(context);
+    final even = (free / listed.length - _NavItem.gap).floorToDouble();
+    if (wide) {
+      final least = scaler.scale(_NavItem.leastHeight);
+      return even.clamp(math.min(least, full), full);
+    }
+    if (even >= full) return full;
+    final line = scaler.scale(DsFontSize.small) * _RailLabel.lineHeight;
+    final least = _railIconTopLeast + _railContent(context);
+    final double two = _railIconTop + _railIcon + (2 * line).ceilToDouble();
+    final wrapped = listed
+        .where((s) => _RailLabel.wraps(context, s.label))
+        .length;
+    if (wrapped == listed.length) return full;
+    final rest = free - wrapped * (two + _NavItem.gap);
+    return (rest / (listed.length - wrapped) - _NavItem.gap)
+        .floorToDouble()
+        .clamp(math.min(least, full), full);
   }
 
   /// Whether the entry [i] of [listed] starts a part of the menu, with a line
@@ -1067,8 +1086,20 @@ const double _groupGap = 9;
 /// The room over the first entry and under the last one.
 const double _listMargin = DsSpace.xs;
 
-/// The space above the icon of an entry of the panel of icons.
+/// The space above the icon of an entry of the panel of icons, and the least one
+/// a low window leaves.
 const double _railIconTop = 4;
+const double _railIconTopLeast = 2;
+
+/// The icon of an entry of the panel of icons.
+const double _railIcon = 20;
+
+/// The icon with one line of a label under it, in the text size of the system.
+double _railContent(BuildContext context) =>
+    _railIcon +
+    (MediaQuery.textScalerOf(context).scale(DsFontSize.small) *
+            _RailLabel.lineHeight)
+        .ceilToDouble();
 
 /// The label of an entry of the panel of icons, centred under the icon, in the
 /// same size as every other label. A label of several words that is too wide
@@ -1089,6 +1120,29 @@ class _RailLabel extends StatelessWidget {
   /// The height of a line of a label, in its font size: two lines and the
   /// icon fit the entry.
   static const double lineHeight = 1.05;
+
+  /// The margin between a label and the sides of its entry.
+  static const double margin = 1;
+
+  /// Whether [label] takes two lines in the panel of icons: several words, wider
+  /// together than the line.
+  static bool wraps(BuildContext context, String label) {
+    if (!label.contains(' ')) return false;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: Theme.of(context).textTheme.bodyMedium!.merge(
+          const TextStyle(fontSize: DsFontSize.small, height: lineHeight),
+        ),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width > SideNavigation.railWidth - 2 * (_railMargin + margin);
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -1134,7 +1188,7 @@ class _NavItem extends StatelessWidget {
     required this.selected,
     required this.wide,
     required this.onTap,
-    this.entryHeight = height,
+    required this.entryHeight,
     this.startsGroup = false,
     this.keyTips,
     this.shortcut,
@@ -1148,6 +1202,10 @@ class _NavItem extends StatelessWidget {
   /// it ([SideNavigation._entryHeight]): its icon and its line of text still fit.
   static const double height = 32;
   static const double leastHeight = 26;
+
+  /// The height of an entry of the panel of icons, where two lines of a label fit
+  /// under the icon. A low window gives an entry with one line less.
+  static const double railHeight = 48;
 
   /// The room between two entries.
   static const double gap = 2;
@@ -1204,10 +1262,10 @@ class _NavItem extends StatelessWidget {
             selected: selected,
             onTap: onTap,
             child: Container(
-              // The panel of icons: two lines of a label under the icon fit
-              // its 48 px; a larger text of the system makes it taller.
+              // The panel of icons: two lines of a label or a larger text of the
+              // system make the entry taller than [entryHeight].
               height: wide ? entryHeight : null,
-              constraints: wide ? null : const BoxConstraints(minHeight: 48),
+              constraints: wide ? null : BoxConstraints(minHeight: entryHeight),
               padding: wide
                   ? null
                   : const EdgeInsetsDirectional.only(end: _railMargin),
@@ -1237,10 +1295,17 @@ class _NavItem extends StatelessWidget {
                   // under the check mark of the logo.
                   : Column(
                       children: [
-                        const SizedBox(height: _railIconTop),
-                        Icon(icon, size: 20, color: fg),
+                        SizedBox(
+                          height: (entryHeight - _railContent(context)).clamp(
+                            _railIconTopLeast,
+                            _railIconTop,
+                          ),
+                        ),
+                        Icon(icon, size: _railIcon, color: fg),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 1),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: _RailLabel.margin,
+                          ),
                           child: _RailLabel(
                             section.label,
                             style: TextStyle(

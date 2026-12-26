@@ -15,7 +15,7 @@ import 'side_panel_harness.dart';
 
 void main() {
   testWidgets('the search of the panel opens the palette', (tester) async {
-    final app = await pumpApp(tester, standardRpc());
+    final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
     final head = app.screen.first(SidePanelHeadHarness.kind);
     expect(head.hasPeriod, isTrue);
     expect(head.search.label, contains('Пошук і команди'));
@@ -31,7 +31,12 @@ void main() {
       'catalog.list',
       (p) => p['type'] == 'organization' ? page([]) : catalogList(p),
     );
-    final app = await pumpApp(tester, rpc, location: '/admin/base');
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/admin/base',
+      pinnedMenu: true,
+    );
     expect(app.screen.first(SidePanelHeadHarness.kind), isNotShown);
     final bar = app.screen.first(TopBarHarness.kind);
     expect(bar.isInPanel, isFalse);
@@ -50,6 +55,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
       },
+      pinnedMenu: true,
     );
     final foot = app.screen.first(SidePanelFootHarness.kind);
     expect(foot.user, isShown);
@@ -64,7 +70,12 @@ void main() {
     'inside the panel',
     (tester) async {
       final rpc = standardRpc();
-      final app = await pumpApp(tester, rpc, window: const Size(1280, 700));
+      final app = await pumpApp(
+        tester,
+        rpc,
+        window: const Size(1280, 700),
+        pinnedMenu: true,
+      );
       final foot = app.screen.first(SidePanelFootHarness.kind);
       final before = foot.rect;
       for (var attempt = 1; attempt <= 2; attempt++) {
@@ -110,6 +121,7 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
       },
+      pinnedMenu: true,
     );
     final SidePanelExitHarness foot = app.screen.first(
       SidePanelExitHarness.kind,
@@ -130,6 +142,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1024, 700),
+      pinnedMenu: true,
     );
     expect(app.shell.sideNavigation, isShown);
     expect(app.shell.railLogout, isNotShown);
@@ -141,6 +154,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1280, 700),
+      pinnedMenu: true,
     );
     final shell = app.shell;
     final foot = app.screen.first(SidePanelFootHarness.kind);

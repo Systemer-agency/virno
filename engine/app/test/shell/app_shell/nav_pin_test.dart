@@ -1,7 +1,7 @@
-// The side panel of a wide window can be unpinned: the pin beside the logo
-// shrinks it to the strip of icons, «☰» of the bar slides the whole menu out over
-// the page, and the pin there puts it back beside the page. The choice
-// is kept in the preferences of the database (`navCollapsed`).
+// The side menu starts as the strip of icons. «☰» of the bar slides the whole
+// menu out over the page, and in a wide window the pin there puts it beside the
+// page; the pin of the panel shrinks it back. The choice is kept in the
+// preferences of the database (`navCollapsed`).
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,18 +24,14 @@ List<Object?> _saved(FakeRpc rpc) => [
 ];
 
 void main() {
-  testWidgets('the pin shrinks the panel, «☰» opens it, the pin puts it '
-      'back', (tester) async {
+  testWidgets('nothing chosen: the strip of icons; «☰» opens the menu, the pin '
+      'puts it beside the page and shrinks it back', (tester) async {
     final rpc = standardRpc();
     final app = await pumpApp(tester, rpc, window: _wide);
     final shell = app.shell;
-    expect(shell.sideNavigation.width, SideNavigation.wideWidth);
-    expect(app.shell.expandMenuButton.exists, isFalse);
-
-    await app.shell.pinMenuButton.tap();
     expect(shell.sideNavigation.width, SideNavigation.railWidth);
     expect(shell.topBar, isShown);
-    expect(_saved(rpc), [true]);
+    expect(_saved(rpc), isEmpty);
 
     // «☰» stands at the start of the bar, beside the logo.
     expect(
@@ -49,14 +45,18 @@ void main() {
     await app.shell.pinMenuButton.tap();
     expect(app.shell.drawer.panel.exists, isFalse);
     expect(shell.sideNavigation.width, SideNavigation.wideWidth);
-    expect(_saved(rpc), [true, false]);
+    expect(app.shell.expandMenuButton.exists, isFalse);
+    expect(_saved(rpc), [false]);
+
+    await app.shell.pinMenuButton.tap();
+    expect(shell.sideNavigation.width, SideNavigation.railWidth);
+    expect(_saved(rpc), [false, true]);
   });
 
   testWidgets('the slid-out menu closes on a section, on the page and on Esc', (
     tester,
   ) async {
     final app = await pumpApp(tester, standardRpc(), window: _wide);
-    await app.shell.pinMenuButton.tap();
 
     await app.shell.expandMenuButton.tap();
     await app.shell.drawer.tapScrim();
@@ -78,7 +78,6 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester, standardRpc(), window: _wide);
-    await app.shell.pinMenuButton.tap();
     await app.shell.expandMenuButton.tap();
     await app.shell.navDrawer
         .byKey(ButtonHarness.kind, const Key('base-button'))
@@ -109,16 +108,28 @@ void main() {
     expect(app.shell.expandMenuButton.exists, isFalse);
   });
 
-  testWidgets('the database keeps the choice', (tester) async {
-    final rpc = standardRpc()
-      ..on(
-        'ui.prefs.get',
-        (_) => {
-          'values': {UiPrefKeys.navCollapsed: true},
-        },
+  for (final (collapsed, width) in [
+    (false, SideNavigation.wideWidth),
+    (true, SideNavigation.railWidth),
+  ]) {
+    testWidgets('the database keeps the choice: '
+        '${collapsed ? 'the strip' : 'the whole panel'}', (tester) async {
+      final rpc = standardRpc()
+        ..on(
+          'ui.prefs.get',
+          (_) => {
+            'values': {UiPrefKeys.navCollapsed: collapsed},
+          },
+        );
+      final app = await pumpApp(
+        tester,
+        rpc,
+        window: _wide,
+        // The browser remembers the other choice, of another database.
+        pinnedMenu: collapsed,
       );
-    final app = await pumpApp(tester, rpc, window: _wide);
-    expect(app.shell.sideNavigation.width, SideNavigation.railWidth);
-    expect(app.shell.expandMenuButton.exists, isTrue);
-  });
+      expect(app.shell.sideNavigation.width, width);
+      expect(app.shell.expandMenuButton.exists, collapsed);
+    });
+  }
 }

@@ -31,6 +31,7 @@ void main() {
           'session.period': '2026-03',
           StoreKeys.themeVariant: variant.name,
         },
+        pinnedMenu: true,
       );
       final nav = app.shell.sideNavigation;
       final selected = nav.selected!;
@@ -58,6 +59,7 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
+      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     final other = app.shell.sections.firstWhere((c) => c != nav.selected);

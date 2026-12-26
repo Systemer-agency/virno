@@ -111,7 +111,7 @@ void main() {
         changed = true;
         return loginJson(olegId, 'Олег Петренко');
       });
-    final app = await pumpApp(tester, rpc);
+    final app = await pumpApp(tester, rpc, pinnedMenu: true);
     final login = app.login;
     await login.keys.arrowDown();
     await login.password.enterText('secret1');
