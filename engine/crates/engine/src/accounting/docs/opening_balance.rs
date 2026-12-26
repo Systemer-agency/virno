@@ -20,6 +20,7 @@ use crate::analytics::Analytics;
 use crate::core_catalogs::{ContractData, PURCHASE_CONTRACTS, SALE_CONTRACTS, STOCK_ITEM_KINDS};
 use crate::document::{DocChecks, Document, DocumentType, MovementSet, Phase};
 use crate::error::{Error, FieldError, Result};
+use crate::fields::Row;
 use crate::gl::GlEntry;
 use crate::kinds::{BankAccount, CashDesk, Contract, Counterparty, Currency, Item, Warehouse};
 use crate::meta::{ChoiceParam, DocumentTypeMeta, FieldMeta, PartyMeta, PartyRole};
@@ -106,9 +107,9 @@ pub struct StockLine {
         ))
     )]
     pub item: Ref<Item>,
-    #[field(label = "Кількість")]
+    #[field(label = "Кількість", meta = balance_qty)]
     pub qty: Qty,
-    #[field(label = "Сума")]
+    #[field(label = "Сума", meta = balance_amount)]
     pub amount: Amount,
     /// Inventory is kept on quantitative sub-accounts (Інструкція № 291). A blank account takes the
     /// stock account of the item by the rule of the core (`stock::item_accounts`: its kind or its
@@ -121,6 +122,59 @@ pub struct StockLine {
         fill_from(Self::F.item, "stockAccount")
     )]
     pub account: Option<Account>,
+}
+
+/// What a row of balances with no amount asks for: a blank amount is not «no balance», which is
+/// entered as 0 (such a row posts nothing).
+pub const BLANK_BALANCE: &str = "вкажіть суму або 0, якщо залишку немає";
+
+/// [`BLANK_BALANCE`] of a row of the stock.
+pub const BLANK_STOCK: &str = "вкажіть кількість і суму або 0, якщо залишку немає";
+
+/// The amount of a balance: left blank, it asks for 0 where there is no balance.
+fn balance_amount(f: FieldMeta) -> FieldMeta {
+    f.when_blank(BLANK_BALANCE)
+}
+
+/// The quantity of a balance: left blank, it asks for 0 where there is no stock.
+fn balance_qty(f: FieldMeta) -> FieldMeta {
+    f.when_blank("вкажіть кількість або 0, якщо залишку немає")
+}
+
+/// Whether there is no balance in `amount` (blank or zero).
+fn none(amount: Option<Amount>) -> bool {
+    amount.is_none_or(|a| a.is_zero())
+}
+
+impl AccountLineDraft {
+    /// Whether the row has no balance: nothing to post.
+    fn is_zero(&self) -> bool {
+        none(self.dr)
+            && none(self.cr)
+            && none(self.cur_amount.map(CurAmount::amount))
+            && self.qty.is_none_or(|q| q.is_zero())
+    }
+}
+
+impl StockLineDraft {
+    /// Whether the row has no stock: nothing to post.
+    fn is_zero(&self) -> bool {
+        none(self.amount) && self.qty.is_none_or(|q| q.is_zero())
+    }
+}
+
+impl SettlementLineDraft {
+    /// Whether the row has neither a debt nor an advance: nothing to post.
+    fn is_zero(&self) -> bool {
+        none(self.amount) && none(self.vat_amount) && none(self.cur_amount.map(CurAmount::amount))
+    }
+}
+
+impl CashLineDraft {
+    /// Whether the row has no money: nothing to post.
+    fn is_zero(&self) -> bool {
+        none(self.amount) && none(self.cur_amount.map(CurAmount::amount))
+    }
 }
 
 /// The side of a settlement balance: whether the counterparty is our customer (it owes us, 36x;
@@ -200,7 +254,8 @@ pub struct SettlementLine {
     /// Positive for a debt, negative for an advance.
     #[field(
         label = "Сума, грн",
-        hint = "Додатна — борг (нам винні / ми винні), від'ємна — аванс"
+        hint = "Додатна — борг (нам винні / ми винні), від'ємна — аванс",
+        meta = balance_amount
     )]
     pub amount: Amount,
     #[field(label = "ПДВ", default)]
@@ -293,7 +348,7 @@ pub struct CashLine {
     pub cash_desk: Option<Ref<CashDesk>>,
     #[field(label = "Валюта")]
     pub currency: Option<Ref<Currency>>,
-    #[field(label = "Сума, грн")]
+    #[field(label = "Сума, грн", meta = balance_amount)]
     pub amount: Amount,
     #[field(label = "Сума у валюті", currency_of = Self::F.currency)]
     pub cur_amount: Option<CurAmount>,
@@ -490,6 +545,24 @@ impl SettlementLineDraft {
     }
 }
 
+/// Whether nothing is entered in a row (the «0» of a new row is not entered).
+fn blank_row(row: &Row) -> bool {
+    row.iter().all(|(name, value)| match value {
+        serde_json::Value::Null => true,
+        serde_json::Value::String(s) => {
+            let s = s.trim();
+            let amount = [AccountLine::F.dr.name(), AccountLine::F.cr.name()];
+            s.is_empty()
+                || (amount.contains(&name.as_str())
+                    && s.parse::<Amount>().is_ok_and(|a| a.is_zero()))
+        }
+        serde_json::Value::Bool(_)
+        | serde_json::Value::Number(_)
+        | serde_json::Value::Array(_)
+        | serde_json::Value::Object(_) => false,
+    })
+}
+
 /// The tables of the document read as a draft, a malformed value an error (as the getters read
 /// them, `?`).
 fn tables(ctx: &dyn engine::BoundedReads, doc: &Document) -> Result<OpeningBalanceTablesDraft> {
@@ -517,6 +590,9 @@ impl OpeningBalanceType {
             let row = &r.row;
             let line =
                 AccountLine::read_draft_in(row, &crate::typed::Currencies::of(ctx)).strict()?;
+            if line.is_zero() {
+                continue;
+            }
             let account = line.account_code();
             let s = line.subs();
             let (dr, cr) = (
@@ -615,7 +691,8 @@ impl OpeningBalanceType {
         let t = tables(ctx, doc)?;
         let stock = StockLine::F;
         let mut stock_accounts: Option<crate::stock::StockAccounts> = None;
-        for line in &t.stock {
+        // A row with a balance of zero posts nothing.
+        for line in t.stock.iter().filter(|l| !l.is_zero()) {
             let warehouse = line
                 .warehouse
                 .ok_or_else(|| required(stock.warehouse.name(), stock.warehouse.label()))?
@@ -665,7 +742,7 @@ impl OpeningBalanceType {
                 .content("Введення залишків товарів"),
             );
         }
-        for line in &t.settlements {
+        for line in t.settlements.iter().filter(|l| !l.is_zero()) {
             let f = SettlementLine::F;
             let cp = line
                 .counterparty
@@ -795,7 +872,7 @@ impl OpeningBalanceType {
                 ));
             }
         }
-        for line in &t.cash {
+        for line in t.cash.iter().filter(|l| !l.is_zero()) {
             let f = CashLine::F;
             let kind = line.kind.map(CashKind::holder);
             let holder = match kind {
@@ -942,6 +1019,10 @@ impl OpeningBalanceType {
             // saturate(input): `account_row_problems` reads the input of a form, a card or a draft
             // before it is saved; the generic save check names a malformed field
             let line = AccountLine::read_draft_in(row, &crate::typed::Currencies::of(ctx)).value;
+            // A row without a balance posts nothing, so its analytics are not asked for.
+            if line.is_zero() {
+                continue;
+            }
             let subs = line.subs();
             // saturate: a blank row debit or credit counts as zero (a row has one of them)
             let net = line.dr.unwrap_or(Amount::ZERO) - line.cr.unwrap_or(Amount::ZERO);
@@ -1021,10 +1102,12 @@ fn check_rows(ctx: &dyn PostingReads, doc: &Document, errors: &mut Vec<FieldErro
             "Документ не містить жодного рядка залишків",
         ));
     }
+    let mut all_zero = true;
     for r in account_rows(ctx, doc)? {
         let (row, i, label) = (&r.row, r.index, r.label.as_str());
         let at = |field: &str| path(&r.table, i, &r.field(ctx, field));
         let line = AccountLine::read_draft_in(row, &crate::typed::Currencies::of(ctx)).strict()?;
+        all_zero = all_zero && line.is_zero();
         let f = AccountLine::F;
         let account = line.account_code();
         // saturate: a blank row debit counts as zero (a row has either the debit or the credit)
@@ -1046,7 +1129,14 @@ fn check_rows(ctx: &dyn PostingReads, doc: &Document, errors: &mut Vec<FieldErro
                 ),
             ));
         }
-        if dr.is_zero() == cr.is_zero() {
+        if line.dr.is_none() && line.cr.is_none() {
+            errors.push(FieldError::new(
+                at(f.dr.name()),
+                row_msg(label, i, BLANK_BALANCE),
+            ));
+        } else if line.is_zero() {
+            // No balance: the row posts nothing.
+        } else if dr.is_zero() == cr.is_zero() {
             errors.push(FieldError::new(
                 at(f.dr.name()),
                 row_msg(label, i, "вкажіть суму або в Дт, або в Кт"),
@@ -1072,11 +1162,22 @@ fn check_rows(ctx: &dyn PostingReads, doc: &Document, errors: &mut Vec<FieldErro
         }
     }
     let t = tables(ctx, doc)?;
+    // A document whose every balance is zero posts nothing: it is not needed.
+    let all_zero = all_zero
+        && t.stock.iter().all(StockLineDraft::is_zero)
+        && t.settlements.iter().all(SettlementLineDraft::is_zero)
+        && t.cash.iter().all(CashLineDraft::is_zero);
+    if all_zero && errors.is_empty() {
+        errors.push(FieldError::new(
+            "",
+            "Усі залишки нульові: проводити нічого, документ не потрібен",
+        ));
+    }
     let (sf, stock_label) = (StockLine::F, STOCK.label());
     for (i, line) in t.stock.iter().enumerate() {
         let at = |field: &str| path(STOCK.name(), i, field);
         // saturate: a blank quantity is not positive, so it is rejected here
-        if !line.qty.unwrap_or(Qty::ZERO).is_positive() {
+        if !line.is_zero() && !line.qty.unwrap_or(Qty::ZERO).is_positive() {
             errors.push(FieldError::new(
                 at(sf.qty.name()),
                 row_msg(stock_label, i, "кількість має бути більшою за нуль"),
@@ -1109,7 +1210,7 @@ fn check_rows(ctx: &dyn PostingReads, doc: &Document, errors: &mut Vec<FieldErro
         let at = |field: &str| path(SETTLEMENTS.name(), i, field);
         // saturate: a blank row amount counts as zero (rejected below)
         let amount = line.amount.unwrap_or(Amount::ZERO);
-        if amount.is_zero() {
+        if amount.is_zero() && !line.is_zero() {
             errors.push(FieldError::new(
                 at(f.amount.name()),
                 row_msg(settlements_label, i, "сума не може бути нульовою"),
@@ -1210,7 +1311,7 @@ fn check_rows(ctx: &dyn PostingReads, doc: &Document, errors: &mut Vec<FieldErro
             Some(CashKind::Bank | CashKind::Cash) | None => {}
         }
         // saturate: a blank amount is not positive, so it is rejected here
-        if !line.amount.unwrap_or(Amount::ZERO).is_positive() {
+        if !line.is_zero() && !line.amount.unwrap_or(Amount::ZERO).is_positive() {
             errors.push(FieldError::new(
                 at(cf.amount.name()),
                 row_msg(cash_label, i, "сума має бути більшою за нуль"),
@@ -1218,7 +1319,10 @@ fn check_rows(ctx: &dyn PostingReads, doc: &Document, errors: &mut Vec<FieldErro
         }
         let currency = crate::accounting::fx::currency_code(ctx, line.currency.map(|c| c.id()))?;
         // saturate: a blank currency amount is not positive, so it is rejected here
-        if currency != crate::info::UAH && !line.cur_amount.is_some_and(CurAmount::is_positive) {
+        if currency != crate::info::UAH
+            && !line.is_zero()
+            && !line.cur_amount.is_some_and(CurAmount::is_positive)
+        {
             errors.push(FieldError::new(
                 at(cf.cur_amount.name()),
                 row_msg(cash_label, i, "вкажіть суму у валюті"),
@@ -1236,7 +1340,7 @@ fn check_rows(ctx: &dyn PostingReads, doc: &Document, errors: &mut Vec<FieldErro
 
 impl DocumentType for OpeningBalanceType {
     fn meta(&self) -> DocumentTypeMeta {
-        DocumentTypeMeta::of(
+        let mut meta = DocumentTypeMeta::of(
             OpeningBalance::CODE,
             "Введення залишків",
             "Введення залишків",
@@ -1249,7 +1353,22 @@ impl DocumentType for OpeningBalanceType {
         .total_labels(&[("total", "Оборот")])
         .moves(&["stock", "settlements", "cash", "vat_events"])
         .number_prefix("ВЗ-")
-        .tables_of::<OpeningBalanceTables>()
+        .tables_of::<OpeningBalanceTables>();
+        for table in &mut meta.tables {
+            table.skips_blank_rows = true;
+        }
+        meta
+    }
+
+    /// A row left blank at the end of a table (the one Ins adds) is not stored
+    /// ([`crate::meta::TableMeta::skips_blank_rows`]).
+    fn fill_on_save(&self, _ctx: &dyn PostingReads, doc: &mut Document) -> Result<()> {
+        for rows in doc.tables.values_mut() {
+            while rows.last().is_some_and(blank_row) {
+                rows.pop();
+            }
+        }
+        Ok(())
     }
 
     fn fill(&self, ctx: &dyn InteractiveReads, doc: &mut Document) -> Result<()> {

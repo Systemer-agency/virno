@@ -325,8 +325,11 @@ impl OpeningContributor for MirrorOpening {
             }
         }
         for key in ["dr", "cr"] {
-            // A blank amount is zero (`get_amount`); a damaged one is an error that names it.
-            out.put(key, row.get_amount(key)?);
+            // A blank amount stays blank (the document asks for it); a damaged one is an error that
+            // names it.
+            if !row.is_blank(key) {
+                out.put(key, row.get_amount(key)?);
+            }
         }
         for key in ["qty", "currency", "curAmount"] {
             if let Some(v) = row.get(key).filter(|v| !v.is_null() && *v != &json!("")) {

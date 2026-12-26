@@ -7,7 +7,7 @@ use chrono::Datelike;
 use kernel::Id;
 use serde_json::{Map, Value, json};
 
-use super::draft::{diia_city_of, diia_city_special_from};
+use super::draft::{blank_balance, diia_city_of, diia_city_special_from};
 use super::{obj, register_gl_mismatches, remap, rows};
 use crate::accounting::cash::BankAccountData;
 use crate::accounting::catalogs::OrganizationData;
@@ -23,7 +23,7 @@ use crate::fields::{Fields, Row};
 use crate::info::AccountingPolicy;
 use crate::meta::FieldCheck;
 use crate::notice::{EngineRecordNotice, Notice};
-use crate::platform::setup::{SetupDraft, SetupState, SetupStep};
+use crate::platform::setup::{DraftPlace, SetupDraft, SetupState, SetupStep, opening_error};
 use crate::typed::TypedRow;
 
 use super::labels;
@@ -463,7 +463,8 @@ impl SetupStep for MoneyStep {
             state.record("catalog", "bank_account", item.id, &item.name);
         }
         let wants_cash = cash_rows.iter().any(|r| {
-            r.get("kind").and_then(Value::as_str) == Some("CASH")
+            r.as_object().is_some_and(|r| !blank_balance("cash", r))
+                && r.get("kind").and_then(Value::as_str) == Some("CASH")
                 && r.get("cashDesk").is_none_or(Value::is_null)
         });
         if has_cash_type {
@@ -519,6 +520,7 @@ impl SetupStep for WarehouseStep {
         let stock = rows(draft.part("balances").and_then(|b| b.get("stock")));
         let needs_default = stock
             .iter()
+            .filter(|r| r.as_object().is_some_and(|r| !blank_balance("stock", r)))
             .any(|r| r.get("warehouse").is_none_or(Value::is_null));
         if !(draft.flag(OrganizationData::F.has_inventory, !draft.is_fop())? || needs_default) {
             return Ok(());
@@ -641,17 +643,24 @@ impl SetupStep for OpeningStep {
         doc.comment = "Залишки на початок обліку (майстер «Нова організація»)".to_string();
         let rows = std::mem::take(&mut state.opening);
         let t = OpeningBalanceTables::F;
-        doc.tables.insert(t.accounts.name().into(), rows.accounts);
-        doc.tables.insert(t.stock.name().into(), rows.stock);
-        doc.tables
-            .insert(t.settlements.name().into(), rows.settlements);
-        doc.tables.insert(t.cash.name().into(), rows.cash);
+        // An error of a row of the document is shown at the row of the draft it was made of.
+        let mut places = Vec::new();
+        for (table, rows) in [
+            (t.accounts.name(), rows.accounts),
+            (t.stock.name(), rows.stock),
+            (t.settlements.name(), rows.settlements),
+            (t.cash.name(), rows.cash),
+        ] {
+            let (rows, from): (Vec<_>, Vec<_>) = rows.into_iter().map(|r| (r.row, r.from)).unzip();
+            doc.tables.insert(table.into(), rows);
+            places.push((table, from));
+        }
         // Computes the row totals before saving, because a module may close their difference in
         // this same document (`SetupStep::close_opening_difference`: the own funds of a ФОП, one
         // document).
         let doc = ctx
             .recalc_document(doc)
-            .map_err(|e| e.with_field_prefix("opening"))?;
+            .map_err(|e| opening_error(&places, e))?;
         let mut doc = doc;
         // The recalculation writes both totals (`OpeningBalanceType::fill`).
         let totals = OpeningBalanceTotals::F;
@@ -696,7 +705,7 @@ impl SetupStep for OpeningStep {
         }
         let saved = ctx
             .save_document(doc, true)
-            .map_err(|e| e.with_field_prefix("opening"))?;
+            .map_err(|e| opening_error(&places, e))?;
         let diff = dr - cr;
         if !diff.is_zero() {
             let (side, saldo) = if diff.is_positive() {
@@ -776,7 +785,12 @@ impl SetupStep for PreStartStep {
             return Ok(());
         }
         let year_start = kernel::dates::first_day_of_year(draft.start);
-        if src.is_empty() {
+        let given = |raw: &Value| match raw.as_object() {
+            Some(raw) => !blank_balance("preStart", raw),
+            // The reading of the rows refuses it.
+            None => true,
+        };
+        if !src.iter().any(given) {
             // The profit tax return applies only on the general system (`year_reports_cover`).
             let system =
                 <crate::accounting::catalogs::OrganizationData as crate::typed::FieldSet>::F
@@ -813,6 +827,7 @@ impl SetupStep for PreStartStep {
         let org = state.org()?;
         let f = TurnoverLine::F;
         let mut lines = Vec::new();
+        let mut places = Vec::new();
         for (i, raw) in src.iter().enumerate() {
             let Some(raw) = raw.as_object() else {
                 return Err(Error::field(
@@ -834,7 +849,22 @@ impl SetupStep for PreStartStep {
                     row.insert(name.into(), v.clone());
                 }
             }
+            // A row with nothing entered and one with a turnover of zero are left out.
+            let entered = [row.read(f.dr)?, row.read(f.cr)?];
+            let zero = entered.iter().flatten().all(|a| a.is_zero());
+            if blank_balance("preStart", raw) || (zero && entered.iter().any(Option::is_some)) {
+                continue;
+            }
             lines.push(row);
+            places.push(DraftPlace {
+                path: format!("{PRE_START_PATH}[{i}]"),
+                label: format!("Обороти з 1 січня, рядок {}", i + 1),
+                fields: &[],
+            });
+        }
+        // Every turnover is zero: there is nothing to bring over.
+        if lines.is_empty() {
+            return Ok(());
         }
         let mut doc = Document::new(PreStartTurnovers::CODE, org, draft.opening);
         doc.comment = format!(
@@ -846,7 +876,7 @@ impl SetupStep for PreStartStep {
         doc.tables.insert(table.into(), lines);
         let saved = ctx
             .save_document(doc, true)
-            .map_err(|e| pre_start_paths(e, table))?;
+            .map_err(|e| pre_start_paths(e, table, &places))?;
         // The document is posted: its rows read.
         let lines = saved.table(PreStartTurnoversTables::F.turnovers)?;
         if let Some(message) = crate::accounting::docs::pre_start_turnovers::result_mismatch(
@@ -868,21 +898,20 @@ impl SetupStep for PreStartStep {
     }
 }
 
-/// Maps the error paths of «Обороти до початку обліку» to draft paths: `turnovers[1].account` →
-/// `draft.balances.preStart[1].account`; an error about the document as a whole goes to the tab.
-fn pre_start_paths(err: Error, table: &str) -> Error {
+/// Maps the error paths of «Обороти до початку обліку» to draft paths: `turnovers[1].account` → the
+/// field of the row it was made of (`draft.balances.preStart[1].account`); an error about the
+/// document as a whole goes to the tab.
+fn pre_start_paths(err: Error, table: &str, places: &[DraftPlace]) -> Error {
+    let err = opening_error(&[(table, places.to_vec())], err);
     let Error::Validation { messages } = err else {
         return err;
     };
     Error::Validation {
         messages: messages
             .into_iter()
-            .map(|m| {
-                let field = match m.field.strip_prefix(table) {
-                    Some(rest) if rest.starts_with('[') => format!("{PRE_START_PATH}{rest}"),
-                    _ => PRE_START_PATH.to_string(),
-                };
-                FieldError::new(field, m.message)
+            .map(|m| match m.field.starts_with(PRE_START_PATH) {
+                true => m,
+                false => FieldError::new(PRE_START_PATH, m.message),
             })
             .collect(),
     }

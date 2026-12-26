@@ -129,8 +129,7 @@ extension _SummaryStep on _SetupWizardPageState {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final l in lines)
-                  Text(l, style: TextStyle(color: theme.colorScheme.error)),
+                ..._previewErrorTexts(lines),
                 if (_previewFailure != null)
                   Align(
                     alignment: Alignment.centerLeft,

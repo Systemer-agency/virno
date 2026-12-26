@@ -1510,6 +1510,69 @@ void main() {
     });
   });
 
+  group('a balance of 0 is entered, a blank one is not', () {
+    final d = p3()
+      ..setRows('balances.cash', [
+        {'uid': '1', 'kind': 'CASH', 'amount': '0'},
+      ])
+      ..setRows('balances.payroll', [
+        {'uid': '2'},
+        {
+          'uid': '3',
+          'employee': 'Шевчук Андрій Олегович',
+          'rnokpp': '3111111110',
+          'amount': '0',
+        },
+        {'uid': '4', 'employee': 'Коваленко Ірина Петрівна'},
+      ])
+      ..setRows('balances.preStart', [
+        {'uid': '5', 'account': '702'},
+        {'uid': '6', 'account': '902', 'side': 'DEBIT', 'amount': '0'},
+      ]);
+
+    test('the request keeps the 0 and the place of the row', () {
+      final balances = asJsonMap(setupRequest(tables: _tables, d)['balances']);
+      expect(asJsonList(balances['cash']), [
+        {'kind': 'CASH', 'amount': '0.00'},
+      ]);
+      final payroll = asJsonList(balances['payroll']).map(asJsonMap).toList();
+      expect(payroll, hasLength(3));
+      expect(payroll[1]['amount'], '0.00');
+      expect(payroll[2].containsKey('amount'), isFalse);
+    });
+
+    test('an error of a row leads to the field of that row', () {
+      expect(
+        setupFieldOfPath('draft.balances.payroll[2].amount', d)?.field,
+        'balances.payroll.4.amount',
+      );
+      expect(
+        setupFieldOfPath('draft.balances.payroll[1].employee.name', d)?.field,
+        'balances.payroll.3.employee',
+      );
+      expect(
+        setupFieldOfPath('draft.balances.payroll[1].employee.rnokpp', d)?.field,
+        'balances.payroll.3.rnokpp',
+      );
+      // The blank row of the turnovers is not sent.
+      expect(
+        setupFieldOfPath('draft.balances.preStart[0].dr', d)?.field,
+        'balances.preStart.6.amount',
+      );
+    });
+
+    test('an employee without a debt is checked like the others', () {
+      final c = balanceRowChecks(d);
+      expect(
+        c.errors,
+        contains(
+          'Зарплата, Коваленко Ірина Петрівна: РНОКПП має містити 10 цифр',
+        ),
+      );
+      expect(c.errors, isNot(contains(startsWith('Зарплата: вкажіть'))));
+    });
+  });
+
   // «Залишки: Вкажіть код країни…» named neither the party nor the row.
   group('an error of a row of «Залишки» names its tab, row and party', () {
     final d = SetupDraft(parts)

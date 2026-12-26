@@ -219,13 +219,14 @@ fn validate(
         let v = values.get(&f.name);
         let Some(v) = v.filter(|v| !blank(Some(v))) else {
             if check_required && f.required {
+                let text = match &f.blank_text {
+                    Some(text) => text.clone(),
+                    None => format!("Не заповнено поле «{}»", f.label),
+                };
                 errors.push(
-                    FieldError::new(
-                        p,
-                        message(row_label, format!("Не заповнено поле «{}»", f.label)),
-                    )
-                    .with_code("REQUIRED")
-                    .with_rule("required", Value::Null),
+                    FieldError::new(p, message(row_label, text))
+                        .with_code("REQUIRED")
+                        .with_rule("required", Value::Null),
                 );
             }
             continue;
