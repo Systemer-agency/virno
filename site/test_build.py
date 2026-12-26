@@ -159,6 +159,28 @@ class Website(unittest.TestCase):
                 self.assertIn(f'href="/demo/?company={company}"', demo)
                 self.assertRegex(demo, rf'<img [^>]*src="/img/demo-{company}\.webp"[^>]*alt="[^"]+"')
 
+    def test_the_film_shows_the_menu_of_the_program(self):
+        root = Path(__file__).parent.parent
+        sections = {}
+        for file in ("engine/crates/engine/src/accounting/sections.rs", "modules/localtax/backend/src/sections.rs"):
+            found = re.findall(r'SectionMeta::new\(\s*[\w:.()]+,\s*"([^"]+)",\s*"\w+",\s*(\d+)',
+                               (root / file).read_text("utf-8"))
+            sections.update((name, int(order)) for name, order in found)
+        self.assertIn("Продаж", sections)
+        menu = re.search(r"<aside.*?</aside>", self.film(), re.S)[0]
+        shown = [name for name in re.findall(r"</svg>(?:<span>)?([^<>]+)<", menu) if name in sections]
+        self.assertEqual(shown, sorted(sections, key=sections.get))
+
+    def test_every_icon_of_the_film_is_drawn(self):
+        film = self.film()
+        used, drawn = set(re.findall(r'<use href="#([^"]+)"', film)), set(re.findall(r'<(?:symbol|path) id="([^"]+)"', film))
+        self.assertTrue(used)
+        self.assertEqual(used, drawn)
+
+    def film(self):
+        text = (Path(__file__).parent / "public/index.html").read_text("utf-8")
+        return re.search(r'<section class="film".*?</section>', text, re.S)[0]
+
 
 if __name__ == "__main__":
     unittest.main()
