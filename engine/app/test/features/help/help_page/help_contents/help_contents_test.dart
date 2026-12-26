@@ -290,6 +290,9 @@ void main() {
       help: helpPages(),
       window: const Size(1280, 700),
     );
+    // The list of the book is still on its way when the page has settled.
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
     expect(
       app.harness(HelpPageHarness.kind).contents.showsInView('book/a30'),
       isTrue,
