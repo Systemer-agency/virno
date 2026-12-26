@@ -1,6 +1,7 @@
 {
  "dashboard-vat": {
   "wide": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -8,7 +9,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:inventory",
@@ -56,7 +56,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Склад",
@@ -166,6 +165,7 @@
    "call vat.deadline.list {\"org\":\"0192f000-0000-7000-8000-000000000001\",\"from\":\"2026-02-01\",\"to\":\"2026-03-31\"}"
   ],
   "refresh": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -173,7 +173,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:inventory",
@@ -221,7 +220,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Склад",
@@ -321,6 +319,7 @@
    "call doc.list {\"org\":\"0192f000-0000-7000-8000-000000000001\",\"from\":\"2026-04-01\",\"status\":\"DRAFT\",\"limit\":1,\"offset\":0,\"ascending\":false}"
   ],
   "closing-change": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -328,7 +327,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:inventory",
@@ -376,7 +374,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Склад",
@@ -478,6 +475,7 @@
  },
  "dashboard-fop": {
   "wide": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -485,7 +483,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:cash",
@@ -521,7 +518,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Банк і каса",
@@ -621,6 +617,7 @@
    "call fop.calendar.get {\"org\":\"0192f000-0000-7000-8000-000000000002\",\"year\":2026}"
   ],
   "refresh": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -628,7 +625,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:cash",
@@ -664,7 +660,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Банк і каса",
@@ -754,6 +749,7 @@
    "call doc.list {\"org\":\"0192f000-0000-7000-8000-000000000002\",\"from\":\"2026-04-01\",\"status\":\"DRAFT\",\"limit\":1,\"offset\":0,\"ascending\":false}"
   ],
   "period-change": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -761,7 +757,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:cash",
@@ -797,7 +792,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Банк і каса",
@@ -889,6 +883,7 @@
  },
  "closing": {
   "page": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -896,7 +891,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:inventory",
@@ -978,7 +972,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Склад",
@@ -1080,6 +1073,7 @@
    "call closing.month.get {\"org\":\"0192f000-0000-7000-8000-000000000001\",\"period\":\"2026-03\"}"
   ],
   "reports": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -1087,7 +1081,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:inventory",
@@ -1173,7 +1166,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Склад",
@@ -1267,6 +1259,7 @@
    "text Звіт про фінансові результати (форма 2-м)"
   ],
   "depreciation-step": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -1274,7 +1267,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:inventory",
@@ -1355,7 +1347,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Склад",
@@ -1442,6 +1433,7 @@
    "text Зауважень немає"
   ],
   "depreciation-preview": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -1449,7 +1441,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:inventory",
@@ -1476,7 +1467,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Склад",
@@ -1509,6 +1499,7 @@
    "call assets.depreciation.preview {\"org\":\"0192f000-0000-7000-8000-000000000001\",\"period\":\"2026-03\"}"
   ],
   "costing-check": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -1516,7 +1507,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:sales",
    "id section:purchases",
    "id section:inventory",
@@ -1541,7 +1531,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Продаж",
    "text Закупівля",
    "text Склад",
@@ -1570,6 +1559,7 @@
  },
  "section": {
   "page": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -1577,7 +1567,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:stock",
    "id page:/section/:code",
    "id action:ws-refresh",
@@ -1592,7 +1581,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Склад",
    "text Склад",
    "text ",
@@ -1614,6 +1602,7 @@
    "call meta.sections {\"org\":\"0192f000-0000-7000-8000-000000000001\"}"
   ],
   "costing-check": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -1621,7 +1610,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:stock",
    "id page:/inventory/costing-check",
    "id action:page-back",
@@ -1634,7 +1622,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Склад",
    "text Перевірка собівартості",
    "text ТОВ «Приклад Трейд»",
@@ -1646,6 +1633,7 @@
    "call inventory.costing.check {\"org\":\"0192f000-0000-7000-8000-000000000001\"}"
   ],
   "depreciation-preview": [
+   "id section:main",
    "id action:nav-pin",
    "id action:org-selector",
    "id action:base-button",
@@ -1653,7 +1641,6 @@
    "id action:period-selector",
    "id action:period-next",
    "id action:palette-button",
-   "id section:main",
    "id section:stock",
    "id page:/assets/depreciation",
    "id action:page-back",
@@ -1668,7 +1655,6 @@
    "text Березень 2026",
    "text Пошук і команди",
    "text Ctrl+K",
-   "text Головне",
    "text Склад",
    "text Амортизація за березень 2026 (попередньо)",
    "text ТОВ «Приклад Трейд»",

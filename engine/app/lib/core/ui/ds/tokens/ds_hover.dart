@@ -58,7 +58,7 @@ abstract final class DsHover {
   /// The overlay of a side menu entry, in the text colour [content] of the
   /// panel: [opacity] on hover; nothing on the [selected] entry and nothing on
   /// press (the section opens immediately and the selection fill is the
-  /// response). Focus is left to the theme (`null`).
+  /// response). The focus is no fill either: the entry draws a ring (`NavInk`).
   static WidgetStateProperty<Color?> navItem(
     Color content, {
     required bool selected,
@@ -67,6 +67,7 @@ abstract final class DsHover {
     if (states.contains(WidgetState.hovered)) {
       return selected ? Colors.transparent : content.withValues(alpha: opacity);
     }
+    if (states.contains(WidgetState.focused)) return Colors.transparent;
     return null;
   });
 

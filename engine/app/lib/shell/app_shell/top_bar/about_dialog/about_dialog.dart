@@ -3,8 +3,9 @@
 /// versions itself (on the server, `server.updateCheck.get`): the dialog says
 /// whether a newer version is out (with a link to its page), that this one is
 /// the latest, or that the check failed. It also holds the on/off switch of the
-/// check and where to follow releases. Other builds do not check: the user
-/// opens «Нові версії» (if the build names the page) and downloads manually.
+/// check. Other builds do not check: the user opens «Нові версії» (if the build
+/// names the page) and downloads manually. «Код програми» at the end is the one
+/// place of the program that leads to its source.
 library;
 
 import 'dart:async';
@@ -14,11 +15,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/community_links.dart';
 import '../../../../core/diagnostics/client_diagnostics.dart';
 import '../../../../core/models/meta.dart';
 import '../../../../core/providers.dart';
 import '../../../../features/bases/bases_api.dart';
-import '../../../../features/program_updates/community_links_line/community_links_line.dart';
 import '../../../../features/program_updates/updates_api.dart';
 import '../../../../core/ui/app_dialog/app_dialog.dart';
 import '../../../../core/ui/ds/ds.dart';
@@ -129,7 +130,7 @@ Future<void> showAboutProgramDialog(BuildContext context) =>
 class AboutProgramDialog extends ConsumerWidget {
   const AboutProgramDialog({super.key});
 
-  Future<void> _openReleases(
+  Future<void> _openLink(
     BuildContext context,
     WidgetRef ref,
     String url,
@@ -243,8 +244,7 @@ class AboutProgramDialog extends ConsumerWidget {
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
                 key: const Key('about-releases'),
-                onPressed: () =>
-                    unawaited(_openReleases(context, ref, releases)),
+                onPressed: () => unawaited(_openLink(context, ref, releases)),
                 icon: const Icon(DsIcons.open),
                 label: const Text('Нові версії'),
               ),
@@ -259,6 +259,19 @@ class AboutProgramDialog extends ConsumerWidget {
             const SizedBox(height: DsSpace.lg),
             Text('Модулі: ${info.modules.map((m) => m.label).join(', ')}'),
           ],
+          // Every user of the program can get its source, also over the network
+          // (AGPL-3.0, section 13): any build has this link.
+          const SizedBox(height: DsSpace.md),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const Key('about-source'),
+              onPressed: () =>
+                  unawaited(_openLink(context, ref, sourceCodeUrl)),
+              icon: const Icon(DsIcons.open),
+              label: const Text('Код програми'),
+            ),
+          ),
         ],
       ),
     );
@@ -266,9 +279,8 @@ class AboutProgramDialog extends ConsumerWidget {
 }
 
 /// The «Нові версії» section of «Про програму» in a downloadable build: what
-/// the server's check found, the download link for a newer version, the on/off
-/// switch of the check (only for a user at the computer that runs the program)
-/// and where to follow releases ([CommunityLinksLine]).
+/// the server's check found, the download link for a newer version and the on/off
+/// switch of the check (only for a user at the computer that runs the program).
 class ProgramUpdatesSection extends ConsumerWidget {
   const ProgramUpdatesSection({super.key});
 
@@ -350,7 +362,6 @@ class ProgramUpdatesSection extends ConsumerWidget {
               ? (v) => unawaited(_switch(context, ref, v ?? false))
               : null,
         ),
-        const CommunityLinksLine(),
       ],
     );
   }

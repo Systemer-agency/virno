@@ -47,11 +47,14 @@ class AboutProgramDialogHarness extends Harness {
   ProgramUpdatesSectionHarness get updates =>
       first(ProgramUpdatesSectionHarness.kind);
 
+  /// «Код програми»: the source of the program.
+  ButtonHarness get source => button(const Key('about-source'));
+
   bool get hasUpdates => has(ProgramUpdatesSectionHarness.kind);
 }
 
 /// «Нові версії» of «Про програму» (`ProgramUpdatesSection`): what the check
-/// found, the link to download, the switch of the check, the links to follow.
+/// found, the link to download, the switch of the check.
 class ProgramUpdatesSectionHarness extends Harness {
   ProgramUpdatesSectionHarness(super.tester, super.root, super.description);
 
@@ -83,8 +86,6 @@ class ProgramUpdatesSectionHarness extends Harness {
 
   /// Switches the check with a click.
   Future<void> toggle() => _switch.tap();
-
-  CommunityLinksLineHarness get links => first(CommunityLinksLineHarness.kind);
 }
 
 /// `ProgramVersionLine`: «virno 0.4.0» and, under it, «Збірка …».

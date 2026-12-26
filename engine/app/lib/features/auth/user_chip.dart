@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/ui/app_dialog/app_dialog.dart';
 import '../../core/ui/ds/ds.dart';
+import '../../core/ui/unload_guard.dart';
 import '../../shell/app_shell/shell_slots.dart';
 import '../../shell/routes.dart';
 import 'auth_controller.dart';
@@ -61,15 +62,18 @@ class UserChip extends ConsumerWidget {
       case 'user.journal':
         context.go(AppRoutes.auditJournal(user: user.id));
       case 'user.logout':
-        unawaited(_logout(context, ref));
+        unawaited(logout(context, ref));
     }
     return true;
   }
 
-  /// «Вийти»: the steps of the modules first ([beforeLeaving]), then the
-  /// session ends.
-  static Future<void> _logout(BuildContext context, WidgetRef ref) async {
+  /// «Вийти»: the open forms ask about their unsaved changes first
+  /// ([LeaveGuards.askAll]), then come the steps of the modules
+  /// ([beforeLeaving]), then the session ends.
+  static Future<void> logout(BuildContext context, WidgetRef ref) async {
     final auth = ref.read(authProvider.notifier);
+    if (!await LeaveGuards.askAll()) return;
+    if (!context.mounted) return;
     await beforeLeaving(context, ref);
     await auth.logout();
   }

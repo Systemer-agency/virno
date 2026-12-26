@@ -141,10 +141,10 @@ class Website(unittest.TestCase):
         self.assertLessEqual(int(height), 400)
         self.assertIn('href="#demo"', film)
 
-    def test_the_way_to_start_begins_with_the_demo_and_ends_with_the_commands(self):
+    def test_the_way_to_start_begins_with_the_demo_and_ends_with_a_server_of_ones_own(self):
         text = (Path(__file__).parent / "public/pochaty/index.html").read_text("utf-8")
         main = re.search(r"<main.*?</main>", text, re.S)[0]
-        order = [main.index(part) for part in ('href="/demo/"', "systemer.agency/meeting", 'href="/login#/login"', "<pre")]
+        order = [main.index(part) for part in ('href="/demo/"', "systemer.agency/meeting", 'href="/login#/login"', 'href="/kod/#server"')]
         self.assertEqual(order, sorted(order))
 
     def test_the_home_page_shows_the_program_before_the_demo_is_opened(self):
@@ -159,6 +159,19 @@ class Website(unittest.TestCase):
                 self.assertIn(f'href="/demo/?company={company}"', demo)
                 self.assertRegex(demo, rf'<img [^>]*src="/img/demo-{company}\.webp"[^>]*alt="[^"]+"')
 
+    def test_open_source_is_told_on_one_page_only(self):
+        public = Path(__file__).parent / "public"
+        words = re.compile(r"AGPL|ліцензі|open.?source|github\.com|chekchek|відкрит\w* код|код\w* (?:\w+ )?відкрит", re.I)
+        for page in sorted(public.rglob("*.html")):
+            text = page.read_text("utf-8")
+            with self.subTest(page=str(page.relative_to(public))):
+                if page.parent.name == "kod":
+                    for part in ("AGPL-3.0", "github.com/Systemer-agency/virno", "chekchek Community Edition"):
+                        self.assertIn(part, text)
+                else:
+                    self.assertIsNone(words.search(text))
+                self.assertRegex(re.search(r"<footer.*?</footer>", text, re.S)[0], r'href="[^"]*/kod/"')
+
     def test_the_film_shows_the_menu_of_the_program(self):
         root = Path(__file__).parent.parent
         sections = {}
@@ -169,7 +182,9 @@ class Website(unittest.TestCase):
         self.assertIn("Продаж", sections)
         menu = re.search(r"<aside.*?</aside>", self.film(), re.S)[0]
         shown = [name for name in re.findall(r"</svg>(?:<span>)?([^<>]+)<", menu) if name in sections]
-        self.assertEqual(shown, sorted(sections, key=sections.get))
+        # The logo of the menu is «Головне»: it has no entry of its own.
+        self.assertEqual(shown, sorted(sections.keys() - {"Головне"}, key=sections.get))
+        self.assertIn("Вийти</div></aside>", menu)
 
     def test_every_icon_of_the_film_is_drawn(self):
         film = self.film()

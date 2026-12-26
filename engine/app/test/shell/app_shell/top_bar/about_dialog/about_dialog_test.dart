@@ -3,8 +3,8 @@
 // releases page the server names; no link if there is none) and «Копіювати» for
 // a bug report. A build for download checks for new versions (the server does,
 // `server.updateCheck.get`): «Нові версії» says what it found, links the page
-// of a newer release, and holds the switch of the check and where to follow the
-// releases; any other build checks nothing.
+// of a newer release, and holds the switch of the check; any other build checks
+// nothing. Every build links its source («Код програми»).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/community_links.dart';
 import 'package:oblik/features/program_updates/updates_api.dart';
@@ -158,7 +158,7 @@ void main() {
   }
 
   testWidgets('a build for download: a newer version with the link to '
-      'download it, the switch, where to follow', (tester) async {
+      'download it, the switch', (tester) async {
     final opener = FakeUrlOpener();
     final rpc = _rpc()
       ..downloadBuild(accepted: consentVersion, status: 'NEWER');
@@ -173,8 +173,21 @@ void main() {
     expect(updates, showsTextContaining('раз на добу'));
     // In the open build «Нові версії» reports the check, not «не перевіряє».
     expect(dialog, isNot(showsTextContaining('не перевіряє оновлення сама')));
-    await updates.links.openGithub();
-    expect(opener.opened.last, communityGithubUrl);
+  });
+
+  testWidgets('«Код програми» opens the source of the program in any build', (
+    tester,
+  ) async {
+    for (final rpc in [
+      _rpc(releasesUrl: false),
+      _rpc()..downloadBuild(accepted: consentVersion, status: 'LATEST'),
+    ]) {
+      final opener = FakeUrlOpener();
+      await pumpApp(tester, rpc, overrides: [opener.override]);
+      await (await about(tester)).source.tap();
+      expect(opener.opened, [sourceCodeUrl]);
+    }
+    expect(sourceCodeUrl, 'https://github.com/Systemer-agency/virno');
   });
 
   testWidgets('the latest version, a failed check, the check switched off', (
