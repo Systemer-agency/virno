@@ -80,6 +80,9 @@ class BasesManagerHarness extends Harness {
 
   ButtonHarness get chooseButton => button(const Key('action-choose'));
   ButtonHarness get newButton => button(const Key('action-create'));
+
+  /// «Скопіювати посилання для входу»: only with the login by name.
+  ButtonHarness get copyLinkButton => button(const Key('action-copyLink'));
   ButtonHarness get resetButton => button(const Key('action-reset'));
   ButtonHarness get deleteButton => button(const Key('action-markDeletion'));
 

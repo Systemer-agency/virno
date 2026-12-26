@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart' show SizedBox;
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/auth/auth_controller.dart';
+import 'package:oblik/shell/routes.dart';
 
 import '../../../harness_core/harness.dart';
 import '../../../support/fake_rpc.dart';
@@ -22,6 +23,7 @@ import '../server_password_dialog/server_password_dialog_harness.dart';
 
 const _base = 'ТОВ «Приклад Трейд»';
 const _oleg = 'Олег Петренко';
+const _other = 'ФОП Приклад';
 const _wrong = "Неправильна назва бази, ім'я або пароль";
 
 /// What the client remembers after Олег worked here.
@@ -370,5 +372,104 @@ void main() {
     final app = await pumpApp(tester, rpc);
     expect(app.loginByName.base, isShown);
     expect(asked, 2);
+  });
+
+  testWidgets('the administrator copies the link to a database, and it opens '
+      'the login with its name in a new browser', (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final app = await pumpApp(tester, withLoginByName(standardRpc()));
+    await app.loginByName.basesButton.tap();
+    await ServerPasswordDialogHarness.on(app.screen).enter('admin123');
+    await app.screen.first(BasesManagerHarness.kind).copyLinkButton.tap();
+    final link = Uri.parse(copied.single);
+    expect(link.replace(fragment: ''), Uri.parse('$testServer/#'));
+
+    await tester.pumpWidget(const SizedBox());
+    final other = await pumpApp(
+      tester,
+      withLoginByName(standardRpc()),
+      location: link.fragment,
+    );
+    final login = other.loginByName;
+    expect(login.base.text, _base);
+    expect(login.user.text, isEmpty);
+    expect(login.user.hasFocus, isTrue);
+  });
+
+  test('the link keeps the page of the program and nothing of its address', () {
+    expect(
+      AppRoutes.loginLink(
+        Uri.parse('https://virno.example/login?semantics=1#/documents'),
+        'ФОП & Ко',
+      ),
+      'https://virno.example/login#/login?name='
+      '%D0%A4%D0%9E%D0%9F+%26+%D0%9A%D0%BE',
+    );
+  });
+
+  testWidgets('a link to a database signed in to before leaves only the '
+      'password, whichever was the last', (tester) async {
+    final app = await pumpApp(
+      tester,
+      withLoginByName(standardRpc()),
+      location: '/login?name=${Uri.encodeQueryComponent(_other)}',
+      store: {
+        ..._remembered,
+        AuthStoreKeys.recentBases(testServer): _two,
+        AuthStoreKeys.baseName(testServer, 'other'): _other,
+        AuthStoreKeys.userName(testServer, 'other'): 'Ірина',
+      },
+    );
+    final login = app.loginByName;
+    expect(login.base.text, _other);
+    expect(login.user.text, 'Ірина');
+    expect(login.password.hasFocus, isTrue);
+  });
+
+  testWidgets('a link does not suggest the user of another database', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      withLoginByName(standardRpc()),
+      location: '/login?name=${Uri.encodeQueryComponent('ТОВ Нове')}',
+      store: _remembered,
+    );
+    expect(app.loginByName.base.text, 'ТОВ Нове');
+    expect(app.loginByName.user.text, isEmpty);
+  });
+
+  testWidgets('a signed-in browser: a link to the open database enters it, a '
+      'link to another one asks for its login', (tester) async {
+    Future<TestApp> open(String name) async {
+      await tester.pumpWidget(const SizedBox());
+      return pumpApp(
+        tester,
+        withLoginByName(standardRpc(), signedIn: true),
+        location: '/login?name=${Uri.encodeQueryComponent(name)}',
+        store: _remembered,
+      );
+    }
+
+    expect((await open(_base)).location, '/');
+    final other = await open(_other);
+    expect(other.location, startsWith('/login'));
+    expect(other.loginByName.base.text, _other);
+    expect(other.loginByName.user.text, isEmpty);
   });
 }

@@ -13,8 +13,10 @@ import '../../../core/ui/actions/app_action.dart';
 import '../../../core/ui/actions/app_commands.dart';
 import '../../../core/ui/app_dialog/app_dialog.dart';
 import '../../../core/ui/ds/ds.dart';
+import '../../../core/ui/url_opener.dart';
 import '../../../core/ui/input_mode/finger_long_press/finger_long_press.dart';
 import '../../../core/ui/input_mode/input_mode.dart';
+import '../../../shell/routes.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/auth_models.dart';
 import '../../auth/server_admin.dart';
@@ -30,7 +32,8 @@ import '../server_journal_dialog/server_journal_dialog.dart';
 /// «Керування базами» on the login screen (databases are managed there, the
 /// program itself has no «Бази»; the counterpart of «Запуск 1С:Підприємства»):
 /// the server's database list, «Увійти» into the selected one (Enter: back to
-/// the login form with it), «Створити базу…» (Ins), «Скинути…» and «Видалити…»
+/// the login form with it), «Створити базу…» (Ins), «Скопіювати посилання для
+/// входу» (on a server that asks for the names), «Скинути…» and «Видалити…»
 /// (Del) for any database, and the «Адміністратор програми» card, where its
 /// password is changed.
 ///
@@ -287,6 +290,18 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
     return null;
   }
 
+  /// «Скопіювати посилання для входу»: an address that opens the login form
+  /// with the name of this database filled in.
+  Future<String?> _copyLink() async {
+    final base = _base;
+    if (base == null) return null;
+    final Uri client = currentPageUri() ?? ref.read(serverUrlProvider);
+    await Clipboard.setData(
+      ClipboardData(text: AppRoutes.loginLink(client, base.name)),
+    );
+    return 'Скопійовано посилання для входу в базу «${base.name}»';
+  }
+
   void _move(int delta) {
     if (_bases.isEmpty) return;
     final i = _bases.indexWhere((b) => b.id == _base?.id);
@@ -339,6 +354,17 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
         return null;
       },
     ),
+    // Only where the login asks for the name of the database: elsewhere it is
+    // chosen from the list.
+    if (ref.read(authProvider).status?.loginByName ?? false)
+      AppAction(
+        id: 'copyLink',
+        label: 'Скопіювати посилання для входу',
+        icon: DsIcons.link,
+        hint: 'Людині лишиться ввести ім\'я та пароль',
+        enabled: base != null,
+        run: _copyLink,
+      ),
     // Destructive but without `confirm`: both ask for the database name to be
     // typed in their own dialogs (`ConfirmByNameDialog`, `ResetBaseDialog`).
     AppAction(

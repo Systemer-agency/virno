@@ -110,10 +110,20 @@ enum _View {
 /// same steps as the first start, and «Скинути…» and «Видалити…» ask for
 /// nothing more.
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key, this.baseId, this.from, this.bases = false});
+  const LoginPage({
+    super.key,
+    this.baseId,
+    this.baseName,
+    this.from,
+    this.bases = false,
+  });
 
   /// The requested database (`?base=`).
   final String? baseId;
+
+  /// `?name=`: the name of the database a link leads to
+  /// ([AppRoutes.loginLink]), for the login by name.
+  final String? baseName;
 
   /// Where to return after the login (`?from=`).
   final String? from;
@@ -537,8 +547,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final registry = ref.watch(basesRegistryProvider);
     // The page was opened at the address of the login (a bookmark, the history
     // of the browser) with a session that is still valid: nobody has to log in.
+    // A link to another database asks for the login into that one.
     ref.listen(authProvider, (before, now) {
-      if (before?.phase == AuthPhase.checking && now.signedIn) {
+      if (before?.phase == AuthPhase.checking &&
+          now.signedIn &&
+          (widget.baseName ?? now.session?.base.name) ==
+              now.session?.base.name) {
         context.go(_startOf(widget.from));
       }
     });
@@ -603,12 +617,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             );
           }
           if (_byName) {
+            // A link names its database; the client knows the id (and with it
+            // the user's name) only of one it has signed in to.
+            final linked = _base == null ? widget.baseName : null;
             return _Frame(
               child: LoginByName(
                 // Another database chosen in the list has its own names.
-                key: ValueKey(_base),
-                baseId: base,
-                baseName: _baseName,
+                key: ValueKey((_base, linked)),
+                baseId: linked == null
+                    ? base
+                    : ref
+                          .read(authProvider.notifier)
+                          .recentBases
+                          .where((b) => b.base == linked)
+                          .firstOrNull
+                          ?.id,
+                baseName: _baseName ?? linked,
                 otherBase: widget.bases && _base == null,
                 onSignedIn: ({required same}) =>
                     finishLogin(context, ref, _returnTo(same: same)),
