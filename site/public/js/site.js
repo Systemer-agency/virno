@@ -245,21 +245,11 @@ Field.prototype.point = function (host) {
   var kick = function () { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };
   var seen = function (host, fn) { new IntersectionObserver(function (e) { fn(e[e.length - 1].isIntersecting); }).observe(host); };
 
-  /* числа, що набігають */
-  var roll = function (box) {
-    $$('.n', box).forEach(function (e) {
-      var v = Math.round(parseFloat(e.dataset.n.replace(/\s/g, '').replace(',', '.')) * 100), d = +e.dataset.d || 0, t0 = performance.now() + d; cancelAnimationFrame(e._r);
-      if (still.matches) { e.textContent = money(v); return; }
-      e.textContent = money(0);
-      var f = function (now) { var k = clamp((now - t0) / 850, 0, 1); e.textContent = money(v * (1 - Math.pow(1 - k, 3))); if (k < 1) e._r = requestAnimationFrame(f); }; e._r = requestAnimationFrame(f);
-    });
-  };
-
   /* фільм: цифри сходяться в галочку, лягають у вікно, а далі місяць */
   var film = $('#film');
   if (film) (function () {
     var stage = $('.stage', film), hero = $('.hero', film), win = $('.win', film), appEl = $('.app', film), flood = $('.flood', film), cv = $('.gl', film);
-    var arts = $$('.tale article', film), scenes = $$('.sc', film), menu = $$('aside p', film), days = $$('.days li', film), field = null, vis = false, T = 0, S0 = 1.12, cur = -2, H = 1, W = 1;
+    var arts = $$('.tale article', film), scenes = $$('.sc', film), menu = $$('aside p', film), days = $$('.days li', film), field = null, vis = false, T = 0, S0 = 1.12, INTRO = .86, STEP = .42, cur = -2, H = 1, W = 1;
     var slots = function () {
       var st = win.style.transform; win.style.transform = 'none';
       var a = appEl.getBoundingClientRect(), s = stage.getBoundingClientRect(), e = parseFloat(getComputedStyle(appEl).fontSize); win.style.transform = st;
@@ -271,22 +261,25 @@ Field.prototype.point = function (host) {
       if (i === cur) return; film.style.setProperty('--dir', i > cur ? 1 : -1); cur = i;
       film.classList.toggle('in', i >= 0); film.dataset.scene = i; win.classList.toggle('blank', i < 0);
       arts.forEach(function (a, k) { a.classList.toggle('on', k === i); });
-      var want = i < 0 ? 0 : [12, 12, 27, 30, 30, 30, 21][i]; $$('.num span', film).forEach(function (s) { var on = +s.dataset.num === want; if (s.classList.contains('on') !== on) { s.classList.toggle('was', !on && true); if (on) { s.classList.remove('was'); void s.offsetWidth; } s.classList.toggle('on', on); } });
-      scenes.forEach(function (s, k) { s.classList.toggle('on', k === i); if (k === i) { menu.forEach(function (p) { p.classList.toggle('on', p.dataset.m === s.dataset.m); }); roll(s); } });
+      var want = i < 0 ? 0 : +arts[i].dataset.num; $$('.num span', film).forEach(function (s) { var on = +s.dataset.num === want; if (s.classList.contains('on') !== on) { s.classList.toggle('was', !on && true); if (on) { s.classList.remove('was'); void s.offsetWidth; } s.classList.toggle('on', on); } });
+      /* сцена коротка, тож рух у вікні йде швидше, ніж записано в стилях */
+      scenes.forEach(function (s, k) { s.classList.toggle('on', k === i); if (k === i) { menu.forEach(function (p) { p.classList.toggle('on', p.dataset.m === s.dataset.m); }); if (s.getAnimations) s.getAnimations({ subtree: true }).forEach(function (a) { a.playbackRate = 1.6; }); } });
       days.forEach(function (d, k) { d.classList.toggle('done', k <= i); d.classList.toggle('now', k === i); if (k === i) $('button', d).setAttribute('aria-current', 'step'); else $('button', d).removeAttribute('aria-current'); });
     };
     var tip = [0, 0], RM = 0;
     var place = function () {
       W = stage.clientWidth; H = stage.clientHeight; if (!W) return; var b = tickBox(W, H); tip = [Math.min(W, b.x + b.w * .93), Math.max(0, b.y)]; RM = Math.hypot(Math.max(tip[0], W - tip[0]), Math.max(tip[1], H - tip[1])) + 40;
     };
-    var pos = function () { return H ? -film.getBoundingClientRect().top / H : 0; };
+    /* INTRO і STEP: скільки екранів гортати до першої сцени й на кожну сцену. Разом із висотою .film
+       у site.css: 1 + INTRO + 5 × STEP. Далі час міряємо сценами: перша починається на S0. */
+    var pos = function () { var y = H ? -film.getBoundingClientRect().top / H : 0; return y < INTRO ? y / INTRO * S0 : S0 + (y - INTRO) / STEP; };
     var paint = function () {
       var t = Math.max(0, pos()), w = ramp(t, .1, .92), k = ramp(T, 1.75, 2.75), r = k * RM; if (t > .05) r = RM;
       hero.style.opacity = 1 - ramp(t, .1, .5); hero.style.transform = 'translateY(' + (-t * H * .34).toFixed(1) + 'px)'; hero.style.visibility = t > .52 ? 'hidden' : '';
       win.style.opacity = ramp(t, .12, .42); win.style.transform = 'translateY(' + ((1 - w) * H * .62).toFixed(1) + 'px) scale(' + (.8 + .2 * w).toFixed(4) + ')';
       flood.style.clipPath = r >= RM ? 'none' : 'circle(' + r.toFixed(1) + 'px at ' + tip[0].toFixed(1) + 'px ' + tip[1].toFixed(1) + 'px)';
       document.body.classList.toggle('wet', r > RM * .55);
-      setScene(t < S0 ? -1 : clamp(Math.floor(t - S0), 0, 6));
+      setScene(t < S0 ? -1 : clamp(Math.floor(t - S0), 0, scenes.length - 1));
       if (cur >= 0) days[cur].firstChild.style.setProperty('--f', clamp(t - S0 - cur, 0, 1).toFixed(3));
       days.forEach(function (d, i) { if (i !== cur) d.firstChild.style.setProperty('--f', i < cur ? 1 : 0); });
       if (field && field.ok) { field.flood = [tip[0], tip[1], r]; field.p = still.matches ? 0 : ramp(t, .1, 1.05) * .35 + clamp((t - .1) / .95, 0, 1) * .65; field.fade = still.matches ? 1 - ramp(t, .1, .4) : 1 - ramp(t, 1.1, 1.34); field.t = T; }
@@ -310,7 +303,7 @@ Field.prototype.point = function (host) {
     var rw = 0; addEventListener('resize', function () { place(); if (field && film.offsetHeight && (innerWidth !== rw || innerWidth > 900)) { rw = innerWidth; field.size(); } paint(); kick(); });
     film.addEventListener('click', function (e) {
       var b = e.target.closest('[data-film]'); if (!b) return; e.preventDefault();
-      scrollTo({ top: scrollY + film.getBoundingClientRect().top + (S0 + +b.dataset.film + .3) * H, behavior: still.matches ? 'auto' : 'smooth' });
+      scrollTo({ top: scrollY + film.getBoundingClientRect().top + (INTRO + (+b.dataset.film + .3) * STEP) * H, behavior: still.matches ? 'auto' : 'smooth' });
     });
     paint();
   })();
@@ -332,13 +325,12 @@ Field.prototype.point = function (host) {
     addEventListener('resize', function () { if (field && field.ok && s.offsetHeight && field.w !== cv.clientWidth) { field.size(); kick(); } });
   });
 
-  /* шапка: ховається вниз, повертається вгору */
-  var head = $('.v-header'), ly = 0;
-  if (head) addEventListener('scroll', function () {
-    var y = scrollY, m = $('.v-menu', head); if (m && m.open) return;
-    if (y < 40) head.classList.remove('fix', 'up'); else if (y > 420) head.classList.add('fix');
-    if (Math.abs(y - ly) > 6) { head.classList.toggle('up', y < ly && y > 420); ly = y; }
-  }, { passive: true });
+  /* шапка: щойно відгорнули, стає вгорі й лишається там */
+  var head = $('.v-header');
+  if (head) {
+    var pin = function () { var y = scrollY; if (y < 8) head.classList.remove('fix'); else if (y > 96) head.classList.add('fix'); };
+    addEventListener('scroll', pin, { passive: true }); pin();
+  }
 
   /* поле тестів */
   var wall = $('#testy');
