@@ -45,6 +45,7 @@ export 'fields/field_button/field_button_harness.dart';
 export 'fields/field_rows/field_rows_harness.dart';
 export 'fields/field_text/field_text_harness.dart';
 export 'fields/inline_dropdown/inline_dropdown_harness.dart';
+export 'fields/message_field/message_field_harness.dart';
 export 'fields/period_range/period_range_harness.dart';
 export 'fields/radio_group/radio_group_harness.dart';
 export 'fields/read_only_field/read_only_field_harness.dart';

@@ -64,7 +64,7 @@ void main() {
     testWidgets('the shell has no area of docks and no action on the bar', (
       tester,
     ) async {
-      final app = await pumpApp(tester, standardRpc());
+      final app = await pumpApp(tester, standardRpc(), modules: withoutDocks);
       expect(app.shell.hasDockArea, isFalse);
       expect(app.screen.has(ShellDockAreaHarness.kind), isFalse);
       expect(app.shell.topBarActionKeys, isEmpty);
@@ -91,6 +91,7 @@ void main() {
         standardRpc(),
         window: const Size(1440, 900),
         pinnedMenu: true,
+        modules: withoutDocks,
       );
       final without = plain.shell.topBar.rect;
       final app = await _pump(tester);
@@ -475,6 +476,7 @@ void main() {
           tester,
           standardRpc(),
           window: const Size(390, 844),
+          modules: withoutDocks,
         );
         final before = (await plain.shell.openAppMenu()).labels;
         final app = await _pump(tester, window: const Size(390, 844));
@@ -749,11 +751,11 @@ void main() {
     });
   });
 
-  testWidgets('the modules of the program add nothing to the slots of the '
-      'shell', (tester) async {
+  testWidgets('the modules of the program add one dock to the shell, the '
+      'helper, and its button', (tester) async {
     final shell = ShellContributions.of(ActiveModules(clientModules));
-    expect(shell.docks, isEmpty);
-    expect(shell.actions, isEmpty);
+    expect([for (final d in shell.docks) d.id], ['helper']);
+    expect([for (final a in shell.actions) a.dock?.id], ['helper']);
   });
 }
 

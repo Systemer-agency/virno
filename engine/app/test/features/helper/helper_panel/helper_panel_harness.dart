@@ -1,0 +1,101 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oblik/features/helper/helper_avatar/helper_avatar.dart';
+import 'package:oblik/features/helper/helper_panel/helper_panel.dart';
+
+import '../../../harness_core/harness.dart';
+import '../helper_avatar/helper_avatar_harness.dart';
+
+/// `HelperPanel`: the avatar, the conversation, the field and the consent.
+class HelperPanelHarness extends Harness {
+  HelperPanelHarness(super.tester, super.root, super.description);
+
+  static const kind = HarnessKind<HelperPanelHarness>(
+    'панель помічника',
+    _isPanel,
+    HelperPanelHarness.new,
+  );
+
+  static bool _isPanel(Widget w) => w is HelperPanel;
+
+  HelperAvatarHarness get avatar => first(HelperAvatarHarness.kind);
+  AvatarMood get mood => avatar.mood;
+
+  /// What the avatar says of itself.
+  String get words =>
+      byKey(WidgetHarness.kind, const Key('helper-words')).value;
+
+  // ---- the consent
+
+  ButtonHarness get beginButton => _button('helper-begin');
+  DsCheckboxHarness get consentData =>
+      byKey(DsCheckboxHarness.kind, const Key('helper-consent-data'));
+
+  // ---- the question
+
+  DsMessageFieldHarness get question =>
+      byKey(DsMessageFieldHarness.kind, const Key('helper-question'));
+  ButtonHarness get sendButton => _button('helper-send');
+  ButtonHarness get stopButton => _button('helper-stop');
+
+  /// Types [text] and presses Enter.
+  Future<void> ask(String text) async {
+    await question.write(text);
+    await question.enter();
+    await settle();
+  }
+
+  // ---- the conversation
+
+  ButtonHarness get clearButton => _button('helper-clear');
+  ButtonHarness get retryButton => _button('helper-retry');
+  NoticeBannerHarness get failure =>
+      byKey(NoticeBannerHarness.kind, const Key('helper-failure'));
+  ButtonHarness get copyButton => where(
+    ButtonHarness.kind,
+    (b) => b.tooltip == 'Копіювати відповідь',
+    what: '«Копіювати відповідь»',
+  );
+
+  static final _chip = HarnessKind<WidgetHarness>(
+    'запитання',
+    (w) => w is ActionChip,
+    WidgetHarness.new,
+  );
+
+  /// The questions offered, as the person reads them.
+  List<String> get suggestions => [for (final c in all(_chip)) c.text];
+
+  Future<void> tapSuggestion(String label) =>
+      where(_chip, (c) => c.text == label, what: '«$label»').tap();
+
+  /// The links in the answers, as the person reads them.
+  List<String> get links => [for (final s in _links) s.text ?? ''];
+
+  Future<void> tapLink(String text) async {
+    final span = _links.firstWhere((s) => s.text == text);
+    (span.recognizer! as TapGestureRecognizer).onTap!();
+    await settle();
+  }
+
+  Iterable<TextSpan> get _links {
+    final out = <TextSpan>[];
+    for (final e in descendantsOf(element)) {
+      if (e.widget case RichText(:final text)) {
+        text.visitChildren((s) {
+          if (s is TextSpan && s.recognizer is TapGestureRecognizer) out.add(s);
+          return true;
+        });
+      }
+    }
+    return out;
+  }
+
+  // ---- the footer
+
+  DsCheckboxHarness get dataSwitch =>
+      byKey(DsCheckboxHarness.kind, const Key('helper-data'));
+
+  ButtonHarness _button(String key) => byKey(ButtonHarness.kind, Key(key));
+}

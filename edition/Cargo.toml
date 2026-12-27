@@ -45,6 +45,8 @@ mod-migration = { workspace = true }
 # modules:end the binary: the single entry point of the server over this edition
 # (`server::cli::run`)
 server = { workspace = true }
+# the helper of the program: an extension of the server, off without its variables
+helper = { workspace = true }
 
 # The static Linux release (musl): mimalloc instead of the slow allocator of musl, for Rust and
 # for SQLite (src/main.rs, the workspace Cargo.toml).

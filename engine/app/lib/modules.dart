@@ -10,6 +10,7 @@
 import 'core/modules/client_module.dart';
 import 'core/modules/compose.dart';
 import 'features/assets/assets_module.dart';
+import 'features/helper/helper_module.dart';
 import 'features/bank/bank_module.dart';
 import 'features/diia_city/diia_city_module.dart';
 import 'features/finance/finance_module.dart';
@@ -54,6 +55,7 @@ final openClientModules = <ClientModule>[
   statementsModule,
   profitTaxModule,
   migrationModule,
+  helperModule,
 ];
 
 /// The client modules of this build: [openClientModules] without the modules

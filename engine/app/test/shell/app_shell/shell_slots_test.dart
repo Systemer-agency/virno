@@ -228,7 +228,8 @@ void main() {
           ),
         ),
       ]);
-      expect(c.docks.single.keys, hasLength(1));
+      final dock = c.docks.singleWhere((d) => d.id == 'test_panel');
+      expect(dock.keys, hasLength(1));
     });
 
     test('Alt+Shift+T, I, A of Chrome and Alt+Shift+D of a form are taken', () {

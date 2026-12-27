@@ -28464,6 +28464,190 @@
       ]
     },
     {
+      "name": "helper.reply",
+      "summary": "Відповідь помічника на запитання людини в програмі",
+      "description": "Розмову тримає клієнт і надсилає повністю. calls виконує він сам, від імені людини, і повертає результати наступним викликом. Сервер розмови не зберігає й базу для неї не читає.",
+      "tags": [
+        {
+          "$ref": "#/components/tags/server"
+        },
+        {
+          "$ref": "#/components/tags/ns.helper"
+        }
+      ],
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "messages",
+          "summary": "Розмова",
+          "description": "USER — text і context (JSON з описом екрана); HELPER — turn попередньої відповіді без змін; TOOLS — results на кожен з її calls",
+          "required": true,
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "enum": [
+                    "USER",
+                    "HELPER",
+                    "TOOLS"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                "context": {
+                  "type": "string",
+                  "maxLength": 16000
+                },
+                "turn": {
+                  "type": "string",
+                  "maxLength": 400000
+                },
+                "results": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "content": {
+                        "type": "string",
+                        "maxLength": 60000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "content"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "x-livr": [
+            "required",
+            {
+              "list_of_objects": {
+                "role": [
+                  "required",
+                  {
+                    "one_of": [
+                      "USER",
+                      "HELPER",
+                      "TOOLS"
+                    ]
+                  }
+                ],
+                "text": [
+                  "trim",
+                  "string",
+                  {
+                    "max_length": 8000
+                  }
+                ],
+                "context": [
+                  "string",
+                  {
+                    "max_length": 16000
+                  }
+                ],
+                "turn": [
+                  "string",
+                  {
+                    "max_length": 400000
+                  }
+                ],
+                "results": {
+                  "list_of_objects": {
+                    "id": [
+                      "required",
+                      "string",
+                      {
+                        "max_length": 200
+                      }
+                    ],
+                    "content": [
+                      "required",
+                      "string",
+                      {
+                        "max_length": 60000
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "title": "Reply",
+          "description": "The message of the helper.",
+          "type": "object",
+          "properties": {
+            "text": {
+              "description": "The answer in Markdown, or what the helper says before its calls; may be empty then.",
+              "type": "string"
+            },
+            "calls": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/HelperCall"
+              }
+            },
+            "turn": {
+              "description": "The message as the provider wants it back: the client keeps it as it is and sends it in the\nnext call.",
+              "type": "string"
+            },
+            "end": {
+              "$ref": "#/components/schemas/HelperEnd"
+            }
+          },
+          "required": [
+            "text",
+            "calls",
+            "turn",
+            "end"
+          ]
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/VALIDATION"
+        },
+        {
+          "$ref": "#/components/errors/BUSINESS"
+        }
+      ],
+      "x-module": "server",
+      "x-namespace": "helper",
+      "x-kind": "COMMAND",
+      "x-effect": "EXTERNAL",
+      "x-dryRun": "NEVER",
+      "x-audit": {
+        "policy": "AUTO",
+        "kind": "OTHER"
+      },
+      "x-access": "public",
+      "x-agent": "NEVER",
+      "x-receipt": "RECORD",
+      "x-audience": "PUBLIC",
+      "x-stability": "STABLE",
+      "x-since": "0.8.0"
+    },
+    {
       "name": "hr.disciplinaryAction.list",
       "summary": "Чинні на дату дисциплінарні стягнення працівника (не зняті, строк дії не минув)",
       "tags": [
@@ -111222,6 +111406,57 @@
           "text"
         ]
       },
+      "HelperCall": {
+        "description": "One call the model asks the client for.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The client sends the result under this id.",
+            "type": "string"
+          },
+          "tool": {
+            "description": "`help_search`, `help_page` or `read`.",
+            "type": "string"
+          },
+          "arguments": {
+            "description": "The arguments; absent when the model wrote something that is not a JSON object.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "id",
+          "tool"
+        ]
+      },
+      "HelperEnd": {
+        "description": "What the client does next.",
+        "oneOf": [
+          {
+            "description": "`text` is the answer.",
+            "type": "string",
+            "const": "ANSWER"
+          },
+          {
+            "description": "The client runs `calls` and sends their results.",
+            "type": "string",
+            "const": "CALLS"
+          },
+          {
+            "description": "The answer is too long and stops halfway.",
+            "type": "string",
+            "const": "CUT"
+          },
+          {
+            "description": "The model does not answer such a question.",
+            "type": "string",
+            "const": "REFUSED"
+          }
+        ]
+      },
       "doc:tax_status": {
         "type": "object",
         "title": "Податковий статус",
@@ -176225,6 +176460,11 @@
         "x-tagKind": "NAMESPACE",
         "description": "Довідка й книга правил"
       },
+      "ns.helper": {
+        "name": "helper.*",
+        "x-tagKind": "NAMESPACE",
+        "description": "Помічник"
+      },
       "ns.hr": {
         "name": "hr.*",
         "x-tagKind": "AREA",
@@ -177270,12 +177510,13 @@
         "auth",
         "bug",
         "help",
+        "helper",
         "infobase",
         "server",
         "session"
       ],
       "areas": [],
-      "methods": 45,
+      "methods": 46,
       "documentTypes": 0,
       "catalogTypes": 0,
       "reports": 0
@@ -177451,6 +177692,14 @@
         "server"
       ],
       "methods": 3
+    },
+    {
+      "code": "helper",
+      "label": "Помічник",
+      "modules": [
+        "server"
+      ],
+      "methods": 1
     },
     {
       "code": "hr",
@@ -180901,7 +181150,7 @@
       }
     ]
   },
-  "x-apiHash": "sha256:18a45a7222989746",
+  "x-apiHash": "sha256:41494cefffeef668",
   "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
   "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
 }

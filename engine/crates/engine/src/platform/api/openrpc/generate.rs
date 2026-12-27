@@ -1093,6 +1093,7 @@ fn namespace_label(prefix: &str) -> Option<&'static str> {
         "job" => "Довгі операції бази",
         "referenceData" => "Довідкові дані",
         "help" => "Довідка й книга правил",
+        "helper" => "Помічник",
         _ => return None,
     })
 }

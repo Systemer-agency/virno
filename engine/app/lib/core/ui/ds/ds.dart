@@ -56,6 +56,7 @@ export 'fields/field_rows/field_rows.dart';
 export 'fields/field_style.dart';
 export 'fields/field_text/field_text.dart';
 export 'fields/inline_dropdown/inline_dropdown.dart';
+export 'fields/message_field/message_field.dart';
 export 'fields/period_range/period_range.dart';
 export 'fields/radio_group/radio_group.dart';
 export 'fields/read_only_field/read_only_field.dart';

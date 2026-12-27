@@ -45,6 +45,8 @@ members = [
     # the Community edition: the list of its modules and the `ledgerd` binary (the engine knows no
     # module)
     "edition",
+    # the server part of the helper of the program: an extension of `ledgerd`
+    "hosting/helper",
     # the server where a visitor of the website tries the program (not part of `ledgerd`)
     "hosting/demo",
     "engine/xtask",
@@ -93,6 +95,7 @@ rpc-kit = { path = "engine/crates/rpc-kit" }
 uk-words = { path = "engine/crates/uk-words" }
 server = { path = "engine/crates/server" }
 edition-community = { path = "edition" }
+helper = { path = "hosting/helper" }
 
 # Storage and values
 rusqlite = { version = "0.41", features = ["bundled", "backup", "hooks", "session"] }

@@ -522,6 +522,18 @@ abstract final class DsDuration {
   /// payment checked, a month closed) or completes the logo once.
   static const check = Duration(milliseconds: 420);
 
+  /// The avatar of the assistant reading: its eyes go along one line and back
+  /// to its start. The one motion that repeats, only while the assistant works
+  /// on an answer.
+  static const avatarLine = Duration(milliseconds: 1600);
+
+  /// The avatar of the assistant closes its eyes and opens them again.
+  static const avatarBlink = Duration(milliseconds: 240);
+
+  /// The avatar of the assistant changing its expression, with
+  /// [DsMotion.standard].
+  static const avatarMood = expand;
+
   /// The «just changed» mark appearing on a row, a field or a block (after a
   /// save, after a copy): quick, so it is noticed immediately (short3).
   static const highlightIn = Duration(milliseconds: 150);

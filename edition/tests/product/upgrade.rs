@@ -111,14 +111,14 @@ fn release_of(bin: &Path) -> (u32, u32, u32) {
     }
 }
 
-fn this_build() -> PathBuf {
+pub(crate) fn this_build() -> PathBuf {
     PathBuf::from(env!("CARGO_BIN_EXE_ledgerd"))
 }
 
 // ---------------------------------------------------------------------------------------------
 // The `ledgerd app` process and its JSON-RPC
 
-struct Server {
+pub(crate) struct Server {
     child: Child,
     port: u16,
     token: std::cell::RefCell<Option<String>>,
@@ -152,7 +152,13 @@ impl Server {
 
     /// Runs `ledgerd serve --data-dir` of `bin` on `data` (the profile of the stand) on a free port
     /// with the variables `env`, without waiting for the after-start work.
-    fn serve(bin: &Path, data: &Path, home: &Path, name: &str, env: &[(&str, &str)]) -> Server {
+    pub(crate) fn serve(
+        bin: &Path,
+        data: &Path,
+        home: &Path,
+        name: &str,
+        env: &[(&str, &str)],
+    ) -> Server {
         let port = std::net::TcpListener::bind(("127.0.0.1", 0))
             .and_then(|l| l.local_addr())
             .map(|a| a.port())
@@ -304,7 +310,7 @@ impl Server {
     }
 
     /// One call: the whole answer (`result` or `error`).
-    fn call(&self, method: &str, params: &Value) -> Value {
+    pub(crate) fn call(&self, method: &str, params: &Value) -> Value {
         let body =
             json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).to_string();
         let mut s = TcpStream::connect(("127.0.0.1", self.port)).expect("connect");
@@ -342,7 +348,7 @@ impl Server {
 
     /// The result of a call that must succeed.
     #[track_caller]
-    fn ok(&self, method: &str, params: Value) -> Value {
+    pub(crate) fn ok(&self, method: &str, params: Value) -> Value {
         let v = self.call(method, &params);
         assert!(
             v.get("error").is_none(),
@@ -382,7 +388,7 @@ impl Server {
         *self.server_password.borrow_mut() = Some(SERVER_PASSWORD.to_string());
     }
 
-    fn set_token(&self, token: Option<&str>) {
+    pub(crate) fn set_token(&self, token: Option<&str>) {
         *self.token.borrow_mut() = token.map(str::to_string);
     }
 

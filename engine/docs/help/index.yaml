@@ -15,6 +15,7 @@ pages:
   - {id: about,        file: 00-about.md,        title: Про тестову версію,                 order: 0}
   - {id: platform,     file: 01-platform.md,     title: Платформа і рушій,                  order: 10}
   - {id: mobile,       file: 31-mobile.md,       title: Телефон і планшет,                  order: 15}
+  - {id: helper,       file: 33-helper.md,       title: Помічник,                           order: 17}
   - {id: main,         file: 02-main.md,         title: Головне,                            order: 20, section: main}
   - {id: accounting-policy, file: 29-accounting-policy.md, title: Облікова політика і наказ про неї, order: 22, section: main}
   - {id: migration,    file: 25-migration.md,    title: Перенесення даних з BAS/1С,         order: 25}
