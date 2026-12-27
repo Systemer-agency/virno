@@ -93,7 +93,7 @@ SPDX-License-Identifier = "OFL-1.1"
 
 # A photo of a person: it is here only to be shown on the website.
 [[annotations]]
-path = "site/public/img/dmytro-krupka.webp"
+path = "site/public/img/ihor-susiak.webp"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Systemer"
 SPDX-License-Identifier = "LicenseRef-Website-Photo"
