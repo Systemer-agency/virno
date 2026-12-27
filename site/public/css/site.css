@@ -823,6 +823,7 @@ main{display:block}
 .v .pk-g{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .pk-g>li{position:relative;isolation:isolate;display:flex;flex-direction:column;padding:40px clamp(20px,3vw,52px) 44px;border-right:1px solid var(--line);overflow:hidden}
 .pk-g>li:last-child{border-right:0}
+.v .pk4 .pk-g{grid-template-columns:repeat(4,1fr)}.v .pk4 .pk-g .pr{font-size:clamp(44px,4vw,68px)}
 .pk-g>li::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--done);clip-path:circle(0 at 88% 8%);transition:clip-path .6s var(--ease)}
 .pk-g h3{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
 .pk-g h3+p{margin-top:8px;min-height:52px;color:inherit}
@@ -920,6 +921,11 @@ main{display:block}
 .cmp thead th{padding-top:0;font-size:clamp(22px,2vw,30px);line-height:1.2;font-weight:700;border-bottom:2px solid var(--ink)}
 .cmp tbody th{width:28%;font-weight:600}
 .cmp td:last-child{font-weight:600}
+/* the tariffs of the cloud: a name, words, three numbers */
+.trf-s{scroll-margin-top:72px}.trf{margin-top:56px}
+.trf th,.trf td{width:auto}.trf tbody th{width:20%}.trf thead th{font-size:19px;vertical-align:bottom}
+.trf td:nth-child(n+3){white-space:nowrap;font-variant-numeric:tabular-nums}.trf td:nth-child(4){font-weight:600}.trf td:last-child{font-weight:400}
+.trf-n{display:grid;gap:28px;margin-top:32px;max-width:760px}
 
 /* блог */
 .blg{background:var(--white)}
@@ -993,7 +999,7 @@ main{display:block}
 @media (max-width:1100px){
 .trz-g,.est-g,.rdy-g,.mp-g,.art-g{grid-template-columns:minmax(0,1fr)}
 .rdy-g>div:first-child,.mp-g>div:first-child,.trz-r,.chk,.art aside{position:static}
-.v .pk-g,.v .blg-3{grid-template-columns:minmax(0,1fr)}.pk-g>li{border-right:0;border-bottom:1px solid var(--line)}.pk-g h3+p{min-height:0}
+.v .pk-g,.v .pk4 .pk-g,.v .blg-3{grid-template-columns:minmax(0,1fr)}.pk-g>li{border-right:0;border-bottom:1px solid var(--line)}.pk-g h3+p{min-height:0}
 .blg-3 a{min-height:320px}
 .v-header .v-nav{display:none}.v-menu{display:block}
 .v-demo{margin-left:auto}

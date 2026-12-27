@@ -159,6 +159,21 @@ class Website(unittest.TestCase):
                 self.assertIn(f'href="/demo/?company={company}"', demo)
                 self.assertRegex(demo, rf'<img [^>]*src="/img/demo-{company}\.webp"[^>]*alt="[^"]+"')
 
+    def test_the_tariffs_of_the_cloud_agree_with_each_other(self):
+        """A year costs ten months, the card shows the cheapest tariff, and the program stays free."""
+        text = (Path(__file__).parent / "public/tsiny/index.html").read_text("utf-8")
+        table = re.search(r'<table class="cmp trf">.*?</table>', text, re.S)[0]
+        month, year = (
+            [int(n.replace("&nbsp;", "")) for n in re.findall(rf'data-l="{label}, грн">([^<]+)<', table)]
+            for label in ("На місяць", "За рік")
+        )
+        self.assertEqual(len(month), 4)
+        self.assertEqual(year, [10 * n for n in month])
+        self.assertEqual(month, sorted(month))
+        self.assertIn(f'<h3>virno в хмарі</h3><p>Сервер наш, перші 30 днів безкоштовно.</p><p class="pr">від {month[0]}</p>', text)
+        self.assertIn(f"від {month[0]} грн на місяць", re.search(r'name="description" content="([^"]+)"', text)[1])
+        self.assertIn('<p class="pr">$0</p><p class="hr">назавжди</p>', text)
+
     def test_open_source_is_told_on_one_page_only(self):
         public = Path(__file__).parent / "public"
         words = re.compile(r"AGPL|ліцензі|open.?source|github\.com|chekchek|відкрит\w* код|код\w* (?:\w+ )?відкрит", re.I)
