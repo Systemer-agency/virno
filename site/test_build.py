@@ -104,9 +104,24 @@ class Build(unittest.TestCase):
         (self.public / "js/site.js").write_text("y")
         self.assertNotEqual(before, self.build()["index.html"])
 
+    def test_a_new_film_gets_a_new_address(self):
+        self.page("holovna", '<video poster="/img/f.webp"><source src="/img/f.webm"></video>')
+        (self.public / "img/f.webp").write_text("x")
+        with self.assertRaisesRegex(build.SiteError, "/img/f.webm"):
+            self.build()
+        (self.public / "img/f.webm").write_text("x")
+        before = self.build()["index.html"]
+        self.assertRegex(before, r'poster="/img/f\.webp\?v=\w{10}"><source src="/img/f\.webm\?v=\w{10}"')
+        (self.public / "img/f.webm").write_text("y")
+        self.assertNotEqual(before, self.build()["index.html"])
+
 
 class Website(unittest.TestCase):
     """The pages as they are in site/public."""
+
+    def test_no_picture_is_at_an_address_that_browsers_keep(self):
+        for page in (Path(__file__).parent / "public").rglob("*.html"):
+            self.assertEqual([], re.findall(r'"[^"\s]*/img/[^"?]+"', page.read_text("utf-8")), page)
 
     def test_the_demo_is_a_button_of_the_header_and_a_link_of_the_menu_and_the_footer(self):
         pages = sorted((Path(__file__).parent / "public").rglob("*.html"))
@@ -157,7 +172,7 @@ class Website(unittest.TestCase):
         for company in ("trade", "fop", "it"):
             with self.subTest(company=company):
                 self.assertIn(f'href="/demo/?company={company}"', demo)
-                self.assertRegex(demo, rf'<img [^>]*src="/img/demo-{company}\.webp"[^>]*alt="[^"]+"')
+                self.assertRegex(demo, rf'<img [^>]*src="/img/demo-{company}\.webp\?v=\w+"[^>]*alt="[^"]+"')
 
     def test_the_check_mark_is_never_a_bullet_or_a_choice(self):
         # docs/brand: the check mark stands only where something has really been checked.
