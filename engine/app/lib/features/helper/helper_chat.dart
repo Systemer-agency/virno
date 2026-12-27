@@ -16,6 +16,7 @@ import '../../shell/screen_context.dart';
 import 'helper_api.dart';
 import 'helper_consent.dart';
 import 'helper_drafts.dart';
+import 'helper_habits.dart';
 import 'helper_links.dart';
 import 'helper_screen.dart';
 import 'helper_tools.dart';
@@ -451,7 +452,9 @@ class HelperNews extends Notifier<ChatEntry?> {
 
   /// After the frame: a panel goes away in the middle of one.
   void _tell() => scheduleMicrotask(() {
-    if (ref.mounted) ref.read(helperOpenProvider.notifier)._set(_panels > 0);
+    if (!ref.mounted) return;
+    ref.read(helperOpenProvider.notifier)._set(_panels > 0);
+    if (_panels > 0) ref.read(helperHabitsProvider.notifier).met();
   });
 }
 

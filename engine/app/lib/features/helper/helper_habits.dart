@@ -11,6 +11,9 @@ import '../auth/auth_controller.dart';
 /// How a person keeps the helper at the edge of the page, on this device.
 @immutable
 final class HelperHabits {
+  /// The hint in which the helper says who it is.
+  static const hello = 'tip.hello';
+
   const HelperHabits({
     this.hidden = false,
     this.silent = false,
@@ -132,5 +135,11 @@ class HelperHabitsNotifier extends Notifier<HelperHabits> {
   );
 
   /// The hint [key] is not shown any more.
-  void mute(String key) => _put(state.copyWith(muted: {...state.muted, key}));
+  void mute(String key) {
+    if (state.muted.contains(key)) return;
+    _put(state.copyWith(muted: {...state.muted, key}));
+  }
+
+  /// The person has opened the panel: the helper need not say who it is.
+  void met() => mute(HelperHabits.hello);
 }

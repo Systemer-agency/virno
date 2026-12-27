@@ -102,7 +102,7 @@ final class TaskHint extends HelperHint {
 
 /// The first meeting.
 const helloTip = TipHint(
-  key: 'tip.hello',
+  key: HelperHabits.hello,
   text: 'Я помічник. Запитуйте, коли щось незрозуміло',
   detail:
       'Підкажу, як зробити потрібне в програмі. Сховати мене або перетягнути '

@@ -161,6 +161,15 @@ void main() {
     expect(corner.hint, isNull);
   }, variant: _desktop);
 
+  testWidgets('who has opened the panel knows it already', (tester) async {
+    final (app, corner) = await open(tester, habits: {}, consent: null);
+    await app.screen.keys.activator(helperKey);
+    await app.screen.keys.activator(helperKey);
+    expect(corner.isThere, isTrue);
+    await corner.waitForPause();
+    expect(corner.hint, isNull);
+  }, variant: _desktop);
+
   testWidgets('it speaks of the most urgent task when the person pauses; '
       '«Нагадати завтра» leaves it for another day', (tester) async {
     final (app, corner) = await open(tester, prepare: _late);
