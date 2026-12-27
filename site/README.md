@@ -21,6 +21,8 @@
 
 `src/pages/demo.html` — перша сторінка демо на `demo.virno.com.ua`: `Caddyfile` віддає її там на `/`, а `public/js/demo.js` відкриває копію й передає її програмі. Кнопки демо на сайті ведуть на `/demo/?company=…`, звідки сервер переспрямовує. Дозволений сторонній скрипт на ній один — перевірка Cloudflare Turnstile: адреса демо окрема, тож до входу клієнтів він не дістанеться. Сервер демо — [hosting/demo](../hosting/demo/README.md).
 
+`src/pages/oplata.html` — оплата пакета карткою, `public/js/pay.js` звертається до `/oplata/api/` ([hosting/billing](../hosting/billing/README.md)). Ціни на ній і на `tsiny.html` мають збігатися з `hosting/billing/packages.json`: це перевіряє `make site-check`. Назву кнопки дозволяє брендбук еквайрингу, своїми словами її не змінюйте.
+
 Тексти — за [брендбуком](../docs/brand/README.md): пишемо лише про те, що в програмі вже є; поруч із прикладом — «Приклад, дані вигадані».
 
 Як увімкнути сайт на сервері — [deploy/README.md](../deploy/README.md#сайт-на-першій-сторінці).

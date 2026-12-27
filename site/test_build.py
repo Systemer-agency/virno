@@ -18,7 +18,7 @@ class Build(unittest.TestCase):
         self.src, self.public = Path(tmp.name, "src"), Path(tmp.name, "public")
         for d in ("src/pages/blog", "public/css", "public/js", "public/img", "public/fonts"):
             Path(tmp.name, d).mkdir(parents=True)
-        for f in ("css/site.css", "js/site.js", "js/demo.js", "img/favicon.svg", "img/favicon-32.png",
+        for f in ("css/site.css", "js/site.js", "js/demo.js", "js/pay.js", "img/favicon.svg", "img/favicon-32.png",
                   "img/apple-touch-icon-180.png", "fonts/IBMPlexSans-cyrillic.woff2"):
             (self.public / f).write_text("x")
         (self.src / "header.html").write_text('<a data-nav="blog" href="/blog/">Блог</a><a href="/login">Увійти</a>')
@@ -180,6 +180,27 @@ class Website(unittest.TestCase):
         for page in sorted(public.rglob("*.html")):
             with self.subTest(page=str(page.relative_to(public))):
                 self.assertIsNone(re.search(r"програма безкоштовна|назавжди", page.read_text("utf-8"), re.I))
+
+    def test_the_payment_asks_for_the_prices_of_the_packages(self):
+        """The service charges by packages.json; both pages show the same sums and names."""
+        root = Path(__file__).parent
+        packages = json.loads((root.parent / "hosting/billing/packages.json").read_text("utf-8"))
+        page = (root / "public/oplata/index.html").read_text("utf-8")
+        choice = re.findall(r'name="package" value="(\w+)" data-ours="(\d+)" data-own="(\d+)"[^>]*><span>(\w+),', page)
+        self.assertEqual(choice, [(p["code"], str(p["ours"]), str(p["own"]), p["name"]) for p in packages])
+        chosen = re.search(r'data-ours="(\d+)"[^>]* checked', page)[1]
+        self.assertIn(f"<b data-sum>{chosen}</b>", page)
+        table = re.search(r'<table class="cmp trf">.*?</table>', (root / "public/tsiny/index.html").read_text("utf-8"), re.S)[0]
+        rows = re.findall(r'<th scope="row">(\w+)</th>.*?Наш сервер[^>]*>([^<]+)<.*?Ваш сервер[^>]*>([^<]+)<', table)
+        shown = [(name, *(int(n.replace("&nbsp;", "")) for n in sums)) for name, *sums in rows]
+        self.assertEqual(shown, [(p["name"], p["ours"], p["own"]) for p in packages])
+
+    def test_the_button_of_the_payment_has_a_name_the_bank_allows(self):
+        """The brandbook of the acquiring lists the names and forbids to put its own brands there."""
+        page = (Path(__file__).parent / "public/oplata/index.html").read_text("utf-8")
+        names = re.findall(r"<button[^>]* data-pay[^>]*>([^<]+)</button>", page)
+        self.assertEqual(names, ["Оплата карткою (GooglePay, ApplePay)"] * 2)
+        self.assertIsNone(re.search(r"monobank|\bmono\b|plata by|>plata<", page, re.I))
 
     def test_open_source_is_told_on_one_page_only(self):
         public = Path(__file__).parent / "public"
