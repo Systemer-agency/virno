@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
+import '../../../core/community_links.dart';
 import '../../../core/providers.dart';
 import '../../../core/rpc/rpc_exception.dart';
 import '../../../core/ui/actions/action_buttons/action_buttons.dart';
@@ -18,6 +19,7 @@ import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/error_view/error_view.dart';
 import '../../../core/ui/form_builder/form_builder.dart';
 import '../../../core/ui/typed_ahead.dart';
+import '../../../core/ui/url_opener.dart';
 import '../../../core/validation/form_validation.dart';
 import '../../../core/validation/validation_errors.dart';
 import '../../../shell/routes.dart';
@@ -1111,21 +1113,23 @@ class _Frame extends ConsumerWidget {
               // Where the server accepts it, a problem can be reported before
               // the login too.
               actions: const [_ReportButton()],
-              child: reports
-                  ? child
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        child,
-                        const SizedBox(height: DsSpace.lg),
-                        Text(
-                          reportAfterLoginText,
-                          key: const Key('login-report-after-login'),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  child,
+                  if (!reports) ...[
+                    const SizedBox(height: DsSpace.lg),
+                    Text(
+                      reportAfterLoginText,
+                      key: const Key('login-report-after-login'),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
+                  ],
+                  const SizedBox(height: DsSpace.lg),
+                  const _SourceLine(),
+                ],
+              ),
             ),
           ),
         ),
@@ -1140,6 +1144,47 @@ class _Frame extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The licence and the source of the program at the foot of the card: whoever
+/// opens the program over the network is offered its source at once, before
+/// they sign in (AGPL-3.0, section 13).
+class _SourceLine extends ConsumerWidget {
+  const _SourceLine();
+
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    final ok = await ref.read(urlOpenerProvider)(sourceCodeUrl);
+    if (!ok && context.mounted) {
+      showErrorSnack(
+        context,
+        const UserError(
+          'Не вдалося відкрити посилання $sourceCodeUrl. Скопіюйте його '
+          'вручну.',
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: DsSpace.xs,
+    children: [
+      Text(
+        'Вільна програма, ліцензія AGPL-3.0',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      withSemanticsId(
+        'action:login-source',
+        TextButton.icon(
+          key: const Key('login-source'),
+          icon: const Icon(DsIcons.open),
+          label: const Text('Код програми'),
+          onPressed: () => unawaited(_open(context, ref)),
+        ),
+      ),
+    ],
+  );
 }
 
 /// What the program is, beside the login card.

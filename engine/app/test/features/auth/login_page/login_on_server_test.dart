@@ -3,8 +3,10 @@
 // server the screen also says where the password comes from. «Повідомити про
 // проблему» is offered only where the server takes the report before the login
 // (`auth.status.get` `bugReportWithoutLogin`); elsewhere the card and
-// Ctrl+Shift+B say it is sent after the login.
+// Ctrl+Shift+B say it is sent after the login. The card links the source of the
+// program before the login.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oblik/core/community_links.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/ui/url_opener.dart';
 import 'package:oblik/features/auth/auth_controller.dart';
@@ -117,6 +119,21 @@ void main() {
     expect(app.screen.count(BugReportDialogHarness.kind), 0);
     expect(rpc.count('bug.report'), 0);
     expect(rpc.count('bug.token.get'), 0);
+  });
+
+  testWidgets('the source and the licence are offered before the login', (
+    tester,
+  ) async {
+    final opener = FakeUrlOpener();
+    final app = await pumpApp(
+      tester,
+      withAuth(standardRpc(), network: true),
+      location: '/catalogs',
+      overrides: [_noShot, opener.override],
+    );
+    expect(app.login, showsTextContaining('AGPL-3.0'));
+    await app.login.source.tap();
+    expect(opener.opened, [sourceCodeUrl]);
   });
 
   testWidgets('this computer: the report before the login, no hint about '
