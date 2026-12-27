@@ -155,6 +155,7 @@ class AttentionBlockState extends State<AttentionBlock> {
             : CellGrid.fitting(
                 box.maxWidth,
                 DsWorkspace.signalLineMinWidth,
+                gap: CellTiles.gap,
               ).clamp(1, shown.length);
         final limit = phone
             ? DsWorkspace.signalsPhone
@@ -176,7 +177,7 @@ class AttentionBlockState extends State<AttentionBlock> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CellSheet(
+              CellTiles(
                 columns: columns,
                 children: [
                   for (final (i, s) in visible.indexed)

@@ -1980,6 +1980,7 @@ void main() {
       overrides: [regOutputProvider.overrideWithValue(FakeOutput())],
     );
     final page = app.harness(RegformsPageHarness.kind);
+    await page.cell('J0200126', '2026-03').ensureVisible();
     await page.openCell('J0200126', '2026-03');
     final values = page.package.values;
     expect(values, isShown);

@@ -537,10 +537,23 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
             Expanded(
               key: const ValueKey('shell-page'),
-              child: PageTools(
-                shown: whole,
-                onHelp: _openHelp,
-                child: widget.child,
+              // The page is a sheet lying in that frame: its corners are eased
+              // where it meets the panel. A surface, not a coloured box: the
+              // entries of a page draw their hover and focus on it.
+              child: Material(
+                key: const Key('shell-sheet'),
+                color: DsColors.of(context).page,
+                borderRadius: beside
+                    ? const BorderRadius.horizontal(
+                        left: Radius.circular(DsRadius.page),
+                      )
+                    : null,
+                clipBehavior: beside ? Clip.antiAlias : Clip.none,
+                child: PageTools(
+                  shown: whole,
+                  onHelp: _openHelp,
+                  child: widget.child,
+                ),
               ),
             ),
           ],
@@ -556,9 +569,13 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
             Expanded(
               key: const ValueKey('shell-beside'),
-              // A surface, not a coloured box: the entries of a page draw their
-              // hover and focus on it.
-              child: Material(color: DsColors.of(context).page, child: page),
+              // The frame of the page: the ground of the side panel and the bar.
+              child: Material(
+                color: beside
+                    ? DsColors.of(context).navBackground
+                    : DsColors.of(context).page,
+                child: page,
+              ),
             ),
           ],
         );
@@ -894,9 +911,7 @@ class _NavBrand extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = DsColors.of(context);
     final open = selected && home != null;
-    final radius = BorderRadius.horizontal(
-      left: Radius.circular(DsShape.of(context).radiusControl),
-    );
+    final radius = BorderRadius.circular(DsShape.of(context).radiusControl);
     final side = _NavItem.insetOf(wide: wide);
     return SizedBox(
       key: const Key('nav-brand'),
@@ -952,10 +967,7 @@ class _NavBrand extends StatelessWidget {
               child: BrandLogo(onPanel: true, onTab: open, writes: true),
             ),
           )
-        : Padding(
-            padding: const EdgeInsetsDirectional.only(end: _railMargin),
-            child: Center(child: BrandLogo.mark(onPanel: true, onTab: open)),
-          );
+        : Center(child: BrandLogo.mark(onPanel: true, onTab: open));
     final home = this.home;
     if (home == null) return logo;
     final touch = InputModeScope.of(context) == InputMode.touch;
@@ -1093,7 +1105,7 @@ const double _railIconTop = 4;
 const double _railIconTopLeast = 2;
 
 /// The icon of an entry of the panel of icons.
-const double _railIcon = 20;
+const double _railIcon = 22;
 
 /// The icon with one line of a label under it, in the text size of the system.
 double _railContent(BuildContext context) =>
@@ -1206,7 +1218,7 @@ class _NavItem extends StatelessWidget {
 
   /// The height of an entry of the panel of icons, where two lines of a label fit
   /// under the icon. A low window gives an entry with one line less.
-  static const double railHeight = 48;
+  static const double railHeight = 50;
 
   /// The room between two entries.
   static const double gap = 2;
@@ -1223,12 +1235,10 @@ class _NavItem extends StatelessWidget {
   final VoidCallback onTap;
 
   /// The margin between an entry and the panel, which is also the margin of the
-  /// mark under it. At the end there is none: the mark of the open section goes
-  /// into the page, as the tab of a folder.
-  static EdgeInsets insetOf({required bool wide}) => EdgeInsets.only(
-    left: wide ? DsSpace.md : _railMargin,
-    top: gap / 2,
-    bottom: gap / 2,
+  /// mark under it: the mark of the open section is a tile of its own.
+  static EdgeInsets insetOf({required bool wide}) => EdgeInsets.symmetric(
+    horizontal: wide ? DsSpace.md : _railMargin,
+    vertical: gap / 2,
   );
 
   @override
@@ -1246,9 +1256,12 @@ class _NavItem extends StatelessWidget {
     // only as wide as its label: the fill of the selected «Склад» or «ПДВ»
     // would be narrower than the others and left-aligned, and the icons would
     // be out of line.
-    final radius = BorderRadius.horizontal(
-      left: Radius.circular(DsShape.of(context).radiusControl),
-    );
+    final light = !section.visible
+        ? colors.navField
+        : selected
+        ? colors.navSelectedIconLight
+        : colors.navIconLight;
+    final radius = BorderRadius.circular(DsShape.of(context).radiusControl);
     final item = SizedBox(
       width: double.infinity,
       child: Padding(
@@ -1267,14 +1280,11 @@ class _NavItem extends StatelessWidget {
               // system make the entry taller than [entryHeight].
               height: wide ? entryHeight : null,
               constraints: wide ? null : BoxConstraints(minHeight: entryHeight),
-              padding: wide
-                  ? null
-                  : const EdgeInsetsDirectional.only(end: _railMargin),
               child: wide
                   ? Row(
                       children: [
                         const SizedBox(width: DsSpace.md),
-                        Icon(icon, size: 20, color: fg),
+                        DuoIcon(icon, size: _railIcon, color: fg, light: light),
                         const SizedBox(width: DsSpace.lg),
                         Expanded(
                           child: Text(
@@ -1302,7 +1312,7 @@ class _NavItem extends StatelessWidget {
                             _railIconTop,
                           ),
                         ),
-                        Icon(icon, size: _railIcon, color: fg),
+                        DuoIcon(icon, size: _railIcon, color: fg, light: light),
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: _RailLabel.margin,
@@ -1435,10 +1445,10 @@ class _NavKeyTip extends StatelessWidget {
             bottom: 0,
             child: Center(child: badge),
           )
-        // The digit is positioned from the top right corner of the icon (20 px,
-        // centred in the panel), so the panel width does not matter.
+        // The digit is positioned from the top right corner of the icon, centred
+        // in the panel, so the panel width does not matter.
         : PositionedDirectional(
-            start: SideNavigation.railWidth / 2 + 10 + DsSpace.xxs,
+            start: SideNavigation.railWidth / 2 + _railIcon / 2 + DsSpace.xxs,
             top: DsSpace.sm,
             child: badge,
           );

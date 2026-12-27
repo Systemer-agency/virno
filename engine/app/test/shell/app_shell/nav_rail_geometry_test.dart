@@ -68,10 +68,11 @@ void main() {
       if (fill.height != height) {
         faults.add('«$code»: the fill is ${fill.height} px high, not $height');
       }
-      // The fill of the open section goes into the page, as the tab of a folder:
-      // it reaches the edge of the panel.
-      if (fill.right != rail.right || fill.left <= rail.left) {
-        faults.add('«$code»: the fill $fill does not reach the page, $rail');
+      // The fill of the open section is a tile on the panel, the same room at
+      // both sides of it.
+      final before = fill.left - rail.left;
+      if (before <= 0 || (rail.right - fill.right - before).abs() > 0.01) {
+        faults.add('«$code»: the fill $fill is not a tile amid $rail');
       }
       if ((icon.center.dx - rail.center.dx).abs() > 0.01) {
         faults.add(
@@ -185,7 +186,7 @@ void main() {
 
   testWidgets(
     'the logo is the entry of «Головне»: on it the logo stands on the '
-    'tab of the open section, which reaches the page',
+    'tile of the open section',
     (tester) async {
       for (final window in const [Size(1024, 768), Size(1440, 900)]) {
         final app = await pumpApp(
@@ -201,8 +202,7 @@ void main() {
         expect(nav.paintedSelectedKey, 'nav-main');
         final tab = nav.fillRectOf('main');
         final other = nav.fillRectOf(nav.listed.first);
-        expect(tab.left, other.left);
-        expect(tab.right, nav.rect.right);
+        expect((tab.left, tab.right), (other.left, other.right));
         expect(tab.contains(nav.logo.center), isTrue);
 
         await shell.openSection('sales');
