@@ -6,7 +6,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
-import 'package:oblik/modules.dart';
 import 'package:oblik/shell/place_actions/place_slots.dart';
 import 'package:oblik/shell/routes.dart';
 
@@ -84,7 +83,7 @@ void main() {
       tester,
       _rpc(),
       location: AppRoutes.catalogItem('counterparty', _id),
-      modules: clientModules,
+      modules: withoutDocks,
     );
     final card = app.catalogItem;
     await card.field('edrpou').enterText('123');

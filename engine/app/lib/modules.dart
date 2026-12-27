@@ -10,12 +10,12 @@
 import 'core/modules/client_module.dart';
 import 'core/modules/compose.dart';
 import 'features/assets/assets_module.dart';
-import 'features/helper/helper_module.dart';
 import 'features/bank/bank_module.dart';
 import 'features/diia_city/diia_city_module.dart';
 import 'features/finance/finance_module.dart';
 import 'features/fop/fop_module.dart';
 import 'features/fuel/fuel_module.dart';
+import 'features/helper/helper_module.dart';
 import 'features/hr/hr_module.dart';
 import 'features/inventory/inventory_module.dart';
 import 'features/localtax/localtax_module.dart';
@@ -37,6 +37,7 @@ import 'features/vat/vat_module.dart';
 /// report builder) are not here: its client adds them to these in its own entry
 /// point.
 final openClientModules = <ClientModule>[
+  helperModule,
   regformsModule,
   tradeModule,
   inventoryModule,
@@ -55,7 +56,6 @@ final openClientModules = <ClientModule>[
   statementsModule,
   profitTaxModule,
   migrationModule,
-  helperModule,
 ];
 
 /// The client modules of this build: [openClientModules] without the modules

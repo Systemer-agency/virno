@@ -238,6 +238,11 @@ class _DockButtonState extends ConsumerState<DockButton> {
               child: _button(
                 context,
                 Key('dialog-top-bar-${widget.action.id}'),
+                // Outside the dialog: Tab from its last control would go to the
+                // button, and the dialog would take the focus back onto
+                // nothing. The mouse, a tap, a screen reader and the key of the
+                // dock still reach it.
+                inTabOrder: false,
               ),
             ),
           ),
@@ -246,7 +251,12 @@ class _DockButtonState extends ConsumerState<DockButton> {
     ],
   );
 
-  Widget _button(BuildContext context, Key key, {Color? color}) {
+  Widget _button(
+    BuildContext context,
+    Key key, {
+    Color? color,
+    bool inTabOrder = true,
+  }) {
     final action = widget.action;
     final mark = action.mark;
     return ToolbarIconButton(
@@ -255,6 +265,7 @@ class _DockButtonState extends ConsumerState<DockButton> {
       onPressed: () => runTopBarAction(this.context, ref, action),
       icon: action.icon,
       color: color,
+      inTabOrder: inTabOrder,
       face: mark == null
           ? null
           : SizedBox.square(

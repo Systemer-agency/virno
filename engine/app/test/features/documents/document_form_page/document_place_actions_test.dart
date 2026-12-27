@@ -11,7 +11,6 @@ import 'package:oblik/core/modules/active_modules.dart';
 import 'package:oblik/core/modules/client_module.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
-import 'package:oblik/modules.dart';
 import 'package:oblik/shell/app_shell/shell_slots.dart';
 import 'package:oblik/shell/place_actions/place_slots.dart';
 
@@ -79,7 +78,7 @@ void main() {
   testWidgets('without a module beside the places nothing is drawn: no '
       'button in the banner of the refusal, none beside «Провести», no entry '
       'of «⋮»', (tester) async {
-    final app = await _open(tester, modules: clientModules);
+    final app = await _open(tester, modules: withoutDocks);
     final form = await _refused(app);
     expect(form.has(PlaceActionsHarness.kind), isFalse);
     expect([
@@ -283,7 +282,7 @@ void main() {
 
     testWidgets('an exception of `shown` hides its action, one of `run` '
         'says «не вдалася»; both are reported', (tester) async {
-      final app = await _open(tester, modules: [...clientModules, broken]);
+      final app = await _open(tester, modules: [...withoutDocks, broken]);
       final form = await _refused(app);
       expect(tester.takeException(), isA<StateError>());
       final place = _beside(form.errorNote);
@@ -308,7 +307,7 @@ void main() {
         tester,
         isNew: true,
         modules: [
-          ...clientModules,
+          ...withoutDocks,
           ClientModule(
             'broken',
             label: 'Зламаний модуль',
