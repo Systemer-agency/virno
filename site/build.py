@@ -23,6 +23,8 @@ NOT_FOUND = "404"
 # The first page of the try-out, demo.virno.com.ua (deploy/Caddyfile, hosting/demo): the only page
 # of another address, so its menu leads to the website by full addresses.
 DEMO = "demo"
+# The pages with a script of their own beside js/site.js.
+SCRIPTS = {DEMO: "js/demo.js", "oplata": "js/pay.js"}
 # Addresses the server answers itself (deploy/Caddyfile).
 SERVED = {"/login", "/support"}
 MANIFEST = "engine/app/web/manifest.json"
@@ -94,10 +96,11 @@ def render(page, header, footer, public):
         f'<meta property="og:url" content="{SITE}{page.url}">'
     )
     script = ""
+    if page.name in SCRIPTS:
+        script = f'<script src="{versioned(public, SCRIPTS[page.name])}"></script>'
     if page.name == DEMO:
         robots = '<meta name="robots" content="noindex">'
         nav, footer = (re.sub(r'href="/(?!/)', f'href="{SITE}/', part) for part in (nav, footer))
-        script = f'<script src="{versioned(public, "js/demo.js")}"></script>'
     kind = "article" if page.name.startswith("blog/") else "website"
     title, description = esc(page.title), esc(page.description)
     return with_versions(public, f"""<!DOCTYPE html>
