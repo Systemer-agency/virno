@@ -47,6 +47,8 @@ members = [
     "edition",
     # the server where a visitor of the website tries the program (not part of `ledgerd`)
     "hosting/demo",
+    # the monthly payment for the hosted program: the payment service and `ledgerd` of the server image
+    "hosting/billing",
     "engine/xtask",
 ]
 
@@ -144,6 +146,8 @@ clap = { version = "4.6", features = ["derive"] }
 # agent that may meet an https address: without a provider ureq panics on such a request
 ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "json"] }
 rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+# The signature of the webhooks of the bank (hosting/billing): ECDSA on P-256, the crate rustls uses
+ring = { version = "0.17", default-features = false }
 # The allocator of the static Linux ledgerd (target x86_64-unknown-linux-musl only): mimalloc v3,
 # the crate's default. `override` makes it the malloc/free of the whole binary, so the bundled
 # SQLite stops using musl's malloc, which maps and unmaps memory for every large block (with that
