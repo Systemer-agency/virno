@@ -1604,7 +1604,7 @@
 
 ```json
 {"org":"$org","period":"2026-02","diagnosticsOnly":true}
-→ {"org":"$org","period":"2026-02","label":"Лютий 2026","closed":false,"preview":true,"status":"OPEN","docId":null,"lockDate":"2026-01-31","error":"Лютий 2026 не закрито: помилка на кроці «Перевірка зарплати» — Зарплату за лютий 2026 не нараховано. Виправте причини й повторіть закриття.","steps":[{"code":"inventory.costing_check","label":"Собівартість і перевірка залишків","order":30,"scope":"EVERY_MONTH","status":"DONE","movements":0,"diagnostics":[{"severity":"INFO","code":"inventory.costing_ok","message":"Собівартість актуальна, від'ємних залишків немає"}],"ranAt":"2026-03-15T10:00:00Z"},{"co…
+→ {"org":"$org","period":"2026-02","label":"Лютий 2026","closed":false,"preview":true,"status":"OPEN","docId":null,"lockDate":"2026-01-31","error":"Лютий 2026 не закрито: помилка на кроці «Перевірка зарплати» — Зарплату за лютий 2026 не нараховано. Виправте причини й повторіть закриття.","steps":[{"code":"inventory.costing_check","label":"Собівартість і перевірка залишків","order":30,"scope":"EVERY_MONTH","status":"DONE","movements":0,"diagnostics":[{"severity":"INFO","code":"inventory.costing_ok","message":"Собівартість актуальна, від'ємних залишків немає"}],"check":true,"ranAt":"2026-03-15T10:…
 ```
 
 Помилки з випадків:
