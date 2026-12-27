@@ -168,6 +168,13 @@ abstract final class DsWorkspace {
           .floor()
           .clamp(1, indexMaxColumns);
 
+  /// Columns of tiles of the index [width] wide, a group in each.
+  static int indexTileColumns(double width) =>
+      ((width + DsPage.gap) /
+              (indexGroupMinWidth + 2 * indexPadding + DsPage.gap))
+          .floor()
+          .clamp(1, indexMaxColumns);
+
   /// Width of the search results of a section, under its field.
   static const double searchResultsWidth = 520;
 

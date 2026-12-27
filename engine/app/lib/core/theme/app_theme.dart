@@ -92,13 +92,13 @@ abstract final class AppTheme {
         thickness: 1,
       ),
       inputDecorationTheme: DsFieldStyle.theme(scheme, colors, shape),
-      // A card is a sheet of a register: white, with a line of ink above its
-      // start and an even line around it.
+      // A card is a tile of the page: white, with eased corners and an even line
+      // around it.
       cardTheme: CardThemeData(
         color: scheme.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: DsBlockBorder.of(scheme, radius: shape.radiusCard),
+        shape: shape.tile(scheme),
       ),
       // Buttons («Кнопки»): one height (DsSize.button, the height of a field)
       // for filled, outlined, text, icon and segmented buttons, so a toolbar
@@ -162,7 +162,9 @@ abstract final class AppTheme {
               borderRadius: BorderRadius.circular(shape.radiusControl),
             ),
           ),
-          side: WidgetStatePropertyAll(BorderSide(color: scheme.onSurface)),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: scheme.outlineVariant),
+          ),
           // The chosen segment is a block of ink, like the one filled button.
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
@@ -186,7 +188,7 @@ abstract final class AppTheme {
         color: colors.overlay,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(shape.radiusCard),
+          borderRadius: BorderRadius.circular(shape.radiusControl),
           side: shape.overlaySide(scheme),
         ),
       ),
@@ -284,10 +286,13 @@ abstract final class AppTheme {
         dense: true,
         visualDensity: VisualDensity.compact,
       ),
-      snackBarTheme: const SnackBarThemeData(
+      snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         width: 520,
         elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(shape.radiusControl),
+        ),
       ),
     );
   }

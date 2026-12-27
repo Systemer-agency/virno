@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'ds_tokens.dart';
 
 /// The shape of a theme: corner radii and the vertical rules of a grid. The
-/// form of virno is that of an accounting register (`docs/brand/`): a sheet and
-/// even lines. There is no shadow, gradient or stripe in any theme; a layer over
-/// the page is told by its ink outline ([overlaySide]).
+/// form of virno is tiles on a sheet (`docs/brand/`): every block is a tile with
+/// eased corners and its title inside. There is no shadow, gradient or stripe in
+/// any theme; a layer over the page is told by its ink outline ([overlaySide]).
 ///
 /// A theme may change only what takes no room in the layout. Sizes, paddings and
 /// line widths are the same in every theme ([DsSize], [DsSpace], [DsForm],
@@ -24,9 +24,9 @@ class DsShape extends ThemeExtension<DsShape> {
     required this.gridColumnRules,
   });
 
-  /// «virno», the default: the corners of the brand book, 6 px for a sheet, a
-  /// field and a button, 4 px for a small mark; the rows of a grid are ruled,
-  /// its columns are not.
+  /// «virno», the default: the corners of the brand book, 16 px for a tile, 10 px
+  /// for a field and a button, 6 px for a small mark; the rows of a grid are
+  /// ruled, its columns are not.
   static const virno = DsShape(
     radiusControl: DsRadius.control,
     radiusCard: DsRadius.card,
@@ -39,7 +39,7 @@ class DsShape extends ThemeExtension<DsShape> {
   /// entry of the side panel.
   final double radiusControl;
 
-  /// A sheet: a card, a panel, a list of suggestions, a tile.
+  /// A tile: a card, a panel, a table.
   final double radiusCard;
 
   /// A dialog and a card of the cascade.
@@ -64,6 +64,13 @@ class DsShape extends ThemeExtension<DsShape> {
   /// The shape of a status label.
   ShapeBorder get markShape => RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(radiusMark)),
+  );
+
+  /// The edge of a tile of a page: eased corners and an even line, which takes no
+  /// room.
+  ShapeBorder tile(ColorScheme scheme) => RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(radiusCard),
+    side: BorderSide(color: scheme.outlineVariant),
   );
 
   /// The outline of a layer over the page (a dialog, a card, a menu): a line of

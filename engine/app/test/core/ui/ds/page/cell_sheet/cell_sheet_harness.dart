@@ -23,17 +23,21 @@ class CellGridHarness extends Harness {
   ];
 }
 
-/// `CellSheet`: a grid of cells on a sheet of its own.
-class CellSheetHarness extends Harness {
-  CellSheetHarness(super.tester, super.root, super.description);
+/// `CellTiles`: equal small tiles side by side.
+class CellTilesHarness extends Harness {
+  CellTilesHarness(super.tester, super.root, super.description);
 
-  static const kind = HarnessKind<CellSheetHarness>(
-    'аркуш клітинок',
-    _isSheet,
-    CellSheetHarness.new,
+  static const kind = HarnessKind<CellTilesHarness>(
+    'плитки',
+    _isTiles,
+    CellTilesHarness.new,
   );
 
-  static bool _isSheet(Widget w) => w is CellSheet;
+  static bool _isTiles(Widget w) => w is CellTiles;
 
-  CellGridHarness get grid => first(CellGridHarness.kind);
+  /// The rectangles of the tiles, in the order of the children.
+  List<Rect> get tiles => [
+    for (final child in widgetAs<CellTiles>().children)
+      tester.getRect(inside(find.byWidget(child))),
+  ];
 }

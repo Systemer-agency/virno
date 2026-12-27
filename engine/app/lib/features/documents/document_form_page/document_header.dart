@@ -430,21 +430,9 @@ extension _DocumentHeader on _DocumentFormPageState {
       ),
     );
     if (totals.totals.isEmpty) return strip;
-    // The totals close the document as a page of a ledger is closed: under a line
-    // of ink, at the end of it.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: DsLine.block,
-          ),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(top: DsSpace.md),
-        child: strip,
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(top: DsSpace.md),
+      child: strip,
     );
   }
 
@@ -506,33 +494,50 @@ class _Totals extends StatelessWidget {
     // A figure's node says its caption and value, so a script reads
     // «Всього\n1 200,00» by its address instead of guessing the strip from the
     // shape of its text.
-    return figureGroup(
-      'totals',
-      Wrap(
-        spacing: DsSpace.xxl,
-        runSpacing: DsSpace.sm,
-        alignment: WrapAlignment.end,
-        children: [
-          for (final t in totals)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                figureCaption(
-                  'status:totals.${t.key}',
-                  Text(
-                    t.label,
-                    key: Key('total-label-${t.key}'),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-                _figure(context, t),
-              ],
-            ),
-        ],
+    //
+    // The totals close the document on a tile of their own, as high as the field
+    // beside it.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: DsSpace.xl,
+          vertical: DsSpace.xxs,
+        ),
+        child: _figures(context, theme),
       ),
     );
   }
+
+  Widget _figures(BuildContext context, ThemeData theme) => figureGroup(
+    'totals',
+    Wrap(
+      spacing: DsSpace.xxl,
+      runSpacing: DsSpace.sm,
+      alignment: WrapAlignment.end,
+      children: [
+        for (final t in totals)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              figureCaption(
+                'status:totals.${t.key}',
+                Text(
+                  t.label,
+                  key: Key('total-label-${t.key}'),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+              _figure(context, t),
+            ],
+          ),
+      ],
+    ),
+  );
 
   Widget _figure(BuildContext context, DocumentTotal t) {
     final id = 'status:totals.${t.key}';

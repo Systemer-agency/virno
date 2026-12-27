@@ -24,6 +24,28 @@ class AppShellHarness extends Harness {
 
   static bool _isShell(Widget w) => w is AppShell;
 
+  // ---- the page ---------------------------------------------------------
+
+  Finder get _pageSheet => inside(find.byKey(const Key('shell-sheet')));
+
+  /// The sheet the page is drawn on.
+  Material get pageSheet => _pageSheet.evaluate().single.widget as Material;
+
+  Rect get pageRect => tester.getRect(_pageSheet);
+
+  /// The colour of the frame the sheet lies in.
+  Color? get frameColor {
+    Color? color;
+    _pageSheet.evaluate().single.visitAncestorElements((e) {
+      if (e.widget case final Material frame) {
+        color = frame.color;
+        return false;
+      }
+      return true;
+    });
+    return color;
+  }
+
   // ---- side menu --------------------------------------------------------
 
   /// The entry of the section [code]: `section:<code>`, without semantics
@@ -448,7 +470,8 @@ class SideNavigationHarness extends Harness {
       Color? color;
       void visit(Element child) {
         final w = child.widget;
-        if (color == null && w is Icon) {
+        // The light of the icon is the first one; its line lies over it.
+        if (w is Icon) {
           color = w.color;
           return;
         }

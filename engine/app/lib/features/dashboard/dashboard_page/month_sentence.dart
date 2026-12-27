@@ -56,7 +56,7 @@ class MonthSentence {
 }
 
 /// The sentence at the head of the dashboard. A month that is closed gets the
-/// green band of the page with the check mark on it; it is written when the month
+/// green tile of the page with the check mark on it; it is written when the month
 /// becomes closed.
 class MonthSentenceBand extends StatelessWidget {
   const MonthSentenceBand({
@@ -77,10 +77,23 @@ class MonthSentenceBand extends StatelessWidget {
     final style = DsText.headline(context);
     return AnimatedContainer(
       duration: DsMotion.of(context, DsDuration.tab),
-      color: checked
-          ? colors.brandGround
-          : colors.brandGround.withValues(alpha: 0),
-      padding: const EdgeInsets.all(DsSpace.xl),
+      decoration: BoxDecoration(
+        color: checked
+            ? colors.brandGround
+            : colors.brandGround.withValues(alpha: 0),
+        borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
+      ),
+      margin: checked
+          ? const EdgeInsets.fromLTRB(
+              DsSpace.xl,
+              DsSpace.xs,
+              DsSpace.xl,
+              DsSpace.lg,
+            )
+          : EdgeInsets.zero,
+      padding: checked
+          ? const EdgeInsets.all(DsSpace.xl)
+          : const EdgeInsets.fromLTRB(DsSpace.xl, 0, DsSpace.xl, DsSpace.xl),
       child: Row(
         children: [
           Expanded(
