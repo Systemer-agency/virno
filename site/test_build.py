@@ -169,6 +169,28 @@ class Website(unittest.TestCase):
                 self.assertEqual(re.findall(rf"<li(?:\s[^>]*)?>\s*{tick}", text), [])
                 self.assertEqual(re.findall(rf'<input type="radio"[^>]*>\s*{tick}', text), [])
 
+    def test_the_packages_agree_with_their_cards_and_nothing_says_the_program_is_free(self):
+        """A package on the server of a client is cheaper than on ours, and the cards show the cheapest."""
+        public = Path(__file__).parent / "public"
+        text = (public / "tsiny/index.html").read_text("utf-8")
+        table = re.search(r'<table class="cmp trf">.*?</table>', text, re.S)[0]
+        ours, theirs = (
+            [int(n.replace("&nbsp;", "")) for n in re.findall(rf'data-l="{label} сервер, грн/міс">([^<]+)<', table)]
+            for label in ("Наш", "Ваш")
+        )
+        self.assertEqual(len(ours), 4)
+        self.assertTrue(all(b < a for a, b in zip(ours, theirs, strict=True)))
+        for prices in (ours, theirs):
+            self.assertEqual(prices, sorted(prices))
+            self.assertIn(f'<p class="pr">від {prices[0]}</p>', text)
+        description = re.search(r'name="description" content="([^"]+)"', text)[1]
+        self.assertEqual(text.count("перші 30 днів безкоштовно</p>"), 2)
+        for price in (ours[0], theirs[0]):
+            self.assertIn(f"від {price} грн", description)
+        for page in sorted(public.rglob("*.html")):
+            with self.subTest(page=str(page.relative_to(public))):
+                self.assertIsNone(re.search(r"програма безкоштовна|назавжди", page.read_text("utf-8"), re.I))
+
     def test_open_source_is_told_on_one_page_only(self):
         public = Path(__file__).parent / "public"
         words = re.compile(r"AGPL|ліцензі|open.?source|github\.com|chekchek|відкрит\w* код|код\w* (?:\w+ )?відкрит", re.I)
