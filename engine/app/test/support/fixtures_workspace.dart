@@ -68,14 +68,22 @@ JsonMap signalView(
   String code,
   int count, {
   String? label,
+  String? task,
   String text = '',
   String severity = 'INFO',
+  String? amount,
+  String? date,
+  int? overdue,
   JsonMap? target,
   String cost = 'LIGHT',
 }) => {
   'code': code,
   'label': ?label,
+  'task': ?task,
   'count': count,
+  'amount': ?amount,
+  'date': ?date,
+  'overdue': ?overdue,
   'text': text,
   'severity': severity,
   'target': ?target,
@@ -85,7 +93,8 @@ JsonMap signalView(
   'checkedAt': '2026-03-20T10:42:00Z',
 };
 
-/// `review.signal.list` of [rpc]: the [values] by code and the [failed] ones
+/// `review.signal.list` of [rpc] for a section, or for every section when none is
+/// asked («Що зробити» of the desktop): the [values] by code and the [failed] ones
 /// with their reasons, as the server answers: only the requested `signals`, and
 /// only the light ones with `cost: LIGHT`.
 void fakeSignals(
@@ -102,7 +111,7 @@ void fakeSignals(
         (only == null || only.contains(code)) && (!light || cost == 'LIGHT');
     return {
       'org': p['org'],
-      'section': p['section'],
+      'section': ?p['section'],
       'period': p['period'],
       'today': '2026-03-20',
       'horizonDays': 7,

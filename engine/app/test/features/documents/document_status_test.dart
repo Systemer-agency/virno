@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/models/models.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/documents/document_status.dart';
 
 Document _posted({
@@ -21,6 +22,19 @@ Document _posted({
 });
 
 void main() {
+  test('a document of a type that is never posted is recorded, not a draft: it '
+      'has neither the pencil nor the check mark', () {
+    final draft = docStatusLook(DocStatus.draft);
+    expect((draft.label, draft.icon), ('Чернетка', DsIcons.write));
+    final recorded = docStatusLook(DocStatus.draft, postable: false);
+    expect((recorded.label, recorded.icon), ('Записано', DsIcons.doc));
+    expect(recorded.tone, StatusTone.neutral);
+    expect(
+      docStatusLook(DocStatus.draft, postable: false, deletionMark: true).label,
+      'Позначено на вилучення',
+    );
+  });
+
   test('a posted document without remarks: «Документ проведено»', () {
     expect(postedMessage(_posted()), 'Документ проведено');
   });

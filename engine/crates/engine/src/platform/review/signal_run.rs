@@ -30,6 +30,8 @@ use crate::platform::verdict::memo::Miss;
 pub struct SignalView {
     pub code: String,
     pub label: String,
+    /// What to do about it («Виплатити зарплату»): the line of the list «Що зробити».
+    pub task: String,
     /// How many. `0` means nothing is waiting, and the client shows no tile.
     pub count: u32,
     /// The amount of what is counted.
@@ -116,6 +118,7 @@ pub(crate) fn run_signals(
             Some(v) => out.signals.push(SignalView {
                 code: meta.code.clone(),
                 label: meta.label.clone(),
+                task: meta.task.clone(),
                 count: v.count,
                 amount: v.amount,
                 currency: v.currency,
@@ -335,12 +338,13 @@ fn unposted(read: &ReadCtx<'_>, scope: &SignalScope) -> Result<SignalValue> {
         })
         .collect::<Vec<_>>()
         .join(", ");
-    // With one type, open its journal; otherwise open the section journal limited to the types that
+    // With one type, open its journal; otherwise open the section journal (the whole journal when
+    // the sections are counted together) limited to the types that
     // get posted (an invoice stays a draft forever), so that it shows only the documents counted
     // here.
     let (doc_type, section, postable) = match by_type.as_slice() {
         [(t, _)] => (Some((*t).to_string()), None, None),
-        _ => (None, Some(scope.section.clone()), Some(true)),
+        _ => (None, scope.section.clone(), Some(true)),
     };
     let target = Target::DocumentJournal {
         doc_type,

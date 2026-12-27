@@ -159,6 +159,7 @@ fn deadlines_signal() -> engine::review::DeadlineSignal {
             period: None,
         },
     )
+    .task("Подати декларації й сплатити місцеві податки")
     .place(engine::sections::SectionRef::own(crate::model::MODULE), 20)
 }
 

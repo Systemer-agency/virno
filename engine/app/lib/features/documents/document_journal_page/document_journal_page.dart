@@ -257,6 +257,10 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
     ].join(',');
   }
 
+  /// The types that are never posted ([recordedTypesProvider]): their documents
+  /// are not drafts.
+  Set<String> _recorded = const {};
+
   String get _sortPrefsId => 'journal.$_prefsSuffix';
 
   String _routeQuery() {
@@ -694,6 +698,7 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
 
   @override
   Widget build(BuildContext context) {
+    _recorded = ref.watch(recordedTypesProvider);
     // A section's journal needs the section's types: first the menu (read once
     // per session, so it is missing only at the very start) and, for
     // `postable`, the schema of the types.
@@ -902,16 +907,23 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
             id: 'state',
             label: '',
             title: 'Стан',
-            value: (d) => d.status.label,
+            value: (d) => docStatusLook(
+              d.status,
+              postable: !_recorded.contains(d.type),
+            ).label,
             sortKey: 'status',
-            tooltip: (d) =>
-                docStatusLook(d.status, deletionMark: d.deletionMark).label,
+            tooltip: (d) => docStatusLook(
+              d.status,
+              deletionMark: d.deletionMark,
+              postable: !_recorded.contains(d.type),
+            ).label,
             // A narrow window keeps the state, date, number, counterparty and
             // amount in view; the rest goes behind the horizontal scroll.
             essential: true,
             builder: (context, d) => DocStatusBadge(
               status: d.status,
               deletionMark: d.deletionMark,
+              postable: !_recorded.contains(d.type),
               iconOnly: true,
               withTooltip: false,
             ),

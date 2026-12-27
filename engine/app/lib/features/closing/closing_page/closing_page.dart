@@ -1461,7 +1461,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
                             'status:diagnostics-previewed',
                             Text(
                               'Крок ще не виконувався. За попереднім '
-                              'переглядом: ${previewedStep.status.label.toLowerCase()}'
+                              'переглядом: ${previewedStep.statusLabel.toLowerCase()}'
                               '${previewedStep.entries.isEmpty ? '' : ', проводок ${previewedStep.entries.length}'}',
                               style: TextStyle(
                                 color: scheme.onSurfaceVariant,

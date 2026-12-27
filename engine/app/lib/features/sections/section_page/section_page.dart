@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
-import '../../../core/format/period.dart';
 import '../../../core/models/models.dart';
 import '../../../core/models/sections.dart';
 import '../../../core/models/target.dart';
@@ -29,6 +28,7 @@ import '../../reports/report_prefs.dart';
 import '../menu_layout.dart';
 import '../section_slots.dart';
 import '../recent_documents.dart';
+import '../section_targets.dart';
 import '../sections_provider.dart';
 import 'attention_block/attention_block.dart';
 import 'create_sheet/create_sheet.dart';
@@ -391,17 +391,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
 
   /// Opens [target] where the menu, Ctrl+K and a link open it.
   void _openTarget(Target target) {
-    final modules = ref.read(activeModulesProvider);
-    final place = targetPlace(
-      target,
-      sections: ref.read(sectionsProvider).value ?? const [],
-      screens: ref.read(clientScreensProvider),
-      moduleScreen: (code, period) => processorScreenOf(
-        modules,
-        code,
-      )?.location(period: Period.tryParse(period)),
-    );
-    switch (place) {
+    switch (placeOfTarget(ref, target)) {
       case TargetRoute(:final location):
         unawaited(_go(location));
       case TargetNowhere(:final reason):

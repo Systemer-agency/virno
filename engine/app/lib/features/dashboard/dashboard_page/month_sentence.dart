@@ -30,6 +30,11 @@ class MonthSentence {
       ClosingMonthStatus.needsReclose => MonthSentence._(
         '$name змінено після закриття. Закрийте його ще раз.',
       ),
+      ClosingMonthStatus.closed when month.counts.warnings > 0 => MonthSentence._(
+        '$name закрито. Лишилося '
+        '${counted(month.counts.warnings, 'попередження', 'попередження', 'попереджень')}.',
+        checked: true,
+      ),
       ClosingMonthStatus.closed when unposted == 0 => MonthSentence._(
         '$name закрито. Усе вірно.',
         checked: true,

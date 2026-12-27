@@ -84,6 +84,7 @@ impl SignalSource for SalaryNotAccrued {
              цього дня — прострочено",
             CALCULATE_SUBJECTS,
         )
+        .task("Нарахувати зарплату")
         .place(Section::Payroll, 20)
         .today()
     }
@@ -184,6 +185,7 @@ impl SignalSource for SalaryOverdue {
              виплати",
             PAY_TERMS_SUBJECTS,
         )
+        .task("Виплатити зарплату")
         .place(Section::Payroll, 30)
         .today()
         // Reads the payroll settlement lots from the start, with all the accruals: 80–200 ms on a
@@ -242,6 +244,7 @@ impl SignalSource for VacationPayUnpaid {
              Закону «Про відпустки», ч. 5 ст. 115 КЗпП)",
             PAY_TERMS_SUBJECTS,
         )
+        .task("Виплатити відпускні")
         .place(Section::Payroll, 40)
         .today()
         // Reads the payroll settlement lots from the start, with all the accruals: 80–200 ms on a

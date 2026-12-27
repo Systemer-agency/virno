@@ -14,7 +14,7 @@ import 'month_sentence.dart';
 
 // --- the working month and its year ------------------------------------------
 
-/// The head of the dashboard: how the working month stands, in one sentence, and
+/// The year under «Що зробити»: how the working month stands, in one sentence, and
 /// under it the year as a strip of a register, where every closed month has its
 /// check mark. A month of the strip opens its closing.
 class DashboardClosingCard extends ConsumerWidget {

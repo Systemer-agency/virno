@@ -2,8 +2,8 @@
 //! «Створити» actions (`Menu::action`) and the «Потребує уваги» signals (`m.signals`,
 //! `m.deadline_signal`, the signal of the core).
 //!
-//! * **D16**: a signal says what it counts (`explain`, not its label repeated), who sees it
-//!   (`subjects`) and where (a place); a module has at most [`MAX_ACTIONS`] actions in a section.
+//! * **D16**: a signal says what it counts (`explain`, not its label repeated), what to do about
+//!   it (`task`, not its label repeated), who sees it (`subjects`) and where (a place); a module has at most [`MAX_ACTIONS`] actions in a section.
 //! * **D02**: the code of a signal is unique; an object has one action in a section.
 //! * **D03**: the code of a signal is in the namespace of its module.
 //! * **D05**: the section, the object of an action (a document type, a processor, a report, a
@@ -290,6 +290,21 @@ fn signals(b: &AppBuilder, spaces: &Spaces, out: &mut Vec<Finding>) {
                 module,
                 format!("{subject}:explain"),
                 format!("{what}: пояснення повторює назву"),
+            ));
+        }
+        if m.task.trim().is_empty() {
+            out.push(of(
+                Check::D16,
+                module,
+                format!("{subject}:task"),
+                format!("{what}: не сказано, що зробити (task)"),
+            ));
+        } else if m.task.trim() == m.label.trim() {
+            out.push(of(
+                Check::D16,
+                module,
+                format!("{subject}:task"),
+                format!("{what}: справа повторює назву"),
             ));
         }
         // rights: the signal's own, or those of a group's deadline source

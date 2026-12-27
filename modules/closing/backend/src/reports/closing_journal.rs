@@ -8,6 +8,7 @@ use engine::report::{ColumnKind, period_subtitle};
 use engine::typed::{FieldSet, ReportRow, ReportRowValues, TypedRow};
 use serde::Serialize;
 
+use engine::closing::applicability::is_check;
 use engine::closing::{MonthStatus, StepStatus, journal};
 
 pub struct ClosingJournalReport;
@@ -47,10 +48,13 @@ fn month_status_label(status: MonthStatus, failed: bool) -> &'static str {
     }
 }
 
-fn step_status_label(status: StepStatus) -> &'static str {
+/// The state of a step in a word. `check`: the step only checks, so a skipped one has passed; a
+/// skipped step that writes had no data in the month.
+fn step_status_label(status: StepStatus, check: bool) -> &'static str {
     match status {
         StepStatus::Done => "Виконано",
-        StepStatus::Skipped => "Без зауважень",
+        StepStatus::Skipped if check => "Без зауважень",
+        StepStatus::Skipped => "Немає даних",
         StepStatus::Error => "Помилка",
         StepStatus::Pending => "Не виконувався",
     }
@@ -120,7 +124,10 @@ impl Report for ClosingJournalReport {
                 let step_total: Amount = step_entries.iter().map(|e| e.entry.amount).sum();
                 let mut srow = ReportRow::new(1)
                     .cell(c.step.name(), step.label.as_str())
-                    .cell(c.status.name(), step_status_label(step.status))
+                    .cell(
+                        c.status.name(),
+                        step_status_label(step.status, is_check(ctx.app(), &step.code)),
+                    )
                     .amount(c.amount.name(), step_total)
                     .cell(c.content.name(), format!("Рухів: {}", step.movements));
                 if let Some(id) = month.doc_id

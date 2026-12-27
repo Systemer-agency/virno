@@ -108,6 +108,7 @@ impl SignalSource for DeskOverLimit {
              закриття «Контроль банку і каси»",
             DESK_SUBJECTS,
         )
+        .task("Перевірити ліміт каси")
         .place(Section::Cash, 20)
         // «Банкам і фізичним особам-підприємцям ліміт каси … не встановлюються» (п. 14 абз. 3
         // розд. II Положення НБУ № 148)
@@ -239,6 +240,7 @@ impl SignalSource for AccountableUnreported {
              КЗпП ст. 127; нова видача під звіт — після звіту, розд. II п. 19 Положення)",
             ACCOUNTABLE_SUBJECTS,
         )
+        .task("Отримати авансові звіти")
         .place(Section::Cash, 30)
         .today()
         .norms(ACCOUNTABLE_NORMS)
@@ -332,6 +334,7 @@ impl SignalSource for RatesNotEntered {
              Валютну операцію оцінюють за курсом НБУ на дату операції (НП(С)БО 21 п. 5)",
             RATES_SUBJECTS,
         )
+        .task("Ввести курс валюти")
         .place(Section::Cash, 40)
         .today()
     }

@@ -159,6 +159,16 @@ class Website(unittest.TestCase):
                 self.assertIn(f'href="/demo/?company={company}"', demo)
                 self.assertRegex(demo, rf'<img [^>]*src="/img/demo-{company}\.webp"[^>]*alt="[^"]+"')
 
+    def test_the_check_mark_is_never_a_bullet_or_a_choice(self):
+        # docs/brand: the check mark stands only where something has really been checked.
+        tick = r'<svg class="(?:tk|v-tick)\b'
+        public = Path(__file__).parent / "public"
+        for page in sorted(public.rglob("*.html")):
+            text = page.read_text("utf-8")
+            with self.subTest(page=str(page.relative_to(public))):
+                self.assertEqual(re.findall(rf"<li(?:\s[^>]*)?>\s*{tick}", text), [])
+                self.assertEqual(re.findall(rf'<input type="radio"[^>]*>\s*{tick}', text), [])
+
     def test_open_source_is_told_on_one_page_only(self):
         public = Path(__file__).parent / "public"
         words = re.compile(r"AGPL|ліцензі|open.?source|github\.com|chekchek|відкрит\w* код|код\w* (?:\w+ )?відкрит", re.I)

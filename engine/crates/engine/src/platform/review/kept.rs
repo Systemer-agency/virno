@@ -339,7 +339,7 @@ fn recompute_signal(read: &ReadCtx<'_>, org: &Id, slot: &Value) -> Result<Option
     };
     let scope = SignalScope {
         org: *org,
-        section: section.to_string(),
+        section: Some(section.to_string()),
         from,
         to,
         today: read.today(),

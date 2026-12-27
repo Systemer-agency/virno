@@ -620,10 +620,8 @@ main{display:block}
 .who label:last-child{border-bottom:1px solid var(--line)}
 .who input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .who label span{font-weight:200;transition:font-weight .4s var(--ease)}
-.who label .tk{height:.92em;width:0;clip-path:inset(0 100% 0 0);transition:width .4s var(--ease),clip-path .4s var(--ease)}
 .who label:hover span{font-weight:400}
 .who input:checked~span{font-weight:700}
-.who input:checked~.tk{width:.98em;clip-path:inset(-10%)}
 .who input:focus-visible~span{outline:3px solid var(--ink);outline-offset:4px}
 .v .who .s-who{margin:0;border:0;min-height:430px}
 .who .s-who li{display:block;padding:18px 0;animation:up .5s var(--ease) backwards;animation-delay:calc(var(--i,0)*.07s)}
@@ -795,8 +793,6 @@ main{display:block}
 .rdy-g>div:first-child,.mp-g>div:first-child{position:sticky;top:110px}
 .v .rdy-l{margin:0;padding:0;list-style:none;border-top:2px solid var(--ink)}
 .rdy-l li{display:flex;align-items:center;gap:22px;min-height:84px;padding:14px 0;border-bottom:1px solid var(--line);font-size:clamp(20px,1.9vw,27px);line-height:1.25;font-weight:600;letter-spacing:-.015em}
-.rdy-l .tk{height:48px;clip-path:inset(0 100% 0 0)}
-.rdy-l li.in .tk{clip-path:inset(-10%);transition:clip-path .5s var(--ease) .1s}
 
 /* терези */
 .trz-g{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--space-8);align-items:start;margin-top:56px}
@@ -828,11 +824,11 @@ main{display:block}
 .pk-g h3+p{margin-top:8px;min-height:52px;color:inherit}
 .v .pk-g .pr{margin-top:28px;font-size:clamp(44px,5.8vw,96px);line-height:1;font-weight:200;letter-spacing:-.055em;white-space:nowrap;transition:font-weight .4s var(--ease);font-variant-numeric:tabular-nums}
 .v .pk-g .hr{margin:10px 0 26px;font-weight:600}
-.v .pk-g ul{display:grid;gap:12px;margin-bottom:36px;padding-top:26px;border-top:2px solid var(--ink)}
-.pk-g ul li{display:grid;grid-template-columns:22px 1fr;gap:14px;line-height:25px}
-.pk-g ul .tk{height:25px;transition:fill .3s}
+/* рядки реєстру: галочка маркером не буває, вона означає «звірено» */
+.v .pk-g ul{margin-bottom:36px;border-top:2px solid var(--ink)}
+.pk-g ul li{padding:11px 0;border-bottom:1px solid var(--line);line-height:25px;transition:border-color .3s}
 .pk-g .v-btn{margin-top:auto;align-self:flex-start}
-@media (hover:hover){.pk-g>li:hover::before{clip-path:circle(160% at 88% 8%)}.pk-g>li:hover .pr{font-weight:700}.pk-g>li:hover .tk{fill:var(--white)}}
+@media (hover:hover){.pk-g>li:hover::before{clip-path:circle(160% at 88% 8%)}.pk-g>li:hover .pr{font-weight:700}.pk-g>li:hover ul li{border-color:var(--ink)}}
 
 /* кошторис */
 .est-g{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-8);align-items:start;margin-top:56px}
@@ -848,7 +844,7 @@ main{display:block}
 .ops label{position:relative;display:grid;grid-template-columns:34px 1fr;gap:16px;align-items:center;min-height:84px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .ops input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .ops .bx{width:34px;height:34px;border:2px solid var(--field);border-radius:4px;background:var(--white);overflow:visible;display:block}
-.ops .bx .tk{height:46px;margin:-16px 0 0 4px;clip-path:inset(0 100% 0 0);transition:clip-path .12s}
+.ops .bx .tk{height:46px;fill:var(--ink);margin:-16px 0 0 4px;clip-path:inset(0 100% 0 0);transition:clip-path .12s}
 .ops input:checked+.bx{border-color:var(--ink)}
 .ops input:checked+.bx .tk{clip-path:inset(-10%);transition:clip-path .35s var(--ease)}
 .ops input:focus-visible+.bx{outline:3px solid var(--ink);outline-offset:3px}
@@ -950,8 +946,8 @@ main{display:block}
 .art-g{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--space-7) var(--space-8);align-items:start}
 .art aside{position:sticky;top:110px;padding-top:20px;border-top:2px solid var(--ink)}
 .art aside h2{font-size:21px;line-height:28px;font-weight:700}
-.v .art aside ul{display:grid;gap:14px;margin-top:16px}
-.art aside li{display:grid;grid-template-columns:22px 1fr;gap:12px;line-height:25px}.art aside .tk{height:25px}
+.v .art aside ul{margin-top:8px}
+.art aside li{padding:11px 0;border-bottom:1px solid var(--line);line-height:25px}
 .prs{max-width:760px;font-size:19px;line-height:31px}
 .prs .v-lead{font-size:clamp(22px,2vw,28px);line-height:1.4;font-weight:600;margin-bottom:28px}
 .prs h2{margin:56px 0 14px;font-size:clamp(28px,2.7vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.03em}
@@ -1038,7 +1034,7 @@ html{scroll-padding-top:61px}
 @media (prefers-reduced-motion:reduce){
 @view-transition{navigation:none}
 .kx .ln,.trz-r .wt,.v .chk li,.mp tr.in .ar i::after,.stm .ok .tk{animation:none!important}
-.trz-r .beam,.trz-r .pan,.pln-g i,.rdy-l .tk,.flow *,.pk-g *,.blg-g *{transition:none!important}
+.trz-r .beam,.trz-r .pan,.pln-g i,.flow *,.pk-g *,.blg-g *{transition:none!important}
 }
 .pk-demo{padding:0;border-top:1px solid var(--line)}
 .pk-h{display:grid;gap:16px;padding-top:var(--space-9);padding-bottom:var(--space-7)}

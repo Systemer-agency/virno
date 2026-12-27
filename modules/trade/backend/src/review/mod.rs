@@ -78,6 +78,7 @@ impl SignalSource for UnpaidInvoices {
              розрахунків веде договір",
             UNPAID_SUBJECTS,
         )
+        .task("Нагадати покупцям про неоплачені рахунки")
         .place(Section::Sales, 20)
         .today()
         .heavy()
@@ -157,9 +158,10 @@ impl OverdueDebts {
 
 impl SignalSource for OverdueDebts {
     fn meta(&self) -> SignalMeta {
-        let (label, explain, section, order) = match self.side {
+        let (label, task, explain, section, order) = match self.side {
             Side::Customer => (
                 "Прострочена заборгованість покупців",
+                "Нагадати покупцям про борг",
                 "Покупці, у яких частина заборгованості прострочена понад перший інтервал звіту \
                  «Стан розрахунків з контрагентами»; сума — ця частина. Строк — «Оплатити до» \
                  документа, інакше строк оплати договору, інакше дата відвантаження (ЦК ст. 692 \
@@ -170,6 +172,7 @@ impl SignalSource for OverdueDebts {
             ),
             Side::Supplier => (
                 "Прострочена заборгованість постачальникам",
+                "Сплатити борг постачальникам",
                 "Постачальники, заборгованість перед якими частково прострочена понад перший \
                  інтервал звіту «Стан розрахунків з контрагентами»; сума — ця частина. Строк — \
                  «Оплатити до» документа, інакше строк оплати договору, інакше дата надходження \
@@ -180,6 +183,7 @@ impl SignalSource for OverdueDebts {
             ),
         };
         SignalMeta::new(self.code(), label, explain, SETTLEMENTS_SUBJECTS)
+            .task(task)
             .place(section, order)
             .today()
             .heavy()
@@ -235,10 +239,11 @@ struct FxTerms {
 
 impl SignalSource for FxTerms {
     fn meta(&self) -> SignalMeta {
-        let (code, label, explain, section, order) = match self.kind {
+        let (code, label, task, explain, section, order) = match self.kind {
             FxKind::Export => (
                 FX_EXPORT,
                 "Граничні строки розрахунків за експортом",
+                "Отримати виручку за експорт",
                 "Експорт товарів, виручку за яким ще не отримано, — під граничним строком розрахунків \
                  з дня митного оформлення (Закон № 2473-VIII ст. 13; Постанова НБУ № 18 п. 14-2); \
                  прострочені — окремим числом. Експорт послуг і робіт, крім транспортних, \
@@ -250,6 +255,7 @@ impl SignalSource for FxTerms {
             FxKind::ImportAdvance => (
                 FX_IMPORT,
                 "Граничні строки розрахунків за імпортом",
+                "Отримати поставку за імпортом",
                 "Аванси за імпорт товарів чи послуг за договорами з позначкою «Імпорт: аванс під \
                  граничним строком», за якими ще немає поставки, — під граничним строком \
                  розрахунків з дня оплати (Закон № 2473-VIII ст. 13; Постанова НБУ № 18 п. 14-2); \
@@ -259,6 +265,7 @@ impl SignalSource for FxTerms {
             ),
         };
         SignalMeta::new(code, label, explain, FX_SUBJECTS)
+            .task(task)
             .place(section, order)
             .today()
             .heavy()

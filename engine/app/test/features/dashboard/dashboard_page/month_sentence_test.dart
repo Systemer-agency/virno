@@ -4,11 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/features/closing/closing_models.dart';
 import 'package:oblik/features/dashboard/dashboard_page/month_sentence.dart';
 
-ClosingMonth _month(String status, {int errors = 0}) => ClosingMonth.fromJson({
-  'period': '2026-11',
-  'status': status,
-  'summary': {'errors': errors},
-});
+ClosingMonth _month(String status, {int errors = 0, int warnings = 0}) =>
+    ClosingMonth.fromJson({
+      'period': '2026-11',
+      'status': status,
+      'summary': {'errors': errors, 'warnings': warnings},
+    });
 
 void main() {
   void says(ClosingMonth month, int? unposted, String text, bool checked) {
@@ -43,6 +44,21 @@ void main() {
     says(_month('CLOSED'), 0, 'Листопад закрито. Усе вірно.', true);
     says(_month('CLOSED'), 2, 'Листопад закрито.', true);
     says(_month('CLOSED'), null, 'Листопад закрито.', true);
+  });
+
+  test('a closed month with warnings does not say that all is right', () {
+    says(
+      _month('CLOSED', warnings: 1),
+      0,
+      'Листопад закрито. Лишилося 1 попередження.',
+      true,
+    );
+    says(
+      _month('CLOSED', warnings: 7),
+      0,
+      'Листопад закрито. Лишилося 7 попереджень.',
+      true,
+    );
   });
 
   test('a month changed after closing or with errors is not checked', () {

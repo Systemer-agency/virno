@@ -17,10 +17,12 @@ import '../../../core/ui/async_view/async_view.dart';
 import '../../../core/ui/error_view/error_view.dart';
 import '../../../core/ui/page_frame/page_frame.dart';
 import '../../closing/closing_api.dart';
+import '../../sections/section_page/workspace_data.dart';
 import '../../sections/sections_provider.dart';
 import '../../bases/first_run_wizard/first_run_wizard.dart';
 import '../dashboard_data.dart';
 import '../dashboard_slots.dart';
+import '../dashboard_tasks.dart';
 import 'org_card.dart';
 import 'period_card.dart';
 import 'opening_imbalance_banner.dart';
@@ -29,9 +31,10 @@ import 'closing_card.dart';
 import 'balances_card.dart';
 import 'unposted_card.dart';
 import 'favourites_card.dart';
+import 'tasks_card.dart';
 
-/// «Робочий стіл» (Головне): organization overview, working period and closing
-/// status, key balances with drill-down to reports, unposted documents, module
+/// «Робочий стіл» (Головне): what to do first and what waits in every section,
+/// the closing of the year, the working period, the organization, key balances with drill-down to reports, unposted documents, module
 /// panels (dashboardPanel: the single tax, the registration of tax invoices)
 /// and favourite reports. Ctrl+Shift+F5 refreshes everything.
 class DashboardPage extends ConsumerWidget {
@@ -95,6 +98,7 @@ class _Dashboard extends ConsumerWidget {
     ref
       ..invalidate(closingStatusProvider((org: _orgId, year: period.year)))
       ..invalidate(systemInfoProvider)
+      ..invalidate(dashboardTasksProvider(_key))
       ..invalidate(unpostedDocsProvider(_key))
       ..invalidate(draftsOutsidePeriodProvider(_key))
       ..invalidate(keyBalancesProvider(_key));
@@ -121,6 +125,9 @@ class _Dashboard extends ConsumerWidget {
     final shows = waiting
         ? (MenuObject _) => false
         : menuShowsOf(ref.watch(menuAccessProvider));
+    // The list of tasks needs a section that counts something for this user; as
+    // the other panels, it waits for their menu.
+    final tasks = !waiting && _countsTasks(ref.watch(sectionsProvider));
     // Every panel follows changes in its own provider (`reloadOnChanges`:
     // dashboard_data.dart, `closingStatusProvider`, the providers of the module
     // panels).
@@ -156,6 +163,7 @@ class _Dashboard extends ConsumerWidget {
                         constraints.maxWidth - 2 * DsPage.gutter,
                         panels,
                         shows,
+                        tasks: tasks,
                       ),
                     ),
                   ),
@@ -164,6 +172,13 @@ class _Dashboard extends ConsumerWidget {
       ),
     );
   }
+
+  /// Whether a section of [menu] has signals for this user. The menu being read
+  /// again for another user or organization is not theirs, so nothing is shown by
+  /// it ([menuShowsOf]).
+  static bool _countsTasks(AsyncValue<List<SectionInfo>> menu) =>
+      !menu.isReloading &&
+      (menu.value ?? const []).any((s) => workspaceSignals(s).isNotEmpty);
 
   /// The menu objects that the dashboard's own panels show.
   static const _balances = (kind: MenuItemKind.report, code: 'trial_balance');
@@ -177,8 +192,9 @@ class _Dashboard extends ConsumerWidget {
   Widget _layout(
     double width,
     List<DashboardPanel> panels,
-    bool Function(MenuObject object) shows,
-  ) {
+    bool Function(MenuObject object) shows, {
+    required bool tasks,
+  }) {
     final org = this.org!;
     final profile = OrgProfile.of(org);
     final ctx = _panelContext;
@@ -220,17 +236,26 @@ class _Dashboard extends ConsumerWidget {
         : null;
     final unposted = journalShown ? DashboardUnpostedCard(dashKey: _key) : null;
     const favourites = DashboardFavouritesCard();
-    // The working month comes first, in one sentence, with its year. Below, the
-    // page is an open register: on its left page the figures and the period, on
-    // its right one what waits for the accountant and, last, the details of the
-    // organization, which seldom change. A narrow window reads the same blocks one
-    // under another, what waits right after the figures.
-    final head = [?closing, ...overBalances];
-    if (width < oneColumnBelow) {
+    final todo = tasks ? DashboardTasksCard(dashKey: _key) : null;
+    // What to do comes first, in one sentence and a list. Under it, how the year
+    // stands. Beside them, the figures, the period and, last, the details of the
+    // organization, which seldom change. A narrow window reads the same blocks
+    // one under another, the figures right after the year; so does a role that
+    // sees none of the first column.
+    final waiting = [
+      ?todo,
+      ?closing,
+      ...overBalances,
+      ?unposted,
+      ...besideUnposted,
+    ];
+    if (width < oneColumnBelow || waiting.isEmpty) {
       return _column([
         hint,
         ..._apart([
-          ...head,
+          ?todo,
+          ?closing,
+          ...overBalances,
           ?balances,
           ?unposted,
           ...besideUnposted,
@@ -242,22 +267,17 @@ class _Dashboard extends ConsumerWidget {
     }
     return _column([
       hint,
-      ..._apart([
-        ...head,
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 2, child: _column(_apart([?balances, current]))),
-            const SizedBox(width: DsPage.gutter),
-            Expanded(
-              flex: 3,
-              child: _column(
-                _apart([?unposted, ...besideUnposted, favourites, overview]),
-              ),
-            ),
-          ],
-        ),
-      ]),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: 3, child: _column(_apart(waiting))),
+          const SizedBox(width: DsPage.gutter),
+          Expanded(
+            flex: 2,
+            child: _column(_apart([?balances, current, favourites, overview])),
+          ),
+        ],
+      ),
     ]);
   }
 

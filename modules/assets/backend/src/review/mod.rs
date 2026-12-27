@@ -75,6 +75,7 @@ impl SignalSource for NotCommissioned {
              інвестицій 152, інакше показник її не побачить",
             SUBJECTS,
         )
+        .task("Ввести об'єкти в експлуатацію")
         .place(Section::Assets, 20)
         .visible(engine::assets::applies())
         .today()
@@ -131,6 +132,7 @@ impl SignalSource for DepreciationRemarks {
              інвестиції, не введені в експлуатацію, рахує показник «Не введено в експлуатацію»",
             SUBJECTS,
         )
+        .task("Переглянути зауваження до амортизації")
         .place(Section::Assets, 30)
         .visible(engine::assets::applies())
         .heavy()

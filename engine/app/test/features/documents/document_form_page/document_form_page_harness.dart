@@ -471,10 +471,14 @@ class DocStatusBadgeHarness extends Harness {
 
   StatusLook get _look {
     final w = widgetAs<DocStatusBadge>();
-    return docStatusLook(w.status, deletionMark: w.deletionMark);
+    return docStatusLook(
+      w.status,
+      deletionMark: w.deletionMark,
+      postable: w.postable,
+    );
   }
 
-  /// «Проведено», «Чернетка», «Позначено на вилучення».
+  /// «Проведено», «Чернетка», «Записано», «Позначено на вилучення».
   String get label => _look.label;
 
   StatusTone get tone => _look.tone;

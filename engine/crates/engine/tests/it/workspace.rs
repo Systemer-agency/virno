@@ -85,10 +85,11 @@ impl SignalSource for Three {
             "Скільки пробних записів чекає роботи",
             SUBJECTS,
         )
+        .task("Розібрати пробні записи")
         .place(SectionRef::own("probe"), 20)
     }
     fn count(&self, _: &ReviewCtx<'_>, scope: &SignalScope) -> Result<SignalValue> {
-        assert_eq!(scope.section, "probe");
+        assert_eq!(scope.section.as_deref(), Some("probe"));
         Ok(SignalValue::new(
             3,
             "Три записи",
@@ -113,6 +114,7 @@ impl SignalSource for Fails {
             "Показник, що завжди падає",
             SUBJECTS,
         )
+        .task("Виправити пробну помилку")
         .place(SectionRef::own("probe"), 30)
         .heavy()
     }
@@ -132,6 +134,7 @@ impl SignalSource for Panics {
             "Показник, що завжди панікує",
             SUBJECTS,
         )
+        .task("Виправити пробну паніку")
         .place(SectionRef::own("probe"), 40)
     }
     #[expect(
@@ -208,6 +211,7 @@ fn probe(m: &mut ModuleBuilder<'_>) {
                 period: None,
             },
         )
+        .task("Подати звіти проби")
         .place(SectionRef::own("probe"), 50),
     );
 }
@@ -350,6 +354,7 @@ fn the_signals_are_counted_and_one_that_fails_does_not_take_the_others() {
         (Some(3), Some("WARNING"))
     );
     assert_eq!(three["amount"], "1000.00");
+    assert_eq!(three["task"], "Розібрати пробні записи");
     assert_eq!(
         three["target"],
         json!({"kind": "PROCESSOR", "code": SCREEN})
@@ -395,6 +400,86 @@ fn the_signals_are_counted_and_one_that_fails_does_not_take_the_others() {
         json!({"org": org, "section": "probe"}),
     );
     assert_eq!(strip(r), strip(again));
+}
+
+/// Without `section`, one call counts the signals of every section (the list «Що зробити» of the
+/// desktop): each signal once, however many sections show it, and the drafts of all of them
+/// together, leading to the whole journal.
+#[test]
+fn without_a_section_the_signals_of_every_section_are_counted_once() {
+    fn twice(m: &mut ModuleBuilder<'_>) {
+        section(m);
+        m.deadlines(Due);
+        m.deadline_signal(
+            DeadlineSignal::new(
+                "probe.due_group",
+                "Строки проби",
+                "Звіти проби, строк яких минув або настане в горизонті панелі",
+                "probe.due",
+                engine::platform::api::target::Target::Dashboard,
+            )
+            .task("Подати звіти проби")
+            .place(SectionRef::own("probe"), 50)
+            .place(Section::Sales, 95),
+        );
+        m.signals(Three);
+    }
+    let mut t = TestApp::builder().module(Probe(twice)).build();
+    let org = t.org("ТОВ «Тест»");
+    let doc =
+        |t: &TestApp, kind: &str, data: Value| t.doc_json(kind, org, "2026-03-03", json!({}), data);
+    let manual = doc(
+        &t,
+        "manual_operation",
+        json!({"entries": [{"dr": "92", "cr": "401", "amount": "10"}]}),
+    );
+    t.save_doc(manual, false);
+    let opening = doc(
+        &t,
+        "opening_balance",
+        json!({"accounts": [{"account": "401", "cr": "10"}]}),
+    );
+    t.save_doc(opening, false);
+    let r = t.ok(
+        "review.signal.list",
+        json!({"org": org, "period": "2026-03"}),
+    );
+    assert!(r.get("section").is_none(), "{r}");
+    let count = |code: &str| {
+        r["signals"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|s| s["code"] == code)
+            .count()
+    };
+    assert_eq!(count("probe.three"), 1, "{r}");
+    assert_eq!(count("probe.due_group"), 1, "{r}");
+    assert_eq!(count("engine.unposted_documents"), 1, "{r}");
+    let drafts = r["signals"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["code"] == "engine.unposted_documents")
+        .unwrap();
+    assert_eq!(drafts["count"], 2);
+    assert_eq!(drafts["task"], "Провести документи");
+    assert_eq!(
+        drafts["target"],
+        json!({"kind": "DOCUMENT_JOURNAL", "status": "DRAFT", "from": "2026-03-01",
+               "to": "2026-03-31", "postable": true, "includeDeleted": false})
+    );
+    // The filters are the same as for one section.
+    let named = t.ok(
+        "review.signal.list",
+        json!({"org": org, "signals": ["probe.three"]}),
+    );
+    assert_eq!(named["signals"].as_array().unwrap().len(), 1);
+    let e = t.err(
+        "review.signal.list",
+        json!({"org": org, "signals": ["probe.none"]}),
+    );
+    assert_eq!(e.code, 1001, "{}", e.message);
 }
 
 #[test]
@@ -634,6 +719,7 @@ fn build_catches_every_broken_signal() {
         }));
         m.signals(Declared(|| {
             SignalMeta::new("probe.same", "Ще раз", "Що рахує", SUBJECTS)
+                .task("Ще раз")
                 .place(SectionRef::own("probe"), 10)
         }));
         m.signals(Declared(|| {
@@ -654,6 +740,8 @@ fn build_catches_every_broken_signal() {
     });
     for text in [
         "D16 [probe] сигнал «probe.same»: пояснення повторює назву",
+        "D16 [probe] сигнал «probe.same»: не сказано, що зробити (task)",
+        "D16 [probe] сигнал «probe.same»: справа повторює назву",
         "D16 [probe] сигнал «probe.same»: не названо, хто його бачить (subjects)",
         "D16 [probe] сигнал «probe.same»: не названо жодного розділу (place)",
         "D02 [probe] сигнал «probe.same»: код оголошено двічі",

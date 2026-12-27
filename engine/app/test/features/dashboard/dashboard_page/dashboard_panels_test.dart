@@ -9,6 +9,7 @@ import '../../../harness_core/harness.dart';
 import '../../../support/fake_rpc.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/fixtures_auth.dart' show testServer;
+import '../../../support/fixtures_workspace.dart';
 import '../../../support/test_app.dart';
 import '../../closing/closing_fixtures.dart';
 import 'dashboard_page_harness.dart';
@@ -149,35 +150,42 @@ void main() {
     expect(shiftIsoDate('2025-12-31', 1), '2026-01-01');
   });
 
-  testWidgets('1440×900: the month first, across the window; under it the '
-      'figures at the start, what waits for the accountant beside them, the '
-      'organization last', (tester) async {
-    final app = await pumpApp(tester, _rpc());
+  testWidgets('1440×900: what to do and the month in the wider column, the '
+      'figures, the period and the organization beside them', (tester) async {
+    final rpc = _rpc();
+    fakeWorkspace(rpc);
+    fakeSignals(rpc, {
+      'engine.unposted_documents': signalView('engine.unposted_documents', 1),
+    });
+    final app = await pumpApp(tester, rpc);
     tester.view.physicalSize = const Size(1440, 900);
     await tester.pumpAndSettle();
     final dash = app.harness(DashboardPageHarness.kind);
+    final tasks = dash.tasksCard.rect;
     final closing = dash.card('dash-closing').rect;
+    final unposted = dash.card('dash-unposted').rect;
     final balances = dash.balancesCard.rect;
     final period = dash.card('dash-period').rect;
-    final unposted = dash.card('dash-unposted').rect;
     final favourites = dash.card('dash-favourites').rect;
     final org = dash.card('dash-org').rect;
-    // The figures and the period: one column under the month.
-    expect(closing.bottom, lessThan(balances.top));
-    expect(balances.bottom, lessThan(period.top));
-    expect((period.left, period.right), (balances.left, balances.right));
-    // Beside them, from the same line, the wider column.
-    expect(unposted.top, balances.top);
-    expect(unposted.left, greaterThan(balances.right));
-    expect(unposted.width, greaterThan(balances.width));
-    expect(unposted.bottom, lessThan(favourites.top));
-    expect(favourites.bottom, lessThan(org.top));
-    for (final r in [favourites, org]) {
-      expect((r.left, r.right), (unposted.left, unposted.right));
+    // What waits for the accountant: one column at the start.
+    expect(tasks.bottom, lessThan(closing.top));
+    expect(closing.bottom, lessThan(unposted.top));
+    for (final r in [closing, unposted]) {
+      expect((r.left, r.right), (tasks.left, tasks.right));
     }
-    expect((closing.left, closing.right), (balances.left, unposted.right));
+    // The figures and the period beside it, from the same line, narrower.
+    expect(balances.top, tasks.top);
+    expect(balances.left, greaterThan(tasks.right));
+    expect(balances.width, lessThan(tasks.width));
+    expect(balances.bottom, lessThan(period.top));
+    expect(period.bottom, lessThan(favourites.top));
+    expect(favourites.bottom, lessThan(org.top));
+    for (final r in [period, favourites, org]) {
+      expect((r.left, r.right), (balances.left, balances.right));
+    }
     // What needs an answer is on the first screen.
-    expect(unposted.bottom, lessThanOrEqualTo(900));
+    expect(closing.bottom, lessThanOrEqualTo(900));
   });
 
   testWidgets('the organization card shows the key requisites and links to '

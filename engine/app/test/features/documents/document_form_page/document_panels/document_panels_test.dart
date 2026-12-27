@@ -916,7 +916,16 @@ void main() {
     ) async {
       final app = await pumpApp(
         tester,
-        _rpc()..onValue('links.get', related),
+        _rpc()
+          ..onValue('links.get', related)
+          ..onValue('meta.documentTypes', [
+            ...documentTypes,
+            {
+              ...documentTypes.first,
+              'code': 'trade.customer_invoice',
+              'postable': false,
+            },
+          ]),
         location: '/documents/$invoiceId',
       );
       final panels = app.documentForm.panels;
@@ -935,6 +944,8 @@ void main() {
       expect(tree.cell(root, 'Контрагент'), 'ТОВ «Альфа»');
       expect(tree.cell(root, 'Сума'), Fmt.amount('1440.00'));
       expect(tree.cell(sale, 'Стан'), 'Проведено');
+      // An invoice to a customer is never posted: it is no draft.
+      expect(tree.cell(root, 'Стан'), 'Записано');
       // The form's document is in bold, with the cursor on it.
       expect(tree.isBold(sale), isTrue);
       expect(tree.isBold(root), isFalse);

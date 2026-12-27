@@ -204,6 +204,7 @@ class RecentDocumentsTable extends ConsumerWidget {
     List<DocListItem>? items, {
     int? rowsShown,
   }) {
+    final recorded = ref.watch(recordedTypesProvider);
     return DenseTable<DocListItem>(
       rows: rows,
       maxVisibleRows: cards ? limit : rowsShown,
@@ -259,12 +260,16 @@ class RecentDocumentsTable extends ConsumerWidget {
           id: 'state',
           label: '',
           title: 'Стан',
-          value: (d) => d.status.label,
+          value: (d) => docStatusLook(
+            d.status,
+            postable: !recorded.contains(d.type),
+          ).label,
           sortable: false,
           card: RowCardPlace.state,
           builder: (context, d) => DocStatusBadge(
             status: d.status,
             deletionMark: d.deletionMark,
+            postable: !recorded.contains(d.type),
             iconOnly: true,
           ),
         ),

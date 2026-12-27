@@ -331,6 +331,7 @@ class SignalValue {
     required this.code,
     required this.count,
     this.label,
+    this.task,
     this.text = '',
     this.severity = DiagnosticSeverity.info,
     this.target,
@@ -356,6 +357,7 @@ class SignalValue {
     return SignalValue(
       code: r.stringOr('code', ''),
       label: r.optString('label'),
+      task: r.optString('task'),
       count: r.intOr('count', 0),
       text: r.stringOr('text', ''),
       severity:
@@ -376,6 +378,10 @@ class SignalValue {
   /// The name the server sent with the number; `null` means the menu's name
   /// ([SignalInfo.label]).
   final String? label;
+
+  /// What to do about it, with a verb first («Виплатити зарплату»): the name of
+  /// its row in «Що зробити» of the desktop.
+  final String? task;
   final int count;
 
   /// The sentence under the number, written by the server («на 184 560,00 грн,

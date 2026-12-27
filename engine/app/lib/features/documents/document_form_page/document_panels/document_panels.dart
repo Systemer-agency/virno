@@ -1439,6 +1439,8 @@ class _RelatedViewState extends ConsumerState<RelatedView> {
     final panelKey = widget.panelKey;
     final value = ref.watch(docRelatedProvider(panelKey));
     final types = ref.watch(documentTypesProvider).value ?? const [];
+    final recorded = ref.watch(recordedTypesProvider);
+    bool postable(RelatedNode n) => !recorded.contains(n.type);
     String typeLabel(RelatedNode n) {
       if (n.typeLabel case final label? when label.isNotEmpty) return label;
       for (final t in types) {
@@ -1566,6 +1568,7 @@ class _RelatedViewState extends ConsumerState<RelatedView> {
                 RelatedDocRow(:final doc) => docStatusLook(
                   doc.status,
                   deletionMark: doc.deletionMark,
+                  postable: postable(doc),
                 ).label,
                 RelatedGroupRow() || RelatedMoreRow() => '',
               },
@@ -1589,6 +1592,7 @@ class _RelatedViewState extends ConsumerState<RelatedView> {
                   child: DocStatusBadge(
                     status: doc.status,
                     deletionMark: doc.deletionMark,
+                    postable: postable(doc),
                     withTooltip: false,
                   ),
                 ),
@@ -1937,7 +1941,16 @@ class VersionsView extends ConsumerWidget {
       compact: true,
       onRetry: () => ref.invalidate(docVersionsProvider(panelKey)),
       data: (list) {
-        final versions = [for (final v in list) HistoryVersion.fromDoc(v)];
+        final versions = [
+          for (final v in list)
+            HistoryVersion.fromDoc(
+              v,
+              status: docStatusLook(
+                v.status,
+                postable: meta?.postable ?? true,
+              ).label,
+            ),
+        ];
         final latest = versions.fold<int>(
           0,
           (m, v) => v.version > m ? v.version : m,
