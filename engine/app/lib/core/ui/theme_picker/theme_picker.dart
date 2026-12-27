@@ -171,7 +171,10 @@ class _ThemeMiniature extends StatelessWidget {
                           child: DecoratedBox(
                             decoration: ShapeDecoration(
                               color: scheme.surface,
-                              shape: DsBlockBorder.of(scheme, radius: corner),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(corner),
+                                side: BorderSide(color: scheme.outlineVariant),
+                              ),
                             ),
                             child: Padding(
                               padding: const EdgeInsets.all(DsSpace.md),

@@ -1,5 +1,7 @@
 # The server of virno: one binary, ledgerd, with the web client and the help inside it. Beside it
-# virno-demo, the server of the website's try-out (hosting/demo), which compose.yml starts apart.
+# virno-demo, the server of the website's try-out (hosting/demo), and virno-pay, the monthly payment
+# (hosting/billing), which compose.yml starts apart. `ledgerd` of the image is virno-hosted: the same
+# program, which also closes the databases virno-pay names.
 #
 #   docker build -f deploy/Dockerfile .        (from the root of the repository)
 #
@@ -29,9 +31,11 @@ ARG VIRNO_BUILD=docker
 RUN flutter config --no-analytics >/dev/null \
  && OBLIK_BUILD="$VIRNO_BUILD" make build BUILD_MARK="$VIRNO_BUILD" \
  && OBLIK_BUILD="$VIRNO_BUILD" make build-demo \
- && install -D target/release/ledgerd /out/ledgerd \
+ && OBLIK_BUILD="$VIRNO_BUILD" make build-hosted \
+ && install -D target/release/virno-hosted /out/ledgerd \
  && install -D target/release/virno-demo /out/virno-demo \
- && mkdir /out/data
+ && install -D target/release/virno-pay /out/virno-pay \
+ && mkdir /out/data /out/pay /out/access
 
 # No shell and no package manager: `ledgerd health` is the health check, `ledgerd migrate` and
 # `ledgerd server` are the service commands (docker compose exec virno ledgerd …).
@@ -40,11 +44,15 @@ LABEL org.opencontainers.image.source=https://github.com/Systemer-agency/virno \
       org.opencontainers.image.licenses=AGPL-3.0-only
 COPY --from=build /out/ledgerd /usr/bin/ledgerd
 COPY --from=build /out/virno-demo /usr/bin/virno-demo
+COPY --from=build /out/virno-pay /usr/bin/virno-pay
 COPY engine/crates/engine/testdata/ua-classifiers-test.oblikdata /usr/share/virno-demo/
 # Whoever gets the image gets the licence and the notices with it (AGPL-3.0, sections 4 and 6).
 COPY LICENSE NOTICE THIRD-PARTY.md /usr/share/doc/virno/
 COPY LICENSES /usr/share/doc/virno/LICENSES
 COPY --from=build --chown=nonroot:nonroot /out/data /data
+# the volumes of virno-pay take their owner from here
+COPY --from=build --chown=nonroot:nonroot /out/pay /pay
+COPY --from=build --chown=nonroot:nonroot /out/access /access
 ENV OBLIK_DATA_DIR=/data OBLIK_ADDR=0.0.0.0:8080 OBLIK_LOG_FORMAT=json
 VOLUME /data
 EXPOSE 8080

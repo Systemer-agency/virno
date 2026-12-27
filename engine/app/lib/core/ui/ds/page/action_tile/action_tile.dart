@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../input_mode/input_mode.dart';
 import '../../buttons/key_cap/key_cap.dart';
 import '../../icons/ds_icons.dart';
+import '../../icons/duo_icon/duo_icon.dart';
 import '../../semantics_id.dart';
+import '../../tokens/ds_colors.dart';
+import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../page_style.dart';
@@ -11,9 +14,8 @@ import '../page_style.dart';
 /// A «Створити» cell of the workplace of a section («Робоче місце розділу»): the
 /// name of what it creates on up to [lines] lines and, for mouse and keyboard
 /// users, the key that does the same (1…5) as a small key cap at its end. The
-/// cells stand side by side on one sheet, parted by its lines
-/// (`WorkspaceActions`), so a cell has no edge of its own; it is at least
-/// [DsWorkspace.actionHeight] high. The line under the name («видаткова
+/// tiles stand side by side (`CellTiles` of `WorkspaceActions`), which draws their
+/// edges; a tile is at least [DsWorkspace.actionHeight] high. The line under the name («видаткова
 /// накладна, акт») is its tooltip.
 ///
 /// [primary] marks the first action of the area: a block of ink with its icon. A
@@ -78,8 +80,7 @@ class ActionTile extends StatelessWidget {
   /// The main action of the area: the block of ink.
   final bool primary;
 
-  /// The icon before the name; the grid keeps it on its main cell alone,
-  /// so the names have more room.
+  /// The icon before the name.
   final bool showIcon;
 
   /// The most lines of the name.
@@ -105,7 +106,7 @@ class ActionTile extends StatelessWidget {
   }) {
     final cap = key == null ? 0.0 : KeyCap.widthOf(context, key);
     return DsSpace.lg +
-        (hasIcon ? DsSize.iconMd + DsSpace.md : 0) +
+        (hasIcon ? DsSize.iconTitle + DsSpace.md : 0) +
         (key != null ? DsSpace.md + cap : DsSpace.sm) +
         DsSpace.sm;
   }
@@ -133,15 +134,25 @@ class ActionTile extends StatelessWidget {
           bottom: DsSpace.xs,
         ),
       ),
-      // The corners are those of the sheet.
-      shape: const WidgetStatePropertyAll(RoundedRectangleBorder()),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            DsShape.of(context).radiusControl,
+          ),
+        ),
+      ),
       foregroundColor: WidgetStatePropertyAll(foreground),
       textStyle: WidgetStatePropertyAll(DsText.strong(context)),
     );
     final content = Row(
       children: [
         if (showIcon) ...[
-          Icon(icon, size: DsSize.iconMd, color: foreground),
+          DuoIcon(
+            icon,
+            size: DsSize.iconTitle,
+            color: foreground,
+            light: primary ? DsColors.of(context).navIconLight : null,
+          ),
           const SizedBox(width: DsSpace.md),
         ],
         Expanded(

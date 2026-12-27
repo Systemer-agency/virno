@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../typed_ahead.dart';
 import '../../icons/ds_icons.dart';
+import '../../tokens/ds_colors.dart';
+import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
 import '../field_button/field_button.dart';
 import '../field_style.dart';
@@ -54,7 +56,7 @@ class DsSearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final list = this.list;
-    final field = _field(list);
+    final field = _field(context, list);
     if (list == null) return field;
     return CallbackShortcuts(
       bindings: {
@@ -67,16 +69,16 @@ class DsSearchField extends StatelessWidget {
   /// The field. Hovering shows in full what it searches, since a hint longer
   /// than a narrow field («Пошук: Код, назва, Повне найменування, Код ЄДРПОУ…»)
   /// is cut inside it.
-  Widget _field(FocusNode? list) => switch (hint) {
+  Widget _field(BuildContext context, FocusNode? list) => switch (hint) {
     final h? when h.isNotEmpty => Tooltip(
       message: h,
       excludeFromSemantics: true,
-      child: _input(list),
+      child: _input(context, list),
     ),
-    _ => _input(list),
+    _ => _input(context, list),
   };
 
-  Widget _input(FocusNode? list) => TextField(
+  Widget _input(BuildContext context, FocusNode? list) => TextField(
     controller: controller,
     focusNode: focusNode,
     autofocus: autofocus,
@@ -105,6 +107,13 @@ class DsSearchField extends StatelessWidget {
       labelText: label,
       hintText: hint,
       prefixIcon: const Icon(DsIcons.search, size: DsSize.fieldIcon),
+      // The glyph stands where a field to write in has its mark.
+      border: DsFieldStyle.borderOf(
+        Theme.of(context).colorScheme,
+        DsColors.of(context),
+        DsShape.of(context),
+        writes: false,
+      ),
       suffixIcon: onClear == null
           ? null
           : _ClearButton(controller: controller, onClear: onClear),

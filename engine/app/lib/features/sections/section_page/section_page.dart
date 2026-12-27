@@ -783,8 +783,14 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
           // nothing to fill the page under the blocks, so the index takes the
           // full width under them, in as many columns as that width allows.
           if (recent == null) {
-            final inner =
-                width - 2 * DsPage.gutter - 2 * DsWorkspace.indexPadding;
+            // Two sections on one page: every group is a tile of its own.
+            final tiles = section.annex != null;
+            final room = width - 2 * DsPage.gutter;
+            final columns = tiles
+                ? DsWorkspace.indexTileColumns(room)
+                : DsWorkspace.indexColumns(room - 2 * DsWorkspace.indexPadding);
+            Widget framed(Widget index) =>
+                tiles ? DsEnter(child: index) : _indexCard(index);
             return RefreshIndicator(
               onRefresh: _pullRefresh,
               child: _MainColumn(
@@ -792,17 +798,12 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
                 footer: footer,
                 below: TabOrder.part(
                   _tabIndex,
-                  index(columns: DsWorkspace.indexColumns(inner)),
+                  framed(index(columns: columns)),
                 ),
                 annex: switch (section.annex) {
                   final annex? => _annex(
                     annex,
-                    _indexCard(
-                      index(
-                        columns: DsWorkspace.indexColumns(inner),
-                        annex: annex,
-                      ),
-                    ),
+                    framed(index(columns: columns, annex: annex)),
                   ),
                   null => null,
                 },
@@ -1208,7 +1209,7 @@ class _MainColumn extends StatelessWidget {
   final Widget? recent;
   final Widget? footer;
 
-  /// The index under the blocks of a section without «Нещодавні», in its card.
+  /// The index under the blocks of a section without «Нещодавні».
   final Widget? below;
 
   /// The block of another section under [below] ([SectionInfo.annex]).
@@ -1318,7 +1319,7 @@ class _MainColumn extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (below != null) _WorkspacePageState._indexCard(below),
+                  ?below,
                   if (annex != null) ...[
                     const SizedBox(height: DsWorkspace.blockGap),
                     annex,

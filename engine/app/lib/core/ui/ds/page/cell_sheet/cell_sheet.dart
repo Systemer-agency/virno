@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
 
-/// Equal cells side by side, parted by the even lines of a register: the months
-/// of a year, the actions of a section, what needs attention. The cells of a row
-/// are as tall as its tallest one and all are equally wide; in an incomplete last
-/// row the cells stay in their columns. The grid has no edge of its own: it lies
-/// on a sheet ([CellSheet]) or in a part of one.
+/// Equal cells side by side, parted by even lines: the months of a year, the
+/// periods of a report. The cells of a row are as tall as its tallest one and all
+/// are equally wide; in an incomplete last row the cells stay in their columns. The
+/// grid has no edge of its own: it lies on a tile or in a part of one. Things to
+/// press that stand on the page by themselves are small tiles ([CellTiles]).
 class CellGrid extends StatelessWidget {
   const CellGrid({
     super.key,
@@ -22,13 +23,17 @@ class CellGrid extends StatelessWidget {
   /// beside its name) instead of being as tall as what they hold.
   final bool fill;
 
-  /// The width of one cell of a grid [width] wide.
-  static double cellWidth(double width, int columns) =>
-      (width - DsLine.rule * (columns - 1)) / columns;
+  /// The width of one cell of a grid [width] wide, [gap] between two of them.
+  static double cellWidth(
+    double width,
+    int columns, {
+    double gap = DsLine.rule,
+  }) => (width - gap * (columns - 1)) / columns;
 
-  /// How many cells at least [min] wide stand side by side in [width].
-  static int fitting(double width, double min) =>
-      ((width + DsLine.rule) / (min + DsLine.rule)).floor();
+  /// How many cells at least [min] wide stand side by side in [width], [gap]
+  /// between two of them.
+  static int fitting(double width, double min, {double gap = DsLine.rule}) =>
+      ((width + gap) / (min + gap)).floor();
 
   @override
   Widget build(BuildContext context) => Column(
@@ -58,17 +63,55 @@ class CellGrid extends StatelessWidget {
   );
 }
 
-/// A [CellGrid] on a sheet of its own.
-class CellSheet extends StatelessWidget {
-  const CellSheet({super.key, required this.columns, required this.children});
+/// Equal small tiles side by side, [gap] between two of them: the actions of a
+/// section, what needs attention. As in a [CellGrid], the tiles of a row are of one
+/// height, and those of an incomplete last row stay in their columns.
+class CellTiles extends StatelessWidget {
+  const CellTiles({super.key, required this.columns, required this.children})
+    : assert(columns > 0);
 
   final int columns;
   final List<Widget> children;
 
+  static const double gap = DsSpace.md;
+
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    clipBehavior: Clip.antiAlias,
-    child: CellGrid(columns: columns, children: children),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var r = 0; r * columns < children.length; r++) ...[
+        if (r > 0) const SizedBox(height: gap),
+        IntrinsicHeight(child: _row(context, r)),
+      ],
+    ],
   );
+
+  Widget _row(BuildContext context, int r) {
+    final scheme = Theme.of(context).colorScheme;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
+      side: BorderSide(color: scheme.outlineVariant),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var c = 0; c < columns; c++) ...[
+          if (c > 0) const SizedBox(width: gap),
+          Expanded(
+            child: r * columns + c < children.length
+                ? Card(
+                    margin: EdgeInsets.zero,
+                    clipBehavior: Clip.antiAlias,
+                    shape: shape,
+                    // A tile filled by its content (the main action) has no line.
+                    borderOnForeground: false,
+                    child: children[r * columns + c],
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ],
+    );
+  }
 }

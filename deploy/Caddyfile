@@ -63,6 +63,17 @@
 		import try_{$VIRNO_DEMO:off}
 	}
 
+	# The payment by card (../hosting/billing): its page is a page of the website, /oplata/. The bank
+	# calls back under the same address.
+	handle /oplata/api/* {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy pay:8080 {
+			header_up X-Virno-Visitor {client_ip}
+		}
+	}
+
 	@website file {
 		root /srv/site
 		try_files {path} {path}/index.html

@@ -44,7 +44,7 @@ class SectionIndex extends StatefulWidget {
   final String? title;
   final IconData? titleIcon;
 
-  /// Whether a group stays in one column: a page of many short topics
+  /// Whether every group is a tile of its own: a page of many short topics
   /// («Адміністрування») is read by their names, so none of them continues in
   /// the next column without its own.
   final bool whole;
@@ -166,7 +166,7 @@ class SectionIndexState extends State<SectionIndex> {
               ],
             ],
           )
-        : _columns(section.groups, rowsOf);
+        : _columns(context, section.groups, rowsOf);
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -207,10 +207,15 @@ class SectionIndexState extends State<SectionIndex> {
   /// as the entries allow ([_fill]). A long group continues at the top of the
   /// next column (without repeating its title), and a short one leaves no gap
   /// beside a long one. The order of the entries, and of ↑ ↓, is the menu order.
-  Widget _columns(List<SectionGroup> groups, List<List<Widget>> rowsOf) {
+  Widget _columns(
+    BuildContext context,
+    List<SectionGroup> groups,
+    List<List<Widget>> rowsOf,
+  ) {
+    final whole = widget.whole;
     final sizes = [for (final rows in rowsOf) rows.length];
     // Whole groups take no more columns than there are groups.
-    final columns = widget.whole
+    final columns = whole
         ? math.max(1, math.min(widget.columns, groups.length))
         : widget.columns;
     var total = 0.0;
@@ -220,7 +225,7 @@ class SectionIndexState extends State<SectionIndex> {
     // The lowest height at which the entries fit into the columns: from the
     // even share up, by half an entry (at the height of everything one column
     // is enough).
-    final fill = widget.whole ? _stack : _fill;
+    final fill = whole ? _stack : _fill;
     var height = (total / columns * 2).ceil() / 2;
     var slices = fill(sizes, height);
     while (slices.length > columns && height < total) {
@@ -247,7 +252,8 @@ class SectionIndexState extends State<SectionIndex> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var c = 0; c < columns; c++) ...[
-          if (c > 0) const SizedBox(width: DsWorkspace.indexColumnGap),
+          if (c > 0)
+            SizedBox(width: whole ? DsPage.gap : DsWorkspace.indexColumnGap),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -256,7 +262,18 @@ class SectionIndexState extends State<SectionIndex> {
                   for (final (i, g) in split[c].indexed) ...[
                     if (i > 0 && (g as _Group).titled)
                       const SizedBox(height: DsWorkspace.indexGroupGap),
-                    g,
+                    if (whole)
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.all(
+                            DsWorkspace.indexPadding,
+                          ),
+                          child: g,
+                        ),
+                      )
+                    else
+                      g,
                   ],
               ],
             ),

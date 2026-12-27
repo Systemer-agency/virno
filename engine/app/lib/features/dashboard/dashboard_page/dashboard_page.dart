@@ -220,18 +220,17 @@ class _Dashboard extends ConsumerWidget {
         : null;
     final unposted = journalShown ? DashboardUnpostedCard(dashKey: _key) : null;
     const favourites = DashboardFavouritesCard();
-    // The working month comes first, in one sentence, with its year. Below, the
-    // page is an open register: on its left page the figures and the period, on
-    // its right one what waits for the accountant and, last, the details of the
-    // organization, which seldom change. A narrow window reads the same blocks one
-    // under another, what waits right after the figures.
-    final head = [?closing, ...overBalances];
+    // The working month comes first, in one sentence, with its year; under it the
+    // three figures of the books. Below, the wide side is what waits for the
+    // accountant, the narrow one what one looks up: the period, the reports, the
+    // details of the organization, which seldom change. A narrow window reads the
+    // same tiles one under another.
+    final head = [?closing, ...overBalances, ?balances];
     if (width < oneColumnBelow) {
       return _column([
         hint,
         ..._apart([
           ...head,
-          ?balances,
           ?unposted,
           ...besideUnposted,
           current,
@@ -247,14 +246,12 @@ class _Dashboard extends ConsumerWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(flex: 2, child: _column(_apart([?balances, current]))),
-            const SizedBox(width: DsPage.gutter),
             Expanded(
               flex: 3,
-              child: _column(
-                _apart([?unposted, ...besideUnposted, favourites, overview]),
-              ),
+              child: _column(_apart([?unposted, ...besideUnposted, overview])),
             ),
+            const SizedBox(width: DsPage.gap),
+            Expanded(flex: 2, child: _column(_apart([current, favourites]))),
           ],
         ),
       ]),
@@ -269,7 +266,7 @@ class _Dashboard extends ConsumerWidget {
   /// [blocks] with the room between two of them.
   static List<Widget> _apart(List<Widget> blocks) => [
     for (final (i, block) in blocks.indexed) ...[
-      if (i > 0) const SizedBox(height: DsPage.blockGap),
+      if (i > 0) const SizedBox(height: DsPage.gap),
       DsEnter(child: block),
     ],
   ];

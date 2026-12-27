@@ -21,7 +21,8 @@ class IconMarkHarness extends Harness {
     return (box?.widget as DecoratedBox?)?.decoration as BoxDecoration?;
   }
 
-  Icon get _icon => inside(find.byType(Icon)).evaluate().first.widget as Icon;
+  /// The line of the pictogram; the light is under it.
+  Icon get _icon => inside(find.byType(Icon)).evaluate().last.widget as Icon;
 
   IconData get icon => widgetAs<IconMark>().icon;
 

@@ -64,6 +64,15 @@ jobs:
           done
           docker logs demo
           exit 1
+      - name: The payment starts and answers, without a token it is off
+        run: |
+          docker run -d --name pay --read-only --tmpfs /tmp --entrypoint /usr/bin/virno-pay "$IMAGE:$MARK" serve
+          for _ in $(seq 1 30); do
+            if docker exec pay /usr/bin/virno-pay health; then exit 0; fi
+            sleep 1
+          done
+          docker logs pay
+          exit 1
       - name: Publish
         env:
           TOKEN: ${{ github.token }}

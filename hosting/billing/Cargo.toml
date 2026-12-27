@@ -1,0 +1,46 @@
+[package]
+name = "edition-billing"
+description = "The monthly payment for the hosted virno: the payment service (monobank acquiring) and the extension of ledgerd that closes an unpaid database."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+# The payment service: the only program that knows the token of the bank.
+[[bin]]
+name = "virno-pay"
+path = "src/bin/virno-pay.rs"
+
+# `ledgerd` of the server image: the Community edition and the extension `billing`.
+[[bin]]
+name = "virno-hosted"
+path = "src/bin/virno-hosted.rs"
+
+[dependencies]
+edition-community = { path = "../../edition" }
+server = { workspace = true }
+engine = { workspace = true }
+kernel = { workspace = true }
+axum = { workspace = true }
+base64 = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true }
+getrandom = { workspace = true }
+hex = { workspace = true }
+ring = { workspace = true }
+rusqlite = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+ureq = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

@@ -53,7 +53,7 @@ TEST_PACKS := $(if $(OBLIK_DATA_PACKS),,OBLIK_DATA_PACKS="$(ROOT)/engine/crates/
 # the build mark the client shows: the commit of this repository, `source` outside git
 BUILD_MARK := $(shell git -C "$(ROOT)" describe --always --dirty 2>/dev/null || echo source)
 
-.PHONY: help build build-demo build-web build-desktop smoke test rust-test app-deps app-test app-lint app-unit-test \
+.PHONY: help build build-demo build-hosted build-web build-desktop smoke test rust-test app-deps app-test app-lint app-unit-test \
 	modules-client-test lint rust-lint rust-style arch check audit licenses api-docs print-samples \
 	module-check module-new-check site site-check deploy-check
 
@@ -70,6 +70,9 @@ build: build-web ## ledgerd (release) with the web client embedded: target/relea
 
 build-demo: ## After make build: virno-demo, the server of the website's try-out (hosting/demo): target/release/virno-demo
 	$(CARGO) build --locked --release -p edition-demo --bin virno-demo
+
+build-hosted: ## After make build: virno-hosted and virno-pay, the program and the payment of our server (hosting/billing)
+	$(CARGO) build --locked --release -p edition-billing --bin virno-hosted --bin virno-pay
 
 # The web client ledgerd embeds (server/build.rs reads engine/app/build/web): no CDN, so it works
 # offline, and the API on the page's own origin. `web-compress` puts a brotli and a gzip copy of
@@ -188,9 +191,10 @@ site-check: ## The website: its own tests, every link leads somewhere, site/publ
 	python3 -B site/test_build.py
 	python3 -B site/build.py --check
 
-deploy-check: ## The scripts of the server: the copies outside it (deploy/backup), bases for clients
+deploy-check: ## The scripts of the server: the copies outside it (deploy/backup), bases for clients, the payment
 	python3 -B deploy/backup/test_backup.py
 	python3 -B deploy/test_virno_base.py
+	python3 -B deploy/test_virno_pay.py
 
 api-docs: ## Regenerate engine/docs/api (the OpenRPC document and the method pages) from the build
 	$(CARGO) build --locked -p edition-community --bin ledgerd

@@ -151,7 +151,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
             children: [
               _title,
               const SizedBox(height: DsWorkspace.titleGap),
-              CellSheet(columns: columns, children: cells),
+              CellTiles(columns: columns, children: cells),
             ],
           ),
         );
@@ -212,7 +212,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
         children: [
           _title,
           const SizedBox(height: DsWorkspace.titleGap),
-          CellSheet(columns: columns, children: cells),
+          CellTiles(columns: columns, children: cells),
         ],
       ),
     );
@@ -232,8 +232,6 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
     hint: a.hint,
     icon: workspaceActionIcon(a.target),
     primary: i == 0,
-    // The icon on the main button alone: more names fit.
-    showIcon: i == 0,
     shortcut: _keyOf(i),
     focusNode: _focus.node(i),
     semanticsId: 'tile:create.${a.code}',
@@ -263,7 +261,11 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
     double width, {
     required bool touch,
   }) {
-    final most = CellGrid.fitting(width, DsWorkspace.actionTileMinWidth);
+    final most = CellGrid.fitting(
+      width,
+      DsWorkspace.actionTileMinWidth,
+      gap: CellTiles.gap,
+    );
     final actions = widget.actions;
     const usual = DsWorkspace.actionGridLines;
     if (most < 2 || actions.isEmpty) {
@@ -295,7 +297,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
           ActionTile.chrome(
             context,
             key: touch ? null : _keyOf(i),
-            hasIcon: i == 0,
+            hasIcon: true,
           );
       if (words[i] > room) return false;
       final p = paint(actions[i].label, lines: lines, room: room);
@@ -308,7 +310,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
       for (var c = most; c >= 2; c--) {
         final capacity = c * DsWorkspace.actionRows;
         final shown = actions.length > capacity ? capacity - 1 : actions.length;
-        final cell = CellGrid.cellWidth(width, c);
+        final cell = CellGrid.cellWidth(width, c, gap: CellTiles.gap);
         var all = true;
         for (var i = 0; i < shown && all; i++) {
           all = fits(i, cell, lines);
