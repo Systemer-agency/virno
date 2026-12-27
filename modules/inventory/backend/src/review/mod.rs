@@ -52,6 +52,7 @@ impl SignalSource for NegativeStock {
              середньозважену собівартість вибуття рахують за місяць (НП(С)БО 9 п. 18)",
             SUBJECTS,
         )
+        .task("Виправити від'ємні залишки")
         // 20: after «Непроведені документи» (10) of the core, before the waybills of `fuel` (50)
         .place(Section::Inventory, 20)
         .visible(Visibility::flag(engine::ProfileFlag::NegativeStockAllowed))

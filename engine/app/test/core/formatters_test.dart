@@ -28,6 +28,13 @@ void main() {
       expect(Fmt.amountIn(null, 'USD'), '');
     });
 
+    test('money: an amount on its own names hryvnias too', () {
+      expect(Fmt.money('72000'), '72${nb}000,00$nbгрн');
+      expect(Fmt.money('72000', 'UAH'), '72${nb}000,00$nbгрн');
+      expect(Fmt.money('30000', 'USD'), '30${nb}000,00 USD');
+      expect(Fmt.money(null), '');
+    });
+
     test('qty, price, rate scales', () {
       expect(Fmt.qty('2'), '2,000');
       expect(Fmt.price('600'), '600,0000');

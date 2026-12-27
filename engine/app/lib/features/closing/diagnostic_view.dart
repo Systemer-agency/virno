@@ -268,6 +268,7 @@ class DiagnosticList extends StatelessWidget {
     this.period,
     this.emptyText = 'Зауважень немає',
     this.checked = true,
+    this.emptyIcon = DsIcons.clock,
     this.onNavigate,
     this.shrinkWrap = false,
     this.semanticsId,
@@ -284,8 +285,12 @@ class DiagnosticList extends StatelessWidget {
   final String emptyText;
 
   /// Whether there was a check at all: only then an empty list has the green
-  /// tick; «Крок ще не виконувався» has the icon of a step to be done.
+  /// tick; otherwise it has [emptyIcon].
   final bool checked;
+
+  /// The icon of an empty list that was not [checked]: a step to be done has the
+  /// clock, a step that had no data has the dash.
+  final IconData emptyIcon;
   final VoidCallback? onNavigate;
   final bool shrinkWrap;
 
@@ -325,9 +330,14 @@ class DiagnosticList extends StatelessWidget {
             if (checked)
               const CheckMark(size: 18)
             else
-              Icon(DsIcons.clock, color: scheme.onSurfaceVariant, size: 18),
+              Icon(emptyIcon, color: scheme.onSurfaceVariant, size: 18),
             const SizedBox(width: 8),
-            Text(emptyText, style: TextStyle(color: scheme.onSurfaceVariant)),
+            Flexible(
+              child: Text(
+                emptyText,
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+            ),
           ],
         ),
       );

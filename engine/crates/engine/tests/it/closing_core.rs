@@ -155,6 +155,25 @@ fn the_core_closes_a_month_without_the_closing_module() {
             "final_checks"
         ]
     );
+    // The month read back names the steps that only check: skipped, they have passed, while a skipped
+    // step that writes had no data.
+    let read = t.ok(
+        "closing.month.get",
+        json!({"org": org, "period": "2026-01"}),
+    );
+    let steps = read["steps"].as_array().unwrap();
+    let checks: Vec<&str> = steps
+        .iter()
+        .filter(|s| s["check"] == true)
+        .map(|s| s["code"].as_str().unwrap())
+        .collect();
+    assert_eq!(checks, ["period_checks", "final_checks"], "{read:#}");
+    let revaluation = steps
+        .iter()
+        .find(|s| s["code"] == "fx_revaluation")
+        .unwrap();
+    assert_eq!(revaluation["status"], "SKIPPED");
+    assert_eq!(revaluation.get("check"), None);
     // 703 → 791 1 000,00; 791 → 92 400,00 (НП(С)БО 1, Інструкція № 291, рах. 79)
     let doc = Id::parse(r["docId"].as_str().unwrap()).unwrap();
     let mut triples = t.entry_triples(doc);

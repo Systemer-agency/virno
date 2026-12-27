@@ -159,20 +159,22 @@ class HistoryVersion {
     this.statusLabel,
   });
 
-  /// A version of `doc.version.list` (the model of `core`).
-  factory HistoryVersion.fromDoc(DocVersion v) => HistoryVersion(
-    version: v.version,
-    action: v.action,
-    actionLabel: v.serverActionLabel ?? '',
-    user: v.userName == null
-        ? null
-        : HistoryUser(id: v.userId, name: v.userName!),
-    changedAt: v.changedAt,
-    contentChanged: v.contentChanged,
-    restoredFrom: v.restoredFrom,
-    summary: ChangeSummary.fromJsonOrNull(v.summary),
-    statusLabel: v.status.label,
-  );
+  /// A version of `doc.version.list` (the model of `core`); [status] names the
+  /// status after it (a document that is never posted is not a draft).
+  factory HistoryVersion.fromDoc(DocVersion v, {required String status}) =>
+      HistoryVersion(
+        version: v.version,
+        action: v.action,
+        actionLabel: v.serverActionLabel ?? '',
+        user: v.userName == null
+            ? null
+            : HistoryUser(id: v.userId, name: v.userName!),
+        changedAt: v.changedAt,
+        contentChanged: v.contentChanged,
+        restoredFrom: v.restoredFrom,
+        summary: ChangeSummary.fromJsonOrNull(v.summary),
+        statusLabel: status,
+      );
 
   factory HistoryVersion.fromJson(JsonMap json) {
     final r = JsonReader(json);

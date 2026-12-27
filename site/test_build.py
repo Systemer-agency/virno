@@ -174,6 +174,16 @@ class Website(unittest.TestCase):
                 self.assertIn(f'href="/demo/?company={company}"', demo)
                 self.assertRegex(demo, rf'<img [^>]*src="/img/demo-{company}\.webp\?v=\w+"[^>]*alt="[^"]+"')
 
+    def test_the_check_mark_is_never_a_bullet_or_a_choice(self):
+        # docs/brand: the check mark stands only where something has really been checked.
+        tick = r'<svg class="(?:tk|v-tick)\b'
+        public = Path(__file__).parent / "public"
+        for page in sorted(public.rglob("*.html")):
+            text = page.read_text("utf-8")
+            with self.subTest(page=str(page.relative_to(public))):
+                self.assertEqual(re.findall(rf"<li(?:\s[^>]*)?>\s*{tick}", text), [])
+                self.assertEqual(re.findall(rf'<input type="radio"[^>]*>\s*{tick}', text), [])
+
     def test_the_packages_agree_with_their_cards_and_nothing_says_the_program_is_free(self):
         """A package on the server of a client is cheaper than on ours, and the cards show the cheapest."""
         public = Path(__file__).parent / "public"

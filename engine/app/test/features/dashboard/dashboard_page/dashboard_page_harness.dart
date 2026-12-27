@@ -4,6 +4,7 @@
 // view of a database with no organization.
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/dashboard/dashboard_page/dashboard_page.dart';
 
 import '../../../harness_core/harness.dart';
@@ -72,6 +73,63 @@ class DashboardPageHarness extends Harness {
       button(const Key('dash-closed-hint-switch'));
   ButtonHarness get closedHintDismissButton =>
       button(const Key('dash-closed-hint-dismiss'));
+
+  // ---- what to do -----------------------------------------------------------
+
+  /// «Що зробити»: the most urgent task and the rows under it.
+  TitledCardHarness get tasksCard => card('dash-tasks');
+
+  /// The most urgent task in one sentence, the headline of the desktop.
+  WidgetHarness get tasksSentence =>
+      byKey(WidgetHarness.kind, const Key('dash-tasks-sentence'));
+
+  /// The check mark beside the sentence.
+  bool get tasksChecked => tasksCard.all(checkMark).isNotEmpty;
+
+  static const checkMark = HarnessKind<WidgetHarness>(
+    'галочка',
+    _isCheckMark,
+    WidgetHarness.new,
+  );
+
+  static bool _isCheckMark(Widget w) => w is CheckMark;
+
+  /// The row of the signal [code].
+  WidgetHarness task(String code) =>
+      tasksCard.byKey(WidgetHarness.kind, Key('dash-task-$code'));
+
+  /// The codes of the rows, from the top down.
+  List<String> get tasks => [
+    for (final row in tasksCard.all(_taskRow))
+      (row.element.widget.key! as ValueKey<String>).value.substring(
+        _taskKey.length,
+      ),
+  ];
+
+  static const _taskKey = 'dash-task-';
+
+  static const _taskRow = HarnessKind<WidgetHarness>(
+    'справа',
+    _isTaskRow,
+    WidgetHarness.new,
+  );
+
+  static bool _isTaskRow(Widget w) => switch (w.key) {
+    ValueKey<String>(:final value) =>
+      value.startsWith(_taskKey) && !value.startsWith('${_taskKey}open-'),
+    _ => false,
+  };
+
+  /// The button of the row of the signal [code].
+  ButtonHarness taskButton(String code) => button(Key('${_taskKey}open-$code'));
+
+  /// «Показати всі» under the first rows.
+  ButtonHarness get allTasksButton => button(const Key('dash-tasks-all'));
+
+  /// «Не вдалося перевірити показників: 2» with «Повторити».
+  WidgetHarness get tasksFailed =>
+      byKey(WidgetHarness.kind, const Key('dash-tasks-failed'));
+  ButtonHarness get tasksRetryButton => button(const Key('dash-tasks-retry'));
 
   // ---- closing ------------------------------------------------------------
 

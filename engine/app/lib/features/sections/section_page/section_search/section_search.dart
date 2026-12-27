@@ -250,7 +250,7 @@ class _SectionSearchFieldState extends State<SectionSearchField> {
 /// «Документи» (up to five section documents by number or counterparty, from
 /// the server after a pause). ↑ ↓ move between them, Enter opens; «Показати всі
 /// документи» opens the section's journal.
-class SectionSearchResults extends StatelessWidget {
+class SectionSearchResults extends ConsumerWidget {
   const SectionSearchResults({
     super.key,
     required this.hits,
@@ -277,7 +277,8 @@ class SectionSearchResults extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recorded = ref.watch(recordedTypesProvider);
     final docs = documents;
     final found = docs?.value ?? const <DocListItem>[];
     return ArrowFocus(
@@ -342,6 +343,7 @@ class SectionSearchResults extends StatelessWidget {
                 leading: DocStatusBadge(
                   status: d.status,
                   deletionMark: d.deletionMark,
+                  postable: !recorded.contains(d.type),
                   iconOnly: true,
                 ),
                 title: '${d.typeLabel} ${d.number} від ${Fmt.date(d.date)}',

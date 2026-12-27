@@ -856,6 +856,12 @@ pub trait ClosingStep: Send + Sync {
         &[]
     }
 
+    /// Whether the step only checks: it declares no entries and no registers, so skipping it means
+    /// that the check passed, not that there was nothing to do.
+    fn is_check(&self) -> bool {
+        self.posts_to().is_empty() && self.registers().is_empty()
+    }
+
     /// The reason a skipped step did nothing (the `skipReason` of its result, shown instead of an
     /// empty diagnostic, because a bare «Пропущено» looks like a disabled check). By default, a
     /// step that writes nothing (a check: [`ClosingStep::posts_to`] and [`ClosingStep::registers`]
@@ -863,7 +869,7 @@ pub trait ClosingStep: Send + Sync {
     /// writes is skipped when the month has nothing for it ([`SKIP_NOTHING_TO_DO`]). A step can
     /// give its own, more precise reason.
     fn skip_reason(&self) -> &str {
-        if self.posts_to().is_empty() && self.registers().is_empty() {
+        if self.is_check() {
             SKIP_CHECK_PASSED
         } else {
             SKIP_NOTHING_TO_DO

@@ -1,7 +1,9 @@
+import 'package:flutter/widgets.dart' show IconData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/format/plural.dart';
 import 'package:oblik/core/format/period.dart';
 import 'package:oblik/core/models/models.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/closing/closing_api.dart';
 import 'package:oblik/features/closing/closing_models.dart';
 import 'package:oblik/features/closing/closing_plan.dart';
@@ -15,6 +17,34 @@ import '../../../support/fixtures.dart';
 import '../closing_fixtures.dart';
 
 void main() {
+  test('a skipped check has passed, with the check mark; a skipped step that '
+      'writes had no data and gets a dash', () {
+    ClosingStepState step(String status, {bool? check}) =>
+        ClosingStepState.fromJson({
+          'code': 'probe',
+          'status': status,
+          'check': ?check,
+        });
+    (String, IconData, StatusTone) look(ClosingStepState s) =>
+        (s.statusLabel, stepStatusIcon(s), stepStatusTone(s));
+    expect(look(step('SKIPPED', check: true)), (
+      'Без зауважень',
+      DsIcons.check,
+      StatusTone.success,
+    ));
+    // The server names only the checks.
+    expect(look(step('SKIPPED')), (
+      'Немає даних',
+      DsIcons.remove,
+      StatusTone.neutral,
+    ));
+    for (final check in [true, false]) {
+      expect(look(step('DONE', check: check)).$1, 'Виконано');
+      expect(look(step('PENDING', check: check)).$1, 'Не виконано');
+      expect(look(step('ERROR', check: check)).$1, 'Помилка');
+    }
+  });
+
   group('parsing', () {
     test('closing.month.list is completed to twelve months in order', () {
       final s = ClosingYearStatus.fromJson(

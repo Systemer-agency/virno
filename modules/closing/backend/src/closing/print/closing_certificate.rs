@@ -33,10 +33,13 @@ const TITLE: &str = "Довідка-розрахунок закриття міс
 /// «Довідка-розрахунок закриття місяця».
 pub struct ClosingCertificate;
 
-fn status_label(status: Option<StepStatus>) -> &'static str {
+/// The state of a step in a word. `check`: the step only checks, so a skipped one has passed; a
+/// skipped step that writes had no data in the month.
+fn status_label(status: Option<StepStatus>, check: bool) -> &'static str {
     match status {
         Some(StepStatus::Done) => "Виконано",
-        Some(StepStatus::Skipped) => "Без зауважень",
+        Some(StepStatus::Skipped) if check => "Без зауважень",
+        Some(StepStatus::Skipped) => "Немає даних",
         Some(StepStatus::Error) => "Помилка",
         Some(StepStatus::Pending) | None => "Не виконано",
     }
@@ -195,6 +198,7 @@ pub fn certificate_data(ctx: &PrintCtx<'_>, doc: &Document) -> Result<Certificat
         let label = row.label.unwrap_or_default();
         // saturate: a step row without a code prints an empty cell
         let step_entries = by_source.get(code.as_str()).cloned().unwrap_or_default();
+        let check = engine::closing::applicability::is_check(ctx.app(), &code);
         if step_entries.is_empty()
             && recorded
                 .iter()
@@ -207,7 +211,7 @@ pub fn certificate_data(ctx: &PrintCtx<'_>, doc: &Document) -> Result<Certificat
         steps.row(vec![
             (i + 1).to_string(),
             label.clone(),
-            status_label(row.status).to_string(),
+            status_label(row.status, check).to_string(),
             // saturate: a step without its count of movements prints 0
             format::int(row.movements.unwrap_or(0)),
             format::amount_or_blank(sum),
@@ -319,10 +323,22 @@ mod tests {
 
     #[test]
     fn labels() {
-        assert_eq!(status_label(Some(StepStatus::Done)), "Виконано");
-        assert_eq!(status_label(Some(StepStatus::Skipped)), "Без зауважень");
-        assert_eq!(status_label(Some(StepStatus::Error)), "Помилка");
-        assert_eq!(status_label(Some(StepStatus::Pending)), "Не виконано");
+        for check in [true, false] {
+            assert_eq!(status_label(Some(StepStatus::Done), check), "Виконано");
+            assert_eq!(status_label(Some(StepStatus::Error), check), "Помилка");
+            assert_eq!(
+                status_label(Some(StepStatus::Pending), check),
+                "Не виконано"
+            );
+        }
+        assert_eq!(
+            status_label(Some(StepStatus::Skipped), true),
+            "Без зауважень"
+        );
+        assert_eq!(
+            status_label(Some(StepStatus::Skipped), false),
+            "Немає даних"
+        );
         assert_eq!(kind_label(Some(ClosingKind::Month)), "місячне");
         assert_eq!(severity_label(Severity::Warning), "Попередження");
     }
