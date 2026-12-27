@@ -11,10 +11,12 @@ pub const HELP_SEARCH: &str = "help_search";
 pub const HELP_PAGE: &str = "help_page";
 /// Calls one method of the program that only reads.
 pub const READ: &str = "read";
+/// Fills in a document that the person checks and saves: the client opens it as an unsaved form.
+pub const DRAFT: &str = "draft";
 
 /// The names the client knows.
 #[cfg(test)]
-pub const ALL: [&str; 3] = [HELP_SEARCH, HELP_PAGE, READ];
+pub const ALL: [&str; 4] = [HELP_SEARCH, HELP_PAGE, READ, DRAFT];
 
 /// The tools as the chat completions API takes them. The same bytes in every request, so the
 /// provider keeps the beginning of the conversation in its cache.
@@ -48,6 +50,21 @@ pub fn declarations() -> &'static Value {
                     "step": {"type": "string", "description": "Що ви зараз дивитеся, 2–6 слів для людини: «борги покупців», «залишки на рахунках»"},
                 }),
                 &["method", "params", "step"],
+            ),
+            tool(
+                DRAFT,
+                "Заповнює документ для людини. Програма перевіряє поля, підставляє похідні значення, рахує суми й показує людині картку з кнопкою, яка відкриває незаписану форму; у базі нічого не з'являється, доки людина сама не запише. Викликайте, коли просять створити, оформити чи заповнити документ, лише після того, як `read` дав поля виду документа (`api.method doc.save` і `meta.documentTypes`) та id з довідників. Відповідь: `shown` — чи є картка, `notAccepted` — чого програма не взяла (виправте й викличте ще раз), `missing` — обов'язкове, що лишилося порожнім, `warnings`, `totals` і номер `draft`.",
+                json!({
+                    "type": {"type": "string", "description": "Код виду документа"},
+                    "open": {"type": "boolean", "description": "true — вписати у форму документа, відкриту на екрані; інакше новий документ"},
+                    "date": {"type": "string", "description": "Дата документа, РРРР-ММ-ДД; без неї — сьогодні"},
+                    "basedOn": {"type": "string", "description": "id документа-підстави: програма заповнить з нього решту"},
+                    "comment": {"type": "string", "description": "Коментар, лише якщо людина його назвала"},
+                    "header": {"type": "object", "description": "Поля шапки за назвами: посилання — id, суми й кількості — рядком з крапкою. З `open` клітинка наявного рядка — «таблиця[номер з 0].поле»", "additionalProperties": true},
+                    "tables": {"type": "object", "description": "Табличні частини: назва → масив рядків. З `open` рядки додаються до наявних", "additionalProperties": true},
+                    "fix": {"type": "integer", "description": "Номер `draft` з цієї ж відповіді, який треба замінити виправленим"},
+                }),
+                &["type"],
             ),
         ])
     });

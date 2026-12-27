@@ -79,3 +79,39 @@ String helperMarkdown(String text) => text
       _link,
       (m) => helperTarget(m[2]) == null ? m[1]! : '[${m[1]}](${m[2]})',
     );
+
+/// The most next steps shown under an answer, and the longest of them.
+const _mostSteps = 3;
+const _longestStep = 80;
+
+final _step = RegExp(
+  r'^[ \t]*(?:(?:[-*•]|\d+[.)])[ \t]+)?\[([^\]\n]+)\]\(\s*<?virno:ask[^)]*\)[ \t.,;]*$',
+  multiLine: true,
+);
+final _stepInside = RegExp(r'\[([^\]\n]+)\]\(\s*<?virno:ask[^)]*\)');
+
+/// The answer [text] apart from the next steps the model offers in it, each on
+/// a line of its own as `[a question](virno:ask)`. The person sees a step as a
+/// button with these words, and a press asks exactly them: nothing hidden goes
+/// into the conversation.
+({String text, List<String> next}) helperNextSteps(String text) {
+  final next = <String>{};
+  void take(String step) {
+    final words = step.replaceAll(RegExp(r'[*_`]'), '').trim();
+    if (words.isEmpty || words.length > _longestStep) return;
+    if (next.length < _mostSteps) next.add(words);
+  }
+
+  final rest = text
+      .replaceAllMapped(_step, (m) {
+        take(m[1]!);
+        return '';
+      })
+      // One in the middle of a sentence stays there as its words.
+      .replaceAllMapped(_stepInside, (m) => m[1]!)
+      .trimRight();
+  // An answer of nothing but steps is shown as it came.
+  return rest.trim().isEmpty
+      ? (text: text, next: const [])
+      : (text: rest, next: List.unmodifiable(next));
+}

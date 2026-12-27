@@ -111435,7 +111435,7 @@
             "type": "string"
           },
           "tool": {
-            "description": "`help_search`, `help_page` or `read`.",
+            "description": "`help_search`, `help_page`, `read` or `draft`.",
             "type": "string"
           },
           "arguments": {
@@ -181170,7 +181170,7 @@
       }
     ]
   },
-  "x-apiHash": "sha256:db552017b90166b3",
+  "x-apiHash": "sha256:0062372600df0739",
   "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
   "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
 }

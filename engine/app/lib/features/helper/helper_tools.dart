@@ -34,7 +34,7 @@ final class HelperTools {
   /// The methods that tell of the program and not of the base.
   static const _ofProgram = 'api.';
 
-  /// The answer to [HelperTools._read] without the consent.
+  /// The answer to the tools that read the base without the consent.
   static const notAllowed =
       'Людина не дозволила читати дані бази. Дозвіл вмикає перемикач «Читати '
       'дані бази» внизу панелі помічника. Поясніть, де знайти відповідь у '
@@ -56,6 +56,7 @@ final class HelperTools {
         null => 'Шукаю в довідці',
       },
       'help_page' => 'Читаю довідку',
+      'draft' => 'Заповнюю форму документа',
       _ => switch (text('step')) {
         final s? => 'Дивлюся: $s',
         null => 'Дивлюся в програмі',
@@ -63,9 +64,10 @@ final class HelperTools {
     };
   }
 
-  /// What [call] read, for the list over the answer.
-  static String sourceOf(HelperCall call) => switch (call.tool) {
+  /// What [call] read, for the list over the answer; `null` if it read nothing.
+  static String? sourceOf(HelperCall call) => switch (call.tool) {
     'help_search' || 'help_page' => 'довідка',
+    'draft' => null,
     _ => switch (call.arguments) {
       {'method': final String m} when m.startsWith(_ofProgram) =>
         'опис програми',
@@ -74,9 +76,17 @@ final class HelperTools {
     },
   };
 
+  /// The API with the token that only reads.
+  late final Rpc reader = _TokenRpc(this);
+
   /// The result of [call] as the model gets it. [data]: the person allowed to
-  /// read the base.
-  Future<String> run(HelperCall call, {required bool data}) async {
+  /// read the base. [draft] fills in a document from the arguments of the tool
+  /// `draft` and returns what came out.
+  Future<String> run(
+    HelperCall call, {
+    required bool data,
+    required Future<Object?> Function(JsonMap arguments) draft,
+  }) async {
     final arguments = call.arguments;
     if (arguments == null) {
       return 'Аргументи виклику — не JSON-об\'єкт. Повторіть виклик.';
@@ -94,6 +104,7 @@ final class HelperTools {
             'from': ?arguments['from'],
           }),
           'read' => await _read(arguments, data: data),
+          'draft' => data ? await draft(arguments) : notAllowed,
           final other => 'Інструмента «$other» немає.',
         }),
       );
@@ -116,6 +127,10 @@ final class HelperTools {
       final Map<Object?, Object?> p => asJsonMap(p),
       _ => const <String, Object?>{},
     };
+    return _call(method, params);
+  }
+
+  Future<Object?> _call(String method, JsonMap? params) async {
     final reader = _transport.reader(() => _token);
     if (_token == null || _expired) await _issue();
     try {
@@ -155,4 +170,19 @@ final class HelperTools {
     return '${text.substring(0, end)}… (обрізано: показано $end із '
         '${text.length} знаків; звузьте запит)';
   }
+}
+
+/// The API as [HelperTools] calls it: with its token, whenever that is issued.
+final class _TokenRpc implements Rpc {
+  const _TokenRpc(this._tools);
+
+  final HelperTools _tools;
+
+  @override
+  Future<Object?> call(String method, [JsonMap? params]) =>
+      _tools._call(method, params);
+
+  @override
+  Future<List<RpcOutcome>> batch(List<RpcRequest> requests) =>
+      throw UnsupportedError('the helper sends no batches');
 }

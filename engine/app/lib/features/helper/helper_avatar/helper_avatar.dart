@@ -23,6 +23,7 @@ class HelperAvatar extends StatefulWidget {
     this.mood = AvatarMood.calm,
     this.greets = false,
     this.still = false,
+    this.rests = false,
   });
 
   /// The size beside a conversation: the head. From here to [large] the picture
@@ -38,6 +39,9 @@ class HelperAvatar extends StatefulWidget {
 
   /// Shows the [mood] without any motion.
   final bool still;
+
+  /// Only blinks now and then, whatever its size: it is beside somebody's work.
+  final bool rests;
 
   @override
   State<HelperAvatar> createState() => _HelperAvatarState();
@@ -132,7 +136,7 @@ class _HelperAvatarState extends State<HelperAvatar>
   bool get _moves => !widget.still && !DsMotion.reduced(context);
 
   /// A breath is seen from this size on; a smaller avatar only blinks.
-  bool get _breathes => widget.size >= AvatarPainter.apart;
+  bool get _breathes => widget.size >= AvatarPainter.apart && !widget.rests;
 
   void _begin(_Moment? moment) {
     _moment = _moves ? moment : null;

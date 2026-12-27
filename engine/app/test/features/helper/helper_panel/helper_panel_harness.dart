@@ -1,7 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/ui/ds/semantics_id.dart' show keyName;
 import 'package:oblik/features/helper/helper_avatar/helper_avatar.dart';
+import 'package:oblik/features/helper/helper_panel/helper_answer.dart';
 import 'package:oblik/features/helper/helper_panel/helper_panel.dart';
 
 import '../../../harness_core/harness.dart';
@@ -64,11 +66,60 @@ class HelperPanelHarness extends Harness {
     WidgetHarness.new,
   );
 
-  /// The questions offered, as the person reads them.
-  List<String> get suggestions => [for (final c in all(_chip)) c.text];
+  /// The next steps offered under an answer, as the person reads them.
+  List<String> get next => [for (final c in all(_chip)) c.text];
 
-  Future<void> tapSuggestion(String label) =>
+  Future<void> tapNext(String label) =>
       where(_chip, (c) => c.text == label, what: '«$label»').tap();
+
+  // ---- before the first question
+
+  static HarnessKind<WidgetHarness> _tile(String prefix) => HarnessKind(
+    'рядок панелі',
+    (w) => w is ListTile && (keyName(w.key)?.startsWith(prefix) ?? false),
+    WidgetHarness.new,
+  );
+
+  static final _function = _tile('helper-function-');
+  static final _task = _tile('helper-task-');
+
+  /// The ready functions by their names.
+  List<String> get functions => [for (final f in all(_function)) f.texts.first];
+
+  Future<void> run(String label) async {
+    final function = where(
+      _function,
+      (f) => f.texts.first == label,
+      what: '«$label»',
+    );
+    await function.ensureVisible();
+    await function.tap();
+  }
+
+  /// The tasks, each with the word of its state.
+  List<List<String>> get tasks => [for (final t in all(_task)) t.texts];
+
+  Future<void> openTask(int i) => all(_task).elementAt(i).tap();
+
+  // ---- a document the helper has filled in
+
+  static final _card = HarnessKind<WidgetHarness>(
+    'чернетка документа',
+    (w) => w is HelperDraftCard,
+    WidgetHarness.new,
+  );
+
+  /// The texts of the card number [i].
+  List<String> draft(int i) => all(_card).elementAt(i - 1).texts;
+  int get drafts => all(_card).length;
+  ButtonHarness draftButton(int i) => _button('helper-draft-$i');
+
+  // ---- its behaviour
+
+  Future<void> chooseHabit(String id) async {
+    await _button('helper-habits').tap();
+    await screen.first(ActionMenuHarness.kind).chooseExtra(id);
+  }
 
   /// The links in the answers, as the person reads them.
   List<String> get links => [for (final s in _links) s.text ?? ''];

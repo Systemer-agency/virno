@@ -1,22 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ui/actions/action_menu/action_menu.dart';
 import '../../../core/ui/actions/app_commands.dart';
 import '../../../core/ui/ds/ds.dart';
+import '../../../core/ui/page_frame/compact_window.dart';
 import '../../../shell/screen_context.dart';
-import '../../../shell/target_opener.dart';
-import '../../help/help_markdown.dart' show markdownToCopyText;
-import '../../help/help_page/help_page.dart' show helpStyleSheet;
 import '../helper_api.dart';
 import '../helper_avatar/helper_avatar.dart';
 import '../helper_chat.dart';
 import '../helper_consent.dart';
-import '../helper_links.dart';
+import '../helper_functions.dart';
+import '../helper_habits.dart';
 import '../helper_screen.dart';
+import 'helper_answer.dart';
+import 'helper_home.dart';
 
 /// The content of the panel «Помічник»: the avatar with what it is doing, the
 /// conversation, and the field for a question. Before the first question it asks
@@ -73,6 +74,18 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
     _focus.requestFocus();
   }
 
+  /// Puts the [beginning] of a question before what is typed; the person says
+  /// the rest.
+  void _begin(String beginning) {
+    ref.read(helperBeginningProvider.notifier).taken();
+    final text = '$beginning${_question.text}';
+    _question.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _focus.requestFocus();
+  }
+
   /// Puts the last question at the top, so what comes after it is read from its
   /// beginning.
   void _follow() {
@@ -111,6 +124,14 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
         },
       );
     }
+    if (ref.watch(helperBeginningProvider) case final beginning?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Once, however many times the panel is built before that.
+        if (mounted && ref.read(helperBeginningProvider) == beginning) {
+          _begin(beginning);
+        }
+      });
+    }
     return ListenableBuilder(
       listenable: reader.changes,
       builder: (context, _) {
@@ -136,21 +157,32 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
                 controller: _scroll,
                 padding: const EdgeInsets.all(DsSpace.lg),
                 child: chat.isEmpty
-                    ? _Suggestions(
-                        suggestions: helperSuggestions(
-                          screen,
-                          data: service != null && consent.readsData,
-                        ),
-                        onAsk: _ask,
+                    ? HelperHome(
+                        screen: screen,
+                        data: service != null && consent.readsData,
+                        onRun: (function) {
+                          runHelperFunction(ref, function);
+                          _focus.requestFocus();
+                        },
                       )
-                    : _Conversation(chat: chat, lastQuestion: _lastQuestion),
+                    : _Conversation(
+                        chat: chat,
+                        lastQuestion: _lastQuestion,
+                        onAsk: _ask,
+                      ),
               ),
             ),
             if (error != null && !chat.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
-                child: _Suggestions(
-                  suggestions: [explainError(error.message)],
+                child: _Questions(
+                  questions: [
+                    (
+                      id: 'error',
+                      label: 'Пояснити помилку',
+                      question: explainError(error.message),
+                    ),
+                  ],
                   onAsk: _ask,
                 ),
               ),
@@ -199,7 +231,8 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
     return switch (chat.last) {
       ChatFailure() => 'Відповіді немає',
       ChatAnswer() => 'Відповідь готова',
-      ChatQuestion() || null => 'Чим допомогти?',
+      ChatQuestion() => 'Чим допомогти?',
+      null => '${helperGreeting(DateTime.now())} Чим допомогти?',
     };
   }
 
@@ -320,17 +353,67 @@ class _Stage extends StatelessWidget {
               tooltip: 'Нова розмова',
               onPressed: clear,
             ),
+          // On a phone the helper is not at the edge of the page.
+          if (!CompactWindow.of(context)) const _Habits(),
         ],
       ),
     );
   }
 }
 
-/// Questions to ask with one press.
-class _Suggestions extends StatelessWidget {
-  const _Suggestions({required this.suggestions, required this.onAsk});
+/// The menu of the helper: whether it is at the edge of the page and speaks
+/// first.
+class _Habits extends ConsumerWidget {
+  const _Habits();
 
-  final List<HelperSuggestion> suggestions;
+  void _menu(BuildContext context, WidgetRef ref) {
+    final button = context.findRenderObject()! as RenderBox;
+    final habits = ref.read(helperHabitsProvider);
+    final change = ref.read(helperHabitsProvider.notifier);
+    unawaited(
+      showEntryMenu(
+        context,
+        position: button.localToGlobal(button.size.bottomLeft(Offset.zero)),
+        entries: [
+          ActionMenuEntry(
+            id: 'helper_habit_edge',
+            label: habits.hidden
+                ? 'Показувати біля краю сторінки'
+                : 'Не показувати біля краю сторінки',
+            icon: habits.hidden ? DsIcons.show : DsIcons.hide,
+            onPressed: () => change.hide(hidden: !habits.hidden),
+          ),
+          if (!habits.hidden)
+            ActionMenuEntry(
+              id: 'helper_habit_first',
+              label: habits.silent
+                  ? 'Підказувати першим'
+                  : 'Не підказувати першим',
+              icon: habits.silent ? DsIcons.idea : DsIcons.pause,
+              onPressed: () => change.silence(silent: !habits.silent),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Builder(
+    builder: (context) => ToolbarIconButton(
+      key: const Key('helper-habits'),
+      icon: DsIcons.moreVertical,
+      tooltip: 'Поведінка помічника',
+      onPressed: () => _menu(context, ref),
+    ),
+  );
+}
+
+/// Questions to ask with one press: what the person may want next.
+class _Questions extends StatelessWidget {
+  const _Questions({required this.questions, required this.onAsk});
+
+  /// Each question under the name of its button.
+  final List<({String id, String label, String question})> questions;
   final ValueChanged<String> onAsk;
 
   @override
@@ -338,12 +421,13 @@ class _Suggestions extends StatelessWidget {
     spacing: DsSpace.md,
     runSpacing: DsSpace.md,
     children: [
-      for (final (i, s) in suggestions.indexed)
+      for (final q in questions)
         keyedAction(
           ActionChip(
-            key: Key('helper-suggestion-$i'),
-            label: Text(s.label),
-            onPressed: () => onAsk(s.question),
+            key: Key('helper-${q.id}'),
+            // A question of the model may be longer than the panel is wide.
+            label: Text(q.label, maxLines: 3, softWrap: true),
+            onPressed: () => onAsk(q.question),
           ),
         ),
     ],
@@ -351,10 +435,15 @@ class _Suggestions extends StatelessWidget {
 }
 
 class _Conversation extends ConsumerWidget {
-  const _Conversation({required this.chat, required this.lastQuestion});
+  const _Conversation({
+    required this.chat,
+    required this.lastQuestion,
+    required this.onAsk,
+  });
 
   final HelperChatState chat;
   final GlobalKey lastQuestion;
+  final ValueChanged<String> onAsk;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -368,7 +457,7 @@ class _Conversation extends ConsumerWidget {
             key: i == last ? lastQuestion : ValueKey(i),
             child: switch (entry) {
               ChatQuestion() => _Question(entry.text),
-              ChatAnswer() => _Answer(entry),
+              ChatAnswer() => HelperAnswer(entry),
               ChatFailure() => NoticeBanner(
                 key: const Key('helper-failure'),
                 tone: StatusTone.warning,
@@ -387,6 +476,17 @@ class _Conversation extends ConsumerWidget {
                 ],
               ),
             },
+          ),
+        ],
+        if (chat.last case ChatAnswer(:final next)
+            when next.isNotEmpty && !chat.thinking) ...[
+          const SizedBox(height: DsSpace.md),
+          _Questions(
+            questions: [
+              for (final (i, q) in next.indexed)
+                (id: 'next-$i', label: q, question: q),
+            ],
+            onAsk: onAsk,
           ),
         ],
       ],
@@ -422,84 +522,6 @@ class _Question extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// An answer: its text with the links to the screens, what was read for it and
-/// «Копіювати».
-class _Answer extends ConsumerWidget {
-  const _Answer(this.answer);
-
-  final ChatAnswer answer;
-
-  Future<void> _open(BuildContext context, WidgetRef ref, String? href) async {
-    final target = helperTarget(href);
-    if (target == null) return;
-    final outcome = await openTarget(ref, target);
-    if (!context.mounted) return;
-    if (outcome case TargetRefused(:final reason)) {
-      showSnack(context, reason, tone: StatusTone.warning);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final text = helperMarkdown(answer.text);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (answer.sources.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: DsSpace.xs),
-            child: Text(
-              'Прочитано: ${answer.sources.join(', ')}',
-              style: DsText.captionMuted(context),
-            ),
-          ),
-        SelectionArea(
-          child: MarkdownBody(
-            data: text,
-            styleSheet: _styleOf(context),
-            onTapLink: (_, href, _) => unawaited(_open(context, ref, href)),
-            // An answer has no pictures; one that slipped through is its words.
-            imageBuilder: (_, _, alt) => Text(alt ?? ''),
-          ),
-        ),
-        if (answer.cut)
-          Text(
-            'Відповідь обірвалася: вона вийшла задовгою. Попросіть продовжити.',
-            style: DsText.captionMuted(context),
-          ),
-        ToolbarIconButton(
-          icon: DsIcons.copy,
-          tooltip: 'Копіювати відповідь',
-          dense: true,
-          onPressed: () async {
-            await Clipboard.setData(
-              ClipboardData(text: markdownToCopyText(text)),
-            );
-            if (context.mounted) showSnack(context, 'Відповідь скопійовано');
-          },
-        ),
-      ],
-    );
-  }
-
-  /// The style of the help at the size of the panel.
-  static MarkdownStyleSheet _styleOf(BuildContext context) {
-    final help = helpStyleSheet(Theme.of(context));
-    final body = help.p?.copyWith(fontSize: DsFontSize.body);
-    return help.copyWith(
-      p: body,
-      a: help.a?.copyWith(fontSize: DsFontSize.body),
-      listBullet: body,
-      blockquote: body,
-      tableHead: help.tableHead?.copyWith(fontSize: DsFontSize.body),
-      tableBody: body,
-      h1: DsText.title(context),
-      h2: DsText.title(context),
-      h3: DsText.strong(context),
-    );
-  }
 }
 
 /// What the helper may read, and what to keep in mind of its answers.
@@ -593,7 +615,8 @@ class _ConsentState extends State<_Consent> {
           Text(
             'Тоді помічник бачить відкритий документ і читає звіти, документи й '
             'довідники з вашими правами. Прочитане теж іде до $provider. '
-            'Змінити в базі він нічого не може. Дозвіл можна забрати будь-коли '
+            'Змінити в базі він нічого не може: документ за вашим описом '
+            'відкривається незаписаною формою. Дозвіл можна забрати будь-коли '
             'внизу цієї панелі.',
             style: DsText.captionMuted(context),
           ),

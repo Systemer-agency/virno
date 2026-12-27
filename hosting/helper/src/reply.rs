@@ -87,7 +87,7 @@ pub enum HelperEnd {
 pub struct HelperCall {
     /// The client sends the result under this id.
     pub id: String,
-    /// `help_search`, `help_page` or `read`.
+    /// `help_search`, `help_page`, `read` or `draft`.
     pub tool: String,
     /// The arguments; absent when the model wrote something that is not a JSON object.
     #[serde(skip_serializing_if = "Option::is_none")]

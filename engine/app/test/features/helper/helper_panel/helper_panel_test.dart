@@ -4,15 +4,57 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Key;
+import 'package:oblik/core/json.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/features/helper/helper_avatar/helper_avatar.dart';
 import 'package:oblik/features/helper/helper_contributions.dart';
+import 'package:oblik/shell/screen_context.dart';
 
 import '../../../harness_core/harness.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/fixtures_helper.dart';
+import '../../../support/fixtures_workspace.dart';
 import '../../../support/test_app.dart';
 import 'helper_panel_harness.dart';
+
+/// What the model fills in: one row of goods for the first counterparty.
+final _invoice = <String, Object?>{
+  'type': 'trade.sales_invoice',
+  'header': {'counterparty': counterparties.first['id']},
+  'tables': {
+    'goods': [
+      {'item': items.first['id'], 'qty': '2', 'price': '100.00'},
+    ],
+  },
+};
+
+/// `catalog.get` of the counterparties and the items.
+Object? named(JsonMap p) =>
+    [...counterparties, ...items].firstWhere((i) => i['id'] == p['id']);
+
+/// The rows of goods in the form on the screen.
+int screenRows(TestApp app) {
+  final body = app.container.read(screenContextProvider).read().object!.body!;
+  return asJsonList(asJsonMap(body['tables'])['goods']).length;
+}
+
+/// Four tasks, the first of them late.
+void _tasks(HelperServer s) => fakeSignals(s.rpc, {
+  for (final (i, task) in [
+    'Подати декларацію з ПДВ',
+    'Закрити місяць',
+    'Провести документи',
+    'Звірити банк',
+  ].indexed)
+    task: signalView(
+      'signal$i',
+      i + 1,
+      task: task,
+      severity: i == 0 ? 'ERROR' : 'WARNING',
+      overdue: i == 0 ? 1 : null,
+      target: {'kind': 'REGFORM', 'form': 'vat_declaration'},
+    ),
+});
 
 final _desktop = TargetPlatformVariant.only(TargetPlatform.linux);
 
@@ -24,11 +66,15 @@ void main() {
     String? consent = 'data',
     bool model = true,
     Size window = const Size(1600, 1000),
+    String location = '/',
+    void Function(HelperServer)? prepare,
   }) async {
     server = HelperServer(standardRpc(), model: model);
+    prepare?.call(server);
     final app = await pumpApp(
       tester,
       server.rpc,
+      location: location,
       overrides: server.overrides,
       store: server.store(consent: consent),
       window: window,
@@ -48,14 +94,14 @@ void main() {
 
     await panel.beginButton.tap();
     expect(panel.question.writes, isTrue);
-    expect(panel.words, 'Чим допомогти?');
+    expect(panel.words, endsWith('Чим допомогти?'));
     expect(panel.dataSwitch.isChecked, isFalse);
-    expect(panel.suggestions, isNot(contains('Хто нам винен?')));
+    expect(panel.functions, isNot(contains('Хто нам винен')));
 
     // The consent to the data is given and taken back at the bottom.
     await panel.dataSwitch.toggle();
     expect(panel.dataSwitch.isChecked, isTrue);
-    expect(panel.suggestions, contains('Хто нам винен?'));
+    expect(panel.functions, contains('Хто нам винен'));
   }, variant: _desktop);
 
   testWidgets('a question and its answer: a link opens the screen, the copy is '
@@ -144,17 +190,113 @@ void main() {
 
     await panel.clearButton.tap();
     expect(panel.text, isNot(contains('Є відповідь.')));
-    expect(panel.suggestions, isNotEmpty);
+    expect(panel.functions, isNotEmpty);
     expect(panel.clearButton, isNotShown);
   }, variant: _desktop);
 
-  testWidgets('one press asks a question that is offered', (tester) async {
+  testWidgets('a ready function asks its question; what may come next is a '
+      'button under the answer', (tester) async {
     final (_, panel) = await open(tester);
-    server.answers([helperAnswer('ТОВ «Зразок».')]);
-    await panel.tapSuggestion('Хто нам винен?');
-    expect(server.sent.single['text'], 'Хто нам винен?');
+    server.answers([
+      helperAnswer('ТОВ «Зразок».\n\n[Що з цього прострочено?](virno:ask)'),
+      helperAnswer('Нічого.'),
+    ]);
+    await panel.run('Хто нам винен');
+    expect(server.sent.single['text'], startsWith('Хто нам винен?'));
     expect(panel.text, contains('ТОВ «Зразок».'));
-    expect(panel.suggestions, isEmpty);
+    expect(panel.functions, isEmpty);
+    expect(panel.next, ['Що з цього прострочено?']);
+
+    await panel.tapNext('Що з цього прострочено?');
+    expect(server.sent.last['text'], 'Що з цього прострочено?');
+    expect(panel.next, isEmpty);
+  }, variant: _desktop);
+
+  testWidgets('a function that needs a description puts its beginning into the '
+      'field, before what is typed', (tester) async {
+    final (_, panel) = await open(tester);
+    await panel.question.write('оплата від ТОВ «Зразок»');
+    await panel.run('Створити документ за описом');
+    expect(panel.question.text, 'Створіть документ: оплата від ТОВ «Зразок»');
+    expect(panel.question.writes, isTrue);
+    expect(server.rpc.count('helper.reply'), 0);
+  }, variant: _desktop);
+
+  testWidgets('it begins with the most urgent tasks, each opens its place', (
+    tester,
+  ) async {
+    final (app, panel) = await open(
+      tester,
+      location: '/documents',
+      prepare: _tasks,
+    );
+    expect(panel.text, contains('Що зробити: найперше з 4'));
+    expect(panel.tasks, [
+      ['Подати декларацію з ПДВ', 'Прострочено'],
+      ['Закрити місяць (2)', 'Увага'],
+      ['Провести документи (3)', 'Увага'],
+    ]);
+    await panel.openTask(0);
+    expect(app.location, startsWith('/regforms'));
+  }, variant: _desktop);
+
+  testWidgets('the dashboard shows the tasks itself', (tester) async {
+    final (_, panel) = await open(tester, prepare: _tasks);
+    expect(panel.tasks, isEmpty);
+    expect(panel.functions, isNotEmpty);
+  }, variant: _desktop);
+
+  testWidgets('a document from a description: the card says what is in it, the '
+      'button opens an unsaved form', (tester) async {
+    final (app, panel) = await open(
+      tester,
+      prepare: (s) => s.rpc
+        ..on('doc.new', (_) => invoiceJson(id: null))
+        ..on('catalog.get', named),
+    );
+    server.answers([
+      helperCalls([('draft', _invoice)]),
+      helperAnswer('Перевірте ціну.'),
+    ]);
+    await panel.ask('Створіть накладну');
+    expect(panel.drafts, 1);
+    final card = panel.draft(1).join(' ');
+    expect(card, contains('Реалізація товарів і послуг'));
+    expect(card, contains('ще ніде не записана'));
+    expect(card, contains(counterparties.first['name']));
+    expect(server.rpc.count('doc.save'), 0);
+
+    await panel.draftButton(1).tap();
+    expect(app.location, startsWith('/documents/new'));
+    expect(app.documentForm.isDirty, isTrue);
+    expect(server.rpc.count('doc.save'), 0);
+  }, variant: _desktop);
+
+  testWidgets('the open document is filled in by the button, once', (
+    tester,
+  ) async {
+    final (app, panel) = await open(
+      tester,
+      location: '/documents/$invoiceId',
+      prepare: (s) => s.rpc
+        ..onValue('doc.get', invoiceJson(status: 'DRAFT'))
+        ..on('catalog.get', named),
+    );
+    final before = screenRows(app);
+    server.answers([
+      helperCalls([
+        ('draft', {..._invoice, 'open': true}..remove('header')),
+      ]),
+      helperAnswer('Рядок додасться до наявних.'),
+    ]);
+    await panel.ask('Додайте ще рядок');
+    expect(screenRows(app), before);
+    await panel.draftButton(1).tap();
+    expect(screenRows(app), before + 1);
+    expect(panel.draftButton(1).isEnabled, isFalse);
+    expect(panel.draftButton(1).label, 'Вписано у форму');
+    expect(panel.draft(1), contains('У формі на екрані: ще не записано'));
+    expect(server.rpc.count('doc.save'), 0);
   }, variant: _desktop);
 
   testWidgets('without a model it says that it only searches the help', (

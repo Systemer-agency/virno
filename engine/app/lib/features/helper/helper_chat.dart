@@ -4,13 +4,19 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api/ledger_api.dart';
 import '../../core/json.dart';
 import '../../core/models/server_enums.g.dart';
+import '../../core/providers.dart';
 import '../../core/rpc/rpc_client.dart';
+import '../../core/session.dart';
 import '../../core/session_epoch.dart';
 import '../../core/ui/error_view/error_view.dart';
+import '../../shell/screen_context.dart';
 import 'helper_api.dart';
 import 'helper_consent.dart';
+import 'helper_drafts.dart';
+import 'helper_links.dart';
 import 'helper_screen.dart';
 import 'helper_tools.dart';
 
@@ -28,9 +34,21 @@ final class ChatQuestion extends ChatEntry {
 
 /// An answer of the helper, in Markdown; [sources] is what it read for it.
 final class ChatAnswer extends ChatEntry {
-  const ChatAnswer(super.text, {this.sources = const [], this.cut = false});
+  const ChatAnswer(
+    super.text, {
+    this.sources = const [],
+    this.drafts = const [],
+    this.next = const [],
+    this.cut = false,
+  });
 
   final List<String> sources;
+
+  /// The documents it filled in for the person to check and save.
+  final List<HelperDraft> drafts;
+
+  /// What the person may ask next with one press.
+  final List<String> next;
 
   /// The answer stops halfway.
   final bool cut;
@@ -199,6 +217,7 @@ class HelperChat extends Notifier<HelperChatState> {
     final api = ref.read(helperApiProvider);
     final tools = _tools ??= HelperTools(ref.read(helperTransportProvider));
     final steps = <String>{}, sources = <String>{};
+    final drafts = <HelperDraft>[];
     try {
       for (var i = 0; i < mostSteps; i++) {
         if (_isFull) {
@@ -214,11 +233,11 @@ class HelperChat extends Notifier<HelperChatState> {
         if (_isOver(run)) return;
         final turn = {'role': HelperRole.helper.wire, 'turn': reply.turn};
         if (reply.end != HelperEnd.calls || reply.calls.isEmpty) {
-          return _finish(reply, turn, sources);
+          return _finish(reply, turn, sources, drafts);
         }
         for (final c in reply.calls) {
           steps.add(HelperTools.stepOf(c));
-          sources.add(HelperTools.sourceOf(c));
+          if (HelperTools.sourceOf(c) case final source?) sources.add(source);
         }
         state = HelperChatState(
           entries: state.entries,
@@ -228,7 +247,12 @@ class HelperChat extends Notifier<HelperChatState> {
         );
         final data = ref.read(helperConsentProvider).readsData;
         final results = await Future.wait([
-          for (final c in reply.calls) tools.run(c, data: data),
+          for (final c in reply.calls)
+            tools.run(
+              c,
+              data: data,
+              draft: (arguments) => _draft(arguments, tools, drafts),
+            ),
         ]);
         if (_isOver(run)) return;
         // Together: a call without its result breaks the conversation.
@@ -266,8 +290,38 @@ class HelperChat extends Notifier<HelperChatState> {
     }
   }
 
-  void _finish(HelperReply reply, JsonMap turn, Set<String> sources) {
-    if (reply.end == HelperEnd.refused || reply.text.isEmpty) {
+  /// Fills in a document for the running answer: [drafts] get it, and the model
+  /// is told what came out. A draft that corrects an earlier one (`fix`, its
+  /// number) takes its place.
+  Future<Object?> _draft(
+    JsonMap arguments,
+    HelperTools tools,
+    List<HelperDraft> drafts,
+  ) async {
+    final (:draft, :answer) = await makeDraft(arguments, (
+      api: LedgerApi(tools.reader),
+      types: () => ref.read(documentTypesProvider.future),
+      org: ref.read(activeOrganizationProvider).value?.id,
+      open: ref.read(screenContextProvider).read().object,
+    ));
+    if (draft == null) return answer;
+    final fix = arguments['fix'];
+    if (fix is int && fix >= 1 && fix <= drafts.length) {
+      drafts[fix - 1] = draft;
+      return {'draft': fix, ...asJsonMap(answer)};
+    }
+    drafts.add(draft);
+    return {'draft': drafts.length, ...asJsonMap(answer)};
+  }
+
+  void _finish(
+    HelperReply reply,
+    JsonMap turn,
+    Set<String> sources,
+    List<HelperDraft> drafts,
+  ) {
+    final silent = reply.text.isEmpty && drafts.isEmpty;
+    if (reply.end == HelperEnd.refused || silent) {
       // The conversation goes back to before the question: the model would
       // refuse it again with everything asked after it.
       final question = _messages.lastIndexWhere(
@@ -284,10 +338,13 @@ class HelperChat extends Notifier<HelperChatState> {
       );
     }
     _messages = [..._messages, turn];
+    final (:text, :next) = helperNextSteps(reply.text);
     _end(
       ChatAnswer(
-        reply.text,
+        text,
         sources: List.unmodifiable(sources),
+        drafts: List.unmodifiable(drafts),
+        next: next,
         cut: reply.end == HelperEnd.cut,
       ),
     );
@@ -384,7 +441,43 @@ class HelperNews extends Notifier<ChatEntry?> {
   void open() {
     _panels++;
     state = null;
+    _tell();
   }
 
-  void close() => _panels--;
+  void close() {
+    _panels--;
+    _tell();
+  }
+
+  /// After the frame: a panel goes away in the middle of one.
+  void _tell() => scheduleMicrotask(() {
+    if (ref.mounted) ref.read(helperOpenProvider.notifier)._set(_panels > 0);
+  });
+}
+
+/// The panel of the helper is on the screen: the helper is there and needs no
+/// other place.
+final helperOpenProvider = NotifierProvider<HelperOpen, bool>(HelperOpen.new);
+
+class HelperOpen extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void _set(bool open) => state = open;
+}
+
+/// The beginning of a question that a ready function puts into the field of the
+/// panel, for the person to say the rest; the panel takes it when it is on the
+/// screen.
+final helperBeginningProvider = NotifierProvider<HelperBeginning, String?>(
+  HelperBeginning.new,
+);
+
+class HelperBeginning extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void put(String text) => state = text;
+
+  void taken() => state = null;
 }

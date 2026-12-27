@@ -1,6 +1,7 @@
 // The helper of the program: a panel at the right edge of the window with an
 // avatar that answers questions about the program and the books, its button on
-// the top bar, and «Пояснити помилку» beside a refusal of the server.
+// the top bar, the avatar at the edge of every page, and «Пояснити помилку»
+// beside a refusal of the server.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -9,11 +10,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/modules/slot.dart';
 import '../../core/ui/ds/ds.dart';
+import '../../core/ui/page_frame/compact_window.dart';
 import '../../shell/app_shell/shell_dock_area/shell_dock_area.dart';
 import '../../shell/app_shell/shell_slots.dart';
 import '../../shell/place_actions/place_slots.dart';
 import 'helper_avatar/helper_avatar.dart';
 import 'helper_chat.dart';
+import 'helper_corner/helper_corner.dart';
+import 'helper_habits.dart';
 import 'helper_panel/helper_panel.dart';
 import 'helper_screen.dart';
 
@@ -39,6 +43,12 @@ final helperContributions = <Contribution>[
   shellTopBarAction.add(
     TopBarAction.openDock(helperDock, icon: DsIcons.question),
   ),
+  shellCorner.add(
+    ShellCorner(
+      id: 'helper',
+      build: (_) => HelperCorner(dock: helperDock.id),
+    ),
+  ),
   refusalPlace.add(
     PlaceAction(
       id: 'helper_explain',
@@ -54,10 +64,10 @@ final helperContributions = <Contribution>[
   ),
 ];
 
-/// The face on the button of the panel: it blinks now and then, thinks while an
-/// answer is on its way, and is glad of one that came with the panel closed. In
-/// the header of the panel it is a sign and lies still: the panel has the avatar
-/// itself.
+/// The face on the button of the panel: it thinks while an answer is on its way,
+/// and is glad of one that came with the panel closed. It lies still in the
+/// header of the panel, which has the avatar itself, and while the avatar is at
+/// the edge of the page: one of them moves, not two.
 class _HelperMark extends ConsumerWidget {
   const _HelperMark({required this.size});
 
@@ -70,8 +80,10 @@ class _HelperMark extends ConsumerWidget {
     }
     final thinks = ref.watch(helperChatProvider.select((c) => c.thinking));
     final news = ref.watch(helperNewsProvider);
+    final hidden = ref.watch(helperHabitsProvider.select((h) => h.hidden));
     return HelperAvatar(
       size: size,
+      still: !hidden && !CompactWindow.of(context),
       mood: thinks
           ? AvatarMood.thinking
           : switch (news) {

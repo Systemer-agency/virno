@@ -80,62 +80,10 @@ String _pageOnly(Uri location) =>
 JsonMap? _shortEnough(JsonMap? body) =>
     body == null || jsonEncode(body).length > _formLimit ? null : body;
 
-/// A question offered to the person: its short [label] and what is asked.
-typedef HelperSuggestion = ({String label, String question});
-
-/// What a person is likely to ask on [screen]: at most four. [data] offers the
-/// questions that need the figures of the base.
-List<HelperSuggestion> helperSuggestions(
-  ScreenContext screen, {
-  required bool data,
-}) {
-  HelperSuggestion plain(String text) => (label: text, question: text);
-  final error = freshError(screen);
-  final object = screen.object;
-  return [
-    if (error != null) explainError(error.message),
-    ...switch (object?.kind) {
-      ScreenObjectKind.document => [
-        plain('Як заповнити цей документ?'),
-        if (object!.posted) ...[
-          plain('Які проводки робить цей документ?'),
-          plain('Як виправити проведений документ?'),
-        ] else ...[
-          if (data) plain('Чи можна провести цей документ?'),
-          plain('Що станеться, коли його провести?'),
-        ],
-      ],
-      ScreenObjectKind.catalogItem => [
-        plain('Як заповнити цю картку?'),
-        plain('Де ці дані потім потрібні?'),
-      ],
-      ScreenObjectKind.report => [
-        plain('Як читати цей звіт?'),
-        if (data) plain('Що в цьому звіті варте уваги?'),
-        plain('Як змінити його параметри?'),
-      ],
-      null => [
-        plain('Що можна зробити на цьому екрані?'),
-        if (data) ...[
-          plain('Хто нам винен?'),
-          plain('Скільки грошей на рахунках?'),
-          plain('Які податки сплатити цього місяця?'),
-        ] else ...[
-          plain('З чого почати роботу в програмі?'),
-          plain('Як закрити місяць?'),
-        ],
-      ],
-    },
-  ].take(4).toList();
-}
-
 /// The question about a refusal: the person sees its whole text, because it
 /// goes to the model.
-HelperSuggestion explainError(String message) => (
-  label: 'Пояснити помилку',
-  question:
-      'Програма відповіла: «${message.trim()}». Чому так і що мені зробити?',
-);
+String explainError(String message) =>
+    'Програма відповіла: «${message.trim()}». Чому так і що мені зробити?';
 
 /// The question of «Пояснити помилку» beside a refusal on a form: its message
 /// and the messages of its fields that say more than it does.
@@ -145,5 +93,5 @@ String explainRefusal(RefusalPlace place) {
       if (f.message.trim().isNotEmpty && !place.message.contains(f.message))
         f.message.trim(),
   }.take(10);
-  return explainError([place.message.trim(), ...fields].join('\n')).question;
+  return explainError([place.message.trim(), ...fields].join('\n'));
 }
