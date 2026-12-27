@@ -21,7 +21,7 @@ const OPEN_ROUTER: &str = "https://openrouter.ai/api/v1";
 const OPEN_ROUTER_HOST: &str = "openrouter.ai";
 /// The model of [`OPEN_ROUTER`] without `VIRNO_HELPER_MODEL`. Another provider names its models
 /// its own way, so there the variable is required.
-const OPEN_ROUTER_MODEL: &str = "anthropic/claude-opus-5.6";
+const OPEN_ROUTER_MODEL: &str = "anthropic/claude-sonnet-5.6";
 
 /// The longest wait for one answer. The client waits longer (`longCalls` in `rpc_client.dart`), so a
 /// person learns the reason instead of a lost call.

@@ -207,7 +207,7 @@ mod tests {
         let status = start(&[(KEY, "secret-key")]).unwrap().unwrap().status();
         assert_eq!(
             status,
-            Some(json!({"provider": "openrouter.ai", "model": "anthropic/claude-opus-5.6"}))
+            Some(json!({"provider": "openrouter.ai", "model": "anthropic/claude-sonnet-5.6"}))
         );
     }
 
