@@ -48,6 +48,11 @@ jobs:
           done
           docker logs virno
           exit 1
+      - name: The licence and the notices are inside
+        run: |
+          docker cp virno:/usr/share/doc/virno "$RUNNER_TEMP/doc"
+          for f in LICENSE NOTICE THIRD-PARTY.md; do cmp "$f" "$RUNNER_TEMP/doc/$f"; done
+          diff -r LICENSES "$RUNNER_TEMP/doc/LICENSES"
       - name: The try-out starts and answers
         run: |
           docker run -d --name demo --read-only --tmpfs /tmp --entrypoint /usr/bin/virno-demo \

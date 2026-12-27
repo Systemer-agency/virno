@@ -41,6 +41,9 @@ LABEL org.opencontainers.image.source=https://github.com/Systemer-agency/virno \
 COPY --from=build /out/ledgerd /usr/bin/ledgerd
 COPY --from=build /out/virno-demo /usr/bin/virno-demo
 COPY engine/crates/engine/testdata/ua-classifiers-test.oblikdata /usr/share/virno-demo/
+# Whoever gets the image gets the licence and the notices with it (AGPL-3.0, sections 4 and 6).
+COPY LICENSE NOTICE THIRD-PARTY.md /usr/share/doc/virno/
+COPY LICENSES /usr/share/doc/virno/LICENSES
 COPY --from=build --chown=nonroot:nonroot /out/data /data
 ENV OBLIK_DATA_DIR=/data OBLIK_ADDR=0.0.0.0:8080 OBLIK_LOG_FORMAT=json
 VOLUME /data
