@@ -120,6 +120,7 @@ class PartyDocumentsPanel extends ConsumerWidget {
     final key = (party: party, org: orgId, dealFallback: dealFallback);
     final value = ref.watch(partyDocumentsProvider(key));
     final docs = value.value;
+    final recorded = ref.watch(recordedTypesProvider);
     final orgName = ref
         .watch(organizationsProvider)
         .value
@@ -193,15 +194,20 @@ class PartyDocumentsPanel extends ConsumerWidget {
                   role: ColumnRole.mark,
                   label: '',
                   title: 'Стан',
-                  value: (d) => d.status.label,
+                  value: (d) => docStatusLook(
+                    d.status,
+                    postable: !recorded.contains(d.type),
+                  ).label,
                   tooltip: (d) => docStatusLook(
                     d.status,
                     deletionMark: d.deletionMark,
+                    postable: !recorded.contains(d.type),
                   ).label,
                   id: 'status',
                   builder: (context, d) => DocStatusBadge(
                     status: d.status,
                     deletionMark: d.deletionMark,
+                    postable: !recorded.contains(d.type),
                     iconOnly: true,
                     withTooltip: false,
                   ),

@@ -66,7 +66,9 @@ use kernel::Year;
 pub enum StepStatus {
     #[value(code = "DONE", label = "Виконано")]
     Done,
-    #[value(code = "SKIPPED", label = "Без зауважень")]
+    // Neither a check that found nothing nor a step without data writes entries; which of the two
+    // it is, the closing screen, the certificate and the journal say ([`StepResult::check`]).
+    #[value(code = "SKIPPED", label = "Без проводок")]
     Skipped,
     #[value(code = "ERROR", label = "Помилка")]
     Error,
@@ -120,6 +122,11 @@ pub struct StepResult {
     /// Why a skipped step did nothing ([`ClosingStep::skip_reason`]); absent otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skip_reason: Option<String>,
+    /// The step only checks: it writes no entries and no register movements. A skipped check has
+    /// passed («Без зауважень»), while a skipped step that writes had no data in the month («Немає
+    /// даних»). Filled when the steps are read ([`super::applicability::mark`]), never stored.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub check: bool,
     /// Why the step, which does not apply to the organization, did nothing (the step's module does
     /// not apply to the organization's profile: «ФОП і єдиний податок», «виробництво»…,
     /// [`super::applicability`]). The screen and «Довідка-розрахунок закриття місяця» fold such
@@ -176,6 +183,8 @@ struct KeptStep {
     diagnostics: Vec<Diagnostic>,
     #[serde(default)]
     skip_reason: Option<String>,
+    #[serde(default)]
+    check: bool,
     #[serde(default)]
     not_applicable: Option<String>,
     ran_at: Option<String>,
@@ -745,6 +754,7 @@ fn save_row(
         .map(|mut s| {
             s.entries.clear();
             s.processors.clear();
+            s.check = false;
             s
         })
         .collect();
@@ -909,6 +919,7 @@ fn pending(step: &dyn ClosingStep) -> StepResult {
         entries: Vec::new(),
         diagnostics: Vec::new(),
         skip_reason: None,
+        check: false,
         not_applicable: None,
         ran_at: None,
         processors: Vec::new(),

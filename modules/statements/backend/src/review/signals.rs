@@ -138,6 +138,7 @@ impl SignalSource for NotApproved {
              звітності не подає",
             SUBJECTS,
         )
+        .task("Затвердити фінансову звітність")
         .place(Section::Reporting, 50)
         .visible(Visibility::legal_entity())
         .today()

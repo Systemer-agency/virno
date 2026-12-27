@@ -1008,6 +1008,8 @@ extension _DocumentActions on _DocumentFormPageState {
     final print = actions.where((a) => a.id == _Ids.print).firstOrNull;
     final reason = print?.disabledReason;
     final buttons = _buttonIds(form, actions);
+    // A new document has not been saved yet, so it does not say «Записано».
+    final postable = form.meta.postable || doc.isNew;
     // A phone: «Записати», the main «Провести» and «⋮» with the rest.
     if (DsBreakpoint.isPhone(MediaQuery.sizeOf(context).width)) {
       final phone = {
@@ -1018,6 +1020,7 @@ extension _DocumentActions on _DocumentFormPageState {
         DocStatusBadge(
           status: doc.status,
           deletionMark: doc.deletionMark,
+          postable: postable,
           prominent: true,
         ),
         const SizedBox(width: DsSpace.md),
@@ -1036,6 +1039,7 @@ extension _DocumentActions on _DocumentFormPageState {
       DocStatusBadge(
         status: doc.status,
         deletionMark: doc.deletionMark,
+        postable: postable,
         prominent: true,
       ),
       const SizedBox(width: DsSpace.md),

@@ -104,6 +104,7 @@
             {
               "code": "assets.depreciation_remarks",
               "label": "Зауваження до амортизації",
+              "task": "Переглянути зауваження до амортизації",
               "count": 0,
               "text": "",
               "severity": "INFO",

@@ -405,6 +405,25 @@ void main() {
       expect(app.documentForm, isNotShown);
     });
 
+    testWidgets('a saved document is «Записано»', (tester) async {
+      final saved = await _open(tester, _rpc(postable: false));
+      expect(saved.documentForm.status.label, 'Записано');
+    });
+
+    testWidgets('a new document is a draft until it is saved', (tester) async {
+      final app = await _open(
+        tester,
+        _rpc(postable: false),
+        location: '/documents/new/trade.sales_invoice',
+      );
+      final form = app.documentForm;
+      expect(form.status.label, 'Чернетка');
+      await form.comment.focus();
+      await form.comment.enterText('Рахунок');
+      await form.postAndStay();
+      expect(form.status.label, 'Записано');
+    });
+
     testWidgets('the main part saves and closes', (tester) async {
       final rpc = _rpc(postable: false);
       final app = await _open(tester, rpc);

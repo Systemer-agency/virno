@@ -31,6 +31,7 @@ impl SignalSource for OverdueOrders {
              а продукцію за планом випущено не всю",
             SUBJECTS,
         )
+        .task("Завершити прострочені замовлення")
         .place(SectionRef::own(SECTION), 20)
         .today()
     }

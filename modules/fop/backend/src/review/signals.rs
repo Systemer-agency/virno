@@ -54,6 +54,7 @@ fn taxes() -> DeadlineSignal {
         super::calendar::CODE,
         report("fop.tax_calendar"),
     )
+    .task("Сплатити податки й подати звіти")
     .place(Section::Reporting, 20)
     // Finding out whether a tax is paid reads the entries of the period, so this is not a light
     // signal of every refresh (`read_budget`).
@@ -75,6 +76,7 @@ impl SignalSource for IncomeLimit {
              але не довше за поточний рік (ПКУ пп. 298.2.3)",
             LIMIT_SUBJECTS,
         )
+        .task("Перевірити ліміт доходу")
         .place(Section::Reporting, 30)
         .today()
     }

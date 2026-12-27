@@ -79,6 +79,7 @@ impl SignalSource for StaleServiceWip {
              «Відшкодування не очікується»",
             SUBJECTS,
         )
+        .task("Перевірити незавершене виробництво")
         .place(Section::Closing, 50)
         .today()
         .heavy()

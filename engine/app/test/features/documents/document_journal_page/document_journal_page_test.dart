@@ -68,6 +68,31 @@ void main() {
     expect(deleted.textStyle?.decoration, TextDecoration.lineThrough);
   });
 
+  testWidgets('a document of a type that is never posted is «Записано» in the '
+      'column of the state', (tester) async {
+    final rpc = _rpc()
+      ..onValue('meta.documentTypes', [
+        for (final t in documentTypes)
+          t['code'] == 'cash.bank_receipt' ? {...t, 'postable': false} : t,
+      ])
+      ..on(
+        'doc.list',
+        (p) => {
+          'items': [
+            _rows.first,
+            {..._rows.last, 'deletionMark': false},
+          ],
+          'total': 2,
+        },
+      );
+    final app = await pumpApp(tester, rpc, location: '/documents');
+    final table = app.journal.table;
+    String state(int row) =>
+        table.cell(row, 'Стан').first(DocStatusBadgeHarness.kind).label;
+    expect(state(0), 'Проведено');
+    expect(state(1), 'Записано');
+  });
+
   testWidgets('the filters of a wide window stand in one line over the whole '
       'width of the table', (tester) async {
     final app = await pumpApp(

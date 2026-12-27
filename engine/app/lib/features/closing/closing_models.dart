@@ -34,16 +34,6 @@ extension ClosingMonthStatusView on ClosingMonthStatus {
       this == ClosingMonthStatus.needsReclose;
 }
 
-/// The name of a closing step's status.
-extension ClosingStepStatusLabel on ClosingStepStatus {
-  String get label => switch (this) {
-    ClosingStepStatus.done => 'Виконано',
-    ClosingStepStatus.skipped => 'Без зауважень',
-    ClosingStepStatus.error => 'Помилка',
-    ClosingStepStatus.pending => 'Не виконано',
-  };
-}
-
 /// The name of a step's scope from `meta.closingSteps`.
 extension ClosingStepScopeLabel on ClosingStepScope {
   String get label => switch (this) {
@@ -212,6 +202,7 @@ class ClosingStepState {
     this.movements,
     this.entries = const [],
     this.skipReason,
+    this.check = false,
     this.notApplicable,
     this.processors = const [],
   });
@@ -229,6 +220,7 @@ class ClosingStepState {
       movements: r.optInt('movements'),
       entries: [for (final e in r.mapList('entries')) ClosingEntry.fromJson(e)],
       skipReason: r.optString('skipReason'),
+      check: r.boolOr('check', false),
       notApplicable: r.optString('notApplicable'),
       processors: r.stringList('processors'),
     );
@@ -255,6 +247,32 @@ class ClosingStepState {
   /// Why a skipped step did nothing (`skipReason` of the server): «у місяці
   /// немає залишків у валюті», «перевірено: зауважень немає».
   final String? skipReason;
+
+  /// The step only checks and never writes entries (the server's `check`).
+  final bool check;
+
+  /// The step writes and had nothing to write in the month: nothing was checked,
+  /// so no check mark stands beside it.
+  bool get noData => status == ClosingStepStatus.skipped && !check;
+
+  /// What the diagnostics say when the step has none.
+  String get emptyDiagnostics => switch (status) {
+    ClosingStepStatus.pending => 'Крок ще не виконувався',
+    ClosingStepStatus.skipped when noData => skipReason ?? statusLabel,
+    ClosingStepStatus.skipped ||
+    ClosingStepStatus.done ||
+    ClosingStepStatus.error => 'Зауважень немає',
+  };
+
+  /// The state of the step in a word. A skipped check has passed; a skipped step
+  /// that writes had no data in the month: nothing was checked, so it does not
+  /// say that all is well.
+  String get statusLabel => switch (status) {
+    ClosingStepStatus.done => 'Виконано',
+    ClosingStepStatus.skipped => noData ? 'Немає даних' : 'Без зауважень',
+    ClosingStepStatus.error => 'Помилка',
+    ClosingStepStatus.pending => 'Не виконано',
+  };
 
   /// Why the step does not apply to the organization, if it does not apply and
   /// did nothing (the server's `notApplicable`: «ФОП і єдиний податок»,

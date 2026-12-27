@@ -210,7 +210,7 @@
 - [`review.check.list`](#reviewchecklist) — Перелік перевірок
 - [`review.recalculation.start`](#reviewrecalculationstart) — Перевірка з перерахунком
 - [`review.remark.get`](#reviewremarkget) — Зауваження перевірки
-- [`review.signal.list`](#reviewsignallist) — Що потребує уваги в розділі: числа робочого місця
+- [`review.signal.list`](#reviewsignallist) — Що потребує уваги в розділі чи в усіх розділах разом
 - [`rpc.discover`](#rpcdiscover) — Документ OpenRPC 1.4 збірки; чого в ньому немає — x-unpublished
 - [`settings.list`](#settingslist) — Налаштування програми: типове й поточне значення
 - [`settings.reset`](#settingsreset) — Повернення налаштуванню програми типового значення
@@ -1604,7 +1604,7 @@
 
 ```json
 {"org":"$org","period":"2026-02","diagnosticsOnly":true}
-→ {"org":"$org","period":"2026-02","label":"Лютий 2026","closed":false,"preview":true,"status":"OPEN","docId":null,"lockDate":"2026-01-31","error":"Лютий 2026 не закрито: помилка на кроці «Перевірка зарплати» — Зарплату за лютий 2026 не нараховано. Виправте причини й повторіть закриття.","steps":[{"code":"inventory.costing_check","label":"Собівартість і перевірка залишків","order":30,"scope":"EVERY_MONTH","status":"DONE","movements":0,"diagnostics":[{"severity":"INFO","code":"inventory.costing_ok","message":"Собівартість актуальна, від'ємних залишків немає"}],"ranAt":"2026-03-15T10:00:00Z"},{"co…
+→ {"org":"$org","period":"2026-02","label":"Лютий 2026","closed":false,"preview":true,"status":"OPEN","docId":null,"lockDate":"2026-01-31","error":"Лютий 2026 не закрито: помилка на кроці «Перевірка зарплати» — Зарплату за лютий 2026 не нараховано. Виправте причини й повторіть закриття.","steps":[{"code":"inventory.costing_check","label":"Собівартість і перевірка залишків","order":30,"scope":"EVERY_MONTH","status":"DONE","movements":0,"diagnostics":[{"severity":"INFO","code":"inventory.costing_ok","message":"Собівартість актуальна, від'ємних залишків немає"}],"check":true,"ranAt":"2026-03-15T10:…
 ```
 
 Помилки з випадків:
@@ -4289,16 +4289,16 @@
 
 ### review.signal.list
 
-Що потребує уваги в розділі: числа робочого місця
+Що потребує уваги в розділі чи в усіх розділах разом
 
-> Для кожного показника розділу, який бачить викликач (workspace.signals у meta.sections): скільки, сума, дата, тон, пояснення й ціль target. Непроведені документи — за робочий період; строки — на сьогодні з горизонтом «Строки панелі, днів наперед». Невдалий показник — у failed, решта на місці.
+> Для кожного показника розділу, який бачить викликач (workspace.signals у meta.sections): скільки, сума, дата, тон, що зробити (task), пояснення й ціль target. Без розділу — показники всіх розділів меню, кожен один раз: список «Що зробити» робочого столу. Непроведені документи — за робочий період; строки — на сьогодні з горизонтом «Строки панелі, днів наперед». Невдалий показник — у failed, решта на місці.
 
 вид `QUERY`; ефект `NONE`; швидкість `FAST_OR_COMPUTES`.
 
 | Параметр | Тип | Обов'язковий | Назва | LIVR |
 |---|---|---|---|---|
 | `org` | `Id` | так | Організація | `["required","uuid"]` |
-| `section` | string | так | Розділ | `["required","string",{"max_length":64}]` |
+| `section` | string |  | Розділ | `["string",{"max_length":64}]` |
 | `period` | `Period` |  | Місяць | `"period"` |
 | `signals` | [string] |  | Показники | `{"list_of":["required","string",{"max_length":100}]}` |
 | `cost` | LIGHT \| ALL |  | Які показники рахувати | `{"one_of":["LIGHT","ALL"]}` |

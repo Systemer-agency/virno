@@ -110,8 +110,9 @@ fn value(chosen: &[&MonthState], text: String, severity: Severity) -> Result<Sig
 /// the steady state the state of a closed month is its stored verdict, which takes one comparison
 /// of the change counters. A refresh that has to compute one escalates to a computation
 /// (`ReadClass::Escalating` of `cost: LIGHT`, `engine::verdict::escalation`).
-fn meta(code: &str, label: &str, explain: &str, order: u32) -> SignalMeta {
+fn meta(code: &str, label: &str, task: &str, explain: &str, order: u32) -> SignalMeta {
     SignalMeta::new(code, label, explain, SUBJECTS)
+        .task(task)
         .place(Section::Closing, order)
         .today()
 }
@@ -124,6 +125,7 @@ impl SignalSource for Unclosed {
         meta(
             UNCLOSED,
             "Незакриті місяці",
+            "Закрити місяці",
             "Місяці від початку обліку до попереднього включно, які ще не закрито, — і ті, \
              спробу закрити які зупинила помилка. Щойно завершений місяць — звичайна робота \
              ділянки; якщо не закрито й давніший, документи наступних місяців стоять на \
@@ -156,6 +158,7 @@ impl SignalSource for NeedsReclose {
         meta(
             NEEDS_RECLOSE,
             "Потребує перезакриття",
+            "Закрити змінені місяці ще раз",
             "Закриті місяці, дані яких змінилися після закриття (документи, курси, облікова \
              політика, норма законодавства): результати місяця, звітність і декларації за нього \
              вже не відповідають обліку, доки місяць не перезакрито",
@@ -185,6 +188,7 @@ impl SignalSource for Failed {
         meta(
             FAILED,
             "Закриття з помилкою",
+            "Виправити помилки закриття",
             "Місяці, остання спроба закрити які зупинилася на помилці кроку: місяць лишився \
              відкритим, причину й що виправити показує «Закриття місяця і року»",
             40,

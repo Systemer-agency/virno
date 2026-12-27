@@ -13,6 +13,7 @@ import '../../features/settings/settings_fixtures.dart';
 import '../../harness_core/harness.dart';
 import '../../support/fake_rpc.dart';
 import '../../support/fixtures.dart';
+import '../../support/fixtures_workspace.dart';
 import '../../support/test_app.dart';
 
 FakeRpc _rpc() => standardRpc()
@@ -118,10 +119,43 @@ final themeScreens = <ThemeScreen>[
 ];
 
 /// The server of the home page (the cards of the period, the closing and
-/// the VAT deadlines answer, not «не підтримується»).
-FakeRpc _homeRpc() => closingRpc()
-  ..onValue('doc.list', page([invoiceJson()]))
-  ..onValue('period.lock.get', {'org': orgId, 'lockDate': null})
-  ..onValue('vat.deadline.list', <Object?>[])
-  ..onValue('report.run', trialBalanceResult)
-  ..on('report.keyBalance.list', (p) => demoKeyBalances(p['date']));
+/// the VAT deadlines answer, not «не підтримується»), with something to do of
+/// every urgency.
+FakeRpc _homeRpc() {
+  final rpc = closingRpc()
+    ..onValue('doc.list', page([invoiceJson()]))
+    ..onValue('period.lock.get', {'org': orgId, 'lockDate': null})
+    ..onValue('vat.deadline.list', <Object?>[])
+    ..onValue('report.run', trialBalanceResult)
+    ..on('report.keyBalance.list', (p) => demoKeyBalances(p['date']));
+  fakeWorkspace(rpc);
+  fakeSignals(rpc, {
+    'payroll.salary_overdue': signalView(
+      'payroll.salary_overdue',
+      2,
+      task: 'Виплатити зарплату',
+      text: 'Найдавніший строк — 07.03.2026: зарплата за лютий 2026',
+      severity: 'ERROR',
+      amount: '66527.77',
+      date: '2026-03-07',
+      overdue: 2,
+      target: {'kind': 'REPORT', 'code': 'payroll.pay_terms'},
+    ),
+    'cash.rates_not_entered': signalView(
+      'cash.rates_not_entered',
+      1,
+      task: 'Ввести курс валюти',
+      text: 'USD — останній курс від 28.02.2026',
+      severity: 'WARNING',
+      target: {'kind': 'SETTINGS', 'tab': 'RATES'},
+    ),
+    'engine.unposted_documents': signalView(
+      'engine.unposted_documents',
+      1,
+      task: 'Провести документи',
+      text: 'Реалізації товарів і послуг — 1',
+      target: {'kind': 'DOCUMENT_JOURNAL', 'status': 'DRAFT'},
+    ),
+  });
+  return rpc;
+}

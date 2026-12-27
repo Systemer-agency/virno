@@ -113,6 +113,7 @@ impl SignalSource for ExportedWithoutReceipt {
              подає: поки квитанцію не відмічено, невідомо, чи звіт подано",
             SUBJECTS,
         )
+        .task("Отримати квитанції до звітів")
         .place(Section::Reporting, 40)
         .today()
         // The journal and the screen of all the forms are of `regforms`, which the module only

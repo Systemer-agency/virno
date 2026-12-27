@@ -90,6 +90,7 @@ impl SignalSource for TckNotices {
              п. 34)",
             MILITARY_SUBJECTS,
         )
+        .task("Повідомити ТЦК")
         .place(Section::Hr, 30)
         .today()
     }
@@ -148,6 +149,7 @@ impl SignalSource for VacationSchedule {
              відпустку за графіком не надано, а її строк минув",
             VACATION_SUBJECTS,
         )
+        .task("Повідомити працівників про відпустки")
         .place(Section::Hr, 40)
         .today()
     }
@@ -260,6 +262,7 @@ impl SignalSource for DiiaCityCompliance {
              пп. 170.14-1.5), і місяць видно до граничного строку розрахунку",
             COMPLIANCE_SUBJECTS,
         )
+        .task("Перевірити вимоги Дія Сіті")
         .place(Section::Payroll, 50)
         .visible(Visibility::flag(engine::ProfileFlag::DiiaCityResident))
         .today()

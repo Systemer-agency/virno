@@ -45,6 +45,7 @@ impl SignalSource for WaybillsWithoutAct {
              № 996-XIV ст. 9 ч. 1)",
             SUBJECTS,
         )
+        .task("Скласти акт списання ПММ")
         .place(Section::Inventory, ORDER)
         .today()
     }

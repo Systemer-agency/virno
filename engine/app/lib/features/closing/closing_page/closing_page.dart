@@ -1305,6 +1305,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
     bool phone = false,
   }) {
     final scheme = Theme.of(context).colorScheme;
+    final shown = previewedStep ?? step;
     final stepProcessors = [
       for (final p in _processors(org, step?.processors ?? const []))
         keyedAction(
@@ -1458,7 +1459,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
                             'status:diagnostics-previewed',
                             Text(
                               'Крок ще не виконувався. За попереднім '
-                              'переглядом: ${previewedStep.status.label.toLowerCase()}'
+                              'переглядом: ${previewedStep.statusLabel.toLowerCase()}'
                               '${previewedStep.entries.isEmpty ? '' : ', проводок ${previewedStep.entries.length}'}',
                               style: TextStyle(
                                 color: scheme.onSurfaceVariant,
@@ -1469,7 +1470,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
                         ),
                       _grow(
                         phone,
-                        step == null
+                        shown == null
                             ? const EmptyState(
                                 message: 'Кроки закриття не зареєстровано',
                               )
@@ -1477,18 +1478,15 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
                                 // `grid:closing.diagnostics/<p>`
                                 semanticsId: 'closing.diagnostics',
                                 shrinkWrap: phone,
-                                diagnostics:
-                                    previewedStep?.diagnostics ??
-                                    step.diagnostics,
+                                diagnostics: shown.diagnostics,
                                 period: month.period,
                                 checked:
-                                    previewedStep != null ||
-                                    step.status != ClosingStepStatus.pending,
-                                emptyText: previewedStep != null
-                                    ? 'Зауважень немає'
-                                    : step.status == ClosingStepStatus.pending
-                                    ? 'Крок ще не виконувався'
-                                    : 'Зауважень немає',
+                                    shown.status != ClosingStepStatus.pending &&
+                                    !shown.noData,
+                                emptyIcon: shown.noData
+                                    ? DsIcons.remove
+                                    : DsIcons.clock,
+                                emptyText: shown.emptyDiagnostics,
                               ),
                       ),
                     ],
