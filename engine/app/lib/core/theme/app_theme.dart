@@ -8,29 +8,34 @@ import 'theme_variant.dart';
 export 'theme_variant.dart' show AppThemeVariant;
 
 /// The `ThemeData` the application is drawn with: that of the chosen theme
-/// ([themeVariantProvider]). A layout test substitutes its own theme here
+/// ([themeVariantProvider]) and density of tables ([tableDensityProvider]). A layout test substitutes its own theme here
 /// (`theme_layout_test.dart`).
 final appThemeProvider = Provider<ThemeData>(
-  (ref) => AppTheme.of(ref.watch(themeVariantProvider)),
+  (ref) => AppTheme.of(
+    ref.watch(themeVariantProvider),
+    ref.watch(tableDensityProvider),
+  ),
 );
 
 /// Dense, data-first Material 3 theme for an accounting workstation, built
 /// from the design tokens (`core/ui/ds/tokens/ds_tokens.dart`).
 abstract final class AppTheme {
-  /// Row height used by all dense grids (lists, document tables, reports).
-  static const rowHeight = DsSize.gridRow;
-  static const headerHeight = DsSize.gridHeader;
-
   /// The font of the interface in every theme ([DsFont.text]).
   static const fontFamily = DsFont.text;
 
-  /// The theme of [variant]; the default one ([AppThemeVariant.byDefault]).
-  static ThemeData of([AppThemeVariant variant = AppThemeVariant.byDefault]) =>
-      build(variant.spec);
+  /// The theme of [variant]; the default one ([AppThemeVariant.byDefault]),
+  /// with tables of [density].
+  static ThemeData of([
+    AppThemeVariant variant = AppThemeVariant.byDefault,
+    DsDensity density = DsDensity.byDefault,
+  ]) => build(variant.spec, density);
 
   /// The `ThemeData` of the theme [spec]: every colour and radius comes from
   /// [spec]; sizes, paddings, lines and the font are tokens shared by all themes.
-  static ThemeData build(DsThemeSpec spec) {
+  static ThemeData build(
+    DsThemeSpec spec, [
+    DsDensity density = DsDensity.byDefault,
+  ]) {
     final scheme = spec.scheme;
     final colors = spec.colors;
     final shape = spec.shape;
@@ -80,7 +85,7 @@ abstract final class AppTheme {
     );
     return base.copyWith(
       textTheme: textTheme,
-      extensions: [colors, spec.tones, shape],
+      extensions: [colors, spec.tones, shape, density.grid],
       // White sheets lie on the page background.
       scaffoldBackgroundColor: colors.page,
       // The same page transition on every platform: an object's page is

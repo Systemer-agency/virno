@@ -89,12 +89,12 @@ extension _DocumentHeader on _DocumentFormPageState {
     // totals stay at the bottom of the pane, outside the scroll, so they are
     // always visible. Ins in a header field or in «Коментар» adds a row to the
     // table part shown, as Ins in the table area does.
+    // A low window keeps its height for the fields and the rows.
+    final low = CompactWindow.lowOf(context);
     final header = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        DsSpace.xl,
-        DsSpace.lg,
-        DsSpace.xl,
-        DsSpace.lg,
+      padding: EdgeInsets.symmetric(
+        horizontal: DsSpace.xl,
+        vertical: low ? DsSpace.xs : DsSpace.lg,
       ),
       child: _header(e, readOnly: readOnly, accounts, subcontoKinds),
     );
@@ -115,7 +115,10 @@ extension _DocumentHeader on _DocumentFormPageState {
         restGrows: _tablesGrow(e),
         after: postings,
         afterExtent: postingsExtent,
-        restMinHeight: DsForm.tableMinHeight,
+        restMinHeight: DsForm.tableMinHeightFor(
+          header: _tableSize.header,
+          row: _tableSize.row,
+        ),
         // A header taller than a low window scrolls above the eight rows of the
         // table parts that stay in sight. With empty or short table parts the
         // header gets more room: the count is the most rows of any table part,
@@ -134,14 +137,15 @@ extension _DocumentHeader on _DocumentFormPageState {
             ? null
             : Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DsSpace.xl),
-                child: tables,
+                child: _inTableSize(tables),
               ),
         footer: Padding(
-          padding: const EdgeInsets.fromLTRB(
+          // In a low window the divider under it gives the space below.
+          padding: EdgeInsets.fromLTRB(
             DsSpace.xl,
-            DsSpace.md,
+            low ? DsSpace.xxs : DsSpace.md,
             DsSpace.xl,
-            DsSpace.md,
+            low ? 0 : DsSpace.md,
           ),
           child: _footer(e, readOnly: readOnly),
         ),
@@ -174,8 +178,27 @@ extension _DocumentHeader on _DocumentFormPageState {
   /// labels).
   double _tablesInSight(DocumentEditor e) => DsForm.tableInSightFor(
     _mostRows(e),
-    header: _gridHeader ?? GridStyle.headerHeightOf(context, 1),
+    header: _gridHeader ?? _tableSize.header,
+    row: _tableSize.row,
   );
+
+  /// The sizes of the table parts: the chosen density, but «Щільна» in a window
+  /// too low for the rows of «Звичайна» ([DsBreakpoint.lowHeight]).
+  DsGridSize get _tableSize =>
+      CompactWindow.lowOf(context) ? DsGridSize.dense : DsGridSize.of(context);
+
+  /// [child] in the theme that gives the table parts and the postings
+  /// [_tableSize]. Always a `Theme`, so a resize keeps the state of the grids
+  /// under it.
+  Widget _inTableSize(Widget child) {
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        extensions: [...theme.extensions.values, _tableSize],
+      ),
+      child: child,
+    );
+  }
 
   /// The least height of the form above the postings panel (the first pane of
   /// its divider): two rows of fields, the table parts in sight
@@ -369,6 +392,7 @@ extension _DocumentHeader on _DocumentFormPageState {
       readOnly: model.readOnly,
     );
     final view = doc.fieldStates.viewOf(comment, doc.header);
+    final window = MediaQuery.sizeOf(context);
     final editor = DsChangedMark(
       marked: e.assistedPaths.contains('comment'),
       child: FieldEditor(
@@ -379,6 +403,7 @@ extension _DocumentHeader on _DocumentFormPageState {
         readOnly: readOnly,
         stateHint: view.hint,
         errorText: e.validationErrors.fieldMessage('comment'),
+        labelAside: CompactWindow.lowOf(context),
         onChanged: (v, _, {required commit}) {
           _noteTyping('comment', commit: commit);
           e.setComment(v?.toString() ?? '');
@@ -394,7 +419,7 @@ extension _DocumentHeader on _DocumentFormPageState {
       onExplain: (key) => _explain(FieldStates.totalPath(key)),
     );
     // A phone: the totals over «Коментар», each the whole width.
-    if (DsBreakpoint.isPhone(MediaQuery.sizeOf(context).width)) {
+    if (DsBreakpoint.isPhone(window.width)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -431,7 +456,9 @@ extension _DocumentHeader on _DocumentFormPageState {
     );
     if (totals.totals.isEmpty) return strip;
     return Padding(
-      padding: const EdgeInsets.only(top: DsSpace.md),
+      padding: EdgeInsets.only(
+        top: CompactWindow.lowOf(context) ? 0 : DsSpace.md,
+      ),
       child: strip,
     );
   }

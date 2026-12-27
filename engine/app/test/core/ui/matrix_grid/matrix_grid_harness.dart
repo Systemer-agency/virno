@@ -45,6 +45,10 @@ class MatrixGridHarness extends Harness {
   List<String> get headerTexts =>
       byKey(WidgetHarness.kind, const Key('matrix-header')).texts;
 
+  /// The height of the column headers.
+  double get headerHeight =>
+      byKey(WidgetHarness.kind, const Key('matrix-header')).size.height;
+
   /// How many matrix columns are fully visible beside the frozen parts.
   int get columnsInSight => _state.columnsInSight;
 

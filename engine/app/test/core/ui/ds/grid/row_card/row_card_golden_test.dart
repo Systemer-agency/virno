@@ -191,7 +191,8 @@ void main() {
     skip: skip,
     variant: TargetPlatformVariant.only(TargetPlatform.linux),
     (tester) async {
-      tester.view.physicalSize = WindowSize.phone;
+      // Taller than a phone, so that every kind of card is in the picture.
+      tester.view.physicalSize = Size(WindowSize.phone.width, 920);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       // Without the debug banner over the switch.

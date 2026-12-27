@@ -179,7 +179,7 @@ class _CostMappingPageState extends ConsumerState<CostMappingPage> {
               filters: Wrap(
                 spacing: DsSpace.md,
                 runSpacing: DsSpace.md,
-                crossAxisAlignment: WrapCrossAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
                   SizedBox(
                     width: DsForm.track,

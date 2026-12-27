@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart' show AccountingColors, AppTheme;
 import '../tokens/ds_colors.dart';
+import '../tokens/ds_density.dart';
 import '../tokens/ds_shape.dart';
 import '../tokens/ds_tokens.dart';
 import '../tokens/ds_tone.dart';
-import 'grid_footer/grid_footer.dart';
 
 /// The look of every grid in the client: the single source of truth for the
 /// four grid engines (`DenseTable` for lists, journals and panels;
@@ -21,17 +21,11 @@ import 'grid_footer/grid_footer.dart';
 /// `GridStyle.rowBackground` and related) come from here, so a header, a row, a
 /// selection or a totals line looks the same in every grid.
 abstract final class DsGrid {
-  /// Height of a row of every grid.
-  static const double rowHeight = DsSize.gridRow;
-
   /// The largest share of a [SimpleTable]'s width that a content-sized column
   /// (`IntrinsicColumnWidth`) may take when the table also has a flexible
   /// column. A long value then wraps instead of squeezing the flexible column
   /// (the name of an indicator) to one letter per line.
   static const double intrinsicColumnMaxShare = 0.3;
-
-  /// Height of a header row whose labels fit on one line.
-  static const double headerHeight = DsSize.gridHeader;
 
   /// Minimum width of a plain text column (`ColumnRole.text`: a comment, an
   /// organization): its share of the remaining width never squeezes it to a few
@@ -48,12 +42,6 @@ abstract final class DsGrid {
   /// Width of a mark column (`ColumnRole.mark`): one control plus the cell
   /// padding. It is also the minimum width a dragged column edge leaves.
   static const double markColumnWidth = 48;
-
-  /// Upper tier of a two-tier header: the group label over its columns.
-  static const double groupHeaderHeight = DsSize.gridRow - DsSpace.sm;
-
-  /// Height of a totals footer ([GridFooter]).
-  static const double footerHeight = DsSize.gridRow + DsSpace.xs;
 
   /// Horizontal padding of every cell, header cell and footer.
   static const double cellPaddingX = DsSpace.md;
@@ -151,11 +139,6 @@ abstract final class DsGrid {
   /// Space under the rows of a grid wider than its window for the horizontal
   /// scroll thumb, so that it covers no row.
   static const double thumbPlace = DsSpace.lg;
-
-  /// Height of a grid that shows [rows] rows under its header, plus the
-  /// footer when there is one: what `DenseTable.maxVisibleRows` lays out.
-  static double heightFor(int rows, {bool footer = false}) =>
-      headerHeight + rowHeight * rows + (footer ? footerHeight : 0);
 }
 
 /// Conditional formatting of a report cell (`ReportCellStyle` of the server):
@@ -551,10 +534,11 @@ class GridStyle {
 
   /// Height of a header row with [lines] label lines: the lines in the actual
   /// header text (its font and text scale) plus the cell padding, at least
-  /// [DsGrid.headerHeight]. It is measured rather than fixed, since a constant
+  /// [DsGridSize.header]. It is measured rather than fixed, since a constant
   /// two-line height would cut the second line of «Сума доходу, / грн» in half.
   static double headerHeightOf(BuildContext context, int lines) {
-    if (lines <= 1) return DsGrid.headerHeight;
+    final least = DsGridSize.of(context).header;
+    if (lines <= 1) return least;
     final style = DefaultTextStyle.of(context).style
         .merge(GridStyle.of(context).headerText(sorted: true));
     final painter = TextPainter(
@@ -565,7 +549,7 @@ class GridStyle {
     final line = painter.height / 2;
     painter.dispose();
     final h = (line * lines + 2 * DsGrid.headerPaddingY).ceilToDouble();
-    return h < DsGrid.headerHeight ? DsGrid.headerHeight : h;
+    return h < least ? least : h;
   }
 }
 

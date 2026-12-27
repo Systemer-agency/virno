@@ -126,7 +126,7 @@ class _HrJournalPageState extends ConsumerState<HrJournalPage> {
         toolbar: Wrap(
           spacing: DsSpace.md,
           runSpacing: DsSpace.sm,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             SizedBox(
               width: 150,

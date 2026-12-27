@@ -2,6 +2,7 @@
 // state, the totals, the employees of the selected position and the
 // commands of the title bar.
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/split_pane/split_pane.dart';
 import 'package:oblik/features/hr/staffing_page/staffing_page.dart';
@@ -41,6 +42,21 @@ class StaffingPageHarness extends Harness {
   /// The employees of the position [position].
   DenseTableHarness employeesOf(String position) =>
       byKey(DenseTableHarness.kind, ValueKey('staffing-employees-$position'));
+
+  /// Where the employees of [position] stand, in sight or not: in a low window
+  /// they are below the positions until the page scrolls.
+  Rect employeesRectOf(String position) => tester.getRect(
+    find.byKey(ValueKey('staffing-employees-$position'), skipOffstage: false),
+  );
+
+  /// Brings the employees of [position] into sight: in a low window they stand
+  /// below the positions, and the page scrolls to them.
+  Future<void> showEmployeesOf(String position) async {
+    await tester.ensureVisible(
+      find.byKey(ValueKey('staffing-employees-$position'), skipOffstage: false),
+    );
+    await settle();
+  }
 
   /// The single scroll of both tables in a low window (a phone in landscape),
   /// where there is no divider.

@@ -174,6 +174,9 @@ Map<String, String> namedArgs(String args) {
   return named;
 }
 
+/// The arguments of a `labelled` call whose name is `null`.
+final _nameless = RegExp(r'^\s*\w+\s*,\s*null\s*,');
+
 /// A value taken from the design system: `DsX…`, `const DsX…`.
 bool _fromDs(String value) => RegExp(r'^(const\s+)?Ds[A-Z]').hasMatch(value);
 
@@ -209,9 +212,19 @@ List<Violation> scan(String path, String source) {
       report(at, 'InputDecorator by hand: use DsValueField / DsReadOnlyField');
     }
   }
+  // The argument lists of `DsFieldStyle.labelled(context, name, decoration)`,
+  // which puts the name over the box, with their ends.
+  final named = [
+    for (final (_, open) in _calls(src, 'DsFieldStyle.labelled'))
+      if (!_nameless.hasMatch(_argsAt(src, open)))
+        (open, open + _argsAt(src, open).length),
+  ];
   for (final (at, open) in _calls(src, 'InputDecoration')) {
     final args = namedArgs(_argsAt(src, open));
-    if (!args.containsKey('labelText') && !args.containsKey('label')) {
+    final hasName = named.any((call) => at > call.$1 && at < call.$2);
+    if (!hasName &&
+        !args.containsKey('labelText') &&
+        !args.containsKey('label')) {
       report(
         at,
         'InputDecoration without a label is lower than the other fields: use '
@@ -286,6 +299,18 @@ void main() {
       expect(messages('InputDecoration(hintText: "a");'), [
         contains('bareDecoration'),
       ]);
+      expect(
+        messages(
+          'DsFieldStyle.labelled(context, name, InputDecoration(errorText: e));',
+        ),
+        isEmpty,
+      );
+      expect(
+        messages(
+          'DsFieldStyle.labelled(context, null, InputDecoration(errorText: e));',
+        ),
+        [contains('bareDecoration')],
+      );
       expect(messages('TextField(style: TextStyle(fontSize: 16));'), [
         contains('style'),
       ]);

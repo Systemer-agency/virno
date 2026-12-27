@@ -22,6 +22,7 @@ class DsCheckboxField extends StatelessWidget {
     this.errorText,
     this.helperText,
     this.autofocus = false,
+    this.besideFields = false,
   }) : inline = false,
        tooltip = null;
 
@@ -34,7 +35,12 @@ class DsCheckboxField extends StatelessWidget {
     this.autofocus = false,
   }) : inline = true,
        errorText = null,
-       helperText = null;
+       helperText = null,
+       besideFields = false;
+
+  /// The field stands in a row of fields with names over them: it leaves the
+  /// room of a name above its box, so the two line up.
+  final bool besideFields;
 
   /// Among buttons and texts, as wide as the label; not a field of a form.
   final bool inline;
@@ -135,7 +141,11 @@ class DsCheckboxField extends StatelessWidget {
       helperText: helperText,
       border: InputBorder.none,
       filled: false,
-      contentPadding: EdgeInsets.zero,
+      // In a row of fields the box stands beside their boxes, under the room of
+      // their names.
+      contentPadding: besideFields
+          ? EdgeInsets.only(top: DsFieldStyle.labelRoom(context))
+          : EdgeInsets.zero,
     ),
     child: SizedBox(
       height: DsSize.control,

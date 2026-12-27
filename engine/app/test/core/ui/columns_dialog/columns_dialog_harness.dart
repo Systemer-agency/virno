@@ -87,7 +87,10 @@ class ColumnsDialogHarness extends AppDialogHarness {
         '$description: немає колонки «$label». Є: ${shortList(labels)}.',
       );
     }
-    await list.cell(p, 'Показувати').click();
+    // A low window shows only part of the list: scroll to the row first.
+    final box = list.cell(p, 'Показувати');
+    await box.ensureVisible();
+    await box.click();
   }
 
   /// Whether the box of the column [label] can change (the last column

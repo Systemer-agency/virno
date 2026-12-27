@@ -314,7 +314,7 @@ class _Places extends StatelessWidget {
           role: ColumnRole.name,
           label: 'Що в ньому',
           value: (p) => p.about,
-          sample: 'Довідники, документи, проведення',
+          sample: 'Довідники, документи, проводки',
         ),
         // There is no «Вид» column: the code shows whether it is a «Модуль» or
         // a «Простір методів» (a namespace ends with `.*`), as does the «Модулі

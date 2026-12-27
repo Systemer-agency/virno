@@ -17,7 +17,7 @@ void main() {
       tester,
       SizedBox(
         width: 120,
-        height: DsGrid.rowHeight,
+        height: DsSize.gridRow,
         child: ExplainMark(
           child: TextButton(
             key: const Key('cell'),
@@ -47,7 +47,7 @@ void main() {
       tester,
       const SizedBox(
         width: 120,
-        height: DsGrid.rowHeight,
+        height: DsSize.gridRow,
         child: ExplainMark(marked: false, child: Text('510,48')),
       ),
     );
@@ -74,7 +74,7 @@ void main() {
     expect(button.field, isNull);
     expect(button.tooltip, 'Як пораховано (Shift+F1)');
     expect(button.excludedFromFocus, isTrue);
-    expect(button.size.height, lessThanOrEqualTo(DsGrid.rowHeight));
+    expect(button.size.height, lessThanOrEqualTo(DsSize.gridRow));
     expect(screen.semanticsIds, ['action:explain']);
     // The same locator finds the button as a button.
     expect(screen.byId(ButtonHarness.kind, 'action:explain').exists, isTrue);

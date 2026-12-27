@@ -334,7 +334,7 @@ class _ZImportViewState extends ConsumerState<ZImportView>
           Wrap(
             spacing: 12,
             runSpacing: 12,
-            crossAxisAlignment: WrapCrossAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.end,
             children: [
               SizedBox(
                 width: 320,

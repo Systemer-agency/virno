@@ -222,6 +222,70 @@ class _ProgramSettingsViewState extends ConsumerState<ProgramSettingsView> {
     ];
   }
 
+  /// The search and «Модуль» over the list. Beside the panel ([beside], a phone
+  /// held on its side) the two share one line: a second one would leave the
+  /// list no row.
+  Widget _filters(
+    bool beside,
+    Map<String, String> present,
+    SettingsWriteAccess access,
+  ) {
+    Widget sized(double width, Widget child) =>
+        beside ? Expanded(child: child) : SizedBox(width: width, child: child);
+    final fields = <Widget>[
+      sized(
+        280,
+        DsSearchField(
+          key: const Key('program-settings-search'),
+          controller: _search,
+          list: _table,
+          hint: 'Пошук за назвою чи кодом',
+          onChanged: (_) => setState(() {}),
+          onClear: _search.text.isEmpty ? null : () => setState(_search.clear),
+        ),
+      ),
+      sized(
+        300,
+        DsDropdownField<String?>(
+          key: const Key('program-settings-module'),
+          value: present.containsKey(_module) ? _module : null,
+          label: 'Модуль',
+          items: [
+            const DropdownMenuItem(value: null, child: Text('Усі модулі')),
+            for (final e
+                in present.entries.toList()
+                  ..sort((a, b) => a.value.compareTo(b.value)))
+              DropdownMenuItem(
+                value: e.key,
+                child: Text(e.value, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (m) => setState(() => _module = m),
+        ),
+      ),
+      if (!access.granted)
+        StatusBadge(
+          key: const Key('program-settings-read-only'),
+          tone: StatusTone.info,
+          icon: DsIcons.lock,
+          label: 'Лише перегляд',
+          tooltip: access.reason,
+        ),
+    ];
+    return beside
+        ? Row(
+            spacing: DsSpace.md,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: fields,
+          )
+        : Wrap(
+            spacing: DsSpace.md,
+            runSpacing: DsSpace.md,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: fields,
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     final org = ref.watch(activeOrgIdProvider);
@@ -276,59 +340,7 @@ class _ProgramSettingsViewState extends ConsumerState<ProgramSettingsView> {
                 rowTextStyle: (context, s) => s.changed
                     ? const TextStyle(fontWeight: DsFontWeight.strong)
                     : null,
-                filters: Wrap(
-                  spacing: DsSpace.md,
-                  runSpacing: DsSpace.md,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 280,
-                      child: DsSearchField(
-                        key: const Key('program-settings-search'),
-                        controller: _search,
-                        list: _table,
-                        hint: 'Пошук за назвою чи кодом',
-                        onChanged: (_) => setState(() {}),
-                        onClear: _search.text.isEmpty
-                            ? null
-                            : () => setState(_search.clear),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 300,
-                      child: DsDropdownField<String?>(
-                        key: const Key('program-settings-module'),
-                        value: present.containsKey(_module) ? _module : null,
-                        label: 'Модуль',
-                        items: [
-                          const DropdownMenuItem(
-                            value: null,
-                            child: Text('Усі модулі'),
-                          ),
-                          for (final e
-                              in present.entries.toList()
-                                ..sort((a, b) => a.value.compareTo(b.value)))
-                            DropdownMenuItem(
-                              value: e.key,
-                              child: Text(
-                                e.value,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged: (m) => setState(() => _module = m),
-                      ),
-                    ),
-                    if (!access.granted)
-                      StatusBadge(
-                        key: const Key('program-settings-read-only'),
-                        tone: StatusTone.info,
-                        icon: DsIcons.lock,
-                        label: 'Лише перегляд',
-                        tooltip: access.reason,
-                      ),
-                  ],
-                ),
+                filters: _filters(beside, present, access),
                 columns: [
                   GridColumn(
                     id: 'module',

@@ -10,8 +10,8 @@ import '../../../core/ui/actions/app_commands.dart';
 import '../../../core/ui/theme_picker/theme_picker.dart';
 import '../../../core/ui_prefs.dart';
 
-/// «Адміністрування → Налаштування інтерфейсу»: showing all sections and
-/// technical codes, messages about other users' changes, and side menu keys.
+/// «Адміністрування → Налаштування інтерфейсу»: the theme and the density of
+/// tables of this computer; showing all sections and technical codes, messages about other users' changes, and side menu keys.
 /// The values are stored in the database (`ui.prefs`) and in the browser.
 class InterfaceSettingsView extends ConsumerWidget {
   const InterfaceSettingsView({super.key});
@@ -21,6 +21,7 @@ class InterfaceSettingsView extends ConsumerWidget {
     final prefs = ref.watch(interfacePrefsProvider);
     final notifier = ref.read(interfacePrefsProvider.notifier);
     final variant = ref.watch(themeVariantProvider);
+    final density = ref.watch(tableDensityProvider);
     return ListView(
       padding: DsPage.body,
       children: [
@@ -43,6 +44,38 @@ class InterfaceSettingsView extends ConsumerWidget {
                       '${variant.description} Тема запам\'ятовується на '
                       'цьому комп\'ютері.',
                       key: const Key('pref-theme-description'),
+                      style: DsText.muted(context),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(),
+              Container(
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.all(DsSpace.xl),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Щільність таблиць', style: DsText.strong(context)),
+                    const SizedBox(height: DsSpace.lg),
+                    AppSegmented<DsDensity>(
+                      key: const Key('pref-density'),
+                      segments: [
+                        for (final d in DsDensity.values)
+                          AppSegment(d, d.label),
+                      ],
+                      selected: density,
+                      onChanged: (v) => unawaited(
+                        ref.read(tableDensityProvider.notifier).set(v),
+                      ),
+                    ),
+                    const SizedBox(height: DsSpace.lg),
+                    Text(
+                      'У щільній таблиці видно більше рядків, у звичайній '
+                      'їх легше читати. У низькому вікні (ноутбук) таблиці '
+                      'документа щільні завжди, щоб під шапкою лишалося '
+                      'досить рядків. Запам\'ятовується на цьому '
+                      'комп\'ютері.',
                       style: DsText.muted(context),
                     ),
                   ],

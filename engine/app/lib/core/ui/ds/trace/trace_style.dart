@@ -13,9 +13,6 @@ abstract final class DsTrace {
   /// average fit whole.
   static const int tableMaxRows = 12;
 
-  /// How far an arrow key scrolls a table.
-  static const double scrollStep = DsGrid.rowHeight;
-
   /// Side of the corner mark of an explained cell (`ExplainMark`).
   static const double mark = DsSpace.sm;
 

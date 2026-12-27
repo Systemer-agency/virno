@@ -62,4 +62,7 @@ abstract final class StoreKeys {
 
   /// Colour theme of the client (`AppThemeVariant.name`).
   static const themeVariant = 'ui.theme';
+
+  /// Density of the tables (`DsDensity.name`).
+  static const tableDensity = 'ui.density';
 }

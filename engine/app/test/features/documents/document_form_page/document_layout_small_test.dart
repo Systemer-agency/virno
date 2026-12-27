@@ -5,6 +5,7 @@
 // and gives the height to the table; the warnings never take over the form.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Key, Rect;
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
@@ -12,6 +13,7 @@ import 'package:oblik/core/ui/ds/ds.dart';
 import '../../../core/ui/form_grid/form_grid_harness.dart';
 import '../../../harness_core/harness.dart';
 import '../../../harness_core/screen_rules.dart';
+import '../../../support/app_fonts.dart';
 import '../../../support/fake_rpc.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/test_app.dart';
@@ -68,6 +70,10 @@ int _wholeRows(FormBodyHarness body) {
 }
 
 void main() {
+  // The heights of a low window are measured with the fonts of the app: the
+  // square test font doubles the width of the text and wraps the title bar.
+  setUpAll(loadAppFonts);
+
   testWidgets('1280×700: a posted document of twelve rows keeps eight of '
       'them in sight above the postings panel, which stays open', (
     tester,
@@ -83,10 +89,46 @@ void main() {
       greaterThanOrEqualTo(DsForm.tableBudgetRows),
     );
     expect(form.split.isCollapsed, isFalse);
-    // 1920×1080: all twelve
+    // 1920×1080: nearly all of them, in the roomy rows of «Звичайна» density
     tester.view.physicalSize = const Size(1920, 1080);
     await tester.pumpAndSettle();
-    expect(app.screen.shownRows('goods'), 12);
+    expect(app.screen.shownRows('goods'), greaterThanOrEqualTo(11));
+  });
+
+  testWidgets('a window lower than 800 px gives its height to the rows: dense '
+      'table parts, «Коментар» beside its box and smaller buttons over them', (
+    tester,
+  ) async {
+    final rpc = standardRpc()
+      ..onValue('doc.get', _withGoods(invoiceJson(status: 'POSTED'), 2));
+    final app = await pumpApp(tester, rpc, location: '/documents/$invoiceId');
+    final form = app.documentForm;
+    // The name of «Коментар» and its box, and the height of a title button.
+    (Rect, Rect, double) look() {
+      final parts = form.comment.layout;
+      return (
+        parts['text:Коментар']!,
+        parts.entries.firstWhere((e) => e.key.startsWith('input:')).value,
+        app.screen
+            .byKey(WidgetHarness.kind, const Key('action-unpost'))
+            .size
+            .height,
+      );
+    }
+
+    tester.view.physicalSize = const Size(1920, 1080);
+    await tester.pumpAndSettle();
+    var (name, box, button) = look();
+    expect(form.table().gridSize, DsGridSize.roomy);
+    expect(name.bottom, lessThanOrEqualTo(box.top + 0.5));
+    expect(button, DsSize.button);
+
+    tester.view.physicalSize = const Size(1280, 700);
+    await tester.pumpAndSettle();
+    (name, box, button) = look();
+    expect(form.table().gridSize, DsGridSize.dense);
+    expect(name.right, lessThanOrEqualTo(box.left));
+    expect(button, DsSize.compactButton);
   });
 
   // A document in a currency has six totals in two lines under the table. At

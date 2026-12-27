@@ -273,7 +273,7 @@ class _VatDataTableViewState extends ConsumerState<VatDataTableView> {
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.end,
                       children: [
                         AppSegmented<DataCodeKind>(
                           segments: [

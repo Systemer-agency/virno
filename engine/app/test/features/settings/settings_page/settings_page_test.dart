@@ -131,6 +131,39 @@ void main() {
       });
     }
 
+    testWidgets('«Щільність таблиць» is «Звичайна» until chosen; «Щільна» '
+        'redraws the rows at once and is kept on this computer', (
+      tester,
+    ) async {
+      final app = await pumpApp(
+        tester,
+        settingsRpc(),
+        location: '/settings?tab=interface',
+      );
+      final view = app.harness(InterfaceSettingsViewHarness.kind);
+      expect(view.density.selectedLabel, 'Звичайна');
+      expect(view.gridSize.row, DsSize.gridRow);
+      expect(view.gridSize.header, DsSize.gridHeader);
+      await view.density.select('Щільна');
+      expect(view.density.selectedLabel, 'Щільна');
+      expect(view.gridSize.row, DsSize.gridRowDense);
+      expect(view.gridSize.header, DsSize.gridHeaderDense);
+      expect(app.store.getString('ui.density'), 'dense');
+    });
+
+    testWidgets('a stored density opens the application with it; an unknown '
+        'one is «Звичайна»', (tester) async {
+      final app = await pumpApp(
+        tester,
+        settingsRpc(),
+        location: '/settings?tab=interface',
+        store: {'session.period': '2026-03', 'ui.density': 'dense'},
+      );
+      final view = app.harness(InterfaceSettingsViewHarness.kind);
+      expect(view.density.selectedLabel, 'Щільна');
+      expect(view.gridSize.row, DsSize.gridRowDense);
+    });
+
     testWidgets('showing all sections greys out the unused ones', (
       tester,
     ) async {

@@ -673,7 +673,10 @@ void main() {
 
     await list.keys.escape();
     expect(list, isNotShown);
-    // «Керування базами…» asks for the password again.
+    // «Керування базами…» asks for the password again. The message of the
+    // sign-in lies over the button until it goes away.
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
     await app.login.openBases();
     expect(ServerPasswordDialogHarness.on(app.screen), isShown);
     expect(list, isNotShown);

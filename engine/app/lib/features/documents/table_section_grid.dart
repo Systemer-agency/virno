@@ -514,15 +514,16 @@ class TableSectionGridState extends State<TableSectionGrid> {
   void _ensureVisible(int r, {bool smooth = false}) {
     if (_cards) return _revealCard(r, smooth: smooth);
     if (!_vScroll.hasClients) return;
-    final top = r * DsGrid.rowHeight;
+    final top = r * DsGridSize.of(context).row;
     final pos = _vScroll.position;
     double? to;
     if (top < pos.pixels) {
       to = top;
-    } else if (top + DsGrid.rowHeight > pos.pixels + pos.viewportDimension) {
+    } else if (top + DsGridSize.of(context).row >
+        pos.pixels + pos.viewportDimension) {
       to = math.min(
         pos.maxScrollExtent,
-        top + DsGrid.rowHeight - pos.viewportDimension,
+        top + DsGridSize.of(context).row - pos.viewportDimension,
       );
     }
     if (to == null) return;
@@ -2165,7 +2166,7 @@ class TableSectionGridState extends State<TableSectionGrid> {
 
   /// Current height of the header: its labels on one line, or two when one does
   /// not fit its column ([GridStyle.headerHeightOf]).
-  double _headerHeight = DsGrid.headerHeight;
+  double _headerHeight = DsSize.gridHeader;
 
   /// Current height of the header: one line or two.
   double get headerHeight => _headerHeight;
@@ -2232,6 +2233,10 @@ class TableSectionGridState extends State<TableSectionGrid> {
             names: {
               for (var c = 0; c < fields.length; c++)
                 if (_roleOf(c) == ColumnRole.name) c,
+            },
+            labels: {
+              for (var c = 0; c < fields.length; c++)
+                c: ?_labelWidths[columnLabel(c)],
             },
           );
           final header = GridStyle.headerHeightOf(
@@ -2303,7 +2308,7 @@ class TableSectionGridState extends State<TableSectionGrid> {
                         )
                       : ListView.builder(
                           controller: _vScroll,
-                          itemExtent: DsGrid.rowHeight,
+                          itemExtent: DsGridSize.of(context).row,
                           itemCount: rows.length,
                           itemBuilder: (context, r) => _rowWidget(
                             context,
@@ -2684,7 +2689,7 @@ class TableSectionGridState extends State<TableSectionGrid> {
       },
       child: Container(
         width: width,
-        height: DsGrid.rowHeight,
+        height: DsGridSize.of(context).row,
         decoration: BoxDecoration(
           color: marks.fill(grid),
           border: marks.border(grid),
@@ -2902,7 +2907,8 @@ class TableSectionGridState extends State<TableSectionGrid> {
       final page = _vScroll.hasClients
           ? math.max(
               1,
-              (_vScroll.position.viewportDimension / DsGrid.rowHeight).floor() -
+              (_vScroll.position.viewportDimension / DsGridSize.of(context).row)
+                      .floor() -
                   1,
             )
           : 10;

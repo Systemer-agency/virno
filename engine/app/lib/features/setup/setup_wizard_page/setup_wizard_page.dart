@@ -1137,9 +1137,9 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
     for (final p in d.parts.all) ...p.created,
   };
 
-  /// A step in one vertical scroll; its first row of fields keeps the room
-  /// of its floating labels, which a scrolled viewport would clip
-  /// ([DsForm.labelRoom]).
+  /// A step in one vertical scroll; its first row of fields keeps room over it
+  /// for the thick outline of a field with the keyboard, which a scrolled
+  /// viewport would clip ([DsForm.labelRoom]).
   static Widget _scrolled(Widget step) => SingleChildScrollView(
     padding: const EdgeInsets.only(top: DsForm.labelRoom),
     child: step,

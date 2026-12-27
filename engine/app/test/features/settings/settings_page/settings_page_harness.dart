@@ -50,6 +50,13 @@ class InterfaceSettingsViewHarness extends Harness {
   WidgetHarness pref(String name) =>
       byKey(WidgetHarness.kind, Key('pref-$name'));
 
+  /// «Щільність таблиць»: «Звичайна» and «Щільна».
+  AppSegmentedHarness get density =>
+      byKey(AppSegmentedHarness.kind, const Key('pref-density'));
+
+  /// The sizes of a grid row in the theme the application is drawn in.
+  DsGridSize get gridSize => DsGridSize.of(element);
+
   /// «Тема оформлення»: the cards of the themes.
   ThemePickerHarness get theme =>
       byKey(ThemePickerHarness.kind, const Key('pref-theme'));

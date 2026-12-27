@@ -177,7 +177,12 @@ class FieldEditor extends StatelessWidget {
     this.enumAsRadio = false,
     this.onExplain,
     this.periodPart,
+    this.labelAside = false,
   });
+
+  /// The name stands left of the box instead of over it: «Коментар» of a
+  /// document in a low window, which keeps its height for the rows.
+  final bool labelAside;
 
   final FieldMeta meta;
   final Object? value;
@@ -356,6 +361,26 @@ class FieldEditor extends StatelessWidget {
           );
     if (onExplain case final explain?) {
       field = _ExplainKeys(onExplain: explain, child: field);
+    }
+    if (labelAside) {
+      // The box says the name itself, so a screen reader hears it once.
+      field = Row(
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontWeight: DsFontWeight.strong,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: Semantics(label: label, child: field),
+          ),
+        ],
+      );
     }
     // `field:<name>` in the semantics tree, or
     // `table:<name>/<row>/field:<name>` in a row of a named `DsFieldRows`. A
@@ -604,16 +629,19 @@ InputDecoration _decoration(
       ? DsFieldInfoButton(message: hint)
       : null;
   final trailing = [?suffix, ?info, ?explain];
-  final decoration = InputDecoration(
-    labelText: e.label,
-    helperText: e.stateHint,
-    hintText: e.meta.hint,
-    errorText: error ?? e.errorText,
-    suffixIcon: switch (trailing) {
-      [] => null,
-      [final only] => only,
-      _ => Row(mainAxisSize: MainAxisSize.min, children: trailing),
-    },
+  final decoration = DsFieldStyle.labelled(
+    context,
+    e.labelAside ? null : e.label,
+    InputDecoration(
+      helperText: e.stateHint,
+      hintText: e.meta.hint,
+      errorText: error ?? e.errorText,
+      suffixIcon: switch (trailing) {
+        [] => null,
+        [final only] => only,
+        _ => Row(mainAxisSize: MainAxisSize.min, children: trailing),
+      },
+    ),
   );
   // An empty required field is highlighted even before a save asks for it (the
   // theme role `fieldRequiredEmpty`).

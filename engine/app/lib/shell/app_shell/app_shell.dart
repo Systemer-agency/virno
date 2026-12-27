@@ -1128,11 +1128,11 @@ class _RailLabel extends StatelessWidget {
 
   /// The smallest share of its size a word too long for the line is drawn
   /// at.
-  static const double minScale = 0.7;
+  static const double minScale = 0.65;
 
   /// The height of a line of a label, in its font size: two lines and the
   /// icon fit the entry.
-  static const double lineHeight = 1.05;
+  static const double lineHeight = 1;
 
   /// The margin between a label and the sides of its entry.
   static const double margin = 1;

@@ -484,7 +484,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
                   // In a phone window «Сформувати ПН за період» stays a button
                   // and the other seven go into «⋮», because as buttons they

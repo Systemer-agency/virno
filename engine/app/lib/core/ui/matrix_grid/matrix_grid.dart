@@ -20,6 +20,7 @@ import '../input_mode/finger_long_press/finger_long_press.dart';
 import '../input_mode/menu_click/menu_click.dart';
 import '../input_mode/finger_tap/finger_tap.dart';
 import '../overflow_text/overflow_text.dart';
+import '../page_frame/compact_window.dart';
 import '../pickers/pickers.dart';
 import 'matrix_cell_dialog/matrix_cell_dialog.dart';
 import 'matrix_cells.dart';
@@ -579,8 +580,8 @@ class MatrixGridState extends ConsumerState<MatrixGrid> {
 
   void _ensureVisible() {
     if (_vScroll.hasClients) {
-      final top = _row * DsGrid.rowHeight;
-      final bottom = top + DsGrid.rowHeight;
+      final top = _row * DsGridSize.of(context).row;
+      final bottom = top + DsGridSize.of(context).row;
       final p = _vScroll.position;
       if (top < p.pixels) {
         _vScroll.jumpTo(top);
@@ -606,7 +607,9 @@ class MatrixGridState extends ConsumerState<MatrixGrid> {
     if (!_vScroll.hasClients) return 10;
     return math.max(
       1,
-      (_vScroll.position.viewportDimension / DsGrid.rowHeight).floor() - 1,
+      (_vScroll.position.viewportDimension / DsGridSize.of(context).row)
+              .floor() -
+          1,
     );
   }
 
@@ -1559,7 +1562,10 @@ class MatrixGridState extends ConsumerState<MatrixGrid> {
       ),
       padding: DsPage.toolbar,
       child: SizedBox(
-        height: DsSize.control,
+        // A low window keeps its height for the rows.
+        height: CompactWindow.lowOf(context)
+            ? DsSize.compactButton
+            : DsSize.control,
         child: Row(
           children: [
             Flexible(
@@ -1659,10 +1665,24 @@ class MatrixGridState extends ConsumerState<MatrixGrid> {
     double colsWidth,
   ) {
     final scheme = Theme.of(context).colorScheme;
-    final twoLines = cols.any((c) => c.caption != null);
+    final captions = cols.any((c) => c.caption != null);
+    // A low window keeps its height for the rows: «1 пн» in one line.
+    final inLine = captions && CompactWindow.lowOf(context);
+    // A total with a long name («Вечірніх годин») still takes its two lines.
+    final names = GridStyle.headerLines(
+      context,
+      [for (final t in leading) t.label, for (final t in totals) t.label],
+      [
+        for (var i = 0; i < leading.length; i++) _leadingWidthOf(i),
+        for (var i = 0; i < totals.length; i++) _totalWidthOf(i),
+      ],
+    );
     return Container(
       key: const Key('matrix-header'),
-      height: GridStyle.headerHeightOf(context, twoLines ? 2 : 1),
+      height: GridStyle.headerHeightOf(
+        context,
+        math.max(captions && !inLine ? 2 : 1, names),
+      ),
       decoration: style.headerDecoration,
       foregroundDecoration: style.headerForeground(columns: _edges),
       child: Row(
@@ -1702,14 +1722,19 @@ class MatrixGridState extends ConsumerState<MatrixGrid> {
                       // The tooltip appears only when it says more than the
                       // header, or when the header is cut and the tooltip gives
                       // it in full. No tooltip just repeats the header.
-                      child: Column(
+                      child: Flex(
+                        direction: inLine ? Axis.horizontal : Axis.vertical,
                         mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: inLine ? DsSpace.xxs : 0,
                         children: [
-                          OverflowText(
-                            c.label,
-                            tooltip: c.tooltip,
-                            style: style.headerText().copyWith(
-                              color: c.muted ? scheme.error : null,
+                          Flexible(
+                            flex: inLine ? 1 : 0,
+                            child: OverflowText(
+                              c.label,
+                              tooltip: c.tooltip,
+                              style: style.headerText().copyWith(
+                                color: c.muted ? scheme.error : null,
+                              ),
                             ),
                           ),
                           if (c.caption case final cap?)
@@ -1776,7 +1801,7 @@ class MatrixGridState extends ConsumerState<MatrixGrid> {
       controller: _vScroll,
       child: ListView.builder(
         controller: _vScroll,
-        itemExtent: DsGrid.rowHeight,
+        itemExtent: DsGridSize.of(context).row,
         itemCount: rows.length,
         itemBuilder: (context, p) {
           final r = rows[p];
@@ -1998,7 +2023,7 @@ class MatrixGridState extends ConsumerState<MatrixGrid> {
       key: first
           ? const Key('matrix-footer')
           : Key('matrix-footer-${footer.label}'),
-      height: DsGrid.footerHeight,
+      height: DsGridSize.of(context).footer,
       decoration: style.footerDecoration,
       foregroundDecoration: style.footerForeground(columns: _footerEdges),
       child: DefaultTextStyle.merge(
