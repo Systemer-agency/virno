@@ -203,7 +203,7 @@ class _TaskRow extends StatelessWidget {
       final amount = signal.amount == null
           ? null
           : Text(
-              Fmt.amountIn(signal.amount, signal.currency),
+              Fmt.money(signal.amount, signal.currency),
               style: DsText.body(context).tabular,
             );
       final state = _state();

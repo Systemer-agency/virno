@@ -251,12 +251,23 @@ class ClosingStepState {
   /// The step only checks and never writes entries (the server's `check`).
   final bool check;
 
+  /// The step writes and had nothing to write in the month: nothing was checked,
+  /// so no check mark stands beside it.
+  bool get noData => status == ClosingStepStatus.skipped && !check;
+
+  /// What the diagnostics say when the step has none.
+  String get emptyDiagnostics => switch (status) {
+    ClosingStepStatus.pending => 'Крок ще не виконувався',
+    _ when noData => skipReason ?? statusLabel,
+    _ => 'Зауважень немає',
+  };
+
   /// The state of the step in a word. A skipped check has passed; a skipped step
   /// that writes had no data in the month: nothing was checked, so it does not
   /// say that all is well.
   String get statusLabel => switch (status) {
     ClosingStepStatus.done => 'Виконано',
-    ClosingStepStatus.skipped => check ? 'Без зауважень' : 'Немає даних',
+    ClosingStepStatus.skipped => noData ? 'Немає даних' : 'Без зауважень',
     ClosingStepStatus.error => 'Помилка',
     ClosingStepStatus.pending => 'Не виконано',
   };

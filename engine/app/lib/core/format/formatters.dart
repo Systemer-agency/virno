@@ -25,6 +25,14 @@ abstract final class Fmt {
     return text.isEmpty ? text : '$text $currency';
   }
 
+  /// [amount] with its currency, hryvnias too (`30 000,00 грн`): for an amount
+  /// that stands alone, with no heading of a column to name the currency.
+  static String money(Object? value, [String? currency]) {
+    final text = amountIn(value, currency);
+    final hryvnias = currency == null || isNationalCurrency(currency);
+    return hryvnias && text.isNotEmpty ? '$text\u00a0грн' : text;
+  }
+
   static String qty(Object? value) => _decimal(value, 3);
 
   static String price(Object? value) => _decimal(value, 4);
