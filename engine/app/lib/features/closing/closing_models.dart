@@ -258,8 +258,10 @@ class ClosingStepState {
   /// What the diagnostics say when the step has none.
   String get emptyDiagnostics => switch (status) {
     ClosingStepStatus.pending => 'Крок ще не виконувався',
-    _ when noData => skipReason ?? statusLabel,
-    _ => 'Зауважень немає',
+    ClosingStepStatus.skipped when noData => skipReason ?? statusLabel,
+    ClosingStepStatus.skipped ||
+    ClosingStepStatus.done ||
+    ClosingStepStatus.error => 'Зауважень немає',
   };
 
   /// The state of the step in a word. A skipped check has passed; a skipped step
