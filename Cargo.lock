@@ -1057,6 +1057,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "edition-billing"
+version = "0.24.1"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "chrono",
+ "clap",
+ "edition-community",
+ "engine",
+ "getrandom 0.3.4",
+ "helper",
+ "hex",
+ "kernel",
+ "ring",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "server",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "ureq",
+]
+
+[[package]]
 name = "edition-community"
 version = "0.24.1"
 dependencies = [

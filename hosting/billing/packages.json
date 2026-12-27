@@ -1,0 +1,6 @@
+[
+  {"code": "one", "name": "Один", "ours": 490, "own": 390},
+  {"code": "team", "name": "Команда", "ours": 990, "own": 790},
+  {"code": "company", "name": "Компанія", "ours": 1790, "own": 1390},
+  {"code": "group", "name": "Група", "ours": 3590, "own": 2490}
+]

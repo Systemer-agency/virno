@@ -23,8 +23,11 @@ services:
       VIRNO_HELPER_URL: ${VIRNO_HELPER_URL:-}
       VIRNO_HELPER_MODEL: ${VIRNO_HELPER_MODEL:-}
       VIRNO_HELPER_DAILY: ${VIRNO_HELPER_DAILY:-}
+      # What `pay` below writes: the databases nobody has paid for.
+      VIRNO_ACCESS_FILE: /access/access.json
     volumes:
       - data:/data
+      - access:/access:ro
       - backup_status:/backup-status:ro
     read_only: true
     tmpfs:
@@ -65,6 +68,38 @@ services:
     # the files of the program belong to its own user
     cap_add:
       - DAC_READ_SEARCH
+    security_opt:
+      - no-new-privileges:true
+
+  # The monthly payment by card (../hosting/billing/README.md). Without VIRNO_PAY_TOKEN in .env it only
+  # says that the payment is off, and no database is closed. The token is here and nowhere else: the
+  # program does not know it.
+  pay:
+    image: ghcr.io/systemer-agency/virno:${VIRNO_TAG:-latest}
+    restart: unless-stopped
+    entrypoint: ["/usr/bin/virno-pay"]
+    command: ["serve"]
+    environment:
+      VIRNO_PAY_TOKEN: ${VIRNO_PAY_TOKEN:-}
+      VIRNO_PAY_GRACE_DAYS: ${VIRNO_PAY_GRACE_DAYS:-5}
+      VIRNO_PAY_SITE: https://${VIRNO_DOMAIN:-virno.com.ua}
+      VIRNO_PAY_DATA: /pay/pay.db
+      VIRNO_ACCESS_FILE: /access/access.json
+    volumes:
+      - pay_data:/pay
+      - access:/access
+    healthcheck:
+      test: ["CMD", "/usr/bin/virno-pay", "health"]
+      interval: 30s
+      timeout: 6s
+      start_period: 30s
+      start_interval: 2s
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true
 
@@ -129,6 +164,8 @@ services:
 volumes:
   data:
   demo_data:
+  pay_data:
+  access:
   backup_status:
   backup_cache:
   caddy_data:
