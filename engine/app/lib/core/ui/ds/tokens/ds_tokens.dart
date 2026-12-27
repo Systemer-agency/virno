@@ -527,17 +527,37 @@ abstract final class DsDuration {
   /// payment checked, a month closed) or completes the logo once.
   static const check = Duration(milliseconds: 420);
 
-  /// The avatar of the assistant reading: its eyes go along one line and back
-  /// to its start. The one motion that repeats, only while the assistant works
-  /// on an answer.
-  static const avatarLine = Duration(milliseconds: 1600);
-
-  /// The avatar of the assistant closes its eyes and opens them again.
-  static const avatarBlink = Duration(milliseconds: 240);
-
   /// The avatar of the assistant changing its expression, with
   /// [DsMotion.standard].
   static const avatarMood = expand;
+
+  /// The avatar closes its eyes and opens them again.
+  static const avatarBlink = Duration(milliseconds: 240);
+
+  /// One breath of the avatar; a glance aside and a blink fall within it.
+  static const avatarBreath = Duration(milliseconds: 3200);
+
+  /// The avatar lies still after a breath, as people do, so the window rests
+  /// too.
+  static const avatarPause = Duration(milliseconds: 1400);
+
+  /// The pause when nothing has happened for a while, and between the blinks of
+  /// an avatar too small for its breath to be seen.
+  static const avatarLongPause = Duration(seconds: 7);
+
+  /// The avatar raises its hand, waves twice and puts it down: once, when its
+  /// panel opens.
+  static const avatarWave = Duration(milliseconds: 2600);
+
+  /// The avatar speaks: once, when an answer comes.
+  static const avatarTalk = Duration(milliseconds: 2200);
+
+  /// The avatar shakes its head: once, when something went wrong.
+  static const avatarShake = Duration(milliseconds: 700);
+
+  /// One turn of the ring round the avatar while the assistant works on an
+  /// answer: the one motion that repeats without a rest.
+  static const avatarWork = Duration(milliseconds: 2400);
 
   /// The «just changed» mark appearing on a row, a field or a block (after a
   /// save, after a copy): quick, so it is noticed immediately (short3).
@@ -675,6 +695,33 @@ abstract final class DsMotion {
   /// DsDuration.scroll))`.
   static Duration of(BuildContext context, Duration duration) =>
       reduced(context) ? Duration.zero : duration;
+}
+
+/// Colours of the character that is the face of the assistant
+/// (`HelperAvatar`): those of a drawing, so the character is the same person in
+/// every theme.
+abstract final class DsCharacter {
+  /// The disc behind the character: the light of the brand's icons, paler.
+  static const ground = Color(0xFFD3EAC4);
+  static const skin = Color(0xFFF1C7A3);
+  static const skinShade = Color(0xFFDDA581);
+  static const skinLine = Color(0xFFC98C68);
+  static const blush = Color(0xFFEE9A86);
+  static const lips = Color(0xFFA9503F);
+  static const mouth = Color(0xFF6E2B28);
+  static const hair = Color(0xFF3A2A22);
+  static const hairLight = Color(0xFF5A4133);
+  static const ink = Color(0xFF17201A);
+  static const white = Color(0xFFFFFFFF);
+  static const jacket = Color(0xFF22302A);
+  static const trim = Color(0xFF3F7A55);
+  static const shirtEdge = Color(0xFFD9E2D2);
+  static const pencil = Color(0xFFF2B63C);
+  static const pencilShade = Color(0xFFD9952A);
+
+  /// The badge «!» beside the face.
+  static const warning = Color(0xFFFFEFC7);
+  static const onWarning = Color(0xFF6B4300);
 }
 
 /// Colours of a paper sheet previewed on screen (report print preview): black

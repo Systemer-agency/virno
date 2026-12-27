@@ -54,19 +54,31 @@ final helperContributions = <Contribution>[
   ),
 ];
 
-/// The face on the button of the panel: it thinks while an answer is on its
-/// way, so the person sees it with the panel closed too.
+/// The face on the button of the panel: it blinks now and then, thinks while an
+/// answer is on its way, and is glad of one that came with the panel closed. In
+/// the header of the panel it is a sign and lies still: the panel has the avatar
+/// itself.
 class _HelperMark extends ConsumerWidget {
   const _HelperMark({required this.size});
 
   final double size;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => HelperAvatar(
-    size: size,
-    still: true,
-    mood: ref.watch(helperChatProvider.select((c) => c.thinking))
-        ? AvatarMood.thinking
-        : AvatarMood.calm,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (size < ShellMark.buttonSize) {
+      return HelperAvatar(size: size, still: true);
+    }
+    final thinks = ref.watch(helperChatProvider.select((c) => c.thinking));
+    final news = ref.watch(helperNewsProvider);
+    return HelperAvatar(
+      size: size,
+      mood: thinks
+          ? AvatarMood.thinking
+          : switch (news) {
+              ChatAnswer() => AvatarMood.pleased,
+              ChatFailure() => AvatarMood.concerned,
+              ChatQuestion() || null => AvatarMood.calm,
+            },
+    );
+  }
 }

@@ -356,3 +356,35 @@ class HelperChat extends Notifier<HelperChatState> {
         '${text == null ? '' : '\n${text.replaceAll('\n', ' ')}'}';
   }
 }
+
+/// What the helper said while its panel was closed, until the panel opens: the
+/// button of the panel shows it.
+final helperNewsProvider = NotifierProvider<HelperNews, ChatEntry?>(
+  HelperNews.new,
+);
+
+class HelperNews extends Notifier<ChatEntry?> {
+  /// The panels on the screen: a new one may come before the old one is gone.
+  int _panels = 0;
+
+  @override
+  ChatEntry? build() {
+    ref.listen(helperChatProvider, (before, now) {
+      final ended = (before?.thinking ?? false) && !now.thinking;
+      if (now.isEmpty || now.thinking) {
+        state = null;
+      } else if (ended && _panels == 0) {
+        state = now.last;
+      }
+    });
+    return null;
+  }
+
+  /// The panel is on the screen: what was said is seen.
+  void open() {
+    _panels++;
+    state = null;
+  }
+
+  void close() => _panels--;
+}

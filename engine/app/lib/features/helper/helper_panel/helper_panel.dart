@@ -36,15 +36,22 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
   /// The last question in the conversation: an answer is read from it.
   final _lastQuestion = GlobalKey();
 
+  late final HelperNews _news = ref.read(helperNewsProvider.notifier);
+
   @override
   void initState() {
     super.initState();
+    // Not in the middle of a build: the button on the top bar shows it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _news.open();
+    });
     _question.addListener(_changed);
     _focus.addListener(_changed);
   }
 
   @override
   void dispose() {
+    _news.close();
     _question.dispose();
     _focus.dispose();
     _scroll.dispose();
@@ -108,7 +115,7 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
       listenable: reader.changes,
       builder: (context, _) {
         final screen = reader.read();
-        final error = _news(chat, screen);
+        final error = _unanswered(chat, screen);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -161,7 +168,10 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
   }
 
   /// A refusal on the screen the conversation has not dealt with yet.
-  static ScreenCallError? _news(HelperChatState chat, ScreenContext screen) {
+  static ScreenCallError? _unanswered(
+    HelperChatState chat,
+    ScreenContext screen,
+  ) {
     if (chat.thinking) return null;
     final error = freshError(screen);
     final asked = chat.askedAt;
@@ -256,12 +266,9 @@ class _Stage extends StatelessWidget {
   /// The object on the screen the questions are about.
   final String? about;
 
-  /// Nothing is said yet: the avatar has the room.
+  /// Nothing is said yet: the avatar has the room and says hello.
   final bool large;
   final VoidCallback? onClear;
-
-  static const _largeSize = 72.0;
-  static const _smallSize = 40.0;
 
   @override
   Widget build(BuildContext context) {
@@ -277,10 +284,13 @@ class _Stage extends StatelessWidget {
       child: Row(
         children: [
           TweenAnimationBuilder(
-            tween: Tween<double>(end: large ? _largeSize : _smallSize),
+            tween: Tween<double>(
+              end: large ? HelperAvatar.large : HelperAvatar.small,
+            ),
             duration: DsMotion.of(context, DsDuration.avatarMood),
             curve: DsMotion.standard,
-            builder: (context, size, _) => HelperAvatar(size: size, mood: mood),
+            builder: (context, size, _) =>
+                HelperAvatar(size: size, mood: mood, greets: large),
           ),
           const SizedBox(width: DsSpace.lg),
           Expanded(
@@ -559,7 +569,7 @@ class _ConsentState extends State<_Consent> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const HelperAvatar(size: _Stage._largeSize),
+          const HelperAvatar(size: HelperAvatar.large, greets: true),
           const SizedBox(height: DsSpace.lg),
           Text(
             'Я помічник: пояснюю, як працює програма, і знаходжу в ній '

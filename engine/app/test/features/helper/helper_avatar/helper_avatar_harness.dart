@@ -1,5 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oblik/features/helper/helper_avatar/avatar_face.dart';
+import 'package:oblik/features/helper/helper_avatar/avatar_painter.dart';
 import 'package:oblik/features/helper/helper_avatar/helper_avatar.dart';
 
 import '../../../harness_core/harness.dart';
@@ -26,18 +28,24 @@ class HelperAvatarHarness extends Harness {
               .painter!
           as AvatarPainter;
 
-  /// How light the sheet and the face on it are, from 0 to 1.
-  double get sheetLight => _painter.sheet.computeLuminance();
-  double get faceLight => _painter.ink.computeLuminance();
+  /// The face as it is drawn now.
+  AvatarFace get face => _painter.face;
 
-  /// Remembers the drawing as it is now; the function says whether it has
-  /// changed since.
-  bool Function() watchDrawing() {
-    final before = _painter;
-    return () => _painter.shouldRepaint(before);
-  }
+  /// How light the ring round the picture is, from 0 to 1.
+  double get ringLight => _painter.ring.computeLuminance();
 
   /// Whether the avatar asks for another frame, with nothing else on the
   /// screen that moves.
   bool get isMoving => tester.binding.hasScheduledFrame;
+
+  /// The faces of the next [time], one every 50 ms.
+  Future<List<AvatarFace>> watch(Duration time) async {
+    const step = Duration(milliseconds: 50);
+    final faces = <AvatarFace>[];
+    for (var t = Duration.zero; t < time; t += step) {
+      await pump(step);
+      faces.add(face);
+    }
+    return faces;
+  }
 }
