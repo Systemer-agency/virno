@@ -8,7 +8,7 @@
 |---|---|
 | `src/pages/` | сторінки: `tsiny.html` → `/tsiny/`, `blog/crm-i-oblik.html` → `/blog/crm-i-oblik/`, `holovna.html` → `/` |
 | `src/header.html`, `src/footer.html` | шапка й підвал усіх сторінок |
-| `public/css`, `public/js`, `public/fonts`, `public/img` | стилі, скрипт, шрифти, картинки: їх змінюють просто тут |
+| `public/css`, `public/js`, `public/fonts`, `public/img` | стилі, скрипт, шрифти, картинки: їх змінюють просто тут, далі `make site` — він дописує в адресу `?v=…` за вмістом файлу |
 | `public/**/*.html`, `sitemap.xml`, `robots.txt`, `manifest.json` | **створює `make site`** — руками не змінюйте |
 
 ## Змінити сторінку
