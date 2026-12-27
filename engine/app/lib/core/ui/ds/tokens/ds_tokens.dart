@@ -38,25 +38,27 @@ abstract final class DsRadius {
   static const double bar = 1;
 
   /// A small mark: a key cap, a status label, a counter, a tooltip.
-  static const double mark = 4;
+  static const double mark = 6;
 
-  /// Buttons, fields, entries of the side panel.
-  static const double control = 6;
+  /// Buttons, fields, entries of the side panel, small tiles.
+  static const double control = 10;
 
-  /// Sheets: cards, panels.
-  static const double card = 6;
+  /// Tiles: cards, panels, tables.
+  static const double card = 16;
 
   /// Dialogs.
-  static const double dialog = 6;
+  static const double dialog = 20;
+
+  /// The sheet of the page in the frame of the side panel and the bar.
+  static const double page = 20;
 }
 
-/// Widths of a line. The form of the program is made of them: a line under every
-/// row, a line of ink above the start of a block.
+/// Widths of a line.
 abstract final class DsLine {
   /// Between rows and around a sheet.
   static const double rule = 1;
 
-  /// Above the start of a block and above its total, always ink.
+  /// Above a total, around what is chosen and around a focused field, always ink.
   static const double block = 2;
 
   /// The ring of the keyboard focus around a button.
@@ -198,6 +200,9 @@ abstract final class DsSize {
   static const double iconSm = 16;
   static const double iconMd = 18;
   static const double iconLg = 24;
+
+  /// The icon of a block, before its title.
+  static const double iconTitle = 20;
 
   /// Large pictogram of an empty state or a warning dialog.
   static const double iconXl = 32;

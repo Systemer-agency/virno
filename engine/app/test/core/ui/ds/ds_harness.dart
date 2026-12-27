@@ -63,6 +63,7 @@ export 'grid/row_card/row_card_harness.dart';
 export 'grid/simple_table/simple_table_harness.dart';
 export 'markup/marked_image/marked_image_harness.dart';
 export 'markup/markup_editor/markup_editor_harness.dart';
+export 'icons/duo_icon/duo_icon_harness.dart';
 export 'page/grid_sheet/grid_sheet_harness.dart';
 export 'page/icon_mark/icon_mark_harness.dart';
 export 'page/lift_card/lift_card_harness.dart';

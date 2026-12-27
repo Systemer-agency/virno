@@ -147,17 +147,12 @@ class TopBar extends ConsumerWidget {
     final gap = dense ? 0.0 : DsSpace.xs;
     void help() =>
         onHelp == null ? context.go(AppRoutes.helpRoot) : onHelp!.call();
-    // The line under the bar lies in its padding, so the buttons keep to the
-    // room above it.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.topBarBackground,
-        border: Border(bottom: BorderSide(color: colors.navDivider)),
-      ),
+    return ColoredBox(
+      color: colors.topBarBackground,
       child: SizedBox(
         height: DsSize.topBar,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, DsLine.rule),
+          padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
           child: DsButtonStyle.inBar(
             context,
             DsButtonStyle.onNav(

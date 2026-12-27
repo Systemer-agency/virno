@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
+import 'package:oblik/core/ui/ds/fields/field_border.dart';
 import 'package:oblik/core/ui/input_mode/input_mode.dart';
 
 import '../../../../../harness_core/harness.dart';
@@ -197,8 +198,10 @@ void main() {
     });
   });
 
-  testWidgets('the current tab is the index tab of a register: a sheet with '
-      'a line of ink on top, open at its foot', (tester) async {
+  testWidgets('the current tab is a tile with the mark of the current thing; '
+      'with the keyboard on the strip a line of ink goes round it', (
+    tester,
+  ) async {
     await _pump(
       tester,
       const AppTabController(
@@ -208,27 +211,42 @@ void main() {
     );
     final bar = ScreenHarness(tester).firstOfType<TabBar>().widgetAs<TabBar>();
     final scheme = AppTheme.of().colorScheme;
-    expect(
-      bar.indicator,
-      IndexTabDecoration(
-        sheet: scheme.surface,
-        ink: scheme.onSurface,
-        line: scheme.outlineVariant,
-      ),
+    TabTileDecoration look({bool focused = false}) => TabTileDecoration(
+      fill: scheme.secondaryContainer,
+      ink: scheme.onSurface,
+      radius: DsShape.virno.radiusControl,
+      focused: focused,
     );
-    final box = bar.indicator!.createBoxPainter();
-    const size = Size(80, AppTabBar.height);
+    expect(bar.indicator, look());
+    expect(look().hashCode, look().hashCode);
+    expect(look(), isNot(look(focused: true)));
+    void paint(Canvas canvas, Decoration of) => of.createBoxPainter().paint(
+      canvas,
+      Offset.zero,
+      const ImageConfiguration(size: Size(80, AppTabBar.height)),
+    );
+    final tile = RRect.fromRectAndRadius(
+      const Rect.fromLTRB(
+        0,
+        TabTileDecoration.inset,
+        80,
+        AppTabBar.height - TabTileDecoration.inset,
+      ),
+      Radius.circular(DsShape.virno.radiusControl),
+    );
+    final mark = DsFieldMark.at(tile.outerRect, inset: DsSpace.md);
     expect(
-      (Canvas canvas) =>
-          box.paint(canvas, Offset.zero, const ImageConfiguration(size: size)),
+      (Canvas canvas) => paint(canvas, look()),
       paints
-        ..rect(rect: Offset.zero & size, color: scheme.surface)
-        ..rect(color: scheme.outlineVariant)
-        ..rect(color: scheme.outlineVariant)
-        ..rect(
-          rect: const Rect.fromLTWH(0, 0, 80, DsLine.block),
-          color: scheme.onSurface,
-        ),
+        ..rrect(rrect: tile, color: scheme.secondaryContainer)
+        ..rrect(rrect: mark, color: scheme.onSurface),
+    );
+    expect(
+      (Canvas canvas) => paint(canvas, look(focused: true)),
+      paints
+        ..rrect(rrect: tile, color: scheme.secondaryContainer)
+        ..rrect(strokeWidth: DsLine.block, color: scheme.onSurface)
+        ..rrect(rrect: mark, color: scheme.onSurface),
     );
   });
 
@@ -442,7 +460,7 @@ void main() {
     );
 
     testWidgets('the content of the next tab is there from the first frame, '
-        'in its place; only the index tab moves, for DsDuration.tab', (
+        'in its place; only the tile of the tab moves, for DsDuration.tab', (
       tester,
     ) async {
       await _pump(tester, view());

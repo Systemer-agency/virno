@@ -561,12 +561,11 @@ class _FormsGrid extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final (j, r) in regReports(e.value).indexed) ...[
-                      if (j > 0)
-                        const Divider(
-                          height: DsLine.rule,
-                          thickness: DsLine.rule,
-                        ),
+                    for (final r in regReports(e.value)) ...[
+                      const Divider(
+                        height: DsLine.rule,
+                        thickness: DsLine.rule,
+                      ),
                       _formRow(context, r, width),
                     ],
                   ],
@@ -674,7 +673,10 @@ class _FormsGrid extends StatelessWidget {
                 ),
             ],
           );
-    final Widget line = Padding(padding: TitledCard.bodyPadding, child: about);
+    final Widget line = Padding(
+      padding: TitledCard.bodyPadding.copyWith(top: DsSpace.lg),
+      child: about,
+    );
     // `item:form:<report>`: the line of a report announces its codes, title, norm
     // and deadline.
     return KeyedSubtree(

@@ -115,9 +115,44 @@ abstract final class DsFieldStyle {
     if (decoration.errorText != null) return decoration;
     final border = DsFieldBorder(
       borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
-      borderSide: BorderSide(color: color, width: DsFieldLine.strong),
+      borderSide: BorderSide(color: color),
+      mark: color,
     );
     return decoration.copyWith(enabledBorder: border);
+  }
+
+  /// The outline of a field by its state, with the mark of a field to write in
+  /// ([writes]) or without it.
+  static InputBorder borderOf(
+    ColorScheme scheme,
+    DsColors colors,
+    DsShape shape, {
+    bool writes = true,
+  }) {
+    // A search and a field that takes no value have no mark in any state.
+    DsFieldBorder line(Color color, {Color? mark, bool focused = false}) =>
+        DsFieldBorder(
+          borderRadius: BorderRadius.circular(shape.radiusControl),
+          borderSide: BorderSide(
+            color: color,
+            width: focused ? DsFieldLine.strong : DsFieldLine.rest,
+          ),
+          mark: writes ? mark : null,
+          focused: focused,
+        );
+    return WidgetStateInputBorder.resolveWith((states) {
+      final error = states.contains(WidgetState.error);
+      if (states.contains(WidgetState.disabled)) {
+        return line(scheme.outlineVariant);
+      }
+      if (states.contains(WidgetState.focused)) {
+        final color = error ? scheme.error : colors.focusRing;
+        return line(color, mark: color, focused: true);
+      }
+      return error
+          ? line(scheme.error, mark: scheme.error)
+          : line(scheme.outlineVariant, mark: scheme.outline);
+    });
   }
 
   /// The number of lines the text under a field may take: as many as it needs.
@@ -142,12 +177,6 @@ abstract final class DsFieldStyle {
       fontSize: labelSize / DsForm.floatingLabelScale,
       height: 1,
     );
-    final radius = BorderRadius.circular(shape.radiusControl);
-    DsFieldBorder line(Color color, {double width = DsFieldLine.rest}) =>
-        DsFieldBorder(
-          borderRadius: radius,
-          borderSide: BorderSide(color: color, width: width),
-        );
     return InputDecorationThemeData(
       // A field to fill in is a clean sheet on the page; what cannot be changed
       // takes the grey of [DsFieldDecoration.readOnly].
@@ -156,23 +185,11 @@ abstract final class DsFieldStyle {
       isDense: true,
       // Density is already in the tokens: no further −8 px of «compact».
       visualDensity: VisualDensity.standard,
-      // The outline of a field says its state and nothing else: under the mouse
-      // it does not change (Material draws it black there), with the keyboard it
-      // is a thick line of ink. It is one border resolved by the state, not the five of the theme: those would also frame a field
+      // The outline and the mark of a field say its state and nothing else: under
+      // the mouse they do not change (Material draws the outline black there),
+      // with the keyboard they are ink. It is one border resolved by the state, not the five of the theme: those would also frame a field
       // that asks for no border of its own (the ends of a period).
-      border: WidgetStateInputBorder.resolveWith((states) {
-        final error = states.contains(WidgetState.error);
-        if (states.contains(WidgetState.disabled)) {
-          return line(scheme.outlineVariant);
-        }
-        if (states.contains(WidgetState.focused)) {
-          return line(
-            error ? scheme.error : colors.focusRing,
-            width: DsFieldLine.strong,
-          );
-        }
-        return line(error ? scheme.error : scheme.outline);
-      }),
+      border: borderOf(scheme, colors, shape),
       contentPadding: contentPadding,
       floatingLabelBehavior: FloatingLabelBehavior.always,
       labelStyle: WidgetStateTextStyle.resolveWith(
@@ -206,8 +223,18 @@ abstract final class DsFieldStyle {
 
 /// The look of a field that shows a value and does not take one.
 extension DsFieldDecoration on InputDecoration {
-  /// This decoration with the grey fill of a read-only field if [when]; a field
-  /// to fill in keeps the clean fill of the theme.
-  InputDecoration readOnly(BuildContext context, {bool when = true}) =>
-      when ? copyWith(fillColor: DsColors.of(context).fieldReadOnlyFill) : this;
+  /// This decoration with the grey fill of a read-only field if [when], without
+  /// the mark of a field to write in; a field to fill in keeps the clean fill of
+  /// the theme.
+  InputDecoration readOnly(BuildContext context, {bool when = true}) => when
+      ? copyWith(
+          fillColor: DsColors.of(context).fieldReadOnlyFill,
+          border: DsFieldStyle.borderOf(
+            Theme.of(context).colorScheme,
+            DsColors.of(context),
+            DsShape.of(context),
+            writes: false,
+          ),
+        )
+      : this;
 }

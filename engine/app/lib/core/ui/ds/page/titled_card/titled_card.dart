@@ -6,11 +6,9 @@ import '../../tokens/ds_tokens.dart';
 import '../lift_card/lift_card.dart';
 import '../section_title/section_title.dart';
 
-/// A sheet with a title over it: dashboard panels, settings blocks, the result of
+/// A tile with its title inside: dashboard panels, settings blocks, the result of
 /// an import, a group of a section. The title row is a [SectionTitle] with an
-/// optional icon and commands. As the heading of a page of a register, it stands
-/// on the paper, over the line of ink that starts the sheet; the [child] lies on
-/// the sheet with the [padding].
+/// optional icon and commands; the [child] lies under it with the [padding].
 ///
 /// [expandable] lets the card collapse to its title (a form of the financial
 /// statements): the title row then toggles it, by click or by Enter / Space on
@@ -71,21 +69,18 @@ class TitledCard extends StatelessWidget {
   /// target.
   final VoidCallback? onTap;
 
-  /// The room between the title and the sheet under it.
-  static const EdgeInsets titlePadding = EdgeInsets.only(bottom: DsSpace.xs);
-
-  /// Padding of the title inside a sheet that is one press ([onTap]).
-  static const EdgeInsets insideTitlePadding = EdgeInsets.fromLTRB(
+  /// Padding of the title inside the tile.
+  static const EdgeInsets titlePadding = EdgeInsets.fromLTRB(
     DsSpace.xl,
+    DsSpace.lg,
     DsSpace.lg,
     DsSpace.md,
-    0,
   );
 
-  /// Padding of the body on the sheet.
+  /// Padding of the body under the title.
   static const EdgeInsets bodyPadding = EdgeInsets.fromLTRB(
     DsSpace.xl,
-    DsSpace.lg,
+    0,
     DsSpace.xl,
     DsSpace.xl,
   );
@@ -138,31 +133,27 @@ class TitledCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: content,
       );
-    } else if (onTap != null) {
-      block = LiftCard(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(padding: insideTitlePadding, child: _title(context)),
-            Padding(padding: padding, child: child),
-          ],
-        ),
-      );
     } else {
-      block = Column(
+      final content = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(padding: titlePadding, child: _title(context)),
-          Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: Padding(padding: padding, child: child),
+          // A screen reader reads the title apart from the content; a card that is
+          // one press is read as one.
+          Semantics(
+            container: onTap == null,
+            child: Padding(padding: titlePadding, child: _title(context)),
           ),
+          Padding(padding: padding, child: child),
         ],
       );
+      block = onTap != null
+          ? LiftCard(onTap: onTap, child: content)
+          : Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: content,
+            );
     }
     return width == null ? block : SizedBox(width: width, child: block);
   }

@@ -35,8 +35,9 @@ StatusTone monthStatusTone(ClosingMonthStatus s) => switch (s) {
   ClosingMonthStatus.needsReclose => StatusTone.warning,
 };
 
-/// The twelve months of a year as cells of one register, each with its closing:
-/// a closed month carries the check mark, any other says its state in a word.
+/// The twelve months of a year, each with its closing: a closed month carries the
+/// check mark, any other says its state in a word. Every month is a small tile, the
+/// month at work the one with a line of ink round it.
 /// The parent owns keyboard handling and selection.
 class ClosingMonthGrid extends StatelessWidget {
   const ClosingMonthGrid({
@@ -56,8 +57,8 @@ class ClosingMonthGrid extends StatelessWidget {
   /// full grid.
   final bool compact;
 
-  /// Whether the keyboard is on the grid: the selected month then has a line of
-  /// ink all round.
+  /// Whether the keyboard is on the grid: the line of ink round the selected month
+  /// is then a thick one.
   final bool focused;
 
   /// The narrowest cell of the strip and of the full grid, so that «Листопад»
@@ -69,7 +70,12 @@ class ClosingMonthGrid extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth;
-      final fit = CellGrid.fitting(width, compact ? _stripCell : _cell);
+      final gap = compact ? DsSpace.xs : CellTiles.gap;
+      final fit = CellGrid.fitting(
+        width,
+        compact ? _stripCell : _cell,
+        gap: gap,
+      );
       // The columns part the year evenly: a half, a quarter, two months.
       final columns = const [
         12,
@@ -77,18 +83,32 @@ class ClosingMonthGrid extends StatelessWidget {
         4,
         3,
       ].firstWhere((c) => c <= fit, orElse: () => 2);
-      final full = CellGrid.cellWidth(width, columns) >= _fullName;
-      return CellGrid(
-        columns: columns,
+      final full = CellGrid.cellWidth(width, columns, gap: gap) >= _fullName;
+      final cells = [
+        for (final m in status.months)
+          _MonthCell(
+            month: m,
+            selected: selected == m.period,
+            focused: focused,
+            compact: compact,
+            fullName: full,
+            onTap: () => onSelect(m.period),
+          ),
+      ];
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: gap,
         children: [
-          for (final m in status.months)
-            _MonthCell(
-              month: m,
-              selected: selected == m.period,
-              focused: focused,
-              compact: compact,
-              fullName: full,
-              onTap: () => onSelect(m.period),
+          for (var r = 0; r < cells.length; r += columns)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: gap,
+                children: [
+                  for (final c in cells.skip(r).take(columns))
+                    Expanded(child: c),
+                ],
+              ),
             ),
         ],
       );
@@ -168,13 +188,15 @@ class _MonthCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final edge = BorderSide(
-      color: scheme.onSurface,
-      width: focused ? DsLine.block : 0,
-      style: focused ? BorderStyle.solid : BorderStyle.none,
-    );
+    final corners = DsShape.of(context).radiusControl;
+    final line = !selected
+        ? DsLine.rule
+        : focused
+        ? DsLine.focus
+        : DsLine.block;
     final tone = monthStatusTone(month.status);
     final errors = month.hasErrors;
+    final done = month.status.isClosed || errors;
     final name = Period.monthNames[month.period.month - 1];
     final noteText = month.note?.text ?? '';
     final tooltip =
@@ -244,20 +266,23 @@ class _MonthCell extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkCell(
             onTap: onTap,
+            radius: corners,
             child: DecoratedBox(
-              // The month at work: a thick line of ink at the foot of its cell.
+              // On a sheet a closed month is a pale tile; on the page itself every
+              // tile is a sheet.
               decoration: BoxDecoration(
-                border: selected
-                    ? Border(
-                        top: edge,
-                        left: edge,
-                        right: edge,
-                        bottom: BorderSide(
-                          color: scheme.onSurface,
-                          width: DsLine.focus,
-                        ),
-                      )
+                color: selected
+                    ? scheme.primaryContainer
+                    : !compact
+                    ? scheme.surface
+                    : done
+                    ? scheme.surfaceContainerLow
                     : null,
+                borderRadius: BorderRadius.circular(corners),
+                border: Border.all(
+                  color: selected ? scheme.onSurface : scheme.outlineVariant,
+                  width: line,
+                ),
               ),
               child: Padding(
                 padding: compact

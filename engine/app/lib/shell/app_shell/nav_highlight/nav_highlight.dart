@@ -4,9 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ds/ds.dart';
 
-/// How the selected entry of the side menu is marked: its [fill] and the
-/// [radius] of its corners at the start. The end is straight: it goes into the
-/// page.
+/// How the selected entry of the side menu is marked: a tile with its [fill] and
+/// the [radius] of its corners.
 @immutable
 class NavMark {
   const NavMark({required this.fill, required this.radius});
@@ -22,9 +21,8 @@ class NavMark {
   int get hashCode => Object.hash(fill, radius);
 }
 
-/// The entries of the side menu one under another with one mark under them: the
-/// tab of a folder behind the [selected] entry, which goes into the page. When another section opens, the
-/// mark slides from the old entry to the new one ([DsDuration.navSelect],
+/// The entries of the side menu one under another with one mark under them: a tile
+/// behind the [selected] entry. When another section opens, the mark slides from the old entry to the new one ([DsDuration.navSelect],
 /// [DsMotion.standard]), so the eye follows where the user went. It is painted,
 /// not laid out: nothing moves in the menu, and the entries take the press from
 /// the first frame. With system animations off it is in its place immediately.
@@ -265,10 +263,9 @@ class RenderNavColumn extends RenderFlex {
       _drawnMark = NavMark(fill: fill, radius: mark.radius);
       final canvas = context.canvas;
       canvas.drawRRect(
-        RRect.fromRectAndCorners(
+        RRect.fromRectAndRadius(
           rect.shift(offset),
-          topLeft: Radius.circular(mark.radius),
-          bottomLeft: Radius.circular(mark.radius),
+          Radius.circular(mark.radius),
         ),
         Paint()..color = fill,
       );
