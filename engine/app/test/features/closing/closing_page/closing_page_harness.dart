@@ -4,7 +4,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/closing/closing_page/closing_page.dart';
 import 'package:oblik/features/closing/diagnostic_view.dart';
 
@@ -159,7 +158,8 @@ class ClosingPageHarness extends Harness {
 
   /// Whether the diagnostics have the green tick of a step checked without
   /// remarks.
-  bool get diagnosticsAreClean => diagnostics.hasIcon(DsIcons.check);
+  bool get diagnosticsAreClean =>
+      diagnostics.all(CheckMarkHarness.kind).isNotEmpty;
 
   /// The selected step's diagnostics (including the empty text).
   WidgetHarness get diagnostics =>

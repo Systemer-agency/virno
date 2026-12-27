@@ -56,6 +56,7 @@ impl SignalSource for NegativeStock {
              зупиняє закриття роздробу",
             SUBJECTS,
         )
+        .task("Виправити від'ємні залишки в магазинах")
         .place(SectionRef::own(MODULE), 30)
         .visible(Visibility::all([
             Visibility::flag(engine::ProfileFlag::HasRetail),

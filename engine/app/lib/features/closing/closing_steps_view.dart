@@ -12,30 +12,34 @@ import '../../core/ui/error_view/error_view.dart';
 import 'closing_models.dart';
 import 'diagnostic_view.dart';
 
-IconData stepStatusIcon(ClosingStepStatus s) => switch (s) {
+/// The mark of the state of [s]: the check mark stands beside a step that was
+/// done and beside a check that passed, a dash beside a step that had no data.
+IconData stepStatusIcon(ClosingStepState s) => switch (s.status) {
   ClosingStepStatus.done => DsIcons.check,
-  ClosingStepStatus.skipped => DsIcons.block,
+  ClosingStepStatus.skipped => s.check ? DsIcons.check : DsIcons.remove,
   ClosingStepStatus.error => DsIcons.error,
   ClosingStepStatus.pending => DsIcons.clock,
 };
 
-StatusTone stepStatusTone(ClosingStepStatus s) => switch (s) {
+StatusTone stepStatusTone(ClosingStepState s) => switch (s.status) {
   ClosingStepStatus.done => StatusTone.success,
-  ClosingStepStatus.skipped || ClosingStepStatus.pending => StatusTone.neutral,
+  ClosingStepStatus.skipped =>
+    s.check ? StatusTone.success : StatusTone.neutral,
+  ClosingStepStatus.pending => StatusTone.neutral,
   ClosingStepStatus.error => StatusTone.error,
 };
 
-/// Status of a closing step in its grid column.
+/// The state of a closing step in its grid column.
 class StepStatusBadge extends StatelessWidget {
-  const StepStatusBadge({super.key, required this.status});
+  const StepStatusBadge({super.key, required this.step});
 
-  final ClosingStepStatus status;
+  final ClosingStepState step;
 
   @override
   Widget build(BuildContext context) => StatusBadge(
-    tone: stepStatusTone(status),
-    icon: stepStatusIcon(status),
-    label: status.label,
+    tone: stepStatusTone(step),
+    icon: stepStatusIcon(step),
+    label: step.statusLabel,
   );
 }
 
@@ -147,7 +151,7 @@ class ClosingStepsTable extends StatelessWidget {
           label: 'Статус',
           value: (s) => notApplicable.contains(s.code)
               ? notApplicableLabel
-              : s.status.label,
+              : s.statusLabel,
           builder: (context, s) => notApplicable.contains(s.code)
               ? Text(
                   notApplicableLabel,
@@ -157,7 +161,7 @@ class ClosingStepsTable extends StatelessWidget {
                     color: Theme.of(context).colorScheme.outline,
                   ),
                 )
-              : StepStatusBadge(status: s.status),
+              : StepStatusBadge(step: s),
         ),
         if (showMovements) ...[
           GridColumn(

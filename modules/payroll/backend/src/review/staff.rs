@@ -75,6 +75,7 @@ impl SignalSource for ContractTerms {
              Закону № 1667-IX)",
             CONTRACT_SUBJECTS,
         )
+        .task("Переглянути строки договорів і випробувань")
         .place(Section::Hr, 20)
         .today()
     }
@@ -162,6 +163,7 @@ impl SignalSource for ReservationCriteria {
              заброньованих (заява про анулювання — протягом десяти робочих днів, п. 9-2)",
             RESERVATION_SUBJECTS,
         )
+        .task("Перевірити критерії бронювання")
         .place(Section::Hr, 50)
         .today()
         // Builds the month's report «Контроль критеріїв бронювання» for every employee: 0,7–1,3 s

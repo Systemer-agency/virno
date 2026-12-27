@@ -299,15 +299,27 @@ fn did_nothing(s: &StepResult) -> bool {
         && s.movements == 0
 }
 
+/// Whether the registered closing step `code` only checks: it writes no entries and no register
+/// movements ([`StepResult::check`]). A step whose module is no longer in the build is not known to
+/// be a check.
+pub fn is_check(app: &App, code: &str) -> bool {
+    app.closing_steps()
+        .iter()
+        .find(|st| st.code() == code)
+        .is_some_and(|st| st.is_check())
+}
+
 /// Marks the steps of a month of `org` that do not apply to it and did nothing
 /// ([`StepResult::not_applicable`], the reason); the others lose any flag they had. Every step also
-/// gets the processors its owner declares ([`StepResult::processors`]): like the flag, they are
+/// gets the processors its owner declares ([`StepResult::processors`]) and whether it only checks
+/// ([`StepResult::check`]): like the flag, they are
 /// added when the steps are read and are never stored.
 pub fn mark(ctx: &ReadCtx<'_>, org: &Id, period: Period, steps: &mut [StepResult]) -> Result<()> {
     if steps.is_empty() {
         return Ok(());
     }
     for s in steps.iter_mut() {
+        s.check = is_check(ctx.app(), &s.code);
         // A stored step whose module is no longer in the build opens nothing.
         s.processors = ctx
             .app()
@@ -413,6 +425,7 @@ mod tests {
             entries: Vec::new(),
             diagnostics: Vec::new(),
             skip_reason: None,
+            check: false,
             not_applicable: reason.map(str::to_string),
             ran_at: None,
             processors: Vec::new(),

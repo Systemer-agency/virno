@@ -10,6 +10,7 @@ import '../../../harness_core/harness.dart';
 import '../../../support/fake_rpc.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/fixtures_auth.dart' show testServer;
+import '../../../support/fixtures_workspace.dart';
 import '../../../support/test_app.dart';
 import '../../closing/closing_fixtures.dart';
 import 'dashboard_page_harness.dart';
@@ -193,6 +194,31 @@ void main() {
       expect(unposted.bottom, lessThanOrEqualTo(900));
     },
   );
+
+  testWidgets('1440×900: what to do stands over the month, as wide as it is, '
+      'and the rest keeps its places', (tester) async {
+    final rpc = _rpc();
+    fakeWorkspace(rpc);
+    fakeSignals(rpc, {
+      'engine.unposted_documents': signalView('engine.unposted_documents', 1),
+    });
+    final app = await pumpApp(tester, rpc);
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    final dash = app.harness(DashboardPageHarness.kind);
+    final tasks = dash.tasksCard.rect;
+    final closing = dash.card('dash-closing').rect;
+    final balances = dash.balancesCard.rect;
+    expect(tasks.bottom, lessThan(closing.top));
+    expect((tasks.left, tasks.right), (closing.left, closing.right));
+    expect(closing.bottom, lessThan(balances.top));
+    expect(
+      dash.card('dash-unposted').rect.top,
+      dash.card('dash-period').rect.top,
+    );
+    // What needs an answer is on the first screen.
+    expect(closing.bottom, lessThanOrEqualTo(900));
+  });
 
   testWidgets('the organization card shows the key requisites and links to '
       'all of them', (tester) async {

@@ -124,6 +124,7 @@ fn unregistered() -> DeadlineSignal {
         super::CODE,
         deadlines_screen(),
     )
+    .task("Зареєструвати ПН і РК")
     .place(Section::Vat, 20)
     .place(Section::Sales, 40)
     .visible(vat_payer())
@@ -148,6 +149,7 @@ impl SignalSource for RegistrationSuspended {
              (ПКУ п. 120-1.1)",
             DEADLINES_SUBJECTS,
         )
+        .task("Подати пояснення до зупинених ПН")
         .place(Section::Vat, 30)
         .visible(vat_payer())
         .today()
@@ -235,6 +237,7 @@ impl SignalSource for UnconfirmedIncoming {
              втрачено, — окремим числом",
             INCOMING_SUBJECTS,
         )
+        .task("Підтвердити вхідні ПН обліковими даними")
         .place(Section::Vat, 40)
         .visible(vat_payer())
         .today()
@@ -334,6 +337,7 @@ impl SignalSource for IncomingAwaiting {
              числом",
             INCOMING_SUBJECTS,
         )
+        .task("Перевірити реєстрацію вхідних ПН")
         .place(Section::Vat, 41)
         .visible(vat_payer())
         .today()
@@ -404,6 +408,7 @@ impl SignalSource for NotDrawnUp {
              ПДВ непокритої частини",
             CONTROL_SUBJECTS,
         )
+        .task("Скласти ПН")
         .place(Section::Sales, 45)
         .visible(vat_payer())
         .today()
@@ -543,6 +548,7 @@ impl SignalSource for PurchasesWithoutInvoice {
              не враховано",
             COMPLAINT_SUBJECTS,
         )
+        .task("Отримати ПН від постачальників")
         .place(Section::Purchases, 30)
         .visible(vat_payer())
         .today()
@@ -599,6 +605,7 @@ impl SignalSource for DeclarationMismatch {
              можна вивантажити лише з підтвердженням",
             DECLARATION_SUBJECTS,
         )
+        .task("Звірити декларацію з ПДВ з обліком")
         .place(Section::Vat, 50)
         .visible(vat_payer())
         // The return of the month is rebuilt when the page opens and when the button is pressed.

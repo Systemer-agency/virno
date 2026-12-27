@@ -81,6 +81,9 @@ pub struct SignalMeta {
     pub code: String,
     /// What it counts, as the name of a tile: «Непроведені документи».
     pub label: String,
+    /// What to do about it, as a line of the list «Що зробити» on the desktop: «Виплатити
+    /// зарплату» (D16: every signal says it).
+    pub task: String,
     /// What it counts, in one or two sentences, for «ⓘ» and Shift+F1 (D15: not the label again).
     pub explain: String,
     pub(crate) places: Places,
@@ -116,6 +119,7 @@ impl SignalMeta {
         SignalMeta {
             code: code.to_string(),
             label: label.to_string(),
+            task: String::new(),
             explain: explain.to_string(),
             places: Places::Sections(Vec::new()),
             subjects: super::Subjects::Perms(subjects),
@@ -126,6 +130,13 @@ impl SignalMeta {
             owner: String::new(),
             point: None,
         }
+    }
+
+    /// What to do about what it counts, with a verb first («Виплатити зарплату»): the desktop lists
+    /// the signals of every section as tasks. `build` rejects a signal without it (D16).
+    pub fn task(mut self, task: &str) -> Self {
+        self.task = task.to_string();
+        self
     }
 
     /// Counted only in a build that declares the point `P`: for a module signal that reads what the
@@ -263,8 +274,9 @@ impl SignalValue {
 #[derive(Debug, Clone)]
 pub struct SignalScope {
     pub org: Id,
-    /// The code of the page's section.
-    pub section: String,
+    /// The code of the page's section; `None` when the core counts its documents for every section
+    /// together (the desktop).
+    pub section: Option<String>,
     pub from: NaiveDate,
     pub to: NaiveDate,
     pub today: NaiveDate,
@@ -328,6 +340,12 @@ impl DeadlineSignal {
         }
     }
 
+    /// What to do about the deadlines ([`SignalMeta::task`]).
+    pub fn task(mut self, task: &str) -> Self {
+        self.meta = self.meta.task(task);
+        self
+    }
+
     pub fn place(mut self, section: impl Into<SectionRef>, order: u32) -> Self {
         self.meta = self.meta.place(section, order);
         self
@@ -376,6 +394,7 @@ pub(crate) fn unposted_meta() -> SignalMeta {
          (рахунки на оплату) і документи з позначкою на вилучення не враховано",
         &[],
     )
+    .task("Провести документи")
     .of_any_document()
     .in_every_journal_section(UNPOSTED_ORDER)
 }

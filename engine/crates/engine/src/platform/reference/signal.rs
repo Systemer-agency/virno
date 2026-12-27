@@ -37,6 +37,7 @@ impl SignalSource for ReferenceDataMissing {
              постачається разом із програмою",
             SUBJECTS,
         )
+        .task("Завантажити довідкові дані")
         .place(Section::Main, ORDER)
         .today()
     }

@@ -81,6 +81,42 @@ void main() {
     expect(closing.diagnosticsAreClean, isFalse);
   });
 
+  testWidgets('a step that had no data says so with a dash, a check that found '
+      'nothing has the green tick', (tester) async {
+    const reason = 'У місяці немає залишків в іноземній валюті';
+    final rpc = closingRpc(
+      status: {
+        'months': [
+          monthJson(
+            '2026-03',
+            'CLOSED',
+            steps: [
+              {
+                ...stepJson('fx_revaluation', 'Переоцінка валют', 'SKIPPED'),
+                'skipReason': reason,
+              },
+              {
+                ...stepJson('period_checks', 'Контроль каси', 'SKIPPED'),
+                'check': true,
+                'skipReason': 'Перевірку виконано: зауважень немає',
+              },
+            ],
+          ),
+        ],
+      },
+    );
+    final app = await pumpApp(tester, rpc, location: '/closing');
+    final closing = app.harness(ClosingPageHarness.kind);
+    await closing.selectStep('Переоцінка валют');
+    expect(closing.diagnostics, showsText(reason));
+    expect(closing.diagnosticsAreClean, isFalse);
+    expect(closing.diagnostics.hasIcon(DsIcons.remove), isTrue);
+
+    await closing.selectStep('Контроль каси');
+    expect(closing.diagnostics, showsText('Зауважень немає'));
+    expect(closing.diagnosticsAreClean, isTrue);
+  });
+
   // The dialogs of the closing, the steps and the result of a run carry
   // identifiers, so an agent that drives the screen does not confirm
   // blindly or read the screen from snapshots.

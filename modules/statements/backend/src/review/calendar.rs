@@ -106,6 +106,7 @@ fn signal() -> DeadlineSignal {
             period: None,
         },
     )
+    .task("Подати звіти й сплатити податки")
     .place(Section::Reporting, 15)
     // Checking whether a tax is paid reads the entries of the period (`led_core_gl_entries` row by
     // row, ≈ 1,3 млн кроків VM на demo_trade), so this is not a light signal for every refresh

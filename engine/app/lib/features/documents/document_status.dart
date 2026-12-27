@@ -1,8 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/document.dart';
+import '../../core/models/meta.dart' show DocumentTypeMeta;
 import '../../core/models/server_enums.g.dart';
 import '../../core/models/server_notice.dart';
+import '../../core/providers.dart';
 import '../../core/ui/ds/ds.dart';
 
 /// Label of a document marked for deletion.
@@ -10,6 +13,20 @@ const deletionMarkLabel = 'Позначено на вилучення';
 
 /// The label of a damaged document in the journal and in «Пов'язані документи».
 const damagedLabel = 'Пошкоджено';
+
+/// The state of a saved document of a type that is never posted (an invoice to a
+/// customer, a stocktaking sheet): it waits for nothing, so it is no draft.
+const recordedLabel = 'Записано';
+
+/// The codes of the document types that are never posted (`postable: false` of
+/// `meta.documentTypes`); empty until the metadata is loaded.
+final recordedTypesProvider = Provider<Set<String>>(
+  (ref) => {
+    for (final t
+        in ref.watch(documentTypesProvider).value ?? const <DocumentTypeMeta>[])
+      if (!t.postable) t.code,
+  },
+);
 
 /// What is damaged in a document and what to do: the fields with their messages
 /// ([damaged] is the document's `damaged`).
@@ -36,15 +53,25 @@ String deletionMarkQuestion({required bool posted, String? name}) {
 
 /// How a document status looks: posted reads as done ([StatusTone.success]), a
 /// draft is neutral ([StatusTone.neutral], never red), and marked for deletion
-/// is [StatusTone.error].
-StatusLook docStatusLook(DocStatus status, {bool deletionMark = false}) =>
-    deletionMark
+/// is [StatusTone.error]. A document of a type that is never posted (not
+/// [postable], [recordedTypesProvider]) is not a draft: it is saved, and that is
+/// all there is to do with it.
+StatusLook docStatusLook(
+  DocStatus status, {
+  bool deletionMark = false,
+  bool postable = true,
+}) => deletionMark
     ? const StatusLook(StatusTone.error, DsIcons.delete, deletionMarkLabel)
     : switch (status) {
         DocStatus.posted => StatusLook(
           StatusTone.success,
           DsIcons.check,
           status.label,
+        ),
+        DocStatus.draft when !postable => const StatusLook(
+          StatusTone.neutral,
+          DsIcons.doc,
+          recordedLabel,
         ),
         DocStatus.draft => StatusLook(
           StatusTone.neutral,
@@ -61,6 +88,7 @@ class DocStatusBadge extends StatelessWidget {
     super.key,
     required this.status,
     this.deletionMark = false,
+    this.postable = true,
     this.iconOnly = false,
     this.withTooltip = true,
     this.prominent = false,
@@ -68,6 +96,9 @@ class DocStatusBadge extends StatelessWidget {
 
   final DocStatus status;
   final bool deletionMark;
+
+  /// The type of the document is posted at all ([docStatusLook]).
+  final bool postable;
   final bool iconOnly;
 
   /// The status in the document title bar: a filled label in the status tone, so
@@ -80,7 +111,11 @@ class DocStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = docStatusLook(status, deletionMark: deletionMark);
+    final look = docStatusLook(
+      status,
+      deletionMark: deletionMark,
+      postable: postable,
+    );
     if (prominent && !iconOnly) {
       return StatusPill.of(look);
     }

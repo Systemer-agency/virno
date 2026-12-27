@@ -283,6 +283,7 @@ mod tests {
                 Diagnostic::new(Severity::Warning, "cash.test_warning", "Попередження кроку"),
             ],
             skip_reason: None,
+            check: false,
             not_applicable: None,
             ran_at: None,
             processors: Vec::new(),

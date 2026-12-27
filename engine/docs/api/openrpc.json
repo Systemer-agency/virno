@@ -15735,6 +15735,7 @@
                   "movements": 0,
                   "diagnostics": [],
                   "skipReason": "Перевірку виконано: зауважень немає",
+                  "check": true,
                   "ranAt": "2026-04-30T10:00:00Z"
                 },
                 {
@@ -15746,6 +15747,7 @@
                   "movements": 0,
                   "diagnostics": [],
                   "skipReason": "Перевірку виконано: зауважень немає",
+                  "check": true,
                   "ranAt": "2026-04-30T10:00:00Z"
                 },
                 {
@@ -15837,6 +15839,7 @@
                       "message": "Собівартість актуальна, від'ємних залишків немає"
                     }
                   ],
+                  "check": true,
                   "ranAt": "2026-03-15T10:00:00Z"
                 },
                 {
@@ -15875,6 +15878,7 @@
                       }
                     }
                   ],
+                  "check": true,
                   "ranAt": "2026-03-15T10:00:00Z"
                 }
               ]
@@ -16830,6 +16834,7 @@
                       "message": "Собівартість актуальна, від'ємних залишків немає"
                     }
                   ],
+                  "check": true,
                   "ranAt": "2026-03-15T10:00:00Z"
                 },
                 {
@@ -16849,6 +16854,7 @@
                       "deadline": "2026-03-07"
                     }
                   ],
+                  "check": true,
                   "ranAt": "2026-03-15T10:00:00Z"
                 }
               ]
@@ -16890,6 +16896,7 @@
                   "movements": 0,
                   "diagnostics": [],
                   "skipReason": "Перевірку виконано: зауважень немає",
+                  "check": true,
                   "ranAt": "2026-02-28T10:00:00Z"
                 },
                 {
@@ -16901,6 +16908,7 @@
                   "movements": 0,
                   "diagnostics": [],
                   "skipReason": "Перевірку виконано: зауважень немає",
+                  "check": true,
                   "ranAt": "2026-02-28T10:00:00Z"
                 },
                 {
@@ -64757,8 +64765,8 @@
     },
     {
       "name": "review.signal.list",
-      "summary": "Що потребує уваги в розділі: числа робочого місця",
-      "description": "Для кожного показника розділу, який бачить викликач (workspace.signals у meta.sections): скільки, сума, дата, тон, пояснення й ціль target. Непроведені документи — за робочий період; строки — на сьогодні з горизонтом «Строки панелі, днів наперед». Невдалий показник — у failed, решта на місці.",
+      "summary": "Що потребує уваги в розділі чи в усіх розділах разом",
+      "description": "Для кожного показника розділу, який бачить викликач (workspace.signals у meta.sections): скільки, сума, дата, тон, що зробити (task), пояснення й ціль target. Без розділу — показники всіх розділів меню, кожен один раз: список «Що зробити» робочого столу. Непроведені документи — за робочий період; строки — на сьогодні з горизонтом «Строки панелі, днів наперед». Невдалий показник — у failed, решта на місці.",
       "tags": [
         {
           "$ref": "#/components/tags/engine"
@@ -64784,14 +64792,13 @@
         {
           "name": "section",
           "summary": "Розділ",
-          "description": "Код розділу (meta.sections)",
-          "required": true,
+          "description": "Код розділу (meta.sections); без нього — усі розділи разом",
+          "required": false,
           "schema": {
             "type": "string",
             "maxLength": 64
           },
           "x-livr": [
-            "required",
             "string",
             {
               "max_length": 64
@@ -64853,14 +64860,18 @@
         "name": "result",
         "schema": {
           "title": "ReviewSignals",
-          "description": "The signals of a section.",
+          "description": "The signals of a section, or of every section together.",
           "type": "object",
           "properties": {
             "org": {
               "$ref": "#/components/schemas/Id"
             },
             "section": {
-              "type": "string"
+              "description": "The section asked for; absent when the signals of every section are counted.",
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "period": {
               "description": "The working period (`YYYY-MM`).",
@@ -64877,7 +64888,7 @@
               "format": "int64"
             },
             "signals": {
-              "description": "In the order of the section's panel.",
+              "description": "In the order of the section's panel; for every section together, in the order of the menu.",
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/SignalView"
@@ -64893,7 +64904,6 @@
           },
           "required": [
             "org",
-            "section",
             "period",
             "today",
             "horizonDays",
@@ -65018,6 +65028,7 @@
                 {
                   "code": "assets.depreciation_remarks",
                   "label": "Зауваження до амортизації",
+                  "task": "Переглянути зауваження до амортизації",
                   "count": 0,
                   "text": "",
                   "severity": "INFO",
@@ -97664,6 +97675,10 @@
           "label": {
             "type": "string"
           },
+          "task": {
+            "description": "What to do about it («Виплатити зарплату»): the line of the list «Що зробити».",
+            "type": "string"
+          },
           "count": {
             "description": "How many. `0` means nothing is waiting, and the client shows no tile.",
             "type": "integer",
@@ -97728,6 +97743,7 @@
         "required": [
           "code",
           "label",
+          "task",
           "count",
           "text",
           "severity",
@@ -98520,6 +98536,10 @@
               "string",
               "null"
             ]
+          },
+          "check": {
+            "description": "The step only checks: it writes no entries and no register movements. A skipped check has\npassed («Без зауважень»), while a skipped step that writes had no data in the month («Немає\nданих»). Filled when the steps are read ([`super::applicability::mark`]), never stored.",
+            "type": "boolean"
           },
           "notApplicable": {
             "description": "Why the step, which does not apply to the organization, did nothing (the step's module does\nnot apply to the organization's profile: «ФОП і єдиний податок», «виробництво»…,\n[`super::applicability`]). The screen and «Довідка-розрахунок закриття місяця» fold such\nsteps into one line. Absent for a step that applies or did something. Computed when the\nsteps are read, never stored.",
@@ -112893,7 +112913,7 @@
                     "status": {
                       "x-enumLabels": {
                         "DONE": "Виконано",
-                        "SKIPPED": "Без зауважень",
+                        "SKIPPED": "Без проводок",
                         "ERROR": "Помилка",
                         "PENDING": "Не виконано"
                       },
@@ -180977,7 +180997,7 @@
       }
     ]
   },
-  "x-apiHash": "sha256:1896cf2ed77f8d88",
+  "x-apiHash": "sha256:d4fe436bd697c7a9",
   "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
   "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
 }
