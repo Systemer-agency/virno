@@ -74,6 +74,15 @@ def versioned(public, path):
     return f"/{path}?v={digest}"
 
 
+def with_versions(public, text):
+    """The page with its pictures and films at [versioned] addresses: the server lets a browser keep
+    them for a week, so a new recording under the same address would stay unseen."""
+    def address(m):
+        found = (public / m[2]).is_file()  # check_links names the page of a missing one
+        return f'{m[1]}{versioned(public, m[2])}"' if found else m[0]
+    return re.sub(rf'(\s(?:src|poster|href|content)="(?:{re.escape(SITE)})?)/(img/[^"?#]+)"', address, text)
+
+
 def render(page, header, footer, public):
     esc = html.escape
     content_id = re.search(r'<h1 id="([^"]+)"', page.body)
@@ -91,7 +100,7 @@ def render(page, header, footer, public):
         script = f'<script src="{versioned(public, "js/demo.js")}"></script>'
     kind = "article" if page.name.startswith("blog/") else "website"
     title, description = esc(page.title), esc(page.description)
-    return f"""<!DOCTYPE html>
+    return with_versions(public, f"""<!DOCTYPE html>
 {GENERATED}
 <html lang="uk"><head><meta charset="utf-8"><title>{title}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00A046">
@@ -105,7 +114,7 @@ def render(page, header, footer, public):
 <main id="{page.name.replace("/", "-")}">{page.body}</main>
 {footer.strip()}
 <script src="{versioned(public, "js/site.js")}"></script>{script}</body></html>
-"""
+""")
 
 
 def check_links(files, public):
