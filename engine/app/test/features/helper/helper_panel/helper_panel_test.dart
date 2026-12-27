@@ -89,7 +89,11 @@ void main() {
     expect(panel.words, 'Відповідь готова');
     expect(panel.mood, AvatarMood.pleased);
     expect(panel.question.text, isEmpty);
+    expect(panel.sendButton.isEnabled, isFalse);
     expect(panel.links, ['довідку']);
+    // The next question may be sent as the first one.
+    await panel.question.write('А про банк?');
+    expect(panel.sendButton.isEnabled, isTrue);
 
     await panel.copyButton.tap();
     expect(copied.single, contains('Відкрийте довідку'));

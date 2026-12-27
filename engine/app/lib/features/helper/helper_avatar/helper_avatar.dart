@@ -247,6 +247,10 @@ class AvatarPainter extends CustomPainter {
   static const _line = 2.25;
   static const _fold = 6.0;
 
+  /// The other corners are eased, as those of the tiles of the page.
+  static const _corner = 3.0;
+  static const _eased = Radius.circular(_corner);
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / _grid);
@@ -255,11 +259,14 @@ class AvatarPainter extends CustomPainter {
     canvas
       ..drawPath(
         Path()
-          ..moveTo(3, 1)
+          ..moveTo(3, 1 + _corner)
+          ..arcToPoint(const Offset(3 + _corner, 1), radius: _eased)
           ..lineTo(21 - _fold, 1)
           ..lineTo(21, 1 + _fold)
-          ..lineTo(21, 23)
-          ..lineTo(3, 23)
+          ..lineTo(21, 23 - _corner)
+          ..arcToPoint(const Offset(21 - _corner, 23), radius: _eased)
+          ..lineTo(3 + _corner, 23)
+          ..arcToPoint(const Offset(3, 23 - _corner), radius: _eased)
           ..close(),
         fill,
       )
