@@ -46,6 +46,9 @@ COPY --from=build /out/ledgerd /usr/bin/ledgerd
 COPY --from=build /out/virno-demo /usr/bin/virno-demo
 COPY --from=build /out/virno-pay /usr/bin/virno-pay
 COPY engine/crates/engine/testdata/ua-classifiers-test.oblikdata /usr/share/virno-demo/
+# Whoever gets the image gets the licence and the notices with it (AGPL-3.0, sections 4 and 6).
+COPY LICENSE NOTICE THIRD-PARTY.md /usr/share/doc/virno/
+COPY LICENSES /usr/share/doc/virno/LICENSES
 COPY --from=build --chown=nonroot:nonroot /out/data /data
 # the volumes of virno-pay take their owner from here
 COPY --from=build --chown=nonroot:nonroot /out/pay /pay

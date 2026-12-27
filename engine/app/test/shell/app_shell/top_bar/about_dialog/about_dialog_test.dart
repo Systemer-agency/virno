@@ -4,7 +4,8 @@
 // a bug report. A build for download checks for new versions (the server does,
 // `server.updateCheck.get`): «Нові версії» says what it found, links the page
 // of a newer release, and holds the switch of the check; any other build checks
-// nothing. Every build links its source («Код програми»).
+// nothing. Every build names the authors and the licence and links its source
+// («Код програми») and the text of the licence.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/community_links.dart';
 import 'package:oblik/features/program_updates/updates_api.dart';
@@ -188,6 +189,42 @@ void main() {
       expect(opener.opened, [sourceCodeUrl]);
     }
     expect(sourceCodeUrl, 'https://github.com/Systemer-agency/virno');
+  });
+
+  testWidgets('the authors of the original and of the changes, the licence, no '
+      'warranty', (tester) async {
+    final opener = FakeUrlOpener();
+    await pumpApp(
+      tester,
+      _rpc(releasesUrl: false),
+      overrides: [opener.override],
+    );
+    final dialog = await about(tester);
+    for (final part in [
+      '© 2026 автори chekchek (оригінальна програма)',
+      '© 2026 автори virno (зміни)',
+      'змінена версія chekchek Community Edition',
+      'AGPL-3.0',
+      'Жодних гарантій немає',
+    ]) {
+      expect(dialog.rights.value, contains(part));
+    }
+    await dialog.license.tap();
+    expect(opener.opened, ['$sourceCodeUrl/blob/main/LICENSE']);
+  });
+
+  testWidgets('the links are in the ink of the page, not of the dark bar the '
+      'dialog is opened from', (tester) async {
+    await pumpApp(tester, _rpc());
+    final dialog = await about(tester);
+    // The dialog is a white sheet.
+    for (final link in [dialog.source, dialog.license, dialog.releasesButton]) {
+      expect(
+        link.foregroundColor!.computeLuminance(),
+        lessThan(0.2),
+        reason: link.label,
+      );
+    }
   });
 
   testWidgets('the latest version, a failed check, the check switched off', (

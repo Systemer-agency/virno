@@ -254,6 +254,7 @@ abstract final class DsButtonStyle {
   static Widget onNav({required Widget child, bool atStart = false}) => Builder(
     builder: (context) {
       final ink = DsColors.of(context).navForeground;
+      final page = belowNav(context) ?? TextButtonTheme.of(context);
       return TextButtonTheme(
         data: TextButtonThemeData(
           style: ButtonStyle(
@@ -270,10 +271,16 @@ abstract final class DsButtonStyle {
                 : null,
           ).merge(TextButtonTheme.of(context).style),
         ),
-        child: child,
+        child: _NavGround(page: page, child: child),
       );
     },
   );
+
+  /// The text buttons of the page around the [onNav] that [context] is in;
+  /// `null` outside one. A dialog opened from the bar has a ground of its own,
+  /// where the ink of the bar would not be seen.
+  static TextButtonThemeData? belowNav(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_NavGround>()?.page;
 
   /// The ring of a focused button on the ground of the side panel or of the bar.
   static WidgetStateProperty<BorderSide> _panelRing(Color ink) =>
@@ -429,4 +436,15 @@ abstract final class DsButtonStyle {
           foregroundColor: scheme.error,
         ).copyWith(overlayColor: DsHover.overlay(scheme.error)),
       };
+}
+
+/// Keeps the text buttons of the page for what leaves the ground of the bar
+/// ([DsButtonStyle.belowNav]).
+class _NavGround extends InheritedWidget {
+  const _NavGround({required this.page, required super.child});
+
+  final TextButtonThemeData page;
+
+  @override
+  bool updateShouldNotify(_NavGround old) => page != old.page;
 }

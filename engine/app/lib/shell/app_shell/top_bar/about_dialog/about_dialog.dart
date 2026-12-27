@@ -4,8 +4,8 @@
 /// whether a newer version is out (with a link to its page), that this one is
 /// the latest, or that the check failed. It also holds the on/off switch of the
 /// check. Other builds do not check: the user opens «Нові версії» (if the build
-/// names the page) and downloads manually. «Код програми» at the end is the one
-/// place of the program that leads to its source.
+/// names the page) and downloads manually. At the end: whose the program is, its
+/// licence and its source.
 library;
 
 import 'dart:async';
@@ -259,18 +259,33 @@ class AboutProgramDialog extends ConsumerWidget {
             const SizedBox(height: DsSpace.lg),
             Text('Модулі: ${info.modules.map((m) => m.label).join(', ')}'),
           ],
-          // Every user of the program can get its source, also over the network
-          // (AGPL-3.0, section 13): any build has this link.
-          const SizedBox(height: DsSpace.md),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: const Key('about-source'),
-              onPressed: () =>
-                  unawaited(_openLink(context, ref, sourceCodeUrl)),
-              icon: const Icon(DsIcons.open),
-              label: const Text('Код програми'),
-            ),
+          // The legal notices of the program (AGPL-3.0, section 5d), and its
+          // source for every user, also over the network (section 13): any
+          // build has them.
+          const SizedBox(height: DsSpace.lg),
+          Text(
+            programRightsText,
+            key: const Key('about-rights'),
+            style: DsText.captionMuted(context),
+          ),
+          const SizedBox(height: DsSpace.xs),
+          Wrap(
+            spacing: DsSpace.sm,
+            children: [
+              TextButton.icon(
+                key: const Key('about-source'),
+                onPressed: () =>
+                    unawaited(_openLink(context, ref, sourceCodeUrl)),
+                icon: const Icon(DsIcons.open),
+                label: const Text('Код програми'),
+              ),
+              TextButton.icon(
+                key: const Key('about-license'),
+                onPressed: () => unawaited(_openLink(context, ref, licenseUrl)),
+                icon: const Icon(DsIcons.open),
+                label: const Text('Текст ліцензії'),
+              ),
+            ],
           ),
         ],
       ),

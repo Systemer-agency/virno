@@ -50,6 +50,13 @@ class AboutProgramDialogHarness extends Harness {
   /// «Код програми»: the source of the program.
   ButtonHarness get source => button(const Key('about-source'));
 
+  /// «Текст ліцензії»: the licence of the program.
+  ButtonHarness get license => button(const Key('about-license'));
+
+  /// Whose the program is and on what terms it is given.
+  WidgetHarness get rights =>
+      byKey(WidgetHarness.kind, const Key('about-rights'));
+
   bool get hasUpdates => has(ProgramUpdatesSectionHarness.kind);
 }
 
