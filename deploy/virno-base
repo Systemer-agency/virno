@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Creates databases for clients on this server: one each, with its first user, an address to log in
+# at and a password to begin with (deploy/README.md, «Керування базами»). The same as «Створити
+# базу…» of the program, for several at once.
+#
+# The password of the program's administrator is read from the running container and never shown,
+# not even among the arguments of a process.
+set -euo pipefail
+
+usage() {
+  cat >&2 <<'TEXT'
+Створити бази (назва бази та ім'я її адміністратора, пар може бути кілька):
+  sudo ./virno-base add "ТОВ «Приклад»" "Олена Приклад" "ФОП Зразок" "Ігор Зразок"
+Показати бази сервера:
+  sudo ./virno-base list
+TEXT
+  exit 2
+}
+
+# The JSON string of $1.
+json() {
+  local s="${1//\\/\\\\}"
+  printf '"%s"' "${s//\"/\\\"}"
+}
+
+# $1 as a part of an address.
+encoded() {
+  local LC_ALL=C s="$1" i c
+  for ((i = 0; i < ${#s}; i++)); do
+    c="${s:i:1}"
+    case "$c" in
+      [a-zA-Z0-9._~-]) printf '%s' "$c" ;;
+      *) printf '%%%02X' "'$c" ;;
+    esac
+  done
+}
+
+# The setting $1 of the running program.
+setting() {
+  docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$container" |
+    sed -n "s/^$1=//p"
+}
+
+# Calls the method $1 with the other params $2 (each followed by a comma); the answer is on one line.
+call() {
+  printf '{"jsonrpc":"2.0","id":1,"method":"%s","params":{%s"serverPassword":%s}}' \
+    "$1" "${2:-}" "$admin" |
+    curl -sS --max-time 120 -H 'Content-Type: application/json' --data-binary @- "$site/rpc" |
+    tr -d '\r\n'
+}
+
+# The text of the error in the answer $1; empty without one.
+failure() {
+  [[ "$1" == *'"error"'* ]] || return 0
+  sed -E 's/.*"message": ?"(([^"\\]|\\.)*)".*/\1/; s/\\(["\\])/\1/g' <<< "$1"
+}
+
+command="${1:-}"
+[[ "$command" == add || "$command" == list ]] || usage
+shift
+if [[ "$command" == add ]] && (($# == 0 || $# % 2 == 1)); then usage; fi
+if [[ "$*" == *[[:cntrl:]]* ]]; then
+  echo "virno-base: у назві чи імені є недрукований символ" >&2
+  exit 1
+fi
+
+cd "$(dirname "$(readlink -f "$0")")"
+container="$(docker compose ps -q virno)"
+if [[ -z "$container" ]]; then
+  echo "virno-base: програму не запущено — docker compose up -d" >&2
+  exit 1
+fi
+admin="$(json "$(setting OBLIK_SERVER_ADMIN_PASSWORD)")"
+site="$(setting OBLIK_ALLOW_ORIGINS)"
+site="${site%%,*}"
+
+if [[ "$command" == list ]]; then
+  answer="$(call infobase.listAll)"
+  error="$(failure "$answer")"
+  if [[ -n "$error" ]]; then
+    echo "virno-base: $error" >&2
+    exit 1
+  fi
+  grep -oE '"name": ?"([^"\\]|\\.)*"' <<< "$answer" | sed -E 's/^"name": ?"//; s/"$//; s/\\(["\\])/\1/g'
+  exit 0
+fi
+
+failed=0
+while (($# > 0)); do
+  base="$1" user="$2"
+  shift 2
+  password="$(openssl rand -hex 10)"
+  answer="$(call infobase.create "\"name\":$(json "$base"),\"template\":\"empty\",\"firstUser\":{\"name\":$(json "$user"),\"password\":\"$password\"},")" ||
+    answer='{"error":{"message":"сервер не відповідає"}}'
+  error="$(failure "$answer")"
+  if [[ -n "$error" || "$answer" != *'"id"'* ]]; then
+    echo "✗ $base: ${error:-незрозуміла відповідь сервера}" >&2
+    failed=1
+    continue
+  fi
+  cat <<TEXT
+✓ $base
+  Вхід:   $site/login#/login?name=$(encoded "$base")
+  Ім'я:   $user
+  Пароль: $password
+
+TEXT
+done
+if ((failed == 0)); then
+  echo "Паролі показано один раз. Надішліть пароль окремо від посилання; після входу його змінюють"
+  echo "в «Адміністрування → Користувачі»."
+fi
+exit "$failed"
