@@ -15,7 +15,7 @@ import 'month_sentence.dart';
 // --- the working month and its year ------------------------------------------
 
 /// The year under «Що зробити»: how the working month stands, in one sentence, and
-/// under it the year as a strip of a register, where every closed month has its
+/// under it the year as a strip of small tiles, where every closed month has its
 /// check mark. A month of the strip opens its closing.
 class DashboardClosingCard extends ConsumerWidget {
   const DashboardClosingCard({
@@ -44,6 +44,7 @@ class DashboardClosingCard extends ConsumerWidget {
     return TitledCard(
       key: const Key('dash-closing'),
       title: 'Закриття ${period.year} року',
+      icon: DsIcons.calendarOk,
       padding: EdgeInsets.zero,
       actions: [
         keyedAction(
@@ -65,12 +66,19 @@ class DashboardClosingCard extends ConsumerWidget {
               sentence: MonthSentence.of(s.month(period), unposted: unposted),
               child: _summary(context, s),
             ),
-            const Divider(height: DsLine.rule, thickness: DsLine.rule),
-            ClosingMonthGrid(
-              status: s,
-              selected: period,
-              compact: true,
-              onSelect: (p) => context.go(closingLocation(period: p)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                DsSpace.xl,
+                0,
+                DsSpace.xl,
+                DsSpace.xl,
+              ),
+              child: ClosingMonthGrid(
+                status: s,
+                selected: period,
+                compact: true,
+                onSelect: (p) => context.go(closingLocation(period: p)),
+              ),
             ),
           ],
         ),

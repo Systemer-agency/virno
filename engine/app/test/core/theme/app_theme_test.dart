@@ -104,19 +104,29 @@ void main() {
       expect(f, same(DsShape.virno));
       expect(
         [f.radiusControl, f.radiusCard, f.radiusDialog, f.radiusMark],
-        [6, 6, 6, 4],
+        [10, 16, 20, 6],
       );
       expect(
         [DsRadius.control, DsRadius.card, DsRadius.dialog, DsRadius.mark],
-        [6, 6, 6, 4],
+        [10, 16, 20, 6],
       );
       expect(f.gridColumnRules, isFalse);
       // ThemeData takes the radii from the form; a layer over the page has an
       // ink outline and no shadow.
-      final card = theme.cardTheme.shape! as DsBlockBorder;
-      expect(card.start, theme.colorScheme.onSurface);
-      expect(card.line, theme.colorScheme.outlineVariant);
-      expect(card.radius, f.radiusCard);
+      expect(theme.cardTheme.shape, f.tile(theme.colorScheme));
+      expect(
+        f.tile(theme.colorScheme),
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(f.radiusCard),
+          side: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      );
+      expect(
+        theme.snackBarTheme.shape,
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(f.radiusControl),
+        ),
+      );
       expect(
         theme.dialogTheme.shape,
         RoundedRectangleBorder(
@@ -307,7 +317,7 @@ void main() {
         theme.inputDecorationTheme.contentPadding,
         DsFieldStyle.contentPadding,
       );
-      expect(theme.cardTheme.shape, isA<DsBlockBorder>());
+      expect(theme.cardTheme.shape, DsShape.virno.tile(theme.colorScheme));
     });
   });
 

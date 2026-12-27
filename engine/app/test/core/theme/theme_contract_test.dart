@@ -55,12 +55,18 @@ void main() {
 
       test('keeps the form a theme may change', () {
         final f = spec.shape;
-        // A radius takes no room (the layout test). The form of virno is a sheet
-        // with even lines: no theme is rounder than the brand book.
-        for (final r in [f.radiusControl, f.radiusCard, f.radiusDialog]) {
-          expect(r, inInclusiveRange(0, DsRadius.control));
+        // A radius takes no room (the layout test). The larger the tile, the
+        // rounder: no theme is rounder than the brand book.
+        for (final (radius, most) in [
+          (f.radiusMark, DsRadius.mark),
+          (f.radiusControl, DsRadius.control),
+          (f.radiusCard, DsRadius.card),
+          (f.radiusDialog, DsRadius.dialog),
+        ]) {
+          expect(radius, inInclusiveRange(0, most));
         }
-        expect(f.radiusMark, inInclusiveRange(0, DsRadius.mark));
+        expect(DsRadius.control, lessThan(DsRadius.card));
+        expect(DsRadius.card, lessThan(DsRadius.dialog));
       });
 
       test('has no shadow anywhere: a layer has an outline of ink', () {

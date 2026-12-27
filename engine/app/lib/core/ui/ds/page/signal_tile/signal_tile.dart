@@ -25,8 +25,8 @@ enum SignalTileState {
 /// розділу»): a number on a small block of its [tone], the name and one sentence
 /// under it («на 184 560,00 грн, найстаріший — 12 днів»). A click, Enter or Space
 /// opens what the number counts; Shift+F1 or «ⓘ» explains what it counts. The
-/// lines stand on one sheet, parted by its lines (`AttentionBlock`), so a line
-/// has no edge of its own.
+/// lines stand side by side as small tiles (`CellTiles` of `AttentionBlock`), which
+/// draws their edges.
 ///
 /// A line appears only for what has been counted: a signal still being counted
 /// is named in the block's quiet line instead of getting an empty line that might
@@ -154,6 +154,7 @@ class SignalTile extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkCell(
         focusNode: focusNode,
+        radius: DsShape.of(context).radiusControl,
         onTap: state == SignalTileState.value ? onPressed : null,
         // The line is focusable in every state, so Tab and the arrows also reach
         // «Повторити» on a failed one.

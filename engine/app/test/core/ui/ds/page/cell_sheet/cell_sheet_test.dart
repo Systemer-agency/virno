@@ -1,6 +1,6 @@
-// Tests `CellGrid` and `CellSheet`: the cells of a row are equally wide and as
-// tall as its tallest one, an incomplete last row keeps its columns, and a grid
-// that fills its place shares the height.
+// Tests `CellGrid` and `CellTiles`: the cells of a row are equally wide and as
+// tall as its tallest one, an incomplete last row keeps its columns, tiles stand
+// apart, and a grid that fills its place shares the height.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
@@ -19,15 +19,35 @@ void main() {
   ) async {
     final screen = await pumpComponent(
       tester,
-      SizedBox(width: 302, child: CellSheet(columns: 3, children: cells(5))),
+      SizedBox(width: 302, child: CellGrid(columns: 3, children: cells(5))),
     );
-    final at = screen.first(CellSheetHarness.kind).grid.cells;
+    final at = screen.first(CellGridHarness.kind).cells;
     expect({for (final c in at) c.width}, {CellGrid.cellWidth(302, 3)});
     expect(CellGrid.cellWidth(302, 3), 100);
     // The first row is as tall as its tallest cell; the second as its own.
     expect([for (final c in at) c.height], [60, 60, 60, 30, 30]);
     expect(at[1].left - at[0].right, DsLine.rule);
     expect(at[3].top - at[0].bottom, DsLine.rule);
+    expect([at[3].left, at[4].left], [at[0].left, at[1].left]);
+  });
+
+  testWidgets('tiles stand apart, those of a row of one height', (
+    tester,
+  ) async {
+    const width = 3 * 100 + 2 * CellTiles.gap;
+    final screen = await pumpComponent(
+      tester,
+      SizedBox(
+        width: width,
+        child: CellTiles(columns: 3, children: cells(5)),
+      ),
+    );
+    final at = screen.first(CellTilesHarness.kind).tiles;
+    expect({for (final t in at) t.width}, {100});
+    expect(CellGrid.cellWidth(width, 3, gap: CellTiles.gap), 100);
+    expect([for (final t in at) t.height], [60, 60, 60, 30, 30]);
+    expect(at[1].left - at[0].right, CellTiles.gap);
+    expect(at[3].top - at[0].bottom, CellTiles.gap);
     expect([at[3].left, at[4].left], [at[0].left, at[1].left]);
   });
 
@@ -48,5 +68,13 @@ void main() {
     expect(CellGrid.fitting(302, 100), 3);
     expect(CellGrid.fitting(301, 100), 2);
     expect(CellGrid.fitting(99, 100), 0);
+    expect(
+      CellGrid.fitting(300 + 2 * CellTiles.gap, 100, gap: CellTiles.gap),
+      3,
+    );
+    expect(
+      CellGrid.fitting(299 + 2 * CellTiles.gap, 100, gap: CellTiles.gap),
+      2,
+    );
   });
 }

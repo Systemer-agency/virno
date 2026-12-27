@@ -24,9 +24,11 @@ class DsColors extends ThemeExtension<DsColors> {
     required this.navField,
     required this.navBrand,
     required this.navCheck,
+    required this.navIconLight,
     required this.navDivider,
     required this.topBarBackground,
     required this.check,
+    required this.iconLight,
     required this.brandGround,
     required this.onBrandGround,
     required this.brandGroundCheck,
@@ -88,6 +90,17 @@ class DsColors extends ThemeExtension<DsColors> {
       ? check
       : navCheck;
 
+  /// The light of an icon of the panel (`DuoIcon`), under its line.
+  final Color navIconLight;
+
+  /// The light of the icon of the open section: on a light tab the one of a sheet,
+  /// on a dark tab the one of the panel.
+  Color get navSelectedIconLight =>
+      ThemeData.estimateBrightnessForColor(navSelectedBackground) ==
+          Brightness.light
+      ? iconLight
+      : navIconLight;
+
   /// Lines of the panel.
   final Color navDivider;
 
@@ -97,6 +110,10 @@ class DsColors extends ThemeExtension<DsColors> {
   /// The check mark «звірено» on a sheet, and nothing else: no button, link or
   /// heading takes this colour (the main rule of the brand book).
   final Color check;
+
+  /// The light of an icon on a sheet or a page (`DuoIcon`), under its line of ink.
+  /// Decoration: what the icon shows is in its line.
+  final Color iconLight;
 
   /// The green band of the identity, at most one on a screen: the side of the
   /// login.
@@ -176,9 +193,11 @@ class DsColors extends ThemeExtension<DsColors> {
     Color? navField,
     Color? navBrand,
     Color? navCheck,
+    Color? navIconLight,
     Color? navDivider,
     Color? topBarBackground,
     Color? check,
+    Color? iconLight,
     Color? brandGround,
     Color? onBrandGround,
     Color? brandGroundCheck,
@@ -208,9 +227,11 @@ class DsColors extends ThemeExtension<DsColors> {
     navField: navField ?? this.navField,
     navBrand: navBrand ?? this.navBrand,
     navCheck: navCheck ?? this.navCheck,
+    navIconLight: navIconLight ?? this.navIconLight,
     navDivider: navDivider ?? this.navDivider,
     topBarBackground: topBarBackground ?? this.topBarBackground,
     check: check ?? this.check,
+    iconLight: iconLight ?? this.iconLight,
     brandGround: brandGround ?? this.brandGround,
     onBrandGround: onBrandGround ?? this.onBrandGround,
     brandGroundCheck: brandGroundCheck ?? this.brandGroundCheck,

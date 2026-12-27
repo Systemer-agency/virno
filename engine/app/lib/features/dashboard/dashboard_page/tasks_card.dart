@@ -79,6 +79,7 @@ class _DashboardTasksCardState extends ConsumerState<DashboardTasksCard> {
     return TitledCard(
       key: const Key('dash-tasks'),
       title: 'Що зробити',
+      icon: DsIcons.flag,
       subtitle: 'Станом на $today',
       padding: EdgeInsets.zero,
       child: CompactAsync<SectionSignals>(
@@ -130,7 +131,12 @@ class _Sentence extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(DsSpace.xl),
+    padding: const EdgeInsets.fromLTRB(
+      DsSpace.xl,
+      DsSpace.xs,
+      DsSpace.xl,
+      DsSpace.xl,
+    ),
     child: Row(
       children: [
         if (sentence.checked) ...[

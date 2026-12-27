@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../tokens/ds_hover.dart';
 import '../../tokens/ds_tokens.dart';
 
-/// A part of a sheet that opens something: a line of a list, a cell between the
-/// lines of a register. Under the mouse it gets the light fill of the program
+/// A part of a tile that opens something: a line of a list, a cell between the
+/// lines of a grid, or a small tile whole. Under the mouse it gets the light fill of the program
 /// ([DsHover]); with the keyboard on it, a thick line of ink inside its edge. It
 /// lies on a [Material] of the sheet and has no edge of its own.
 class InkCell extends StatefulWidget {

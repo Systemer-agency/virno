@@ -90,9 +90,11 @@ abstract final class VirnoTheme {
     navField: _inkLight,
     navBrand: _white,
     navCheck: _doneOnInk,
+    navIconLight: Color(0xFF3F7A55),
     navDivider: _lineOnInk,
     topBarBackground: _ink,
     check: _done,
+    iconLight: Color(0xFFA9DB8C),
     brandGround: _done,
     onBrandGround: _ink,
     brandGroundCheck: _white,
@@ -127,9 +129,9 @@ abstract final class VirnoTheme {
     code: 'virno',
     label: 'virno',
     description:
-        'Типова, фірмовий вигляд virno: теплий папір, білі аркуші з '
-        'рівними лініями, чорнило для тексту й кнопок, зелена лише '
-        'галочка «звірено».',
+        'Типова, фірмовий вигляд virno: білі плитки на теплому папері, '
+        'чорнило для тексту, меню й кнопок, зелена галочка «звірено» і '
+        'її світло на значках.',
     scheme: scheme,
     tones: tones,
     colors: colors,

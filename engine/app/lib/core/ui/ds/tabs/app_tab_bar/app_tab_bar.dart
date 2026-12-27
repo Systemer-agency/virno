@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../actions/app_commands.dart';
 import '../../buttons/arrow_menu/arrow_menu.dart';
+import '../../fields/field_border.dart';
 import '../../icons/ds_icons.dart';
 import '../../page/page_style.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_hover.dart';
+import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
 import '../section_tabs/section_tabs.dart';
 
@@ -592,16 +594,15 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
       dividerHeight: 0,
       labelPadding: const EdgeInsets.symmetric(horizontal: _TabLabel.padding),
       labelColor: none ? scheme.onSurfaceVariant : null,
-      // The current tab is a sheet lying over the line of the strip. It slides
-      // to the tab chosen, evenly, without stretching on its way.
+      // The current tab is a tile with a mark. It slides to the tab chosen, evenly, without stretching on its way.
       indicatorSize: TabBarIndicatorSize.tab,
       indicatorAnimation: TabIndicatorAnimation.linear,
       indicator: none
           ? const BoxDecoration()
-          : IndexTabDecoration(
-              sheet: scheme.surface,
+          : TabTileDecoration(
+              fill: scheme.secondaryContainer,
               ink: scheme.onSurface,
-              line: scheme.outlineVariant,
+              radius: DsShape.of(context).radiusControl,
               // The focused strip rings its current tab: the only focus ring of
               // a strip that is a single Tab stop.
               focused: _focused,
@@ -628,43 +629,37 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
           ),
       ],
     );
-    final strip = DecoratedBox(
-      // Behind the tabs: the current one covers the line under it.
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
-      ),
-      child: SizedBox(
-        height: barHeight,
-        child: Row(
-          children: [
-            ?widget.leading,
-            if (widget.inset > 0) SizedBox(width: widget.inset),
-            Expanded(
-              child: Focus(
-                focusNode: _focus,
-                // The current tab reports the focus of the strip ([_tabNode]);
-                // a strip without one reports it itself.
-                includeSemantics: current == null,
-                onFocusChange: (f) => setState(() => _focused = f),
-                onKeyEvent: (_, e) => _onKey(context, e),
-                // The tabs themselves are not Tab stops: the strip is one.
-                child: ExcludeFocus(
-                  child: NotificationListener<ScrollMetricsNotification>(
-                    onNotification: _onMetrics,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: bar,
-                    ),
+    final strip = SizedBox(
+      height: barHeight,
+      child: Row(
+        children: [
+          ?widget.leading,
+          if (widget.inset > 0) SizedBox(width: widget.inset),
+          Expanded(
+            child: Focus(
+              focusNode: _focus,
+              // The current tab reports the focus of the strip ([_tabNode]);
+              // a strip without one reports it itself.
+              includeSemantics: current == null,
+              onFocusChange: (f) => setState(() => _focused = f),
+              onKeyEvent: (_, e) => _onKey(context, e),
+              // The tabs themselves are not Tab stops: the strip is one.
+              child: ExcludeFocus(
+                child: NotificationListener<ScrollMetricsNotification>(
+                  onNotification: _onMetrics,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: bar,
                   ),
                 ),
               ),
             ),
-            // Not a Tab stop, since the keys of the strip reach every tab.
-            if (_overflow && widget.tabs.isNotEmpty)
-              ExcludeFocus(child: _more(context, current)),
-            ...widget.trailing,
-          ],
-        ),
+          ),
+          // Not a Tab stop, since the keys of the strip reach every tab.
+          if (_overflow && widget.tabs.isNotEmpty)
+            ExcludeFocus(child: _more(context, current)),
+          ...widget.trailing,
+        ],
       ),
     );
     if (widget.inset == 0) return strip;
@@ -676,77 +671,76 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
   }
 }
 
-/// The current tab of a strip, as the index tab of a register: a sheet lying
-/// over the line of the strip, open at its foot, with an even line at its sides
-/// and a line of ink on top. With the keyboard on the strip ([focused]) the line
-/// of ink goes all the way round.
-class IndexTabDecoration extends Decoration {
-  const IndexTabDecoration({
-    required this.sheet,
+/// The current tab of a strip: a small tile with the mark of the current thing (the
+/// «риска» of a field and of the selected row) at its start. With the keyboard on
+/// the strip ([focused]) an ink line goes round it.
+class TabTileDecoration extends Decoration {
+  const TabTileDecoration({
+    required this.fill,
     required this.ink,
-    required this.line,
+    required this.radius,
     this.focused = false,
   });
 
-  final Color sheet;
+  final Color fill;
   final Color ink;
-  final Color line;
+  final double radius;
   final bool focused;
+
+  /// The room over and under the tile in the strip.
+  static const double inset = DsSpace.xs;
 
   @override
   BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
-      _IndexTabPainter(this);
+      _TabTilePainter(this);
 
   @override
   bool operator ==(Object other) =>
-      other is IndexTabDecoration &&
-      other.sheet == sheet &&
+      other is TabTileDecoration &&
+      other.fill == fill &&
       other.ink == ink &&
-      other.line == line &&
+      other.radius == radius &&
       other.focused == focused;
 
   @override
-  int get hashCode => Object.hash(sheet, ink, line, focused);
+  int get hashCode => Object.hash(fill, ink, radius, focused);
 }
 
-class _IndexTabPainter extends BoxPainter {
-  _IndexTabPainter(this.look);
+class _TabTilePainter extends BoxPainter {
+  _TabTilePainter(this.look);
 
-  final IndexTabDecoration look;
+  final TabTileDecoration look;
 
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     final rect = offset & configuration.size!;
-    canvas.drawRect(rect, Paint()..color = look.sheet);
+    final tile = RRect.fromRectAndRadius(
+      Rect.fromLTRB(
+        rect.left,
+        rect.top + TabTileDecoration.inset,
+        rect.right,
+        rect.bottom - TabTileDecoration.inset,
+      ),
+      Radius.circular(look.radius),
+    );
+    canvas.drawRRect(tile, Paint()..color = look.fill);
     if (look.focused) {
-      canvas.drawRect(
-        rect.deflate(DsLine.block / 2),
+      canvas.drawRRect(
+        tile.deflate(DsLine.block / 2),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = DsLine.block
           ..color = look.ink,
       );
-      return;
     }
-    final side = Paint()..color = look.line;
-    canvas
-      ..drawRect(
-        Rect.fromLTWH(rect.left, rect.top, DsLine.rule, rect.height),
-        side,
-      )
-      ..drawRect(
-        Rect.fromLTWH(
-          rect.right - DsLine.rule,
-          rect.top,
-          DsLine.rule,
-          rect.height,
-        ),
-        side,
-      )
-      ..drawRect(
-        Rect.fromLTWH(rect.left, rect.top, rect.width, DsLine.block),
-        Paint()..color = look.ink,
-      );
+    canvas.drawRRect(
+      DsFieldMark.at(
+        tile.outerRect,
+        inset: DsSpace.md,
+        rtl: configuration.textDirection == TextDirection.rtl,
+      ),
+      Paint()..color = look.ink,
+    );
   }
 }
 
@@ -810,10 +804,13 @@ class _TabLabel extends StatelessWidget {
           Positioned(
             left: -padding,
             right: -padding,
-            top: 0,
-            bottom: 0,
+            top: TabTileDecoration.inset,
+            bottom: TabTileDecoration.inset,
             child: DecoratedBox(
               decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(
+                  DsShape.of(context).radiusControl,
+                ),
                 color: Theme.of(context).colorScheme.onSurface
                     .withValues(alpha: DsHover.opacity),
               ),

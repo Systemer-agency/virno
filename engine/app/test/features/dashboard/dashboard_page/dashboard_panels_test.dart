@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/storage/key_value_store.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/auth/auth_controller.dart';
 import 'package:oblik/features/dashboard/dashboard_data.dart';
 
@@ -150,8 +151,52 @@ void main() {
     expect(shiftIsoDate('2025-12-31', 1), '2026-01-01');
   });
 
-  testWidgets('1440×900: what to do and the month in the wider column, the '
-      'figures, the period and the organization beside them', (tester) async {
+  testWidgets(
+    '1440×900: the month first, across the window, under it the three '
+    'figures side by side; then what waits for the accountant, and beside it, '
+    'narrower, what one looks up',
+    (tester) async {
+      final app = await pumpApp(tester, _rpc());
+      tester.view.physicalSize = const Size(1440, 900);
+      await tester.pumpAndSettle();
+      final dash = app.harness(DashboardPageHarness.kind);
+      final closing = dash.card('dash-closing').rect;
+      final balances = dash.balancesCard.rect;
+      final period = dash.card('dash-period').rect;
+      final unposted = dash.card('dash-unposted').rect;
+      final favourites = dash.card('dash-favourites').rect;
+      final org = dash.card('dash-org').rect;
+      expect(closing.bottom, lessThan(balances.top));
+      expect((closing.left, closing.right), (balances.left, balances.right));
+      // The figures: equal tiles in one row.
+      final figures = [
+        for (final t in [
+          dash.moneyTile,
+          dash.receivablesTile,
+          dash.payablesTile,
+        ])
+          t.rect,
+      ];
+      expect({for (final f in figures) (f.top, f.bottom)}, hasLength(1));
+      expect(figures[1].width, closeTo(figures[0].width, 0.1));
+      expect(figures[1].left - figures[0].right, closeTo(DsPage.gap, 0.1));
+      expect(figures[2].right, closeTo(balances.right, 0.1));
+      // The wide side and the narrow one, from the same line.
+      expect(balances.bottom, lessThan(unposted.top));
+      expect(unposted.top, period.top);
+      expect(unposted.right, lessThan(period.left));
+      expect(unposted.width, greaterThan(period.width));
+      expect(unposted.bottom, lessThan(org.top));
+      expect((org.left, org.right), (unposted.left, unposted.right));
+      expect(period.bottom, lessThan(favourites.top));
+      expect((favourites.left, favourites.right), (period.left, period.right));
+      // What needs an answer is on the first screen.
+      expect(unposted.bottom, lessThanOrEqualTo(900));
+    },
+  );
+
+  testWidgets('1440×900: what to do stands over the month, as wide as it is, '
+      'and the rest keeps its places', (tester) async {
     final rpc = _rpc();
     fakeWorkspace(rpc);
     fakeSignals(rpc, {
@@ -163,27 +208,14 @@ void main() {
     final dash = app.harness(DashboardPageHarness.kind);
     final tasks = dash.tasksCard.rect;
     final closing = dash.card('dash-closing').rect;
-    final unposted = dash.card('dash-unposted').rect;
     final balances = dash.balancesCard.rect;
-    final period = dash.card('dash-period').rect;
-    final favourites = dash.card('dash-favourites').rect;
-    final org = dash.card('dash-org').rect;
-    // What waits for the accountant: one column at the start.
     expect(tasks.bottom, lessThan(closing.top));
-    expect(closing.bottom, lessThan(unposted.top));
-    for (final r in [closing, unposted]) {
-      expect((r.left, r.right), (tasks.left, tasks.right));
-    }
-    // The figures and the period beside it, from the same line, narrower.
-    expect(balances.top, tasks.top);
-    expect(balances.left, greaterThan(tasks.right));
-    expect(balances.width, lessThan(tasks.width));
-    expect(balances.bottom, lessThan(period.top));
-    expect(period.bottom, lessThan(favourites.top));
-    expect(favourites.bottom, lessThan(org.top));
-    for (final r in [period, favourites, org]) {
-      expect((r.left, r.right), (balances.left, balances.right));
-    }
+    expect((tasks.left, tasks.right), (closing.left, closing.right));
+    expect(closing.bottom, lessThan(balances.top));
+    expect(
+      dash.card('dash-unposted').rect.top,
+      dash.card('dash-period').rect.top,
+    );
     // What needs an answer is on the first screen.
     expect(closing.bottom, lessThanOrEqualTo(900));
   });

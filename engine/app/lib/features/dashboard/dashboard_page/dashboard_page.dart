@@ -236,27 +236,22 @@ class _Dashboard extends ConsumerWidget {
         : null;
     final unposted = journalShown ? DashboardUnpostedCard(dashKey: _key) : null;
     const favourites = DashboardFavouritesCard();
-    final todo = tasks ? DashboardTasksCard(dashKey: _key) : null;
-    // What to do comes first, in one sentence and a list. Under it, how the year
-    // stands. Beside them, the figures, the period and, last, the details of the
-    // organization, which seldom change. A narrow window reads the same blocks
-    // one under another, the figures right after the year; so does a role that
-    // sees none of the first column.
-    final waiting = [
-      ?todo,
+    // What to do comes first, in one sentence and a list; under it the working
+    // month with its year, then the three figures of the books. Below, the wide
+    // side is the documents that wait, the narrow one what one looks up: the
+    // period, the reports, the details of the organization, which seldom change.
+    // A narrow window reads the same tiles one under another.
+    final head = [
+      if (tasks) DashboardTasksCard(dashKey: _key),
       ?closing,
       ...overBalances,
-      ?unposted,
-      ...besideUnposted,
+      ?balances,
     ];
-    if (width < oneColumnBelow || waiting.isEmpty) {
+    if (width < oneColumnBelow) {
       return _column([
         hint,
         ..._apart([
-          ?todo,
-          ?closing,
-          ...overBalances,
-          ?balances,
+          ...head,
           ?unposted,
           ...besideUnposted,
           current,
@@ -267,17 +262,20 @@ class _Dashboard extends ConsumerWidget {
     }
     return _column([
       hint,
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(flex: 3, child: _column(_apart(waiting))),
-          const SizedBox(width: DsPage.gutter),
-          Expanded(
-            flex: 2,
-            child: _column(_apart([?balances, current, favourites, overview])),
-          ),
-        ],
-      ),
+      ..._apart([
+        ...head,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: _column(_apart([?unposted, ...besideUnposted, overview])),
+            ),
+            const SizedBox(width: DsPage.gap),
+            Expanded(flex: 2, child: _column(_apart([current, favourites]))),
+          ],
+        ),
+      ]),
     ]);
   }
 
@@ -289,7 +287,7 @@ class _Dashboard extends ConsumerWidget {
   /// [blocks] with the room between two of them.
   static List<Widget> _apart(List<Widget> blocks) => [
     for (final (i, block) in blocks.indexed) ...[
-      if (i > 0) const SizedBox(height: DsPage.blockGap),
+      if (i > 0) const SizedBox(height: DsPage.gap),
       DsEnter(child: block),
     ],
   ];

@@ -1037,17 +1037,14 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
             onKeyEvent: (_, e) => _onGridKey(e),
             child: ListenableBuilder(
               listenable: _gridFocus,
-              builder: (context, _) => Card(
-                clipBehavior: Clip.antiAlias,
-                child: ClosingMonthGrid(
-                  status: status,
-                  selected: _selected,
-                  focused: _gridFocus.hasFocus,
-                  onSelect: (p) {
-                    _gridFocus.requestFocus();
-                    _select(p);
-                  },
-                ),
+              builder: (context, _) => ClosingMonthGrid(
+                status: status,
+                selected: _selected,
+                focused: _gridFocus.hasFocus,
+                onSelect: (p) {
+                  _gridFocus.requestFocus();
+                  _select(p);
+                },
               ),
             ),
           ),
