@@ -179,6 +179,29 @@ void main() {
       expect(actions.moreLabel, isNull);
     });
 
+    testWidgets('«Адміністрування» folds its topics; under them are the '
+        'buttons and the folded groups of «Довідники»', (tester) async {
+      final app = await pumpApp(
+        tester,
+        _rpc(),
+        location: '/section/admin',
+        window: WindowSize.phone,
+      );
+      final page = app.harness(SectionPageHarness.kind);
+      expect(page.index.isAccordion, isTrue);
+      expect(page.index.openGroups, isEmpty);
+      expect(page.index.rect.bottom, lessThan(page.actions.rect.top));
+      expect(page.actions.rect.bottom, lessThan(page.annexIndex.rect.top));
+      final lists = page.annexIndex;
+      expect(lists.openGroups, isEmpty);
+      await lists.groupToggle('cash').ensureVisible();
+      await lists.groupToggle('cash').touch();
+      expect(lists.openGroups, ['cash']);
+      await lists.item('catalog', 'currency').ensureVisible();
+      await lists.item('catalog', 'currency').touch();
+      expect(app.location, '/catalogs/currency');
+    });
+
     testWidgets('«Усі види документів…» gives every type of the section', (
       tester,
     ) async {

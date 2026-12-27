@@ -26,6 +26,7 @@ import '../../features/bases/base_session.dart';
 import '../../features/bases/bases_api.dart';
 import '../../features/help/help_link.dart';
 import '../../features/help/help_source.dart';
+import '../../features/sections/menu_layout.dart';
 import '../../features/sections/sections_provider.dart';
 import 'client_update_banner/client_update_banner.dart';
 import 'demo_fill_banner/demo_fill_banner.dart';
@@ -226,7 +227,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final code =
         sectionOfLocation(_uri, sections, from: from) ??
         _sectionOfTopic(topic, sections, from: from) ??
-        from;
+        menuEntryOf(sections, from);
     entry.section = code;
     return code;
   }

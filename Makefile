@@ -188,8 +188,9 @@ site-check: ## The website: its own tests, every link leads somewhere, site/publ
 	python3 -B site/test_build.py
 	python3 -B site/build.py --check
 
-deploy-check: ## The script that sends the copies of the bases outside the server (deploy/backup)
+deploy-check: ## The scripts of the server: the copies outside it (deploy/backup), bases for clients
 	python3 -B deploy/backup/test_backup.py
+	python3 -B deploy/test_virno_base.py
 
 api-docs: ## Regenerate engine/docs/api (the OpenRPC document and the method pages) from the build
 	$(CARGO) build --locked -p edition-community --bin ledgerd

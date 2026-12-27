@@ -28,6 +28,7 @@ import '../../../core/validation/livr_messages.dart';
 import '../../../core/validation/livr_rules.dart';
 import '../../../core/validation/validation_errors.dart';
 import '../../../shell/routes.dart';
+import '../menu_layout.dart';
 import '../sections_provider.dart';
 import '../../../core/session_epoch.dart';
 
@@ -240,7 +241,7 @@ class ProcessorPage extends ConsumerWidget {
       value: sections,
       onRetry: () => ref.invalidate(sectionsProvider),
       data: (list) {
-        final s = list.where((s) => s.code == section).firstOrNull;
+        final s = menuSection(list, section);
         final item = s?.items
             .where((i) => i.kind == MenuItemKind.processor && i.code == code)
             .firstOrNull;

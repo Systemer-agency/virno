@@ -64,6 +64,10 @@ class SectionPageHarness extends Harness {
 
   SectionIndexHarness get index => first(SectionIndexHarness.kind);
 
+  /// The index of the section shown on the page of this one («Довідники» on
+  /// «Адміністрування»).
+  SectionIndexHarness get annexIndex => all(SectionIndexHarness.kind).last;
+
   /// The row «Усе в розділі» under the title of a section with journals.
   SectionBarHarness get bar => first(SectionBarHarness.kind);
 

@@ -15,6 +15,7 @@ import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/input_mode/input_mode.dart';
 import '../../../features/help/help_search.dart';
 import '../../../features/help/help_source.dart';
+import '../../../features/sections/menu_layout.dart';
 import '../../../features/sections/section_slots.dart';
 import '../../../features/sections/sections_provider.dart';
 import '../../client_screens.dart';
@@ -170,8 +171,13 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
   final help = ref.watch(helpIndexProvider).value ?? const [];
   final screens = ref.watch(clientScreensProvider);
   final modules = ref.watch(activeModulesProvider);
+  final parts = [
+    for (final s in ref.watch(visibleSectionsProvider)) ...s.parts,
+  ];
   return [
-    for (final s in ref.watch(visibleSectionsProvider))
+    // A section shown on the page of another one («Довідники» of
+    // «Адміністрування») is found by its own name too.
+    for (final s in parts)
       PaletteCommand(
         label: 'Розділ: ${s.label}',
         category: 'Розділ',
@@ -180,8 +186,8 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
             : AppRoutes.section(s.code),
         icon: sectionIcon(s),
       ),
-    for (final s in ref.watch(visibleSectionsProvider))
-      for (final i in s.items)
+    for (final s in parts)
+      for (final i in s.ownItems)
         if (i.kind == MenuItemKind.processor && i.visible)
           // Exchange rates and «Опис API» have their own commands below.
           if (processorLocation(
@@ -197,7 +203,7 @@ final paletteCommandsProvider = Provider<List<PaletteCommand>>((ref) {
               label: 'Обробка: ${i.label}',
               category: s.label,
               location: location,
-              icon: DsIcons.run,
+              icon: menuItemIcon(i.code) ?? DsIcons.run,
               keywords: '${i.code} ${i.hint ?? ''}',
             ),
     // «Опис API» reads only the description of the build: it is offered

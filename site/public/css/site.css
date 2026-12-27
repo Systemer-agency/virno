@@ -429,7 +429,7 @@ main{display:block}
 .app aside{width:5.3em;flex:none;display:flex;flex-direction:column;background:var(--ink);color:var(--paper)}
 .app .alg{display:grid;place-items:center;height:3.35em}.app .alg svg{height:2em;width:auto}
 .app aside p,.app .aext{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22em;height:3.34em;margin-left:.42em;padding-right:.42em;border-radius:.42em 0 0 .42em;text-align:center;line-height:1.05;transition:background-color .3s,color .3s}
-.app aside p span,.app .aext{font-size:.77em}.app aside p[data-m="13"] span{font-size:.62em}.app .aext{height:4.35em;margin:auto 0 0;padding:0;gap:.25em;border-radius:0;border-top:1px solid var(--line-on-ink)}
+.app aside p span,.app .aext{font-size:.77em}.app aside p[data-m="12"] span{font-size:.62em}.app .aext{height:4.35em;margin:auto 0 0;padding:0;gap:.25em;border-radius:0;border-top:1px solid var(--line-on-ink)}
 .app aside .i{width:1.4em;height:1.4em}.app .aext .i{width:1.82em;height:1.82em}
 .app aside p.on{background:var(--paper);color:var(--ink);font-weight:600}
 .app aside hr{width:auto;height:1px;margin:.3em .7em;border:0;background:var(--line-on-ink)}

@@ -50,7 +50,14 @@ class WorkspaceActions extends StatefulWidget {
     this.onLeave,
     this.grid = false,
     this.onMore,
+    this.title,
+    this.titleIcon,
   });
+
+  /// The title of the block instead of its verb: the name of the section whose
+  /// lists it opens on the page of another one («Довідники»), with its icon.
+  final String? title;
+  final IconData? titleIcon;
 
   /// A phone: a two-column grid directly under the search, with finger-height
   /// buttons and names of up to two lines, at most
@@ -142,7 +149,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
             key: const Key('ws-actions-cells'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SectionTitle(_verb, key: const Key('ws-actions-title')),
+              _title,
               const SizedBox(height: DsWorkspace.titleGap),
               CellSheet(columns: columns, children: cells),
             ],
@@ -203,7 +210,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
         key: const Key('ws-actions-grid'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionTitle(_verb, key: const Key('ws-actions-title')),
+          _title,
           const SizedBox(height: DsWorkspace.titleGap),
           CellSheet(columns: columns, children: cells),
         ],
@@ -234,6 +241,12 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
   );
 
   String get _verb => workspaceActionsVerb(widget.actions);
+
+  Widget get _title => SectionTitle(
+    widget.title ?? _verb,
+    icon: widget.titleIcon,
+    key: const Key('ws-actions-title'),
+  );
 
   String? _keyOf(int i) => i < workspaceActionKeys ? '${i + 1}' : null;
 

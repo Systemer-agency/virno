@@ -704,12 +704,13 @@ void main() {
       expect(app.location, startsWith('/closing'));
     });
 
-    testWidgets('«Довідники»: the lists used most, 1 opens the first; the '
-        'block, its legend and the search say «Відкрити», not «Створити»', (
-      tester,
-    ) async {
-      final (app, page) = await _open(tester, _rpc(), section: 'catalogs');
-      expect(page.blockTitles.first, 'Відкрити');
+    testWidgets('«Довідники» on «Адміністрування»: the lists used most under '
+        'the name of the block, 1 opens the first; the button and the search '
+        'say «Відкрити», not «Створити»', (tester) async {
+      final (app, page) = await _open(tester, _rpc(), section: 'admin');
+      expect(page.frame.title, 'Адміністрування');
+      expect(page.blockTitles, isEmpty);
+      expect(page.actions.title, showsText('Довідники'));
       expect(page.actions.labels, [
         'Контрагенти',
         'Номенклатура',
@@ -727,6 +728,59 @@ void main() {
       await app.screen.settle();
       await app.screen.keys.pressCharacter(LogicalKeyboardKey.digit1, '1');
       expect(app.location, '/catalogs/counterparty');
+    });
+
+    testWidgets('«Адміністрування»: its topics, then the buttons and the lists '
+        'of «Довідники»; ↓ and ↑ walk from one block to the next', (
+      tester,
+    ) async {
+      final (app, page) = await _open(tester, _rpc(), section: 'admin');
+      expect(page.index.groupLabels, [
+        'База і доступ',
+        'Налаштування',
+        'Довідка й підтримка',
+        'Інтеграції',
+      ]);
+      final lists = page.annexIndex;
+      expect(lists.groupLabels.first, 'Основні');
+      expect(lists.groupLabels, containsAll(['Кадри', 'Рахунки й норми']));
+      expect(page.index.rect.bottom, lessThan(page.actions.rect.top));
+      expect(page.actions.rect.bottom, lessThan(lists.rect.top));
+      await page.actions.card('counterparty').focus();
+      await app.screen.keys.arrowUp();
+      expect(page.index.hasFocus, isTrue);
+      await page.actions.card('counterparty').focus();
+      await app.screen.keys.arrowDown();
+      expect(page.annexIndex.hasFocus, isTrue);
+      await lists.item('catalog', 'currency').tap();
+      expect(app.location, '/catalogs/currency');
+    });
+
+    testWidgets('the address of «Довідники» opens «Адміністрування» at the '
+        'block', (tester) async {
+      final (_, page) = await _open(
+        tester,
+        _rpc(),
+        section: 'catalogs',
+        window: const Size(1280, 560),
+      );
+      expect(page.frame.title, 'Адміністрування');
+      // The block is scrolled into the window, under the title bar.
+      expect(page.actions.rect.top, lessThan(560 / 2));
+      expect(page.index.rect.top, lessThan(page.frame.rect.top));
+    });
+
+    testWidgets('the search of «Адміністрування» finds a list by its name and '
+        'says where it is', (tester) async {
+      final (app, page) = await _open(tester, _rpc(), section: 'admin');
+      await page.search.field.tap();
+      await page.search.field.typeText('валюти');
+      await tester.pump(DsDuration.searchDebounce * 2);
+      await page.settle();
+      expect(page.results.hits.first, startsWith('Валюти'));
+      expect(page.results.hits.first, contains('Довідники · Банк і каса'));
+      await app.screen.keys.enterAsTheBrowser();
+      expect(app.location, '/catalogs/currency');
     });
 
     testWidgets('a section whose actions make documents keeps «Створити»', (

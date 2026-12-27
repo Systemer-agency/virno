@@ -147,10 +147,10 @@ void main() {
       // «Курси валют» of a ТОВ without foreign currency: no shown item
       expect(of('/settings?tab=rates'), 'admin');
       // A tab that a section item opens belongs to that section; the card of a
-      // norm belongs to the list of norms.
-      expect(of('/settings?tab=norms'), 'catalogs');
-      expect(of('/settings?tab=norms&area=VAT'), 'catalogs');
-      expect(of('/settings/norms/min_wage?date=2026-01-01'), 'catalogs');
+      // norm belongs to the list of norms, a block of «Адміністрування».
+      expect(of('/settings?tab=norms'), 'admin');
+      expect(of('/settings?tab=norms&area=VAT'), 'admin');
+      expect(of('/settings/norms/min_wage?date=2026-01-01'), 'admin');
       expect(of('/settings?tab=interface'), 'admin');
       expect(of('/settings'), 'admin');
       expect(of('/admin/audit?user=u1'), 'admin');
@@ -248,17 +248,21 @@ void main() {
     });
 
     test('catalogs, the chart of accounts and all documents (З-8)', () {
-      expect(of('/catalogs'), 'catalogs');
-      expect(of('/accounts'), 'catalogs');
+      // «Довідники» are a block of «Адміністрування».
+      expect(of('/section/catalogs'), 'admin');
+      expect(of('/catalogs'), 'admin');
+      expect(of('/accounts'), 'admin');
       // «Усі документи» keeps the last visited section.
       expect(of('/documents'), isNull);
       // A catalog not placed in any business section → «Довідники».
-      expect(of('/catalogs/no_such_catalog'), 'catalogs');
-      expect(of('/catalogs/no_such_catalog/0192f000'), 'catalogs');
+      expect(of('/catalogs/no_such_catalog'), 'admin');
+      expect(of('/catalogs/no_such_catalog/0192f000'), 'admin');
       // Opened from a section that includes it, it belongs to that section;
       // opened from anywhere else, to «Довідники».
       expect(of('/catalogs/counterparty', from: 'sales'), 'sales');
-      expect(of('/catalogs/counterparty'), 'catalogs');
+      expect(of('/catalogs/counterparty'), 'admin');
+      expect(of('/catalogs/counterparty', from: 'admin'), 'admin');
+      expect(of('/catalogs/counterparty', from: 'catalogs'), 'admin');
     });
   });
 

@@ -15,6 +15,7 @@ import '../../core/session.dart';
 import '../../core/ui_prefs.dart';
 import '../../shell/routes.dart';
 import '../auth/auth_controller.dart';
+import 'menu_layout.dart';
 
 /// Profile of the active organization (decides the visible sections).
 final orgProfileProvider = Provider<OrgProfile>(
@@ -69,11 +70,14 @@ final sectionsProvider = FutureProvider<List<SectionInfo>>((ref) async {
   return list;
 });
 
-/// The sections of a `meta.sections` answer, sorted by `order`.
-List<SectionInfo> parseSections(Object? result) => [
-  for (final s in asJsonList(result, 'meta.sections'))
-    SectionInfo.fromJson(asJsonMap(s)),
-]..sort((a, b) => a.order.compareTo(b.order));
+/// The sections of a `meta.sections` answer, sorted by `order`, in virno's
+/// layout of the menu ([arrangeMenu]).
+List<SectionInfo> parseSections(Object? result) => arrangeMenu(
+  [
+    for (final s in asJsonList(result, 'meta.sections'))
+      SectionInfo.fromJson(asJsonMap(s)),
+  ]..sort((a, b) => a.order.compareTo(b.order)),
+);
 
 /// The last received menu (`meta.sections` as the server sent it) with what it
 /// was requested for: the database, the user, the organization and «Показати
@@ -368,7 +372,19 @@ final sectionTrailProvider = Provider<SectionTrail>((ref) => SectionTrail());
 /// its type and a catalog to «Довідники». A report goes to the section whose
 /// preset its parameters match, then to [from] if it lists the report, then to
 /// the section that lists it without a preset, then to «Звітність».
+///
+/// A section shown on the page of another one is highlighted by the entry of
+/// that one ([menuEntryOf]: «Довідники» by «Адміністрування»).
 String? sectionOfLocation(Uri uri, List<SectionInfo> sections, {String? from}) {
+  final code = _sectionOf(
+    uri,
+    sections,
+    from: from == null ? null : menuEntryOf(sections, from),
+  );
+  return code == null ? null : menuEntryOf(sections, code);
+}
+
+String? _sectionOf(Uri uri, List<SectionInfo> sections, {String? from}) {
   final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
   if (segments.isEmpty) return 'main';
   final first = segments.first;

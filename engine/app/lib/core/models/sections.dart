@@ -80,6 +80,21 @@ class SectionItem {
 
   /// `false` only with «Показати всі розділи»: not used by the organization.
   final bool visible;
+
+  /// The same item under another name in the menu.
+  SectionItem withLabel(String label) => SectionItem(
+    kind: kind,
+    code: code,
+    label: label,
+    create: create,
+    params: params,
+    route: route,
+    method: method,
+    hint: hint,
+    onMonth: onMonth,
+    visible: visible,
+    actions: actions,
+  );
 }
 
 /// Group of a section page: «Документи», «Довідники», «Звіти», «Обробки»,
@@ -118,6 +133,7 @@ class SectionInfo {
     this.visible = true,
     this.hiddenReason,
     this.workspace,
+    this.annex,
   });
 
   factory SectionInfo.fromJson(JsonMap json) {
@@ -165,7 +181,18 @@ class SectionInfo {
   /// (an older server, a section without them, a hidden section).
   final SectionWorkspace? workspace;
 
-  Iterable<SectionItem> get items => groups.expand((g) => g.items);
+  /// The section shown as the second block of this one's page rather than as an
+  /// entry of the menu («Довідники» in «Адміністрування»: `arrangeMenu`).
+  final SectionInfo? annex;
+
+  /// The section and its [annex].
+  Iterable<SectionInfo> get parts => [this, ?annex];
+
+  /// The items of the section without those of its [annex].
+  Iterable<SectionItem> get ownItems => groups.expand((g) => g.items);
+
+  /// Everything the section's page lists, with its [annex].
+  Iterable<SectionItem> get items => parts.expand((p) => p.ownItems);
 
   bool containsDocument(String type) =>
       items.any((i) => i.kind == MenuItemKind.document && i.code == type);
