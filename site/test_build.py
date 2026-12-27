@@ -182,8 +182,9 @@ class Website(unittest.TestCase):
         self.assertIn("Продаж", sections)
         menu = re.search(r"<aside.*?</aside>", self.film(), re.S)[0]
         shown = [name for name in re.findall(r"</svg>(?:<span>)?([^<>]+)<", menu) if name in sections]
-        # The logo of the menu is «Головне»: it has no entry of its own.
-        self.assertEqual(shown, sorted(sections.keys() - {"Головне"}, key=sections.get))
+        # The logo of the menu is «Головне», and «Довідники» are on the page of «Адміністрування»:
+        # neither has an entry of its own.
+        self.assertEqual(shown, sorted(sections.keys() - {"Головне", "Довідники"}, key=sections.get))
         self.assertIn("Вийти</div></aside>", menu)
 
     def test_every_icon_of_the_film_is_drawn(self):
