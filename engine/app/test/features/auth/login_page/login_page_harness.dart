@@ -112,6 +112,9 @@ class LoginHarness extends Harness {
   WidgetHarness get reportAfterLogin =>
       byKey(WidgetHarness.kind, const Key('login-report-after-login'));
 
+  /// «Код програми» at the foot of the card.
+  ButtonHarness get source => button(const Key('login-source'));
+
   /// «Вхід як: <людина>» over the password.
   WidgetHarness get loginAs => byKey(WidgetHarness.kind, const Key('login-as'));
 
