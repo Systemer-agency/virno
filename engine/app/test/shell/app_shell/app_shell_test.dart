@@ -43,7 +43,7 @@ void main() {
   ) async {
     final app = await pumpApp(tester, standardRpc());
     // ТОВ «Приклад Трейд» from the fixtures, a VAT-paying legal entity without
-    // profile flags, has 13 sections.
+    // profile flags, has 12 entries.
     for (final code in [
       'main',
       'sales',
@@ -56,11 +56,12 @@ void main() {
       'vat',
       'reporting',
       'closing',
-      'catalogs',
       'admin',
     ]) {
       expect(app.shell.section(code), isShown, reason: code);
     }
+    // «Довідники» are a block of «Адміністрування».
+    expect(app.shell.section('catalogs'), isNotShown);
     expect(app.shell.section('production'), isNotShown);
     expect(app.shell.section('retail'), isNotShown);
     // The logo is «Головне»: no line of the menu repeats it.
@@ -197,7 +198,8 @@ void main() {
     );
     expect(app.shell.sectionsError, isNotShown);
     expect(app.shell.sections, [
-      for (final s in visibleOnly(recordedSections('trade'))) s['code'],
+      for (final s in visibleOnly(recordedSections('trade')))
+        if (s['code'] != 'catalogs') s['code'],
     ]);
   });
 

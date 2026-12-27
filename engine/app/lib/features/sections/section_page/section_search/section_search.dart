@@ -72,8 +72,10 @@ List<SectionHit> sectionHits(
   final all = <SectionHit>[
     for (final a in actions) ActionHit(a, workspaceActionsVerb(actions)),
     for (final s in signals) SignalHit(s),
-    for (final g in section.groups)
-      for (final i in g.items) ItemHit(i, g.label),
+    for (final p in section.parts)
+      for (final g in p.groups)
+        for (final i in g.items)
+          ItemHit(i, p == section ? g.label : '${p.label} · ${g.label}'),
   ];
   return searchRanked(
     all,

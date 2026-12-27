@@ -136,7 +136,7 @@ void main() {
       );
       final nav = app.shell.sideNavigation;
       expect(nav.width, SideNavigation.railWidth);
-      expect(nav.listed, hasLength(13));
+      expect(nav.listed, hasLength(12));
       final exit = app.shell.railLogout.rect;
       expect(exit.bottom, lessThanOrEqualTo(window.height));
       var above = nav.brandBand.rect.bottom;

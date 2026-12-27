@@ -123,7 +123,7 @@ void main() {
     expect(_highlighted(tester), 'sales');
   });
 
-  testWidgets('«Довідники → Контрагенти» highlight «Довідники»; from '
+  testWidgets('«Довідники → Контрагенти» highlight «Адміністрування»; from '
       '«Продаж» — «Продаж» (Q-16 г)', (tester) async {
     final router = await _pump(tester, location: '/section/sales');
     unawaited(router.push('/catalogs/counterparty'));
@@ -132,9 +132,20 @@ void main() {
 
     router.go('/section/catalogs');
     await tester.pumpAndSettle();
+    expect(_highlighted(tester), 'admin');
     unawaited(router.push('/catalogs/counterparty'));
     await tester.pumpAndSettle();
-    expect(_highlighted(tester), 'catalogs');
+    expect(_highlighted(tester), 'admin');
+  });
+
+  testWidgets('«Довідники» remembered as the last section by an earlier '
+      'version highlight «Адміністрування»', (tester) async {
+    await _pump(
+      tester,
+      location: '/documents',
+      store: {LastSectionNotifier.storeKey: 'catalogs'},
+    );
+    expect(_highlighted(tester), 'admin');
   });
 
   testWidgets('closing a page opened on top restores the section of the page '

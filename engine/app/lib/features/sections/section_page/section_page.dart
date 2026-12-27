@@ -26,6 +26,7 @@ import '../../../shell/routes.dart';
 import '../../../shell/target_place.dart';
 import '../../documents/document_journal_page/create_type_dialog/create_type_dialog.dart';
 import '../../reports/report_prefs.dart';
+import '../menu_layout.dart';
 import '../section_slots.dart';
 import '../recent_documents.dart';
 import '../sections_provider.dart';
@@ -58,6 +59,12 @@ import 'workspace_data.dart';
 /// wider — the desktop, the index at the start of the page.
 /// Pulling the page down asks the numbers and «Нещодавні» again, the heavy
 /// counters too (Ctrl+Shift+F5).
+///
+/// **A section on the page of another one** ([SectionInfo.annex]: «Довідники» on
+/// «Адміністрування», `menu_layout.dart`): under the lists of the page stand the
+/// name of that section, its «Відкрити» buttons (the keys 1…5 are theirs) and
+/// its lists. The address of that section (`/section/catalogs`: a bookmark, a
+/// link of the help, Ctrl+K) opens the same page at the block.
 class SectionPage extends ConsumerWidget {
   const SectionPage({super.key, required this.code});
 
@@ -79,7 +86,8 @@ class SectionPage extends ConsumerWidget {
       );
     }
     final sections = async.value!;
-    final section = sections.where((s) => s.code == code).firstOrNull;
+    final entry = menuEntryOf(sections, code);
+    final section = sections.where((s) => s.code == entry).firstOrNull;
     if (section == null) {
       return PageFrame(
         title: 'Розділ',
@@ -100,15 +108,23 @@ class SectionPage extends ConsumerWidget {
     return _WorkspacePage(
       key: ValueKey('workspace:${section.code}'),
       section: section,
+      atAnnex: section.code != code,
     );
   }
 }
 
 /// The workplace of [section] (see [SectionPage]).
 class _WorkspacePage extends ConsumerStatefulWidget {
-  const _WorkspacePage({super.key, required this.section});
+  const _WorkspacePage({
+    super.key,
+    required this.section,
+    this.atAnnex = false,
+  });
 
   final SectionInfo section;
+
+  /// Whether the page opens at the block of [SectionInfo.annex].
+  final bool atAnnex;
 
   @override
   ConsumerState<_WorkspacePage> createState() => _WorkspacePageState();
@@ -123,6 +139,8 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   final _actionsKey = GlobalKey<WorkspaceActionsState>();
   final _attentionKey = GlobalKey<AttentionBlockState>();
   final _indexKey = GlobalKey<SectionIndexState>();
+  final _annexKey = GlobalKey();
+  final _annexIndexKey = GlobalKey<SectionIndexState>();
   final _barKey = GlobalKey<SectionBarState>();
 
   /// The text the results are for (after the pause of the documents).
@@ -147,6 +165,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
     _searchFocus.addListener(_onSearchFocus);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (widget.atAnnex) _showAnnex();
       // Back in the section, the session's numbers are on screen immediately
       // and are requested again, including the heavy ones.
       final key = _signalsKey;
@@ -154,6 +173,13 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
         ref.read(sectionSignalsProvider(key).notifier).refreshAll();
       }
     });
+  }
+
+  /// Scrolls to the block of the annex, if the window does not show it whole.
+  void _showAnnex() {
+    if (_annexKey.currentContext case final block?) {
+      unawaited(Scrollable.ensureVisible(block));
+    }
   }
 
   /// The router the page follows to learn it is shown again.
@@ -223,9 +249,18 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
 
   List<SignalInfo> get _signals => workspaceSignals(_section);
 
-  List<WorkspaceAction> get _actions => [
-    for (final a in _section.workspace?.actions ?? const <WorkspaceAction>[]) a,
-  ];
+  /// The actions of the section itself, in the block over its lists.
+  List<WorkspaceAction> get _ownActions =>
+      _section.workspace?.actions ?? const [];
+
+  /// The actions of the annex, in its block. A section with actions of its own
+  /// keeps the keys 1…5 for them.
+  List<WorkspaceAction> get _annexActions => _ownActions.isEmpty
+      ? _section.annex?.workspace?.actions ?? const []
+      : const [];
+
+  /// What the keys 1…5 run.
+  List<WorkspaceAction> get _actions => [..._ownActions, ..._annexActions];
 
   /// The section's document types that the user may view (the menu has no
   /// others).
@@ -634,22 +669,28 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
     final phone = CompactWindow.isCompact(window);
     final summary = section.workspace?.summary;
 
-    SectionIndex index({int columns = 1, VoidCallback? beforeLeaving}) =>
-        SectionIndex(
-          key: _indexKey,
-          section: section,
-          favourites: favourites,
-          onOpen: (item) {
-            beforeLeaving?.call();
-            _openItem(item);
-          },
-          onCreate: (item) {
-            beforeLeaving?.call();
-            unawaited(_go(AppRoutes.newDocument(item.code)));
-          },
-          onStar: ref.read(reportPrefsProvider.notifier).toggleFavourite,
-          columns: columns,
-        );
+    SectionIndex index({
+      int columns = 1,
+      VoidCallback? beforeLeaving,
+      SectionInfo? annex,
+    }) => SectionIndex(
+      key: annex == null ? _indexKey : _annexIndexKey,
+      section: annex ?? section,
+      title: _indexTitle(annex: annex),
+      titleIcon: annex == null ? null : sectionIcon(annex),
+      whole: section.annex != null,
+      favourites: favourites,
+      onOpen: (item) {
+        beforeLeaving?.call();
+        _openItem(item);
+      },
+      onCreate: (item) {
+        beforeLeaving?.call();
+        unawaited(_go(AppRoutes.newDocument(item.code)));
+      },
+      onStar: ref.read(reportPrefsProvider.notifier).toggleFavourite,
+      columns: columns,
+    );
 
     void help() => context.go(
       AppRoutes.help(section.help ?? section.code, section: section.code),
@@ -753,6 +794,18 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
                   _tabIndex,
                   index(columns: DsWorkspace.indexColumns(inner)),
                 ),
+                annex: switch (section.annex) {
+                  final annex? => _annex(
+                    annex,
+                    _indexCard(
+                      index(
+                        columns: DsWorkspace.indexColumns(inner),
+                        annex: annex,
+                      ),
+                    ),
+                  ),
+                  null => null,
+                },
               ),
             );
           }
@@ -828,6 +881,20 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
     final section = _section;
     final recent = org == null || !section.visible ? null : _recent(org);
     final footer = _legend(context);
+    SectionIndex index({SectionInfo? annex}) => SectionIndex(
+      key: annex == null ? _indexKey : _annexIndexKey,
+      section: annex ?? section,
+      title: _indexTitle(annex: annex),
+      titleIcon: annex == null ? null : sectionIcon(annex),
+      favourites: favourites,
+      onOpen: _openItem,
+      onCreate: (item) => unawaited(_go(AppRoutes.newDocument(item.code))),
+      onStar: ref.read(reportPrefsProvider.notifier).toggleFavourite,
+      accordion: true,
+      // A section without journals is its index; with a second one on the page,
+      // the rows of the groups are its contents.
+      unfolded: recent == null && section.annex == null,
+    );
     final page = SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
@@ -843,7 +910,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
           if (org == null) ...[
             const SizedBox(height: DsWorkspace.blockGap),
             _part(_tabTop, _noOrganization(context)),
-          ] else if (_actions.isNotEmpty || _canCreate) ...[
+          ] else if (_ownActions.isNotEmpty || _canCreate) ...[
             // «Створити» sits directly under the search, visible immediately: a
             // two-column grid of finger-height buttons, where «Ще» opens the
             // sheet with every action and type (neither a row to scroll nor a
@@ -853,7 +920,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
               _tabTop,
               WorkspaceActions(
                 key: _actionsKey,
-                actions: _actions,
+                actions: _ownActions,
                 onRun: _runAction,
                 grid: true,
                 onMore: _canCreate ? () => unawaited(_openCreateSheet()) : null,
@@ -876,27 +943,53 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
             footer,
           ],
           const SizedBox(height: DsWorkspace.blockGap),
-          _part(
-            _tabIndex,
-            SectionIndex(
-              key: _indexKey,
-              section: section,
-              favourites: favourites,
-              onOpen: _openItem,
-              onCreate: (item) =>
-                  unawaited(_go(AppRoutes.newDocument(item.code))),
-              onStar: ref.read(reportPrefsProvider.notifier).toggleFavourite,
-              accordion: true,
-              // A section without journals is its index.
-              unfolded: recent == null,
-            ),
-          ),
+          _part(_tabIndex, index()),
+          if (section.annex case final annex?) ...[
+            const SizedBox(height: DsWorkspace.blockGap),
+            _annex(annex, index(annex: annex), grid: true),
+          ],
         ],
       ),
     );
     // The parts are in the order of Tab of the whole page ([TabOrder.group]
     // around the frame).
     return RefreshIndicator(onRefresh: _pullRefresh, child: page);
+  }
+
+  /// The title of the index: the page of two sections names the first one
+  /// itself, and the second by the block of its actions if it has any.
+  String? _indexTitle({SectionInfo? annex}) {
+    if (_section.annex == null) return 'Усе в розділі';
+    return annex == null || _annexActions.isNotEmpty ? null : annex.label;
+  }
+
+  /// The block of the section [annex]: its name over the buttons of its daily
+  /// lists, then its [index].
+  Widget _annex(SectionInfo annex, Widget index, {bool grid = false}) {
+    final actions = _annexActions;
+    return Column(
+      key: _annexKey,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (actions.isNotEmpty) ...[
+          _part(
+            _tabAnnex,
+            WorkspaceActions(
+              key: _actionsKey,
+              title: annex.label,
+              titleIcon: sectionIcon(annex),
+              actions: actions,
+              onRun: _runAction,
+              grid: grid,
+              onLeave: ({required bool up}) =>
+                  (up ? _indexKey : _annexIndexKey).currentState?.focus(),
+            ),
+          ),
+          SizedBox(height: grid ? DsSpace.md : DsWorkspace.blockGap),
+        ],
+        TabOrder.part(_tabAnnex + 1, index),
+      ],
+    );
   }
 
   /// The blocks' positions in Tab order ([TabOrder]): search, the row «Усе в
@@ -908,6 +1001,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   static const double _tabAttention = 20;
   static const double _tabRecent = 30;
   static const double _tabIndex = 40;
+  static const double _tabAnnex = 41;
   static const double _tabTitleBar = 50;
 
   /// [blocks] at their places from [from] on, in their order.
@@ -955,7 +1049,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   /// an organization).
   List<Widget> _topBlocks(BuildContext context, String? org) {
     if (org == null) return [_noOrganization(context)];
-    final actions = _actions;
+    final actions = _ownActions;
     return [
       if (actions.isNotEmpty)
         WorkspaceActions(
@@ -1106,6 +1200,7 @@ class _MainColumn extends StatelessWidget {
     this.recent,
     this.footer,
     this.below,
+    this.annex,
     this.fill = true,
   });
 
@@ -1116,6 +1211,9 @@ class _MainColumn extends StatelessWidget {
   /// The index under the blocks of a section without «Нещодавні», in its card.
   final Widget? below;
 
+  /// The block of another section under [below] ([SectionInfo.annex]).
+  final Widget? annex;
+
   /// Whether «Нещодавні» take the rest of the window.
   final bool fill;
 
@@ -1124,6 +1222,7 @@ class _MainColumn extends StatelessWidget {
     final recent = this.recent;
     final footer = this.footer;
     final below = this.below;
+    final annex = this.annex;
     const sides = EdgeInsets.symmetric(horizontal: DsPage.gutter);
     return CustomScrollView(
       // A finger pulls the page down to refresh it even when it fits.
@@ -1220,6 +1319,10 @@ class _MainColumn extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (below != null) _WorkspacePageState._indexCard(below),
+                  if (annex != null) ...[
+                    const SizedBox(height: DsWorkspace.blockGap),
+                    annex,
+                  ],
                   if (footer != null) ...[
                     if (below != null) const SizedBox(height: DsSpace.md),
                     footer,

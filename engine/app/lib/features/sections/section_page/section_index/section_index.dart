@@ -8,6 +8,7 @@ import '../../../../core/models/sections.dart';
 import '../../../../core/ui/actions/app_commands.dart';
 import '../../../../core/ui/ds/ds.dart';
 import '../../../../core/ui/input_mode/input_mode.dart';
+import '../../menu_layout.dart';
 import '../workspace_focus.dart';
 
 /// The «Усе в розділі» index of a section's workplace: every journal, catalog,
@@ -32,9 +33,21 @@ class SectionIndex extends StatefulWidget {
     this.columns = 1,
     this.accordion = false,
     this.unfolded = false,
+    this.title = 'Усе в розділі',
+    this.titleIcon,
+    this.whole = false,
   });
 
   final SectionInfo section;
+
+  /// The title over the groups; `null` where the page has already named them.
+  final String? title;
+  final IconData? titleIcon;
+
+  /// Whether a group stays in one column: a page of many short topics
+  /// («Адміністрування») is read by their names, so none of them continues in
+  /// the next column without its own.
+  final bool whole;
 
   /// Codes of the favourite reports.
   final List<String> favourites;
@@ -163,10 +176,15 @@ class SectionIndexState extends State<SectionIndex> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(
-            padding: _titleInset,
-            child: SectionTitle('Усе в розділі', key: Key('ws-index-title')),
-          ),
+          if (widget.title case final title?)
+            Padding(
+              padding: _titleInset,
+              child: SectionTitle(
+                title,
+                icon: widget.titleIcon,
+                key: const Key('ws-index-title'),
+              ),
+            ),
           if (!section.visible)
             Padding(
               padding: const EdgeInsets.only(top: DsSpace.sm),
@@ -176,7 +194,8 @@ class SectionIndexState extends State<SectionIndex> {
                 style: DsText.captionMuted(context),
               ),
             ),
-          SizedBox(height: accordion ? DsSpace.xs : DsWorkspace.titleGap),
+          if (widget.title != null || !section.visible)
+            SizedBox(height: accordion ? DsSpace.xs : DsWorkspace.titleGap),
           body,
         ],
       ),
@@ -189,8 +208,11 @@ class SectionIndexState extends State<SectionIndex> {
   /// next column (without repeating its title), and a short one leaves no gap
   /// beside a long one. The order of the entries, and of ↑ ↓, is the menu order.
   Widget _columns(List<SectionGroup> groups, List<List<Widget>> rowsOf) {
-    final columns = widget.columns;
     final sizes = [for (final rows in rowsOf) rows.length];
+    // Whole groups take no more columns than there are groups.
+    final columns = widget.whole
+        ? math.max(1, math.min(widget.columns, groups.length))
+        : widget.columns;
     var total = 0.0;
     for (final n in sizes) {
       total += _titleWeight + n;
@@ -198,11 +220,12 @@ class SectionIndexState extends State<SectionIndex> {
     // The lowest height at which the entries fit into the columns: from the
     // even share up, by half an entry (at the height of everything one column
     // is enough).
+    final fill = widget.whole ? _stack : _fill;
     var height = (total / columns * 2).ceil() / 2;
-    var slices = _fill(sizes, height);
+    var slices = fill(sizes, height);
     while (slices.length > columns && height < total) {
       height += 0.5;
-      slices = _fill(sizes, height);
+      slices = fill(sizes, height);
     }
     final split = <List<Widget>>[
       for (final column in slices)
@@ -245,6 +268,26 @@ class SectionIndexState extends State<SectionIndex> {
 
   /// How much a group title weighs against an entry: about one and a half.
   static const double _titleWeight = 1.5;
+
+  /// The groups of [sizes] in columns at most [height] high (in entries), each
+  /// whole in its column; a group higher than that stands alone.
+  static List<List<({int group, int from, int to})>> _stack(
+    List<int> sizes,
+    double height,
+  ) {
+    final columns = <List<({int group, int from, int to})>>[[]];
+    var load = 0.0;
+    for (final (group, size) in sizes.indexed) {
+      final weight = _titleWeight + size;
+      if (columns.last.isNotEmpty && load + weight > height) {
+        columns.add([]);
+        load = 0;
+      }
+      columns.last.add((group: group, from: 0, to: size));
+      load += weight;
+    }
+    return columns;
+  }
 
   /// The entries of groups of [sizes] in columns at most [height] high (in
   /// entries). A title never stands alone at the bottom of a column, nor with a
@@ -563,12 +606,14 @@ class _ItemRow extends StatelessWidget {
   /// Ctrl+D, the same key as in «Усі звіти».
   static const starKey = PrimaryActivator(LogicalKeyboardKey.keyD);
 
-  IconData get _icon => switch (item.kind) {
-    MenuItemKind.document => DsIcons.journal,
-    MenuItemKind.catalog => DsIcons.book,
-    MenuItemKind.report => DsIcons.report,
-    MenuItemKind.processor => DsIcons.run,
-  };
+  IconData get _icon =>
+      menuItemIcon(item.code) ??
+      switch (item.kind) {
+        MenuItemKind.document => DsIcons.journal,
+        MenuItemKind.catalog => DsIcons.book,
+        MenuItemKind.report => DsIcons.report,
+        MenuItemKind.processor => DsIcons.run,
+      };
 
   @override
   Widget build(BuildContext context) {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/providers.dart';
+import '../sections/menu_layout.dart';
 import 'help_markdown.dart';
 import 'help_models.dart';
 import 'help_search.dart';
@@ -126,7 +127,11 @@ final helpDocumentProvider = FutureProvider.family<HelpDocument, String>((
   final source = ref.watch(helpSourceProvider);
   final index = await ref.watch(helpIndexProvider.future);
   final meta = index.where((p) => p.id == id).firstOrNull;
-  return parseHelpDocument(id, await source.page(id), indexMeta: meta);
+  return parseHelpDocument(
+    id,
+    menuPaths(await source.page(id)),
+    indexMeta: meta,
+  );
 });
 
 /// Search over all pages; they are loaded once, in parallel, on the first

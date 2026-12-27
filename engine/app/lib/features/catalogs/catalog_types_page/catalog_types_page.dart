@@ -14,6 +14,7 @@ import '../../../core/ui/list_builder/list_builder.dart';
 import '../../../core/ui/page_frame/page_frame.dart';
 import '../../../core/ui_prefs.dart';
 import '../../../shell/routes.dart';
+import '../../sections/menu_layout.dart';
 import '../../sections/sections_provider.dart';
 
 /// «Довідники»: the catalog types that apply to the active organization, that
@@ -160,13 +161,10 @@ class _CatalogTypesPageState extends ConsumerState<CatalogTypesPage> {
 /// (it is loading, or the user's roles leave it out), in which case nothing is
 /// filtered.
 Set<String>? applicableCatalogCodes(List<SectionInfo> sections) {
-  for (final s in sections) {
-    if (s.code != 'catalogs') continue;
-    return {
-      for (final g in s.groups)
-        for (final i in g.items)
-          if (i.kind == MenuItemKind.catalog && i.visible) i.code,
-    };
-  }
-  return null;
+  final catalogs = menuSection(sections, catalogsSection);
+  if (catalogs == null) return null;
+  return {
+    for (final i in catalogs.ownItems)
+      if (i.kind == MenuItemKind.catalog && i.visible) i.code,
+  };
 }

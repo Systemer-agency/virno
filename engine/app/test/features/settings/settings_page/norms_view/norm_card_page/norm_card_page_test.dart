@@ -368,7 +368,7 @@ void main() {
       );
       expect(app.shell.sideMenuBesidePage, isTrue);
       // The «Норми законодавства» page keeps its section.
-      expect(app.shell.sideNavigation.selected, 'catalogs');
+      expect(app.shell.sideNavigation.selected, 'admin');
       expect(app.screen.has(AppDialogHarness.kind), isFalse);
       expect(card.backButton, isShown);
       await card.keys.escape();
@@ -415,7 +415,7 @@ void main() {
         'code': 'min_wage',
         'date': '2025-06-30',
       });
-      expect(app.shell.sideNavigation.selected, 'catalogs');
+      expect(app.shell.sideNavigation.selected, 'admin');
       await card.backButton.tap();
       expect(app.location, AppRoutes.norms);
       expect(app.harness(NormsViewHarness.kind).table.rowCount, 4);
