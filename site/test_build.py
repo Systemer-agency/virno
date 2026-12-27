@@ -18,7 +18,7 @@ class Build(unittest.TestCase):
         self.src, self.public = Path(tmp.name, "src"), Path(tmp.name, "public")
         for d in ("src/pages/blog", "public/css", "public/js", "public/img", "public/fonts"):
             Path(tmp.name, d).mkdir(parents=True)
-        for f in ("css/site.css", "js/site.js", "js/demo.js", "js/pay.js", "img/favicon.svg", "img/favicon-32.png",
+        for f in ("css/site.css", "js/site.js", "js/chat.js", "js/demo.js", "js/pay.js", "img/favicon.svg", "img/favicon-32.png",
                   "img/apple-touch-icon-180.png", "fonts/IBMPlexSans-cyrillic.woff2"):
             (self.public / f).write_text("x")
         (self.src / "header.html").write_text('<a data-nav="blog" href="/blog/">Блог</a><a href="/login">Увійти</a>')
@@ -76,6 +76,14 @@ class Build(unittest.TestCase):
         self.assertIn("noindex", page)
         self.assertNotIn("demo", files["sitemap.xml"])
         self.assertNotIn("demo.js", files["index.html"])
+
+    def test_the_chat_is_on_every_page_but_the_first_one_of_the_try_out(self):
+        for name in ("404", "blog/a", "demo"):
+            self.page(name)
+        files = self.build()
+        for name in ("index.html", "404.html", "blog/a/index.html"):
+            self.assertIn('src="/js/chat.js?v=', files[name])
+        self.assertNotIn("chat.js", files["demo/index.html"])
 
     def test_a_link_to_no_page_is_refused(self):
         self.page("blog", '<a href="/nema/">x</a>')
@@ -229,6 +237,98 @@ class Website(unittest.TestCase):
                 else:
                     self.assertIsNone(words.search(text))
                 self.assertRegex(re.search(r"<footer.*?</footer>", text, re.S)[0], r'href="[^"]*/kod/"')
+
+    def test_the_website_runs_no_script_of_others(self):
+        """The website shares the address with the program, whose session a script could read."""
+        public = Path(__file__).parent / "public"
+        for page in public.rglob("*.html"):
+            with self.subTest(page=str(page.relative_to(public))):
+                scripts = re.findall(r"<script\b([^>]*)>", page.read_text("utf-8"))
+                self.assertTrue(scripts)
+                for script in scripts:
+                    self.assertRegex(script, r'^ src="/js/\w+\.js\?v=[0-9a-f]{10}"$')
+                self.assertNotRegex(page.read_text("utf-8"), r"<iframe\b")
+
+    def test_the_policy_lets_the_chat_in_as_a_frame_only(self):
+        caddy = (Path(__file__).parent.parent / "deploy/Caddyfile").read_text("utf-8")
+        website, demo = (
+            {name: values for name, *values in map(str.split, policy.split(";"))}
+            for policy in re.findall(r'Content-Security-Policy "([^"]+)"', caddy)
+        )
+        self.assertIn("(website_headers)", caddy[: caddy.index("Content-Security-Policy")])
+        self.assertEqual(website.pop("frame-src"), [self.chat()[0]])
+        self.assertEqual(website["default-src"], ["'self'"])
+        for name in ("script-src", "script-src-elem", "connect-src", "worker-src"):
+            self.assertNotIn(name, website)  # as default-src says
+        self.assertNotIn("http", str(website))
+        self.assertNotIn(self.chat()[0], str(demo))  # nor is chat.js on that page
+
+    def test_every_link_to_the_chat_works_without_the_script(self):
+        public, address = Path(__file__).parent / "public", "".join(self.chat())
+        for page in public.rglob("*.html"):
+            text = page.read_text("utf-8")
+            with self.subTest(page=str(page.relative_to(public))):
+                links = re.findall(r"<a [^>]*data-chat[^>]*>", text)
+                self.assertEqual({re.search(r'href="([^"]*)"', a)[1] for a in links}, {address})
+                self.assertEqual(text.count("https://start.usesupporter.app"), len(links))
+                self.assertIn("data-chat", re.search(r"<footer.*?</footer>", text, re.S)[0])
+        for name in ("tsiny", "vprovadzhennia", "pochaty", "dovidka"):
+            main = re.search(r"<main.*?</main>", (public / name / "index.html").read_text("utf-8"), re.S)[0]
+            self.assertIn("data-chat", main)
+
+    def test_the_chat_listens_to_its_own_frame_only(self):
+        script = (Path(__file__).parent / "public/js/chat.js").read_text("utf-8")
+        listener = script[script.index("addEventListener('message'") :]
+        guard = "if (!frame || e.origin !== ORIGIN || e.source !== frame.contentWindow) return;"
+        self.assertLess(listener.index(guard), listener.index("e.data"))
+        self.assertEqual(re.findall(r"postMessage\(.*, (.+?)\);", script), ["ORIGIN"])
+        sandbox = re.search(r"'sandbox', '([^']+)'", script)[1].split()
+        self.assertFalse([rule for rule in sandbox if "top-navigation" in rule])
+        for way in ("'script'", "eval(", "innerHTML", "import("):
+            self.assertNotIn(way, script)
+
+    def test_the_chat_is_never_told_the_key_of_a_client(self):
+        """/oplata/?k=<key> lets its holder see and cancel a payment, so no query of a page leaves it."""
+        root = Path(__file__).parent
+        script = re.sub(r"/\*.*?\*/", "", (root / "public/js/chat.js").read_text("utf-8"), flags=re.S)
+        self.assertIn("function here() { return location.origin + location.pathname; }", script)
+        self.assertEqual(re.findall(r"location\.\w+", script), ["location.origin", "location.pathname"])
+        self.assertNotRegex(script, r"\blocation(?!\.(?:origin|pathname)\b)|document\.(?:URL|documentURI|baseURI|referrer)")
+        # What the script says to the frame, and the address of the chat in the panel and in a tab.
+        self.assertEqual(script.count("encodeURIComponent(here())"), 2)
+        self.assertIn("page: here() }", script)
+        # The browser itself would tell another origin the whole address under a looser policy.
+        caddy = (root.parent / "deploy/Caddyfile").read_text("utf-8")
+        headers = caddy[caddy.index("(website_headers)") :]
+        self.assertIn(re.search(r"Referrer-Policy (\S+)", headers)[1], {"strict-origin-when-cross-origin", "same-origin", "no-referrer"})
+        for page in (root / "public").rglob("*.html"):
+            self.assertNotRegex(page.read_text("utf-8"), r"referrerpolicy|name=\"referrer\"")
+
+    def test_the_button_of_the_chat_gives_way_to_the_payment(self):
+        root = Path(__file__).parent / "public"
+        busy = re.search(r"querySelector\('(\.rail,#(\w+))'\)", (root / "js/chat.js").read_text("utf-8"))[2]
+        payment = re.search(rf'<section [^>]*id="{busy}".*?</section>', (root / "oplata/index.html").read_text("utf-8"), re.S)[0]
+        self.assertEqual(payment.count(" data-pay"), 2)
+        self.assertEqual(payment.count('class="p-sum"'), 2)
+
+    def test_a_silent_chat_names_the_contacts_of_the_footer(self):
+        public = Path(__file__).parent / "public"
+        script = (public / "js/chat.js").read_text("utf-8")
+        self.assertEqual(re.findall(r'\.v-footer a\[href\^="([^"]+)"\]', script), ["https://t.me/", "tel:"])
+        self.assertNotRegex(script, r"\+380|krupka")  # the footer is the only place of them
+        for page in public.rglob("*.html"):
+            text = page.read_text("utf-8")
+            if "/js/chat.js" not in text:
+                continue
+            with self.subTest(page=str(page.relative_to(public))):
+                footer = re.search(r'<footer class="v-footer.*?</footer>', text, re.S)[0]
+                for way in ("https://t.me/", "tel:"):
+                    self.assertEqual(footer.count(f'href="{way}'), 1)
+
+    def chat(self):
+        """The origin of the chat and the path of its page, as js/chat.js has them."""
+        script = (Path(__file__).parent / "public/js/chat.js").read_text("utf-8")
+        return re.search(r"ORIGIN = '(https://[^/']+)';\s+var ADDRESS = ORIGIN \+ '(/chat/[0-9a-f-]{36})'", script).groups()
 
     def test_the_film_shows_the_menu_of_the_program(self):
         root = Path(__file__).parent.parent

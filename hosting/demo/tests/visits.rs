@@ -198,6 +198,10 @@ fn a_visitor_tries_the_program_without_a_password() {
         "{months}"
     );
 
+    // Nobody signs a visitor for the team: the support desk is not in this program (-32601).
+    let desk = one.ask("support.identity.get", json!({}));
+    assert_eq!(desk["error"]["code"], -32601, "{desk}");
+
     // Another visitor of the same company does not see it.
     let two = demo.enter("203.0.113.11", "trade");
     assert_ne!(two.base, one.base);

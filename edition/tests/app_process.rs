@@ -2,7 +2,8 @@
 //! after the process is killed; the single-instance lock sends a second start to the running one
 //! (and tells a desktop client so in a JSON line); `--exit-with-stdin` stops the server when its
 //! client exits; the log gets a line per start; the loopback is «this computer» only with the
-//! access token of the local clients that the JSON line gives (`server::local_token`).
+//! access token of the local clients that the JSON line gives (`server::local_token`); the support
+//! desk of `ledgerd serve` (`edition_support`) is on only with its variables and signs only a person.
 
 #![allow(
     clippy::unwrap_used,
@@ -895,7 +896,16 @@ fn start_serve(
     dir: &Path,
     extra: &[&str],
 ) -> (Server, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
-    let mut child = ledgerd()
+    start_serve_command(ledgerd(), dir, extra)
+}
+
+/// [`start_serve`] of `cmd` (its environment).
+fn start_serve_command(
+    mut cmd: Command,
+    dir: &Path,
+    extra: &[&str],
+) -> (Server, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+    let mut child = cmd
         .args([
             "serve",
             "--addr",
@@ -949,6 +959,171 @@ fn start_serve(
 fn stop_serve(mut s: Server) -> std::process::ExitStatus {
     terminate(&s.child);
     wait(&mut s.child, Duration::from_secs(60))
+}
+
+/// The page of an invented support desk.
+#[cfg(unix)]
+const DESK: &str = "https://support.example/desk/0b6f6a52-5d0c-4a43-9a53-3a1c4f0e7d11";
+/// The secret of that desk, given to the server.
+const DESK_SECRET: &str = "вигаданий-секрет-сервісу";
+
+#[cfg(unix)]
+fn with_desk(mut cmd: Command) -> Command {
+    cmd.env("VIRNO_SUPPORT_URL", DESK)
+        .env("VIRNO_SUPPORT_SECRET", DESK_SECRET);
+    cmd
+}
+
+/// Creates database `name` with its first user «Олена Приклад» and gives the token of her session.
+#[cfg(unix)]
+fn a_base_with_olena(s: &Server, name: &str) -> String {
+    let made = s.send(
+        "infobase.create",
+        &json!({"serverPassword": ADMIN_PASSWORD, "name": name, "template": "empty",
+            "firstUser": {"name": "Олена Приклад", "password": PASSWORD}}),
+    );
+    made["result"]["token"]
+        .as_str()
+        .or(made["result"]["session"]["token"].as_str())
+        .unwrap_or_else(|| panic!("a session: {made:#}"))
+        .to_string()
+}
+
+/// `method` with `token` instead of the session of the server.
+#[cfg(unix)]
+fn send_as(s: &Server, token: Option<&str>, method: &str, params: &Value) -> Value {
+    *s.token.borrow_mut() = token.map(str::to_string);
+    s.send(method, params)
+}
+
+/// With both variables the client learns the page of the desk, and a person gets their signed
+/// identity: the same at every call, another in another database, never for an agent or without a
+/// session. The secret is in no answer and not in the log.
+#[cfg(unix)]
+#[test]
+fn the_support_desk_knows_a_person_and_nobody_else() {
+    let dir = data_dir();
+    let (s, lines) = start_serve_command(with_desk(ledgerd()), dir.path(), &[]);
+    let identity = "support.identity.get";
+    let mut answers = Vec::new();
+
+    let status = send_as(&s, None, "auth.status.get", &json!({}));
+    assert_eq!(
+        status["result"]["extensions"],
+        json!({"support": {"page": DESK}}),
+        "{status:#}"
+    );
+    answers.push(status);
+    let stranger = send_as(&s, None, identity, &json!({}));
+    assert_eq!(stranger["error"]["code"], 1007, "{stranger:#}");
+    answers.push(stranger);
+
+    let first = a_base_with_olena(&s, "ТОВ «Перший приклад»");
+    let one = send_as(&s, Some(&first), identity, &json!({}));
+    let me = &one["result"];
+    let id = me["id"].as_str().unwrap_or_else(|| panic!("{one:#}"));
+    assert!(id.starts_with("virno_") && id.len() == 38, "{id}");
+    let signature: [u8; 32] = channel::hmac_sha256(DESK_SECRET.as_bytes(), id.as_bytes());
+    assert_eq!(me["hash"], hex::encode(signature));
+    assert_eq!(me["name"], "Олена Приклад");
+    assert_eq!(me["company"], "ТОВ «Перший приклад»");
+    let again = send_as(&s, Some(&first), identity, &json!({}));
+    assert_eq!(again["result"], *me);
+
+    let second = a_base_with_olena(&s, "ТОВ «Другий приклад»");
+    let other = send_as(&s, Some(&second), identity, &json!({}));
+    assert_eq!(other["result"]["name"], "Олена Приклад");
+    assert_ne!(other["result"]["id"], me["id"]);
+    assert_ne!(other["result"]["hash"], me["hash"]);
+
+    // An agent acts with the rights of the person, but it is not the person.
+    for (method, params) in [
+        (
+            "user.agentToken.create",
+            json!({"label": "тест", "access": "WRITE"}),
+        ),
+        (
+            "session.agentToken.create",
+            json!({"label": "test", "access": "READ"}),
+        ),
+    ] {
+        let issued = send_as(&s, Some(&first), method, &params);
+        let token = issued["result"]["token"]
+            .as_str()
+            .unwrap_or_else(|| panic!("{issued:#}"));
+        let refused = send_as(&s, Some(token), identity, &json!({}));
+        assert_eq!(refused["error"]["code"], 1007, "{method}: {refused:#}");
+        assert_eq!(
+            refused["error"]["data"]["kind"], "FORBIDDEN",
+            "{method}: {refused:#}"
+        );
+        answers.push(refused);
+    }
+    answers.extend([one, again, other]);
+
+    let served = format!("{answers:?}{}", lines.lock().unwrap().join("\n"));
+    assert!(!served.contains(DESK_SECRET), "the secret came out");
+    assert!(
+        served.contains("розширення сервера запущено"),
+        "the log names the extension"
+    );
+    assert!(stop_serve(s).success());
+}
+
+/// Without the secret the server is as it was: the address alone (the redirect of `/support`) turns
+/// nothing on, and the client is told of no extension. `ledgerd app` starts no extension at all,
+/// even with both variables.
+#[cfg(unix)]
+#[test]
+fn the_support_desk_is_off_without_its_secret_and_in_the_app() {
+    let off = |s: &Server, token: &str| {
+        let status = send_as(s, Some(token), "auth.status.get", &json!({}));
+        assert!(status["result"].get("extensions").is_none(), "{status:#}");
+        let refused = send_as(s, Some(token), "support.identity.get", &json!({}));
+        assert_eq!(
+            refused["error"]["message"], "Панель підтримки на цьому сервері не налаштовано",
+            "{refused:#}"
+        );
+        assert!(refused.get("result").is_none());
+    };
+    let dir = data_dir();
+    let mut cmd = ledgerd();
+    // As deploy/compose.yml passes a variable that .env does not name.
+    cmd.env("VIRNO_SUPPORT_URL", DESK)
+        .env("VIRNO_SUPPORT_SECRET", "");
+    let (s, _lines) = start_serve_command(cmd, dir.path(), &[]);
+    let olena = a_base_with_olena(&s, "ТОВ «Приклад»");
+    off(&s, &olena);
+    assert!(stop_serve(s).success());
+
+    let dir = data_dir();
+    let s = start_command(with_desk(ledgerd()), dir.path(), &[], Stdio::null());
+    let olena = a_base_with_olena(&s, "ТОВ «Приклад»");
+    off(&s, &olena);
+    *s.token.borrow_mut() = Some(olena);
+    s.shutdown();
+}
+
+/// A secret without the address of the desk stops the start, and the message says what is missing
+/// without the secret.
+#[test]
+fn a_support_secret_without_its_page_stops_the_start() {
+    let dir = data_dir();
+    let out = ledgerd()
+        .env_remove("VIRNO_SUPPORT_URL")
+        .env("VIRNO_SUPPORT_SECRET", DESK_SECRET)
+        .args(["serve", "--addr", "127.0.0.1:0", "--data-dir"])
+        .arg(dir.path())
+        .output()
+        .expect("ledgerd serve");
+    assert!(!out.status.success(), "{out:?}");
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(said.contains("VIRNO_SUPPORT_URL"), "{said}");
+    assert!(!said.contains(DESK_SECRET), "{said}");
 }
 
 /// `ledgerd health` (the health check of the image on `scratch`, the container image of the hosted

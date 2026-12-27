@@ -43,12 +43,16 @@
 //!   9110 §14.2 lets a server ignore it); the client never asks for a part.
 //! * `HEAD`: the headers of `GET` (the same `Content-Length`) without the body.
 //!
-//! Responses also carry the cross-origin isolation headers
-//! (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`), which
-//! would let the client's WebAssembly build run the multi-threaded `skwasm` renderer. The client
-//! forces single-threaded skwasm (`engine/app/web/flutter_bootstrap.js`: the multi-threaded one
-//! corrupted its memory and froze the tab), so the headers are not required. Everything the client
-//! loads comes from the same origin, so the policy blocks nothing.
+//! Responses also carry `Cross-Origin-Opener-Policy: same-origin`: a window of another site that
+//! opened the client, or that the client opened, keeps no hold on it. And
+//! `Cross-Origin-Embedder-Policy: unsafe-none`: `require-corp` would block every frame of another
+//! origin that does not send the header too, such as the support desk of a server that has one (an
+//! extension, `crate::extension`). `unsafe-none` is what a page without the header has, but it is
+//! sent, in a `304` too: earlier versions sent `require-corp`, a browser keeps it with the page it
+//! stored, and a `304` replaces only the headers it names. The multi-threaded `skwasm` renderer
+//! would need an isolated page; the client forces the single-threaded one
+//! (`engine/app/web/flutter_bootstrap.js`: the multi-threaded one corrupted its memory and froze
+//! the tab).
 
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -851,9 +855,11 @@ fn file_headers(path: &str, etag: &str) -> HeaderMap {
         header::HeaderName::from_static("cross-origin-opener-policy"),
         HeaderValue::from_static("same-origin"),
     );
+    // Said aloud: a page stored with the `require-corp` of an earlier version keeps it through a
+    // `304` without this header, and the browser then blocks the support desk.
     h.insert(
         header::HeaderName::from_static("cross-origin-embedder-policy"),
-        HeaderValue::from_static("require-corp"),
+        HeaderValue::from_static("unsafe-none"),
     );
     if let Ok(v) = HeaderValue::from_str(etag) {
         h.insert(header::ETAG, v);
@@ -1571,6 +1577,35 @@ mod tests {
             }
             let got = ask(&source, Method::GET, "/app.js", &[]).await;
             assert_eq!(got.status, StatusCode::OK);
+        }
+    }
+
+    /// The page keeps its window apart from other sites (`Cross-Origin-Opener-Policy`) and may hold
+    /// the frame of the support desk, a page of another origin that `require-corp` would refuse. The
+    /// `304` says so too: it replaces the `require-corp` a browser stored from an earlier version.
+    #[tokio::test]
+    async fn the_page_may_hold_a_frame_of_another_origin() {
+        let source = WebSource::Dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/web"));
+        for path in ["/", "/index.html", "/app.js"] {
+            let first = ask(&source, Method::GET, path, &[]).await;
+            assert_eq!(first.status, StatusCode::OK, "{path}");
+            let etag = first.header("etag").unwrap();
+            let again = ask(&source, Method::GET, path, &[("if-none-match", etag)]).await;
+            assert_eq!(again.status, StatusCode::NOT_MODIFIED, "{path}");
+            for got in [&first, &again] {
+                assert_eq!(
+                    got.header("cross-origin-opener-policy"),
+                    Some("same-origin"),
+                    "{path}: {}",
+                    got.status
+                );
+                assert_eq!(
+                    got.header("cross-origin-embedder-policy"),
+                    Some("unsafe-none"),
+                    "{path}: {}",
+                    got.status
+                );
+            }
         }
     }
 

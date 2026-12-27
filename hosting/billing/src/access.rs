@@ -85,9 +85,12 @@ impl ServerExtension for Extension {
     }
 }
 
-/// The composition of `virno-hosted`: the Community edition and this extension.
+/// The composition of `virno-hosted`: that of `ledgerd` (`edition/src/main.rs`: the Community edition
+/// and the support desk) and this extension.
 pub fn composition() -> server::Composition {
-    server::Composition::of(&edition_community::EDITION).with_extension(&Extension)
+    server::Composition::of(&edition_community::EDITION)
+        .with_extension(&edition_support::Extension)
+        .with_extension(&Extension)
 }
 
 /// The started extension: the list as it was read last.
@@ -122,8 +125,12 @@ impl Gate {
 
 impl ExtensionHooks for Gate {
     fn decide(&self, _app: &App, method: &str, _params: &Value, caller: &Caller) -> Decision {
-        // A person leaves a closed database, and the login page asks for the state of the server.
-        if matches!(method, "auth.logout" | "auth.status.get") {
+        // A person leaves a closed database, and the login page asks for the state of the server and
+        // of the program: without the latter its bug button does not know where to lead.
+        if matches!(
+            method,
+            "auth.logout" | "auth.status.get" | "system.info.get"
+        ) {
             return Decision::Allow;
         }
         let base = caller.token.as_deref().and_then(server::auth::bearer);

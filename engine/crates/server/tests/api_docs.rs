@@ -45,14 +45,21 @@ use serde_json::{Value, json};
 
 /// Methods of `rpc.discover` without a successful example from the accounting scenarios or the
 /// server-level script (`engine/docs/api/examples/MISSING.txt`). The number may only go down: add a
-/// case step that calls the method, regenerate the examples and lower it. The one left is
-/// `print.catalogItem`: no catalog of the build has a print form yet (its example is the 1004).
+/// case step that calls the method, regenerate the examples and lower it. Two are left:
+/// `print.catalogItem`, because no catalog of the build has a print form yet (its example is the
+/// 1004), and `support.identity.get`, because the scenarios run without the extensions of a server
+/// (its answer is checked in `edition/tests/app_process.rs`).
 /// `settings.set` and `settings.reset` have their examples, because the cases of the first settings
 /// of `ledgerd` set and reset them.
-const MAX_MISSING: usize = 1;
+const MAX_MISSING: usize = 2;
 
+/// The application of `ledgerd` (`edition/src/main.rs`), with the methods of its extension: the
+/// committed documents are what this binary writes.
 fn app() -> engine::App {
-    app_of(&server::Composition::of(&edition_community::EDITION))
+    app_of(
+        &server::Composition::of(&edition_community::EDITION)
+            .with_extension(&edition_support::Extension),
+    )
 }
 
 /// Builds the application of a composition, with today set to the date of the snapshots.
@@ -345,11 +352,11 @@ fn every_result_is_typed() {
 }
 
 /// The minimal document of `rpc-kit` (for a service without its own generator) says part of what
-/// the generator of the program says about a method: for every method of both registries, its
-/// method object is a subset of the published one. Two places are compared by meaning, not byte for
-/// byte: the errors (the kit names them by code, the program by its catalogue, and adds 1008 for a
-/// method of the books) and a param whose body the program describes with its own envelope (`doc`,
-/// `item`, `params`; `x-bodyRef`).
+/// the generator of the program says about a method: for every method of both registries and of
+/// the extension of `ledgerd`, its method object is a subset of the published one. Two places are
+/// compared by meaning, not byte for byte: the errors (the kit names them by code, the program by
+/// its catalogue, and adds 1008 for a method of the books) and a param whose body the program
+/// describes with its own envelope (`doc`, `item`, `params`; `x-bodyRef`).
 #[test]
 fn the_method_objects_of_the_kit_are_parts_of_the_published_ones() {
     let app = app();
@@ -379,12 +386,15 @@ fn the_method_objects_of_the_kit_are_parts_of_the_published_ones() {
             })
             .collect()
     };
+    let of_the_extension = server::extension::ServerExtension::methods(&edition_support::Extension);
     let infos = app
         .rpc_methods()
         .filter(|m| server::usecases::registry().get(m.name()).is_none())
         .map(|m| rpc_kit::openrpc::method_object(m.info(), inputs))
         .chain(
-            server::usecases::methods().map(|m| rpc_kit::openrpc::method_object(m.info(), inputs)),
+            server::usecases::methods()
+                .chain(of_the_extension)
+                .map(|m| rpc_kit::openrpc::method_object(m.info(), inputs)),
         );
     let mut checked = 0;
     for kit in infos {
@@ -3109,6 +3119,8 @@ fn api_examples_inventory() {
     let doc = openrpc::document(&app);
     let mut methods: BTreeSet<String> = app.rpc_methods().map(|m| m.name().to_string()).collect();
     methods.extend(server::usecases::methods().map(|m| m.name().to_string()));
+    let of_the_extension = server::extension::ServerExtension::methods(&edition_support::Extension);
+    methods.extend(of_the_extension.iter().map(|m| m.name().to_string()));
     let dir = examples_dir();
     let text = std::fs::read_to_string(dir.join("MISSING.txt"))
         .expect("engine/docs/api/examples/MISSING.txt");

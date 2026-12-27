@@ -1,5 +1,5 @@
-//! `virno-hosted`: `ledgerd` of the server image. It is the program of the Community edition with
-//! one extension more ([`edition_billing::access`]), which is off until `VIRNO_ACCESS_FILE` is set.
+//! `virno-hosted`: `ledgerd` of the server image. It is `ledgerd` of the Community edition with one
+//! extension more ([`edition_billing::access`]), which is off until `VIRNO_ACCESS_FILE` is set.
 #![forbid(unsafe_code)]
 
 use std::process::ExitCode;

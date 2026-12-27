@@ -1,5 +1,6 @@
 //! The built `virno-hosted`: the program closes a database named in the list of `virno-pay`, tells
-//! the person why, and opens it again. The other databases do not notice.
+//! the person why, and opens it again. The other databases do not notice. It has the support desk of
+//! `ledgerd` too, and a closed database has no way in through it.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -33,6 +34,11 @@ impl Drop for Program {
 
 impl Program {
     fn start() -> Program {
+        Program::start_with(&[])
+    }
+
+    /// The program with the variables `vars`.
+    fn start_with(vars: &[(&str, &str)]) -> Program {
         let dir = tempfile::tempdir().unwrap();
         let port = std::net::TcpListener::bind("127.0.0.1:0")
             .unwrap()
@@ -45,6 +51,7 @@ impl Program {
             .args(["--addr", &format!("127.0.0.1:{port}")])
             .env("OBLIK_SERVER_ADMIN_PASSWORD", ADMIN)
             .env(FILE, dir.path().join("access.json"))
+            .envs(vars.iter().copied())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn()
@@ -154,4 +161,51 @@ fn a_closed_database_answers_why_and_opens_again() {
     p.until(&token, false);
     let v = p.call(Some(&token), "auth.logout", json!({}));
     assert!(v["result"].is_object(), "a person can leave: {v}");
+}
+
+/// The page and the secret of an invented support desk.
+const DESK: &str = "https://support.example/desk/0b6f6a52-5d0c-4a43-9a53-3a1c4f0e7d11";
+const DESK_SECRET: &str = "вигаданий-секрет-сервісу";
+
+/// The image runs this program and not `ledgerd`, so the desk must be here as well. An unpaid
+/// database is closed to `support.identity.get` as to everything else; the state of the server,
+/// which the login page asks for, still names the desk.
+#[test]
+fn the_support_desk_signs_a_person_until_their_database_is_closed() {
+    let p = Program::start_with(&[
+        ("VIRNO_SUPPORT_URL", DESK),
+        ("VIRNO_SUPPORT_SECRET", DESK_SECRET),
+    ]);
+    let (base, token) = p.base("ТОВ «Приклад»");
+    let desk_is_named = |token: Option<&str>| {
+        let status = p.call(token, "auth.status.get", json!({}));
+        assert_eq!(
+            status["result"]["extensions"]["support"],
+            json!({"page": DESK}),
+            "{status}"
+        );
+    };
+    desk_is_named(None);
+    let identity = || p.call(Some(&token), "support.identity.get", json!({}));
+    let who = identity();
+    let who = &who["result"];
+    let id = who["id"].as_str().unwrap_or_else(|| panic!("{who}"));
+    assert_eq!(
+        who["hash"],
+        hex::encode(channel::hmac_sha256(DESK_SECRET.as_bytes(), id.as_bytes()))
+    );
+    assert_eq!(who["name"], "Олена");
+    assert_eq!(who["company"], "ТОВ «Приклад»");
+
+    p.close(&[&base]);
+    p.until(&token, false);
+    let refused = identity();
+    assert_eq!(refused["error"]["message"], CLOSED, "{refused}");
+    assert_eq!(refused["error"]["code"], 1007, "{refused}");
+    assert!(refused.get("result").is_none(), "{refused}");
+    desk_is_named(Some(&token));
+    desk_is_named(None);
+    // The bug button of the login page asks where to lead, still with the session of the person.
+    let info = p.call(Some(&token), "system.info.get", json!({}));
+    assert!(info["result"]["bugReports"].is_boolean(), "{info}");
 }

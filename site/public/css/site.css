@@ -1086,3 +1086,39 @@ html{scroll-padding-top:61px}
 .v .p-say{margin-bottom:var(--space-6)}
 .v .p-n{margin-top:var(--space-6)}
 @media (max-width:900px){.p-g{grid-template-columns:minmax(0,1fr);gap:var(--space-6)}.p-s{padding:var(--space-5) var(--space-4)}}
+
+/* ================= чат (js/chat.js) ================= */
+/* Кнопка нижча за шапку, щоб меню телефона її накривало; панель вища за все. */
+.chat-b{position:fixed;z-index:19;right:20px;bottom:20px;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:10px 20px 10px 16px;border:0;border-radius:var(--radius-md);background:var(--ink);color:var(--white);font:600 17px/24px var(--font-sans);cursor:pointer;box-shadow:0 0 0 2px var(--paper)}
+.chat-b:hover{background:var(--ink-hover)}
+.v .chat-b:focus-visible{box-shadow:0 0 0 9px var(--paper)}
+.chat-i{width:24px;height:24px;flex:none;background:currentColor;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.25' d='M3.5 4.5h17v12h-9l-5 4v-4h-3zM8 10.5h8'/%3E%3C/svg%3E");-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.open .chat-i{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.25' d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E")}
+.chat-c{min-width:26px;padding:0 7px;border-radius:var(--radius-sm);background:var(--white);color:var(--ink);font-size:15px;font-weight:700;line-height:26px;text-align:center;font-variant-numeric:tabular-nums}
+.chat-c:empty{display:none}
+.chat-x{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.chat.away:not(.open) .chat-b{visibility:hidden}
+/* Сховано через visibility: фрейм живе далі й рахує нові відповіді. */
+.chat-p{position:fixed;z-index:30;right:20px;bottom:86px;display:flex;flex-direction:column;width:400px;height:min(640px,calc(100dvh - 106px));border:2px solid var(--ink);border-radius:var(--radius-md);overflow:hidden;background:var(--white);visibility:hidden;opacity:0;transition:opacity .16s,visibility 0s .16s}
+/* Видима одразу: у сховану панель фокус не стане. */
+.open .chat-p{visibility:visible;opacity:1;transition:opacity .16s}
+.v .chat-p:focus{outline:none}
+.chat-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 20px;border-bottom:1px solid var(--line)}
+.chat .chat-s{padding:24px 20px 0}.chat .chat-s:empty,.chat-s[hidden],.chat-p.on .chat-h{display:none}
+.chat .chat-s+.chat-s{padding-top:12px}.chat-s .v-btn{margin-top:16px}
+.chat-k{display:flex;flex-wrap:wrap;gap:0 24px}.chat-k a{padding:10px 0}
+.chat-p iframe{flex:1;min-height:0;width:100%;border:0;visibility:hidden}
+.open .chat-p.on iframe{visibility:visible}
+.chat-n{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 20px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;line-height:22px}
+.chat-n .v-link{display:none;color:var(--ink)}
+@media (max-width:640px),(max-height:500px){
+.chat-b{right:14px;bottom:14px}
+.chat-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.chat-p{inset:0;width:100%;height:100dvh;border:0;border-radius:0}
+.chat-n{padding:4px 20px}.chat-p.on .chat-n .v-link{display:block;flex:none}
+.chat-full{overflow:hidden}.chat-full .chat-b{visibility:hidden}
+}
+/* Унизу сторінки кнопка не лягає на останні рядки підвалу. */
+@media (max-width:900px){.v-footer{padding-bottom:88px}}
+@media (prefers-reduced-motion:reduce){.chat .chat-p{transition:none}}
+@media print{.chat{display:none}}
