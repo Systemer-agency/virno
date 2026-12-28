@@ -53,6 +53,7 @@ git merge --no-ff upstream/main
 - вхід на відкритому сервері, «Нещодавні бази», посилання для входу в базу, керування базами;
 - демо (`hosting/demo`), оплата (`hosting/billing`) і сайт (`site/`);
 - помічник: сервер — `hosting/helper`, клієнт — `engine/app/lib/features/helper`;
+- панель підтримки: розширення сервера `hosting/support` у складі `ledgerd` (`edition/src/main.rs`) і `virno-hosted`, у клієнті — `engine/app/lib/features/support_desk/`;
 - копії поза сервером, `deploy/`, workflow.
 
 Файли, змінені з обох боків, переглянути **всі**, навіть злиті без конфлікту:

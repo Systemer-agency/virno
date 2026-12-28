@@ -30,6 +30,8 @@ import '../../../features/bases/base_session.dart';
 import '../../../features/bases/bases_api.dart';
 import '../../../features/bases/other_sessions.dart';
 import '../../../features/sections/sections_provider.dart';
+import '../../../features/support_desk/desk.dart';
+import '../../../features/support_desk/desk_panel.dart';
 import 'about_dialog/about_dialog.dart';
 import '../../routes.dart';
 import '../shell_dock_area/shell_dock_area.dart';
@@ -658,9 +660,9 @@ class AppMenuButton extends ConsumerWidget {
     ];
   }
 
-  /// «Тема» and «Можливості програми» (F1) at any width, plus the database when
-  /// the bar has no room for it: its name, «Ця база» and «Вийти й обрати іншу
-  /// базу» (the database menu, [baseMenuEntries], as items).
+  /// «Тема», «Можливості програми» (F1) and «Підтримка» at any width, plus the
+  /// database when the bar has no room for it: its name, «Ця база» and «Вийти й
+  /// обрати іншу базу» (the database menu, [baseMenuEntries], as items).
   List<PopupMenuEntry<String>> _helpItems(
     BuildContext context,
     WidgetRef ref,
@@ -687,6 +689,16 @@ class AppMenuButton extends ConsumerWidget {
           ),
         ),
       ),
+      // Only a hosted server that names its support page.
+      if (ref.read(supportPageProvider) != null)
+        PopupMenuItem<String>(
+          key: const Key('app-menu-support'),
+          value: 'support',
+          child: withSemanticsId(
+            'action:app-menu-support',
+            const _MenuLine(DsIcons.chat, supportTitle),
+          ),
+        ),
       if (holdsBase && base != null) ...[
         PopupMenuItem<String>(
           key: const Key('app-menu-base'),
@@ -765,6 +777,8 @@ class AppMenuButton extends ConsumerWidget {
               unawaited(period.next());
             case 'help':
               onHelp();
+            case 'support':
+              unawaited(ref.read(supportDeskProvider).open(context));
             case 'theme':
               unawaited(showThemeSheet(context));
           }

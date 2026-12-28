@@ -3,9 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The WebAssembly client renders with single-threaded skwasm: the
-/// multi-threaded one (ledgerd sends the cross-origin isolation headers)
-/// corrupted its memory and froze the tab after a few openings of a
-/// document form (web/flutter_bootstrap.js).
+/// multi-threaded one corrupted its memory and froze the tab after a few
+/// openings of a document form (web/flutter_bootstrap.js). It also needs a
+/// cross-origin isolated page, and ledgerd says it is not: the support
+/// desk is a frame of another origin (`server::web`).
 void main() {
   test('the web client forces single-threaded skwasm', () {
     final bootstrap = File('web/flutter_bootstrap.js').readAsStringSync();

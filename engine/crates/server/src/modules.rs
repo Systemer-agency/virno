@@ -138,8 +138,8 @@ pub struct Composition {
     /// Help pages of edition parts that are not modules (channels), registered at the server level
     /// ([`Composition::with_help_page`]); the open build has none.
     help_pages: Vec<EditionHelpPage>,
-    /// The extensions of the server ([`Composition::with_extension`]): none in a build for
-    /// download.
+    /// The extensions of the server ([`Composition::with_extension`]): each is off until its
+    /// variables switch it on.
     extensions: Vec<&'static dyn ServerExtension>,
 }
 
@@ -252,8 +252,8 @@ impl Composition {
         self
     }
 
-    /// Adds a server extension (`crate::extension`): a part of a hosted build outside the program,
-    /// with its server-level methods, its variables and, once the variables switch it on
+    /// Adds a server extension (`crate::extension`): a part of a build outside the program, with
+    /// its server-level methods, its variables and, once the variables switch it on
     /// (`ledgerd serve --data-dir`), its dispatcher hooks. A duplicate extension code, an invalid
     /// code, or a method name that the program or a module already has stops startup with «Склад
     /// програми: …».

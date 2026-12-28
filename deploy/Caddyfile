@@ -81,7 +81,7 @@
 	handle @website {
 		import website_headers
 		header ?Cache-Control "no-cache"
-		# site/build.py puts a digest of the file in the address of the styles and the script.
+		# site/build.py puts a digest of the file in the address of the styles and the scripts.
 		@versioned {
 			path /css/* /js/*
 			query v=*
@@ -109,10 +109,12 @@
 	}
 }
 
-# The pages of the website share the address with the program, so they run no script of others.
+# The pages of the website share the address with the program, so they run no script of others. The
+# chat (../site/public/js/chat.js) is a frame of another origin, which reaches neither the page nor
+# the session of the program: only `frame-src` names that origin, never `script-src`.
 (website_headers) {
 	header {
-		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; frame-src https://start.usesupporter.app; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 	}

@@ -131,6 +131,7 @@ settlements.balance.list NOT_FOUND — невідомий об'єкт за ід�
 statements.approve NOT_FOUND — невідомий об'єкт за ідентифікатором чи кодом: випадки не звертаються до неіснуючого
 statements.category.get NOT_FOUND — невідомий об'єкт за ідентифікатором чи кодом: випадки не звертаються до неіснуючого
 statements.package.get NOT_FOUND — невідомий об'єкт за ідентифікатором чи кодом: випадки не звертаються до неіснуючого
+support.identity.get BUSINESS — підтримку на сервері не налаштовано: сценарій рівня сервера йде без розширень; відмову перевіряє edition/tests/app_process.rs
 trade.debtOffset.calculate NOT_FOUND — невідомий об'єкт за ідентифікатором чи кодом: випадки не звертаються до неіснуючого
 trade.returnableQty.get NOT_FOUND — невідомий об'єкт за ідентифікатором чи кодом: випадки не звертаються до неіснуючого
 user.agentToken.create CONFLICT — повтор з тим самим requestId, коли відповідь із токеном не зберігається для повтору: перевіряє Rust-тест engine::it rpc::an_issued_agent_token_is_not_stored_for_a_repeat

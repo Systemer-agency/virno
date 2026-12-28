@@ -80,8 +80,9 @@ pretty_assertions = { workspace = true }
 # whole-application tests run on the open build, the Community edition (its library is only the list
 # of modules, without the server, so the unit tests get no second copy)
 edition-community = { workspace = true }
-# the extension of the server `ledgerd` is built with: the published description of the API is of
+# the extensions of the server `ledgerd` is built with: the published description of the API is of
 # the whole binary (`tests/api_docs.rs`)
+edition-support = { workspace = true }
 helper = { workspace = true }
 # a regulated module of another edition, outside the open build (`tests/composition.rs`,
 # `tests/module_closure.rs`, the budgets of `tests/api_docs.rs`)

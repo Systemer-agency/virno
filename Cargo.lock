@@ -1062,9 +1062,11 @@ version = "0.24.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
+ "channel",
  "chrono",
  "clap",
  "edition-community",
+ "edition-support",
  "engine",
  "getrandom 0.3.4",
  "helper",
@@ -1085,7 +1087,9 @@ dependencies = [
 name = "edition-community"
 version = "0.24.1"
 dependencies = [
+ "channel",
  "chrono",
+ "edition-support",
  "engine",
  "helper",
  "hex",
@@ -1134,6 +1138,21 @@ dependencies = [
  "tempfile",
  "tracing",
  "ureq",
+]
+
+[[package]]
+name = "edition-support"
+version = "0.24.1"
+dependencies = [
+ "channel",
+ "engine",
+ "hex",
+ "schemars",
+ "serde",
+ "serde_json",
+ "server",
+ "sha2",
+ "tempfile",
 ]
 
 [[package]]
@@ -4395,6 +4414,7 @@ dependencies = [
  "clap",
  "directories",
  "edition-community",
+ "edition-support",
  "engine",
  "flate2",
  "fs4",
