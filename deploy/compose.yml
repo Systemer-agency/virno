@@ -25,6 +25,10 @@ services:
       VIRNO_HELPER_DAILY: ${VIRNO_HELPER_DAILY:-}
       # What `pay` below writes: the databases nobody has paid for.
       VIRNO_ACCESS_FILE: /access/access.json
+      # The support panel inside the program: on with both, off without the secret (README.md,
+      # «Панель підтримки в програмі»).
+      VIRNO_SUPPORT_URL: ${VIRNO_SUPPORT_URL:-}
+      VIRNO_SUPPORT_SECRET: ${VIRNO_SUPPORT_SECRET:-}
     volumes:
       - data:/data
       - access:/access:ro

@@ -45,6 +45,8 @@ mod-migration = { workspace = true }
 # modules:end the binary: the single entry point of the server over this edition
 # (`server::cli::run`)
 server = { workspace = true }
+# the binary: the support desk of the program, an extension of the server
+edition-support = { workspace = true }
 # the helper of the program: an extension of the server, off without its variables
 helper = { workspace = true }
 
@@ -56,6 +58,7 @@ mimalloc = { workspace = true }
 # The tests of the built binary (`CARGO_BIN_EXE_ledgerd`): they live with it.
 [dev-dependencies]
 engine = { workspace = true }
+channel = { workspace = true }
 store = { workspace = true }
 rusqlite = { workspace = true }
 serde_json = { workspace = true }

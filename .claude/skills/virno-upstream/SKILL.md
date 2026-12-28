@@ -52,6 +52,7 @@ git merge --no-ff upstream/main
 - свої значки `DsIcons`: лінія й «світло» під нею (малює `engine/app/tool/ui_icons.py`);
 - вхід на відкритому сервері, «Нещодавні бази», посилання для входу в базу, керування базами;
 - демо (`hosting/demo`), оплата (`hosting/billing`) і сайт (`site/`);
+- панель підтримки: розширення сервера `hosting/support` у складі `ledgerd` (`edition/src/main.rs`) і `virno-hosted`, у клієнті — `engine/app/lib/features/support_desk/`;
 - помічник: сервер — `hosting/helper`, клієнт — `engine/app/lib/features/helper`;
 - копії поза сервером, `deploy/`, workflow.
 

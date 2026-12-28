@@ -19,6 +19,7 @@ import '../../../core/ui/page_frame/compact_window.dart';
 import '../../../core/ui/split_pane/split_pane.dart';
 import '../../../core/ui/tab_order.dart';
 import '../../../core/ui_prefs.dart';
+import '../../../features/support_desk/desk_panel.dart';
 import '../shell_keys.dart';
 import '../shell_slots.dart';
 import '../../../core/ui/actions/page_back_keys/back_layers.dart';
@@ -732,11 +733,21 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
     _comeBack = EditorPause.pause(focus);
   }
 
+  /// The support desk lies over the right edge of the window, on top of any
+  /// dock: a dock that is asked for takes its place. Whether it was there.
+  bool _uncover() {
+    final desk = ref.read(deskPanelProvider);
+    if (!desk.shown) return false;
+    desk.hide();
+    return true;
+  }
+
   /// Opens the dock [id] and focuses it, closing the one that was open. The
   /// panel gets the keyboard immediately ([_catchTyping]).
   bool open(String id) {
     final dock = _dockOf(id);
     if (dock == null) return false;
+    _uncover();
     // A dialog is open, so the panel goes over it, even if the panel is beside
     // the page under the dialog's scrim, but not over a question of the panel
     // itself.
@@ -829,7 +840,8 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
   void toggle(String id, {bool byKey = false}) {
     // The panel is over a dialog: its button closes it.
     if (_closeOverDialog case final close?) {
-      close();
+      // Out of sight under the support desk, it is brought back, not closed.
+      if (!_uncover()) close();
       return;
     }
     // A field that hides what is typed (a password, a token) keeps the
@@ -844,7 +856,7 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
       open(id);
       return;
     }
-    if (_open != id || !isShown) {
+    if (_uncover() || _open != id || !isShown) {
       open(id);
     } else if (byKey && !_scope.hasFocus) {
       // As from a closed panel: the keys typed right after it are kept

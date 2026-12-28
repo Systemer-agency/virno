@@ -15,13 +15,15 @@ path = "src/lib.rs"
 name = "virno-pay"
 path = "src/bin/virno-pay.rs"
 
-# `ledgerd` of the server image: the Community edition and the extension `billing`.
+# `ledgerd` of the server image: the Community edition with its support desk and the extension
+# `billing`.
 [[bin]]
 name = "virno-hosted"
 path = "src/bin/virno-hosted.rs"
 
 [dependencies]
 edition-community = { path = "../../edition" }
+edition-support = { workspace = true }
 server = { workspace = true }
 # the helper of the program: `virno-hosted` has the extensions of `ledgerd`
 helper = { workspace = true }
@@ -42,6 +44,7 @@ tracing = { workspace = true }
 ureq = { workspace = true }
 
 [dev-dependencies]
+channel = { workspace = true }
 tempfile = { workspace = true }
 
 [lints]

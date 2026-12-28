@@ -1,0 +1,30 @@
+[package]
+name = "edition-support"
+description = "The desk of the support team inside the program: an extension of the server, off until its two variables are set."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# A crate of its own: the library of `edition-community` holds only the list of modules and knows no
+# server. Both programs of a client take it, `ledgerd` (edition/src/main.rs) and `virno-hosted`
+# (hosting/billing); the try-out (hosting/demo) does not, a visitor there is nobody the team knows.
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+server = { workspace = true }
+engine = { workspace = true }
+channel = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

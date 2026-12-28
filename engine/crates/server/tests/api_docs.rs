@@ -45,16 +45,20 @@ use serde_json::{Value, json};
 
 /// Methods of `rpc.discover` without a successful example from the accounting scenarios or the
 /// server-level script (`engine/docs/api/examples/MISSING.txt`). The number may only go down: add a
-/// case step that calls the method, regenerate the examples and lower it. The one left is
-/// `print.catalogItem`: no catalog of the build has a print form yet (its example is the 1004).
+/// case step that calls the method, regenerate the examples and lower it. Two are left:
+/// `print.catalogItem`, because no catalog of the build has a print form yet (its example is the
+/// 1004), and `support.identity.get`, because the scenarios run without the extensions of a server
+/// (its answer is checked in `edition/tests/app_process.rs`).
 /// `settings.set` and `settings.reset` have their examples, because the cases of the first settings
 /// of `ledgerd` set and reset them.
-const MAX_MISSING: usize = 1;
+const MAX_MISSING: usize = 2;
 
 /// What `ledgerd` is built of (`edition/src/main.rs`): `engine/docs/api` describes its
-/// `rpc.discover`, with the methods of its extension.
+/// `rpc.discover`, with the methods of its extensions.
 fn open_build() -> server::Composition {
-    server::Composition::of(&edition_community::EDITION).with_extension(&helper::Extension)
+    server::Composition::of(&edition_community::EDITION)
+        .with_extension(&edition_support::Extension)
+        .with_extension(&helper::Extension)
 }
 
 fn app() -> engine::App {
@@ -3118,6 +3122,9 @@ fn api_examples_inventory() {
     let doc = openrpc::document(&app);
     let mut methods: BTreeSet<String> = app.rpc_methods().map(|m| m.name().to_string()).collect();
     methods.extend(server::usecases::methods().map(|m| m.name().to_string()));
+    // The support desk only: `helper.reply` needs a provider of a model, and no run here has one.
+    let of_the_extension = server::extension::ServerExtension::methods(&edition_support::Extension);
+    methods.extend(of_the_extension.iter().map(|m| m.name().to_string()));
     let dir = examples_dir();
     let text = std::fs::read_to_string(dir.join("MISSING.txt"))
         .expect("engine/docs/api/examples/MISSING.txt");

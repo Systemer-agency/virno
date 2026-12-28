@@ -1,9 +1,9 @@
 //! Server extensions: a part of a build that lives outside the program and is added to the
 //! composition of its `ledgerd` ([`crate::Composition::with_extension`]). It brings its own
 //! server-level methods, its own environment variables and, when its variables switch it on, the
-//! hooks of the dispatcher ([`ExtensionHooks`]). The program itself has none and knows none: a
-//! downloadable build is the program (and its edition) without an extension, and a hosted build
-//! adds its own.
+//! hooks of the dispatcher ([`ExtensionHooks`]). The program itself has none and knows none: the
+//! composition of a build adds them (the crates of `hosting/`: the support desk of `ledgerd`, the
+//! closed databases of the server image, the try-out of the website).
 //!
 //! **What an extension may do.** Add server-level methods ([`ServerExtension::methods`], use cases
 //! like the program's own, `crate::usecases::ServerUseCase`); read its variables

@@ -25,6 +25,7 @@ import '../../core/ui/url_opener.dart';
 import '../../shell/router.dart';
 import '../auth/auth_controller.dart';
 import '../../core/modules/active_modules.dart';
+import '../support_desk/desk.dart';
 import 'bug_report_context.dart';
 import 'bug_report_slots.dart';
 import 'bug_report_dialog/bug_report_dialog.dart';
@@ -191,10 +192,25 @@ const reportsOffText =
 /// dialog whose «Надіслати» would always get 1007. When the build takes no
 /// reports at all (the open build names no report repository: `system.info.get`
 /// `bugReports: false`), it opens the public issues page it names (`issuesUrl`)
-/// in the browser, with no dialog.
+/// in the browser, with no dialog; a signed-in person of a server with a
+/// support page gets «Підтримка» instead ([SupportDesk]), and still the issues
+/// page if «Підтримка» does not open. A server that takes reports keeps the
+/// dialog in either case: only it carries the screenshot and the diagnostics.
 Future<void> openBugReport(BuildContext context, WidgetRef ref) async {
   if (await _reportsOff(ref) case final page?) {
-    if (context.mounted) await _openIssues(context, ref, page);
+    if (!context.mounted) return;
+    if (ref.read(supportPageProvider) != null) {
+      await ref
+          .read(supportDeskProvider)
+          .open(
+            context,
+            onFailed: () async {
+              if (context.mounted) await _openIssues(context, ref, page);
+            },
+          );
+    } else {
+      await _openIssues(context, ref, page);
+    }
     return;
   }
   if (!context.mounted) return;

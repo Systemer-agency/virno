@@ -4,7 +4,7 @@
     python3 site/build.py           write the pages
     python3 site/build.py --check   fail when site/public is not what site/src builds (CI)
 
-Only the standard library. The styles, the script, the fonts and the pictures live in site/public
+Only the standard library. The styles, the scripts, the fonts and the pictures live in site/public
 as they are; the pages, sitemap.xml, robots.txt and
 manifest.json there are generated, so never edit them by hand.
 """
@@ -95,9 +95,9 @@ def render(page, header, footer, public):
         f'<link rel="canonical" href="{SITE}{page.url}">\n'
         f'<meta property="og:url" content="{SITE}{page.url}">'
     )
-    script = ""
-    if page.name in SCRIPTS:
-        script = f'<script src="{versioned(public, SCRIPTS[page.name])}"></script>'
+    # The chat is on every page but the first one of the try-out: that address has a policy of its own.
+    scripts = ([] if page.name == DEMO else ["js/chat.js"]) + ([SCRIPTS[page.name]] if page.name in SCRIPTS else [])
+    script = "".join(f'<script src="{versioned(public, path)}"></script>' for path in scripts)
     if page.name == DEMO:
         robots = '<meta name="robots" content="noindex">'
         nav, footer = (re.sub(r'href="/(?!/)', f'href="{SITE}/', part) for part in (nav, footer))

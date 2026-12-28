@@ -10,6 +10,7 @@ import 'package:oblik/features/helper/helper_avatar/helper_avatar.dart';
 import 'package:oblik/features/helper/helper_contributions.dart';
 import 'package:oblik/features/helper/helper_corner/helper_corner.dart';
 import 'package:oblik/features/helper/helper_hints.dart';
+import 'package:oblik/features/support_desk/desk_panel.dart';
 
 import '../../../harness_core/harness.dart';
 import '../../../support/fixtures.dart';
@@ -17,6 +18,7 @@ import '../../../support/fixtures_auth.dart';
 import '../../../support/fixtures_helper.dart';
 import '../../../support/fixtures_workspace.dart';
 import '../../../support/test_app.dart';
+import '../../support_desk/fake_desk.dart';
 import '../helper_panel/helper_panel_harness.dart';
 import 'helper_corner_harness.dart';
 
@@ -58,6 +60,7 @@ void main() {
     bool model = true,
     Size window = const Size(1600, 1000),
     void Function(HelperServer)? prepare,
+    DeskPanel? desk,
   }) async {
     server = HelperServer(standardRpc(), model: model);
     prepare?.call(server);
@@ -65,7 +68,10 @@ void main() {
       tester,
       server.rpc,
       location: location,
-      overrides: server.overrides,
+      overrides: [
+        ...server.overrides,
+        if (desk != null) deskPanelProvider.overrideWithValue(desk),
+      ],
       store: {
         ...server.store(consent: consent),
         _habitsKey: jsonEncode(habits ?? _met),
@@ -221,6 +227,20 @@ void main() {
     await corner.character.hover();
     await corner.waitForPause();
     expect(corner.hint, isNull);
+  }, variant: _desktop);
+
+  testWidgets('under the support desk it says nothing: the typing there is not '
+      'a pause', (tester) async {
+    final desk = FakeDeskPanel()..shown = true;
+    final (app, corner) = await open(tester, prepare: _late, desk: desk);
+    await corner.waitForPause();
+    expect(corner.hint, isNull);
+    // Nothing was spent: it is said once the desk is gone.
+    expect(saved(app)['shown'], isNull);
+    desk.shown = false;
+    await corner.character.hover();
+    await corner.waitForPause();
+    expect(corner.hint, 'Прострочено: подати декларацію з ПДВ');
   }, variant: _desktop);
 
   testWidgets('the button of a task opens the place where it is done', (

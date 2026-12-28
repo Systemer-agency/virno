@@ -45,6 +45,8 @@ members = [
     # the Community edition: the list of its modules and the `ledgerd` binary (the engine knows no
     # module)
     "edition",
+    # the support desk inside the program, an extension of `ledgerd` and of the server image
+    "hosting/support",
     # the server part of the helper of the program: an extension of `ledgerd`
     "hosting/helper",
     # the server where a visitor of the website tries the program (not part of `ledgerd`)
@@ -97,6 +99,7 @@ rpc-kit = { path = "engine/crates/rpc-kit" }
 uk-words = { path = "engine/crates/uk-words" }
 server = { path = "engine/crates/server" }
 edition-community = { path = "edition" }
+edition-support = { path = "hosting/support" }
 helper = { path = "hosting/helper" }
 
 # Storage and values

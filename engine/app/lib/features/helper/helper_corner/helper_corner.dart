@@ -18,6 +18,7 @@ import '../../../shell/app_shell/shell_dock_area/shell_dock_area.dart';
 import '../../../shell/screen_context.dart';
 import '../../../shell/target_place.dart';
 import '../../sections/section_targets.dart';
+import '../../support_desk/desk_panel.dart';
 import '../helper_avatar/helper_avatar.dart';
 import '../helper_chat.dart';
 import '../helper_functions.dart';
@@ -259,6 +260,9 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
         (_said?.isActive ?? false) ||
         ref.read(helperOpenProvider) ||
         ref.read(helperChatProvider).thinking ||
+        // The support desk covers the character, and the typing in its frame is
+        // not heard here: it looks like a pause.
+        ref.read(deskPanelProvider).shown ||
         DialogHost.openCount.value > 0 ||
         ShellDockArea.isOverPage(context);
   }

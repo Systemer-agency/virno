@@ -94,6 +94,8 @@ const moduleZones = <String, Zone>{
   'features/sections/': Zone.generic(),
   'features/settings/': Zone.generic(),
   'features/setup/': Zone.generic(),
+  // The support page of a hosted server, in a frame over the program.
+  'features/support_desk/': Zone.generic(),
   'features/users/': Zone.generic(),
 
   // Platform: regulated forms are a crate that every build has, and `vat`
