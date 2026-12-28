@@ -676,8 +676,7 @@ void main() {
     );
     final (app, recent) = await _open(tester, rpc);
     final keys = app.screen.keys;
-    await keys.ctrl(LogicalKeyboardKey.keyF);
-    // Search → «Створити» → … → «Нещодавні»: a block is one stop.
+    // «Усе в розділі» → «Створити» → … → «Нещодавні»: a block is one stop.
     for (var i = 0; i < 6 && !recent.mode.hasFocus; i++) {
       await keys.tab();
     }

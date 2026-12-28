@@ -8,7 +8,6 @@ import '../../../core/models/sections.dart';
 import '../../../core/providers.dart';
 import '../../../core/reload_on_changes.dart';
 import '../../../core/session_epoch.dart';
-import '../sections_provider.dart';
 
 /// What the counters of a workplace are counted for: the organization,
 /// the section, the working period (`YYYY-MM`) and the codes of the heavy
@@ -157,34 +156,6 @@ class SectionSignalsNotifier extends AsyncNotifier<SectionSignals> {
 
 /// The reason on the tile of a heavy signal whose call failed.
 const heavyFailed = 'Не вдалося порахувати: сервер не відповів. Повторіть';
-
-/// What the search of a section looks for among the documents: the
-/// organization, the types of the section (joined with `,`) and the text.
-typedef SectionDocSearch = ({String org, String types, String query});
-
-/// How many documents the search of a section shows.
-const sectionSearchDocLimit = 5;
-
-/// Up to [sectionSearchDocLimit] documents of the section whose number or
-/// counterparty matches the text (`doc.list {types, search}`; the server
-/// searches), newest first, excluding those marked for deletion.
-final sectionDocSearchProvider = FutureProvider.autoDispose
-    .family<List<DocListItem>, SectionDocSearch>((ref, key) async {
-      if (key.query.trim().isEmpty || key.types.isEmpty) return const [];
-      final types = await viewableDocumentTypes(ref, key.types.split(','));
-      if (types.isEmpty) return const [];
-      final page = await ref
-          .watch(apiProvider)
-          .docList(
-            org: key.org,
-            types: types,
-            search: key.query.trim(),
-            includeDeleted: false,
-            limit: sectionSearchDocLimit,
-            ascending: false,
-          );
-      return page.items;
-    });
 
 /// A pause before the light counters are requested again after a change: the
 /// changes from one save (a document, its postings, its registers) arrive

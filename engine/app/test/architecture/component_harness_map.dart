@@ -50,6 +50,9 @@ const componentHarnessMap = <String, String>{
   // `AppDialogHarness.fillsWindow` reads the `FillsWindow` the dialog puts
   // around itself (dialog_transition_test.dart, bug_report_dialog_test.dart).
   'FillsWindow': 'AppDialogHarness',
+  // A page opens the palette through it: a letter typed on a section page, its
+  // Ctrl+F (section_page_test.dart, section_first_test.dart).
+  'AppSearch': 'CommandPaletteDialogHarness',
   // The kind matches `FieldEditor` (found by `meta.name`).
   'FieldEditor': 'FieldHarness',
   // `FieldHarness.openItemButton` reads what the scope decides for the

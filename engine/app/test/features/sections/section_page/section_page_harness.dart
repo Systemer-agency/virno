@@ -1,5 +1,5 @@
-// Drives a section page (`SectionPage`), the workplace of the section (the
-// search, «Створити», «Потребує уваги», «Нещодавні», the «Усе в розділі»
+// Drives a section page (`SectionPage`), the workplace of the section (
+// «Створити», «Потребує уваги», «Нещодавні», the «Усе в розділі»
 // index), and also what the tests of a processor page need beyond
 // `ProcessorHarness`.
 import 'package:flutter/gestures.dart';
@@ -15,7 +15,6 @@ import 'create_sheet/create_sheet_harness.dart';
 import 'recent_block/recent_block_harness.dart';
 import 'section_bar/section_bar_harness.dart';
 import 'section_index/section_index_harness.dart';
-import 'section_search/section_search_harness.dart';
 import 'workspace_actions/workspace_actions_harness.dart';
 
 export 'attention_block/attention_block_harness.dart';
@@ -23,7 +22,6 @@ export 'create_sheet/create_sheet_harness.dart';
 export 'recent_block/recent_block_harness.dart';
 export 'section_bar/section_bar_harness.dart';
 export 'section_index/section_index_harness.dart';
-export 'section_search/section_search_harness.dart';
 export 'workspace_actions/workspace_actions_harness.dart';
 
 class SectionPageHarness extends Harness {
@@ -50,11 +48,6 @@ class SectionPageHarness extends Harness {
   /// «Оновити» of the title bar (Ctrl+Shift+F5).
   ToolbarIconButtonHarness get refreshButton =>
       byKey(ToolbarIconButtonHarness.kind, const Key('ws-refresh'));
-
-  SectionSearchFieldHarness get search => first(SectionSearchFieldHarness.kind);
-
-  SectionSearchResultsHarness get results =>
-      first(SectionSearchResultsHarness.kind);
 
   WorkspaceActionsHarness get actions => first(WorkspaceActionsHarness.kind);
 
@@ -109,11 +102,10 @@ class SectionPageHarness extends Harness {
     await settle();
   }
 
-  /// The block that has the keyboard: `search`, `actions` («Створити»),
+  /// The block that has the keyboard: `bar`, `actions` («Створити»),
   /// `attention` («Потребує уваги»), `recent` («Нещодавні»), `index` («Усе в
   /// розділі»); `null` if none of them does (the shell, the title bar).
   String? get focusedBlock {
-    if (search.field.hasFocus) return 'search';
     if (bar.exists && bar.toggle.hasFocus) return 'bar';
     if (actions.exists && actions.hasFocus) return 'actions';
     if (attention.exists && attention.hasFocus) return 'attention';

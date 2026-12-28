@@ -526,7 +526,9 @@ void main() {
     await palette.search('картка');
     expect(palette.entries.join(' | '), contains('Звіт: Картка рахунку'));
     expect(palette, hidesText('Звіт: Оборотно-сальдова відомість'));
+    // The section the user is in comes first: «Картка складського обліку» of
+    // «Склад», not the account card of the whole program.
     await palette.runSelected();
-    expect(app.location, '/reports/account_card');
+    expect(app.location, '/reports/inventory.stock_card');
   });
 }

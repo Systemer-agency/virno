@@ -38,8 +38,8 @@ void main() {
   });
 
   testWidgets('the arrows move over the grid in both directions: ↓ ↑ by '
-      'the column, ← → by the cell, Home and End; ↑ from the first row goes '
-      'to the search', (tester) async {
+      'the column, ← → by the cell, Home and End; ↑ from the first row '
+      'stays', (tester) async {
     final rpc = standardRpc()..on('doc.list', (p) => page(const []));
     fakeWorkspace(rpc);
     fakeSignals(rpc, const {});
@@ -79,7 +79,7 @@ void main() {
     await app.screen.keys.home();
     expect(actions.focusedLabel, 'Реалізація товарів і послуг');
     await app.screen.keys.arrowUp();
-    expect(page0.search.field.hasFocus, isTrue);
+    expect(actions.focusedLabel, 'Реалізація товарів і послуг');
   });
 
   testWidgets('a grid at any width: cells of one width under the title, at '

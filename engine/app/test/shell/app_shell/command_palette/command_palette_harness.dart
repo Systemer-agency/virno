@@ -1,6 +1,7 @@
 // Harness of the command palette (Ctrl+K, `CommandPaletteDialog`): the
 // query and the commands found.
 import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/shell/app_shell/command_palette/command_palette.dart';
 
 import '../../../harness_core/harness.dart';
@@ -27,6 +28,11 @@ class CommandPaletteDialogHarness extends Harness {
 
   static bool _isEntry(Widget w) => w is InkWell;
 
+  /// The titles of the groups: «У розділі «…»», «У всій програмі».
+  List<String> get titles => [
+    for (final t in all(SectionTitleHarness.kind)) t.text,
+  ];
+
   /// The labels of the found commands (label and category).
   List<String> get entries => [for (final e in all(_entry)) e.text];
 
@@ -38,6 +44,9 @@ class CommandPaletteDialogHarness extends Harness {
 
   /// Types [text] into the query.
   Future<void> search(String text) => query.enterText(text);
+
+  /// What the field says while it is empty.
+  String? get hint => query.widgetAs<DsSearchField>().hint;
 
   /// Enter: runs the command under the cursor.
   Future<void> runSelected() => keys.enter();
