@@ -133,8 +133,8 @@ final class AvatarFace {
   final double ring;
   final double turn;
 
-  /// How well the marks beside the head are seen: three strokes while it
-  /// thinks (one of them darker, by [step] from 0 to 1), rays when the answer
+  /// How well the marks beside the head are seen: a cloud with three dots while
+  /// it thinks (one of them darker, by [step] from 0 to 1), rays when the answer
   /// is there, «!» when something is wrong.
   final double thinks;
   final double step;
