@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 
 import '../../../core/ui/ds/ds.dart';
 import 'avatar_face.dart';
+import 'avatar_shapes.dart';
 
 /// The drawing of the helper: a colleague with round glasses and a pencil
 /// behind the ear, in a cardigan of the ink of the brand.
@@ -31,8 +32,8 @@ class AvatarPainter extends CustomPainter {
   /// one it is its edge.
   static const apart = 40.0;
 
-  static const _head = Rect.fromLTWH(37, 20, 166, 166);
-  static const _bust = Rect.fromLTWH(6, 16, 228, 228);
+  static const _head = Rect.fromLTWH(37, 11, 166, 166);
+  static const _bust = Rect.fromLTWH(8, 9, 224, 224);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -50,12 +51,12 @@ class AvatarPainter extends CustomPainter {
       ..translate(-view.center.dx, -view.center.dy)
       ..save()
       ..clipPath(Path()..addOval(view))
-      ..drawRect(view, _fill(DsCharacter.ground));
+      ..drawRect(view, _lit(AvatarShapes.onGround));
     _paintBody(canvas);
     _paintHead(canvas);
     if (face.arm > 0) _paintHand(canvas);
     canvas.restore();
-    _paintMarks(canvas, view);
+    _paintMarks(canvas, view, far: far);
     canvas.restore();
     if (face.ring > 0) _paintRing(canvas, center, side, far: far);
   }
@@ -66,7 +67,7 @@ class AvatarPainter extends CustomPainter {
     double side, {
     required bool far,
   }) {
-    final width = far ? math.max(2.0, side * 0.03) : 2.0;
+    final width = far ? math.max(2.0, side * 0.025) : 2.0;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: (side - width) / 2),
       2 * math.pi * (face.turn - 0.25),
@@ -80,82 +81,144 @@ class AvatarPainter extends CustomPainter {
     canvas
       ..save()
       ..translate(0, -1.6 * face.lift)
-      ..drawPath(_jacket, _fill(DsCharacter.jacket))
-      ..drawPath(_shirt, _fill(DsCharacter.white))
-      ..drawPath(_neck, _fill(DsCharacter.skin))
-      ..drawPath(_neckShade, _fill(DsCharacter.skinShade));
-    for (final collar in [_collarLeft, _collarRight]) {
+      ..drawPath(AvatarShapes.jacket, _lit(AvatarShapes.onJacket))
+      ..drawPath(
+        AvatarShapes.jacketFolds,
+        _line(DsCharacter.ink.withValues(alpha: 0.45), 2.4),
+      )
+      ..drawPath(AvatarShapes.shirt, _fill(DsCharacter.white))
+      ..drawPath(AvatarShapes.neck, _fill(DsCharacter.skin))
+      ..drawPath(AvatarShapes.neckShade, _fill(DsCharacter.skinShade))
+      ..drawPath(AvatarShapes.placket, _line(DsCharacter.shirtShade, 1.6));
+    for (final collar in [AvatarShapes.collarLeft, AvatarShapes.collarRight]) {
       canvas
         ..drawPath(collar, _fill(DsCharacter.white))
-        ..drawPath(collar, _line(DsCharacter.shirtEdge, 1.6));
+        ..drawPath(collar, _line(DsCharacter.shirtShade, 1.4));
     }
     canvas
-      ..drawPath(_trimLeft, _fill(DsCharacter.trim))
-      ..drawPath(_trimRight, _fill(DsCharacter.trim))
+      ..drawPath(AvatarShapes.trimLeft, _fill(DsCharacter.trim))
+      ..drawPath(AvatarShapes.trimRight, _fill(DsCharacter.trim))
+      ..drawPath(AvatarShapes.trimEdges, _line(DsCharacter.trimLight, 1.6))
       ..restore();
   }
 
   void _paintHead(Canvas canvas) {
     canvas
       ..save()
-      ..translate(120, 152 - 3 * face.lift)
+      ..translate(120, 156 - 3 * face.lift)
       ..rotate(face.tilt * math.pi / 180)
-      ..translate(-120, -152)
-      ..drawPath(_hairBack, _fill(DsCharacter.hair));
+      ..translate(-120, -156)
+      ..drawPath(AvatarShapes.hairBack, _fill(DsCharacter.hair));
     _paintPencil(canvas);
-    final cheeks = _fill(DsCharacter.blush.withValues(alpha: face.blush));
-    final lens = _fill(DsCharacter.white.withValues(alpha: 0.3));
     for (final side in _sides) {
-      canvas.drawOval(_around(120 + 41 * side, 114, 8, 11), _ear);
+      canvas.drawOval(
+        _around(120 + 48 * side, 115, 9.5, 12.5),
+        _fill(side < 0 ? DsCharacter.skin : DsCharacter.skinShade),
+      );
     }
-    canvas.drawPath(_shape, _fill(DsCharacter.skin));
+    canvas
+      ..drawPath(AvatarShapes.earFold, _line(DsCharacter.skinLine, 2))
+      ..drawPath(AvatarShapes.face, _lit(AvatarShapes.onFace))
+      // The hair throws a shadow on the forehead.
+      ..save()
+      ..clipPath(AvatarShapes.face)
+      ..translate(1.5, 5)
+      ..drawPath(
+        AvatarShapes.hairFront,
+        _fill(DsCharacter.skinShade.withValues(alpha: 0.75)),
+      )
+      ..translate(-1.5, -5);
+    final blush = _fill(DsCharacter.blush.withValues(alpha: 0.75 * face.blush));
     for (final side in _sides) {
-      canvas
-        ..drawOval(_around(120 + 26 * side, 129, 7.5, 4.4), cheeks)
-        ..drawCircle(Offset(120 + _eyeX * side, _eyeY), _lens, lens);
-      _paintEye(canvas, 120 + _eyeX * side);
+      canvas.drawOval(_around(120 + 32 * side, 138, 11, 6.5), blush);
     }
-    canvas.drawPath(_nose, _line(DsCharacter.skinLine, 2.4));
+    canvas.restore();
+    for (final side in _sides) {
+      final x = 120 + _eyeX * side;
+      canvas.drawCircle(
+        Offset(x, _eyeY),
+        _lens,
+        _fill(DsCharacter.white.withValues(alpha: 0.28)),
+      );
+      _paintEye(canvas, x);
+    }
+    canvas.drawPath(AvatarShapes.nose, _line(DsCharacter.skinLine, 2.8));
     _paintMouth(canvas);
-    final frame = _line(DsCharacter.ink, 3.4);
-    for (final side in _sides) {
-      canvas.drawCircle(Offset(120 + _eyeX * side, _eyeY), _lens, frame);
-    }
-    canvas.drawPath(_temples, frame);
     _paintBrow(canvas, -1, face.browLeft);
     _paintBrow(canvas, 1, face.browRight);
     canvas
-      ..drawPath(_hairFront, _fill(DsCharacter.hair))
-      ..drawPath(_tuft, _fill(DsCharacter.hair))
-      ..drawPath(_hairShine, _line(DsCharacter.hairLight, 3))
-      ..restore();
+      ..drawPath(AvatarShapes.hairFront, _lit(AvatarShapes.onHair))
+      ..drawPath(
+        AvatarShapes.hairLocks,
+        _line(DsCharacter.ink.withValues(alpha: 0.35), 2.2),
+      )
+      ..drawPath(
+        AvatarShapes.hairShine,
+        _fill(DsCharacter.hairShine.withValues(alpha: 0.7)),
+      );
+    _paintGlasses(canvas);
+    canvas.restore();
+  }
+
+  void _paintGlasses(Canvas canvas) {
+    final frame = _line(DsCharacter.ink, 3.6);
+    final glare = _line(DsCharacter.white.withValues(alpha: 0.75), 2.4);
+    for (final side in _sides) {
+      final lens = Rect.fromCircle(
+        center: Offset(120 + _eyeX * side, _eyeY),
+        radius: _lens,
+      );
+      canvas
+        ..drawOval(lens, frame)
+        ..drawArc(lens.deflate(4.4), -2.75, 0.6, false, glare);
+    }
+    canvas.drawPath(AvatarShapes.temples, frame);
   }
 
   void _paintEye(Canvas canvas, double x) {
     // Open eyes close first, and then laugh as two arcs.
     final open = face.eyes * (1 - 2 * face.joy).clamp(0.0, 1.0);
     if (open >= 0.15) {
-      final at = Offset(x + 4.5 * face.lookX, _eyeY + 4.2 * face.lookY);
+      final white = _around(x, _eyeY + 1, 10.4, 10.6 * open);
+      final at = Offset(x + 4 * face.lookX, _eyeY + 1 + 4 * face.lookY);
       canvas
-        ..drawOval(_around(at.dx, at.dy, 5.4, 7 * open), _fill(DsCharacter.ink))
+        ..save()
+        ..clipPath(Path()..addOval(white))
+        ..drawRect(white, _fill(DsCharacter.white))
+        ..drawCircle(at, 7.6, _fill(DsCharacter.iris))
+        ..drawCircle(at, 4.8, _fill(DsCharacter.ink))
+        // The lid throws a shadow on the eye.
+        ..drawOval(
+          white.translate(0, -white.height * 0.84),
+          _fill(DsCharacter.eyeShade),
+        )
+        ..drawCircle(at.translate(2.6, -2.7), 2.3, _fill(DsCharacter.white))
         ..drawCircle(
-          at.translate(1.7, -2.4 * open),
-          1.7,
-          _fill(DsCharacter.white),
+          at.translate(-3, 3.4),
+          1.3,
+          _fill(DsCharacter.white.withValues(alpha: 0.8)),
+        )
+        ..restore()
+        ..drawArc(
+          white,
+          -math.pi + 0.3,
+          math.pi - 0.6,
+          false,
+          _line(DsCharacter.ink, 3),
         );
       return;
     }
     final laugh = (2 * face.joy - 1).clamp(0.0, 1.0);
     canvas.drawPath(
       Path()
-        ..moveTo(x - 7, 112 + laugh)
+        ..moveTo(x - 9.5, 113 + 2 * laugh)
         ..quadraticBezierTo(
           x,
-          lerpDouble(116, 103, laugh)!,
-          x + 7,
-          112 + laugh,
+          lerpDouble(119, 101, laugh)!,
+          x + 9.5,
+          113 + 2 * laugh,
         ),
-      _line(DsCharacter.ink, 3.4),
+      _line(DsCharacter.ink, 3.8),
     );
   }
 
@@ -163,113 +226,162 @@ class AvatarPainter extends CustomPainter {
     final x = 120 + _eyeX * side;
     canvas.drawPath(
       Path()
-        ..moveTo(x + 10 * side, 88 - 6 * up + 3 * face.worry)
+        ..moveTo(x + 12 * side, 89 - 5 * up + 3 * face.worry)
         ..quadraticBezierTo(
-          x,
-          83 - 6 * up - face.worry,
+          x + 2 * side,
+          83 - 5 * up - face.worry,
           x - 9 * side,
-          87 - 6 * up - 4 * face.worry,
+          87 - 5 * up - 4 * face.worry,
         ),
-      _line(DsCharacter.hair, 4),
+      _line(DsCharacter.hair, 5),
     );
   }
 
   void _paintMouth(Canvas canvas) {
-    const y = 136.0;
-    final half = 11 * face.width;
-    final low = y + 8 * face.smile + 12 * face.open;
+    const y = 142.0;
+    final half = 12.5 * face.width;
+    // The corners of a smile go up, and those of a sad mouth down.
+    final corner = y - 1.5 * face.smile;
     if (face.open <= 0.05) {
       canvas.drawPath(
         Path()
-          ..moveTo(120 - half, y)
-          ..quadraticBezierTo(120, y + 9 * face.smile, 120 + half, y),
-        _line(DsCharacter.lips, 3),
+          ..moveTo(120 - half, corner)
+          ..quadraticBezierTo(120, y + 9 * face.smile, 120 + half, corner),
+        _line(DsCharacter.lips, 3.4),
       );
       return;
     }
+    final low = y + 9 * face.smile + 15 * face.open;
     final mouth = Path()
-      ..moveTo(120 - half, y)
-      ..quadraticBezierTo(120, y + 3 * face.smile, 120 + half, y)
-      ..quadraticBezierTo(120, low, 120 - half, y)
+      ..moveTo(120 - half, corner)
+      ..quadraticBezierTo(120, y + 3 * face.smile, 120 + half, corner)
+      ..cubicTo(
+        120 + half * 0.75,
+        low,
+        120 - half * 0.75,
+        low,
+        120 - half,
+        corner,
+      )
       ..close();
     canvas
       ..drawPath(mouth, _fill(DsCharacter.mouth))
-      ..drawPath(mouth, _line(DsCharacter.lips, 1.6));
+      ..save()
+      ..clipPath(mouth)
+      ..drawOval(
+        _around(120, y + 0.7 * (low - y) + 1.5, half * 0.6, 5),
+        _fill(DsCharacter.tongue),
+      )
+      ..drawRect(
+        Rect.fromLTRB(120 - half, y - 4, 120 + half, y + 2 + 2 * face.smile),
+        _fill(DsCharacter.white),
+      )
+      ..restore()
+      ..drawPath(mouth, _line(DsCharacter.lips, 2));
   }
 
   void _paintPencil(Canvas canvas) {
     canvas
       ..save()
-      ..translate(160, 94)
-      ..rotate(-32 * math.pi / 180)
-      ..drawRect(const Rect.fromLTWH(-6, -4, 36, 8), _fill(DsCharacter.pencil))
+      ..translate(166, 92)
+      ..rotate(-52 * math.pi / 180)
+      ..drawRect(AvatarShapes.pencil, _fill(DsCharacter.pencil))
       ..drawRect(
-        const Rect.fromLTWH(-6, 0, 36, 4),
-        _fill(DsCharacter.pencilShade),
+        AvatarShapes.pencilLight,
+        _fill(DsCharacter.white.withValues(alpha: 0.35)),
       )
-      ..drawRect(const Rect.fromLTWH(30, -4, 7, 8), _fill(DsCharacter.trim))
+      ..drawRect(AvatarShapes.pencilShade, _fill(DsCharacter.pencilShade))
+      ..drawRect(AvatarShapes.pencilMetal, _fill(DsCharacter.pencilMetal))
+      ..drawPath(AvatarShapes.pencilEnd, _fill(DsCharacter.trim))
       ..restore();
   }
 
   void _paintHand(Canvas canvas) {
+    // Beside the head alone there is no room for a hand.
+    final down = 110 * (1 - face.arm) + 70 * (1 - (2.5 * bust).clamp(0, 1));
     canvas
       ..save()
-      ..translate(0, 90 * (1 - face.arm))
-      ..drawPath(_sleeve, _fill(DsCharacter.jacket))
-      ..drawPath(_cuff, _fill(DsCharacter.white))
-      ..translate(198, 184)
+      ..translate(-15, down - 2)
+      ..drawPath(AvatarShapes.sleeve, _lit(AvatarShapes.onSleeve))
+      ..drawPath(
+        AvatarShapes.sleeveEdge,
+        _line(DsCharacter.ink.withValues(alpha: 0.5), 2.4),
+      )
+      ..save()
+      ..translate(195, 194)
       ..rotate(face.wave * math.pi / 180)
-      ..translate(-198, -184)
-      ..drawPath(_palm, _fill(DsCharacter.skin))
-      ..drawPath(_fingers, _line(DsCharacter.skin, 6.4))
-      ..drawPath(_crease, _line(DsCharacter.skinShade, 1.8))
+      ..translate(-195, -194)
+      ..drawPath(AvatarShapes.fingers, _line(DsCharacter.skin, 9))
+      ..drawPath(AvatarShapes.littleFinger, _line(DsCharacter.skin, 7.6))
+      ..drawPath(AvatarShapes.palm, _fill(DsCharacter.skin))
+      ..drawPath(AvatarShapes.palmLines, _line(DsCharacter.skinShade, 1.8))
+      ..restore()
+      ..drawPath(AvatarShapes.cuff, _fill(DsCharacter.white))
+      ..drawPath(AvatarShapes.cuff, _line(DsCharacter.shirtShade, 1.4))
       ..restore();
   }
 
-  /// The strokes and the rays are on the left, away from the pencil; «!» is on
-  /// the right.
-  void _paintMarks(Canvas canvas, Rect view) {
+  /// The marks are on the left: away from the pencil, and on the side that is
+  /// seen when the character looks out from the edge of the page. A small picture
+  /// has room for «!» alone: the ring says the rest.
+  void _paintMarks(Canvas canvas, Rect view, {required bool far}) {
     final k = view.width / _head.width;
     Offset at(double angle, double part) =>
         view.center +
         Offset(math.cos(angle), math.sin(angle)) * (view.width / 2 * part);
-    Paint stroke(Color color, double width, double seen) =>
-        _line(color.withValues(alpha: seen), width * k)
-          ..strokeCap = StrokeCap.butt;
-    if (face.thinks > 0) {
-      // The strokes of a page being written, one after another.
+    if (far && face.thinks > 0) {
+      // A thought: three dots, one after another.
+      final cloud = at(-2.36, 0.8);
+      final white = _fill(DsCharacter.white.withValues(alpha: face.thinks));
+      canvas
+        ..save()
+        ..translate(cloud.dx, cloud.dy)
+        ..scale(k * (0.6 + 0.4 * face.thinks))
+        ..drawLine(
+          const Offset(-10.5, 0),
+          const Offset(10.5, 0),
+          _line(DsCharacter.white.withValues(alpha: face.thinks), 25),
+        )
+        ..drawCircle(const Offset(15, 15), 4, white);
       for (var i = 0; i < 3; i++) {
         final now = (face.step * 3).floor() % 3 == i;
-        final mark = at(-2.68 + i * 0.23, 0.87);
-        final half = Offset(-3, 7) * k;
-        canvas.drawLine(
-          mark + half,
-          mark - half,
-          stroke(DsCharacter.ink, 5, face.thinks * (now ? 1 : 0.35)),
+        canvas.drawCircle(
+          Offset(12.0 * (i - 1), 0),
+          now ? 4.4 : 3.4,
+          _fill(
+            (now ? DsCharacter.trim : DsCharacter.trimLight).withValues(
+              alpha: face.thinks * (now ? 1 : 0.6),
+            ),
+          ),
         );
       }
+      canvas.restore();
     }
-    if (face.cheers > 0) {
-      for (final angle in const [-2.76, -2.46, -2.16]) {
+    if (far && face.cheers > 0) {
+      // Where the head fills the picture they are lower, beside the hair.
+      final lower = -0.42 * (1 - bust);
+      for (final angle in const [-2.8, -2.48, -2.16]) {
         canvas.drawLine(
-          at(angle, 0.8),
-          at(angle, 0.8 + 0.13 * face.cheers),
-          stroke(DsCharacter.trim, 4.5, face.cheers),
+          at(angle + lower, 0.84),
+          at(angle + lower, 0.84 + 0.1 * face.cheers),
+          _line(DsCharacter.trim.withValues(alpha: face.cheers), 5 * k),
         );
       }
     }
     if (face.warns > 0) {
+      final badge = at(-2.36, 0.82);
       canvas
         ..save()
-        ..translate(at(-0.78, 0.86).dx, at(-0.78, 0.86).dy)
+        ..translate(badge.dx, badge.dy)
         ..scale(k * face.warns)
         ..drawCircle(Offset.zero, 17, _fill(DsCharacter.warning))
         ..drawCircle(Offset.zero, 17, _line(DsCharacter.onWarning, 2.6))
-        ..drawRect(
-          const Rect.fromLTWH(-2.3, -10, 4.6, 11.5),
-          _fill(DsCharacter.onWarning),
+        ..drawLine(
+          const Offset(0, -8),
+          const Offset(0, 0.5),
+          _line(DsCharacter.onWarning, 4.6),
         )
-        ..drawCircle(const Offset(0, 7), 2.8, _fill(DsCharacter.onWarning))
+        ..drawCircle(const Offset(0, 8), 2.8, _fill(DsCharacter.onWarning))
         ..restore();
     }
   }
@@ -281,13 +393,13 @@ class AvatarPainter extends CustomPainter {
   // ---- the shapes
 
   static const _sides = [-1.0, 1.0];
-  static const _eyeX = 18.0;
-  static const _eyeY = 111.0;
-  static const _lens = 15.5;
-
-  static Paint get _ear => _fill(DsCharacter.skinShade);
+  static const _eyeX = 21.0;
+  static const _eyeY = 112.0;
+  static const _lens = 17.6;
 
   static Paint _fill(Color color) => Paint()..color = color;
+
+  static Paint _lit(Shader light) => Paint()..shader = light;
 
   static Paint _line(Color color, double width) => Paint()
     ..color = color
@@ -306,85 +418,4 @@ class AvatarPainter extends CustomPainter {
     width: 2 * halfWidth,
     height: 2 * halfHeight,
   );
-
-  static final _jacket = _path(
-    'M16 262 C18 206 44 190 88 180 L104 174 L136 174 L152 180 '
-    'C196 190 222 206 224 262 Z',
-  );
-  static final _shirt = _path(
-    'M100 172 L140 172 L150 180 L132 262 L108 262 L90 180 Z',
-  );
-  static final _neck = _path(
-    'M104 138 L104 174 C110 192 130 192 136 174 L136 138 Z',
-  );
-  static final _neckShade = _path(
-    'M104 148 C112 162 128 162 136 148 L136 138 L104 138 Z',
-  );
-  static final _collarLeft = _path('M104 172 L120 194 L106 206 L93 180 Z');
-  static final _collarRight = _path('M136 172 L120 194 L134 206 L147 180 Z');
-  static final _trimLeft = _path('M88 180 L93 179 L119 262 L107 262 Z');
-  static final _trimRight = _path('M152 180 L147 179 L121 262 L133 262 Z');
-
-  static final _shape = _path(
-    'M80 100 C80 70 98 58 120 58 C142 58 160 70 160 100 '
-    'C160 130 146 153 120 155 C94 153 80 130 80 100 Z',
-  );
-  static final _nose = _path('M120 116 Q117 123 121 125');
-  static final _temples = _path(
-    'M117.5 109 Q120 106.5 122.5 109 M86.5 109 L79 106 M153.5 109 L161 106',
-  );
-
-  static final _hairBack = _path(
-    'M74 112 C66 66 88 36 124 36 C158 36 176 66 166 112 L160 118 L80 118 Z',
-  );
-  static final _hairFront = _path(
-    'M76 108 C68 70 86 40 122 38 C158 36 172 66 164 108 '
-    'C160 94 156 84 148 76 C140 80 128 80 118 74 '
-    'C112 82 98 86 88 84 C82 90 78 98 76 108 Z',
-  );
-  static final _tuft = _path(
-    'M116 40 C118 28 132 24 140 30 C134 32 132 36 132 42 Z',
-  );
-  static final _hairShine = _path(
-    'M118 74 C126 66 130 56 128 46 M96 50 C104 44 116 42 124 44',
-  );
-
-  static final _sleeve = _path(
-    'M168 262 C168 214 176 196 186 180 L208 190 C204 206 202 224 204 262 Z',
-  );
-  static final _cuff = _path('M185 181 L208 191 L205 198 L182 188 Z');
-  static final _palm = _path(
-    'M187 172 C184 160 189 150 199 149 C209 149 215 157 212 169 '
-    'C210 180 204 185 197 184 C191 183 188 178 187 172 Z',
-  );
-  static final _fingers = _path(
-    'M192 155 L188 139 M198.5 152 L198 134 M205 153 L208 136 '
-    'M210 159 L217 146 M189 172 L179 162',
-  );
-  static final _crease = _path('M195 171 Q201 174 207 169');
-
-  /// A path written as in SVG, with the commands M, L, Q, C and Z and absolute
-  /// coordinates.
-  static Path _path(String d) {
-    final path = Path();
-    for (final m in RegExp('([MLQCZ])([^MLQCZ]*)').allMatches(d)) {
-      final n = [
-        for (final x in RegExp(r'-?[\d.]+').allMatches(m[2]!))
-          double.parse(x[0]!),
-      ];
-      switch (m[1]) {
-        case 'M':
-          path.moveTo(n[0], n[1]);
-        case 'L':
-          path.lineTo(n[0], n[1]);
-        case 'Q':
-          path.quadraticBezierTo(n[0], n[1], n[2], n[3]);
-        case 'C':
-          path.cubicTo(n[0], n[1], n[2], n[3], n[4], n[5]);
-        case _:
-          path.close();
-      }
-    }
-    return path;
-  }
 }
