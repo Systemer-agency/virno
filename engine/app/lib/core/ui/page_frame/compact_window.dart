@@ -13,4 +13,9 @@ abstract final class CompactWindow {
   /// Whether the window of [context] is a phone's; the caller is rebuilt
   /// when the window size changes.
   static bool of(BuildContext context) => isCompact(MediaQuery.sizeOf(context));
+
+  /// Whether the window of [context] is low and not a phone's
+  /// ([DsBreakpoint.isLowWindow]).
+  static bool lowOf(BuildContext context) =>
+      DsBreakpoint.isLowWindow(MediaQuery.sizeOf(context));
 }

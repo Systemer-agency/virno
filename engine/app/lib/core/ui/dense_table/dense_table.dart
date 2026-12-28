@@ -360,12 +360,15 @@ List<({double? width, int flex, double minWidth})> giveEmptyRoom(
 /// registry of tax invoices at 1280×700). The columns of [names]
 /// ([ColumnRole.name]) keep their words while the other stretching columns can
 /// make the room with a quarter of their widths («Працівник» of an accrual on a
-/// page of 1844 px).
+/// page of 1844 px). No column is cut under the width of its label
+/// ([labels]): what the stretching ones cannot give comes from the widest of
+/// the rest.
 List<double> layoutColumnsWithGutter(
   List<({double? width, int flex, double minWidth})> cols,
   double available,
   double gutter, {
   Set<int> names = const {},
+  Map<int, double> labels = const {},
 }) {
   final place = math.max(0.0, available - gutter);
   final widths = layoutColumns(cols, place);
@@ -386,20 +389,41 @@ List<double> layoutColumnsWithGutter(
   final givers = stretching.isNotEmpty ? stretching : [widest];
   double sum(Iterable<int> of) => of.fold<double>(0, (a, i) => a + full[i]);
   if (sum(givers) <= excess) return widths;
+  // What each column can give without cutting its label ([labels]).
+  final room = [
+    for (var i = 0; i < full.length; i++)
+      math.max(0.0, full[i] - (labels[i] ?? 0)),
+  ];
+  double spare(Iterable<int> of) => of.fold<double>(0, (a, i) => a + room[i]);
   final kept = [...givers.where(names.contains)];
   final first = [...givers.where((i) => !names.contains(i))];
+  final fromGivers = math.min(excess, spare(givers));
   final fromFirst = kept.isEmpty
-      ? excess
-      : math.min(excess, sum(first) * _gutterShare);
-  return [
+      ? fromGivers
+      : math.min(fromGivers, math.min(spare(first), sum(first) * _gutterShare));
+  double share(int i, double taken, List<int> of) =>
+      taken <= 0 ? 0 : taken * room[i] / spare(of);
+  final given = [
     for (var i = 0; i < full.length; i++)
       if (first.contains(i))
-        full[i] - fromFirst * full[i] / sum(first)
+        full[i] - share(i, fromFirst, first)
       else if (kept.contains(i))
-        full[i] - (excess - fromFirst) * full[i] / sum(kept)
+        full[i] - share(i, fromGivers - fromFirst, kept)
       else
         full[i],
   ];
+  // What the words cannot give comes from the widest of the other columns (a
+  // long code).
+  final rest = excess - fromGivers;
+  if (rest <= 0) return given;
+  int? other;
+  for (var i = 0; i < full.length; i++) {
+    if (givers.contains(i) || room[i] < rest) continue;
+    if (other == null || full[i] > full[other]) other = i;
+  }
+  if (other == null) return widths;
+  given[other] -= rest;
+  return given;
 }
 
 /// The share of its width that a column of text gives up for the switch
@@ -633,10 +657,9 @@ class DenseTable<T> extends StatefulWidget {
   /// page («Нещодавні» of a section). Room for the horizontal scroll thumb
   /// ([DsGrid.thumbPlace]) is reserved, because it is not yet known whether the
   /// columns fit.
-  static int rowsIn(double height) => math.max(
+  static int rowsIn(double height, DsGridSize size) => math.max(
     1,
-    ((height - DsGrid.headerHeight - DsGrid.thumbPlace) / DsGrid.rowHeight)
-        .floor(),
+    ((height - size.header - DsGrid.thumbPlace) / size.row).floor(),
   );
 
   /// Current sort: in server mode the order of [rows]; in client mode the
@@ -784,7 +807,8 @@ class DenseTableState<T> extends State<DenseTable<T>>
   bool _laidOut = false;
 
   /// The height of a drawn row: a table row or a collapsed card.
-  double get _rowExtent => _cards ? RowCard.collapsedHeight : DsGrid.rowHeight;
+  double get _rowExtent =>
+      _cards ? RowCard.collapsedHeight : DsGridSize.of(context).row;
 
   bool get _serverMode => widget.onSortChanged != null;
 
@@ -2097,7 +2121,7 @@ class DenseTableState<T> extends State<DenseTable<T>>
                 Expanded(child: _body(context, rowWidths, style, viewWidth))
               else
                 SizedBox(
-                  height: DsGrid.rowHeight * bodyRows,
+                  height: DsGridSize.of(context).row * bodyRows,
                   child: _body(context, rowWidths, style, viewWidth),
                 ),
             ],
@@ -2398,7 +2422,7 @@ class DenseTableState<T> extends State<DenseTable<T>>
 
   /// The current header height: one line, or two when a label does not fit its
   /// column on one line ([GridStyle.headerHeightOf]).
-  double _headerHeight = DsGrid.headerHeight;
+  double _headerHeight = DsSize.gridHeader;
 
   /// The current header height (one line or two).
   double get headerHeight => _headerHeight;
@@ -3018,7 +3042,7 @@ class DenseTableState<T> extends State<DenseTable<T>>
       controller: _scroll,
       child: ListView.builder(
         controller: _scroll,
-        itemExtent: DsGrid.rowHeight,
+        itemExtent: DsGridSize.of(context).row,
         itemCount: widget.rows.length,
         itemBuilder: (context, p) {
           final i = order == null ? p : order[p];

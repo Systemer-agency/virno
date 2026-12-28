@@ -198,11 +198,17 @@ void main() {
     }
 
     testWidgets('shows every row up to the limit', (tester) async {
-      expect(await height(tester, rows: 3, max: 3), DsGrid.heightFor(3));
-      expect(await height(tester, rows: 5, max: 3), DsGrid.heightFor(3));
+      expect(
+        await height(tester, rows: 3, max: 3),
+        DsGridSize.roomy.heightFor(3),
+      );
+      expect(
+        await height(tester, rows: 5, max: 3),
+        DsGridSize.roomy.heightFor(3),
+      );
       expect(
         await height(tester, rows: 2, max: 8, footer: true),
-        DsGrid.heightFor(2, footer: true),
+        DsGridSize.roomy.heightFor(2, footer: true),
       );
     }, skip: tableLayoutOnly);
 
@@ -244,7 +250,7 @@ void main() {
     ) async {
       expect(
         await height(tester, rows: 0, max: 0),
-        DsGrid.heightFor(DsGrid.emptyStateRows),
+        DsGridSize.roomy.heightFor(DsGrid.emptyStateRows),
       );
       expect(ScreenHarness(tester), showsText('Порожньо'));
       expect(tester.takeException(), isNull);

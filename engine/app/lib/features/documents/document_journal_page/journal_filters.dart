@@ -228,6 +228,7 @@ class _JournalFilterBarState extends State<JournalFilterBar> {
             ])
           : Row(
               spacing: DsSpace.lg,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(child: _typeField()),
                 period,
@@ -272,7 +273,9 @@ class _JournalFilterBarState extends State<JournalFilterBar> {
   Widget _wrapped(List<Widget> filters) => Wrap(
     spacing: DsSpace.lg,
     runSpacing: DsSpace.md,
-    crossAxisAlignment: WrapCrossAlignment.center,
+    // The boxes of the fields and the switches stand on one line: the names of
+    // the fields are over it.
+    crossAxisAlignment: WrapCrossAlignment.end,
     children: filters,
   );
 

@@ -68,13 +68,13 @@ abstract final class DsLine {
 /// Font sizes. Everything a user types or reads in a form is [body].
 abstract final class DsFontSize {
   /// Counters and badges in a tight box (menu counters, status badges).
-  static const double small = 11;
+  static const double small = 12;
 
   /// Captions, helper and error text under fields, grid headers.
-  static const double caption = 12;
+  static const double caption = 13;
 
   /// Body text, field text (typed, read-only and reference display alike).
-  static const double body = 13;
+  static const double body = 14;
 
   /// Long reading: articles of the built-in help («Можливості програми»).
   static const double reading = 15;
@@ -83,10 +83,10 @@ abstract final class DsFontSize {
   static const double title = 15;
 
   /// Page titles.
-  static const double headline = 22;
+  static const double headline = 26;
 
   /// The one figure or sentence a page is about: an amount of the dashboard.
-  static const double display = 28;
+  static const double display = 34;
 }
 
 /// Font weights, the three of the brand book and no other: text is [regular], a
@@ -125,22 +125,36 @@ abstract final class DsFont {
 /// independent of the font's own ascent/descent, so a `TextField` and an
 /// `InputDecorator` with a `Text` child come out identical.
 abstract final class DsLineHeight {
-  static const double body = 16;
+  static const double body = 20;
+
+  /// A caption and the helper or error text under a field.
+  static const double caption = 18;
+
+  /// A page title.
+  static const double headline = 32;
+
+  /// The figure a page is about.
+  static const double display = 40;
 }
 
 /// Control and icon sizes.
 abstract final class DsSize {
-  /// Height of every single-line form field (text, number, date, period,
-  /// reference, account, choice, read-only display, search) and of a
-  /// checkbox field: a line of the label and a line of the value.
+  /// Height of the box of every single-line form field (text, number, date,
+  /// period, reference, account, choice, read-only display, search) and of a
+  /// checkbox field. The name of a field stands over its box ([fieldLabel]).
   static const double control = 40;
 
-  /// Row of a dense grid (lists, document tables, reports); also the box of
-  /// an inline grid cell editor.
-  static const double gridRow = 28;
+  /// Row of a grid (lists, document tables, reports); also the box of an
+  /// inline grid cell editor. This is «Звичайна» of «Щільність таблиць», the
+  /// default; a grid reads the chosen height from the theme (`DsGridSize`).
+  static const double gridRow = 36;
 
-  /// Header row of a dense grid.
-  static const double gridHeader = 30;
+  /// Header row of a grid, «Звичайна».
+  static const double gridHeader = 38;
+
+  /// Row and header of «Щільна»: more rows in sight.
+  static const double gridRowDense = 28;
+  static const double gridHeaderDense = 30;
 
   /// Square of a button inside a field (calendar, «…», clear).
   static const double fieldButton = 24;
@@ -162,9 +176,13 @@ abstract final class DsSize {
   static const double button = control;
 
   /// Height of a button in a row of commands (`ActionBar`: the title bar of a
-  /// page, the line over a list): lower than a field, so two lines of commands
-  /// take little from the list. A finger gets [button].
-  static const double barButton = 34;
+  /// page, the line over a list): that of every button, so a command and the
+  /// box of a field beside it are one line.
+  static const double barButton = button;
+
+  /// The side of a button where the chrome takes too much of the window: the
+  /// title bar of a page in a low window, and a narrow top bar.
+  static const double compactButton = 34;
 
   /// Narrowest text button: «OK» does not shrink to a sliver.
   static const double buttonMinWidth = 64;
@@ -177,6 +195,10 @@ abstract final class DsSize {
   /// (`ToolbarIconButton.touchTarget`) takes it in touch mode; the mouse keeps
   /// the dense sizes above.
   static const double touchTarget = 48;
+
+  /// The room of the name over the box of a field: its line and the gap under
+  /// it. Material counts it the same way (4 + the size of the name).
+  static const double fieldLabel = 4 + DsFontSize.caption;
 
   /// Height of a tab of a `TabBar`.
   static const double tab = 40;
@@ -241,8 +263,9 @@ abstract final class DsForm {
   static const int spanS = 1;
   static const int spanM = 2;
 
-  /// Gap between the fields of a row and between the rows of a group. A label
-  /// stands inside its field, so the rows need no room for labels between them.
+  /// Gap between the fields of a row and between the rows of a group. The name
+  /// of a field stands over its box but is part of the field, so the rows need
+  /// no room for labels between them.
   static const double gap = DsSpace.md;
 
   /// Gap between the columns of groups.
@@ -269,7 +292,8 @@ abstract final class DsForm {
 
   /// What the first button inside a field takes from the label besides
   /// [labelChrome] (the button stands in place of the padding), and what every
-  /// further one takes. The label stands inside the field, beside the buttons.
+  /// further one takes. The name stands over the box, but Material keeps it
+  /// between the buttons of the box, so they take from it too.
   static const double labelButton =
       DsSize.fieldButton + DsSpace.xs - DsSpace.md;
   static const double labelNextButton = DsSize.fieldButton;
@@ -286,14 +310,21 @@ abstract final class DsForm {
   /// The average width of a character in a floating label and a checkbox label,
   /// used to estimate a label that is not measured (the layout rules in tests);
   /// a capital letter counts as [capitalChars] characters.
-  static const double labelChar = 5;
-  static const double checkboxChar = 6.8;
+  static const double labelChar = 6.2;
+  static const double checkboxChar = 7.3;
   static const double capitalChars = 1.3;
 
   /// Least height the table parts of a form keep when its fields are
   /// taller than the window: the tabs, the grid header and five rows.
   static const double tableMinHeight =
       DsSize.tab + DsSize.gridHeader + 5 * DsSize.gridRow + DsSpace.xl;
+
+  /// [tableMinHeight] with a grid header [header] and rows [row] high (the
+  /// dense table parts of a low window).
+  static double tableMinHeightFor({
+    required double header,
+    required double row,
+  }) => DsSize.tab + header + 5 * row + DsSpace.xl;
 
   /// The number of rows of a form's main table that a low window (1280×700)
   /// keeps in view (at least 8 rows): the header of the form scrolls above
@@ -303,7 +334,7 @@ abstract final class DsForm {
   /// Height of the footer of a document form (the comment and the totals,
   /// `FormBody.footer`): one control and its paddings.
   static const double footerInSight =
-      DsSize.control + DsSpace.md + DsSpace.lg + DsSpace.xs;
+      DsSize.fieldLabel + DsSize.control + DsSpace.md + DsSpace.lg + DsSpace.xs;
 
   /// Minimum height of the panel under the fields of a catalog card (its
   /// divider `split.catalogCard.<type>`, `SplitPane.minSecond`): the tabs, two
@@ -315,7 +346,7 @@ abstract final class DsForm {
   /// panel.
   static const double panelInSight =
       DsSize.tab +
-      2 * (DsSize.control + DsSpace.lg) +
+      2 * (DsSize.fieldLabel + DsSize.control + DsSpace.lg) +
       2 * DsSize.gridHeader +
       3 * DsSize.gridRow +
       2 * DsSpace.lg +
@@ -334,23 +365,27 @@ abstract final class DsForm {
       DsSpace.xl;
 
   /// Height of a document's table parts kept in view when the document header
-  /// is taller than the window allows, for table parts of at most [rows] rows,
-  /// under a grid [header] of that height (one line by default): the tabs (with
+  /// is taller than the window allows, for table parts of at most [rows] rows of
+  /// height [row], under a grid [header] of that height (one line by default):
+  /// the tabs (with
   /// «Додати рядок»), the grid header and the rows plus room for the next one,
   /// up to [tableBudgetRows]. That is one row for an empty table, two for a
   /// table with one row (the document header gets more room while the table is
-  /// short) and eight for a long one. The header scrolls above them
-  /// (`FormBody.restInSight`).
+  /// short) and eight for a long one. Without [roomForNext] a short table gets
+  /// only its rows (at least one): a document that takes no more rows. The
+  /// header scrolls above them (`FormBody.restInSight`).
   static double tableInSightFor(
     int rows, {
     double header = DsSize.gridHeader,
+    double row = DsSize.gridRow,
+    bool roomForNext = true,
   }) =>
       // The gap under the tabs, and the margins and frame of the table part
       // card.
       DsSize.tab +
       DsSpace.xl +
       header +
-      (rows + 1).clamp(1, tableBudgetRows) * DsSize.gridRow;
+      (roomForNext ? rows + 1 : rows).clamp(1, tableBudgetRows) * row;
 }
 
 /// Window widths (logical pixels) at which a screen lays itself out for a phone
@@ -381,12 +416,23 @@ abstract final class DsBreakpoint {
   /// desktop minimum (1280×700) is above it.
   static const double compactHeight = 480;
 
+  /// A window lower than this, such as a laptop's browser, has no room for
+  /// [DsForm.tableBudgetRows] rows of «Звичайна» density under the header of a
+  /// document: its table parts are then dense.
+  static const double lowHeight = 800;
+
   /// Whether the window is that of a phone, held either way: narrower than
   /// [phone] or lower than [compactHeight]. Then the shell hides its side menu
   /// under «☰», a title bar keeps one line of buttons (`ActionFold`), and
   /// dialogs and cards fill the window as pages (`DsDialog.fillsScreen`).
   static bool isCompactWindow(Size window) =>
       isPhone(window.width) || window.height < compactHeight;
+
+  /// Whether [window] is low and not a phone's, like a laptop's browser: a
+  /// document and a full-size dialog give the height of their chrome to their
+  /// content. A phone keeps the sizes of a finger.
+  static bool isLowWindow(Size window) =>
+      window.height < lowHeight && !isCompactWindow(window);
 }
 
 /// Opacities that are not colours of a theme.

@@ -40,30 +40,69 @@ abstract final class DsFieldStyle {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// Height of a single-line field without helper or error text.
+  /// Height of the box of a single-line field. A field with a name has the name
+  /// over it ([DsSize.fieldLabel] more).
   static const double height = DsSize.control;
 
-  /// Vertical padding that brings content of [inner] height to [height].
-  static double _vertical(double inner) => (height - inner) / 2;
+  /// The size of the name of a field.
+  static const double labelSize = DsFontSize.caption;
 
-  /// The size of the label inside a field, and the gap the decorator of
-  /// Material keeps between the label and the value.
-  static const double labelSize = DsFontSize.small;
-  static const double _labelGap = 4;
-
-  /// Paddings of a field with a label (the label and the line box are the
-  /// content).
-  static final EdgeInsets contentPadding = EdgeInsets.symmetric(
+  /// Paddings in the box of a field: the line of the value stands in its middle.
+  static const EdgeInsets contentPadding = EdgeInsets.symmetric(
     horizontal: DsSpace.md,
-    vertical: _vertical(labelSize + _labelGap + DsLineHeight.body),
+    vertical: (height - DsLineHeight.body) / 2,
   );
 
-  /// Paddings of a field without a label (a search, a name typed in a row): the
-  /// value stands in the middle of the same height.
-  static final EdgeInsets barePadding = EdgeInsets.symmetric(
-    horizontal: DsSpace.md,
-    vertical: _vertical(DsLineHeight.body),
-  );
+  /// The room over the box of a field with a name: its line and the gap under
+  /// it, grown with the text scale of the system as Material grows the line.
+  static double labelRoom(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(DsSize.fieldLabel);
+
+  /// [decoration] of a field named [label]: the name over the box, the icons in
+  /// the box. Without a [label] it is [decoration] as is. A field that takes no
+  /// value has no mark ([writes]); [top] is the padding over the value.
+  /// [DsFieldDecoration.readOnly] and [requiredEmpty] come after it.
+  static InputDecoration labelled(
+    BuildContext context,
+    String? label,
+    InputDecoration decoration, {
+    bool writes = true,
+    double? top,
+  }) {
+    if (label == null) return decoration;
+    final room = labelRoom(context);
+    Widget? inBox(Widget? icon) => icon == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.only(top: room),
+            child: icon,
+          );
+    final prefix = decoration.prefixIcon;
+    return decoration.copyWith(
+      label: DsFieldLabel(
+        label,
+        lift: top ?? contentPadding.top,
+        // The decorator puts the name where the value starts: after the padding,
+        // or after the icon before the value.
+        indent: prefix == null
+            ? contentPadding.left
+            : DsSize.fieldButton + DsSpace.xs,
+      ),
+      prefixIcon: inBox(prefix),
+      suffixIcon: inBox(decoration.suffixIcon),
+      border: borderOf(
+        Theme.of(context).colorScheme,
+        DsColors.of(context),
+        DsShape.of(context),
+        writes: writes,
+        room: room,
+      ),
+    );
+  }
+
+  /// The room over the box in [decoration]: [labelRoom] if it has a name.
+  static double _roomOf(BuildContext context, InputDecoration decoration) =>
+      decoration.label is DsFieldLabel ? labelRoom(context) : 0;
 
   /// Box of a prefix or suffix icon: one field button plus a small gap.
   static const iconConstraints = BoxConstraints(
@@ -86,10 +125,9 @@ abstract final class DsFieldStyle {
       : null;
 
   /// Decoration of a field without a label (its name stands beside it, or it has
-  /// only a hint): as high as the others, the value in the middle. The theme's
-  /// paddings leave room for a label, so without one a field would be lower.
+  /// only a hint): the box of the others.
   static InputDecoration bareDecoration({String? hint}) =>
-      InputDecoration(hintText: hint, contentPadding: barePadding);
+      InputDecoration(hintText: hint);
 
   /// Decoration of an inline grid cell editor (document tables): no border,
   /// no padding; the row ([DsSize.gridRow]) is the box. Same text as fields.
@@ -117,6 +155,7 @@ abstract final class DsFieldStyle {
       borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
       borderSide: BorderSide(color: color),
       mark: color,
+      room: _roomOf(context, decoration),
     );
     return decoration.copyWith(enabledBorder: border);
   }
@@ -128,6 +167,7 @@ abstract final class DsFieldStyle {
     DsColors colors,
     DsShape shape, {
     bool writes = true,
+    double room = 0,
   }) {
     // A search and a field that takes no value have no mark in any state.
     DsFieldBorder line(Color color, {Color? mark, bool focused = false}) =>
@@ -139,6 +179,7 @@ abstract final class DsFieldStyle {
           ),
           mark: writes ? mark : null,
           focused: focused,
+          room: room,
         );
     return WidgetStateInputBorder.resolveWith((states) {
       final error = states.contains(WidgetState.error);
@@ -176,6 +217,20 @@ abstract final class DsFieldStyle {
     final labelBase = text.copyWith(
       fontSize: labelSize / DsForm.floatingLabelScale,
       height: 1,
+      fontWeight: DsFontWeight.strong,
+    );
+    // The name of a field: ink by its state. Material draws the name over a
+    // field with `floatingLabelStyle` and measures its room by `labelStyle`.
+    final label = WidgetStateTextStyle.resolveWith(
+      (states) => labelBase.copyWith(
+        color: states.contains(WidgetState.disabled)
+            ? scheme.onSurface.withValues(alpha: DsOpacity.disabled)
+            : states.contains(WidgetState.error)
+            ? scheme.error
+            : states.contains(WidgetState.focused)
+            ? colors.focusRing
+            : scheme.onSurfaceVariant,
+      ),
     );
     return InputDecorationThemeData(
       // A field to fill in is a clean sheet on the page; what cannot be changed
@@ -192,17 +247,8 @@ abstract final class DsFieldStyle {
       border: borderOf(scheme, colors, shape),
       contentPadding: contentPadding,
       floatingLabelBehavior: FloatingLabelBehavior.always,
-      labelStyle: WidgetStateTextStyle.resolveWith(
-        (states) => labelBase.copyWith(
-          color: states.contains(WidgetState.disabled)
-              ? scheme.onSurface.withValues(alpha: DsOpacity.disabled)
-              : states.contains(WidgetState.error)
-              ? scheme.error
-              : states.contains(WidgetState.focused)
-              ? colors.focusRing
-              : scheme.onSurfaceVariant,
-        ),
-      ),
+      labelStyle: label,
+      floatingLabelStyle: label,
       hintStyle: text.copyWith(color: colors.fieldHint),
       hintMaxLines: 1,
       helperStyle: TextStyle(
@@ -221,6 +267,36 @@ abstract final class DsFieldStyle {
   }
 }
 
+/// The name of a field over its box. It is the `label` of the decoration, so it
+/// stays the name of the field for a screen reader; Material puts a label on the
+/// first line inside the field, and from there it is raised to the top.
+class DsFieldLabel extends StatelessWidget {
+  const DsFieldLabel(
+    this.text, {
+    super.key,
+    required this.lift,
+    required this.indent,
+  });
+
+  final String text;
+
+  /// The padding over the value: how far down Material puts the name.
+  final double lift;
+
+  /// How far from the start of the field Material puts the name.
+  final double indent;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    // The decorator draws the whole label scaled, so the shift is unscaled.
+    offset: Offset(
+      -indent / DsForm.floatingLabelScale,
+      -lift / DsForm.floatingLabelScale,
+    ),
+    child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+  );
+}
+
 /// The look of a field that shows a value and does not take one.
 extension DsFieldDecoration on InputDecoration {
   /// This decoration with the grey fill of a read-only field if [when], without
@@ -234,6 +310,7 @@ extension DsFieldDecoration on InputDecoration {
             DsColors.of(context),
             DsShape.of(context),
             writes: false,
+            room: DsFieldStyle._roomOf(context, this),
           ),
         )
       : this;

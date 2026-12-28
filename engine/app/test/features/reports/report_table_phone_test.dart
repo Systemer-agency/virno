@@ -63,9 +63,9 @@ void main() {
     expect(table.cellTextLines('1', 'day').length, greaterThan(1));
     expect(table.cellTextCut('1', 'day'), isFalse);
     expect(table.cellTextLines('1', 'day').join().trim(), _long);
-    expect(table.cellAt('1', 'day').size.height, greaterThan(DsGrid.rowHeight));
+    expect(table.cellAt('1', 'day').size.height, greaterThan(DsSize.gridRow));
     // A row whose first cell fits on one line keeps the normal row height.
-    expect(table.cellAt('0', 'day').size.height, DsGrid.rowHeight);
+    expect(table.cellAt('0', 'day').size.height, DsSize.gridRow);
     // The amounts of the grown row are beside it and as tall as the row.
     expect(
       table.cellAt('1', 'cash').size.height,
@@ -93,14 +93,14 @@ void main() {
     expect(table.scrollsHorizontally, isFalse);
     expect(table.cellAt('0', 'day').size.width, greaterThanOrEqualTo(240));
     expect(table.cellTextLines('1', 'day'), [_long]);
-    expect(table.cellAt('1', 'day').size.height, DsGrid.rowHeight);
+    expect(table.cellAt('1', 'day').size.height, DsSize.gridRow);
   });
 
   testWidgets('a tablet held upright keeps one line in the first column', (
     tester,
   ) async {
     final table = await pumpReportTable(tester, _book(), width: 700);
-    expect(table.cellAt('1', 'day').size.height, DsGrid.rowHeight);
+    expect(table.cellAt('1', 'day').size.height, DsSize.gridRow);
     expect(table.cellTextLines('1', 'day'), hasLength(1));
   });
 

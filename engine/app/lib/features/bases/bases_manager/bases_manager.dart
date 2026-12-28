@@ -461,13 +461,16 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
+              // On a phone the title and «Назад до входу» may take two lines.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: DsSpace.md,
+                runSpacing: DsSpace.sm,
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Керування базами',
-                      style: theme.textTheme.headlineSmall,
-                    ),
+                  Text(
+                    'Керування базами',
+                    style: theme.textTheme.headlineSmall,
                   ),
                   const ActionButtons(only: ['back']),
                 ],

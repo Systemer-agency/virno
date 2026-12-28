@@ -454,7 +454,7 @@ class _BankPageState extends ConsumerState<BankPage>
             Wrap(
               spacing: 12,
               runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
                 SizedBox(
                   width: 340,
@@ -613,7 +613,7 @@ class _BankPageState extends ConsumerState<BankPage>
         Wrap(
           spacing: 16,
           runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             Text(
               'Рядків: ${summary.count} • Розпізнано: ${summary.recognized} '

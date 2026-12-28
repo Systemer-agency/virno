@@ -25,7 +25,7 @@ Widget _cell(
     editing: editing,
     child: Container(
       width: 120,
-      height: DsGrid.rowHeight,
+      height: DsSize.gridRow,
       decoration: BoxDecoration(border: marks.border(GridStyle.of(context))),
       child: Text(
         '12,00',

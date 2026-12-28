@@ -156,6 +156,14 @@ abstract final class DsButtonStyle {
     fontWeight: DsFontWeight.strong,
   );
 
+  /// The label of a button of a compact bar ([inBar]).
+  static const _compactLabel = TextStyle(
+    fontFamily: DsFont.text,
+    fontFamilyFallback: [DsFont.fallback],
+    fontSize: DsFontSize.caption,
+    fontWeight: DsFontWeight.strong,
+  );
+
   /// The one thing to do on a screen: a block of ink with the letters of the
   /// paper. Under the mouse the ink is a step lighter; a button that does not
   /// answer now is a pale block with muted letters. With the keyboard it gets a
@@ -293,16 +301,25 @@ abstract final class DsButtonStyle {
   /// The buttons of a row of commands inside [child]: [DsSize.barButton] high and,
   /// all but the filled one, with the edge of a field ([ColorScheme.outline]). In
   /// touch mode a button keeps its full height.
-  static Widget inBar(BuildContext context, Widget child) {
+  static Widget inBar(
+    BuildContext context,
+    Widget child, {
+    bool compact = false,
+  }) {
     final scheme = Theme.of(context).colorScheme;
-    final height = InputModeScope.of(context) == InputMode.touch
+    // A finger keeps its full target.
+    final touch = InputModeScope.of(context) == InputMode.touch;
+    final small = compact && !touch;
+    final height = touch
         ? DsSize.button
-        : DsSize.barButton;
+        : (small ? DsSize.compactButton : DsSize.barButton);
     final size = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(DsSize.buttonMinWidth, height)),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: DsSpace.lg),
+      padding: WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: small ? DsSpace.md : DsSpace.lg),
       ),
+      // As the label of the theme, so that a resize can animate between them.
+      textStyle: small ? const WidgetStatePropertyAll(_compactLabel) : null,
     );
     final outlined = OutlinedButtonTheme.of(context).style;
     final side = outlined?.side;

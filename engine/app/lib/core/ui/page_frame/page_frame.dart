@@ -14,6 +14,7 @@ import '../ds/ds.dart';
 import '../input_mode/finger_long_press/finger_long_press.dart';
 import '../input_mode/menu_click/menu_click.dart';
 import '../overflow_text/overflow_text.dart';
+import 'compact_window.dart';
 import 'page_corner.dart';
 
 export 'compact_window.dart';
@@ -305,7 +306,14 @@ class PageFrame extends StatelessWidget {
                   ),
                 ],
               ),
-              _ownNodes(ActionFold(child: ActionBar(children: actions))),
+              _ownNodes(
+                ActionFold(
+                  child: ActionBar(
+                    compact: CompactWindow.lowOf(context),
+                    children: actions,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

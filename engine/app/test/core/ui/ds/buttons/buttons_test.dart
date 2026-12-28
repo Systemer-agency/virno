@@ -178,18 +178,20 @@ void main() {
       expect(heights().values.toSet(), {
         DsSize.button,
       }, reason: 'button heights: ${heights()}');
-      expect(_keyed(tester, 'field').size.height, DsSize.button);
+      // The name of a field stands over its box.
+      const field = DsSize.button + DsSize.fieldLabel;
+      expect(_keyed(tester, 'field').size.height, field);
       // In a bar.
       await _pump(tester, ActionBar(children: _gallery()), theme: theme);
       expect(heights().values.toSet(), {
         DsSize.barButton,
       }, reason: 'button heights in a bar: ${heights()}');
-      expect(_keyed(tester, 'field').size.height, DsSize.button);
-      // All on one line, the middle of the field included: the bar does not
-      // stagger what stands on it.
+      expect(_keyed(tester, 'field').size.height, field);
+      // All on one line, the middle of the box of the field included: the bar
+      // does not stagger what stands on it.
       final middles = {
-        for (final k in [..._buttonKeys, 'field'])
-          _keyed(tester, k).rect.center.dy,
+        for (final k in _buttonKeys) _keyed(tester, k).rect.center.dy,
+        _keyed(tester, 'field').rect.bottom - DsSize.button / 2,
       };
       expect(middles, hasLength(1), reason: 'middles: $middles');
     });

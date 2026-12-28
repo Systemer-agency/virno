@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../semantics_id.dart';
+import '../../tokens/ds_density.dart';
 import '../../tokens/ds_tokens.dart';
 import '../grid_style.dart';
 
@@ -34,7 +35,7 @@ class SimpleColumn {
 /// takes the height of its rows (no own scrolling, no selection) and looks
 /// like the dense grids: same header, cell paddings, stripes and lines
 /// ([GridStyle]). Rows taller than one line (wrapped text, a field in a
-/// cell) grow; a row is never lower than [DsGrid.rowHeight].
+/// cell) grow; a row is never lower than [DsGridSize.row].
 ///
 /// For data that is browsed with the keyboard use `DenseTable`.
 class SimpleTable extends StatelessWidget {
@@ -72,7 +73,9 @@ class SimpleTable extends StatelessWidget {
         selectable: selectable && !isHeader,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: isHeader ? DsGrid.headerHeight : DsGrid.rowHeight,
+            minHeight: isHeader
+                ? DsGridSize.of(context).header
+                : DsGridSize.of(context).row,
           ),
           child: Padding(
             padding: DsGrid.headerPadding,

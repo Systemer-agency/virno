@@ -312,8 +312,9 @@ void main() {
       // The list lies on its sheet at the margins of the page.
       expect(page.methods.rect.right, size.width - DsPage.gutter);
       expect(page.methods.rect.bottom, size.height - DsPage.gutter);
-      // Every method is on the screen or one scroll away: no empty band.
-      expect(page.methods.rowsShown, greaterThan(10));
+      // Every method is on the screen or one scroll away: no empty band. Ten
+      // rows of «Звичайна» density fit even the lowest window.
+      expect(page.methods.rowsShown, greaterThanOrEqualTo(10));
       await page.tabs.select('Документи (7)');
       expect(page.model('documents').rect.bottom, size.height - DsPage.gutter);
       expect(tester.takeException(), isNull);

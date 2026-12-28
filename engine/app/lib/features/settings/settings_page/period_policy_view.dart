@@ -190,7 +190,7 @@ class _PeriodLockCardState extends ConsumerState<PeriodLockCard> {
                     Wrap(
                       spacing: DsSpace.lg,
                       runSpacing: DsSpace.md,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.end,
                       children: [
                         SizedBox(
                           width: 180,

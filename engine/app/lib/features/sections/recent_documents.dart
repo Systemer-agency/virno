@@ -173,7 +173,7 @@ class RecentDocumentsTable extends ConsumerWidget {
       return LayoutBuilder(
         builder: (context, box) {
           if (!box.hasBoundedHeight) return _table(context, ref, rows, items);
-          final fit = DenseTable.rowsIn(box.maxHeight);
+          final fit = DenseTable.rowsIn(box.maxHeight, DsGridSize.of(context));
           // With fewer documents than the height holds, the table is as tall as
           // its rows (and the line of an empty table), with no empty card
           // below; while they load, it takes the whole height.

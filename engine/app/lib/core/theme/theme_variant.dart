@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers.dart';
 import '../storage/key_value_store.dart';
+import '../ui/ds/tokens/ds_density.dart';
 import '../ui/ds/themes/ds_themes.dart';
 
 /// The client theme («Адміністрування → Налаштування інтерфейсу»): the colours
@@ -65,5 +66,25 @@ class ThemeVariantNotifier extends Notifier<AppThemeVariant> {
     await ref
         .read(keyValueStoreProvider)
         .setString(StoreKeys.themeVariant, variant.name);
+  }
+}
+
+/// The chosen density of the tables («Щільність таблиць»). Like the theme, it is
+/// kept on this computer: it depends on the screen, not on the database.
+final tableDensityProvider = NotifierProvider<TableDensityNotifier, DsDensity>(
+  TableDensityNotifier.new,
+);
+
+class TableDensityNotifier extends Notifier<DsDensity> {
+  @override
+  DsDensity build() => DsDensity.parse(
+    ref.watch(keyValueStoreProvider).getString(StoreKeys.tableDensity),
+  );
+
+  Future<void> set(DsDensity density) async {
+    state = density;
+    await ref
+        .read(keyValueStoreProvider)
+        .setString(StoreKeys.tableDensity, density.name);
   }
 }

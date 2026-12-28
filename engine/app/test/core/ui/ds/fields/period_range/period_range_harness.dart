@@ -24,7 +24,7 @@ class DsPeriodRangeFieldHarness extends Harness with DecoratedField {
   DsPeriodRangeField get _field => widgetAs<DsPeriodRangeField>();
 
   /// The frame label as shown (with « *» for a required field).
-  String? get label => fieldDecorationUnder(element)?.labelText;
+  String? get label => fieldLabelOf(fieldDecorationUnder(element));
 
   /// The date field of the start.
   FieldHarness get start => field(_field.from.name);

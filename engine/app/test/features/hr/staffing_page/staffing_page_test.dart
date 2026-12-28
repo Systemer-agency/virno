@@ -97,9 +97,14 @@ void main() {
     expect(page.flow.exists, isTrue);
     expect(page.divider.exists, isFalse);
     final positions = page.positions.rect;
+    expect(
+      page.employeesRectOf(hrPosAccountant).top,
+      greaterThanOrEqualTo(positions.bottom),
+    );
+    // In so low a window the page scrolls to the employees.
+    await page.showEmployeesOf(hrPosAccountant);
     final employees = page.employeesOf(hrPosAccountant);
     expect(employees, showsText('Коваленко Ірина Петрівна'));
-    expect(employees.rect.top, greaterThanOrEqualTo(positions.bottom));
     // Each table keeps its header and three rows at least.
     final least = DsSize.gridHeader + 3 * DsSize.gridRow;
     expect(positions.height, greaterThanOrEqualTo(least));

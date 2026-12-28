@@ -88,6 +88,10 @@ class TopBar extends ConsumerWidget {
   /// keeps its name beside the database from 545 px.
   static const double roomyWidth = 560;
 
+  /// The side of an icon button of a narrow bar: smaller than a button of a
+  /// page, so the organization keeps its name beside the period.
+  static const double narrowButton = DsSize.compactButton;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Module actions (`shell.topBarAction`): buttons before the bug report, or
@@ -109,6 +113,24 @@ class TopBar extends ConsumerWidget {
       ),
     );
   }
+
+  /// [child] with icon buttons of the side [side], or of the bar for `null`.
+  /// Always the same widgets, so a resize keeps the state of the buttons.
+  Widget _iconSize(double? side, Widget child) => Builder(
+    builder: (context) {
+      final style = IconButtonTheme.of(context).style;
+      return IconButtonTheme(
+        data: IconButtonThemeData(
+          style: side == null
+              ? style
+              : style?.copyWith(
+                  minimumSize: WidgetStatePropertyAll(Size.square(side)),
+                ),
+        ),
+        child: child,
+      );
+    },
+  );
 
   Widget _bar(
     BuildContext context,
@@ -144,108 +166,113 @@ class TopBar extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
           child: DsButtonStyle.inBar(
             context,
-            DsButtonStyle.onNav(
-              child: Row(
-                children: [
-                  if (onOpenMenu case final open?) ...[
-                    ToolbarIconButton(
-                      key: Key(menuBeside ? 'nav-expand' : 'nav-menu'),
-                      tooltip: menuBeside ? 'Розгорнути меню' : 'Розділи',
-                      icon: DsIcons.menu,
-                      color: ink,
-                      onPressed: open,
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                  if (!tight) ...[
-                    BaseButton(iconOnly: narrow),
-                    const SizedBox(width: 4),
-                  ],
-                  // This part gets all the free width, so the buttons after it stay at
-                  // the right edge at any window width. With a loose `Flexible` next to
-                  // a `Spacer`, the unused share would stay empty at the end of the
-                  // bar.
-                  Expanded(
-                    child: Row(
-                      children: [
-                        if (!phone) ...[
-                          const Flexible(child: OrganizationSelector()),
-                          const SizedBox(width: 12),
-                        ],
-                        if (hasPeriod)
-                          phone
-                              ? const Flexible(
-                                  child: PeriodSelector(arrows: false),
-                                )
-                              : PeriodSelector(arrows: !cramped),
-                        const WaitingNotice(),
-                      ],
-                    ),
-                  ),
-                  const LiveStatusIndicator(),
-                  const SizedBox(width: 8),
-                  if (narrow)
-                    ToolbarIconButton(
-                      key: const Key('palette-button'),
-                      tooltip: AppCommands.withKey(
-                        context,
-                        'Пошук і команди',
-                        ShellKeys.palette,
-                      ),
-                      icon: DsIcons.search,
-                      color: ink,
-                      onPressed: onOpenPalette,
-                    )
-                  else
-                    SearchButton(onPressed: onOpenPalette),
-                  const SizedBox(width: 4),
-                  for (final action in actions)
-                    if (action.dock != null)
-                      DockButton(action: action, color: ink)
-                    else if (!phone)
+            _iconSize(
+              narrow ? narrowButton : null,
+              DsButtonStyle.onNav(
+                child: Row(
+                  children: [
+                    if (onOpenMenu case final open?) ...[
                       ToolbarIconButton(
-                        key: Key('top-bar-${action.id}'),
-                        tooltip: AppCommands.withKey(
-                          context,
-                          action.tooltip,
-                          action.shownKey,
-                        ),
-                        icon: action.icon,
+                        key: Key(menuBeside ? 'nav-expand' : 'nav-menu'),
+                        tooltip: menuBeside ? 'Розгорнути меню' : 'Розділи',
+                        icon: DsIcons.menu,
                         color: ink,
-                        onPressed: () => runTopBarAction(context, ref, action),
+                        onPressed: open,
                       ),
-                  // A newer version of a build for download: opens «Про програму».
-                  UpdateMark(color: ink),
-                  BugReportAnchor(
-                    child: FloatsOverDialogs(
-                      child: ToolbarIconButton(
-                        key: const Key('bug-report-button'),
-                        tooltip: AppCommands.withKey(
-                          context,
-                          'Повідомити про проблему',
-                          BugReportScope.activator,
-                        ),
-                        icon: DsIcons.bug,
-                        color: ink,
-                        onPressed: () => unawaited(openBugReport(context, ref)),
+                      const SizedBox(width: 4),
+                    ],
+                    if (!tight) ...[
+                      BaseButton(iconOnly: narrow),
+                      const SizedBox(width: 4),
+                    ],
+                    // This part gets all the free width, so the buttons after it stay at
+                    // the right edge at any window width. With a loose `Flexible` next to
+                    // a `Spacer`, the unused share would stay empty at the end of the
+                    // bar.
+                    Expanded(
+                      child: Row(
+                        children: [
+                          if (!phone) ...[
+                            const Flexible(child: OrganizationSelector()),
+                            const SizedBox(width: 12),
+                          ],
+                          if (hasPeriod)
+                            phone
+                                ? const Flexible(
+                                    child: PeriodSelector(arrows: false),
+                                  )
+                                : PeriodSelector(arrows: !cramped),
+                          const WaitingNotice(),
+                        ],
                       ),
                     ),
-                  ),
-                  AppMenuButton(
-                    phone: phone,
-                    color: ink,
-                    holdsBase: tight,
-                    holdsMonths: cramped,
-                    hasPeriod: hasPeriod,
-                    onHelp: help,
-                    actions: phone
-                        ? [
-                            for (final a in actions)
-                              if (a.dock == null) a,
-                          ]
-                        : const [],
-                  ),
-                ],
+                    const LiveStatusIndicator(),
+                    const SizedBox(width: 8),
+                    if (narrow)
+                      ToolbarIconButton(
+                        key: const Key('palette-button'),
+                        tooltip: AppCommands.withKey(
+                          context,
+                          'Пошук і команди',
+                          ShellKeys.palette,
+                        ),
+                        icon: DsIcons.search,
+                        color: ink,
+                        onPressed: onOpenPalette,
+                      )
+                    else
+                      SearchButton(onPressed: onOpenPalette),
+                    const SizedBox(width: 4),
+                    for (final action in actions)
+                      if (action.dock != null)
+                        DockButton(action: action, color: ink)
+                      else if (!phone)
+                        ToolbarIconButton(
+                          key: Key('top-bar-${action.id}'),
+                          tooltip: AppCommands.withKey(
+                            context,
+                            action.tooltip,
+                            action.shownKey,
+                          ),
+                          icon: action.icon,
+                          color: ink,
+                          onPressed: () =>
+                              runTopBarAction(context, ref, action),
+                        ),
+                    // A newer version of a build for download: opens «Про програму».
+                    UpdateMark(color: ink),
+                    BugReportAnchor(
+                      child: FloatsOverDialogs(
+                        child: ToolbarIconButton(
+                          key: const Key('bug-report-button'),
+                          tooltip: AppCommands.withKey(
+                            context,
+                            'Повідомити про проблему',
+                            BugReportScope.activator,
+                          ),
+                          icon: DsIcons.bug,
+                          color: ink,
+                          onPressed: () =>
+                              unawaited(openBugReport(context, ref)),
+                        ),
+                      ),
+                    ),
+                    AppMenuButton(
+                      phone: phone,
+                      color: ink,
+                      holdsBase: tight,
+                      holdsMonths: cramped,
+                      hasPeriod: hasPeriod,
+                      onHelp: help,
+                      actions: phone
+                          ? [
+                              for (final a in actions)
+                                if (a.dock == null) a,
+                            ]
+                          : const [],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

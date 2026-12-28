@@ -576,7 +576,7 @@ extension _BalancesStep on _SetupWizardPageState {
                     box.maxHeight <
                         _SetupWizardPageState._tablesMinHeight +
                             DsSize.tab +
-                            2 * DsSize.control) {
+                            2 * (DsSize.fieldLabel + DsSize.control)) {
                   return SingleChildScrollView(
                     key: const Key('setup-balances-scroll'),
                     child: _balancesColumn(

@@ -537,31 +537,59 @@ class _StaffingPageState extends ConsumerState<StaffingPage> {
             : 'Працівники: ${selected.division} › ${selected.position}',
       ),
     );
+    final grid = DsGridSize.of(context);
+    final minPositions = math.max(
+      _minPositions,
+      grid.heightFor(_rowsInSight) + _positionsMargin.vertical,
+    );
+    final minEmployees =
+        grid.heightFor(_rowsInSight) + _employeesMargin.vertical;
     return LayoutBuilder(
       builder: (context, box) {
         // On a phone on its side the pane is too low for both tables, and the
         // divider would collapse the employees to their header for good. Both
         // then go into one scroll, each in a box as tall as the scroll less a
         // strip (`FormBody.flowGrip`) for the finger to scroll the page by, and
-        // never lower than the minimum pane of the divider.
-        if (box.maxHeight < _splitLeast) {
-          final height = math.max(
-            _minEmployees,
+        // never lower than its table with [_rowsInSight] rows. Wrapped totals
+        // stand under the box of the positions, not inside it.
+        if (box.maxHeight <
+            minPositions + minEmployees + SplitPane.dividerSize) {
+          double height(EdgeInsets margin) => math.max(
+            grid.heightFor(_rowsInSight) + margin.vertical,
             box.maxHeight - FormBody.flowGrip,
           );
           return ListView(
             key: const Key('staffing-flow'),
             children: [
-              SizedBox(height: height, child: positionsCard),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: height(_positionsMargin),
+                    child: GridSheet(
+                      margin: _positionsMargin,
+                      child: positions,
+                    ),
+                  ),
+                  if (wrapTotals)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DsPage.gutter,
+                      ),
+                      child: _WrappedTotals(totals),
+                    ),
+                ],
+              ),
               employeesHeader,
-              SizedBox(height: height, child: employeesCard),
+              SizedBox(height: height(_employeesMargin), child: employeesCard),
             ],
           );
         }
         return SplitPane(
           id: 'hr.staffing',
-          minFirst: _minPositions,
-          minSecond: _minEmployees,
+          minFirst: minPositions,
+          minSecond: minEmployees,
           first: positionsCard,
           second: employeesCard,
           secondHeader: employeesHeader,
@@ -585,14 +613,11 @@ class _StaffingPageState extends ConsumerState<StaffingPage> {
     DsPage.gutter,
   );
 
-  /// The minimum heights of the divider's panes: the positions keep a few rows,
-  /// and the employees their header and a row.
+  /// The minimum heights of the divider's panes: the positions keep a few rows
+  /// (and never less than [_minPositions]), and each table its header and
+  /// [_rowsInSight] rows. A pane lower than both has no room for the divider.
   static const _minPositions = 160.0;
-  static const _minEmployees = 124.0;
-
-  /// A pane lower than this has no room for both panes of the divider.
-  static const _splitLeast =
-      _minPositions + _minEmployees + SplitPane.dividerSize;
+  static const _rowsInSight = 3;
 }
 
 /// The staffing totals under the table in a narrow window: styled like a grid

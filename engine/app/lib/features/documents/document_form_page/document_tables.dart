@@ -21,7 +21,7 @@ extension _DocumentTables on _DocumentFormPageState {
   /// header of a [TableSectionGrid], the header, the line above and the
   /// footer of a [MatrixGrid] ([_tablesInSight]).
   void _onGridHeader(double h) {
-    if (mounted && h != (_gridHeader ?? GridStyle.headerHeightOf(context, 1))) {
+    if (mounted && h != (_gridHeader ?? _tableSize.header)) {
       _update(() => _gridHeader = h);
     }
   }

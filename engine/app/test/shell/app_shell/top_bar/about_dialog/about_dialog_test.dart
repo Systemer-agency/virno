@@ -185,7 +185,10 @@ void main() {
     ]) {
       final opener = FakeUrlOpener();
       await pumpApp(tester, rpc, overrides: [opener.override]);
-      await (await about(tester)).source.tap();
+      final source = (await about(tester)).source;
+      // With the offer of a new version the dialog scrolls.
+      await source.ensureVisible();
+      await source.tap();
       expect(opener.opened, [sourceCodeUrl]);
     }
     expect(sourceCodeUrl, 'https://github.com/Systemer-agency/virno');

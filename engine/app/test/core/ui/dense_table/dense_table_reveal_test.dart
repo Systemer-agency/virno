@@ -75,7 +75,7 @@ Future<(_Rig, DenseTableHarness)> _pump(
 /// the rows of [table] (below its header).
 double _offMiddle(DenseTableHarness table, int position) {
   final rows = table.rect;
-  final middle = (rows.top + DsGrid.headerHeight + rows.bottom) / 2;
+  final middle = (rows.top + DsSize.gridHeader + rows.bottom) / 2;
   return (table.row(position).rect.center.dy - middle).abs();
 }
 
@@ -86,7 +86,7 @@ bool _inView(DenseTableHarness table, int position) {
   if (!row.exists) return false;
   final rows = table.rect;
   final r = row.rect;
-  return r.top >= rows.top + DsGrid.headerHeight - 0.5 &&
+  return r.top >= rows.top + DsSize.gridHeader - 0.5 &&
       r.bottom <= rows.bottom + 0.5;
 }
 
@@ -105,7 +105,7 @@ void main() {
       expect(midway, greaterThan(0));
       await tester.pump(DsDuration.scroll);
       expect(table.verticalOffset, greaterThan(midway));
-      expect(_offMiddle(table, 80), lessThanOrEqualTo(DsGrid.rowHeight));
+      expect(_offMiddle(table, 80), lessThanOrEqualTo(DsSize.gridRow));
 
       // The mark is at its peak and is on the row.
       expect(table.markedPositions, [80]);
@@ -138,7 +138,7 @@ void main() {
       final (_, table) = await _pump(tester, reduced: true);
       await table.reveal(80);
       // No glide: there after one frame.
-      expect(_offMiddle(table, 80), lessThanOrEqualTo(DsGrid.rowHeight));
+      expect(_offMiddle(table, 80), lessThanOrEqualTo(DsSize.gridRow));
       expect(table.markLevel, 1);
       await tester.pump(
         DsDuration.highlightHold - const Duration(milliseconds: 50),
@@ -202,7 +202,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       expect(table.markedPositions, [80]);
       await tester.pumpAndSettle();
-      expect(_offMiddle(table, 80), lessThanOrEqualTo(DsGrid.rowHeight));
+      expect(_offMiddle(table, 80), lessThanOrEqualTo(DsSize.gridRow));
     });
   });
 
@@ -220,17 +220,17 @@ void main() {
         await keys.arrowDown();
       }
       final first = table.verticalOffset;
-      expect(first, inInclusiveRange(1, DsGrid.rowHeight));
+      expect(first, inInclusiveRange(1, DsSize.gridRow));
       await keys.arrowDown();
-      expect(table.verticalOffset, first + DsGrid.rowHeight);
+      expect(table.verticalOffset, first + DsSize.gridRow);
 
       final before = table.verticalOffset;
       await keys.pageDown();
       final midway = table.verticalOffset;
-      expect(midway, lessThan(before + DsGrid.rowHeight * 2));
+      expect(midway, lessThan(before + DsSize.gridRow * 2));
       await tester.pump(DsDuration.scroll);
       await tester.pump();
-      expect(table.verticalOffset, greaterThan(before + DsGrid.rowHeight * 2));
+      expect(table.verticalOffset, greaterThan(before + DsSize.gridRow * 2));
       // The selected row is in view at the end of the glide.
       expect(table.row(table.selectedPosition).exists, isTrue);
     });

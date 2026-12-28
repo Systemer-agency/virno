@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1004,15 +1005,29 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
                     ),
                     const ActionButtons(only: ['run']),
                   ],
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_stack.length > 1) _breadcrumbs(context),
-                if (_showParams && meta != null && meta.params.isNotEmpty)
-                  _paramsForm(context, frame, meta),
-                BusyBar(busy: frame.loading),
-                Expanded(child: _resultView(context, frame)),
-              ],
+            child: LayoutBuilder(
+              builder: (context, box) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_stack.length > 1) _breadcrumbs(context),
+                  // In a low window (a phone on its side) tall parameters
+                  // scroll, so the table keeps its header, a row and «Разом».
+                  if (_showParams && meta != null && meta.params.isNotEmpty)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: math.max(
+                          0,
+                          box.maxHeight - _leastResult(context),
+                        ),
+                      ),
+                      child: SingleChildScrollView(
+                        child: _paramsForm(context, frame, meta),
+                      ),
+                    ),
+                  BusyBar(busy: frame.loading),
+                  Expanded(child: _resultView(context, frame)),
+                ],
+              ),
             ),
           ),
         ),
@@ -1594,6 +1609,11 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
     };
     return DsDataSwitcher(state: state, child: child);
   }
+
+  /// What the table needs under the parameters of the report.
+  static double _leastResult(BuildContext context) =>
+      DsGridSize.of(context).heightFor(1, footer: true) +
+      _tablePadding.vertical;
 
   /// The padding around a report table.
   static const _tablePadding = EdgeInsets.fromLTRB(

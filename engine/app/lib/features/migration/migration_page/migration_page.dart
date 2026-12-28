@@ -480,9 +480,8 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
       case MigrationStep.preview:
         final p = _preview;
         if (p == null) return const LoadingIndicator();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        return MigrationFill(
+          before: [
             MigrationSummary(report: p),
             const SizedBox(height: DsSpace.md),
             FormBuilder(
@@ -505,22 +504,19 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
                   }),
             ),
             const SizedBox(height: DsSpace.md),
-            Expanded(
-              child: MigrationReportTabs(
-                focusNode: _tableFocus,
-                report: p,
-                tab: _tab,
-                onTab: (i) => setState(() => _tab = i),
-              ),
-            ),
           ],
+          fill: MigrationReportTabs(
+            focusNode: _tableFocus,
+            report: p,
+            tab: _tab,
+            onTab: (i) => setState(() => _tab = i),
+          ),
         );
       case MigrationStep.report:
         final r = _result;
         if (r == null) return const LoadingIndicator();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        return MigrationFill(
+          before: [
             const NoticeBanner(
               key: Key('migration-done'),
               tone: StatusTone.success,
@@ -578,44 +574,42 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
             ),
             const SizedBox(height: DsSpace.md),
             SectionTitle('Журнал перенесень'),
-            Expanded(
-              child: Card(
-                clipBehavior: Clip.antiAlias,
-                child: DenseTable<MigrationBatch>(
-                  semanticsId: 'migration.batches',
-                  key: const Key('migration-batches'),
-                  emptyText: 'Перенесень ще не було',
-                  columns: [
-                    GridColumn(
-                      id: 'at',
-                      role: ColumnRole.code,
-                      label: 'Коли',
-                      value: (b) => Fmt.dateTime(b.at),
-                    ),
-                    GridColumn(
-                      id: 'user',
-                      label: 'Хто',
-                      value: (b) => b.user,
-                      flex: 2,
-                    ),
-                    GridColumn(
-                      id: 'date',
-                      role: ColumnRole.code,
-                      label: 'Залишки на',
-                      value: (b) => b.date == null ? '' : Fmt.date(b.date),
-                    ),
-                    GridColumn(
-                      id: 'files',
-                      label: 'Файли',
-                      value: (b) => b.files.join(', '),
-                      flex: 5,
-                    ),
-                  ],
-                  rows: _batches,
-                ),
-              ),
-            ),
           ],
+          fill: Card(
+            clipBehavior: Clip.antiAlias,
+            child: DenseTable<MigrationBatch>(
+              semanticsId: 'migration.batches',
+              key: const Key('migration-batches'),
+              emptyText: 'Перенесень ще не було',
+              columns: [
+                GridColumn(
+                  id: 'at',
+                  role: ColumnRole.code,
+                  label: 'Коли',
+                  value: (b) => Fmt.dateTime(b.at),
+                ),
+                GridColumn(
+                  id: 'user',
+                  label: 'Хто',
+                  value: (b) => b.user,
+                  flex: 2,
+                ),
+                GridColumn(
+                  id: 'date',
+                  role: ColumnRole.code,
+                  label: 'Залишки на',
+                  value: (b) => b.date == null ? '' : Fmt.date(b.date),
+                ),
+                GridColumn(
+                  id: 'files',
+                  label: 'Файли',
+                  value: (b) => b.files.join(', '),
+                  flex: 5,
+                ),
+              ],
+              rows: _batches,
+            ),
+          ),
         );
     }
   }

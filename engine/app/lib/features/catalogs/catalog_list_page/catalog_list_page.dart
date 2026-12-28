@@ -459,7 +459,7 @@ class _CatalogListViewState extends ConsumerState<CatalogListView> {
   Widget _filters() => Wrap(
     spacing: ActionBar.spacing,
     runSpacing: DsSpace.md,
-    crossAxisAlignment: WrapCrossAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.end,
     children: [
       SizedBox(
         width: 260,

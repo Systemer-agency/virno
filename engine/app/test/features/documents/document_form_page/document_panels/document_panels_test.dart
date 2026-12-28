@@ -808,6 +808,8 @@ void main() {
       location: '/documents/$invoiceId',
       window: WindowSize.phone,
     );
+    // The postings are under the form in the one scroll of a phone.
+    await app.documentForm.body.scrollToEnd();
     final gl = app.documentForm.panels.glTable;
     await gl.ensureVisible();
     expect(gl.showsCards, isTrue);
@@ -829,6 +831,8 @@ void main() {
       location: '/documents/$invoiceId',
       window: WindowSize.phone,
     );
+    // The postings are under the form in the one scroll of a phone.
+    await app.documentForm.body.scrollToEnd();
     final panels = app.documentForm.panels;
     for (final register in ['settlements', 'cash']) {
       await panels.showRegister(register);

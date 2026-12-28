@@ -253,7 +253,7 @@ class _DocumentFormPageState extends ConsumerState<DocumentFormPage>
   /// The height, from the last layout, of the grid header of the table part
   /// shown (for a matrix, of everything but the rows:
   /// `MatrixGrid.onChromeHeight`); `null` means one line
-  /// ([DsGrid.headerHeight]).
+  /// ([DsGridSize.header]).
   double? _gridHeader;
 
   /// «Залишити» of the strip «Дата документа … поза робочим періодом».
@@ -1162,21 +1162,26 @@ class _DocumentFormPageState extends ConsumerState<DocumentFormPage>
     );
     // «Провести» of the panel is the one that keeps the form open.
     final post = actions.where((a) => a.id == _Ids.postStay).firstOrNull;
-    final panels = FocusScope(
-      node: _panelScope,
-      child: DocumentPanels(
-        doc: panelDoc,
-        tab: _panelTab,
-        focusNode: _panelFocus,
-        onEscape: _focusDocument,
-        onRestored: e.open,
-        onSave: () async => await _ensureSaved() ? _editor?.doc?.id : null,
-        // «Створити на підставі…» of the empty «Пов'язані документи»: the
-        // kinds of «⋮» and «На підставі ▾», built in the panel's `Consumer`
-        basedOnEntries: (ref) => _basedOnMenuEntries(ref, form.withRef(ref)),
-        // «Провести» of the panel shows the postings: the form stays open.
-        onPost: post != null && post.enabled ? () => _run(_Ids.postStay) : null,
-        postKey: post?.shortcut ?? AppCommands.submitAndStay,
+    // The tables of the postings take the size of the table parts.
+    final panels = _inTableSize(
+      FocusScope(
+        node: _panelScope,
+        child: DocumentPanels(
+          doc: panelDoc,
+          tab: _panelTab,
+          focusNode: _panelFocus,
+          onEscape: _focusDocument,
+          onRestored: e.open,
+          onSave: () async => await _ensureSaved() ? _editor?.doc?.id : null,
+          // «Створити на підставі…» of the empty «Пов'язані документи»: the
+          // kinds of «⋮» and «На підставі ▾», built in the panel's `Consumer`
+          basedOnEntries: (ref) => _basedOnMenuEntries(ref, form.withRef(ref)),
+          // «Провести» of the panel shows the postings: the form stays open.
+          onPost: post != null && post.enabled
+              ? () => _run(_Ids.postStay)
+              : null,
+          postKey: post?.shortcut ?? AppCommands.submitAndStay,
+        ),
       ),
     );
     final postingsHeader = PostingsHeader(
@@ -1300,7 +1305,10 @@ class _DocumentFormPageState extends ConsumerState<DocumentFormPage>
                                 docFormSplitId => 0.30,
                                 _ => 0.14,
                               },
-                              minFirst: _formInSight(e),
+                              minFirst: _formInSight(
+                                e,
+                                readOnly: form.readOnly,
+                              ),
                               minSecond: doc.isPosted || !meta.postable
                                   ? 96
                                   : 64,
