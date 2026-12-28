@@ -573,8 +573,10 @@ class _AppShellState extends ConsumerState<AppShell> {
                       ),
                     ),
                     // What the modules keep over the page (`shell.corner`).
-                    if (beside)
-                      for (final c in modules.corners)
+                    if (!bare)
+                      for (final c in modules.corners.where(
+                        (c) => beside || c.onPhone,
+                      ))
                         Positioned.fill(
                           key: ValueKey('shell-corner-${c.id}'),
                           child: FocusTraversalGroup(

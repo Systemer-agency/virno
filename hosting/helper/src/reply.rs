@@ -9,6 +9,8 @@
 //! The question to the provider takes seconds, so it runs after the call without any lock of a
 //! database (`Ctx::deferred`).
 
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
 use engine::Error;
 use schemars::JsonSchema;
 use serde::Serialize;
@@ -26,6 +28,11 @@ pub const MODEL_ROLE: &str = "assistant";
 const MOST_MESSAGES: usize = 200;
 /// The most characters of a conversation, with everything the helper has read in it.
 const LONGEST: usize = 600_000;
+/// The most files of a question, and their bytes together.
+const MOST_FILES: usize = 3;
+const LARGEST_FILES: usize = 3_000_000;
+/// The most bytes of the files of a whole conversation: every question sends all of them.
+const LARGEST_CONVERSATION_FILES: usize = 6_000_000;
 
 /// The fields of a message of the model that go back to it unchanged with the next question: the
 /// provider refuses a conversation whose reasoning or calls were edited.
@@ -42,7 +49,7 @@ pub(crate) const TURN: [&str; 4] = [
 )]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum HelperRole {
-    /// The person: `text`, with `context`.
+    /// The person: `text`, with `context` and `files`.
     #[value(code = "USER", label = "людина")]
     User,
     /// The model: `turn` of an earlier answer, unchanged.
@@ -59,6 +66,10 @@ engine::input! {
             role: ["required", {"one_of": HelperRole}],
             text: ["trim", "string", {"max_length": 8000}],
             context: ["string", {"max_length": 16000}],
+            files: {"list_of_objects": {
+                name: ["required", "string", {"max_length": 200}],
+                data: ["required", "string", {"max_length": 4000008}],
+            }},
             turn: ["string", {"max_length": 400000}],
             results: {"list_of_objects": {
                 id: ["required", "string", {"max_length": 200}],
@@ -126,13 +137,16 @@ impl ServerUseCase for HelperReply {
         ("role", "Хто говорить"),
         ("text", "Запитання"),
         ("context", "Екран"),
+        ("files", "Файли"),
+        ("name", "Назва файлу"),
+        ("data", "Вміст файлу"),
         ("turn", "Відповідь помічника"),
         ("results", "Результати"),
         ("content", "Результат"),
     ];
     const HINTS: &'static [(&'static str, &'static str)] = &[(
         "messages",
-        "USER — text і context (JSON з описом екрана); HELPER — turn попередньої відповіді без змін; TOOLS — results на кожен з її calls",
+        "USER — text, context (JSON з описом екрана) і files (до 3 зображень чи PDF, data у base64); HELPER — turn попередньої відповіді без змін; TOOLS — results на кожен з її calls",
     )];
     type Input = ReplyInput;
     const RECEIPT: Option<ServerReceipt> = Some(ServerReceipt::Record);
@@ -177,6 +191,7 @@ fn conversation(input: ReplyInput) -> Result<Vec<Value>, Error> {
         return Err(too_long());
     }
     let mut size: usize = 0;
+    let mut files_size: usize = 0;
     let mut out = Vec::with_capacity(input.messages.len());
     let mut last = None;
     for (i, m) in input.messages.into_iter().enumerate() {
@@ -190,10 +205,13 @@ fn conversation(input: ReplyInput) -> Result<Vec<Value>, Error> {
         last = Some(role);
         match role {
             HelperRole::User => {
-                let text = m
-                    .text
-                    .filter(|t| !t.is_empty())
-                    .ok_or_else(|| missing("text"))?;
+                // saturate: a question without files has none
+                let files = m.files.unwrap_or_default();
+                let text = match m.text.filter(|t| !t.is_empty()) {
+                    Some(t) => t,
+                    None if !files.is_empty() => ONLY_FILES.to_string(),
+                    None => return Err(missing("text")),
+                };
                 let content = match m.context.filter(|c| !c.is_empty()) {
                     Some(c) => format!(
                         "{}\n\n{text}",
@@ -202,7 +220,29 @@ fn conversation(input: ReplyInput) -> Result<Vec<Value>, Error> {
                     None => text,
                 };
                 size = size.saturating_add(content.len());
-                out.push(json!({"role": "user", "content": content}));
+                if files.is_empty() {
+                    out.push(json!({"role": "user", "content": content}));
+                    continue;
+                }
+                if files.len() > MOST_FILES {
+                    return Err(Error::business(
+                        "До запитання можна додати не більше трьох файлів",
+                    ));
+                }
+                let mut parts = vec![json!({"type": "text", "text": content})];
+                let mut together: usize = 0;
+                for f in files {
+                    let (part, bytes) = attached(&f.name, &f.data)?;
+                    together = together.saturating_add(bytes);
+                    parts.push(part);
+                }
+                if together > LARGEST_FILES {
+                    return Err(Error::business(
+                        "Файли завеликі: разом до 3 МБ на запитання",
+                    ));
+                }
+                files_size = files_size.saturating_add(together);
+                out.push(json!({"role": "user", "content": parts}));
             }
             HelperRole::Helper => {
                 let turn = m.turn.ok_or_else(|| missing("turn"))?;
@@ -221,7 +261,7 @@ fn conversation(input: ReplyInput) -> Result<Vec<Value>, Error> {
             }
         }
     }
-    if size > LONGEST {
+    if size > LONGEST || files_size > LARGEST_CONVERSATION_FILES {
         return Err(too_long());
     }
     match last {
@@ -230,6 +270,57 @@ fn conversation(input: ReplyInput) -> Result<Vec<Value>, Error> {
             "messages",
             "Останнім має бути запитання або результати викликів",
         )),
+    }
+}
+
+/// The question of a person who sent files and no words.
+const ONLY_FILES: &str = "Що в цьому файлі?";
+
+/// The file `name` as a part of a message, and its bytes. What it is, its first bytes say: the name
+/// comes from the person, and a file of another kind would fail at the provider.
+fn attached(name: &str, data: &str) -> Result<(Value, usize), Error> {
+    let bytes = STANDARD
+        .decode(data)
+        .map_err(|_| Error::business(format!("Файл «{name}» пошкоджено")))?;
+    let mime = kind_of(&bytes).ok_or_else(|| {
+        Error::business(format!(
+            "Файл «{name}» помічник не прочитає: підходять JPEG, PNG, WebP, GIF і PDF"
+        ))
+    })?;
+    let url = format!("data:{mime};base64,{data}");
+    let part = if mime == PDF {
+        json!({"type": "file", "file": {"filename": name, "file_data": url}})
+    } else {
+        json!({"type": "image_url", "image_url": {"url": url}})
+    };
+    Ok((part, bytes.len()))
+}
+
+const PDF: &str = "application/pdf";
+
+/// The kind of a file the model reads, by its first bytes.
+fn kind_of(bytes: &[u8]) -> Option<&'static str> {
+    match bytes {
+        [0xFF, 0xD8, 0xFF, ..] => Some("image/jpeg"),
+        [0x89, b'P', b'N', b'G', ..] => Some("image/png"),
+        [b'G', b'I', b'F', b'8', ..] => Some("image/gif"),
+        [
+            b'R',
+            b'I',
+            b'F',
+            b'F',
+            _,
+            _,
+            _,
+            _,
+            b'W',
+            b'E',
+            b'B',
+            b'P',
+            ..,
+        ] => Some("image/webp"),
+        [b'%', b'P', b'D', b'F', b'-', ..] => Some(PDF),
+        _ => None,
     }
 }
 
@@ -299,6 +390,56 @@ mod tests {
         .unwrap();
         let content = got[0]["content"].as_str().unwrap();
         assert_eq!(content.matches("</екран>").count(), 1, "{content}");
+    }
+
+    #[test]
+    fn files_go_beside_the_question() {
+        let png = STANDARD.encode(b"\x89PNG\r\n\x1a\n");
+        let pdf = STANDARD.encode(b"%PDF-1.7");
+        let got = read(json!([{"role": "USER", "context": "{}", "files": [
+            {"name": "чек.png", "data": png},
+            {"name": "рахунок.pdf", "data": pdf},
+        ]}]))
+        .unwrap();
+        let parts = got[0]["content"].as_array().unwrap();
+        // without words the question is what the files are
+        assert_eq!(
+            parts[0]["text"],
+            format!("<екран>{{}}</екран>\n\n{ONLY_FILES}")
+        );
+        assert_eq!(
+            parts[1]["image_url"]["url"],
+            format!("data:image/png;base64,{png}")
+        );
+        assert_eq!(parts[2]["file"]["filename"], "рахунок.pdf");
+        assert_eq!(
+            parts[2]["file"]["file_data"],
+            format!("data:application/pdf;base64,{pdf}")
+        );
+    }
+
+    #[test]
+    fn a_file_the_model_does_not_read_is_named() {
+        let refusal = |files: Value| {
+            read(json!([{"role": "USER", "text": "Що це?", "files": files}]))
+                .unwrap_err()
+                .to_string()
+        };
+        // the name says a picture, the bytes do not
+        let page = STANDARD.encode(b"<html>");
+        assert!(refusal(json!([{"name": "фото.png", "data": page}])).contains("фото.png"));
+        assert!(refusal(json!([{"name": "a", "data": "!"}])).contains("пошкоджено"));
+        let gif = STANDARD.encode(b"GIF89a");
+        let four = vec![json!({"name": "a.gif", "data": gif}); 4];
+        assert!(refusal(json!(four)).contains("трьох"));
+        let mut large = b"GIF89a".to_vec();
+        large.resize(1_600_000, 0);
+        let large = json!({"name": "a.gif", "data": STANDARD.encode(&large)});
+        assert!(refusal(json!([large, large])).contains("3 МБ"));
+        let many: Vec<Value> = (0..4)
+            .map(|_| json!({"role": "USER", "text": "a", "files": [large]}))
+            .collect();
+        assert!(matches!(read(json!(many)), Err(Error::Business(_))));
     }
 
     #[test]

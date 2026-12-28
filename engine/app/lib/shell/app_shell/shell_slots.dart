@@ -28,7 +28,8 @@ final class ShellDock {
     this.mark,
     this.keys = const [],
     this.start,
-  });
+    this.floating = false,
+  }) : assert(!floating || start == null, 'a window waits to be asked for');
 
   /// Unique among the docks: `[a-z][a-z0-9_]*`. The keys of the panel are
   /// `shell-dock-<id>` (the panel) and `shell-dock-close-<id>` («Закрити
@@ -65,6 +66,12 @@ final class ShellDock {
   /// learn this while the client runs (from the server or from its own
   /// service).
   final Provider<DockStart?>? start;
+
+  /// The panel is a window over the corner of the page instead of a column at the
+  /// edge of the program: it takes no room from the page, which stays in use, and
+  /// draws its own header, with a button that calls [ShellDockArea.close]. On a
+  /// phone it is a sheet at the bottom edge. It is closed after a reload.
+  final bool floating;
 }
 
 /// A dock that opens by itself, before the user asks for it (`ShellDockArea`,
@@ -230,14 +237,19 @@ final class ShellBanner {
 /// open (a character that offers help). [build] gets the whole area of the page
 /// and draws at its edge; only what it draws takes the mouse, the rest of the
 /// area is the page's. It lies under the dialogs and under the buttons of a
-/// panel, comes after the page in the Tab order, and is not there on a phone,
-/// where every pixel is the page's, or before a base has an organization. Its
-/// [id] is unique among the corners.
+/// panel, comes after the page in the Tab order, and is not there before a base
+/// has an organization. On a phone, where every pixel is the page's, it is there
+/// only when it asks for that ([onPhone]). Its [id] is unique among the corners.
 final class ShellCorner {
-  const ShellCorner({required this.id, required this.build});
+  const ShellCorner({
+    required this.id,
+    required this.build,
+    this.onPhone = false,
+  });
 
   final String id;
   final WidgetBuilder build;
+  final bool onPhone;
 }
 
 /// What a module does when the user leaves the session from the menu: «Вийти»

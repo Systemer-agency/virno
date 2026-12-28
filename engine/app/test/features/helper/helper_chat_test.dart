@@ -1,12 +1,15 @@
 // The conversation with the helper: the loop of reads until the answer, what
 // happens when it fails, is stopped or refused, and what waits for the consent.
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/features/helper/helper_chat.dart';
 import 'package:oblik/features/helper/helper_consent.dart';
+import 'package:oblik/features/helper/helper_files.dart';
+import 'package:oblik/features/helper/helper_history.dart';
 import 'package:oblik/features/helper/helper_tools.dart';
 
 import '../../support/fixtures.dart';
@@ -283,5 +286,44 @@ void main() {
     server.rpc.onValue('help.search', {'hits': <Object?>[]});
     await chat().ask('абракадабра');
     expect(state().last!.text, contains('немає сторінки'));
+  });
+
+  testWidgets('the files of a conversation have a limit of their own', (
+    tester,
+  ) async {
+    await start(tester);
+    final file = HelperFile(
+      name: 'рахунок.pdf',
+      mime: 'application/pdf',
+      bytes: Uint8List(HelperFiles.mostBytes),
+    );
+    server.answers([helperAnswer('Перший.'), helperAnswer('Другий.')]);
+    await chat().ask('Раз', files: [file]);
+    expect(chat().refusalOf([file]), isNull);
+    await chat().ask('Два', files: [file]);
+    expect(chat().refusalOf([file]), contains('забагато файлів'));
+    chat().clear();
+    expect(chat().refusalOf([file]), isNull);
+  });
+
+  testWidgets('an earlier conversation with the data of the base is not '
+      'remembered without the consent to it', (tester) async {
+    await start(tester, consent: 'questions');
+    server.answers([helperAnswer('Так.')]);
+    final remembers = chat().open(
+      HelperTalk(
+        id: '1',
+        at: DateTime.utc(2026, 3, 1),
+        data: true,
+        lines: const [
+          TalkLine.question('Скільки в касі?'),
+          TalkLine.answer('96 000,00'),
+        ],
+      ),
+    );
+    expect(remembers, isFalse);
+    expect(texts(), ['Скільки в касі?', '96 000,00']);
+    await chat().ask('А в банку?');
+    expect([for (final m in server.sent) m['text']], ['А в банку?']);
   });
 }

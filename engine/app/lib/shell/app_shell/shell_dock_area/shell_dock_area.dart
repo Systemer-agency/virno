@@ -51,6 +51,11 @@ import '../../../core/ui/actions/page_back_keys/back_layers.dart';
 ///   the window was wide stays over the page when the window narrows; one
 ///   restored from the preferences waits for its key (a phone does not start
 ///   covered).
+/// * **A window over the corner** ([ShellDock.floating]). The panel lies over the
+///   bottom right corner of the page, [floatingSize] large at most: the page
+///   keeps its width and stays in use, there is no scrim and no «назад» layer. It
+///   draws its own header; Esc closes it. On a phone it is a sheet at the bottom
+///   edge, [sheetShare] of the window high, over the page as any panel there.
 /// * **Persistence.** The panel's share of the width and whether it is open are
 ///   saved like form dividers (`ui.prefs` `split.shell.dock.<id>`,
 ///   `{"f": …, "c": …}`, [SplitPrefs]): after a reload the same panel is open
@@ -127,6 +132,14 @@ class ShellDockArea extends ConsumerStatefulWidget {
   /// The width of the panel over the page (no wider than the window).
   static const double overlayWidth = 420;
 
+  /// The largest window of a floating dock, and its distance from the edges of
+  /// the program.
+  static const floatingSize = Size(overlayWidth, 700);
+  static const double floatingMargin = DsSpace.xxl;
+
+  /// The share of the height of a phone that a floating dock takes.
+  static const sheetShare = 0.88;
+
   /// The width of the draggable edge, the same as that of a form divider.
   static const double handleWidth = SplitPane.dividerSize;
 
@@ -155,6 +168,17 @@ class ShellDockArea extends ConsumerStatefulWidget {
   /// Opens the dock [id], or closes it when it is open.
   static void toggle(BuildContext context, String id) =>
       _of(context)?.toggle(id);
+
+  /// Closes the panel whose content [context] is in: the panel of the shell, or
+  /// the one over a dialog. For a panel that draws its own header.
+  static void close(BuildContext context) {
+    final over = context.findAncestorWidgetOfExactType<_DockOverDialog>();
+    if (over != null) {
+      over.onClose();
+    } else {
+      _of(context)?.close();
+    }
+  }
 
   /// Whether a panel covers the page that [context] is in (a phone, a narrow
   /// window). Anything the page draws over the whole window (a root overlay
@@ -355,6 +379,15 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
   double _area = 0;
   bool _overlay = false;
 
+  /// From the last layout: the window is a phone's, and the page has no room for
+  /// a panel beside it.
+  bool _compact = false;
+  bool _narrow = false;
+
+  /// Whether the panel of [dock] lies over the page as a layer: a window over
+  /// the corner does only on a phone.
+  bool _lies(ShellDock? dock) => (dock?.floating ?? false) ? _compact : _narrow;
+
   /// The focus scope of the panel: its content and its header.
   final _scope = FocusScopeNode(debugLabel: 'ShellDock');
   final _handleFocus = FocusNode(
@@ -528,6 +561,7 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
     String? open;
     String? itself;
     for (final d in widget.docks) {
+      if (d.floating) continue;
       final start = _startOf(d);
       final stored = SplitPrefs.fromJson(
         start == null
@@ -589,6 +623,7 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
   /// Written only when it differs from the saved value (pressing the key again
   /// at the width limit writes nothing).
   void _saveNow(String id) {
+    if (_dockOf(id)?.floating ?? false) return;
     if (_pendingSave == id) {
       _saveTimer?.cancel();
       _saveTimer = null;
@@ -651,6 +686,7 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
     if (_touched) return;
     final changed = widget.docks.any(
       (d) =>
+          !d.floating &&
           _startOf(d) == null &&
           jsonEncode(before?[_key(d.id)]) != jsonEncode(next[_key(d.id)]),
     );
@@ -758,6 +794,7 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
     _rememberReturn();
     final before = _open;
     final wasShown = isShown;
+    _overlay = _lies(dock);
     setState(() {
       _open = id;
       _byItself = false;
@@ -1415,7 +1452,7 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     if (AppCommands.back.accepts(event, keys)) {
       // The focus returns to the screen; the form under the panel stays.
-      if (_overlay) {
+      if (_overlay || (_dockOf(_open)?.floating ?? false)) {
         close();
       } else {
         _returnFocus();
@@ -1437,6 +1474,7 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
   void _resizeBy(double delta) {
     final id = _open;
     if (id == null || _overlay || _area <= 0) return;
+    if (_dockOf(id)?.floating ?? false) return;
     final now = _sideWidth(id, _area);
     final next = _clampWidth(now + delta * _area, _area);
     // At the limit: nothing changes and nothing is written.
@@ -1641,14 +1679,15 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
       builder: (context, constraints) {
         final area = constraints.maxWidth;
         _area = area;
-        final overlay =
+        _compact = compact;
+        _narrow =
             compact ||
             area <
                 ShellDockArea.minWidth +
                     ShellDockArea.minMain +
                     ShellDockArea.handleWidth;
-        _overlay = overlay;
         final dock = _dockOf(_open);
+        final overlay = _overlay = _lies(dock ?? _dockOf(_leaving));
         _noRoom =
             _byItself && _lacksRoom(MediaQuery.sizeOf(context).width, overlay);
         final shown =
@@ -1661,7 +1700,8 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
         // The panel on the screen: the open one, or the one going back to
         // the edge.
         final drawn = shown ? dock : _dockOf(_leaving);
-        final width = drawn == null
+        final floats = drawn?.floating ?? false;
+        final width = drawn == null || floats
             ? 0.0
             : overlay
             ? math.min(area, ShellDockArea.overlayWidth)
@@ -1676,7 +1716,7 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
         // the panel closed or over the page, they get the window as it is.
         final window = MediaQuery.of(context);
         final inPlace = _motion.status == AnimationStatus.completed;
-        final beside = shown && !overlay;
+        final beside = shown && !overlay && !floats;
         // While sliding in, the panel takes no focus yet; while sliding out, it
         // takes neither focus nor pointer input.
         final reachable = shown && inPlace;
@@ -1730,7 +1770,22 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
                   ),
                 ),
               ),
-            if (drawn != null)
+            if (drawn != null && floats)
+              Positioned.fill(
+                key: const ValueKey('shell-dock'),
+                child: _FloatingPlace(
+                  sheet: overlay,
+                  motion: _curve,
+                  child: IgnorePointer(
+                    ignoring: !shown,
+                    child: ExcludeFocus(
+                      excluding: !reachable,
+                      child: _window(drawn, sheet: overlay),
+                    ),
+                  ),
+                ),
+              )
+            else if (drawn != null)
               Positioned(
                 key: const ValueKey('shell-dock'),
                 top: 0,
@@ -1759,6 +1814,22 @@ class ShellDockAreaState extends ConsumerState<ShellDockArea>
       },
     );
   }
+
+  /// The window of a floating dock ([ShellDock.floating]).
+  Widget _window(ShellDock dock, {required bool sheet}) => FocusScope(
+    node: _scope,
+    onKeyEvent: _onKey,
+    child: _FloatingPanel(
+      key: ValueKey('shell-dock-${dock.id}'),
+      dock: dock,
+      sheet: sheet,
+      onClose: close,
+      child: _PanelContent(
+        area: this,
+        child: Builder(builder: dock.build),
+      ),
+    ),
+  );
 
   Widget _panel(ShellDock dock, bool overlay, {required bool covers}) {
     final scheme = Theme.of(context).colorScheme;
@@ -1935,6 +2006,148 @@ class _DockHeader extends StatelessWidget {
   }
 }
 
+/// Where the window of a floating dock is, and its way there: it grows out of
+/// the corner; on a phone the sheet slides up from the bottom edge.
+class _FloatingPlace extends StatelessWidget {
+  const _FloatingPlace({
+    required this.sheet,
+    required this.motion,
+    required this.child,
+  });
+
+  final bool sheet;
+  final Animation<double> motion;
+  final Widget child;
+
+  /// How large the window is when it appears.
+  static const _from = 0.94;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final area = constraints.biggest;
+      const margin = ShellDockArea.floatingMargin;
+      const largest = ShellDockArea.floatingSize;
+      if (sheet) {
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: SizedBox(
+            width: area.width,
+            height: area.height * ShellDockArea.sheetShare,
+            child: SlideTransition(
+              position: motion.drive(
+                Tween(begin: const Offset(0, 1), end: Offset.zero),
+              ),
+              child: child,
+            ),
+          ),
+        );
+      }
+      return Align(
+        alignment: Alignment.bottomRight,
+        child: Padding(
+          padding: const EdgeInsets.all(margin),
+          child: SizedBox(
+            width: math.min(largest.width, area.width - 2 * margin),
+            // The top bar and the title of the page stay in sight.
+            height: math.min(largest.height, area.height - 4 * margin),
+            child: FadeTransition(
+              opacity: motion,
+              child: ScaleTransition(
+                alignment: Alignment.bottomRight,
+                scale: motion.drive(Tween(begin: _from, end: 1)),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// The window itself: the content of the dock, which has a header of its own; on
+/// a phone under the handle that closes it with a tap or a pull down.
+class _FloatingPanel extends StatelessWidget {
+  const _FloatingPanel({
+    super.key,
+    required this.dock,
+    required this.sheet,
+    required this.onClose,
+    required this.child,
+  });
+
+  final ShellDock dock;
+  final bool sheet;
+  final VoidCallback onClose;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final shape = DsShape.of(context);
+    final corner = Radius.circular(shape.radiusDialog);
+    final content = TabOrder.group(TabOrder.part(0, child));
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: dock.label,
+      child: Material(
+        color: scheme.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: sheet
+              ? BorderRadius.vertical(top: corner)
+              : BorderRadius.all(corner),
+          side: shape.overlaySide(scheme),
+        ),
+        child: sheet
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Grip(onClose: onClose),
+                  Expanded(child: SafeArea(top: false, child: content)),
+                ],
+              )
+            : content,
+      ),
+    );
+  }
+}
+
+/// The handle of the sheet of a floating dock.
+class _Grip extends StatelessWidget {
+  const _Grip({required this.onClose});
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    key: const Key('shell-dock-grip'),
+    behavior: HitTestBehavior.opaque,
+    excludeFromSemantics: true,
+    onTap: onClose,
+    onVerticalDragUpdate: (d) {
+      if (d.delta.dy > 0 && d.localPosition.dy > DsSheet.handleArea) onClose();
+    },
+    child: SizedBox(
+      height: DsSpace.xxl,
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.outlineVariant,
+            borderRadius: BorderRadius.circular(DsSheet.handleHeight),
+          ),
+          child: const SizedBox(
+            width: DsSheet.handleWidth,
+            height: DsSheet.handleHeight,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// A panel over a dialog ([ShellDockAreaState._openOverDialog]): at the right
 /// edge of the window, as wide as a panel over the page (the whole window of a
 /// phone), with the same header and content as the panel in the shell. It
@@ -1977,6 +2190,7 @@ class _DockOverDialogState extends State<_DockOverDialog> {
   );
 
   Animation<double>? _route;
+  Animation<double>? _in;
   Animation<Offset>? _slide;
 
   @override
@@ -1994,11 +2208,12 @@ class _DockOverDialogState extends State<_DockOverDialog> {
     final route = ModalRoute.of(context)?.animation;
     _route = route;
     if (route != null) {
-      _slide = CurvedAnimation(
+      final motion = _in = CurvedAnimation(
         parent: route,
         curve: DsMotion.dockCurve,
         reverseCurve: DsMotion.dockReverseCurve,
-      ).drive(Tween(begin: const Offset(1, 0), end: Offset.zero));
+      );
+      _slide = motion.drive(Tween(begin: const Offset(1, 0), end: Offset.zero));
     }
     // The keyboard is the panel's from its first frame.
     _hold.requestFocus();
@@ -2038,8 +2253,50 @@ class _DockOverDialogState extends State<_DockOverDialog> {
     });
   }
 
+  /// Holds the keyboard until the panel is in place.
+  Widget _scoped(Widget panel) => CallbackShortcuts(
+    bindings: {AppCommands.back: widget.onClose},
+    child: FocusScope(
+      node: _scope,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          panel,
+          Positioned(
+            left: 0,
+            top: 0,
+            width: 0,
+            height: 0,
+            child: Focus(
+              focusNode: _hold,
+              onKeyEvent: widget.onKey,
+              includeSemantics: false,
+              child: const SizedBox.shrink(),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (widget.dock.floating) {
+      final sheet = CompactWindow.of(context);
+      return _FloatingPlace(
+        sheet: sheet,
+        motion: _in ?? kAlwaysCompleteAnimation,
+        child: _scoped(
+          _FloatingPanel(
+            key: ValueKey('shell-dock-over-dialog-${widget.dock.id}'),
+            dock: widget.dock,
+            sheet: sheet,
+            onClose: widget.onClose,
+            child: Builder(builder: widget.dock.build),
+          ),
+        ),
+      );
+    }
     final window = MediaQuery.sizeOf(context);
     final width = math.min(window.width, ShellDockArea.overlayWidth);
     Widget panel = Material(
@@ -2071,33 +2328,7 @@ class _DockOverDialogState extends State<_DockOverDialog> {
     if (slide != null) panel = SlideTransition(position: slide, child: panel);
     return Align(
       alignment: Alignment.centerRight,
-      child: SizedBox(
-        width: width,
-        child: CallbackShortcuts(
-          bindings: {AppCommands.back: widget.onClose},
-          child: FocusScope(
-            node: _scope,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                panel,
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  width: 0,
-                  height: 0,
-                  child: Focus(
-                    focusNode: _hold,
-                    onKeyEvent: widget.onKey,
-                    includeSemantics: false,
-                    child: const SizedBox.shrink(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      child: SizedBox(width: width, child: _scoped(panel)),
     );
   }
 }

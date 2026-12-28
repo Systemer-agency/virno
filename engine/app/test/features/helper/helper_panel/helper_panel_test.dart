@@ -1,17 +1,26 @@
 // The panel of the helper: the consent before the first question, a question
 // and its answer with links to the screens, the face of the avatar for each
 // state, and the way back from a failure.
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Key;
+import 'package:oblik/core/config/server_config.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
+import 'package:oblik/features/attachments/attachments_api.dart'
+    show PickedFile;
+import 'package:oblik/features/attachments/attachments_panel/attachments_panel.dart'
+    show fileChooserProvider;
 import 'package:oblik/features/helper/helper_avatar/helper_avatar.dart';
 import 'package:oblik/features/helper/helper_contributions.dart';
+import 'package:oblik/features/helper/helper_files.dart';
 import 'package:oblik/shell/screen_context.dart';
 
 import '../../../harness_core/harness.dart';
 import '../../../support/fixtures.dart';
+import '../../../support/fixtures_auth.dart' show olegId;
 import '../../../support/fixtures_helper.dart';
 import '../../../support/fixtures_workspace.dart';
 import '../../../support/test_app.dart';
@@ -56,10 +65,33 @@ void _tasks(HelperServer s) => fakeSignals(s.rpc, {
     ),
 });
 
+/// The recognition of speech, which says what the test tells it.
+class FakeVoice implements HelperVoice {
+  ValueChanged<String>? onText;
+  ValueChanged<String?>? onEnd;
+  int stopped = 0;
+
+  @override
+  void start({
+    required ValueChanged<String> onText,
+    required ValueChanged<String?> onEnd,
+  }) {
+    this.onText = onText;
+    this.onEnd = onEnd;
+  }
+
+  @override
+  void stop() => stopped++;
+}
+
+const talksKey = 'helper.talks.$olegId@${ServerConfig.defaultUrl}';
+
 final _desktop = TargetPlatformVariant.only(TargetPlatform.linux);
 
 void main() {
   late HelperServer server;
+  late FakeVoice voice;
+  var picked = <PickedFile>[];
 
   Future<(TestApp, HelperPanelHarness)> open(
     WidgetTester tester, {
@@ -75,7 +107,11 @@ void main() {
       tester,
       server.rpc,
       location: location,
-      overrides: server.overrides,
+      overrides: [
+        ...server.overrides,
+        fileChooserProvider.overrideWithValue((_) async => picked),
+        helperVoiceProvider.overrideWithValue(voice = FakeVoice()),
+      ],
       store: server.store(consent: consent),
       window: window,
     );
@@ -94,7 +130,8 @@ void main() {
 
     await panel.beginButton.tap();
     expect(panel.question.writes, isTrue);
-    expect(panel.words, endsWith('Чим допомогти?'));
+    expect(panel.text, contains('Добрий день.'));
+    expect(panel.explains, isTrue);
     expect(panel.dataSwitch.isChecked, isFalse);
     expect(panel.functions, isNot(contains('Хто нам винен')));
 
@@ -146,7 +183,7 @@ void main() {
 
     await panel.tapLink('довідку');
     expect(app.location, startsWith('/help/cash'));
-    // The panel stays beside the screen it opened.
+    // The window stays over the screen it opened.
     expect(app.shell.docks.shownDock, 'helper');
   }, variant: _desktop);
 
@@ -316,5 +353,144 @@ void main() {
     expect(panel.size.width, lessThanOrEqualTo(360));
     expect(panel.question, isShown);
     expect(helperDock.label, 'Помічник');
+
+    // A link goes to the page, which the sheet would cover.
+    server.answers([helperAnswer('[Каса](virno:help-page?page=cash)')]);
+    await panel.ask('А каса?');
+    await panel.tapLink('Каса');
+    expect(app.location, startsWith('/help/cash'));
+    expect(app.shell.docks.shownDock, isNull);
+  }, variant: _desktop);
+
+  testWidgets('a question of the helper and a lost connection have faces of '
+      'their own', (tester) async {
+    final (_, panel) = await open(tester);
+    server.answers([
+      helperAnswer('Якого контрагента ви маєте на увазі?'),
+      const RpcException(code: RpcErrorCode.network, message: 'Немає мережі'),
+    ]);
+    await panel.ask('Скільки він винен?');
+    expect(panel.mood, AvatarMood.unsure);
+    expect(panel.words, 'Уточніть, будь ласка');
+    await panel.ask('Зразок');
+    expect(panel.mood, AvatarMood.away);
+    expect(panel.avatar.sign, AvatarSign.offline);
+  }, variant: _desktop);
+
+  testWidgets(
+    'files go with the question, once; a file the model does not read '
+    'is refused in words',
+    (tester) async {
+      final (app, panel) = await open(tester);
+      picked = [
+        PickedFile('рахунок.pdf', ascii.encode('%PDF-1.7')),
+        PickedFile('таблиця.xlsx', ascii.encode('PK')),
+      ];
+      await panel.attachButton.tap();
+      expect(panel.files, ['рахунок.pdf']);
+      expect(
+        app.screen.first(SnackHarness.kind).message,
+        contains('«таблиця.xlsx»'),
+      );
+      await panel.removeFile('рахунок.pdf');
+      expect(panel.sendButton.isEnabled, isFalse);
+
+      picked = [picked.first];
+      await panel.attachButton.tap();
+      server.answers([
+        helperAnswer('Рахунок на 100,00 грн.'),
+        helperAnswer('Ні.'),
+      ]);
+      // Without words: what the file is, is the question.
+      await panel.sendButton.tap();
+      expect(server.sent.single['files'], [
+        {'name': 'рахунок.pdf', 'data': base64Encode(ascii.encode('%PDF-1.7'))},
+      ]);
+      expect(panel.files, ['рахунок.pdf']);
+      await panel.ask('Його оплачено?');
+      expect(server.sent.first['files'], hasLength(1));
+      expect(server.sent.last.containsKey('files'), isFalse);
+      // The browser keeps the name alone.
+      expect(app.store.getString(talksKey), isNot(contains('JVBER')));
+    },
+    variant: _desktop,
+  );
+
+  testWidgets('what is said goes after what is typed; typing stops the '
+      'dictation', (tester) async {
+    final (app, panel) = await open(tester);
+    await panel.question.write('Хто');
+    await panel.voiceButton.tap();
+    expect(panel.words, 'Слухаю');
+    voice.onText!('нам');
+    voice.onText!('нам винен');
+    await panel.settle();
+    expect(panel.question.text, 'Хто нам винен');
+    expect(server.rpc.count('helper.reply'), 0);
+
+    await panel.question.write('Хто нам винен зараз');
+    expect(voice.stopped, 1);
+    voice.onText!('нам винен гроші');
+    expect(panel.question.text, 'Хто нам винен зараз');
+
+    await panel.voiceButton.tap();
+    voice.onEnd!('Мікрофона не знайдено');
+    await panel.settle();
+    expect(
+      app.screen.first(SnackHarness.kind).message,
+      'Мікрофона не знайдено',
+    );
+    expect(panel.words, isNot('Слухаю'));
+  }, variant: _desktop);
+
+  testWidgets('an earlier conversation is gone on with; a deleted one comes '
+      'back by «Повернути»', (tester) async {
+    final (app, panel) = await open(tester);
+    server.answers([
+      helperAnswer('Виторг 100.'),
+      helperAnswer('Каса 5.'),
+      helperAnswer('Більший за лютий.'),
+    ]);
+    await panel.ask('Який виторг?');
+    await panel.clearButton.tap();
+    expect(panel.explains, isFalse);
+    await panel.ask('Що в касі?');
+    await panel.talksButton.tap();
+    expect(
+      [for (final t in panel.talks) t.first],
+      ['Що в касі?', 'Який виторг?'],
+    );
+    expect(panel.talks.first[1], endsWith('2 повідомлення · відкрита'));
+
+    await panel.openTalk(1);
+    expect(panel.text, contains('Виторг 100.'));
+    expect(panel.text, isNot(contains('Каса 5.')));
+    await panel.ask('А проти лютого?');
+    expect(server.sent, hasLength(3));
+    expect(server.sent[0]['text'], 'Який виторг?');
+    expect(server.sent[1]['turn'], '{"content":"Виторг 100."}');
+
+    await panel.talksButton.tap();
+    expect(panel.talks, hasLength(2));
+    await panel.removeTalk(0);
+    expect([for (final t in panel.talks) t.first], ['Що в касі?']);
+    await app.screen.first(SnackHarness.kind).tapAction();
+    expect(panel.talks, hasLength(2));
+    await panel.removeAllButton.tap();
+    expect(panel.talks, isEmpty);
+    expect(app.store.getString(talksKey), isNull);
+  }, variant: _desktop);
+
+  testWidgets('✕ and Esc close the window; the page beside it stays in use', (
+    tester,
+  ) async {
+    final (app, panel) = await open(tester);
+    expect(app.shell.docks.isOverlay, isFalse);
+    expect(panel.size.width, lessThanOrEqualTo(420));
+    await panel.closeButton.tap();
+    expect(app.shell.docks.shownDock, isNull);
+    await app.screen.keys.activator(helperKey);
+    await app.screen.keys.press(LogicalKeyboardKey.escape);
+    expect(app.shell.docks.shownDock, isNull);
   }, variant: _desktop);
 }

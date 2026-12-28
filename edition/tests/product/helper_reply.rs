@@ -112,6 +112,10 @@ fn a_question_goes_to_the_model_and_the_client_runs_its_calls() {
             json!({"role": MODEL_ROLE, "content": null, "tool_calls": [call.clone()]}),
         ),
         message("stop", json!({"role": MODEL_ROLE, "content": "Це virno."})),
+        message(
+            "stop",
+            json!({"role": MODEL_ROLE, "content": "Це рахунок."}),
+        ),
         (429, json!({"error": {"message": "slow down, account 42"}})),
     ]);
     let url = format!("http://127.0.0.1:{}/v1", provider.port);
@@ -159,6 +163,27 @@ fn a_question_goes_to_the_model_and_the_client_runs_its_calls() {
     assert_eq!(body["messages"][0], asked[0].1["messages"][0]);
     assert_eq!(body["messages"][2]["tool_calls"][0], call);
     assert_eq!(body["messages"][3]["tool_call_id"], "call-1");
+
+    // A file goes to the model beside the question; what it does not read stops
+    // at the server.
+    let with_file = |data: &str| {
+        json!({"messages": [{"role": "USER", "text": "Що тут?", "context": "{}",
+            "files": [{"name": "рахунок.pdf", "data": data}]}]})
+    };
+    let read = s.ok("helper.reply", with_file("JVBERi0xLjc="));
+    assert_eq!(read["text"], "Це рахунок.");
+    let asked = provider.asked();
+    let parts = &asked[2].1["messages"][1]["content"];
+    assert!(
+        parts
+            .to_string()
+            .contains("data:application/pdf;base64,JVBERi0xLjc="),
+        "{parts:#}"
+    );
+    let sheet = s.call("helper.reply", &with_file("UEsDBA=="));
+    let why = sheet["error"]["message"].as_str().unwrap();
+    assert!(why.contains("не прочитає"), "{sheet:#}");
+    assert_eq!(provider.asked().len(), 3);
 
     // Why the provider refused is for the log of the server, not for the person.
     let refused = s.call("helper.reply", &json!({"messages": [question]}));

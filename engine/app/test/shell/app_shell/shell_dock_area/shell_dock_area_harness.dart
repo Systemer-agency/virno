@@ -38,6 +38,16 @@ class ShellDockAreaHarness extends Harness {
   /// Whether the panel of a dock is over a dialog.
   bool get isOverDialog => _state.isOverDialog;
 
+  /// The handle of the sheet of a floating dock on a phone.
+  WidgetHarness get grip =>
+      screen.byKey(WidgetHarness.kind, const Key('shell-dock-grip'));
+
+  /// Pulls the sheet of a floating dock down by its handle.
+  Future<void> pullDown() async {
+    await tester.drag(grip.root, const Offset(0, 300));
+    await settle();
+  }
+
   /// The panel of dock [id] over a dialog (a separate dialog).
   WidgetHarness overDialogPanel(String id) =>
       screen.byKey(WidgetHarness.kind, ValueKey('shell-dock-over-dialog-$id'));

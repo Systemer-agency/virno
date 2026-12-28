@@ -16,6 +16,7 @@ class DsMessageField extends StatelessWidget {
     this.hint,
     this.autofocus = false,
     this.longest,
+    this.frameless = false,
   });
 
   /// The name of the field in the semantics tree (`field:<id>`).
@@ -29,8 +30,12 @@ class DsMessageField extends StatelessWidget {
   final int? longest;
   final VoidCallback onSend;
 
+  /// Without a box of its own: the field stands in the box of its message, with
+  /// the files and the buttons of it.
+  final bool frameless;
+
   /// A longer message scrolls inside the field.
-  static const mostLines = 5;
+  static const mostLines = 6;
 
   @override
   Widget build(BuildContext context) => CallbackShortcuts(
@@ -51,7 +56,9 @@ class DsMessageField extends StatelessWidget {
           if (longest case final longest?)
             LengthLimitingTextInputFormatter(longest),
         ],
-        decoration: DsFieldStyle.bareDecoration(hint: hint),
+        decoration: frameless
+            ? DsFieldStyle.gridCellDecoration(hint: hint)
+            : DsFieldStyle.bareDecoration(hint: hint),
       ),
     ),
   );

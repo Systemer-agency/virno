@@ -7,8 +7,27 @@ import '../../../core/ui/ds/ds.dart';
 import 'avatar_face.dart';
 import 'avatar_shapes.dart';
 
-/// The drawing of the helper: a colleague with round glasses and a pencil
-/// behind the ear, in a cardigan of the ink of the brand.
+/// What the dot beside the picture says.
+enum AvatarSign {
+  /// It is there and answers.
+  online(DsCharacter.online),
+
+  /// It works on an answer.
+  busy(DsCharacter.busy),
+
+  /// It has something to say.
+  news(DsCharacter.news),
+
+  /// There is no connection.
+  offline(DsCharacter.offline);
+
+  const AvatarSign(this.color);
+
+  final Color color;
+}
+
+/// The drawing of the helper: a colleague with round glasses, in a cardigan of
+/// the ink of the brand.
 ///
 /// Everything is on one grid of 240 units, from the head to the shoulders. A
 /// small picture shows the head; a large one the shoulders and the hand too
@@ -19,6 +38,7 @@ class AvatarPainter extends CustomPainter {
     required this.face,
     required this.ring,
     required this.bust,
+    this.sign,
   });
 
   final AvatarFace face;
@@ -27,6 +47,9 @@ class AvatarPainter extends CustomPainter {
   final Color ring;
 
   final double bust;
+
+  /// Whether the helper is there, as a dot at the bottom right; `null` for none.
+  final AvatarSign? sign;
 
   /// The size from which the ring stands apart from the picture; on a smaller
   /// one it is its edge.
@@ -44,6 +67,9 @@ class AvatarPainter extends CustomPainter {
     final shown = (face.ring / 0.28).clamp(0.0, 1.0);
     final radius = side / 2 * (far ? 1 - 0.1 * shown : 1);
     final view = Rect.lerp(_head, _bust, bust)!;
+    if (face.fades > 0) {
+      canvas.saveLayer(null, Paint()..colorFilter = _faded(face.fades));
+    }
     canvas
       ..save()
       ..translate(center.dx, center.dy)
@@ -58,7 +84,35 @@ class AvatarPainter extends CustomPainter {
     canvas.restore();
     _paintMarks(canvas, view, far: far);
     canvas.restore();
+    if (face.fades > 0) canvas.restore();
     if (face.ring > 0) _paintRing(canvas, center, side, far: far);
+    if (sign case final sign?) _paintSign(canvas, center, side, sign);
+  }
+
+  /// The colours of the picture with [part] of them gone to grey.
+  static ColorFilter _faded(double part) {
+    const red = 0.2126, green = 0.7152, blue = 0.0722;
+    final kept = 1 - 0.85 * part;
+    double mix(double of, {required bool own}) =>
+        of * (1 - kept) + (own ? kept : 0);
+    return ColorFilter.matrix([
+      for (final row in const [0, 1, 2]) ...[
+        mix(red, own: row == 0),
+        mix(green, own: row == 1),
+        mix(blue, own: row == 2),
+        0,
+        0,
+      ],
+      ...[0, 0, 0, 1, 0],
+    ]);
+  }
+
+  void _paintSign(Canvas canvas, Offset center, double side, AvatarSign sign) {
+    final radius = math.max(4.0, side * 0.12);
+    final at = center + Offset(1, 1) * (side / 2 - radius);
+    canvas
+      ..drawCircle(at, radius, _fill(DsCharacter.white))
+      ..drawCircle(at, radius * 0.72, _fill(sign.color));
   }
 
   void _paintRing(
@@ -109,7 +163,6 @@ class AvatarPainter extends CustomPainter {
       ..rotate(face.tilt * math.pi / 180)
       ..translate(-120, -156)
       ..drawPath(AvatarShapes.hairBack, _fill(DsCharacter.hair));
-    _paintPencil(canvas);
     for (final side in _sides) {
       canvas.drawOval(
         _around(120 + 48 * side, 115, 9.5, 12.5),
@@ -280,22 +333,6 @@ class AvatarPainter extends CustomPainter {
       ..drawPath(mouth, _line(DsCharacter.lips, 2));
   }
 
-  void _paintPencil(Canvas canvas) {
-    canvas
-      ..save()
-      ..translate(166, 92)
-      ..rotate(-52 * math.pi / 180)
-      ..drawRect(AvatarShapes.pencil, _fill(DsCharacter.pencil))
-      ..drawRect(
-        AvatarShapes.pencilLight,
-        _fill(DsCharacter.white.withValues(alpha: 0.35)),
-      )
-      ..drawRect(AvatarShapes.pencilShade, _fill(DsCharacter.pencilShade))
-      ..drawRect(AvatarShapes.pencilMetal, _fill(DsCharacter.pencilMetal))
-      ..drawPath(AvatarShapes.pencilEnd, _fill(DsCharacter.trim))
-      ..restore();
-  }
-
   void _paintHand(Canvas canvas) {
     // Beside the head alone there is no room for a hand.
     final down = 110 * (1 - face.arm) + 70 * (1 - (2.5 * bust).clamp(0, 1));
@@ -321,9 +358,8 @@ class AvatarPainter extends CustomPainter {
       ..restore();
   }
 
-  /// The marks are on the left: away from the pencil, and on the side that is
-  /// seen when the character looks out from the edge of the page. A small picture
-  /// has room for «!» alone: the ring says the rest.
+  /// The marks are on the left, away from the dot of the sign. A small picture
+  /// has room for «!», «?» and the lamp alone: the ring says the rest.
   void _paintMarks(Canvas canvas, Rect view, {required bool far}) {
     final k = view.width / _head.width;
     Offset at(double angle, double part) =>
@@ -368,6 +404,42 @@ class AvatarPainter extends CustomPainter {
         );
       }
     }
+    if (face.shines > 0) {
+      final lamp = at(-2.36, 0.8);
+      canvas
+        ..save()
+        ..translate(lamp.dx, lamp.dy)
+        ..scale(k * face.shines)
+        ..drawCircle(Offset.zero, 13, _fill(DsCharacter.lamp))
+        ..drawLine(
+          const Offset(-5, 16),
+          const Offset(5, 16),
+          _line(DsCharacter.lampShade, 4.4),
+        );
+      for (final angle in const [-3.14, -2.36, -1.57, -0.79, 0.0]) {
+        final way = Offset(math.cos(angle), math.sin(angle));
+        canvas.drawLine(way * 18, way * 23, _line(DsCharacter.lampShade, 3.6));
+      }
+      canvas.restore();
+    }
+    if (face.asks > 0) {
+      final badge = at(-2.36, 0.82);
+      canvas
+        ..save()
+        ..translate(badge.dx, badge.dy)
+        ..scale(k * face.asks)
+        ..drawCircle(Offset.zero, 17, _fill(DsCharacter.white))
+        ..drawCircle(Offset.zero, 17, _line(DsCharacter.trim, 2.6))
+        ..drawPath(
+          Path()
+            ..moveTo(-5, -4)
+            ..cubicTo(-5, -11, 6, -11, 5.5, -4.5)
+            ..cubicTo(5, -0.5, 0, -1, 0, 3.5),
+          _line(DsCharacter.trim, 4),
+        )
+        ..drawCircle(const Offset(0, 9.5), 2.5, _fill(DsCharacter.trim))
+        ..restore();
+    }
     if (face.warns > 0) {
       final badge = at(-2.36, 0.82);
       canvas
@@ -388,7 +460,10 @@ class AvatarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(AvatarPainter old) =>
-      old.face != face || old.ring != ring || old.bust != bust;
+      old.face != face ||
+      old.ring != ring ||
+      old.bust != bust ||
+      old.sign != sign;
 
   // ---- the shapes
 
