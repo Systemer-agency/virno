@@ -11,7 +11,7 @@ import 'helper_consent.dart';
 import 'helper_functions.dart';
 import 'helper_habits.dart';
 
-/// What the helper says first, from the edge of the page. It is composed here,
+/// What the helper says first, over its button on the page. It is composed here,
 /// from what the program already knows: no language model takes part, nothing is
 /// sent anywhere and nothing is paid for.
 @immutable
@@ -105,8 +105,8 @@ const helloTip = TipHint(
   key: HelperHabits.hello,
   text: 'Я помічник. Запитуйте, коли щось незрозуміло',
   detail:
-      'Підкажу, як зробити потрібне в програмі. Сховати мене або перетягнути '
-      'вище можна будь-коли.',
+      'Підкажу, як зробити потрібне в програмі, і прочитаю фото рахунку. '
+      'Сховати мене або перетягнути вище можна будь-коли.',
   action: 'Познайомитися',
 );
 
@@ -139,6 +139,7 @@ class HelperHints {
   /// The tip for the page that is open, if it has not been given yet.
   TipHint? tip() {
     final habits = _ref.read(helperHabitsProvider);
+    if (habits.level != HelperLevel.all) return null;
     if (!habits.muted.contains(helloTip.key)) return helloTip;
     // The rest is done by the model, with the data of the base.
     if (_ref.read(helperServiceProvider) == null) return null;
@@ -175,10 +176,9 @@ class HelperHints {
       final today = _ref.read(businessTodayProvider);
       for (final task in dashboardTasks(signals)) {
         final hint = TaskHint(task);
-        if (task.state != TaskState.plain &&
+        if (_matters(task.state, habits.level) &&
             taskAction(task.signal.target) != null &&
-            habits.shown[hint.key] != today &&
-            !habits.muted.contains(hint.key)) {
+            habits.allows(hint.key, today)) {
           return hint;
         }
       }
@@ -188,6 +188,28 @@ class HelperHints {
     return null;
   }
 
+  static bool _matters(TaskState state, HelperLevel level) => switch (state) {
+    TaskState.overdue || TaskState.failed => level != HelperLevel.none,
+    TaskState.attention => level == HelperLevel.all,
+    TaskState.plain => false,
+  };
+
+  /// The most things it says first in a day, and the hours of the evening and
+  /// the night when it says none.
+  static const mostInDay = 3;
+  static const _quietFrom = 21;
+  static const _quietTo = 8;
+
+  /// Whether it may say something first now.
+  bool get maySpeak {
+    final habits = _ref.read(helperHabitsProvider);
+    final hour = _ref.read(helperClockProvider)().hour;
+    return habits.level != HelperLevel.none &&
+        hour >= _quietTo &&
+        hour < _quietFrom &&
+        habits.saidThatDay(_ref.read(businessTodayProvider)) < mostInDay;
+  }
+
   bool get _onDashboard =>
       _ref.read(screenContextProvider).read().location.path ==
       AppRoutes.dashboard;
@@ -195,12 +217,25 @@ class HelperHints {
   /// [hint] is on the screen: a tip never comes again, a task not today.
   void said(HelperHint hint) {
     final habits = _ref.read(helperHabitsProvider.notifier);
+    final today = _ref.read(businessTodayProvider);
     switch (hint) {
       case TipHint():
-        habits.mute(hint.key);
+        habits
+          ..mute(hint.key)
+          ..speaks(today);
       case TaskHint():
-        habits.show(hint.key, _ref.read(businessTodayProvider));
+        habits
+          ..show(hint.key, today)
+          ..speaks(today);
       case NewsHint():
     }
+  }
+
+  /// The person put [hint] off.
+  void later(HelperHint hint) {
+    if (hint is! TaskHint) return;
+    _ref
+        .read(helperHabitsProvider.notifier)
+        .putOff(hint.key, _ref.read(helperClockProvider)());
   }
 }

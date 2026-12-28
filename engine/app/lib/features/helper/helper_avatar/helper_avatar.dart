@@ -7,9 +7,9 @@ import 'avatar_face.dart';
 import 'avatar_painter.dart';
 
 export 'avatar_face.dart' show AvatarMood;
+export 'avatar_painter.dart' show AvatarSign;
 
-/// The helper as a person: a colleague with round glasses and a pencil behind
-/// the ear, who breathes, blinks, glances at the page and answers what happens
+/// The helper as a person: a colleague with round glasses, who breathes, blinks, glances at the page and answers what happens
 /// with the face ([mood]).
 ///
 /// It is a picture for the eyes only; what it does is always said in words
@@ -24,6 +24,7 @@ class HelperAvatar extends StatefulWidget {
     this.greets = false,
     this.still = false,
     this.rests = false,
+    this.sign,
   });
 
   /// The size beside a conversation: the head. From here to [large] the picture
@@ -42,6 +43,9 @@ class HelperAvatar extends StatefulWidget {
 
   /// Only blinks now and then, whatever its size: it is beside somebody's work.
   final bool rests;
+
+  /// The dot beside the picture; `null` for none.
+  final AvatarSign? sign;
 
   @override
   State<HelperAvatar> createState() => _HelperAvatarState();
@@ -115,8 +119,13 @@ class _HelperAvatarState extends State<HelperAvatar>
       if (_moves) unawaited(_change.forward());
       _begin(switch (widget.mood) {
         AvatarMood.pleased => _Moment.talking,
+        AvatarMood.unsure => _Moment.talking,
         AvatarMood.concerned => _Moment.shaking,
-        AvatarMood.calm || AvatarMood.listening || AvatarMood.thinking => null,
+        AvatarMood.calm ||
+        AvatarMood.listening ||
+        AvatarMood.thinking ||
+        AvatarMood.idea ||
+        AvatarMood.away => null,
       });
     }
     if (widget.greets && !old.greets) _begin(_Moment.greeting);
@@ -237,6 +246,7 @@ class _HelperAvatarState extends State<HelperAvatar>
               face: _face,
               ring: ring,
               bust: bust.clamp(0, 1),
+              sign: widget.sign,
             ),
           ),
         ),

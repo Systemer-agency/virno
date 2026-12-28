@@ -1,6 +1,6 @@
-// The helper of the program: a panel at the right edge of the window with an
-// avatar that answers questions about the program and the books, its button on
-// the top bar, the avatar at the edge of every page, and «Пояснити помилку»
+// The helper of the program: a window in the corner of the page with an avatar
+// that answers questions about the program and the books, its button on the top
+// bar and in the corner of every page, and «Пояснити помилку»
 // beside a refusal of the server.
 import 'dart:async';
 
@@ -28,11 +28,12 @@ const helperKey = SingleActivator(
   shift: true,
 );
 
-/// The panel «Помічник».
+/// The window «Помічник».
 final helperDock = ShellDock(
   id: 'helper',
   label: 'Помічник',
   activator: helperKey,
+  floating: true,
   mark: ShellMark((_, size) => _HelperMark(size: size)),
   build: (_) => const HelperPanel(),
 );
@@ -46,6 +47,7 @@ final helperContributions = <Contribution>[
   shellCorner.add(
     ShellCorner(
       id: 'helper',
+      onPhone: true,
       build: (_) => HelperCorner(dock: helperDock.id),
     ),
   ),

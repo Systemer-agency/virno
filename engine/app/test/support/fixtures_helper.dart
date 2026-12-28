@@ -8,6 +8,7 @@ import 'package:oblik/core/config/server_config.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/features/helper/helper_api.dart';
+import 'package:oblik/features/helper/helper_habits.dart';
 
 import 'fake_rpc.dart';
 import 'fixtures_auth.dart';
@@ -64,6 +65,9 @@ class HelperServer {
 
   final FakeRpc rpc;
 
+  /// The clock of the person: midday, until a test moves it.
+  DateTime now = DateTime(2026, 3, 20, 12);
+
   /// What the model answers, in turn: a [JsonMap] or an [RpcException].
   void answers(List<Object> all) => _answers.addAll(all);
 
@@ -96,6 +100,8 @@ class HelperServer {
   /// The providers of the program with this server: for `pumpApp`.
   List<Override> get overrides => [
     helperTransportProvider.overrideWithValue(transport),
+    // The helper says nothing first at night, when the tests may run too.
+    helperClockProvider.overrideWithValue(() => now),
   ];
 
   /// The store of the client with Олег signed in, and what he allowed the

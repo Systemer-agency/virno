@@ -19,6 +19,15 @@ enum AvatarMood {
 
   /// Something went wrong: a refusal of the program or no answer.
   concerned,
+
+  /// It has thought of something and says it first.
+  idea,
+
+  /// It asks back: the question can be understood in more than one way.
+  unsure,
+
+  /// There is no connection: it cannot answer now.
+  away,
 }
 
 /// The face in numbers: everything that moves, so any two faces have one
@@ -47,6 +56,9 @@ final class AvatarFace {
     this.step = 0,
     this.cheers = 0,
     this.warns = 0,
+    this.shines = 0,
+    this.asks = 0,
+    this.fades = 0,
   });
 
   factory AvatarFace.of(AvatarMood mood) => switch (mood) {
@@ -92,6 +104,37 @@ final class AvatarFace {
       browRight: 0.2,
       worry: 1,
       warns: 1,
+    ),
+    AvatarMood.idea => const AvatarFace(
+      lookX: -0.5,
+      lookY: -0.5,
+      smile: 0.9,
+      open: 0.25,
+      width: 1.1,
+      tilt: 4,
+      browLeft: 0.9,
+      browRight: 0.9,
+      blush: 0.45,
+      shines: 1,
+    ),
+    AvatarMood.unsure => const AvatarFace(
+      lookX: -0.3,
+      lookY: -0.2,
+      smile: 0.15,
+      width: 0.7,
+      tilt: 7,
+      browLeft: 1,
+      browRight: -0.1,
+      asks: 1,
+    ),
+    AvatarMood.away => const AvatarFace(
+      lookY: 0.6,
+      eyes: 0.45,
+      smile: -0.1,
+      width: 0.8,
+      tilt: 3,
+      blush: 0,
+      fades: 1,
     ),
   };
 
@@ -141,6 +184,13 @@ final class AvatarFace {
   final double cheers;
   final double warns;
 
+  /// A lamp of an idea, and «?» when it asks back.
+  final double shines;
+  final double asks;
+
+  /// How much of the colour is gone: there is no connection.
+  final double fades;
+
   List<double> get _numbers => [
     lookX,
     lookY,
@@ -163,6 +213,9 @@ final class AvatarFace {
     step,
     cheers,
     warns,
+    shines,
+    asks,
+    fades,
   ];
 
   /// The face between [a] and [b]. The eyes close halfway: a change of the
@@ -193,6 +246,9 @@ final class AvatarFace {
       step: at((f) => f.step),
       cheers: at((f) => f.cheers),
       warns: at((f) => f.warns),
+      shines: at((f) => f.shines),
+      asks: at((f) => f.asks),
+      fades: at((f) => f.fades),
     );
   }
 
@@ -234,6 +290,9 @@ final class AvatarFace {
     step: step ?? this.step,
     cheers: cheers,
     warns: warns,
+    shines: shines,
+    asks: asks,
+    fades: fades,
   );
 
   /// The face of a picture that does not move: a part of the ring would look

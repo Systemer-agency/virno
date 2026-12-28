@@ -20,6 +20,9 @@ class HelperAvatarHarness extends Harness {
 
   AvatarMood get mood => widgetAs<HelperAvatar>().mood;
 
+  /// The dot beside the face.
+  AvatarSign? get sign => widgetAs<HelperAvatar>().sign;
+
   AvatarPainter get _painter =>
       descendantsOf(element)
               .map((e) => e.renderObject)

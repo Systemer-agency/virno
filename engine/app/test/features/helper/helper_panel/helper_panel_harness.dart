@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/ds/semantics_id.dart' show keyName;
 import 'package:oblik/features/helper/helper_avatar/helper_avatar.dart';
 import 'package:oblik/features/helper/helper_panel/helper_answer.dart';
+import 'package:oblik/features/helper/helper_panel/helper_messages.dart';
 import 'package:oblik/features/helper/helper_panel/helper_panel.dart';
 
 import '../../../harness_core/harness.dart';
@@ -21,6 +22,7 @@ class HelperPanelHarness extends Harness {
 
   static bool _isPanel(Widget w) => w is HelperPanel;
 
+  /// The face in the head of the window.
   HelperAvatarHarness get avatar => first(HelperAvatarHarness.kind);
   AvatarMood get mood => avatar.mood;
 
@@ -50,6 +52,51 @@ class HelperPanelHarness extends Harness {
 
   // ---- the conversation
 
+  ButtonHarness get closeButton => _button('helper-close');
+
+  /// The card on how to talk to the helper.
+  bool get explains =>
+      all(WidgetHarness.kind)
+          .any((w) => w.element.widget.key == const Key('helper-how'));
+
+  // ---- the files and the speech
+
+  ButtonHarness get attachButton => _button('helper-attach');
+  ButtonHarness get voiceButton => _button('helper-voice');
+
+  static final _file = HarnessKind<WidgetHarness>(
+    'файл запитання',
+    (w) => w is HelperFileName,
+    WidgetHarness.new,
+  );
+
+  /// The names of the files on the screen.
+  List<String> get files => [for (final f in all(_file)) f.texts.first];
+
+  Future<void> removeFile(String name) => where(
+    ButtonHarness.kind,
+    (b) => b.tooltip == 'Прибрати «$name»',
+    what: '«Прибрати»',
+  ).tap();
+
+  // ---- the earlier conversations
+
+  ButtonHarness get talksButton => _button('helper-talks');
+
+  static final _talk = HarnessKind<WidgetHarness>(
+    'розмова',
+    (w) =>
+        w is ListTile && (keyName(w.key)?.startsWith('helper-talk-') ?? false),
+    WidgetHarness.new,
+  );
+
+  /// Each with its line of the time and the length.
+  List<List<String>> get talks => [for (final t in all(_talk)) t.texts];
+
+  Future<void> openTalk(int i) => all(_talk).elementAt(i).tap();
+  Future<void> removeTalk(int i) => _button('helper-talk-remove-$i').tap();
+  ButtonHarness get removeAllButton => _button('helper-talks-remove');
+
   ButtonHarness get clearButton => _button('helper-clear');
   ButtonHarness get retryButton => _button('helper-retry');
   NoticeBannerHarness get failure =>
@@ -75,8 +122,8 @@ class HelperPanelHarness extends Harness {
   // ---- before the first question
 
   static HarnessKind<WidgetHarness> _tile(String prefix) => HarnessKind(
-    'рядок панелі',
-    (w) => w is ListTile && (keyName(w.key)?.startsWith(prefix) ?? false),
+    'комірка вікна',
+    (w) => w is Material && (keyName(w.key)?.startsWith(prefix) ?? false),
     WidgetHarness.new,
   );
 

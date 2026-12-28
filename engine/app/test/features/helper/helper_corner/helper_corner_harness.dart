@@ -5,12 +5,13 @@ import 'package:oblik/features/helper/helper_corner/helper_corner.dart';
 import '../../../harness_core/harness.dart';
 import '../helper_avatar/helper_avatar_harness.dart';
 
-/// `HelperCorner`: the character at the edge of the page and what it says.
+/// `HelperCorner`: the button in the corner of the page and what the helper says
+/// over it.
 class HelperCornerHarness extends Harness {
   HelperCornerHarness(super.tester, super.root, super.description);
 
   static const kind = HarnessKind<HelperCornerHarness>(
-    'помічник біля краю сторінки',
+    'кнопка помічника на сторінці',
     _isCorner,
     HelperCornerHarness.new,
   );
@@ -24,10 +25,7 @@ class HelperCornerHarness extends Harness {
   /// It is on the page (not hidden, and the panel is closed).
   bool get isThere => has(HelperAvatarHarness.kind);
 
-  AvatarMood get mood => first(HelperAvatarHarness.kind).mood;
-
-  /// How much of it is seen past the edge of the page.
-  double get seen => rect.right - character.rect.left;
+  AvatarMood get mood => character.first(HelperAvatarHarness.kind).mood;
 
   /// Its middle, from the top of the page.
   double get height => character.center.dy - rect.top;
@@ -54,6 +52,7 @@ class HelperCornerHarness extends Harness {
 
   ButtonHarness get actButton => _button('helper-hint-act');
   ButtonHarness get laterButton => _button('helper-hint-later');
+  ButtonHarness get closeButton => _button('helper-hint-close');
   ButtonHarness get muteButton => _button('helper-hint-mute');
 
   ButtonHarness _button(String key) => byKey(ButtonHarness.kind, Key(key));
