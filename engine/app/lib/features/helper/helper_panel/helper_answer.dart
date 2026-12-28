@@ -14,6 +14,7 @@ import '../../help/help_page/help_page.dart' show helpStyleSheet;
 import '../helper_chat.dart';
 import '../helper_drafts.dart';
 import '../helper_links.dart';
+import 'helper_leave.dart';
 
 /// An answer: its text with the links to the screens, what was read for it and
 /// «Копіювати».
@@ -29,6 +30,8 @@ class HelperAnswer extends ConsumerWidget {
     if (!context.mounted) return;
     if (outcome case TargetRefused(:final reason)) {
       showSnack(context, reason, tone: StatusTone.warning);
+    } else {
+      leaveHelper(context);
     }
   }
 
@@ -114,9 +117,12 @@ class HelperDraftCard extends ConsumerWidget {
   /// The rows of a table part shown before «Ще N».
   static const _rows = 6;
 
-  void _open(WidgetRef ref) => ref
-      .read(targetOpenerProvider)
-      .openDocument(type: draft.type, body: draft.body);
+  void _open(BuildContext context, WidgetRef ref) {
+    ref
+        .read(targetOpenerProvider)
+        .openDocument(type: draft.type, body: draft.body);
+    leaveHelper(context);
+  }
 
   Future<void> _fill(BuildContext context, WidgetRef ref) async {
     final screen = ref.read(screenContextProvider);
@@ -147,6 +153,7 @@ class HelperDraftCard extends ConsumerWidget {
     final key = Key('helper-draft-$number');
     return DecoratedBox(
       decoration: BoxDecoration(
+        color: scheme.surface,
         border: Border.all(color: scheme.outlineVariant),
         borderRadius: BorderRadius.circular(DsShape.of(context).radiusCard),
       ),
@@ -213,7 +220,7 @@ class HelperDraftCard extends ConsumerWidget {
                 draft.isNew
                     ? FilledButton(
                         key: key,
-                        onPressed: () => _open(ref),
+                        onPressed: () => _open(context, ref),
                         child: const Text('Відкрити форму'),
                       )
                     : FilledButton(

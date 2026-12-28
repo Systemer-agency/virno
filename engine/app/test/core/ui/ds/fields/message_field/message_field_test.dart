@@ -13,6 +13,7 @@ void main() {
     WidgetTester tester, {
     VoidCallback? onSend,
     int? longest,
+    bool frameless = false,
   }) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
@@ -26,6 +27,7 @@ void main() {
           hint: 'Запитайте',
           controller: controller,
           longest: longest,
+          frameless: frameless,
           onSend: onSend ?? () {},
         ),
       ),
@@ -66,5 +68,11 @@ void main() {
     final field = await pump(tester, longest: 5);
     await field.write('1234567');
     expect(field.text, '12345');
+  });
+
+  testWidgets('without a frame it is the frame of its holder', (tester) async {
+    final framed = (await pump(tester)).size.height;
+    final bare = (await pump(tester, frameless: true)).size.height;
+    expect(bare, lessThan(framed));
   });
 }

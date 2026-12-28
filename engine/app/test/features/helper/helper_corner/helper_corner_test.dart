@@ -1,4 +1,4 @@
-// The helper at the edge of the page: how much of the page it takes, what it
+// The button of the helper in the corner of the page: its place, what the helper
 // says first and when, and how the person keeps it.
 import 'dart:convert';
 
@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/config/server_config.dart';
 import 'package:oblik/core/json.dart';
+import 'package:oblik/core/ui/ds/ds.dart' show DsSpace;
 import 'package:oblik/features/helper/helper_avatar/helper_avatar.dart';
 import 'package:oblik/features/helper/helper_contributions.dart';
 import 'package:oblik/features/helper/helper_corner/helper_corner.dart';
@@ -84,15 +85,15 @@ void main() {
   JsonMap saved(TestApp app) =>
       asJsonMap(jsonDecode(app.store.getString(_habitsKey)!));
 
-  testWidgets('it looks out from behind the edge, comes out under the mouse, '
-      'and a press opens the panel, where it goes itself', (tester) async {
+  testWidgets('it is in the corner with its name, and a press opens the window '
+      'in its place', (tester) async {
     final (app, corner) = await open(tester);
-    expect(corner.seen, HelperCorner.seen);
+    expect(corner.rect.right - corner.character.rect.right, DsSpace.xxl);
+    expect(corner.rect.bottom - corner.character.rect.bottom, DsSpace.xxl);
+    expect(corner.character.size.height, HelperCorner.height);
+    expect(corner.character.text, 'Помічник');
     expect(corner.mood, AvatarMood.calm);
     expect(corner.hint, isNull);
-    await corner.character.hover();
-    expect(corner.seen, greaterThan(HelperAvatar.small));
-
     await corner.character.click();
     expect(app.shell.docks.shownDock, 'helper');
     expect(corner.isThere, isFalse);
@@ -110,46 +111,39 @@ void main() {
     expect(corner.height, closeTo(before - 300, 1));
     expect(app.shell.docks.shownDock, isNull);
     final place = saved(app)['place']! as num;
-    expect(place, inExclusiveRange(0, 0.8));
+    expect(place, inExclusiveRange(0, 1));
 
     // Past the top of the page there is nowhere to go.
     await corner.dragCharacter(-2000);
-    expect(corner.height, greaterThan(HelperAvatar.small / 2));
+    expect(corner.height, greaterThan(HelperCorner.height / 2));
     expect(saved(app)['place'], 0);
   }, variant: _desktop);
 
   testWidgets('a button of the page under it stays the page\'s: it steps '
       'aside, and comes back when the button is gone', (tester) async {
-    final (app, corner) = await open(
-      tester,
-      location: '/documents/$invoiceId',
-      prepare: (s) => s.rpc.onValue('doc.get', invoiceJson()),
-    );
-    final toggle = app.documentForm.panels.toggleButton;
-    await corner.dragCharacter(
-      toggle.rect.center.dy - corner.character.center.dy,
-    );
+    final (app, corner) = await open(tester);
+    final create = app.journal.createButton.rect;
+    await corner.dragCharacter(create.center.dy - corner.character.center.dy);
     final place = saved(app)['place']! as num;
-    expect(corner.character.rect.overlaps(toggle.rect), isFalse);
+    final aside = corner.character.center.dy;
+    expect(corner.character.rect.overlaps(create), isFalse);
     expect(
-      (corner.character.center.dy - toggle.rect.center.dy).abs(),
-      lessThan(HelperAvatar.small * 1.5),
+      (aside - create.center.dy).abs(),
+      inExclusiveRange(1, HelperCorner.height * 3),
     );
 
-    // The button works, and goes down to the edge of the page with the panel.
-    final was = toggle.rect.center.dy;
-    await toggle.tap();
-    expect(toggle.rect.center.dy, greaterThan(was + 50));
-    expect(corner.character.rect.overlaps(toggle.rect), isFalse);
-    expect(corner.character.center.dy, closeTo(was, 1));
+    // Another page has no button there: it comes to where it was put.
+    app.router.go('/help');
+    await corner.settle();
+    expect(corner.character.center.dy, closeTo(create.center.dy, 1));
     expect(saved(app)['place'], place);
 
     // Dragged from beside a button, it starts from where it is seen.
-    await toggle.tap();
-    final aside = corner.character.center.dy;
-    expect(aside, isNot(closeTo(was, 1)));
-    await corner.dragCharacter(-200);
-    expect(corner.character.center.dy, closeTo(aside - 200, 1));
+    app.router.go('/documents');
+    await corner.settle();
+    expect(corner.character.center.dy, closeTo(aside, 1));
+    await corner.dragCharacter(200);
+    expect(corner.character.center.dy, closeTo(aside + 200, 1));
   }, variant: _desktop);
 
   testWidgets('its menu hides it, and the panel brings it back', (
@@ -172,16 +166,15 @@ void main() {
     expect(corner.isThere, isTrue);
   }, variant: _desktop);
 
-  testWidgets('on a phone the page has all the room', (tester) async {
-    server = HelperServer(standardRpc());
-    final app = await pumpApp(
-      tester,
-      server.rpc,
-      overrides: server.overrides,
-      store: server.store(consent: 'data'),
-      window: const Size(360, 640),
-    );
-    expect(app.screen.has(HelperCornerHarness.kind), isFalse);
+  testWidgets('on a phone it is the face alone, and the window is a sheet', (
+    tester,
+  ) async {
+    final (app, corner) = await open(tester, window: const Size(360, 640));
+    expect(corner.character.size, const Size.square(HelperCorner.height));
+    await corner.character.tap();
+    expect(app.shell.docks.shownDock, 'helper');
+    expect(app.shell.docks.isOverlay, isTrue);
+    expect(corner.isThere, isFalse);
   }, variant: _desktop);
 
   testWidgets('the first time it says who it is, once', (tester) async {
@@ -190,9 +183,8 @@ void main() {
     expect(corner.hint, isNull);
     await corner.waitForPause();
     expect(corner.hint, helloTip.text);
-    expect(corner.seen, greaterThan(HelperCorner.speaking));
-    // It stands beside the character, whole on the page.
-    expect(corner.bubble.right, lessThan(corner.character.rect.left));
+    expect(corner.mood, AvatarMood.idea);
+    expect(corner.bubble.bottom, lessThan(corner.character.rect.top));
     expect(saved(app)['muted'], [helloTip.key]);
 
     await corner.actButton.tap();
@@ -211,7 +203,7 @@ void main() {
   }, variant: _desktop);
 
   testWidgets('it speaks of the most urgent task when the person pauses; '
-      '«Нагадати завтра» leaves it for another day', (tester) async {
+      '«Пізніше» leaves it for another day', (tester) async {
     final (app, corner) = await open(tester, prepare: _late);
     await corner.waitForPause();
     expect(corner.hint, 'Прострочено: подати декларацію з ПДВ');
@@ -222,7 +214,7 @@ void main() {
     await corner.laterButton.tap();
     expect(corner.hint, isNull);
     expect(saved(app)['shown'], {'task.vat.declaration': '2026-03-20'});
-    // Neither in half an hour nor after it: it was said today.
+    // It was said today.
     await tester.pump(HelperCorner.rest);
     await corner.character.hover();
     await corner.waitForPause();
@@ -253,7 +245,7 @@ void main() {
     expect(corner.hint, isNull);
   }, variant: _desktop);
 
-  testWidgets('«Не нагадувати про це» is for ever', (tester) async {
+  testWidgets('«Не нагадувати про таке» is for ever', (tester) async {
     final (app, corner) = await open(tester, prepare: _late);
     await corner.waitForPause();
     await corner.muteButton.tap();
@@ -269,8 +261,10 @@ void main() {
     expect(corner.hint, isNull);
   }, variant: _desktop);
 
-  testWidgets('it is silent when told to be', (tester) async {
-    final (_, corner) = await open(
+  testWidgets('it is silent when told to be, also by an earlier version', (
+    tester,
+  ) async {
+    final (app, corner) = await open(
       tester,
       habits: {..._met, 'silent': true},
       prepare: _late,
@@ -278,6 +272,68 @@ void main() {
     await corner.waitForPause();
     expect(corner.hint, isNull);
     expect(server.rpc.count('review.signal.list'), 0);
+
+    await corner.chooseInMenu('helper_corner_all');
+    await corner.waitForPause();
+    expect(corner.hint, isNotNull);
+    await corner.chooseInMenu('helper_corner_none');
+    expect(corner.hint, isNull);
+    expect(saved(app)['level'], 'none');
+  }, variant: _desktop);
+
+  testWidgets('it says nothing in the evening', (tester) async {
+    final (_, corner) = await open(
+      tester,
+      prepare: (s) {
+        _late(s);
+        s.now = DateTime(2026, 3, 20, 21);
+      },
+    );
+    await corner.waitForPause();
+    expect(corner.hint, isNull);
+    server.now = DateTime(2026, 3, 21, 8);
+    await corner.character.hover();
+    await corner.waitForPause();
+    expect(corner.hint, isNotNull);
+  }, variant: _desktop);
+
+  testWidgets('three hints are enough for a day', (tester) async {
+    final (_, corner) = await open(
+      tester,
+      habits: {..._met, 'said': 3, 'saidOn': '2026-03-20'},
+      prepare: _late,
+    );
+    await corner.waitForPause();
+    expect(corner.hint, isNull);
+  }, variant: _desktop);
+
+  testWidgets('put off twice in a row, it rests for a week', (tester) async {
+    const key = 'task.vat.declaration';
+    final (app, corner) = await open(
+      tester,
+      habits: {
+        ..._met,
+        'later': {key: 1},
+      },
+      prepare: _late,
+    );
+    await corner.waitForPause();
+    await corner.closeButton.tap();
+    expect(saved(app)['later'], isNull);
+    expect(saved(app)['rests'], {key: '2026-03-27'});
+  }, variant: _desktop);
+
+  testWidgets('the urgent alone: an ordinary document gets no offer', (
+    tester,
+  ) async {
+    final (_, corner) = await open(
+      tester,
+      location: '/documents/$invoiceId',
+      habits: {..._met, 'level': 'important'},
+      prepare: (s) => s.rpc.onValue('doc.get', invoiceJson(status: 'DRAFT')),
+    );
+    await corner.waitForPause();
+    expect(corner.hint, isNull);
   }, variant: _desktop);
 
   testWidgets('it is silent while the person works, and speaks at the first '
@@ -354,7 +410,6 @@ void main() {
     await app.screen.first(HelperPanelHarness.kind).ask('Що це?');
     await app.screen.keys.activator(helperKey);
     expect(corner.mood, AvatarMood.thinking);
-    expect(corner.seen, greaterThan(HelperAvatar.small));
 
     later.complete(helperAnswer('Ось що.'));
     await app.screen.settle();

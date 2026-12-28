@@ -74,16 +74,6 @@ abstract final class AvatarShapes {
     'M88 50 C93 38 107 32 122 35 C109 37 99 43 95 54 C93 58 86 56 88 50 Z',
   );
 
-  // ---- the pencil, from the ear outwards along its own axis
-
-  static const pencil = Rect.fromLTWH(-8, -5, 39, 10);
-  static const pencilLight = Rect.fromLTWH(-8, -5, 39, 3);
-  static const pencilShade = Rect.fromLTWH(-8, 2, 39, 3);
-  static const pencilMetal = Rect.fromLTWH(30, -5, 5, 10);
-  static final pencilEnd = _path(
-    'M35 -5 L39 -5 Q43 -5 43 -1 L43 1 Q43 5 39 5 L35 5 Z',
-  );
-
   // ---- the hand
 
   static final sleeve = _path(

@@ -28488,7 +28488,7 @@
         {
           "name": "messages",
           "summary": "Розмова",
-          "description": "USER — text і context (JSON з описом екрана); HELPER — turn попередньої відповіді без змін; TOOLS — results на кожен з її calls",
+          "description": "USER — text, context (JSON з описом екрана) і files (до 3 зображень чи PDF, data у base64); HELPER — turn попередньої відповіді без змін; TOOLS — results на кожен з її calls",
           "required": true,
           "schema": {
             "type": "array",
@@ -28509,6 +28509,27 @@
                 "context": {
                   "type": "string",
                   "maxLength": 16000
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "data": {
+                        "type": "string",
+                        "maxLength": 4000008
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "data"
+                    ],
+                    "additionalProperties": false
+                  }
                 },
                 "turn": {
                   "type": "string",
@@ -28569,6 +28590,24 @@
                     "max_length": 16000
                   }
                 ],
+                "files": {
+                  "list_of_objects": {
+                    "name": [
+                      "required",
+                      "string",
+                      {
+                        "max_length": 200
+                      }
+                    ],
+                    "data": [
+                      "required",
+                      "string",
+                      {
+                        "max_length": 4000008
+                      }
+                    ]
+                  }
+                },
                 "turn": [
                   "string",
                   {
@@ -181246,7 +181285,7 @@
       }
     ]
   },
-  "x-apiHash": "sha256:dc69b66799ed5ec1",
+  "x-apiHash": "sha256:1ca2709bb59647f7",
   "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
   "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
 }

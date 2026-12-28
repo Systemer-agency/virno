@@ -771,13 +771,18 @@ abstract final class DsCharacter {
   static const trim = Color(0xFF3F7A55);
   static const trimLight = Color(0xFF6BA67F);
   static const shirtShade = Color(0xFFD3DECF);
-  static const pencil = Color(0xFFF7C04A);
-  static const pencilShade = Color(0xFFD9952A);
-  static const pencilMetal = Color(0xFFDCE3DC);
+  static const lamp = Color(0xFFF7C04A);
+  static const lampShade = Color(0xFFD9952A);
 
   /// The badge «!» beside the face.
   static const warning = Color(0xFFFFEFC7);
   static const onWarning = Color(0xFF6B4300);
+
+  /// The dot beside the face: it is there, at work, has news, has no connection.
+  static const online = Color(0xFF4C9A67);
+  static const busy = Color(0xFFD9952A);
+  static const news = Color(0xFFD9584A);
+  static const offline = Color(0xFF9AA39C);
 }
 
 /// Colours of a paper sheet previewed on screen (report print preview): black

@@ -569,6 +569,9 @@ abstract final class DsIcons {
   /// Прямокутник.
   static const square = IconData(0xe0b8, fontFamily: _font);
 
+  /// Диктувати.
+  static const mic = IconData(0xe0b9, fontFamily: _font);
+
   /// Every icon by its name.
   static const all = <String, IconData>{
     'add': add,
@@ -756,6 +759,7 @@ abstract final class DsIcons {
     'circleOn': circleOn,
     'disc': disc,
     'square': square,
+    'mic': mic,
   };
 
   /// The light of [icon], the layer under its line; `null` for an icon without a body.
@@ -893,5 +897,6 @@ abstract final class DsIcons {
     0xe0b5: IconData(0xe8b5, fontFamily: _font),
     0xe0b6: IconData(0xe8b6, fontFamily: _font),
     0xe0b8: IconData(0xe8b8, fontFamily: _font),
+    0xe0b9: IconData(0xe8b9, fontFamily: _font),
   };
 }

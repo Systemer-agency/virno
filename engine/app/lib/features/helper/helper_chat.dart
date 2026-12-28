@@ -16,7 +16,9 @@ import '../../shell/screen_context.dart';
 import 'helper_api.dart';
 import 'helper_consent.dart';
 import 'helper_drafts.dart';
+import 'helper_files.dart';
 import 'helper_habits.dart';
+import 'helper_history.dart';
 import 'helper_links.dart';
 import 'helper_screen.dart';
 import 'helper_tools.dart';
@@ -30,8 +32,14 @@ sealed class ChatEntry {
 
 /// The question of the person.
 final class ChatQuestion extends ChatEntry {
-  const ChatQuestion(super.text);
+  const ChatQuestion(super.text, {this.files = const []});
+
+  final List<ChatFile> files;
 }
+
+/// A file beside a question; [picture] is what to show of it. Of a kept
+/// conversation only the name is left.
+typedef ChatFile = ({String name, Uint8List? picture});
 
 /// An answer of the helper, in Markdown; [sources] is what it read for it.
 final class ChatAnswer extends ChatEntry {
@@ -53,14 +61,20 @@ final class ChatAnswer extends ChatEntry {
 
   /// The answer stops halfway.
   final bool cut;
+
+  /// It ends with a question to the person: the helper needs to know more.
+  bool get asksBack => text.trimRight().endsWith('?');
 }
 
 /// The helper could not answer; [text] says why. [canRetry]: the same
 /// question may go again.
 final class ChatFailure extends ChatEntry {
-  const ChatFailure(super.text, {this.canRetry = true});
+  const ChatFailure(super.text, {this.canRetry = true, this.offline = false});
 
   final bool canRetry;
+
+  /// There is no connection to the server.
+  final bool offline;
 }
 
 /// The conversation as the panel shows it.
@@ -97,8 +111,8 @@ final class HelperChatState {
   ChatEntry? get last => entries.lastOrNull;
 }
 
-/// The conversation of this session of the window. It is in memory only: a
-/// login, another database or a reload starts a new one.
+/// The conversation of this session of the window. A login, another database or
+/// a reload starts a new one; the earlier ones are in [helperHistoryProvider].
 final helperChatProvider = NotifierProvider<HelperChat, HelperChatState>(
   HelperChat.new,
 );
@@ -125,6 +139,13 @@ class HelperChat extends Notifier<HelperChatState> {
 
   HelperTools? _tools;
 
+  /// The conversation in the history; `null` before its first question.
+  String? get talk => _talk;
+  String? _talk;
+
+  /// The helper could read the base in this conversation.
+  bool _data = false;
+
   @override
   HelperChatState build() {
     ref
@@ -136,18 +157,27 @@ class HelperChat extends Notifier<HelperChatState> {
       });
     // The token that reads is of the person who left.
     _tools = null;
+    _filesSize = 0;
+    _talk = null;
+    _data = false;
     _messages = [];
     _run++;
     return const HelperChatState();
   }
 
-  /// Asks [question] about the screen as it is now; before the consent of the
-  /// person it waits ([HelperChatState.waiting]).
-  Future<void> ask(String question) async {
+  /// Why [files] cannot go with the next question; `null` if they can.
+  String? refusalOf(List<HelperFile> files) =>
+      _filesSize + HelperFiles.sizeOf(files) > HelperFiles.mostOfConversation
+      ? 'У цій розмові вже забагато файлів. Почніть нову'
+      : null;
+
+  /// Asks [question] with [files] about the screen as it is now; before the
+  /// consent of the person it waits ([HelperChatState.waiting]).
+  Future<void> ask(String question, {List<HelperFile> files = const []}) async {
     final text = String.fromCharCodes(
       question.trim().runes.take(longestQuestion),
     );
-    if (text.isEmpty || state.thinking) return;
+    if ((text.isEmpty && files.isEmpty) || state.thinking) return;
     final model = ref.read(helperServiceProvider) != null;
     final consent = ref.read(helperConsentProvider);
     if (model && !consent.talks) {
@@ -155,18 +185,31 @@ class HelperChat extends Notifier<HelperChatState> {
       return;
     }
     state = HelperChatState(
-      entries: [...state.entries, ChatQuestion(text)],
+      entries: [
+        ...state.entries,
+        ChatQuestion(
+          text,
+          files: [
+            for (final f in files)
+              (name: f.name, picture: f.isPicture ? f.bytes : null),
+          ],
+        ),
+      ],
       thinking: true,
       askedAt: DateTime.now(),
     );
+    _talk ??= DateTime.now().microsecondsSinceEpoch.toString();
     if (!model) return _search(text, ++_run);
     final data = consent.readsData;
+    if (data) _data = true;
+    _filesSize += HelperFiles.sizeOf(files);
     _messages = [
       ..._messages,
       {
         'role': HelperRole.user.wire,
         'text': text,
         'context': jsonEncode(ref.read(helperScreenProvider)(data: data)),
+        if (files.isNotEmpty) 'files': [for (final f in files) f.toJson()],
       },
     ];
     return _answer(++_run);
@@ -205,11 +248,61 @@ class HelperChat extends Notifier<HelperChatState> {
     _end(const ChatFailure('Відповідь зупинено'));
   }
 
-  /// A new conversation: the helper forgets this one.
+  /// A new conversation: the helper forgets this one, the history keeps it.
   void clear() {
     _run++;
+    _talk = null;
+    _data = false;
+    _filesSize = 0;
     _messages = [];
     state = const HelperChatState();
+  }
+
+  /// Goes on with [talk] of the history. Whether the helper remembers what was
+  /// said: not when it could read the base then and may not now, because every
+  /// question sends the whole conversation.
+  bool open(HelperTalk talk) {
+    clear();
+    _talk = talk.id;
+    _data = talk.data;
+    final remembers = !talk.data || ref.read(helperConsentProvider).readsData;
+    if (remembers) {
+      for (final (i, line) in talk.lines.indexed) {
+        // A question that got no answer is not asked again.
+        if (line.asked || i == 0 || !talk.lines[i - 1].asked) continue;
+        final question = talk.lines[i - 1];
+        _messages.addAll([
+          {
+            'role': HelperRole.user.wire,
+            'text': [
+              if (question.text.isNotEmpty) question.text,
+              if (question.details.isNotEmpty)
+                '(Файли, яких уже немає: ${question.details.join(', ')})',
+            ].join('\n'),
+          },
+          {
+            'role': HelperRole.helper.wire,
+            'turn': jsonEncode({'content': line.text}),
+          },
+        ]);
+      }
+    }
+    state = HelperChatState(
+      entries: [
+        for (final line in talk.lines)
+          line.asked
+              ? ChatQuestion(
+                  line.text,
+                  files: [
+                    for (final name in line.details)
+                      (name: name, picture: null),
+                  ],
+                )
+              : ChatAnswer(line.text, sources: line.details),
+      ],
+      askedAt: talk.at,
+    );
+    return remembers;
   }
 
   bool _isOver(int run) => !ref.mounted || run != _run;
@@ -287,9 +380,14 @@ class HelperChat extends Notifier<HelperChatState> {
           ),
         );
       }
-      _end(ChatFailure(describeError(e)));
+      _end(_failure(e));
     }
   }
+
+  static ChatFailure _failure(Object e) => ChatFailure(
+    describeError(e),
+    offline: e is RpcException && e.code == RpcErrorCode.network,
+  );
 
   /// Fills in a document for the running answer: [drafts] get it, and the model
   /// is told what came out. A draft that corrects an earlier one (`fix`, its
@@ -329,6 +427,11 @@ class HelperChat extends Notifier<HelperChatState> {
         (m) => m['role'] == HelperRole.user.wire,
       );
       _messages = _messages.sublist(0, question < 0 ? 0 : question);
+      _filesSize = [
+        for (final m in _messages)
+          for (final f in m['files'] as List<JsonMap>? ?? const <JsonMap>[])
+            _sizeOf(f),
+      ].fold(0, (sum, size) => sum + size);
       return _end(
         ChatFailure(
           reply.end == HelperEnd.refused
@@ -351,14 +454,58 @@ class HelperChat extends Notifier<HelperChatState> {
     );
   }
 
-  void _end(ChatEntry entry) => state = HelperChatState(
-    entries: [...state.entries, entry],
-    askedAt: state.askedAt,
-  );
+  void _end(ChatEntry entry) {
+    state = HelperChatState(
+      entries: [...state.entries, entry],
+      askedAt: state.askedAt,
+    );
+    _keep();
+  }
 
+  /// Keeps the conversation in the history: the words, and only the names of the
+  /// files.
+  void _keep() {
+    final talk = _talk;
+    if (talk == null) return;
+    ref
+        .read(helperHistoryProvider.notifier)
+        .keep(
+          HelperTalk(
+            id: talk,
+            at: DateTime.now(),
+            data: _data,
+            lines: [
+              for (final e in state.entries)
+                switch (e) {
+                  ChatQuestion() => TalkLine.question(
+                    e.text,
+                    details: [for (final f in e.files) f.name],
+                  ),
+                  ChatAnswer() => TalkLine.answer(e.text, details: e.sources),
+                  // Why there was no answer is not worth keeping.
+                  ChatFailure() => null,
+                },
+            ].nonNulls.toList(),
+          ),
+        );
+  }
+
+  /// The bytes of the files the conversation has.
+  int _filesSize = 0;
+
+  static int _sizeOf(JsonMap file) => (file['data']! as String).length * 3 ~/ 4;
+
+  /// The files have a limit of their own ([refusalOf]).
   bool get _isFull =>
       _messages.length > _mostMessages ||
-      utf8.encode(jsonEncode(_messages)).length > _mostBytes;
+      utf8
+              .encode(
+                jsonEncode([
+                  for (final m in _messages) {...m}..remove('files'),
+                ]),
+              )
+              .length >
+          _mostBytes;
 
   /// Without a language model: the pages of the help on the words of
   /// [question].
@@ -386,7 +533,7 @@ class HelperChat extends Notifier<HelperChatState> {
         ),
       );
     } on RpcException catch (e) {
-      if (!_isOver(run)) _end(ChatFailure(describeError(e)));
+      if (!_isOver(run)) _end(_failure(e));
     }
   }
 

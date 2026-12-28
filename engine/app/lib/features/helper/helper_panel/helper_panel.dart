@@ -1,27 +1,27 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/ui/actions/action_menu/action_menu.dart';
-import '../../../core/ui/actions/app_commands.dart';
 import '../../../core/ui/ds/ds.dart';
-import '../../../core/ui/page_frame/compact_window.dart';
 import '../../../shell/screen_context.dart';
 import '../helper_api.dart';
 import '../helper_avatar/helper_avatar.dart';
 import '../helper_chat.dart';
 import '../helper_consent.dart';
 import '../helper_functions.dart';
-import '../helper_habits.dart';
+import '../helper_history.dart';
 import '../helper_screen.dart';
-import 'helper_answer.dart';
+import 'helper_composer.dart';
+import 'helper_header.dart';
 import 'helper_home.dart';
+import 'helper_messages.dart';
+import 'helper_talks.dart';
 
-/// The content of the panel «Помічник»: the avatar with what it is doing, the
-/// conversation, and the field for a question. Before the first question it asks
-/// what it may send to the provider of the model.
+/// The window of the helper: its head with the face and what it is doing, then
+/// the start, the conversation or the earlier conversations, and the place for a
+/// question. Before the first question it asks what it may send to the provider
+/// of the model.
 class HelperPanel extends ConsumerStatefulWidget {
   const HelperPanel({super.key});
 
@@ -36,6 +36,12 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
 
   /// The last question in the conversation: an answer is read from it.
   final _lastQuestion = GlobalKey();
+
+  /// The earlier conversations are shown.
+  bool _history = false;
+
+  /// The person is speaking into the field.
+  bool _listens = false;
 
   late final HelperNews _news = ref.read(helperNewsProvider.notifier);
 
@@ -61,15 +67,8 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
 
   void _changed() => setState(() {});
 
-  void _send() {
-    if (ref.read(helperChatProvider).thinking) return;
-    final text = _question.text;
-    if (text.trim().isEmpty) return;
-    _question.clear();
-    _ask(text);
-  }
-
   void _ask(String question) {
+    setState(() => _history = false);
     unawaited(ref.read(helperChatProvider.notifier).ask(question));
     _focus.requestFocus();
   }
@@ -83,6 +82,26 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
     );
+    _focus.requestFocus();
+  }
+
+  void _openTalk(HelperTalk talk) {
+    final remembers = ref.read(helperChatProvider.notifier).open(talk);
+    setState(() => _history = false);
+    _focus.requestFocus();
+    if (!remembers) {
+      showSnack(
+        context,
+        'Читати дані бази зараз не дозволено, тож сказаного раніше в цій '
+        'розмові помічник не пам\'ятає',
+        tone: StatusTone.warning,
+      );
+    }
+  }
+
+  void _clear() {
+    ref.read(helperChatProvider.notifier).clear();
+    setState(() => _history = false);
     _focus.requestFocus();
   }
 
@@ -112,21 +131,10 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
     final service = ref.watch(helperServiceProvider);
     final consent = ref.watch(helperConsentProvider);
     final reader = ref.watch(screenContextProvider);
-    if (service != null && !consent.talks) {
-      return _Consent(
-        service: service,
-        waiting: chat.waiting != null,
-        onAllow: (consent) {
-          unawaited(ref.read(helperChatProvider.notifier).begin(consent));
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) _focus.requestFocus();
-          });
-        },
-      );
-    }
-    if (ref.watch(helperBeginningProvider) case final beginning?) {
+    final asks = service != null && !consent.talks;
+    if (ref.watch(helperBeginningProvider) case final beginning? when !asks) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        // Once, however many times the panel is built before that.
+        // Once, however many times the window is built before that.
         if (mounted && ref.read(helperBeginningProvider) == beginning) {
           _begin(beginning);
         }
@@ -137,62 +145,107 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
       builder: (context, _) {
         final screen = reader.read();
         final error = _unanswered(chat, screen);
+        final refused = error != null;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Stage(
-              mood: _mood(chat, refused: error != null),
-              words: _words(chat, refused: error != null),
-              about: chat.isEmpty ? screen.object?.title : null,
-              large: chat.isEmpty,
-              onClear: chat.entries.isEmpty
+            HelperHeader(
+              mood: _mood(chat, refused: refused),
+              sign: chat.thinking
+                  ? AvatarSign.busy
+                  : chat.last is ChatFailure &&
+                        (chat.last! as ChatFailure).offline
+                  ? AvatarSign.offline
+                  : AvatarSign.online,
+              words: _words(chat, screen, refused: refused),
+              history: _history,
+              onHistory: asks
                   ? null
-                  : () {
-                      ref.read(helperChatProvider.notifier).clear();
-                      _focus.requestFocus();
-                    },
+                  : () => setState(() => _history = !_history),
+              onClear: chat.entries.isEmpty ? null : _clear,
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scroll,
-                padding: const EdgeInsets.all(DsSpace.lg),
-                child: chat.isEmpty
-                    ? HelperHome(
-                        screen: screen,
-                        data: service != null && consent.readsData,
-                        onRun: (function) {
-                          runHelperFunction(ref, function);
-                          _focus.requestFocus();
-                        },
-                      )
-                    : _Conversation(
-                        chat: chat,
-                        lastQuestion: _lastQuestion,
-                        onAsk: _ask,
-                      ),
-              ),
-            ),
-            if (error != null && !chat.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
-                child: _Questions(
-                  questions: [
-                    (
-                      id: 'error',
-                      label: 'Пояснити помилку',
-                      question: explainError(error.message),
+            if (asks)
+              Expanded(
+                child: _Consent(
+                  service: service,
+                  waiting: chat.waiting != null,
+                  onAllow: (consent) {
+                    unawaited(
+                      ref.read(helperChatProvider.notifier).begin(consent),
+                    );
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _focus.requestFocus();
+                    });
+                  },
+                ),
+              )
+            else if (_history)
+              Expanded(child: HelperTalks(onOpen: _openTalk))
+            else ...[
+              Expanded(
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.all(DsSpace.lg),
+                      sliver: chat.isEmpty
+                          // As high as the window, so what it can do is by the
+                          // field.
+                          ? SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: HelperHome(
+                                screen: screen,
+                                data: service != null && consent.readsData,
+                                onRun: (function) {
+                                  runHelperFunction(ref, function);
+                                  _focus.requestFocus();
+                                },
+                              ),
+                            )
+                          : SliverToBoxAdapter(
+                              child: HelperMessages(
+                                chat: chat,
+                                lastQuestion: _lastQuestion,
+                                onAsk: _ask,
+                              ),
+                            ),
                     ),
                   ],
-                  onAsk: _ask,
                 ),
               ),
-            // Before the rest of the panel, which the dock gives the order 0: the
-            // keyboard comes here when the panel opens.
-            FocusTraversalOrder(
-              order: const NumericFocusOrder(-1),
-              child: _composer(chat),
-            ),
-            _Footer(service: service, consent: consent),
+              if (error != null && !chat.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+                  child: HelperQuestions(
+                    questions: [
+                      (
+                        id: 'error',
+                        label: 'Пояснити помилку',
+                        question: explainError(error.message),
+                      ),
+                    ],
+                    onAsk: _ask,
+                  ),
+                ),
+              // Before the rest of the window, which the dock gives the order 0:
+              // the keyboard comes here when it opens.
+              FocusTraversalOrder(
+                order: const NumericFocusOrder(-1),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    DsSpace.lg,
+                    DsSpace.md,
+                    DsSpace.lg,
+                    DsSpace.xs,
+                  ),
+                  child: HelperComposer(
+                    controller: _question,
+                    focusNode: _focus,
+                    onListens: (listens) => setState(() => _listens = listens),
+                  ),
+                ),
+              ),
+              _Footer(service: service, consent: consent),
+            ],
           ],
         );
       },
@@ -214,314 +267,37 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
 
   AvatarMood _mood(HelperChatState chat, {required bool refused}) {
     if (chat.thinking) return AvatarMood.thinking;
-    if (_focus.hasFocus && _question.text.isNotEmpty) {
+    if (_listens || (_focus.hasFocus && _question.text.isNotEmpty)) {
       return AvatarMood.listening;
     }
     if (refused) return AvatarMood.concerned;
     return switch (chat.last) {
-      ChatFailure() => AvatarMood.concerned,
-      ChatAnswer() => AvatarMood.pleased,
+      ChatFailure(:final offline) =>
+        offline ? AvatarMood.away : AvatarMood.concerned,
+      ChatAnswer(:final asksBack) =>
+        asksBack ? AvatarMood.unsure : AvatarMood.pleased,
       ChatQuestion() || null => AvatarMood.calm,
     };
   }
 
-  static String _words(HelperChatState chat, {required bool refused}) {
+  String _words(
+    HelperChatState chat,
+    ScreenContext screen, {
+    required bool refused,
+  }) {
     if (chat.thinking) return chat.steps.lastOrNull ?? 'Думаю над відповіддю';
+    if (_listens) return 'Слухаю';
     if (refused) return 'Бачу помилку на екрані. Пояснити її?';
     return switch (chat.last) {
       ChatFailure() => 'Відповіді немає',
-      ChatAnswer() => 'Відповідь готова',
-      ChatQuestion() => 'Чим допомогти?',
-      null => '${helperGreeting(DateTime.now())} Чим допомогти?',
+      ChatAnswer(:final asksBack) =>
+        asksBack ? 'Уточніть, будь ласка' : 'Відповідь готова',
+      ChatQuestion() || null => switch (screen.object?.title) {
+        final title? => 'Бачу: $title',
+        null => 'Відповідаю про програму й облік',
+      },
     };
   }
-
-  Widget _composer(HelperChatState chat) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      DsSpace.lg,
-      DsSpace.md,
-      DsSpace.lg,
-      DsSpace.xs,
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: DsMessageField(
-            key: const Key('helper-question'),
-            id: 'helper_question',
-            controller: _question,
-            focusNode: _focus,
-            autofocus: true,
-            hint: 'Запитайте про програму чи облік',
-            longest: HelperChat.longestQuestion,
-            onSend: _send,
-          ),
-        ),
-        const SizedBox(width: DsSpace.xs),
-        if (chat.thinking)
-          ToolbarIconButton(
-            key: const Key('helper-stop'),
-            icon: DsIcons.square,
-            tooltip: 'Зупинити відповідь',
-            onPressed: ref.read(helperChatProvider.notifier).stop,
-          )
-        else
-          ToolbarIconButton(
-            key: const Key('helper-send'),
-            icon: DsIcons.send,
-            tooltip: AppCommands.withKey(
-              context,
-              'Запитати',
-              const SingleActivator(LogicalKeyboardKey.enter),
-            ),
-            onPressed: _question.text.trim().isEmpty ? null : _send,
-          ),
-      ],
-    ),
-  );
-}
-
-/// The avatar and what it says of itself. The words are read aloud when they
-/// change.
-class _Stage extends StatelessWidget {
-  const _Stage({
-    required this.mood,
-    required this.words,
-    required this.large,
-    this.about,
-    this.onClear,
-  });
-
-  final AvatarMood mood;
-  final String words;
-
-  /// The object on the screen the questions are about.
-  final String? about;
-
-  /// Nothing is said yet: the avatar has the room and says hello.
-  final bool large;
-  final VoidCallback? onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final clear = onClear;
-    final about = this.about;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        DsSpace.lg,
-        DsSpace.lg,
-        DsSpace.xs,
-        DsSpace.xs,
-      ),
-      child: Row(
-        children: [
-          TweenAnimationBuilder(
-            tween: Tween<double>(
-              end: large ? HelperAvatar.large : HelperAvatar.small,
-            ),
-            duration: DsMotion.of(context, DsDuration.avatarMood),
-            curve: DsMotion.standard,
-            builder: (context, size, _) =>
-                HelperAvatar(size: size, mood: mood, greets: large),
-          ),
-          const SizedBox(width: DsSpace.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    words,
-                    key: const Key('helper-words'),
-                    style: DsText.strong(context),
-                  ),
-                ),
-                if (about != null)
-                  Text(
-                    'Перед вами: $about',
-                    style: DsText.captionMuted(context),
-                  ),
-              ],
-            ),
-          ),
-          if (clear != null)
-            ToolbarIconButton(
-              key: const Key('helper-clear'),
-              icon: DsIcons.add,
-              tooltip: 'Нова розмова',
-              onPressed: clear,
-            ),
-          // On a phone the helper is not at the edge of the page.
-          if (!CompactWindow.of(context)) const _Habits(),
-        ],
-      ),
-    );
-  }
-}
-
-/// The menu of the helper: whether it is at the edge of the page and speaks
-/// first.
-class _Habits extends ConsumerWidget {
-  const _Habits();
-
-  void _menu(BuildContext context, WidgetRef ref) {
-    final button = context.findRenderObject()! as RenderBox;
-    final habits = ref.read(helperHabitsProvider);
-    final change = ref.read(helperHabitsProvider.notifier);
-    unawaited(
-      showEntryMenu(
-        context,
-        position: button.localToGlobal(button.size.bottomLeft(Offset.zero)),
-        entries: [
-          ActionMenuEntry(
-            id: 'helper_habit_edge',
-            label: habits.hidden
-                ? 'Показувати біля краю сторінки'
-                : 'Не показувати біля краю сторінки',
-            icon: habits.hidden ? DsIcons.show : DsIcons.hide,
-            onPressed: () => change.hide(hidden: !habits.hidden),
-          ),
-          if (!habits.hidden)
-            ActionMenuEntry(
-              id: 'helper_habit_first',
-              label: habits.silent
-                  ? 'Підказувати першим'
-                  : 'Не підказувати першим',
-              icon: habits.silent ? DsIcons.idea : DsIcons.pause,
-              onPressed: () => change.silence(silent: !habits.silent),
-            ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Builder(
-    builder: (context) => ToolbarIconButton(
-      key: const Key('helper-habits'),
-      icon: DsIcons.moreVertical,
-      tooltip: 'Поведінка помічника',
-      onPressed: () => _menu(context, ref),
-    ),
-  );
-}
-
-/// Questions to ask with one press: what the person may want next.
-class _Questions extends StatelessWidget {
-  const _Questions({required this.questions, required this.onAsk});
-
-  /// Each question under the name of its button.
-  final List<({String id, String label, String question})> questions;
-  final ValueChanged<String> onAsk;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: DsSpace.md,
-    runSpacing: DsSpace.md,
-    children: [
-      for (final q in questions)
-        keyedAction(
-          ActionChip(
-            key: Key('helper-${q.id}'),
-            // A question of the model may be longer than the panel is wide.
-            label: Text(q.label, maxLines: 3, softWrap: true),
-            onPressed: () => onAsk(q.question),
-          ),
-        ),
-    ],
-  );
-}
-
-class _Conversation extends ConsumerWidget {
-  const _Conversation({
-    required this.chat,
-    required this.lastQuestion,
-    required this.onAsk,
-  });
-
-  final HelperChatState chat;
-  final GlobalKey lastQuestion;
-  final ValueChanged<String> onAsk;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final last = chat.entries.lastIndexWhere((e) => e is ChatQuestion);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, entry) in chat.entries.indexed) ...[
-          if (i > 0) const SizedBox(height: DsSpace.lg),
-          KeyedSubtree(
-            key: i == last ? lastQuestion : ValueKey(i),
-            child: switch (entry) {
-              ChatQuestion() => _Question(entry.text),
-              ChatAnswer() => HelperAnswer(entry),
-              ChatFailure() => NoticeBanner(
-                key: const Key('helper-failure'),
-                tone: StatusTone.warning,
-                text: entry.text,
-                actions: [
-                  if (entry.canRetry && i == chat.entries.length - 1)
-                    keyedAction(
-                      TextButton(
-                        key: const Key('helper-retry'),
-                        onPressed: () => unawaited(
-                          ref.read(helperChatProvider.notifier).retry(),
-                        ),
-                        child: const Text('Повторити'),
-                      ),
-                    ),
-                ],
-              ),
-            },
-          ),
-        ],
-        if (chat.last case ChatAnswer(:final next)
-            when next.isNotEmpty && !chat.thinking) ...[
-          const SizedBox(height: DsSpace.md),
-          _Questions(
-            questions: [
-              for (final (i, q) in next.indexed)
-                (id: 'next-$i', label: q, question: q),
-            ],
-            onAsk: onAsk,
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// What the person asked: to the right, on the surface of a field.
-class _Question extends StatelessWidget {
-  const _Question(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerRight,
-    child: Padding(
-      padding: const EdgeInsets.only(left: DsSpace.xxl),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(
-            DsShape.of(context).radiusControl,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: DsSpace.lg,
-            vertical: DsSpace.md,
-          ),
-          child: SelectableText(text, semanticsLabel: text),
-        ),
-      ),
-    ),
-  );
 }
 
 /// What the helper may read, and what to keep in mind of its answers.
@@ -601,8 +377,8 @@ class _ConsentState extends State<_Consent> {
           const SizedBox(height: DsSpace.md),
           Text(
             'Відповіді складає мовна модель ${widget.service.model}. Для цього '
-            'ваші запитання й вид відкритого екрана йдуть до зовнішнього '
-            'сервісу $provider.',
+            'ваші запитання, додані до них файли й вид відкритого екрана йдуть '
+            'до зовнішнього сервісу $provider.',
           ),
           const SizedBox(height: DsSpace.lg),
           DsCheckboxField.inline(
@@ -617,7 +393,7 @@ class _ConsentState extends State<_Consent> {
             'довідники з вашими правами. Прочитане теж іде до $provider. '
             'Змінити в базі він нічого не може: документ за вашим описом '
             'відкривається незаписаною формою. Дозвіл можна забрати будь-коли '
-            'внизу цієї панелі.',
+            'внизу цього вікна.',
             style: DsText.captionMuted(context),
           ),
           const SizedBox(height: DsSpace.lg),
