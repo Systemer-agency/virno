@@ -78,8 +78,10 @@ class DocumentPanelsHarness extends Harness {
       byKey(EntryMenuButtonHarness.kind, const Key('related-based-on'));
 
   /// «Згорнути / Розгорнути панель».
-  Future<void> toggle() =>
-      byKey(ToolbarIconButtonHarness.kind, const Key('postings-toggle')).tap();
+  Future<void> toggle() => toggleButton.tap();
+
+  ToolbarIconButtonHarness get toggleButton =>
+      byKey(ToolbarIconButtonHarness.kind, const Key('postings-toggle'));
 
   // ---- states, total, drill-down -------------------------------------
 

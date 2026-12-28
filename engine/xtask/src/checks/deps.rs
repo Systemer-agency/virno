@@ -152,6 +152,9 @@ fn allowed(name: &str) -> Result<Option<&'static [&'static str]>, String> {
         ],
         // `ledgerd mcp` is a client of the API of a running ledgerd over HTTP.
         "mcp-stdio" => &["server", "channel-mcp"],
+        // The helper of the program: an extension of the server (`server::extension`). It reaches
+        // the program through the server alone; its tests read the API of the open build.
+        "helper" => &["engine", "server", "edition-community"],
         // The channel contract.
         "channel" => &[],
         // MCP wire types shared with the assistant service: a leaf.

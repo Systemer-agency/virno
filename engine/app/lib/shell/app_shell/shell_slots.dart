@@ -1,7 +1,8 @@
 // The shell's slots: a side panel at the right edge of the window
 // (`shell.dock`), an action on the top bar (`shell.topBarAction`), a strip
-// above the top bar (`shell.banner`) and a step to run before the user leaves
-// the session from the menu (`shell.leave`). Any client module may add to them;
+// above the top bar (`shell.banner`), a thing that floats over the page
+// (`shell.corner`) and a step to run before the user leaves the session from
+// the menu (`shell.leave`). Any client module may add to them;
 // with nothing added, the shell draws nothing for them and they take no space.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -225,6 +226,20 @@ final class ShellBanner {
   final WidgetBuilder build;
 }
 
+/// What a module keeps over the page beside the side menu, whichever page is
+/// open (a character that offers help). [build] gets the whole area of the page
+/// and draws at its edge; only what it draws takes the mouse, the rest of the
+/// area is the page's. It lies under the dialogs and under the buttons of a
+/// panel, comes after the page in the Tab order, and is not there on a phone,
+/// where every pixel is the page's, or before a base has an organization. Its
+/// [id] is unique among the corners.
+final class ShellCorner {
+  const ShellCorner({required this.id, required this.build});
+
+  final String id;
+  final WidgetBuilder build;
+}
+
 /// What a module does when the user leaves the session from the menu: «Вийти»
 /// in the user menu or «Вийти й обрати іншу базу» ([beforeLeaving]). [before]
 /// runs first and leaving waits for it (for example, a module window with the
@@ -262,14 +277,23 @@ const shellTopBarAction = Slot<TopBarAction>('shell.topBarAction');
 /// The module strips above the top bar.
 const shellBanner = Slot<ShellBanner>('shell.banner');
 
+/// What the modules keep over the page.
+const shellCorner = Slot<ShellCorner>('shell.corner');
+
 /// The additions of the modules to the shell, checked: what the shell
 /// draws, in the order of the modules.
 final class ShellContributions {
-  const ShellContributions._(this.docks, this.actions, this.banners);
+  const ShellContributions._(
+    this.docks,
+    this.actions,
+    this.banners,
+    this.corners,
+  );
 
   final List<ShellDock> docks;
   final List<TopBarAction> actions;
   final List<ShellBanner> banners;
+  final List<ShellCorner> corners;
 
   static final _id = RegExp(r'^[a-z][a-z0-9_]*$');
 
@@ -278,7 +302,7 @@ final class ShellContributions {
   /// (`startOverrides`):
   ///
   /// * an id that does not match its pattern, or two docks (two actions, two
-  ///   strips) with the same id;
+  ///   strips, two corners) with the same id;
   /// * an action that opens a dock no module adds;
   /// * a key other than Ctrl+Shift+…: Ctrl with a single letter belongs to the
   ///   browser or a text field, Alt+letter is a button mnemonic, Ctrl+Alt is
@@ -291,6 +315,7 @@ final class ShellContributions {
     final docks = modules.of(shellDock);
     final actions = modules.of(shellTopBarAction);
     final banners = modules.of(shellBanner);
+    final corners = modules.of(shellCorner);
     final bannerIds = <String>{};
     for (final b in banners) {
       if (!_id.hasMatch(b.id)) {
@@ -300,6 +325,17 @@ final class ShellContributions {
       }
       if (!bannerIds.add(b.id)) {
         throw StateError('shell.banner: two strips with the id «${b.id}»');
+      }
+    }
+    final cornerIds = <String>{};
+    for (final c in corners) {
+      if (!_id.hasMatch(c.id)) {
+        throw StateError(
+          'shell.corner: the id «${c.id}» is not [a-z][a-z0-9_]*',
+        );
+      }
+      if (!cornerIds.add(c.id)) {
+        throw StateError('shell.corner: two corners with the id «${c.id}»');
       }
     }
     final dockIds = <String>{};
@@ -373,6 +409,7 @@ final class ShellContributions {
       List.unmodifiable(docks),
       List.unmodifiable(actions),
       List.unmodifiable(banners),
+      List.unmodifiable(corners),
     );
   }
 

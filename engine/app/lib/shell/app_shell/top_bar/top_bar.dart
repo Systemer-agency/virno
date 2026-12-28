@@ -35,8 +35,9 @@ import '../shell_slots.dart';
 /// keeps «☰» ([onOpenMenu]), the working period, the status, search, the module
 /// dock buttons, the bug report and `⋮`; the organization, «‹ ›», the database
 /// and the other module actions are items of `⋮`. In a window that is not a
-/// phone, a bar narrower than [roomyWidth] (600–636 px beside the icon panel)
-/// also moves the database into `⋮`. The keys are the same at any width.
+/// phone, a bar narrower than [roomyWidth] (600–676 px beside the icon panel)
+/// also moves the database into `⋮`, and the narrowest one (up to 640 px) the
+/// «‹ ›» of the period. The keys are the same at any width.
 ///
 /// **A dock button is always on the bar** ([TopBarAction.openDock]; the
 /// assistant button is always visible): at any width, with the face the module
@@ -75,18 +76,23 @@ class TopBar extends ConsumerWidget {
   static const double labelledWidth = 1000;
 
   /// The width that «☰» takes beside the strip of icons.
-  static const double menuWidth = 44;
+  static const double menuWidth = 38;
 
   /// The width that one module action takes on the bar.
-  static const double actionWidth = 40;
+  static const double actionWidth = 34;
 
-  /// Below this bar width (plus [actionWidth] for every module action), the bar
-  /// of a window that is not a phone moves the database into `⋮`, as a phone
-  /// does. Otherwise, in a 600–640 px window with the icon panel beside the
-  /// page, the narrow bar overflows by up to 41 px and the organization
-  /// selector shrinks to nothing. Measured with the test font: the organization
-  /// keeps its name beside the database from 545 px.
-  static const double roomyWidth = 560;
+  /// Below this bar width (plus [actionWidth] for every module action and
+  /// [menuWidth] for «☰»), the bar of a window that is not a phone moves the
+  /// database into `⋮`, as a phone does. Otherwise, in a 600–640 px window with
+  /// the icon panel beside the page, the narrow bar overflows and the
+  /// organization selector shrinks to nothing. Measured with the test font: the
+  /// organization keeps its name beside the database from 524 px, with the
+  /// buttons side by side ([gaps]).
+  static const double roomyWidth = 530;
+
+  /// The room between the buttons of the bar: one narrower than [roomyWidth]
+  /// and these gaps gives it to the name of the organization.
+  static const double gaps = 16;
 
   /// The side of an icon button of a narrow bar: smaller than a button of a
   /// page, so the organization keeps its name beside the period.
@@ -155,7 +161,12 @@ class TopBar extends ConsumerWidget {
     final tight = phone || room < roomyWidth + extra;
     // «☰» of the narrowest window with the strip of icons takes the room of the
     // arrows of the period, so the organization keeps its name.
-    final cramped = !phone && menuBeside && room < roomyWidth;
+    final cramped =
+        !phone &&
+        menuBeside &&
+        room < roomyWidth + actions.length * actionWidth;
+    final dense = !phone && room < roomyWidth + gaps + extra;
+    final gap = dense ? 0.0 : DsSpace.xs;
     void help() =>
         onHelp == null ? context.go(AppRoutes.helpRoot) : onHelp!.call();
     return ColoredBox(
@@ -179,11 +190,11 @@ class TopBar extends ConsumerWidget {
                         color: ink,
                         onPressed: open,
                       ),
-                      const SizedBox(width: 4),
+                      SizedBox(width: gap),
                     ],
                     if (!tight) ...[
                       BaseButton(iconOnly: narrow),
-                      const SizedBox(width: 4),
+                      SizedBox(width: gap),
                     ],
                     // This part gets all the free width, so the buttons after it stay at
                     // the right edge at any window width. With a loose `Flexible` next to
@@ -194,7 +205,7 @@ class TopBar extends ConsumerWidget {
                         children: [
                           if (!phone) ...[
                             const Flexible(child: OrganizationSelector()),
-                            const SizedBox(width: 12),
+                            SizedBox(width: dense ? DsSpace.xs : DsSpace.lg),
                           ],
                           if (hasPeriod)
                             phone
@@ -222,7 +233,7 @@ class TopBar extends ConsumerWidget {
                       )
                     else
                       SearchButton(onPressed: onOpenPalette),
-                    const SizedBox(width: 4),
+                    SizedBox(width: gap),
                     for (final action in actions)
                       if (action.dock != null)
                         DockButton(action: action, color: ink)
@@ -259,6 +270,7 @@ class TopBar extends ConsumerWidget {
                     ),
                     AppMenuButton(
                       phone: phone,
+                      dense: narrow && !phone,
                       color: ink,
                       holdsBase: tight,
                       holdsMonths: cramped,
@@ -275,6 +287,7 @@ class TopBar extends ConsumerWidget {
                 ),
               ),
             ),
+            compact: narrow,
           ),
         ),
       ),

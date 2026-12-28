@@ -23,6 +23,8 @@ path = "src/bin/virno-hosted.rs"
 [dependencies]
 edition-community = { path = "../../edition" }
 server = { workspace = true }
+# the helper of the program: `virno-hosted` has the extensions of `ledgerd`
+helper = { workspace = true }
 engine = { workspace = true }
 kernel = { workspace = true }
 axum = { workspace = true }

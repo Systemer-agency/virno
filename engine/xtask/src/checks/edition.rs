@@ -347,6 +347,13 @@ pub const MENTIONS: &[(&str, &str, &str, &str)] = &[
         "`{\"name\": \"report-builder\", \"manifest_path\": \"/r/ee/crates/report-builder/Cargo.toml\",`",
         "the reader of the workspaces of the tools of development: the members of the private workspace next to ce/ and their folders (CE-WS), where the repository has them",
     ),
+    (
+        "ce/hosting/helper/src/reply.rs",
+        "bc4b7a093f438a3c",
+        "`pub const MODEL_ROLE: &str = \"assistant\";`",
+        "the name of the model in the messages of the protocol of chat completions, which the \
+         helper of the program sends to a provider: a word of that protocol and no path",
+    ),
 ];
 
 /// The paths of `ce/` that leave their crate on purpose: `(file, the target relative to the

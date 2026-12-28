@@ -1,0 +1,27 @@
+[package]
+name = "helper"
+description = "The server part of the helper: an extension of ledgerd that asks a language model with the key of the server and never touches a database."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+server = { workspace = true }
+engine = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+http = { workspace = true }
+ureq = { workspace = true }
+# `engine::input!` expands to it
+livr = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+# the program the helper answers in: the prompt is made of its description
+edition-community = { path = "../../edition" }
+
+[lints]
+workspace = true

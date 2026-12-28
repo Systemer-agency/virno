@@ -128,6 +128,29 @@ void main() {
     );
   });
 
+  test('the corners keep their order; a bad id or two with one id stop the '
+      'start', () {
+    ShellCorner corner(String id) =>
+        ShellCorner(id: id, build: (_) => const SizedBox.shrink());
+    final shell = _of([
+      shellCorner.add(corner('first')),
+      shellCorner.add(corner('second')),
+    ]);
+    expect(
+      [for (final c in shell.corners) c.id],
+      [for (final c in _of([]).corners) c.id, 'first', 'second'],
+    );
+    for (final bad in [
+      ['Bad-Id'],
+      ['a', 'a'],
+    ]) {
+      expect(
+        () => _of([for (final id in bad) shellCorner.add(corner(id))]),
+        throwsA(isA<StateError>()),
+      );
+    }
+  });
+
   group('a key the program or the browser takes', () {
     for (final (name, key) in [
       ('Ctrl+Shift+D — the postings panel', _key(LogicalKeyboardKey.keyD)),
@@ -228,7 +251,8 @@ void main() {
           ),
         ),
       ]);
-      expect(c.docks.single.keys, hasLength(1));
+      final dock = c.docks.singleWhere((d) => d.id == 'test_panel');
+      expect(dock.keys, hasLength(1));
     });
 
     test('Alt+Shift+T, I, A of Chrome and Alt+Shift+D of a form are taken', () {

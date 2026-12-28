@@ -29,6 +29,7 @@
 #[path = "../../../engine/crates/server/tests/it/app_client.rs"]
 mod app_client;
 mod fresh_base_norms;
+mod helper_reply;
 mod old_bases;
 mod schema;
 mod seed_demo;

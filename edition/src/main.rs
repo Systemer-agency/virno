@@ -1,7 +1,10 @@
 //! The `ledgerd` binary of the Community edition. It calls the server's only entry point
 //! ([`server::cli::run`]) with the composition of this build, that is, the edition
 //! ([`edition_community::EDITION`]) without the modules listed in the build variable
-//! `OBLIK_MODULES_OFF`. Another edition's binary is these same lines with its own composition.
+//! `OBLIK_MODULES_OFF`, plus the helper of the program (`hosting/helper`), which stays off
+//! until the server is given a provider of a language model. An extension added here is added to the
+//! `ledgerd` of the server image too (`hosting/billing/src/access.rs`). Another edition's binary is
+//! these same lines with its own composition.
 #![forbid(unsafe_code)]
 
 use std::process::ExitCode;
@@ -31,6 +34,8 @@ const MODULES_OFF: &str = match option_env!("OBLIK_MODULES_OFF") {
 
 fn main() -> ExitCode {
     server::cli::run(
-        server::Composition::of(&edition_community::EDITION).without_listed(MODULES_OFF),
+        server::Composition::of(&edition_community::EDITION)
+            .without_listed(MODULES_OFF)
+            .with_extension(&helper::Extension),
     )
 }

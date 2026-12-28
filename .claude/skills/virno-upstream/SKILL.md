@@ -52,6 +52,7 @@ git merge --no-ff upstream/main
 - свої значки `DsIcons`: лінія й «світло» під нею (малює `engine/app/tool/ui_icons.py`);
 - вхід на відкритому сервері, «Нещодавні бази», посилання для входу в базу, керування базами;
 - демо (`hosting/demo`), оплата (`hosting/billing`) і сайт (`site/`);
+- помічник: сервер — `hosting/helper`, клієнт — `engine/app/lib/features/helper`;
 - копії поза сервером, `deploy/`, workflow.
 
 Файли, змінені з обох боків, переглянути **всі**, навіть злиті без конфлікту:

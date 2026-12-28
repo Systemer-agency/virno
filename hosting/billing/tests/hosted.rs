@@ -33,6 +33,10 @@ impl Drop for Program {
 
 impl Program {
     fn start() -> Program {
+        Program::start_with(&[])
+    }
+
+    fn start_with(vars: &[(&str, &str)]) -> Program {
         let dir = tempfile::tempdir().unwrap();
         let port = std::net::TcpListener::bind("127.0.0.1:0")
             .unwrap()
@@ -45,6 +49,7 @@ impl Program {
             .args(["--addr", &format!("127.0.0.1:{port}")])
             .env("OBLIK_SERVER_ADMIN_PASSWORD", ADMIN)
             .env(FILE, dir.path().join("access.json"))
+            .envs(vars.iter().copied())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn()
@@ -154,4 +159,27 @@ fn a_closed_database_answers_why_and_opens_again() {
     p.until(&token, false);
     let v = p.call(Some(&token), "auth.logout", json!({}));
     assert!(v["result"].is_object(), "a person can leave: {v}");
+}
+
+/// `virno-hosted` stands in the image in the place of `ledgerd`, so it has every extension of it.
+#[test]
+fn the_helper_works_here_as_in_ledgerd_but_not_in_a_closed_database() {
+    // nobody answers there: no call of this test reaches the provider
+    let p = Program::start_with(&[
+        ("VIRNO_HELPER_URL", "http://127.0.0.1:9/v1"),
+        ("VIRNO_HELPER_MODEL", "example-model"),
+    ]);
+    let (one, token) = p.base("ТОВ «Приклад»");
+    let status = p.call(Some(&token), "auth.status.get", json!({}));
+    assert_eq!(
+        status["result"]["extensions"]["helper"],
+        json!({"provider": "127.0.0.1", "model": "example-model"}),
+        "{status}"
+    );
+
+    p.close(&[&one]);
+    p.until(&token, false);
+    let question = json!({"messages": [{"role": "USER", "text": "Що це?"}]});
+    let refused = p.call(Some(&token), "helper.reply", question);
+    assert_eq!(refused["error"]["message"], CLOSED, "{refused}");
 }

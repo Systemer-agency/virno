@@ -129,6 +129,11 @@ const inlineEnums = <String, InlineEnum>{
     at: 'param help.page.list part',
     also: ['param help.search part'],
   ),
+  'HelperRole': (
+    what: 'Who speaks in a message of the conversation with the helper.',
+    at: 'param helper.reply messages [].role',
+    also: [],
+  ),
   'MigrationUpdate': (
     what: 'What an import does with the fields of an existing card.',
     at: 'param migration.import options update',

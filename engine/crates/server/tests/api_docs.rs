@@ -51,8 +51,14 @@ use serde_json::{Value, json};
 /// of `ledgerd` set and reset them.
 const MAX_MISSING: usize = 1;
 
+/// What `ledgerd` is built of (`edition/src/main.rs`): `engine/docs/api` describes its
+/// `rpc.discover`, with the methods of its extension.
+fn open_build() -> server::Composition {
+    server::Composition::of(&edition_community::EDITION).with_extension(&helper::Extension)
+}
+
 fn app() -> engine::App {
-    app_of(&server::Composition::of(&edition_community::EDITION))
+    app_of(&open_build())
 }
 
 /// Builds the application of a composition, with today set to the date of the snapshots.
@@ -345,11 +351,11 @@ fn every_result_is_typed() {
 }
 
 /// The minimal document of `rpc-kit` (for a service without its own generator) says part of what
-/// the generator of the program says about a method: for every method of both registries, its
-/// method object is a subset of the published one. Two places are compared by meaning, not byte for
-/// byte: the errors (the kit names them by code, the program by its catalogue, and adds 1008 for a
-/// method of the books) and a param whose body the program describes with its own envelope (`doc`,
-/// `item`, `params`; `x-bodyRef`).
+/// the generator of the program says about a method: for every method of both registries and of the
+/// extensions of the server, its method object is a subset of the published one. Two places are
+/// compared by meaning, not byte for byte: the errors (the kit names them by code, the program by
+/// its catalogue, and adds 1008 for a method of the books) and a param whose body the program
+/// describes with its own envelope (`doc`, `item`, `params`; `x-bodyRef`).
 #[test]
 fn the_method_objects_of_the_kit_are_parts_of_the_published_ones() {
     let app = app();
@@ -385,6 +391,12 @@ fn the_method_objects_of_the_kit_are_parts_of_the_published_ones() {
         .map(|m| rpc_kit::openrpc::method_object(m.info(), inputs))
         .chain(
             server::usecases::methods().map(|m| rpc_kit::openrpc::method_object(m.info(), inputs)),
+        )
+        .chain(
+            open_build()
+                .extension_methods()
+                .into_iter()
+                .map(|m| rpc_kit::openrpc::method_object(m.info(), inputs)),
         );
     let mut checked = 0;
     for kit in infos {
@@ -1114,10 +1126,7 @@ fn code_files(dir: &Path, out: &mut Vec<PathBuf>) {
 fn discovery_fits_the_budgets() {
     let edition = server::Composition::of(&edition_community::EDITION)
         .with_module("mod-template", &mod_template::TemplateModule);
-    for (name, composition) in [
-        ("open", server::Composition::of(&edition_community::EDITION)),
-        ("open + mod-template", edition),
-    ] {
+    for (name, composition) in [("open", open_build()), ("open + mod-template", edition)] {
         eprintln!("the composition: {name}");
         fits_the_budgets(&app_of(&composition));
     }

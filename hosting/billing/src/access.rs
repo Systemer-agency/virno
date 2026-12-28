@@ -85,9 +85,12 @@ impl ServerExtension for Extension {
     }
 }
 
-/// The composition of `virno-hosted`: the Community edition and this extension.
+/// The composition of `virno-hosted`: that of `ledgerd` (`edition/src/main.rs`: the Community
+/// edition and the helper) and this extension.
 pub fn composition() -> server::Composition {
-    server::Composition::of(&edition_community::EDITION).with_extension(&Extension)
+    server::Composition::of(&edition_community::EDITION)
+        .with_extension(&helper::Extension)
+        .with_extension(&Extension)
 }
 
 /// The started extension: the list as it was read last.

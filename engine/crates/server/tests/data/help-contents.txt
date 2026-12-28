@@ -4,6 +4,7 @@
 about	Про тестову версію
 platform	Платформа і рушій
 mobile	Телефон і планшет
+helper	Помічник
 main	Головне
 accounting-policy	Облікова політика і наказ про неї
 migration	Перенесення даних з BAS/1С

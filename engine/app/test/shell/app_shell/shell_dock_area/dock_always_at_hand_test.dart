@@ -316,6 +316,33 @@ void main() {
       expect(docks.openDock, isNull);
     });
 
+    // The button is outside the dialog: with the focus on it the dialog would
+    // take the focus back onto nothing, and one Tab would be lost on every
+    // round.
+    testWidgets('Tab goes round inside the dialog and never to the button', (
+      tester,
+    ) async {
+      for (final window in [_phone, const Size(1280, 700)]) {
+        final app = await _pump(
+          tester,
+          window: window,
+          extra: [shellTopBarAction.add(_dialogAction)],
+        );
+        await app.shell.keys.ctrlShift(LogicalKeyboardKey.f12);
+        expect(app.shell.dialogTopBarAction('test_panel').exists, isTrue);
+        final dialog = app.screen.first(AppDialogHarness.kind);
+        for (var i = 0; i < 8; i++) {
+          await app.screen.keys.tab();
+          expect(
+            dialog.hasFocus,
+            isTrue,
+            reason: 'Tab ${i + 1}: ${app.screen.focusedDescription}',
+          );
+        }
+        await app.screen.keys.escape();
+      }
+    });
+
     testWidgets('the key of the dock in a dialog opens the panel over it; '
         'pressed there, closes it; Esc closes it too', (tester) async {
       final app = await _pump(
