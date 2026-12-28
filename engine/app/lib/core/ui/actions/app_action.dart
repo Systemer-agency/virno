@@ -19,9 +19,9 @@ class AppAction {
     this.disabledReason,
     this.hint,
     this.primary = false,
+    this.quiet = false,
     this.destructive = false,
     this.confirm,
-    this.keyInLabel = true,
     this.menu = const [],
     this.buttonLabel,
   });
@@ -40,7 +40,6 @@ class AppAction {
     SingleActivator? shortcut,
     IconData? icon,
     bool primary = false,
-    bool keyInLabel = true,
     required Future<String?> Function() run,
   }) => AppAction(
     id: meta.id,
@@ -54,14 +53,13 @@ class AppAction {
     primary: primary,
     destructive: meta.destructive,
     confirm: confirm ?? meta.confirm,
-    keyInLabel: keyInLabel,
   );
 
   /// Stable id: the button's key `action-<id>`, its semantics
   /// `action:<id>`.
   final String id;
 
-  /// «Створити» without the key: the button adds «(Ins)».
+  /// «Створити» without the key: the tooltip of the button adds «(Ins)».
   final String label;
 
   /// Does the work; returns the text of a snack bar or `null`.
@@ -87,16 +85,19 @@ class AppAction {
   /// `OutlinedButton`.
   final bool primary;
 
+  /// A main action that is not the next step now: «Провести» of a posted
+  /// document with no changes, the import beside the step of the period. It
+  /// keeps its place and keys (a phone keeps it a button) and is not filled, so
+  /// that the one filled button of a screen always says what to do.
+  final bool quiet;
+
+  /// Whether the button of the action is filled.
+  bool get filled => primary && !quiet;
+
   /// Whether it removes or cancels something (drawn as a `DangerButton`). Such
   /// an action asks first: with [confirm] using the question of the core,
   /// otherwise in its own `run` (a dialog where the database name is typed).
   final bool destructive;
-
-  /// Whether the button shows the key in its label («Записати (Ctrl+S)»).
-  /// `false` shows it only in the tooltip, for a long key on a button that
-  /// would not fit with it. A button with a [menu] shows it in its tooltip
-  /// regardless; an entry of «⋮» or of such a menu always shows it.
-  final bool keyInLabel;
 
   /// The ids of the host's other actions in the «▾» menu of this action's
   /// button. The button is then a `SplitButton`: its main part runs this action

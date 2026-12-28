@@ -18,6 +18,7 @@ import '../../../core/rpc/rpc_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/actions/action_buttons/action_buttons.dart';
 import '../../../core/ui/actions/action_host/action_host.dart';
+import '../../../core/ui/actions/action_menu/action_menu.dart';
 import '../../../core/ui/actions/app_action.dart';
 import '../../../core/ui/actions/app_commands.dart';
 import '../../../core/ui/app_dialog/app_dialog.dart';
@@ -335,10 +336,22 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
     if (mounted) _refresh();
   }
 
-  /// The registry commands for the selected invoice [current].
+  /// The one filled button, by the state of the period: send what is not sent
+  /// (through M.E.Doc, its ZIP), form the invoices of a period that has none,
+  /// or nothing. Nothing while the rows load.
+  String? _next(List<TaxInvoiceEntry> rows, {required bool loaded}) {
+    if (!loaded) return null;
+    if (rows.isEmpty) return 'generate';
+    if (!rows.any((e) => e.status.canSubmit)) return null;
+    return rows.any((e) => e.external) ? 'medocExport' : 'submitAll';
+  }
+
+  /// The registry commands for the selected invoice [current]; [next] is the
+  /// filled one ([_next]).
   List<AppAction> _actions(
     List<TaxInvoiceEntry> rows,
     TaxInvoiceEntry? current,
+    String? next,
   ) {
     const noRow = 'Оберіть податкову накладну в таблиці';
     // With `vat.erpnExternal = true` documents are registered through M.E.Doc:
@@ -358,7 +371,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
         label: 'Сформувати ПН за період',
         icon: DsIcons.magic,
         shortcut: AppCommands.create,
-        primary: true,
+        primary: next == 'generate',
         enabled: generate.isAllowed,
         disabledReason: generate.reason,
         run: _generate,
@@ -371,6 +384,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
         hint:
             'ПН і РК періоду одним ZIP для імпорту в M.E.Doc: файли за '
             'наказом № 729, кожен — у журналі подань один раз',
+        primary: next == 'medocExport',
         enabled: rows.isNotEmpty,
         disabledReason: 'За період немає податкових накладних',
         run: _exportForMedoc,
@@ -410,6 +424,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
         AppAction(
           id: 'submitAll',
           label: 'Надіслати всі неподані',
+          primary: next == 'submitAll',
           enabled: submit.isAllowed && rows.any((e) => e.status.canSubmit),
           disabledReason: submit.reason ?? 'Усі ПН періоду вже надіслано',
           run: () => _submitAll(rows),
@@ -473,8 +488,9 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
     final rows = value.value ?? const <TaxInvoiceEntry>[];
     final totals = ref.watch(erpnTotalsProvider(_key)).value;
     final today = ref.watch(businessTodayProvider);
+    final next = _next(rows, loaded: value.hasValue);
     return ActionHost(
-      actions: _actions(rows, _current(rows)),
+      actions: _actions(rows, _current(rows), next),
       child: TabOrder.fieldsFirst(
         Padding(
           padding: DsPage.body,
@@ -486,11 +502,14 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
-                  // In a phone window «Сформувати ПН за період» stays a button
-                  // and the other seven go into «⋮», because as buttons they
-                  // would take four lines of the tab; a tablet and the desktop
-                  // keep every button.
-                  const ActionFold(child: ActionButtons()),
+                  // The next step of the period and «Сформувати ПН за
+                  // період»; the commands of a row and the rest are in «⋮».
+                  ActionFold(
+                    child: ActionButtons(
+                      only: [?next, if (next != 'generate') 'generate'],
+                    ),
+                  ),
+                  const ActionMoreButton(),
                   if (!rows.any((e) => e.external))
                     SizedBox(
                       width: 170,

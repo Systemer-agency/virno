@@ -12,12 +12,13 @@ import '../app_action.dart';
 import '../app_commands.dart';
 
 /// Buttons for the actions of the nearest [ActionHost] in an [ActionBar], in
-/// the order of its list. The label includes the key («Створити (Ins)»; not in
-/// touch mode, `AppCommands.withKey`). [AppAction.primary] is a `FilledButton`,
-/// [AppAction.destructive] a `DangerButton`, the rest are `OutlinedButton`. An
-/// unavailable action is a disabled button with the reason in its tooltip, and
-/// the running one is a [BusyButton]. While an action runs, the others are
-/// disabled.
+/// the order of its list. The label says what the action does, and the tooltip
+/// its key («Створити (Ins)»; not in touch mode, `AppCommands.withKey`).
+/// [AppAction.primary] is a `FilledButton` (outlined while it is
+/// [AppAction.quiet]), [AppAction.destructive] a `DangerButton`, the rest are
+/// `OutlinedButton`. An unavailable action is a disabled button with the reason
+/// in its tooltip, and the running one is a [BusyButton]. While an action runs,
+/// the others are disabled.
 ///
 /// An action with a [AppAction.menu] is a [SplitButton] («Провести ▾»,
 /// «Записати і закрити ▾»): its main part runs it, and the arrow opens the menu
@@ -31,12 +32,13 @@ import '../app_commands.dart';
 /// keys.
 ///
 /// In an [ActionFold] (the title bar of a page, a line of buttons in its body)
-/// in a phone window (`DsBreakpoint.isCompactWindow`), only the main buttons
-/// ([AppAction.primary]) stay. The other actions go into the screen's single
-/// «⋮» (its own `ActionMoreButton()`, or else the one the first such
+/// a destructive action is never a button: it is in «⋮», where red is at home.
+/// In a phone window (`DsBreakpoint.isCompactWindow`) only the main buttons
+/// ([AppAction.primary]) stay there. The other actions go into the screen's
+/// single «⋮» (its own `ActionMoreButton()`, or else the one the first such
 /// `ActionButtons` adds after its main buttons) as entries with the same
-/// identifier `action:<id>`. A single action to fold stays a button, since
-/// folding it saves no width. The actions come from the [ActionHost], so an
+/// identifier `action:<id>`. A single action to fold for width stays a button,
+/// since folding it saves none. The actions come from the [ActionHost], so an
 /// action a module adds to a slot folds like the built-in ones. Elsewhere (a
 /// tablet, the desktop, a dialog, a card) every button stays.
 class ActionButtons extends StatefulWidget {
@@ -173,18 +175,25 @@ class _ActionButtonsState extends State<ActionButtons> {
       for (final a in host.actions)
         if ((only == null || only.contains(a.id)) && !entries.contains(a.id)) a,
     ];
-    final fold =
-        ActionFold.of(context) &&
-        DsBreakpoint.isCompactWindow(MediaQuery.sizeOf(context));
-    final asked = fold
+    final bar = ActionFold.of(context);
+    final phone =
+        bar && DsBreakpoint.isCompactWindow(MediaQuery.sizeOf(context));
+    final asked = phone
         ? {
             for (final a in shown)
-              if (!a.primary) a.id,
+              if (!a.primary && !a.destructive) a.id,
           }
         : const <String>{};
-    host.foldsTargets(this, asked);
+    final always = bar
+        ? {
+            for (final a in shown)
+              if (!a.primary && a.destructive) a.id,
+          }
+        : const <String>{};
+    host.foldsTargets(this, asked, always: always);
+    final fold = phone || always.isNotEmpty;
     _listen(host, fold);
-    _folded = asked.isEmpty ? const {} : host.folded;
+    _folded = fold ? host.folded : const {};
     _menuHere = _folded.isNotEmpty && !host.hasOwnMenu;
     final drawn = [
       for (final a in shown)
@@ -320,11 +329,10 @@ class _ActionButtonsState extends State<ActionButtons> {
     final enabled = action.enabled && !host.busy;
     final tip = _tooltip(
       action,
-      keyInLabel: false,
       namesLabel: (action.buttonLabel ?? action.label) != action.label,
     );
     return SplitButton(
-      filled: action.primary,
+      filled: action.filled,
       mainKey: Key('action-${action.id}'),
       menuKey: Key('action-${action.id}$_menuSuffix'),
       mainSemanticsId: 'action:${action.id}',
@@ -347,9 +355,7 @@ class _ActionButtonsState extends State<ActionButtons> {
 
   Widget _button(ActionHostState host, AppAction action) {
     final key = Key('action-${action.id}');
-    final label = KeyLabel(
-      action.keyInLabel ? AppCommands.labelOf(context, action) : action.label,
-    );
+    final label = Text(action.label);
     final icon = action.icon;
     final node = _nodeOf(action.id);
     final VoidCallback? onPressed = action.enabled && !host.busy
@@ -365,7 +371,7 @@ class _ActionButtonsState extends State<ActionButtons> {
         // icon.
         icon: icon ?? DsIcons.hourglass,
         label: label,
-        kind: action.primary ? DsButtonKind.filled : DsButtonKind.outlined,
+        kind: action.filled ? DsButtonKind.filled : DsButtonKind.outlined,
         focusNode: node,
       );
     } else if (action.destructive) {
@@ -384,7 +390,7 @@ class _ActionButtonsState extends State<ActionButtons> {
               icon: icon,
               focusNode: node,
             );
-    } else if (action.primary) {
+    } else if (action.filled) {
       button = icon == null
           ? FilledButton(
               key: key,
@@ -415,7 +421,7 @@ class _ActionButtonsState extends State<ActionButtons> {
               label: label,
             );
     }
-    final tip = _tooltip(action, keyInLabel: action.keyInLabel);
+    final tip = _tooltip(action);
     if (tip != null && tip.isNotEmpty) {
       button = Tooltip(message: tip, child: button);
     }
@@ -423,25 +429,19 @@ class _ActionButtonsState extends State<ActionButtons> {
   }
 
   /// The tooltip of the button of [action]. An unavailable action shows the
-  /// reason. Otherwise it shows the hint, and the label with the key when the
-  /// button label does not show the key ([keyInLabel] false: every action with
-  /// a key shows it in the tooltip of its button) or when the button shows a
-  /// shorter label ([namesLabel]: «Провести і закрити (Ctrl+Enter)» of
-  /// «Провести ▾»). A hint that names the key already says everything:
-  /// «Записати зміни документа (Ctrl+S)», not «Записати (Ctrl+S). Записати
-  /// зміни документа (Ctrl+S)», so that a tooltip says a thing only once.
-  String? _tooltip(
-    AppAction action, {
-    required bool keyInLabel,
-    bool namesLabel = false,
-  }) {
+  /// reason. Otherwise it shows the hint and the key: a button names what it
+  /// does and its tooltip says which key does the same («Записати (Ctrl+S)»).
+  /// A button that shows a shorter label ([namesLabel]: «Провести і закрити
+  /// (Ctrl+Enter)» of «Провести ▾») names the whole one there. A hint that
+  /// names the key already says everything: «Записати зміни документа
+  /// (Ctrl+S)», not «Записати (Ctrl+S). Записати зміни документа (Ctrl+S)», so
+  /// that a tooltip says a thing only once.
+  String? _tooltip(AppAction action, {bool namesLabel = false}) {
     if (!action.enabled) return action.disabledReason;
     final hint = action.hint;
     final withKey = AppCommands.labelOf(context, action);
     // In touch mode no key is shown, so there is nothing to add to the label.
-    final keyTip = keyInLabel || (withKey == action.label && !namesLabel)
-        ? null
-        : withKey;
+    final keyTip = withKey == action.label && !namesLabel ? null : withKey;
     final keys = keyTip?.substring(action.label.length).trim();
     final hintHasKey =
         keys != null && keys.isNotEmpty && (hint?.contains(keys) ?? false);

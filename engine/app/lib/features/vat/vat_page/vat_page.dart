@@ -87,7 +87,7 @@ class _VatPageState extends ConsumerState<VatPage> {
         child: PageFrame(
           title: 'ПДВ',
           subtitle: '${org.value?.name ?? ''} • ${period.label}',
-          actions: const [ActionButtons()],
+          actions: const [_TitleActions()],
           child: AsyncView(
             value: org,
             onRetry: () => ref.invalidate(organizationsProvider),
@@ -133,8 +133,10 @@ class _VatPageState extends ConsumerState<VatPage> {
     );
   }
 
-  /// «Імпорт вхідних ПН і РК (XML)» (the primary one; with an organization) and
-  /// the module's reports «Реєстр виданих ПН» and «Реєстр отриманих ПН».
+  /// «Імпорт вхідних ПН і РК (XML)» (with an organization; the main one of the
+  /// title bar, outlined: the step of the period is the filled button of the
+  /// registry) and the module's reports «Реєстр виданих ПН» and «Реєстр
+  /// отриманих ПН».
   List<AppAction> _actions(BuildContext context, WidgetRef ref, String? org) =>
       [
         if (org != null)
@@ -143,6 +145,7 @@ class _VatPageState extends ConsumerState<VatPage> {
             label: 'Імпорт вхідних ПН і РК (XML)',
             icon: DsIcons.upload,
             primary: true,
+            quiet: true,
             run: () async {
               await _importIncoming(context, ref, org);
               return null;
@@ -165,6 +168,23 @@ class _VatPageState extends ConsumerState<VatPage> {
           },
         ),
       ];
+}
+
+/// The title bar buttons. The import is of the registry: the other tabs do not
+/// show it.
+class _TitleActions extends StatelessWidget {
+  const _TitleActions();
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = AppTabController.of(context);
+    return ListenableBuilder(
+      listenable: tabs,
+      builder: (context, _) => tabs.index == VatTab.registry.index
+          ? const ActionButtons()
+          : const ActionButtons(only: ['registerOut', 'registerIn']),
+    );
+  }
 }
 
 /// «Імпорт вхідних ПН і РК (XML)»: the DPS XML files (or a ZIP of them) that

@@ -392,6 +392,14 @@ class _CatalogListViewState extends ConsumerState<CatalogListView> {
               reloading: value.isLoading && page != null,
               rowKey: (item) => item.id,
               actions: _actions,
+              // «Створити», and for the chosen row «Відкрити» and
+              // «Скопіювати»; «Група», the deletion mark and «Оновити» are
+              // in «⋮».
+              buttons: (item) => [
+                meta.action(StandardCommand.create.id)?.id ??
+                    StandardCommand.create.id,
+                if (item != null) ...['open', 'copy'],
+              ],
               filters: _filters(),
               emptyText: value.isLoading
                   ? 'Завантаження…'

@@ -114,8 +114,8 @@ List<CommandMeta> _commandsOf(DocumentTypeMeta meta) {
 extension _DocumentActions on _DocumentFormPageState {
   /// The actions of the form in title bar order: the module commands, the
   /// extension's, «Записати» (an entry in the menu of the main button),
-  /// «Провести ▾» / «Записати і закрити ▾», «Скасувати проведення»; then those
-  /// of «⋮» and «Друк».
+  /// «Провести ▾» / «Записати і закрити ▾»; then those of «⋮» (the first is
+  /// «Скасувати проведення») and «Друк».
   List<AppAction> _actions(
     DocumentFormContext form,
     DocumentExtensions extension,
@@ -255,6 +255,10 @@ extension _DocumentActions on _DocumentFormPageState {
   ///   form open as Ctrl+S does; with [stay] Ctrl+Enter does too, and «Записати
   ///   і закрити» then has no key.
   ///
+  /// The button is filled only while there is work for it: a posted document,
+  /// or a saved one of a type that is not posted, with no changes has nothing to
+  /// post or save, and its button is outlined ([AppAction.quiet]).
+  ///
   /// Both are the server's `post` / `edit`, available as the server says.
   List<AppAction> _postActions(
     DocumentFormContext form, {
@@ -263,6 +267,10 @@ extension _DocumentActions on _DocumentFormPageState {
     required bool stay,
   }) {
     final available = form.doc.availableActions;
+    final unchanged = !form.editor.dirty;
+    final quiet = post != null
+        ? form.doc.isPosted && unchanged
+        : !form.doc.isNew && unchanged;
     AppAction like(
       CommandMeta c,
       String id,
@@ -278,6 +286,7 @@ extension _DocumentActions on _DocumentFormPageState {
       run: run,
       shortcut: shortcut,
       primary: primary,
+      quiet: quiet,
       menu: menu,
       buttonLabel: buttonLabel,
       enabled: available.isEnabled(c.id),
@@ -501,32 +510,29 @@ extension _DocumentActions on _DocumentFormPageState {
   /// main button («Записати», the other variant of «Провести»: `ActionButtons`
   /// leaves out what that menu names). Where an action goes is part of the
   /// form's look, not of its availability (which the server decides):
-  /// * «Скасувати проведення» is a button only of a posted document; of a draft
-  ///   it is an entry of «⋮»;
+  /// * «Скасувати проведення» is an entry of «⋮»: it takes back what was done,
+  ///   and the bar is for what is to be done;
   /// * of «Провести» and «Провести і закрити», the main one is the button
   ///   «Провести ▾» and the other an entry of its menu;
-  /// * «Записати», «Провести», «Записати і закрити», «Скасувати проведення»
+  /// * «Записати», «Провести», «Записати і закрити»
   ///   that are unavailable for a reason of the whole form, which the strip
   ///   above it states (a closed period, a service document), are not shown at
   ///   all: their keys give the reason in a snack bar (`ActionHost`).
   ///   Unavailable for another reason, they stay, greyed, with the reason in
   ///   the tooltip.
   List<String> _buttonIds(DocumentFormContext form, List<AppAction> actions) {
-    final doc = form.doc;
     bool hiddenByForm(AppAction a) =>
         {
           _Ids.edit,
           _Ids.post,
           _Ids.postStay,
           _Ids.saveAndClose,
-          _Ids.unpost,
         }.contains(a.id) &&
         _hiddenByForm(form, enabled: a.enabled, reason: a.disabledReason);
     return [
       for (final a in actions)
         if (!_inMenu.contains(a.id) &&
             !_isPlace(a.id) &&
-            !(a.id == _Ids.unpost && !doc.isPosted) &&
             !(_isMain(a.id) && !a.primary) &&
             !hiddenByForm(a))
           a.id,
@@ -555,14 +561,15 @@ extension _DocumentActions on _DocumentFormPageState {
   /// button «Провести ▾» / «Записати і закрити ▾» with its menu, and «Записати»
   /// when the main button is not there (hidden by the reason of the form). The
   /// other buttons (the commands of the type, those of the modules
-  /// ([DocumentExtension.actions]), «Скасувати проведення») are entries of «⋮»
-  /// there, for any type, and so is «Друк».
+  /// ([DocumentExtension.actions])) are entries of «⋮» there, for any type, and
+  /// so is «Друк».
   static bool _onPhone(AppAction a) =>
       a.id == _Ids.edit || (a.primary && _isMain(a.id));
 
   /// Actions that are never buttons of the title bar.
   static final _inMenu = {
     _Ids.basedOn,
+    _Ids.unpost,
     _Ids.markDeletion,
     _Ids.copy,
     _Ids.print,
@@ -1076,8 +1083,8 @@ extension _DocumentActions on _DocumentFormPageState {
 }
 
 /// The title bar buttons [buttons] with the icons of the actions that the
-/// modules put beside «Провести» ([post]), placed right after «Провести ▾»,
-/// before «Скасувати проведення». They are icons, not labels: at 1280 the bar
+/// modules put beside «Провести» ([post]), placed right after «Провести ▾».
+/// They are icons, not labels: at 1280 the bar
 /// of a posted document holds «На підставі ▾», «Друк ▾» and the commands of the
 /// type, and a label would push it to a second line. When «Провести» is not on
 /// the bar (a closed period, a service document), these actions have no button:

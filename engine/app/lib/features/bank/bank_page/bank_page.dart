@@ -172,7 +172,7 @@ class _BankPageState extends ConsumerState<BankPage>
     _created = const [];
   }
 
-  /// «Вибрати файл…»: a file that is not a statement is refused locally,
+  /// «Завантажити виписку»: a file that is not a statement is refused locally,
   /// a valid one is recognised ([statementPreviewProvider]).
   Future<String?> _chooseFile() async {
     final file = await ref.read(statementPickerProvider)();
@@ -345,9 +345,13 @@ class _BankPageState extends ConsumerState<BankPage>
       actions: [
         AppAction(
           id: 'chooseFile',
-          label: 'Вибрати файл…',
+          label: 'Завантажити виписку',
           icon: DsIcons.upload,
           shortcut: const PrimaryActivator(LogicalKeyboardKey.keyO),
+          // The first step. With a statement on the screen the step is
+          // «Створити документи», and after it there is none.
+          primary: true,
+          quiet: drawsImport,
           run: _chooseFile,
         ),
         AppAction(
@@ -392,8 +396,7 @@ class _BankPageState extends ConsumerState<BankPage>
         child: PageFrame(
           title: 'Банк',
           subtitle:
-              'Імпорт виписки у форматі 1CClientBankExchange, '
-              'вивантаження платежів у клієнт-банк',
+              'Імпорт виписки з клієнт-банку і вивантаження платежів до нього',
           actions: [
             OutlinedButton(
               onPressed: () => context.go(
@@ -547,13 +550,28 @@ class _BankPageState extends ConsumerState<BankPage>
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              'Оберіть рахунок і файл виписки з клієнт-банку '
-              '(формат 1CClientBankExchange, CP1251 або UTF-8). '
+              'Оберіть рахунок і файл виписки з клієнт-банку. '
               'Система розпізнає контрагентів за ЄДРПОУ та IBAN, податки, '
               'комісії й оплати рахунків.',
               key: const Key('bank-hint'),
               style: theme.textTheme.bodyMedium,
             ),
+          ),
+          ExpansionTile(
+            key: const Key('bank-formats'),
+            dense: true,
+            tilePadding: EdgeInsets.zero,
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            shape: const Border(),
+            title: const Text('Які файли підходять'),
+            children: [
+              Text(
+                'Текстовий файл 1CClientBankExchange («1С — Клієнт банку») '
+                'у кодуванні CP1251 або UTF-8.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: DsSpace.md),
+            ],
           ),
           SectionTitle('Останні банківські документи'),
           const SizedBox(height: 4),

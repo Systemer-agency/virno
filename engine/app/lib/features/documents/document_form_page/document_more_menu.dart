@@ -123,8 +123,8 @@ extension _DocumentMoreMenu on _DocumentFormPageState {
       );
     }
 
-    // «Скасувати проведення» of a draft: an entry here, not a button.
-    final unpostInMenu = !doc.isPosted && actionOf(_Ids.unpost) != null;
+    // «Скасувати проведення»: an entry here, never a button.
+    final unpost = actionOf(_Ids.unpost) != null;
     final printAction = actionOf(_Ids.print);
     final printForms = print == null
         ? const <PrintFormMeta>[]
@@ -139,7 +139,7 @@ extension _DocumentMoreMenu on _DocumentFormPageState {
     final targets = {
       if (markDeletion) _Ids.markDeletion,
       if (copy) _Ids.copy,
-      if (unpostInMenu) _Ids.unpost,
+      if (unpost) _Ids.unpost,
       // Alt+B: the entry «Ввести на підставі» below (on a phone, its only
       // target; elsewhere the button «На підставі ▾» too)
       if (basedOnKey) _Ids.basedOn,
@@ -157,7 +157,7 @@ extension _DocumentMoreMenu on _DocumentFormPageState {
       if (copy) command(_Ids.copy, DsIcons.copy, 'doc-copy'),
       // «Внутрішній №» is read-only in the form: it changes here
       _changeNumberEntry(form, actionOf(_Ids.edit)),
-      if (unpostInMenu) command(_Ids.unpost, DsIcons.undo, 'doc-unpost'),
+      if (unpost) command(_Ids.unpost, DsIcons.undo, 'doc-unpost'),
       ActionMenuEntry(
         id: 'doc-based-on',
         label: basedOn.isEmpty
