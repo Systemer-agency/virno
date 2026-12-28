@@ -54,7 +54,8 @@ void main() {
           ?.decoration,
       TextDecoration.lineThrough,
     );
-    expect(journal.createButton.label, 'Створити (Ins)');
+    expect(journal.createButton.label, 'Створити');
+    expect(journal.createButton.tooltip, contains('(Ins)'));
     expect(journal.dateMode.labels, isNotEmpty);
     expect(journal.from.text, '01.03.2026');
 

@@ -210,7 +210,10 @@ void main() {
     expect(catalogs.createButton.isEnabled, isFalse);
     expect(catalogs.createButton.tooltip, noCreate);
     expect(catalogs.action('copy').tooltip, noCreate);
-    expect(catalogs.action('markDeletion').tooltip, noMark);
+    final menu = await catalogs.more.open();
+    expect(menu.canRun('markDeletion'), isFalse);
+    expect(menu.reasonOf('markDeletion'), noMark);
+    await app.screen.keys.escape();
 
     await catalogs.create();
     expect(app.screen.snack.message, noCreate);

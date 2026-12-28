@@ -347,7 +347,7 @@ void main() {
       // The strip says why: «Записати», «Провести» and «Скасувати проведення»,
       // unavailable for that reason, are not shown as buttons.
       expect(form.hasMainButton, isFalse);
-      expect(form.unpostButton, isNotShown);
+      expect(form.toolbarLabels, isNot(contains('Скасувати проведення')));
       expect(form.addRowButton, isNotShown);
       expect(form.field('counterparty').isReadOnly, isTrue);
 

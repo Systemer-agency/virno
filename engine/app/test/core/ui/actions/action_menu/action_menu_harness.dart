@@ -68,8 +68,25 @@ class ActionMenuHarness extends Harness {
   /// Whether the action [id] can be chosen.
   bool canRun(String id) => _item(id).enabled;
 
+  /// Whether the action [id] is written in red, as a destructive one is.
+  bool isDanger(String id) {
+    final label = labelOf(id);
+    final error = Theme.of(element).colorScheme.error;
+    return descendantsOf(_entry(id).element).any(
+      (e) => switch (e.widget) {
+        final Text t => t.data == label && t.style?.color == error,
+        _ => false,
+      },
+    );
+  }
+
   /// Chooses the action [id] with the mouse.
   Future<void> choose(String id) => _entry(id).click();
+
+  /// Chooses the action [id] and returns before any frame: keys may be typed
+  /// into a dialog it opens.
+  Future<void> chooseWithoutSettle(String id) =>
+      _entry(id).clickWithoutSettle();
 
   /// Chooses the action [id] with a finger.
   Future<void> touchEntry(String id) => _entry(id).touch();

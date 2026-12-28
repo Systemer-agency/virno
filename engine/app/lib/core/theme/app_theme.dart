@@ -353,5 +353,4 @@ extension AccountingColors on ColorScheme {
   Color get warning => toneColor(StatusTone.warning);
 
   Color get gridHeader => surfaceContainerHigh;
-  Color get gridSelection => primaryContainer;
 }

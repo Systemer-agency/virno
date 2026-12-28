@@ -45,7 +45,8 @@ void main() {
     expect(closing.monthTitle.text, 'Січень 2026 — Потребує перезакриття');
     expect(closing.month('2026-01'), showsText('Потребує перезакриття'));
     expect(closing.closeButton.isEnabled, isTrue);
-    expect(closing.closeButton.label, 'Перезакрити місяць (Ctrl+Enter)');
+    expect(closing.closeButton.label, 'Перезакрити місяць');
+    expect(closing.closeButton.tooltip, contains('(Ctrl+Enter)'));
   });
 
   testWidgets('the page left for the rates and opened again shows the state '

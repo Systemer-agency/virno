@@ -66,7 +66,8 @@ class TaxInvoiceRegistryHarness extends Harness {
   /// «Дата в ЄРПН»: the day of the simulated ЄРПН (today by default).
   FieldHarness get erpnDateField => field('erpnDate');
 
-  // The commands are actions of the registry's `ActionHost`.
+  // The commands are actions of the registry's `ActionHost`: the step of the
+  // period and «Сформувати» are buttons, the rest are entries of «⋮».
   ButtonHarness get generateButton => button(const Key('action-generate'));
   ButtonHarness get submitButton => button(const Key('action-submit'));
   ButtonHarness get submitAllButton => button(const Key('action-submitAll'));
@@ -74,6 +75,18 @@ class TaxInvoiceRegistryHarness extends Harness {
   ButtonHarness get buyerRegisterButton =>
       button(const Key('action-buyerRegister'));
   ButtonHarness get historyButton => button(const Key('action-history'));
+
+  /// Whether the command [id] of «⋮» can run and, when it cannot, why; the
+  /// menu is closed again.
+  Future<({bool enabled, String? reason})> command(String id) async {
+    final menu = await moreActions.open();
+    final state = (enabled: menu.canRun(id), reason: menu.reasonOf(id));
+    await keys.escape();
+    return state;
+  }
+
+  /// Chooses the command [id] of «⋮».
+  Future<void> choose(String id) async => (await moreActions.open()).choose(id);
 
   /// «Усього: 4 • Не подано: 1 • … • Штрафи: …» as one line.
   String get summary =>

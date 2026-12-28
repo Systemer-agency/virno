@@ -52,7 +52,8 @@ class RecentModeChoice extends Notifier<Map<String, RecentMode>> {
 ///   block shows them, with the hint «Тут з'являться документи, які ви
 ///   відкриватимете», until the user has opened any.
 ///
-/// «Усі документи розділу» opens the journal of every type in the section.
+/// «Усі документи розділу», under the rows, opens the journal of every type in
+/// the section.
 /// Enter, F2 or a double click opens a document.
 ///
 /// **Desktop and tablet**: a table in the height the page gives, with as many
@@ -271,14 +272,14 @@ class RecentBlock extends ConsumerWidget {
               ),
             ),
             toggle,
-            const SizedBox(width: DsSpace.md),
-            all,
           ],
         ),
         const SizedBox(height: DsSpace.xs),
         // As tall as its rows, up to the height the page gives, so a few
-        // documents leave no empty card below them.
+        // documents leave no empty card below them; the way to the rest is
+        // right under them.
         if (fill) Flexible(child: card) else card,
+        Align(alignment: AlignmentDirectional.centerStart, child: all),
       ],
     );
   }

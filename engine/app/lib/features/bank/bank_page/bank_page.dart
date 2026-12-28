@@ -92,6 +92,9 @@ class _BankPageState extends ConsumerState<BankPage>
   /// them automatically. The server has the same default
   /// (`createCounterparties: false`).
   bool _createCounterparties = false;
+
+  /// «Які файли підходять» is open.
+  bool _formats = false;
   ImportResult? _imported;
   List<CreatedDocRow> _created = const [];
 
@@ -557,22 +560,25 @@ class _BankPageState extends ConsumerState<BankPage>
               style: theme.textTheme.bodyMedium,
             ),
           ),
-          ExpansionTile(
-            key: const Key('bank-formats'),
-            dense: true,
-            tilePadding: EdgeInsets.zero,
-            expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            shape: const Border(),
-            title: const Text('Які файли підходять'),
-            children: [
-              Text(
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const Key('bank-formats'),
+              onPressed: () => setState(() => _formats = !_formats),
+              icon: Icon(_formats ? DsIcons.chevronUp : DsIcons.chevronDown),
+              label: const Text('Які файли підходять'),
+            ),
+          ),
+          if (_formats)
+            Padding(
+              padding: const EdgeInsets.only(bottom: DsSpace.md),
+              child: Text(
                 'Текстовий файл 1CClientBankExchange («1С — Клієнт банку») '
                 'у кодуванні CP1251 або UTF-8.',
+                key: const Key('bank-formats-text'),
                 style: theme.textTheme.bodyMedium,
               ),
-              const SizedBox(height: DsSpace.md),
-            ],
-          ),
+            ),
           SectionTitle('Останні банківські документи'),
           const SizedBox(height: 4),
           Expanded(

@@ -368,10 +368,6 @@ void main() {
                 2,
           ),
         );
-        expect(
-          page.legend.rect.top - page.recentBlock.rect.bottom,
-          lessThanOrEqualTo(DsSpace.md + 1),
-        );
         expect(page.index.exists, isFalse);
       });
     }
@@ -404,13 +400,12 @@ void main() {
       );
     });
 
-    testWidgets('a finger: no keys on the cards, no legend', (tester) async {
+    testWidgets('a finger: no keys on the cards', (tester) async {
       final (app, page) = await _open(tester, WindowSize.tablet);
       expect(page.actions.card('trade.sales_invoice').shownKey, '1');
       await page.attention.tile('trade.unpaid_invoices').touchAndHold();
       await app.screen.keys.press(LogicalKeyboardKey.escape);
       expect(page.actions.card('trade.sales_invoice').shownKey, isNull);
-      expect(page.legend.exists, isFalse);
     });
 
     testWidgets('held on its side: the desktop layout, the index behind its '

@@ -85,10 +85,9 @@ void main() {
       final rpc = settingsRpc();
       final app = await pumpApp(tester, rpc, location: AppRoutes.norms);
       final view = app.harness(NormsViewHarness.kind);
-      expect(view.list.actions.labels, [
-        'Відкрити картку (F2)',
-        'Нова версія (Ins)',
-      ]);
+      expect(view.list.actions.labels, ['Відкрити картку', 'Нова версія']);
+      expect(view.list.action('open').tooltip, contains('(F2)'));
+      expect(view.list.action('create').tooltip, contains('(Ins)'));
       final card = await view.openCard(
         'Максимальна база ЄСВ, кількість мінімальних зарплат',
       );

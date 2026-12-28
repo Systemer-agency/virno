@@ -110,7 +110,7 @@ void main() {
         parts['text:Коментар']!,
         parts.entries.firstWhere((e) => e.key.startsWith('input:')).value,
         app.screen
-            .byKey(WidgetHarness.kind, const Key('action-unpost'))
+            .byKey(WidgetHarness.kind, const Key('action-post'))
             .size
             .height,
       );

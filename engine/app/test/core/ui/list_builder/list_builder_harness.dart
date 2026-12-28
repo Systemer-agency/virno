@@ -118,6 +118,18 @@ class ListBuilderHarness extends Harness {
   /// The button for action [id].
   ButtonHarness action(String id) => actions.action(id);
 
+  /// «⋮» of the list: the red commands, and those that did not fit.
+  ActionMoreButtonHarness get more => first(ActionMoreButtonHarness.kind);
+
+  /// Whether the command [id] of «⋮» can run and, when it cannot, why; the
+  /// menu is closed again.
+  Future<({bool enabled, String? reason})> command(String id) async {
+    final menu = await more.open();
+    final state = (enabled: menu.canRun(id), reason: menu.reasonOf(id));
+    await keys.escape();
+    return state;
+  }
+
   /// A click on the row with [text].
   Future<void> selectRow(String text) => table.rowWithText(text).select();
 

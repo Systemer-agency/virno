@@ -47,16 +47,16 @@ List<AppAction> Function(String?) _actions(
 void main() {
   _touchTests();
 
-  testWidgets('the buttons show their keys and follow the selected row', (
-    tester,
-  ) async {
+  testWidgets('the buttons name their keys in the tooltips and follow the '
+      'selected row', (tester) async {
     final screen = await pumpListScreen(
       tester,
       ListRows(_rows),
       actions: _actions([], locked: 'Другий'),
     );
     final list = screen.first(ListBuilderHarness.kind);
-    expect(list.actions.labels, ['Створити (Ins)', 'Змінити (F2)']);
+    expect(list.actions.labels, ['Створити', 'Змінити']);
+    expect(list.actions.reasonOf('create'), 'Створити (Ins)');
     expect(list.table.columnTexts('Назва'), _rows);
     expect(list.actions.canRun('open'), isTrue);
     await list.selectRow('Другий');

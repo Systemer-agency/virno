@@ -53,13 +53,16 @@ void main() {
   // program.
   setUpAll(loadAppFonts);
   group('Реєстр ПН', () {
-    testWidgets('a phone: «Сформувати ПН за період» and «⋮» with the other '
-        'commands, without their keys under a finger', (tester) async {
+    testWidgets('a phone: the step of the period, «Сформувати ПН за період» '
+        'and «⋮» with the other commands, without their keys under a finger', (
+      tester,
+    ) async {
       final registry = (await _open(
         tester,
         vatRpc(),
         WindowSize.phone,
       )).registry;
+      expect(registry.submitAllButton, isShown);
       expect(registry.generateButton, isShown);
       expect(registry.submitButton, isNotShown);
       expect(registry.historyButton, isNotShown);
@@ -67,7 +70,6 @@ void main() {
       expect(menu.ids, [
         'medocExport',
         'submit',
-        'submitAll',
         'explain',
         'buyerRegister',
         'history',
@@ -109,20 +111,23 @@ void main() {
         'Сума з ПДВ',
         'Стан ЄРПН',
       ]);
-      // Every button stays a button.
-      expect(registry.submitButton, isShown);
+      // The step of the period stays a button.
+      expect(registry.submitAllButton, isShown);
     });
 
-    testWidgets('the desktop: every button, the columns in their order', (
-      tester,
-    ) async {
+    testWidgets('the desktop: the step of the period as a button, the commands '
+        'of a row in «⋮», the columns in their order', (tester) async {
       final registry = (await _open(
         tester,
         vatRpc(),
         const Size(1280, 700),
       )).registry;
-      expect(registry.submitButton, isShown);
-      expect(registry.historyButton, isShown);
+      expect(registry.submitAllButton, isShown);
+      expect(registry.submitButton, isNotShown);
+      final menu = await registry.moreActions.open();
+      expect(menu.ids, containsAll(['submit', 'explain', 'history']));
+      expect(menu.labelOf('submit'), 'Надіслати в ЄРПН (F7)');
+      await registry.keys.escape();
       expect(registry.table.shownColumns, registry.table.columns);
     });
   });

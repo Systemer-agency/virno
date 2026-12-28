@@ -382,13 +382,16 @@ void main() {
       final app = await _open(tester, rpc);
       final form = app.documentForm;
       expect(form.toolbarLabels, ['Записати і закрити', 'Ще: Записати']);
-      expect(form.mainButton.look, ButtonLook.filled);
+      // A saved document with no changes: nothing is left to do, so the button
+      // is not filled.
+      expect(form.mainButton.look, ButtonLook.outlined);
       expect(form.mainButton.tooltip, 'Записати і закрити (Ctrl+Enter)');
       final menu = await form.openMainMenu();
       expect(menu.labels, ['Записати Ctrl+S']);
       await menu.keys.escape();
       await form.comment.focus();
       await form.comment.enterText('Чернетка');
+      expect(form.mainButton.look, ButtonLook.filled);
       await form.postAndStay();
       expect(rpc.lastParams('doc.save')['post'], isFalse);
       expect(app.screen.snack.message, 'Документ записано');

@@ -29,6 +29,10 @@ var _variant = AppThemeVariant.virno;
 
 ColorScheme get _scheme => AppTheme.of(_variant).colorScheme;
 
+/// The fill of the selected row of the theme.
+Color get _selection =>
+    AppTheme.of(_variant).extension<DsColors>()!.rowSelection;
+
 Future<void> _pumpAlone(
   WidgetTester tester,
   Widget child, {
@@ -69,8 +73,13 @@ Future<void> _pumpDenseTable(WidgetTester tester, {ThemeData? theme}) =>
 
 Future<GridLook> _denseTable(WidgetTester tester) async {
   await _pumpDenseTable(tester);
-  return _grid(tester)
-      .look(header: 'Назва', row0: 'Перший', row1: 'Другий', scheme: _scheme);
+  return _grid(tester).look(
+    header: 'Назва',
+    row0: 'Перший',
+    row1: 'Другий',
+    scheme: _scheme,
+    selection: _selection,
+  );
 }
 
 ReportResult _report() => ReportResult.fromJson({
@@ -100,8 +109,13 @@ Future<GridLook> _reportTable(WidgetTester tester) async {
       onDrill: (_) {},
     ),
   );
-  return _grid(tester)
-      .look(header: 'Назва', row0: 'Перший', row1: 'Другий', scheme: _scheme);
+  return _grid(tester).look(
+    header: 'Назва',
+    row0: 'Перший',
+    row1: 'Другий',
+    scheme: _scheme,
+    selection: _selection,
+  );
 }
 
 /// The sales invoice of the fixtures with a second line of goods.
@@ -140,8 +154,13 @@ Future<GridLookHarness> _pumpSectionGrid(
 }
 
 Future<GridLook> _sectionGrid(WidgetTester tester) async =>
-    (await _pumpSectionGrid(tester))
-        .look(header: '№', row0: '1', row1: '2', scheme: _scheme);
+    (await _pumpSectionGrid(tester)).look(
+      header: '№',
+      row0: '1',
+      row1: '2',
+      scheme: _scheme,
+      selection: _selection,
+    );
 
 /// A report with a group of columns over two of them, a long label that
 /// spills over the empty cells right of it and totals.
@@ -447,12 +466,10 @@ void main() {
         expect(strokes(style.rowForeground()), isEmpty);
       }
       // The fill of a row is kept under the rules.
-      expect(
-        (on.rowBackground(color: scheme.gridSelection) as GridPaint).fill,
-        scheme.gridSelection,
-      );
+      const selection = Color(0xFFE3E7DD);
+      expect((on.rowBackground(color: selection) as GridPaint).fill, selection);
       expect(off.rowColor(), scheme.surface);
-      expect(off.rowColor(selected: true), scheme.gridSelection);
+      expect(off.rowColor(selected: true), selection);
     });
 
     test('the edges between columns', () {

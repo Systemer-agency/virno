@@ -194,17 +194,15 @@ void main() {
       // «Провести ▾» → «Записати»
       await form.saveFromMenu();
       expect(rpc.lastParams('doc.save')['post'], isTrue);
-      expect(form.unpostButton.label, 'Скасувати проведення');
-      // A destructive command of the model asks its confirmation question
-      // first.
-      await form.unpostButton.tap();
+      // A destructive command of the model is in «⋮» and asks its confirmation
+      // question first.
+      await form.unpost();
       final ask = app.screen.confirmDialog;
       expect(ask.title, 'Скасувати проведення?');
       await ask.confirm();
       expect(rpc.lastParams('doc.unpost'), {'id': invoiceId});
       expect(form.status.label, 'Чернетка');
-      // A draft has it in «⋮», unavailable with the server's reason.
-      expect(form.unpostButton, isNotShown);
+      // A draft has it unavailable with the server's reason.
       final menu = await form.openMore();
       final unpost = menu.item(const Key('doc-unpost'));
       expect(unpost.isEnabled, isFalse);
@@ -233,12 +231,9 @@ void main() {
         });
       final app = await pumpApp(tester, rpc, location: '/documents/$invoiceId');
       final form = app.documentForm;
-      // The reason is specific to this command, not one for the whole form, so
-      // the button stays.
-      expect(form.unpostButton.label, 'Скасувати проведення');
-      expect(form.unpostButton.isEnabled, isFalse);
-      expect(app.screen, showsTooltip(frozen));
       final menu = await form.openMore();
+      final unpost = menu.item(const Key('doc-unpost'));
+      expect(unpost.isEnabled, isFalse);
       final mark = menu.item(const Key('doc-mark-deleted'));
       expect(mark.isEnabled, isFalse);
       expect(app.screen, showsTooltip(frozen, times: null));

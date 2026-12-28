@@ -68,8 +68,8 @@ void main() {
     expect(deleted.textStyle?.decoration, TextDecoration.lineThrough);
   });
 
-  testWidgets('a document of a type that is never posted is «Записано» in the '
-      'column of the state', (tester) async {
+  testWidgets('the column of the state marks the exception only: a draft, not '
+      'a posted document nor one that is never posted', (tester) async {
     final rpc = _rpc()
       ..onValue('meta.documentTypes', [
         for (final t in documentTypes)
@@ -81,16 +81,21 @@ void main() {
           'items': [
             _rows.first,
             {..._rows.last, 'deletionMark': false},
+            {
+              ..._rows.first,
+              'id': '0192f000-0000-7000-8000-0000000000d3',
+              'number': 'РН-000013',
+              'status': 'DRAFT',
+            },
           ],
-          'total': 2,
+          'total': 3,
         },
       );
     final app = await pumpApp(tester, rpc, location: '/documents');
     final table = app.journal.table;
-    String state(int row) =>
-        table.cell(row, 'Стан').first(DocStatusBadgeHarness.kind).label;
-    expect(state(0), 'Проведено');
-    expect(state(1), 'Записано');
+    expect(table.cell(0, 'Стан').text, '');
+    expect(table.cell(1, 'Стан').text, '');
+    expect(table.cell(2, 'Стан').text, 'Чернетка');
   });
 
   testWidgets('the filters of a wide window stand in one line over the whole '
@@ -537,7 +542,8 @@ void main() {
     await app.journal.keys.submit();
     expect(rpc.lastParams('doc.post'), {'id': invoiceId});
     expect(app.location, '/documents');
-    expect(app.journal.postButton.label, 'Провести (⌘↵)');
+    expect(app.journal.postButton.label, 'Провести');
+    expect(app.journal.postButton.tooltip, contains('(⌘↵)'));
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('Ins without a type filter asks for the document type', (
@@ -602,8 +608,11 @@ void main() {
     final app = await pumpApp(tester, rpc, location: '/documents');
     final journal = app.journal;
     expect(journal.postButton.isEnabled, isFalse);
-    expect(journal.unpostButton.isEnabled, isFalse);
-    expect(app.screen, showsTooltip(reason, times: 2));
+    expect(app.screen, showsTooltip(reason));
+    final menu = await journal.moreActions.open();
+    expect(menu.canRun('unpost'), isFalse);
+    expect(menu.reasonOf('unpost'), reason);
+    await journal.keys.escape();
     await journal.keys.submit();
     await journal.keys.deleteRow();
     expect(rpc.count('doc.post'), 0);
@@ -614,7 +623,8 @@ void main() {
     await journal.keys.send(LogicalKeyboardKey.arrowDown);
     await journal.settle();
     expect(journal.postButton.isEnabled, isTrue);
-    expect(journal.postButton.label, 'Провести (Ctrl+Enter)');
+    expect(journal.postButton.label, 'Провести');
+    expect(journal.postButton.tooltip, contains('(Ctrl+Enter)'));
   });
 
   testWidgets('server push refreshes the journal', (tester) async {

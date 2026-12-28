@@ -470,13 +470,15 @@ class _CatalogListViewState extends ConsumerState<CatalogListView> {
     crossAxisAlignment: WrapCrossAlignment.end,
     children: [
       SizedBox(
-        width: 260,
+        width: 360,
         child: DsSearchField(
           key: const Key('catalog-search'),
           controller: _search,
           onChanged: _onSearch,
           list: _tableFocus,
-          hint: 'Пошук: ${catalogSearchHint(meta)}',
+          // A short hint that is never cut; the tooltip names every field.
+          hint: 'Пошук: ${catalogSearchShortHint(meta)}',
+          tooltip: 'Пошук: ${catalogSearchHint(meta)}',
         ),
       ),
       DsCheckboxField.inline(

@@ -59,13 +59,11 @@ class DocumentJournalHarness extends Harness {
   /// The command buttons of the journal (`ActionButtons`).
   ButtonHarness action(String id) => button(Key('action-$id'));
 
-  /// Whether the button of the command [id] is red (`DangerButton`).
-  bool isDanger(String id) =>
-      byKey(DangerButtonHarness.kind, Key('action-$id')).exists;
+  /// Chooses «Скасувати проведення», which is red and so is in «⋮».
+  Future<void> unpost() async => (await moreActions.open()).choose('unpost');
 
   ButtonHarness get createButton => action('create');
   ButtonHarness get postButton => action('post');
-  ButtonHarness get unpostButton => action('unpost');
   ButtonHarness get repostButton => action('repost');
 
   /// The postings panel, if the journal had one under the table (it has

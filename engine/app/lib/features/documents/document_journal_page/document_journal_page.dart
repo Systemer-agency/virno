@@ -903,14 +903,22 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
             : null,
         columns: [
           GridColumn(
-            role: ColumnRole.mark,
+            role: docStateRole(
+              data.items.any(
+                (d) =>
+                    !d.deletionMark &&
+                    docListState(
+                      d.status,
+                      postable: !_recorded.contains(d.type),
+                    ).isNotEmpty,
+              ),
+            ),
             id: 'state',
             label: '',
             title: 'Стан',
-            value: (d) => docStatusLook(
-              d.status,
-              postable: !_recorded.contains(d.type),
-            ).label,
+            value: (d) => d.deletionMark
+                ? ''
+                : docListState(d.status, postable: !_recorded.contains(d.type)),
             sortKey: 'status',
             tooltip: (d) => docStatusLook(
               d.status,
@@ -924,7 +932,7 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
               status: d.status,
               deletionMark: d.deletionMark,
               postable: !_recorded.contains(d.type),
-              iconOnly: true,
+              listed: true,
               withTooltip: false,
             ),
           ),

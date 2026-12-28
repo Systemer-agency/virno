@@ -122,7 +122,8 @@ void main() {
       login.changePasswordNotice,
       showsTextContaining('просить задати свій пароль'),
     );
-    expect(login.submitButton, showsText('Задати пароль і увійти (Enter)'));
+    expect(login.submitButton, showsText('Задати пароль і увійти'));
+    expect(login.submitButton.tooltip, contains('(Enter)'));
     expect(login.password.label, 'Новий пароль');
     expect(login.password.text, isEmpty);
     expect(login.password.hasFocus, isTrue);

@@ -190,7 +190,7 @@ void main() {
             }
           }
           // The blocks are stacked: no band between them is taller than the gap
-          // between blocks, the key legend and the padding of the index card.
+          // between blocks and the padding of the index card.
           final blocks = page.blockRects
             ..sort((a, b) => a.top.compareTo(b.top));
           for (var i = 1; i < blocks.length; i++) {
@@ -207,7 +207,6 @@ void main() {
                 DsWorkspace.blockGap +
                     DsWorkspace.indexPadding +
                     DsSpace.md +
-                    (page.legend.exists ? page.legend.size.height : 0) +
                     1,
               ),
               reason: 'between ${i - 1} and $i',

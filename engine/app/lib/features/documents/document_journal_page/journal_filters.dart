@@ -87,6 +87,9 @@ class JournalFilterBar extends StatefulWidget {
   /// The table the search filters: ↓ and Enter of the search go there.
   final FocusNode searchList;
 
+  /// Key of «Ще фільтри» (a window too narrow for every filter in one line).
+  static const moreKey = Key('journal-filter-more');
+
   /// Key of «Відбір» (the window of a phone).
   static const toggleKey = Key('journal-filter-toggle');
 
@@ -104,6 +107,9 @@ class JournalFilterBar extends StatefulWidget {
 class _JournalFilterBarState extends State<JournalFilterBar> {
   /// The filters are open under «Відбір» (the window of a phone).
   bool _open = false;
+
+  /// The rest of the filters is open under «Ще фільтри».
+  bool _more = false;
 
   /// The ends of the period changed in this turn of the event loop. A ready
   /// period («Минулий місяць») sets both, and the journal reads its rows once
@@ -200,8 +206,10 @@ class _JournalFilterBarState extends State<JournalFilterBar> {
 
   /// The filters. With [fill] (a phone) the type, the period and the search take
   /// the whole line each; in a window with room for one line ([_oneLineFrom])
-  /// the type and the search share what the rest leaves; between the two they
-  /// wrap.
+  /// the type and the search share what the rest leaves. A window a little
+  /// narrower ([_shortLineFrom]) keeps one line by leaving how the dates are
+  /// chosen under «Ще фільтри» (open while the dates are one's own, so that the
+  /// way back is on the screen); a narrower one wraps.
   Widget _filters(BuildContext context, {required bool fill}) {
     if (fill) {
       return _wrapped([
@@ -217,52 +225,103 @@ class _JournalFilterBarState extends State<JournalFilterBar> {
       child: _periodField(),
     );
     final oneLineFrom = _oneLineFrom(context);
+    final shortLineFrom = _shortLineFrom(context);
     return LayoutBuilder(
-      builder: (context, box) => box.maxWidth < oneLineFrom
-          ? _wrapped([
-              SizedBox(width: 320, child: _typeField()),
+      builder: (context, box) {
+        if (box.maxWidth >= oneLineFrom) {
+          return _line([
+            Expanded(child: _typeField()),
+            period,
+            _modeSwitch(),
+            _statusSwitch(),
+            Expanded(child: _searchField()),
+          ]);
+        }
+        if (box.maxWidth < shortLineFrom) {
+          return _wrapped([
+            SizedBox(width: 320, child: _typeField()),
+            period,
+            _modeSwitch(),
+            _statusSwitch(),
+            SizedBox(width: 260, child: _searchField()),
+          ]);
+        }
+        final open = _more || widget.mode == JournalDateMode.custom;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: DsSpace.md,
+          children: [
+            _line([
+              Expanded(child: _typeField()),
               period,
-              _modeSwitch(),
               _statusSwitch(),
-              SizedBox(width: 260, child: _searchField()),
-            ])
-          : Row(
-              spacing: DsSpace.lg,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(child: _typeField()),
-                period,
-                _modeSwitch(),
-                _statusSwitch(),
-                Expanded(child: _searchField()),
-              ],
-            ),
+              Expanded(child: _searchField()),
+              Semantics(
+                identifier: 'action:journal-filter-more',
+                child: TextButton.icon(
+                  key: JournalFilterBar.moreKey,
+                  onPressed: () => setState(() => _more = !_more),
+                  icon: Icon(open ? DsIcons.chevronUp : DsIcons.chevronDown),
+                  label: const Text('Ще фільтри'),
+                ),
+              ),
+            ]),
+            if (open) _modeSwitch(),
+          ],
+        );
+      },
     );
   }
+
+  /// One line of filters: the boxes of the fields and the switches stand on one
+  /// line, with the names of the fields over it.
+  Widget _line(List<Widget> filters) => Row(
+    spacing: DsSpace.lg,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: filters,
+  );
 
   /// The width that holds every filter in one line, with the type and the
   /// search still wide enough to read. The switches are as wide as their words,
   /// so larger text needs a wider window.
-  static double _oneLineFrom(BuildContext context) {
+  static double _oneLineFrom(BuildContext context) =>
+      _wordsWidth(context, [
+        for (final m in JournalDateMode.values) m.label,
+        for (final (_, label) in _statuses) label,
+      ]) +
+      _besideWords;
+
+  /// The width that holds one line without the switch of the dates, with «Ще
+  /// фільтри» at its end.
+  static double _shortLineFrom(BuildContext context) =>
+      _wordsWidth(context, [
+        'Ще фільтри',
+        for (final (_, label) in _statuses) label,
+      ]) +
+      _besideShortWords;
+
+  static double _wordsWidth(BuildContext context, List<String> words) {
     final painter = TextPainter(
       text: TextSpan(
-        text: [
-          for (final m in JournalDateMode.values) m.label,
-          for (final (_, label) in _statuses) label,
-        ].join(),
+        text: words.join(),
         style: Theme.of(context).textTheme.labelLarge,
       ),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
-    final words = painter.width;
+    final width = painter.width;
     painter.dispose();
-    return words + _besideWords;
+    return width;
   }
 
   /// What the line takes beside the words of its switches: «Період», the least
   /// type and search, the paddings and the gaps.
   static const _besideWords = 880.0;
+
+  /// The same for the line with «Ще фільтри» in place of the switch of the
+  /// dates.
+  static const _besideShortWords = 800.0;
 
   static const _statuses = [
     (null, 'Усі'),

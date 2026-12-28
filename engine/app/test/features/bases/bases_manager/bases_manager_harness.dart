@@ -74,7 +74,8 @@ class BasesManagerHarness extends Harness {
   ActionFoldHarness get actionLine =>
       byKey(ActionFoldHarness.kind, const Key('bases-commands'));
 
-  /// «⋮» of the commands under the list folded on a phone.
+  /// «⋮» of the commands under the list: «Скинути…» and «Видалити…», which
+  /// are red, and on a phone everything but «Увійти».
   ActionMoreButtonHarness get moreCommands =>
       actionLine.first(ActionMoreButtonHarness.kind);
 
@@ -83,8 +84,15 @@ class BasesManagerHarness extends Harness {
 
   /// «Скопіювати посилання для входу»: only with the login by name.
   ButtonHarness get copyLinkButton => button(const Key('action-copyLink'));
-  ButtonHarness get resetButton => button(const Key('action-reset'));
-  ButtonHarness get deleteButton => button(const Key('action-markDeletion'));
+
+  /// Whether the command [id] of «⋮» can run and, when it cannot, why; the
+  /// menu is closed again.
+  Future<({bool enabled, String? reason})> command(String id) async {
+    final menu = await moreCommands.open();
+    final state = (enabled: menu.canRun(id), reason: menu.reasonOf(id));
+    await keys.escape();
+    return state;
+  }
 
   /// «Назад до входу» (Esc).
   ButtonHarness get backButton => button(const Key('action-back'));
@@ -120,14 +128,15 @@ class BasesManagerHarness extends Harness {
     return screen.first(FirstRunWizardHarness.kind);
   }
 
-  /// Presses «Скинути…» for the selected database and returns the reset dialog.
+  /// Chooses «Скинути…» for the selected database and returns the reset dialog.
   Future<ResetBaseDialogHarness> reset() async {
-    await resetButton.tap();
+    await (await moreCommands.open()).choose('reset');
     return screen.first(ResetBaseDialogHarness.kind);
   }
 
-  /// Presses «Видалити…» for the selected database.
-  Future<void> delete() => deleteButton.tap();
+  /// Chooses «Видалити…» for the selected database.
+  Future<void> delete() async =>
+      (await moreCommands.open()).choose('markDeletion');
 }
 
 /// The database dialogs on the screen.

@@ -439,7 +439,8 @@ void main() {
       expect(card.notice(0).details, [
         'Вкажіть номер і дату наказу в реквізитах наказу облікової політики',
       ]);
-      expect(card.printButton.label, 'Друк наказу (Ctrl+P)');
+      expect(card.printButton.label, 'Друк наказу');
+      expect(card.printButton.tooltip, contains('(Ctrl+P)'));
       await card.option('core', 'inventoryMethod').focus();
       await card.keys.ctrl(LogicalKeyboardKey.keyP);
       expect(opener.targets, hasLength(1));

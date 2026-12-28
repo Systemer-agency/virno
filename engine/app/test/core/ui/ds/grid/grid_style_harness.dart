@@ -110,6 +110,7 @@ class GridLookHarness extends Harness {
     required String row0,
     required String row1,
     required ColorScheme scheme,
+    required Color selection,
   }) {
     final top = rect.top;
     final h = textOf(header);
@@ -125,7 +126,7 @@ class GridLookHarness extends Harness {
       headerFontSize: style?.fontSize,
       headerWeight: style?.fontWeight,
       headerColoured: coloursAround(h).contains(scheme.gridHeader),
-      firstRowSelected: coloursAround(r0).contains(scheme.gridSelection),
+      firstRowSelected: coloursAround(r0).contains(selection),
       secondRowPlain: coloursAround(r1).contains(scheme.surface),
     );
   }

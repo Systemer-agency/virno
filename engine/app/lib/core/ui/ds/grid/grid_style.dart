@@ -300,9 +300,9 @@ class GridStyle {
   /// have the focus, still the same hue, so the row stays the row the user
   /// left.
   Color selectionColor({required bool focused}) => focused
-      ? scheme.gridSelection
+      ? colors.rowSelection
       : Color.alphaBlend(
-          scheme.gridSelection.withValues(alpha: DsGrid.selectionUnfocused),
+          colors.rowSelection.withValues(alpha: DsGrid.selectionUnfocused),
           scheme.surface,
         );
 

@@ -170,7 +170,8 @@ void main() {
       );
       expect(page.recentBlock.caption.text, 'Останні в розділі');
       expect(page.recent.cell(0, 'Внутрішній №').text, 'РН-000042');
-      expect(page.legend.text, contains('1–5 — створити'));
+      // The keys of «Створити» are on its cells, so no line spells them.
+      expect(page.actions.card('trade.sales_invoice').shownKey, '1');
       // The zeros: one quiet line under the tiles, not tiles.
       expect(page.attention.zeroLine.text, contains('Борги покупців'));
       // The tiles of a row are as wide and as high as each other, never lower
@@ -651,8 +652,6 @@ void main() {
         final (app, page) = await _open(tester, rpc);
         expect(page.has(WorkspaceActionsHarness.kind), isFalse);
         expect(page.attention.labels, isNotEmpty);
-        // The legend does not offer what Ins cannot do.
-        expect(page.legend.text, isNot(contains('Ins')));
         await app.screen.keys.insertRow();
         expect(
           app.screen.snack.message,

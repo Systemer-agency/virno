@@ -61,7 +61,7 @@ expect(app.screen.snack.message, 'Документ проведено');
 | `h.where(K.kind, (x) => …, what: '…')` | Перший, для якого виконується умова |
 | `h.maybe(K.kind)`, `h.count(K.kind)`, `h.has(K.kind)`, `h.single(K.kind)` | `null`, кількість, наявність, рівно один |
 | `h.field('counterparty')`, `h.fields` | `FieldHarness` за `meta.name` |
-| `h.button(key)`, `h.buttonLabelled('Записати (Ctrl+S)')`, `h.buttonWithTooltip('Наступний місяць')`, `h.buttonLabels` | Кнопки |
+| `h.button(key)`, `h.buttonLabelled('Записати')`, `h.buttonWithTooltip('Наступний місяць')`, `h.buttonLabels` | Кнопки |
 | `h.textField('Назва')` | Звичайний `TextField` за підписом |
 | `screen.dialog`, `confirmDialog`, `unsavedDialog(prefix: 'doc-leave')`, `drillMenu`, `monthPicker`, `datePicker`, `picker`, `dialogCount` | Верхній діалог свого виду |
 | `screen.snack`, `screen.snackMessages`, `MenuHarness(tester)` | Снекбар, відкрите меню |

@@ -41,6 +41,7 @@ class DsColors extends ThemeExtension<DsColors> {
     required this.fieldRequiredEmpty,
     required this.fieldHint,
     required this.focusRing,
+    required this.rowSelection,
     required this.coveredVeil,
     required this.overlay,
     required this.tooltip,
@@ -154,6 +155,11 @@ class DsColors extends ThemeExtension<DsColors> {
   /// of the current cell of a grid and the bar of the selected row.
   final Color focusRing;
 
+  /// The fill of the selected row of a grid: a grey of the sheet, so that the
+  /// bar at its edge and not a colour says which row it is («Контраст» keeps its
+  /// yellow).
+  final Color rowSelection;
+
   /// Veil over a dialog that has another dialog above it.
   final Color coveredVeil;
 
@@ -210,6 +216,7 @@ class DsColors extends ThemeExtension<DsColors> {
     Color? fieldRequiredEmpty,
     Color? fieldHint,
     Color? focusRing,
+    Color? rowSelection,
     Color? coveredVeil,
     Color? overlay,
     Color? tooltip,
@@ -244,6 +251,7 @@ class DsColors extends ThemeExtension<DsColors> {
     fieldRequiredEmpty: fieldRequiredEmpty ?? this.fieldRequiredEmpty,
     fieldHint: fieldHint ?? this.fieldHint,
     focusRing: focusRing ?? this.focusRing,
+    rowSelection: rowSelection ?? this.rowSelection,
     coveredVeil: coveredVeil ?? this.coveredVeil,
     overlay: overlay ?? this.overlay,
     tooltip: tooltip ?? this.tooltip,

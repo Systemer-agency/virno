@@ -107,6 +107,7 @@ abstract final class VirnoTheme {
     fieldRequiredEmpty: Color(0xFF8A5A00),
     fieldHint: Color(0xFF656F61),
     focusRing: _ink,
+    rowSelection: Color(0xFFE3E7DD),
     coveredVeil: Color(0x4717201A),
     overlay: _white,
     tooltip: _ink,

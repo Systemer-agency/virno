@@ -143,6 +143,14 @@ String catalogSearchHint(CatalogTypeMeta? meta) {
       : text[0].toUpperCase() + text.substring(1);
 }
 
+/// [catalogSearchHint] short enough for a search field to show whole: all of it
+/// when it fits, else its first two fields «та інше».
+String catalogSearchShortHint(CatalogTypeMeta? meta) {
+  final all = catalogSearchHint(meta);
+  if (all.length <= 34) return all;
+  return '${all.split(', ').take(2).join(', ')} та інше';
+}
+
 /// The widest value a measured column of field [f] keeps room for before its
 /// rows hold one ([GridColumn.sample]): an empty table part still fits an
 /// amount such as «1 234 567,89» whole while the user types it, and the column

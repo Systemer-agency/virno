@@ -376,14 +376,18 @@ void main() {
     final app = await pumpApp(tester, rpc, location: AppRoutes.adminUsers);
     final users = app.harness(UsersViewHarness.kind);
     expect(users.list.actions.labels, [
-      'Створити (Ins)',
-      'Змінити (F2)',
+      'Створити',
+      'Змінити',
       'Задати пароль…',
       'Права користувача…',
       'Підключити ШІ-агента…',
-      'Вимкнути (Del)',
       'Історія змін',
+      'Інші дії',
     ]);
+    expect(users.createButton.tooltip, contains('(Ins)'));
+    final menu = await users.list.more.open();
+    expect(menu.labelOf('markDeletion'), 'Вимкнути (Del)');
+    await users.keys.escape();
     await users.selectUser('Олег Петренко');
     await users.keys.enter();
     expect(users.userDialog.nameField.text, 'Олег Петренко');
@@ -392,7 +396,8 @@ void main() {
 
     await users.showDisabled.toggle();
     await users.selectUser('Ірина Гнатюк');
-    expect(users.list.actions.labelOf('markDeletion'), 'Увімкнути (Del)');
+    expect(users.list.actions.labelOf('markDeletion'), 'Увімкнути');
+    expect(users.list.action('markDeletion').tooltip, contains('(Del)'));
     await users.table.focus();
     await users.keys.deleteRow();
     expect(app.screen.maybe(ConfirmDialogHarness.kind), isNull);
@@ -437,7 +442,7 @@ void main() {
     expect(app.screen, showsText('цей комп\'ютер'));
     expect(app.screen, showsText('переглядає Контрагент: ТОВ «Альфа»'));
     // The user's own session cannot be ended here.
-    expect(sessions.endButton.isEnabled, isFalse);
+    expect((await sessions.endCommand).enabled, isFalse);
     expect(app.screen, showsText('Олег Петренко'));
     await sessions.table.rowWithText('Олег Петренко').select();
     await sessions.keys.deleteRow();
@@ -455,14 +460,18 @@ void main() {
       location: AppRoutes.users(sessions: true),
     );
     final sessions = app.harness(SessionsViewHarness.kind);
-    expect(sessions.list.actions.labels, [
-      'Завершити сеанс (Del)',
-      'Оновити (Ctrl+Shift+F5)',
-    ]);
+    expect(sessions.list.actions.labels, ['Оновити', 'Інші дії']);
     expect(
-      sessions.list.actions.reasonOf('endSession'),
+      sessions.list.action('refresh').tooltip,
+      contains('(Ctrl+Shift+F5)'),
+    );
+    final menu = await sessions.list.more.open();
+    expect(menu.labelOf('endSession'), 'Завершити сеанс (Del)');
+    expect(
+      menu.reasonOf('endSession'),
       'Щоб вийти самому, натисніть «Вийти» в меню користувача',
     );
+    await sessions.keys.escape();
     final before = rpc.count('session.list');
     await sessions.keys.refresh();
     expect(rpc.count('session.list'), before + 1);

@@ -162,7 +162,8 @@ void main() {
     final rpc = apiDocsRpc();
     final app = await pumpApiDocs(tester, rpc: rpc, saved: saved);
     final page = app.harness(ApiOverviewPageHarness.kind);
-    expect(page.saveButton.label, 'Зберегти openrpc.json (Ctrl+S)');
+    expect(page.saveButton.label, 'Зберегти openrpc.json');
+    expect(page.saveButton.tooltip, contains('(Ctrl+S)'));
     await page.save();
     expect(rpc.count('rpc.discover'), 1);
     expect(saved.single.name, 'openrpc.json');
