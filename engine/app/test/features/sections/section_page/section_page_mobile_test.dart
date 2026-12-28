@@ -82,7 +82,7 @@ void main() {
   // program.
   setUpAll(loadAppFonts);
   group('a phone', () {
-    testWidgets('from the top: the search, «Створити» as a grid of two '
+    testWidgets('from the top: «Створити» as a grid of two '
         'columns, «Потребує уваги» as rows, «Нещодавні», the folded index; '
         'the line of the area is under «ⓘ»', (tester) async {
       final (_, page) = await _open(tester, WindowSize.phone);
@@ -92,8 +92,8 @@ void main() {
         'Нещодавні',
         'Усе в розділі',
       ]);
-      // On a phone the «Створити» buttons are visible without a touch, right
-      // under the search; the first one is the main one, and they are as tall
+      // On a phone the «Створити» buttons are visible without a touch, at the
+      // top; the first one is the main one, and they are as tall
       // as a finger needs.
       final actions = page.actions;
       expect(actions.labels, hasLength(5));
@@ -103,7 +103,6 @@ void main() {
       expect(first.height, greaterThanOrEqualTo(DsSize.touchTarget));
       // A long name takes two lines, then «…», and is never cut across a line.
       expect(actions.namesCutAcross, isEmpty);
-      expect(first.rect.top, greaterThan(page.search.rect.bottom));
       expect(first.rect.bottom, lessThan(page.attention.rect.top));
       // A grid of two columns (no sideways scroll), at most four buttons, then
       // «Ще 1»; no floating button over the content.
@@ -121,19 +120,16 @@ void main() {
       expect(page.has(FloatingActionHarness.kind), isFalse);
       expect(page.summary, isNull);
       expect(page.aboutButton.exists, isTrue);
-      final search = page.search.rect;
-      expect(
-        page.search.field.size.height,
-        greaterThanOrEqualTo(DsSize.touchTarget),
-      );
-      expect(page.attention.rect.top, greaterThan(search.bottom));
+      // The search is the button of the bar over the page.
+      expect(page.has(DsSearchFieldHarness.kind), isFalse);
+      final width = actions.rect.width;
 
       // The rows: one column over the whole width, a finger's height.
       final tiles = page.attention.tiles;
       expect(tiles, hasLength(3));
       expect(page.attention.firstRowCount, 1);
       for (final t in tiles) {
-        expect(t.size.width, closeTo(search.width, 1));
+        expect(t.size.width, closeTo(width, 1));
         expect(t.height, greaterThanOrEqualTo(DsWorkspace.touchRow));
       }
 
@@ -212,23 +208,16 @@ void main() {
       expect(dialog.title, 'Вид документа');
     });
 
-    testWidgets('the search takes the keyboard: the results lie over the '
-        'whole width', (tester) async {
-      final (_, page) = await _open(tester, WindowSize.phone);
-      await page.search.field.touch();
-      await page.search.field.typeText('реал');
-      await tester.pump(DsDuration.searchDebounce);
-      await page.settle();
-      // The card of the results is as wide as the field, its content inside its
-      // padding.
-      final results = page.results.rect;
-      expect(
-        results.width,
-        closeTo(page.search.rect.width - 2 * DsSpace.lg, 1),
-      );
-      expect(results.left, closeTo(page.search.rect.left + DsSpace.lg, 1));
-      await page.search.field.press(LogicalKeyboardKey.escape);
-      await page.search.field.press(LogicalKeyboardKey.escape);
+    testWidgets('the search of the bar finds what the section has first, and '
+        'opens it over the page', (tester) async {
+      final (app, _) = await _open(tester, WindowSize.phone);
+      await app.shell.paletteButton.touch();
+      final palette = app.shell.palette;
+      await palette.search('реал');
+      expect(palette.titles.first, 'У розділі «Продаж»');
+      expect(palette.entries.first, startsWith('Реалізація товарів і послуг'));
+      await palette.runSelected();
+      expect(app.location, '/documents/new/trade.sales_invoice');
     });
 
     testWidgets('a group of the index unfolds under a finger and folds back; '

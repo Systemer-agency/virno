@@ -1,6 +1,7 @@
 // The row «Усе в розділі» under the title of a section with journals: the list
 // of the section stays behind its button, and the starred reports are one click
 // away beside it.
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../harness_core/harness.dart';
@@ -90,7 +91,9 @@ void main() {
   testWidgets('the search closes the list', (tester) async {
     final (app, section) = await _open(tester);
     await section.openIndex();
-    await section.search.field.tap();
+    await app.screen.keys.ctrl(LogicalKeyboardKey.keyF);
+    expect(app.shell.palette, isShown);
+    await app.shell.palette.close();
     expect(section.bar.isOpen, isFalse);
   });
 }

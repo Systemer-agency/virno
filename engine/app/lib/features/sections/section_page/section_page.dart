@@ -19,7 +19,7 @@ import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/error_view/error_view.dart';
 import '../../../core/ui/page_frame/page_frame.dart';
 import '../../../core/ui/tab_order.dart';
-import '../../../core/ui/typed_ahead.dart';
+import '../../../shell/app_search.dart';
 import '../../../shell/client_screens.dart';
 import '../../../shell/routes.dart';
 import '../../../shell/target_place.dart';
@@ -35,27 +35,26 @@ import 'create_sheet/create_sheet.dart';
 import 'recent_block/recent_block.dart';
 import 'section_bar/section_bar.dart';
 import 'section_index/section_index.dart';
-import 'section_search/section_search.dart';
 import 'workspace_actions/workspace_actions.dart';
 import 'workspace_data.dart';
 
-/// The page of a business section — the workplace of its accounting area: the
-/// search of the section, «Створити» (the main actions, keys 1…5), «Потребує
-/// уваги» (the signals of the area with their numbers), «Нещодавні» (the latest
-/// documents of the section) and the index «Усе в розділі» — every journal,
-/// catalog, report and processor of the menu of the section, as the former page
-/// had them.
+/// The page of a business section — the workplace of its accounting area:
+/// «Створити» (the main actions, keys 1…5), «Потребує уваги» (the signals of
+/// the area with their numbers), «Нещодавні» (the latest documents of the
+/// section) and the index «Усе в розділі» — every journal, catalog, report and
+/// processor of the menu of the section, as the former page had them.
 ///
 /// Everything that differs between the sections is data of the server
 /// (`meta.sections` and its `workspace`, `review.signal.list`): the page knows
 /// no code of a type, a module or a section. It is built from the menu at once;
-/// the numbers come later into tiles that already stand.
+/// the numbers come later into tiles that already stand. The page has no search
+/// of its own: typing on it opens the one of the program ([AppSearch]), where
+/// the section comes first.
 ///
 /// **A phone and a tablet**: the same blocks, laid out by the width. In the
-/// window of a phone ([CompactWindow]) one column: the search, «Створити» as a
-/// grid of two columns with the rest in its sheet ([CreateSheet]), «Потребує
-/// уваги» as rows, «Нещодавні» as cards, the index folded into its groups. A
-/// tablet held upright puts the index under «Нещодавні» as a grid of groups;
+/// window of a phone ([CompactWindow]) one column: «Створити» as a grid of two
+/// columns with the rest in its sheet ([CreateSheet]), «Потребує уваги» as
+/// rows, «Нещодавні» as cards, the index folded into its groups. A tablet held upright puts the index under «Нещодавні» as a grid of groups;
 /// wider — the desktop, the index at the start of the page.
 /// Pulling the page down asks the numbers and «Нещодавні» again, the heavy
 /// counters too (Ctrl+Shift+F5).
@@ -131,21 +130,14 @@ class _WorkspacePage extends ConsumerStatefulWidget {
 }
 
 class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
-  final _search = TextEditingController();
-  final _searchFocus = FocusNode(debugLabel: 'section-search');
   final _pageFocus = FocusNode(debugLabel: 'section-page', skipTraversal: true);
   final _recentFocus = FocusNode(debugLabel: 'section-recent');
-  final _results = <FocusNode>[];
   final _actionsKey = GlobalKey<WorkspaceActionsState>();
   final _attentionKey = GlobalKey<AttentionBlockState>();
   final _indexKey = GlobalKey<SectionIndexState>();
   final _annexKey = GlobalKey();
   final _annexIndexKey = GlobalKey<SectionIndexState>();
   final _barKey = GlobalKey<SectionBarState>();
-
-  /// The text the results are for (after the pause of the documents).
-  String _query = '';
-  Timer? _debounce;
 
   /// Timer that holds back the next request for the light counters
   /// ([signalsRefreshPause]).
@@ -160,9 +152,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   @override
   void initState() {
     super.initState();
-    // The floating button of a phone goes away while the search has the
-    // keyboard.
-    _searchFocus.addListener(_onSearchFocus);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (widget.atAnnex) _showAnnex();
@@ -225,25 +214,13 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   @override
   void dispose() {
     _router?.removeListener(_onRoute);
-    _debounce?.cancel();
     _refresh?.cancel();
-    _search.dispose();
-    _searchFocus.dispose();
     _pageFocus.dispose();
     _recentFocus.dispose();
-    for (final n in _results) {
-      n.dispose();
-    }
     super.dispose();
   }
 
   bool get _shown => ModalRoute.of(context)?.isCurrent ?? true;
-
-  void _onSearchFocus() {
-    if (!mounted) return;
-    if (_searchFocus.hasFocus) _barKey.currentState?.close();
-    setState(() {});
-  }
 
   // --- data ------------------------------------------------------------------
 
@@ -492,28 +469,11 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   // --- the keyboard ------------------------------------------------------------
 
   /// Page keys: 1…5 run the «Створити» cards; any other digit or a letter
-  /// starts the section search with it, so no typed character is lost. This
+  /// opens the search with it ([_openSearch]), so no typed character is lost. This
   /// applies outside a text field, a menu and a dialog (they hold the keyboard
   /// themselves).
   KeyEventResult _onKey(FocusNode _, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    if (_searchFocus.hasFocus) {
-      if (event.logicalKey == LogicalKeyboardKey.escape) {
-        if (_search.text.isNotEmpty) {
-          _clearSearch();
-        } else {
-          _pageFocus.requestFocus();
-        }
-        return KeyEventResult.handled;
-      }
-      keepTypedKey(
-        event,
-        controller: _search,
-        typing: () => mounted && _searchFocus.hasFocus,
-        onText: _onQuery,
-      );
       return KeyEventResult.ignored;
     }
     final keyboard = HardwareKeyboard.instance;
@@ -543,75 +503,15 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
       _runAction(actions[digit - 1]);
       return KeyEventResult.handled;
     }
-    TypedIntoField.begin(_searchFocus, typed: ch, atEnd: true);
-    _searchFocus.requestFocus();
+    _openSearch(ch);
     return KeyEventResult.handled;
   }
 
-  // --- the search --------------------------------------------------------------
-
-  void _onQuery(String text) {
-    setState(() {});
-    _debounce?.cancel();
-    _debounce = Timer(DsDuration.searchDebounce, () {
-      if (mounted) setState(() => _query = _search.text);
-    });
-  }
-
-  void _clearSearch() {
-    _debounce?.cancel();
-    _search.clear();
-    setState(() => _query = '');
-  }
-
-  FocusNode _resultFocus(int i) {
-    while (_results.length <= i) {
-      _results.add(FocusNode(debugLabel: 'section-search/${_results.length}'));
-    }
-    return _results[i];
-  }
-
-  void _openHit(SectionHit hit) {
-    switch (hit) {
-      case ActionHit(:final action):
-        _runAction(action);
-      case SignalHit(:final signal):
-        final key = _signalsKey;
-        final value = key == null
-            ? null
-            : ref.read(sectionSignalsProvider(key)).value?.values[signal.code];
-        if (value != null && value.target != null) {
-          _openSignal(value);
-        } else {
-          _clearSearch();
-          _attentionKey.currentState?.focus();
-        }
-      case ItemHit(:final item):
-        _openItem(item);
-    }
-  }
-
-  /// Enter in the search: the first result.
-  void _submitSearch(String text) {
-    final hits = sectionHits(_section, _actions, _signals, text);
-    if (hits.isNotEmpty) {
-      _openHit(hits.first);
-      return;
-    }
-    final docs = _docSearch(text);
-    final found = docs == null
-        ? null
-        : ref.read(sectionDocSearchProvider(docs)).value;
-    if (found != null && found.isNotEmpty) {
-      unawaited(_go(AppRoutes.document(found.first.id)));
-    }
-  }
-
-  SectionDocSearch? _docSearch(String text) {
-    final org = ref.read(activeOrgIdProvider);
-    final types = _documentTypes;
-    if (org == null || types.isEmpty || text.trim().isEmpty) return null;
-    return (org: org, types: types.join(','), query: text.trim());
+  /// The search of the program, where the section comes first; [typed] is the
+  /// letter that opened it.
+  void _openSearch([String typed = '']) {
+    _barKey.currentState?.close();
+    AppSearch.show(context, typed: typed);
   }
 
   // --- moving between the blocks -------------------------------------------------
@@ -629,7 +529,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
       if (done) return;
       i += up ? -1 : 1;
     }
-    if (up) _searchFocus.requestFocus();
   }
 
   bool _focusRecent() {
@@ -654,7 +553,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
     final signalValue = key == null
         ? null
         : ref.watch(sectionSignalsProvider(key));
-    final searching = _search.text.trim().isNotEmpty;
     final window = MediaQuery.sizeOf(context);
     final phone = CompactWindow.isCompact(window);
     final summary = section.workspace?.summary;
@@ -708,15 +606,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
             touchTarget: true,
             onPressed: () => unawaited(_about(summary)),
           ),
-        // The section search in the title bar, first in Tab order.
-        if (!phone)
-          TabOrder.part(
-            _tabHeader,
-            SizedBox(
-              width: DsWorkspace.searchWidth,
-              child: _header(context, searching),
-            ),
-          ),
         if (!phone)
           TabOrder.part(
             _tabTitleBar,
@@ -750,7 +639,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
               org: org,
               signals: signals,
               signalValue: signalValue,
-              searching: searching,
               favourites: favourites,
               window: window,
             );
@@ -833,39 +721,34 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
         },
       ),
     );
-    return DsFindScope(
-      search: _searchFocus,
-      controller: _search,
-      child: CallbackShortcuts(
-        bindings: {
-          AppCommands.create: () => unawaited(_createMenu()),
-          AppCommands.refresh: _refreshAll,
-        },
-        child: Focus(
-          focusNode: _pageFocus,
-          autofocus: true,
-          onKeyEvent: _onKey,
-          // Tab follows page order (the title bar search, «Створити», «Потребує
-          // уваги», «Нещодавні», the index, then the title bar buttons), not
-          // the geometry or the order in which the blocks joined the tree.
-          child: TabOrder.group(page),
-        ),
+    return CallbackShortcuts(
+      bindings: {
+        DsFindScope.findKey: _openSearch,
+        AppCommands.create: () => unawaited(_createMenu()),
+        AppCommands.refresh: _refreshAll,
+      },
+      child: Focus(
+        focusNode: _pageFocus,
+        autofocus: true,
+        onKeyEvent: _onKey,
+        // Tab follows page order («Усе в розділі», «Створити», «Потребує
+        // уваги», «Нещодавні», the index, then the title bar buttons), not
+        // the geometry or the order in which the blocks joined the tree.
+        child: TabOrder.group(page),
       ),
     );
   }
 
-  /// The page of a phone: one column — the search, «Потребує уваги» as rows,
+  /// The page of a phone: one column — «Створити», «Потребує уваги» as rows,
   /// «Нещодавні» as cards, the index folded into its groups — that a finger
   /// pulls down to refresh, and the floating button «Створити» in the corner
   /// with room left for it under the last block. The button is a circle in a
-  /// window as low as a phone held landscape, and goes away while the search
-  /// has the keyboard.
+  /// window as low as a phone held landscape.
   Widget _phoneBody(
     BuildContext context, {
     required String? org,
     required List<SignalInfo> signals,
     required AsyncValue<SectionSignals>? signalValue,
-    required bool searching,
     required List<String> favourites,
     required Size window,
   }) {
@@ -897,16 +780,14 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TabOrder.part(_tabHeader, _header(context, searching, compact: true)),
           if (org == null) ...[
-            const SizedBox(height: DsWorkspace.blockGap),
             _part(_tabTop, _noOrganization(context)),
+            const SizedBox(height: DsWorkspace.blockGap),
           ] else if (_ownActions.isNotEmpty || _canCreate) ...[
-            // «Створити» sits directly under the search, visible immediately: a
+            // «Створити» sits at the top, visible immediately: a
             // two-column grid of finger-height buttons, where «Ще» opens the
             // sheet with every action and type (neither a row to scroll nor a
             // floating button over the content).
-            const SizedBox(height: DsWorkspace.blockGap),
             _part(
               _tabTop,
               WorkspaceActions(
@@ -918,22 +799,22 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
                 onLeave: ({required bool up}) => _leave('actions', up: up),
               ),
             ),
+            const SizedBox(height: DsWorkspace.blockGap),
           ],
           for (final b in _parts(
             _tabAttention,
             _lowerBlocks(signals, signalValue),
-          )) ...[const SizedBox(height: DsWorkspace.blockGap), b],
+          )) ...[b, const SizedBox(height: DsWorkspace.blockGap)],
           if (recent != null) ...[
-            const SizedBox(height: DsWorkspace.blockGap),
             // The cards have their natural height and no separate scrolling, so
             // a finger on them scrolls the page (RecentBlock).
             _part(_tabRecent, recent),
+            const SizedBox(height: DsWorkspace.blockGap),
           ],
           if (footer is! SizedBox) ...[
-            const SizedBox(height: DsSpace.md),
             footer,
+            const SizedBox(height: DsWorkspace.blockGap),
           ],
-          const SizedBox(height: DsWorkspace.blockGap),
           _part(_tabIndex, index()),
           if (section.annex case final annex?) ...[
             const SizedBox(height: DsWorkspace.blockGap),
@@ -983,10 +864,9 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
     );
   }
 
-  /// The blocks' positions in Tab order ([TabOrder]): search, the row «Усе в
+  /// The blocks' positions in Tab order ([TabOrder]): the row «Усе в
   /// розділі», «Створити», «Потребує уваги», «Нещодавні», and the index where
   /// it stands under them.
-  static const double _tabHeader = 0;
   static const double _tabBar = 5;
   static const double _tabTop = 10;
   static const double _tabAttention = 20;
@@ -1004,26 +884,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   /// blocks one after another in the same order ([DsEnter]).
   static Widget _part(double order, Widget block) =>
       TabOrder.part(order, DsEnter(child: block));
-
-  /// The search field of the section: in the title bar of a wider window,
-  /// over the whole width of a phone ([compact]), its results under it.
-  Widget _header(
-    BuildContext context,
-    bool searching, {
-    bool compact = false,
-  }) => SectionSearchField(
-    sectionLabel: _section.label,
-    controller: _search,
-    focusNode: _searchFocus,
-    onChanged: _onQuery,
-    onSubmitted: _submitSearch,
-    onClear: _clearSearch,
-    // Always the same node: a field whose `list` comes and goes is rebuilt and
-    // loses the letters typed into it (the first letter starts the results).
-    results: _resultFocus(0),
-    panel: searching ? _searchResults(_signals, compact: compact) : null,
-    compact: compact,
-  );
 
   /// The index «Усе в розділі» in its card.
   static Widget _indexCard(Widget index) => DsEnter(
@@ -1118,40 +978,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
     );
   }
 
-  Widget _searchResults(List<SignalInfo> signals, {bool compact = false}) {
-    final text = _search.text;
-    final hits = sectionHits(_section, _actions, signals, text);
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onKeyEvent: (_, e) {
-        if (e is KeyDownEvent && e.logicalKey == LogicalKeyboardKey.escape) {
-          _searchFocus.requestFocus();
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
-      child: _resultsOf(hits, compact: compact),
-    );
-  }
-
-  Widget _resultsOf(List<SectionHit> hits, {bool compact = false}) {
-    final docs = _docSearch(_query);
-    return SectionSearchResults(
-      hits: hits,
-      documents: _documentTypes.isEmpty
-          ? null
-          : docs == null
-          ? const AsyncLoading()
-          : ref.watch(sectionDocSearchProvider(docs)),
-      focusOf: _resultFocus,
-      onHit: _openHit,
-      onDocument: (d) => unawaited(_go(AppRoutes.document(d.id))),
-      onAllDocuments: _openAll,
-      compact: compact,
-    );
-  }
-
   Widget _legend(BuildContext context) {
     final verb = workspaceActionsVerb(_actions).toLowerCase();
     final text = AppCommands.byInput(
@@ -1167,7 +993,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
         ))
           '${AppCommands.createKey} — створити документ',
         'Tab — між блоками',
-        'набір тексту — пошук у розділі',
+        'набір тексту — пошук',
         'Enter — відкрити',
       ].join(' · '),
       touch: '',

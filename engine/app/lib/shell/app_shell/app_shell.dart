@@ -36,6 +36,7 @@ import 'page_tools/page_tools.dart';
 import 'side_panel/side_panel.dart';
 import 'command_palette/command_palette.dart';
 import 'no_roles_banner/no_roles_banner.dart';
+import '../app_search.dart';
 import '../routes.dart';
 import 'alt_hold.dart';
 import 'shell_dock_area/shell_dock_area.dart';
@@ -154,7 +155,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     super.dispose();
   }
 
-  Future<void> _openPalette() async {
+  Future<void> _openPalette({String typed = ''}) async {
     if (_paletteOpen) return;
     _paletteOpen = true;
     // UI event: which shell command ran and what triggered it
@@ -162,10 +163,20 @@ class _AppShellState extends ConsumerState<AppShell> {
     // From the drawer of a phone: the palette instead of it.
     _drawer.currentState?.close();
     try {
-      final command = await showCommandPalette(context);
+      final command = await showCommandPalette(
+        context,
+        section: _selectedCode,
+        typed: typed,
+      );
       if (command != null && mounted) {
         UiEvents.instance.command('shell:palette-go');
-        context.go(command.location);
+        // What a section has opens over its page, as its buttons do, so «←»
+        // returns there; from any other page the search goes to the place.
+        if (command.over && _uri.pathSegments.firstOrNull == 'section') {
+          unawaited(pushPage<void>(context, command.location));
+        } else {
+          context.go(command.location);
+        }
       }
     } finally {
       _paletteOpen = false;
@@ -555,7 +566,11 @@ class _AppShellState extends ConsumerState<AppShell> {
                     PageTools(
                       shown: whole,
                       onHelp: _openHelp,
-                      child: widget.child,
+                      child: AppSearch(
+                        onOpen: (typed) =>
+                            unawaited(_openPalette(typed: typed)),
+                        child: widget.child,
+                      ),
                     ),
                     // What the modules keep over the page (`shell.corner`).
                     if (beside)

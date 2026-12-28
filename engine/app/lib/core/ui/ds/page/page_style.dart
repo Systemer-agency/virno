@@ -133,9 +133,6 @@ abstract final class DsWorkspace {
   /// Side of the section icon before the section name.
   static const double sectionBadge = 26;
 
-  /// Width of the section search field in the title bar.
-  static const double searchWidth = 340;
-
   // --- «Усе в розділі» ----------------------------------------------------
 
   /// The page body width from which «Нещодавні» take the rest of the window; in
@@ -174,9 +171,6 @@ abstract final class DsWorkspace {
               (indexGroupMinWidth + 2 * indexPadding + DsPage.gap))
           .floor()
           .clamp(1, indexMaxColumns);
-
-  /// Width of the search results of a section, under its field.
-  static const double searchResultsWidth = 520;
 
   /// Rows of «Нещодавні» kept in a window too low for them: then the main
   /// column scrolls.

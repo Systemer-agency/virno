@@ -1,18 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format/formatters.dart';
 import '../../../core/format/search_text.dart';
 import '../../../core/json.dart';
 import '../../../core/models/models.dart';
 import '../../../core/models/sections.dart';
 import '../../../core/modules/active_modules.dart';
 import '../../../core/providers.dart';
+import '../../../core/session.dart';
 import '../../../core/ui_prefs.dart';
 import '../../../core/ui/app_dialog/app_dialog.dart';
 import '../../../core/ui/async_view/async_view.dart';
 import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/input_mode/input_mode.dart';
+import '../../../features/documents/document_status.dart';
 import '../../../features/help/help_search.dart';
 import '../../../features/help/help_source.dart';
 import '../../../features/sections/menu_layout.dart';
@@ -21,8 +26,10 @@ import '../../../features/sections/sections_provider.dart';
 import '../../client_screens.dart';
 import '../../routes.dart';
 import '../../target_opener.dart';
+import 'section_commands.dart';
 
-/// Entry of the Ctrl+K command palette. Commands navigate to [location].
+/// Entry of the Ctrl+K command palette. Commands navigate to [location]; one
+/// that opens [over] the page leaves that page under it, so «←» returns there.
 class PaletteCommand {
   const PaletteCommand({
     required this.label,
@@ -32,6 +39,7 @@ class PaletteCommand {
     this.keywords = '',
     this.aliases = const [],
     this.ref,
+    this.over = false,
   });
 
   final String label;
@@ -49,6 +57,10 @@ class PaletteCommand {
   /// `<kind>:<ref>`, for example `DOCUMENT_TYPE:doc:hr.bonus`): a server hit
   /// raises the command's rank ([searchPaletteMatches]); `null` if none.
   final String? ref;
+
+  /// Whether [location] opens over the page the palette was called from: what
+  /// the section of that page has, and a document.
+  final bool over;
 
   String get _haystack => searchFold('$label $category $keywords');
 
@@ -521,16 +533,66 @@ String? processorLocation(
   return i.method != null ? AppRoutes.processor(section, i.code) : null;
 }
 
-/// Shows the palette and returns the chosen command.
-Future<PaletteCommand?> showCommandPalette(BuildContext context) {
+/// Shows the palette and returns the chosen command. [section] is the section
+/// the user works in: the palette searches it before the rest of the program.
+/// [typed] is already in the field (the letter that opened the search).
+Future<PaletteCommand?> showCommandPalette(
+  BuildContext context, {
+  String? section,
+  String typed = '',
+}) {
   return showAppDialog<PaletteCommand>(
     context,
-    builder: (_) => const CommandPaletteDialog(),
+    builder: (_) => CommandPaletteDialog(section: section, typed: typed),
   );
 }
 
+/// A line of the palette: the title of a group, a note under it or an entry.
+sealed class _Line {
+  const _Line();
+}
+
+final class _Title extends _Line {
+  const _Title(this.text);
+
+  final String text;
+}
+
+final class _Note extends _Line {
+  const _Note(this.text);
+
+  final String text;
+}
+
+final class _Entry extends _Line {
+  const _Entry(this.command, this.match, {this.document});
+
+  final PaletteCommand command;
+  final SearchMatch match;
+
+  /// The document the entry opens; `null` for a command.
+  final DocListItem? document;
+
+  /// What the cursor is on while the list changes under it.
+  String get id => '${command.label}\n${command.location}';
+
+  /// Whether the query is in the name or the words of the command, not merely
+  /// its letters in their order.
+  bool get close => match.rank.index < SearchRank.wordStarts.index;
+}
+
+/// The one search of the program: sections, commands, reports, catalogs,
+/// settings and help, and the documents by their number or counterparty.
+///
+/// In a section ([section]) its own actions, signals, entries and documents
+/// come first, under «У розділі «Продаж»», and everything else under «У всій
+/// програмі». A loose match of the section gives way to a name that the rest of
+/// the program has, so «табель» in «Продаж» still opens the timesheet.
 class CommandPaletteDialog extends ConsumerStatefulWidget {
-  const CommandPaletteDialog({super.key});
+  const CommandPaletteDialog({super.key, this.section, this.typed = ''});
+
+  final String? section;
+  final String typed;
 
   @override
   ConsumerState<CommandPaletteDialog> createState() =>
@@ -538,40 +600,189 @@ class CommandPaletteDialog extends ConsumerStatefulWidget {
 }
 
 class _CommandPaletteDialogState extends ConsumerState<CommandPaletteDialog> {
-  final _query = TextEditingController();
+  late final _query = TextEditingController(text: widget.typed);
   final _scroll = ScrollController();
-  int _selected = 0;
+
+  /// The entry the arrows chose ([_Entry.id]); `null` for the first one. The
+  /// answers of the server join the list later and must not move the cursor to
+  /// another entry.
+  String? _picked;
+
+  /// The text the documents are searched by: the field's after a pause.
+  late String _docQuery = widget.typed;
+  Timer? _debounce;
 
   static const _itemHeight = 40.0;
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _query.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
-  /// The commands for the query, best first, with the matched parts of each
-  /// label; for an empty query, every command without ranges.
-  List<(PaletteCommand, SearchMatch)> _filtered(List<PaletteCommand> all) {
-    final q = _query.text.trim();
-    if (q.isEmpty) {
-      return [
-        for (final c in all) (c, const SearchMatch(SearchRank.words, [])),
-      ];
-    }
-    final synonyms = ref.watch(paletteSynonymsProvider).value ?? const {};
-    // Server results join the list when the server answers; the client's own
-    // commands are there immediately.
-    final hits = ref.watch(paletteServerSearchProvider(q)).value ?? const [];
-    return searchPaletteMatches(all, q, synonyms, hits);
+  void _onQuery(String _) {
+    setState(() => _picked = null);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _debounce?.cancel();
+    _debounce = Timer(DsDuration.searchDebounce, () {
+      if (mounted) setState(() => _docQuery = _query.text);
+    });
   }
 
-  void _move(int delta, int count) {
-    if (count == 0) return;
-    setState(() => _selected = (_selected + delta).clamp(0, count - 1));
+  /// The documents of [types] for the query; `null` if they are not asked for.
+  AsyncValue<List<DocListItem>>? _documents(
+    Iterable<String> types, {
+    int min = 1,
+  }) {
+    final org = ref.watch(activeOrgIdProvider);
+    final q = _query.text.trim();
+    if (org == null || types.isEmpty || q.length < min) return null;
+    // The pause is not over: the answer for the previous text is not shown.
+    if (_docQuery.trim() != q) return const AsyncLoading();
+    return ref.watch(
+      paletteDocumentsProvider((org: org, types: types.join(','), query: q)),
+    );
+  }
+
+  static _Entry _documentEntry(DocListItem d, String query) {
+    final label = '${d.number} від ${Fmt.date(d.date)} · ${d.typeLabel}';
+    return _Entry(
+      PaletteCommand(
+        label: label,
+        category: [
+          if (d.counterparty case final c? when c.isNotEmpty) c,
+          if (d.total != null) Fmt.amountIn(d.total, d.currency),
+        ].join(' · '),
+        location: AppRoutes.document(d.id),
+        icon: DsIcons.doc,
+        over: true,
+      ),
+      searchMatch(label, query, fuzzy: false) ??
+          const SearchMatch(SearchRank.words, []),
+      document: d,
+    );
+  }
+
+  /// One group: what is found by its name or its words, then the documents,
+  /// then what only resembles the query. A query with a digit is most likely a
+  /// number: then the documents stand before what is found by its words alone
+  /// (a page of the help with «00» among its accounts).
+  static List<_Line> _group(
+    List<_Entry> commands,
+    AsyncValue<List<DocListItem>>? documents,
+    String query, {
+    bool saysError = true,
+  }) {
+    final number = _digit.hasMatch(query);
+    bool first(_Entry e) =>
+        number ? e.match.rank.index <= SearchRank.words.index : e.close;
+    return [
+      ...commands.where(first),
+      for (final d in documents?.value ?? const <DocListItem>[])
+        _documentEntry(d, query),
+      if (saysError && (documents?.hasError ?? false))
+        const _Note('Не вдалося знайти документи'),
+      ...commands.where((e) => !first(e)),
+    ];
+  }
+
+  static final _digit = RegExp(r'\d');
+
+  /// The lines for the query, best first in each group, with the matched parts
+  /// of each label, and whether the server is still searching the documents.
+  /// An empty query lists every command.
+  (List<_Line>, bool) _lines() {
+    final q = _query.text.trim();
+    final code = widget.section;
+    final section = code == null
+        ? null
+        : ref.watch(paletteSectionProvider(code));
+    final all = ref.watch(paletteCommandsProvider);
+    final synonyms = q.isEmpty
+        ? const <String, String>{}
+        : ref.watch(paletteSynonymsProvider).value ?? const {};
+    // Server results join the list when the server answers; the client's own
+    // commands are there immediately.
+    final hits = q.isEmpty
+        ? const <PaletteHit>[]
+        : ref.watch(paletteServerSearchProvider(q)).value ?? const [];
+    List<_Entry> found(List<PaletteCommand> of, List<PaletteHit> hits) => [
+      if (q.isEmpty)
+        for (final c in of) _Entry(c, const SearchMatch(SearchRank.words, []))
+      else
+        for (final (c, m) in searchPaletteMatches(of, q, synonyms, hits))
+          _Entry(c, m),
+    ];
+
+    var everywhere = found(all, hits);
+    final docTypes = [
+      for (final d
+          in ref.watch(documentTypesProvider).value ??
+              const <DocumentTypeMeta>[])
+        if (!(section?.documentTypes.contains(d.code) ?? false)) d.code,
+    ];
+    final otherDocs = _documents(docTypes, min: paletteDocMin);
+    if (section == null) {
+      return (_group(everywhere, otherDocs, q), otherDocs?.isLoading ?? false);
+    }
+
+    // A setting the server found belongs to the program, not to the section.
+    var here = found(section.commands, [
+      for (final h in hits)
+        if (h.kind != SearchItemKind.setting) h,
+    ]);
+    if (everywhere.any((e) => e.close)) {
+      here = [
+        for (final e in here)
+          if (e.close) e,
+      ];
+    }
+    final shown = <String>{};
+    here = [
+      for (final e in here)
+        if (shown.add(e.id)) e,
+    ];
+    final places = {for (final e in here) e.command.location};
+    everywhere = [
+      for (final e in everywhere)
+        if (!places.contains(e.command.location)) e,
+    ];
+    final docs = _documents(section.documentTypes);
+    final own = _group(here, docs, q);
+    // One refusal is said once, though both searches met it.
+    final rest = _group(
+      everywhere,
+      otherDocs,
+      q,
+      saysError: !(docs?.hasError ?? false),
+    );
+    return (
+      [
+        if (own.isNotEmpty) ...[_Title('У розділі «${section.label}»'), ...own],
+        if (rest.isNotEmpty) ...[const _Title('У всій програмі'), ...rest],
+      ],
+      (docs?.isLoading ?? false) || (otherDocs?.isLoading ?? false),
+    );
+  }
+
+  /// Moves the cursor by [delta] entries from the line [at]; the titles are
+  /// passed over.
+  void _move(int delta, List<_Line> lines, int at) {
+    if (at < 0) return;
+    var to = at + delta;
+    while (to >= 0 && to < lines.length && lines[to] is! _Entry) {
+      to += delta;
+    }
+    if (to < 0 || to >= lines.length) {
+      // The title over the first entry comes back into view.
+      if (delta < 0 && _scroll.hasClients) _scroll.jumpTo(0);
+      return;
+    }
+    setState(() => _picked = (lines[to] as _Entry).id);
     if (_scroll.hasClients) {
-      final top = _selected * _itemHeight;
+      final top = to * _itemHeight;
       final pos = _scroll.position;
       if (top < pos.pixels) {
         _scroll.jumpTo(top);
@@ -583,10 +794,13 @@ class _CommandPaletteDialogState extends ConsumerState<CommandPaletteDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final items = _filtered(ref.watch(paletteCommandsProvider));
-    final selected = items.isEmpty ? -1 : _selected.clamp(0, items.length - 1);
-    final scheme = Theme.of(context).colorScheme;
-    final round = BorderRadius.circular(DsShape.of(context).radiusControl);
+    final (lines, searching) = _lines();
+    var selected = lines.indexWhere((l) => l is _Entry && l.id == _picked);
+    if (selected < 0) selected = lines.indexWhere((l) => l is _Entry);
+    final code = widget.section;
+    final section = code == null
+        ? null
+        : ref.watch(paletteSectionProvider(code));
     return AppDialog.frame(
       key: const Key('command-palette'),
       size: DialogSize.medium,
@@ -603,17 +817,18 @@ class _CommandPaletteDialogState extends ConsumerState<CommandPaletteDialog> {
                 }
                 final key = event.logicalKey;
                 if (key == LogicalKeyboardKey.arrowDown) {
-                  _move(1, items.length);
+                  _move(1, lines, selected);
                   return KeyEventResult.handled;
                 }
                 if (key == LogicalKeyboardKey.arrowUp) {
-                  _move(-1, items.length);
+                  _move(-1, lines, selected);
                   return KeyEventResult.handled;
                 }
                 if (key == LogicalKeyboardKey.enter ||
                     key == LogicalKeyboardKey.numpadEnter) {
                   if (selected >= 0) {
-                    Navigator.of(context).pop(items[selected].$1);
+                    Navigator.of(context)
+                        .pop((lines[selected] as _Entry).command);
                   }
                   return KeyEventResult.handled;
                 }
@@ -623,68 +838,71 @@ class _CommandPaletteDialogState extends ConsumerState<CommandPaletteDialog> {
                 key: const Key('palette-query'),
                 controller: _query,
                 autofocus: true,
-                onChanged: (_) => setState(() => _selected = 0),
-                hint: 'Що відкрити? Документ, звіт, довідник, налаштування…',
+                // The letter that opened the search stays: the next one goes
+                // after it.
+                selectAllOnFocus: false,
+                onChanged: _onQuery,
+                hint: section == null
+                    ? 'Документ за номером, контрагент, звіт, довідник, '
+                          'налаштування…'
+                    : 'Спершу в розділі «${section.label}», далі в усій '
+                          'програмі',
               ),
             ),
           ),
           const Divider(),
           Flexible(
-            child: items.isEmpty
-                ? const EmptyState(
-                    icon: DsIcons.searchOff,
-                    message: 'Нічого не знайдено',
-                  )
-                : ListView.builder(
-                    controller: _scroll,
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.symmetric(horizontal: DsSpace.md),
-                    itemExtent: _itemHeight,
-                    itemCount: items.length,
-                    itemBuilder: (context, i) {
-                      final (c, found) = items[i];
-                      return Material(
-                        color: i == selected
-                            ? scheme.primaryContainer
-                            : Colors.transparent,
-                        borderRadius: round,
-                        child: InkWell(
-                          borderRadius: round,
-                          onTap: () => Navigator.of(context).pop(c),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: DsSpace.md,
-                            ),
-                            child: Row(
-                              children: [
-                                IconMark(c.icon),
-                                const SizedBox(width: DsSpace.lg),
-                                // What the query found in the label:
-                                // why the command is here.
-                                Expanded(
-                                  child: MatchText(
-                                    c.label,
-                                    ranges: found.ranges,
-                                    selected: i == selected,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: DsSpace.lg),
-                                Text(
-                                  c.category,
-                                  style: i == selected
-                                      ? DsText.caption(context).copyWith(
-                                          color: scheme.onPrimaryContainer,
-                                        )
-                                      : DsText.caption(context),
-                                ),
-                              ],
+            child: lines.isNotEmpty
+                ? LayoutBuilder(
+                    builder: (context, box) => ListView.builder(
+                      controller: _scroll,
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DsSpace.md,
+                      ),
+                      itemExtent: _itemHeight,
+                      itemCount: lines.length,
+                      itemBuilder: (context, i) => switch (lines[i]) {
+                        _Title(:final text) => Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: DsSpace.md,
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: SectionTitle.minor(text),
+                          ),
+                        ),
+                        _Note(:final text) => Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: DsSpace.md,
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              text,
+                              style: DsText.captionMuted(context),
                             ),
                           ),
                         ),
-                      );
-                    },
+                        final _Entry entry => _EntryRow(
+                          entry: entry,
+                          selected: i == selected,
+                          // A long counterparty leaves room for the number.
+                          placeWidth: box.maxWidth * 0.4,
+                          onOpen: () =>
+                              Navigator.of(context).pop(entry.command),
+                        ),
+                      },
+                    ),
+                  )
+                : searching
+                ? const Padding(
+                    padding: EdgeInsets.all(DsSpace.xl),
+                    child: DsLoadingDelay(child: DsSpinner()),
+                  )
+                : const EmptyState(
+                    icon: DsIcons.searchOff,
+                    message: 'Нічого не знайдено',
                   ),
           ),
           if (InputModeScope.of(context) != InputMode.touch) ...[
@@ -694,6 +912,87 @@ class _CommandPaletteDialogState extends ConsumerState<CommandPaletteDialog> {
           ] else
             const SizedBox(height: DsSpace.md),
         ],
+      ),
+    );
+  }
+}
+
+/// An entry of the palette: its icon (a document has its status), its name with
+/// what the query found in it, and where it is.
+class _EntryRow extends ConsumerWidget {
+  const _EntryRow({
+    required this.entry,
+    required this.selected,
+    required this.placeWidth,
+    required this.onOpen,
+  });
+
+  final _Entry entry;
+  final bool selected;
+
+  /// The most the place of the entry takes at the end of the row.
+  final double placeWidth;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final round = BorderRadius.circular(DsShape.of(context).radiusControl);
+    final c = entry.command;
+    return Material(
+      color: selected ? scheme.primaryContainer : Colors.transparent,
+      borderRadius: round,
+      child: InkWell(
+        borderRadius: round,
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: DsSpace.md),
+          child: Row(
+            children: [
+              if (entry.document case final d?)
+                // As wide as the icons of the commands.
+                SizedBox(
+                  width: DsSize.iconMark,
+                  child: Center(
+                    child: DocStatusBadge(
+                      status: d.status,
+                      deletionMark: d.deletionMark,
+                      postable: !ref
+                          .watch(recordedTypesProvider)
+                          .contains(d.type),
+                      iconOnly: true,
+                    ),
+                  ),
+                )
+              else
+                IconMark(c.icon),
+              const SizedBox(width: DsSpace.lg),
+              // What the query found in the label: why the entry is here.
+              Expanded(
+                child: MatchText(
+                  c.label,
+                  ranges: entry.match.ranges,
+                  selected: selected,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: DsSpace.lg),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: placeWidth),
+                child: Text(
+                  c.category,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: selected
+                      ? DsText.caption(context)
+                            .copyWith(color: scheme.onPrimaryContainer)
+                      : DsText.caption(context),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

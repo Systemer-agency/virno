@@ -110,24 +110,20 @@ Future<int> _indexColumns(
 void main() {
   group('blocks', () {
     testWidgets('one title bar — the icon of the section, its name, the line '
-        'of the area, the search —; «Створити», «Потребує уваги», '
+        'of the area —; «Створити», «Потребує уваги», '
         '«Нещодавні»; «Усе в розділі» is a button under the title', (
       tester,
     ) async {
       final (_, page) = await _open(tester, _rpc(docs: [_doc]));
       expect(page.frame.title, 'Продаж');
       expect(page.sectionMark, isShown);
-      // The search is in the title bar, level with the title.
-      expect(
-        page.search.rect.top,
-        lessThan(page.frame.rect.top + DsPage.titleBarHeight),
-      );
       expect(
         page.summary,
         'Реалізація товарів і послуг, рахунки покупцям, повернення від '
         'покупців, розрахунки з покупцями',
       );
-      expect(page.search.hint, 'Знайти в розділі «Продаж»');
+      // One search in the program: the page has no field of its own.
+      expect(page.has(DsSearchFieldHarness.kind), isFalse);
       expect(page.blockTitles, ['Створити', 'Потребує уваги', 'Нещодавні']);
       expect(page.index.exists, isFalse);
       expect(page.bar.toggle, isShown);
@@ -288,7 +284,7 @@ void main() {
 
   group('the keys', () {
     testWidgets('1…5 run the cards; a digit without a card and a letter '
-        'start the search with themselves', (tester) async {
+        'open the search with themselves', (tester) async {
       // As on the web, the page types a key whose text did not arrive.
       refKeepsTypedKeys = true;
       addTearDown(() => refKeepsTypedKeys = kIsWeb);
@@ -314,26 +310,23 @@ void main() {
 
       await page.actions.card('trade.customer_return').focus();
       await app.screen.keys.typeKeys('7');
-      expect(page.search.field.hasFocus, isTrue);
-      expect(page.search.query, '7');
+      expect(app.shell.palette.query.hasFocus, isTrue);
+      expect(app.shell.palette.query.text, '7');
       // A digit typed in the field stays in the field.
       await app.screen.keys.typeKeys('1');
-      expect(page.search.query, '71');
+      expect(app.shell.palette.query.text, '71');
       expect(app.location, '/section/sales');
     });
 
-    testWidgets('a letter from a card starts the search; Esc clears it, Esc '
-        'again gives the page the keyboard back', (tester) async {
+    testWidgets('a letter from a card opens the search; Esc closes it and '
+        'gives the card the keyboard back', (tester) async {
       final (app, page) = await _open(tester, _rpc());
       await page.actions.card('trade.sales_invoice').focus();
       await app.screen.keys.typeKeys('р');
-      expect(page.search.query, 'р');
-      expect(page.results, isShown);
+      expect(app.shell.palette.query.text, 'р');
       await app.screen.keys.escape();
-      expect(page.search.query, '');
-      expect(page.search.field.hasFocus, isTrue);
-      await app.screen.keys.escape();
-      expect(page.search.field.hasFocus, isFalse);
+      expect(app.shell.palette, isNotShown);
+      expect(page.actions.focusedLabel, 'Реалізація товарів і послуг');
       expect(app.location, '/section/sales');
     });
 
@@ -346,7 +339,8 @@ void main() {
         window: const Size(2560, 1440),
       );
       await app.screen.keys.ctrl(LogicalKeyboardKey.keyF);
-      expect(page.search.field.hasFocus, isTrue);
+      expect(app.shell.palette.query.hasFocus, isTrue);
+      await app.screen.keys.escape();
       await app.screen.keys.tab();
       expect(page.bar.toggle.hasFocus, isTrue);
       await app.screen.keys.tab();
@@ -370,12 +364,12 @@ void main() {
     });
 
     testWidgets('Tab and Shift+Tab go through the blocks in the order of the '
-        'page, whatever order they were built in: the search, «Усе в розділі», '
+        'page, whatever order they were built in: «Усе в розділі», '
         '«Створити», «Потребує уваги», «Нещодавні»', (tester) async {
       final (app, page) = await _open(tester, _rpc(docs: [_doc]));
       // The blocks come with the answers of the server after the row (the
       // order their nodes join the tree), as on a live server.
-      await app.screen.keys.ctrl(LogicalKeyboardKey.keyF);
+      await app.screen.keys.tab();
       List<String?> walk(List<String?> stops) => [
         for (final (i, s) in stops.indexed)
           if (i == 0 || stops[i - 1] != s) s,
@@ -386,22 +380,15 @@ void main() {
         forward.add(page.focusedBlock);
         if (page.focusedBlock == null) break;
       }
-      expect(walk(forward), [
-        'search',
-        'bar',
-        'actions',
-        'attention',
-        'recent',
-        null,
-      ]);
+      expect(walk(forward), ['bar', 'actions', 'attention', 'recent', null]);
       await app.screen.keys.shiftTab();
       final back = <String?>[page.focusedBlock];
       for (var i = 0; i < 9; i++) {
         await app.screen.keys.shiftTab();
         back.add(page.focusedBlock);
-        if (page.focusedBlock == 'search') break;
+        if (page.focusedBlock == 'bar') break;
       }
-      expect(walk(back), ['recent', 'attention', 'actions', 'bar', 'search']);
+      expect(walk(back), ['recent', 'attention', 'actions', 'bar']);
     });
 
     testWidgets('Ins: «Створити…» — the document types of the section, those '
@@ -773,12 +760,11 @@ void main() {
     testWidgets('the search of «Адміністрування» finds a list by its name and '
         'says where it is', (tester) async {
       final (app, page) = await _open(tester, _rpc(), section: 'admin');
-      await page.search.field.tap();
-      await page.search.field.typeText('валюти');
-      await tester.pump(DsDuration.searchDebounce * 2);
-      await page.settle();
-      expect(page.results.hits.first, startsWith('Валюти'));
-      expect(page.results.hits.first, contains('Довідники · Банк і каса'));
+      expect(page, isShown);
+      final palette = await app.shell.openPalette();
+      await palette.search('валюти');
+      expect(palette.entries.first, startsWith('Валюти'));
+      expect(palette.entries.first, contains('Довідники · Банк і каса'));
       await app.screen.keys.enterAsTheBrowser();
       expect(app.location, '/catalogs/currency');
     });
