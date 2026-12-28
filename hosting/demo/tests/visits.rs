@@ -11,6 +11,7 @@
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
+use engine::kernel::Period;
 use serde_json::{Value, json};
 
 const START: Duration = Duration::from_secs(120);
@@ -150,6 +151,25 @@ impl Visitor<'_> {
             .call(&self.from, Some(&self.token), method, params)
     }
 
+    /// The month of the server's business date.
+    fn today(&self) -> Period {
+        let v = self.ask("system.info.get", json!({}));
+        let today = v["result"]["today"].as_str().and_then(|t| t.parse().ok());
+        Period::of(today.unwrap_or_else(|| panic!("{v}")))
+    }
+
+    /// The last closed month of the current or the previous year.
+    fn last_closed(&self, org: &Value) -> Period {
+        let year = self.today().year();
+        [year, year - 1]
+            .into_iter()
+            .find_map(|y| {
+                let v = self.ask("closing.month.list", json!({"org": org, "year": y}));
+                v["result"]["lastClosed"].as_str()?.parse().ok()
+            })
+            .expect("a closed month")
+    }
+
     fn documents(&self) -> u64 {
         let v = self.ask("doc.list", json!({"limit": 1}));
         v["result"]["total"]
@@ -183,20 +203,17 @@ fn a_visitor_tries_the_program_without_a_password() {
     let one = demo.enter("203.0.113.10", "trade");
     assert!(!one.shared);
     let before = one.documents();
-    assert!(before > 100, "the company is full of documents: {before}");
+    // in March the sample holds two months only (`Story::newest`)
+    assert!(before > 50, "the company is full of documents: {before}");
     let saved = one.add_document();
     assert!(saved["result"]["id"].is_string(), "{saved}");
     assert_eq!(one.documents(), before + 1);
 
-    // The months of the sample open and close, as for any administrator.
-    let months = one.ask(
-        "closing.month.list",
-        json!({"org": saved["result"]["org"], "year": 2025}),
-    );
-    assert!(
-        months["result"].is_object() || months["result"].is_array(),
-        "{months}"
-    );
+    // The books reach the last months, so the program does not greet the visitor with a year of
+    // overdue tasks: at most one month that has ended is still to be closed.
+    let (last, today) = (one.last_closed(&saved["result"]["org"]), one.today());
+    let ago = last.months_until(today);
+    assert!((1..=2).contains(&ago), "closed up to {last}, today {today}");
 
     // Another visitor of the same company does not see it.
     let two = demo.enter("203.0.113.11", "trade");

@@ -89,8 +89,10 @@ class FormBody extends StatefulWidget {
 
   /// The minimum height of the fields above [restInSight]: two rows of fields,
   /// because a one-row pane would hide a row that a scroll left cut at its
-  /// edge, and with it the field just reached.
-  static const double fieldsInSight = 2 * (DsSize.control + DsSpace.lg);
+  /// edge, and with it the field just reached. A little over, so that a row
+  /// with a group title and a hint comes into sight whole.
+  static const double fieldsInSight =
+      2 * (DsSize.fieldLabel + DsSize.control + DsSpace.md) + DsSpace.xs;
 
   /// What sits at the bottom of the pane below the scroll; on a phone
   /// ([flowsIn]) it is in the scroll, under the rest.
@@ -146,6 +148,11 @@ class FormBody extends StatefulWidget {
 class _FormBodyState extends State<FormBody> {
   /// The scroll of the fields above the rest ([FormBody.restInSight]).
   final _fieldsScroll = ScrollController();
+
+  /// The rest moves as a whole when a resize changes how the body scrolls, so
+  /// the grid in it keeps its place under its card (the semantics tree of a
+  /// grid moved alone to another card would not know it).
+  final _restSubtree = GlobalKey();
 
   @override
   void dispose() {
@@ -221,7 +228,10 @@ class _FormBodyState extends State<FormBody> {
             Expanded(
               child: TabOrder.part(
                 1,
-                KeyedSubtree(key: FormBody.restKey, child: rest),
+                KeyedSubtree(
+                  key: FormBody.restKey,
+                  child: KeyedSubtree(key: _restSubtree, child: rest),
+                ),
               ),
             ),
           ],
@@ -256,7 +266,7 @@ class _FormBodyState extends State<FormBody> {
               ConstrainedBox(
                 key: FormBody.restKey,
                 constraints: BoxConstraints(minHeight: widget.restMinHeight),
-                child: rest,
+                child: KeyedSubtree(key: _restSubtree, child: rest),
               ),
             ),
           )
@@ -272,7 +282,10 @@ class _FormBodyState extends State<FormBody> {
                     widget.restExtent ?? pane,
                     least: widget.restMinHeight,
                   ),
-                  child: TabOrder.part(1, rest),
+                  child: TabOrder.part(
+                    1,
+                    KeyedSubtree(key: _restSubtree, child: rest),
+                  ),
                 ),
               );
             },
@@ -326,7 +339,10 @@ class _FormBodyState extends State<FormBody> {
                 height: left < widget.restMinHeight
                     ? widget.restMinHeight
                     : left,
-                child: TabOrder.part(1, rest),
+                child: TabOrder.part(
+                  1,
+                  KeyedSubtree(key: _restSubtree, child: rest),
+                ),
               ),
             );
           },

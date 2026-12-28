@@ -112,6 +112,7 @@ export 'trace/trace_style.dart';
 export 'trace/trace_table/trace_table.dart';
 export 'tokens/ds_reveal.dart';
 export 'tokens/ds_colors.dart';
+export 'tokens/ds_density.dart';
 export 'tokens/ds_find.dart';
 export 'tokens/ds_hover.dart';
 export 'tokens/ds_shape.dart';

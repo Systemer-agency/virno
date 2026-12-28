@@ -113,7 +113,8 @@ void main() {
     ];
     for (final (i, r) in filters.indexed.skip(1)) {
       expect(r.left, greaterThan(filters[i - 1].right), reason: '$i');
-      expect(r.center.dy, closeTo(filters.first.center.dy, 1), reason: '$i');
+      // The boxes stand on one line; a field has its name over the box.
+      expect(r.bottom, closeTo(filters.first.bottom, 1), reason: '$i');
     }
     expect(filters.first.left, closeTo(journal.table.rect.left, 1));
     expect(filters.last.right, closeTo(journal.table.rect.right, 1));

@@ -240,6 +240,25 @@ WidgetHarness _sample(WidgetTester tester, String name) =>
     ScreenHarness(tester).byKey(WidgetHarness.kind, Key(name));
 
 void main() {
+  testWidgets('the name stands over the box, smaller than the value', (
+    tester,
+  ) async {
+    await _pumpGallery(tester, [
+      for (final s in _samples())
+        if (s.name == 'string-value') s,
+    ]);
+    final screen = ScreenHarness(tester);
+    final name = screen.first(DsFieldLabelHarness.kind);
+    expect(name.paintedFontSize, closeTo(DsFontSize.caption, 0.01));
+    final field = _sample(tester, 'string-value');
+    final value = field.valueLineRect(lineHeight: _lineHeight)!;
+    expect(
+      name.paintedBottom,
+      lessThanOrEqualTo(field.rect.top + DsSize.fieldLabel),
+    );
+    expect(value.top, greaterThan(DsSize.fieldLabel));
+  });
+
   testWidgets('every field kind has the same height, font and value line', (
     tester,
   ) async {
@@ -255,10 +274,22 @@ void main() {
           mismatches.add('${s.name}: text of ${size}px');
         }
       }
+      // The name over the box is smaller.
+      if (field.nameFontSize case final name?
+          when (name - DsFontSize.caption).abs() > 0.01) {
+        mismatches.add('${s.name}: name of ${name}px');
+      }
       if (!s.singleLine) continue;
       final height = field.size.height;
-      if (height != DsSize.control) {
-        mismatches.add('${s.name}: height $height, not ${DsSize.control}');
+      // A field with a name has the name over its box.
+      final labelled =
+          s.name.startsWith('bool') ||
+          fieldLabelOf(fieldDecorationUnder(field.element)) != null;
+      final expected = labelled
+          ? DsSize.fieldLabel + DsSize.control
+          : DsSize.control;
+      if (height != expected) {
+        mismatches.add('${s.name}: height $height, not $expected');
       }
       if (s.name.startsWith('bool')) continue;
       final value = field.valueLineRect(lineHeight: _lineHeight);
@@ -267,7 +298,7 @@ void main() {
         mismatches.add('${s.name}: value line ${value.height}px high');
       }
       // Without a label the value stands in the middle of the field.
-      if (fieldDecorationUnder(field.element)?.labelText == null) {
+      if (fieldLabelOf(fieldDecorationUnder(field.element)) == null) {
         if ((value.center.dy - height / 2).abs() > 0.5) {
           mismatches.add('${s.name}: value line at ${value.top}');
         }

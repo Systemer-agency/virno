@@ -92,31 +92,33 @@ class DsSearchField extends StatelessWidget {
             onSubmitted?.call(text);
             list.requestFocus();
           },
-    decoration: InputDecoration(
-      // The dense theme makes a field DsSize.control high; a tall field gets
-      // padding that brings its line up to finger height.
-      contentPadding: tall
-          ? DsFieldStyle.contentPadding.copyWith(
-              top: (DsSize.touchTarget - DsLineHeight.body) / 2,
-              bottom: (DsSize.touchTarget - DsLineHeight.body) / 2,
-            )
-          : label == null
-          // Without a label inside, the field is as tall as the others.
-          ? DsFieldStyle.barePadding
-          : null,
-      labelText: label,
-      hintText: hint,
-      prefixIcon: const Icon(DsIcons.search, size: DsSize.fieldIcon),
-      // The glyph stands where a field to write in has its mark.
-      border: DsFieldStyle.borderOf(
-        Theme.of(context).colorScheme,
-        DsColors.of(context),
-        DsShape.of(context),
-        writes: false,
+    decoration: DsFieldStyle.labelled(
+      context,
+      label,
+      InputDecoration(
+        // The dense theme makes the box DsSize.control high; a tall field gets
+        // padding that brings its line up to finger height.
+        contentPadding: tall
+            ? DsFieldStyle.contentPadding.copyWith(
+                top: (DsSize.touchTarget - DsLineHeight.body) / 2,
+                bottom: (DsSize.touchTarget - DsLineHeight.body) / 2,
+              )
+            : null,
+        hintText: hint,
+        prefixIcon: const Icon(DsIcons.search, size: DsSize.fieldIcon),
+        // The glyph stands where a field to write in has its mark.
+        border: DsFieldStyle.borderOf(
+          Theme.of(context).colorScheme,
+          DsColors.of(context),
+          DsShape.of(context),
+          writes: false,
+        ),
+        suffixIcon: onClear == null
+            ? null
+            : _ClearButton(controller: controller, onClear: onClear),
       ),
-      suffixIcon: onClear == null
-          ? null
-          : _ClearButton(controller: controller, onClear: onClear),
+      writes: false,
+      top: tall ? (DsSize.touchTarget - DsLineHeight.body) / 2 : null,
     ),
   );
 }

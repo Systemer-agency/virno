@@ -578,7 +578,7 @@ class _VatReturnSettingsBlockState
             Wrap(
               spacing: DsSpace.lg,
               runSpacing: DsSpace.lg,
-              crossAxisAlignment: WrapCrossAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
                 SizedBox(
                   width: 260,

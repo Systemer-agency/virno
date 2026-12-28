@@ -5,6 +5,44 @@ import 'package:oblik/core/ui/ds/ds.dart';
 
 import '../../../../harness_core/harness.dart';
 
+/// The name of the field drawn with [decoration]: the one over its box
+/// ([DsFieldLabel]), or a plain label.
+String? fieldLabelOf(InputDecoration? decoration) =>
+    switch (decoration?.label) {
+      final DsFieldLabel label => label.text,
+      _ => decoration?.labelText,
+    };
+
+/// `DsFieldLabel`: the name of a field over its box.
+class DsFieldLabelHarness extends Harness {
+  DsFieldLabelHarness(super.tester, super.root, super.description);
+
+  static const kind = HarnessKind<DsFieldLabelHarness>(
+    'назва поля',
+    _isFieldLabel,
+    DsFieldLabelHarness.new,
+  );
+
+  static bool _isFieldLabel(Widget w) => w is DsFieldLabel;
+
+  @override
+  String get text => widgetAs<DsFieldLabel>().text;
+
+  RenderParagraph get _line => [
+    for (final e in [element, ...descendantsOf(element)])
+      if (e.widget is RichText && e.renderObject is RenderParagraph)
+        e.renderObject! as RenderParagraph,
+  ].first;
+
+  /// The size at which the name is painted: the decorator scales it down.
+  double get paintedFontSize =>
+      _line.text.style!.fontSize! * DsForm.floatingLabelScale;
+
+  /// The bottom of the name as it is painted, in the window.
+  double get paintedBottom =>
+      _line.localToGlobal(Offset(0, _line.size.height)).dy;
+}
+
 /// The decoration shown by an `InputDecorator` inside [root] (for a
 /// `TextField`, the effective one, with its error and hint).
 InputDecoration? fieldDecorationUnder(Element root) {
@@ -140,7 +178,7 @@ class TextFieldHarness extends Harness with DecoratedField {
 
   static bool _isTextField(Widget w) => w is TextField;
 
-  String? get label => widgetAs<TextField>().decoration?.labelText;
+  String? get label => fieldLabelOf(widgetAs<TextField>().decoration);
 
   @override
   String get text => fieldEditableUnder(element)?.controller.text ?? '';
@@ -164,7 +202,8 @@ extension TextMetrics on Harness {
   /// The font size of every text: typed text, values, labels, hints. Icons,
   /// which are also text, are left out.
   List<double?> get fontSizes => [
-    for (final p in _paragraphs) p.text.style?.fontSize,
+    for (final p in _paragraphs)
+      if (!_nameParagraphs.contains(p)) p.text.style?.fontSize,
     for (final e in _editables) e.text?.style?.fontSize,
   ];
 
@@ -181,6 +220,27 @@ extension TextMetrics on Harness {
     for (final p in _paragraphs) p.size.height,
     for (final e in _editables) e.size.height,
   ];
+
+  /// The size at which the name over the box is painted, `null` without one.
+  double? get nameFontSize {
+    final size = _nameParagraphs.firstOrNull?.text.style?.fontSize;
+    return size == null ? null : size * DsForm.floatingLabelScale;
+  }
+
+  /// The paragraphs of the name of the field ([DsFieldLabel], or the plain
+  /// `labelText` of a `TextField`), which the decorator paints scaled down.
+  Set<RenderParagraph> get _nameParagraphs {
+    final plain = fieldDecorationUnder(element)?.labelText;
+    return {
+      for (final e in [element, ...descendantsOf(element)])
+        if (e.widget is DsFieldLabel)
+          for (final d in descendantsOf(e))
+            if (d.widget is RichText && d.renderObject is RenderParagraph)
+              d.renderObject! as RenderParagraph,
+      for (final p in _paragraphs)
+        if (plain != null && p.text.toPlainText() == plain) p,
+    };
+  }
 
   List<RenderParagraph> get _paragraphs => [
     for (final e in [element, ...descendantsOf(element)])

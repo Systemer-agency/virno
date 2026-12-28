@@ -9,6 +9,7 @@ class _BoolEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DsCheckboxField(
+      besideFields: true,
       label: editor.meta.label,
       // A missing value means the field's default, which is how the server
       // reads a missing key (a card created before the flag existed keeps «Є

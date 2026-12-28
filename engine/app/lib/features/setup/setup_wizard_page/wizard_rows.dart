@@ -145,7 +145,7 @@ extension _WizardRows on _SetupWizardPageState {
   /// of the rows stay aligned as in a table part.
   Widget _gap(String field, double width) => KeyedSubtree(
     key: ValueKey('gap.$field'),
-    child: SizedBox(width: width, height: DsSize.control),
+    child: SizedBox(width: width, height: DsSize.fieldLabel + DsSize.control),
   );
 
   /// A catalog code in a row (`currency` «USD», `country` «US»), chosen like
@@ -342,6 +342,7 @@ extension _WizardRows on _SetupWizardPageState {
     field,
     width,
     DsCheckboxField(
+      besideFields: true,
       label: label,
       value: row[field] == true,
       onChanged: (v) {

@@ -178,7 +178,7 @@ class _NumberingPageState extends ConsumerState<NumberingPage> {
         filters: Wrap(
           spacing: DsSpace.md,
           runSpacing: DsSpace.md,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             SizedBox(
               width: 120,

@@ -65,7 +65,9 @@ void main() {
       ),
     );
     final flag = screen.first(DsCheckboxHarness.kind);
-    expect(flag.size.width, lessThan(400));
+    // As wide as its words in the test font (a square per character), not as
+    // the window.
+    expect(flag.size.width, lessThan(450));
     expect(flag.size.height, greaterThanOrEqualTo(DsSize.control));
     await flag.toggle();
     expect(checked, isTrue);

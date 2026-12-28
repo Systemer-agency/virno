@@ -277,8 +277,9 @@ void main() {
     var menu = await form.openMore();
     expect(menu.labels, contains('Довідка про документ (F1)'));
     expect(menu.labels, contains('Результат проведення (Ctrl+Shift+D)'));
-    // The second press closes the menu.
-    await form.moreButton.tap();
+    // Esc closes the menu: the menu, taller than the space under its button,
+    // covers it.
+    await app.screen.keys.escape();
     expect(menu.isOpen, isFalse);
     await form.moreButton.touch();
     menu = MenuHarness(tester);

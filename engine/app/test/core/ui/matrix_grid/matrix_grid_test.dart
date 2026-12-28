@@ -445,6 +445,16 @@ void main() {
       expect(grid.cellText(_b, '2026-02-10'), '');
     });
 
+    testWidgets('a window lower than 800 px puts the day and its name on one '
+        'line, for one row of height more', (tester) async {
+      final (grid, _) = await _pump(tester);
+      final twoLines = grid.headerHeight;
+      tester.view.physicalSize = const Size(1600, 700);
+      await tester.pumpAndSettle();
+      expect(grid.headerTexts, containsAll(['2', 'пн']));
+      expect(grid.headerHeight, lessThan(twoLines));
+    });
+
     testWidgets('the totals of a row and of a day are the server\'s '
         '(matrixInfo)', (tester) async {
       final (grid, _) = await _pump(

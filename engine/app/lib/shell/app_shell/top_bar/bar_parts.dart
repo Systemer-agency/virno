@@ -516,6 +516,7 @@ class AppMenuButton extends ConsumerWidget {
   const AppMenuButton({
     super.key,
     this.phone = false,
+    this.dense = false,
     this.color,
     this.holdsUser = true,
     this.holdsBase = false,
@@ -526,6 +527,10 @@ class AppMenuButton extends ConsumerWidget {
   });
 
   final bool phone;
+
+  /// The button is as small as the icons of a narrow bar
+  /// ([DsSize.compactButton]).
+  final bool dense;
 
   /// The colour of the icon on the top bar; the theme's one without it.
   final Color? color;
@@ -721,6 +726,8 @@ class AppMenuButton extends ConsumerWidget {
         key: const Key('app-menu'),
         tooltip: 'Меню',
         icon: const Icon(DsIcons.moreVertical),
+        // As wide as the icon buttons beside it, which are smaller there.
+        padding: EdgeInsets.all(dense ? DsSpace.xs : DsSpace.md),
         iconColor: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
         onSelected: (v) {
           if (UserChip.handleUserMenu(context, ref, v)) return;

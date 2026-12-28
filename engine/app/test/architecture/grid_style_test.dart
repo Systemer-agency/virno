@@ -20,7 +20,7 @@ const _dsDir = 'lib/core/ui/ds/';
 const _themeFile = 'lib/core/theme/app_theme.dart';
 
 /// The grid engines lay out and scroll rows, so they may use the row and header
-/// heights (`DsGrid.rowHeight`) in those calculations, but they still take
+/// heights (`DsSize.gridRow`) in those calculations, but they still take
 /// every style from `GridStyle`.
 const engines = {
   'lib/core/ui/dense_table/dense_table.dart',
@@ -37,7 +37,10 @@ const _forbiddenCalls = {
 };
 
 /// The theme's grid colors: a feature takes them from `GridStyle` instead.
-final _gridColour = RegExp(r'\.(gridHeader|gridStripe|gridSelection)\b');
+/// `DsSize.gridHeader` is a height ([_gridHeight]), not a colour.
+final _gridColour = RegExp(
+  r'(?<!\bDsSize)\.(gridHeader|gridStripe|gridSelection)\b',
+);
 
 /// A row struck through by hand: a row marked for deletion looks the same
 /// in every list (`GridStyle.deletedRowText`).
@@ -132,10 +135,9 @@ void main() {
         ),
         [contains('GridStyle.deletedRowText')],
       );
-      expect(
-        messages('SizedBox(height: AppTheme.headerHeight + 2, child: t);'),
-        [contains('maxVisibleRows')],
-      );
+      expect(messages('SizedBox(height: DsSize.gridHeader + 2, child: t);'), [
+        contains('maxVisibleRows'),
+      ]);
       expect(messages('SizedBox(height: 28.0 * (rows.length + 2));'), [
         contains('maxVisibleRows'),
       ]);
@@ -174,7 +176,7 @@ void main() {
         );
         expect(
           messages(
-            'final top = row * DsGrid.rowHeight;',
+            'final top = row * DsSize.gridRow;',
             path: 'lib/features/reports/report_table.dart',
           ),
           isEmpty,

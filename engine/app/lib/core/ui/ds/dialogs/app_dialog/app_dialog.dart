@@ -434,10 +434,10 @@ class _AppDialogState extends State<AppDialog> {
     // Between the lines the body keeps a gap above and below.
     final gap = EdgeInsets.symmetric(vertical: lines ? DsDialog.gap : 0);
     if (scrolls) {
-      // The floating label of a first outlined field sits above the box of the
-      // field, and a scrolling viewport clips anything above its top edge. So
-      // the scroll view keeps the gap under the title inside its own top,
-      // always at least [DsForm.labelRoom] («Діалоги»).
+      // A scrolling viewport clips anything above its top edge, such as the
+      // thick outline of a first field with the keyboard. So the scroll view
+      // keeps the gap under the title inside its own top, always at least
+      // [DsForm.labelRoom] («Діалоги»).
       content = SingleChildScrollView(
         padding: gap.copyWith(top: DsDialog.gap),
         child: content,
@@ -457,12 +457,14 @@ class _AppDialogState extends State<AppDialog> {
     // the strip of buttons that the shell keeps over the dialogs.
     final end = w.closeButton ? DsDialog.headerCloseRight : DsDialog.padding;
     final full = w.size == DialogSize.full;
+    // A full-size window in a low one gives its height to the content.
+    final low = full && DsBreakpoint.isLowWindow(MediaQuery.sizeOf(context));
     final Widget header = ValueListenableBuilder<double>(
       valueListenable: DialogHost.topEndRoom,
       builder: (context, room, row) => Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           DsDialog.padding,
-          DsDialog.headerTop,
+          low ? DsSpace.lg : DsDialog.headerTop,
           full ? math.max(end, room) : end,
           // A scrolling body keeps the gap under the title inside its viewport
           // (below), so the spacing looks the same.
@@ -510,11 +512,11 @@ class _AppDialogState extends State<AppDialog> {
         if (lines && row != null) const Divider(height: 1),
         if (row != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               DsDialog.padding,
-              DsDialog.actionsTop,
+              low ? DsSpace.lg : DsDialog.actionsTop,
               DsDialog.padding,
-              DsDialog.actionsBottom,
+              low ? DsSpace.lg : DsDialog.actionsBottom,
             ),
             child: row,
           )

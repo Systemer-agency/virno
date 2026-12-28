@@ -14,6 +14,7 @@ import 'package:oblik/core/rpc/rpc_client.dart';
 import '../../../harness_core/harness.dart';
 import '../../../support/fake_rpc.dart';
 import '../../../support/fixtures.dart';
+import '../../../support/app_fonts.dart';
 import '../../../support/test_app.dart';
 import 'setup_wizard_fixtures.dart';
 import 'setup_wizard_page_harness.dart';
@@ -117,6 +118,9 @@ JsonMap _draft({
 };
 
 void main() {
+  // The rows are laid out by the measured labels: in the program's fonts.
+  setUpAll(loadAppFonts);
+
   testWidgets('«Валюта» and «Країна» of a row are '
       'chosen from their catalogs — empty ones are empty, «840» finds the US, '
       'the codes go to org.create', (tester) async {
