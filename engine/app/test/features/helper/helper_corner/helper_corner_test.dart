@@ -112,6 +112,40 @@ void main() {
     expect(saved(app)['place'], 0);
   }, variant: _desktop);
 
+  testWidgets('a button of the page under it stays the page\'s: it steps '
+      'aside, and comes back when the button is gone', (tester) async {
+    final (app, corner) = await open(
+      tester,
+      location: '/documents/$invoiceId',
+      prepare: (s) => s.rpc.onValue('doc.get', invoiceJson()),
+    );
+    final toggle = app.documentForm.panels.toggleButton;
+    await corner.dragCharacter(
+      toggle.rect.center.dy - corner.character.center.dy,
+    );
+    final place = saved(app)['place']! as num;
+    expect(corner.character.rect.overlaps(toggle.rect), isFalse);
+    expect(
+      (corner.character.center.dy - toggle.rect.center.dy).abs(),
+      lessThan(HelperAvatar.small * 1.5),
+    );
+
+    // The button works, and goes down to the edge of the page with the panel.
+    final was = toggle.rect.center.dy;
+    await toggle.tap();
+    expect(toggle.rect.center.dy, greaterThan(was + 50));
+    expect(corner.character.rect.overlaps(toggle.rect), isFalse);
+    expect(corner.character.center.dy, closeTo(was, 1));
+    expect(saved(app)['place'], place);
+
+    // Dragged from beside a button, it starts from where it is seen.
+    await toggle.tap();
+    final aside = corner.character.center.dy;
+    expect(aside, isNot(closeTo(was, 1)));
+    await corner.dragCharacter(-200);
+    expect(corner.character.center.dy, closeTo(aside - 200, 1));
+  }, variant: _desktop);
+
   testWidgets('its menu hides it, and the panel brings it back', (
     tester,
   ) async {

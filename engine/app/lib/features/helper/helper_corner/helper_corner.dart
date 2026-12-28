@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,11 +24,15 @@ import '../helper_functions.dart';
 import '../helper_habits.dart';
 import '../helper_hints.dart';
 import '../helper_screen.dart';
+import 'page_below.dart';
 
 /// The helper at the right edge of the page. It looks out from behind the edge,
 /// so that it covers no sums; under the mouse, when it works on an answer and
 /// when it has something to say, it comes out whole. A press opens the panel of
 /// the helper ([dock]); it can be dragged up and down, and its menu hides it.
+///
+/// A button of the page under it stays the page's: the character steps aside,
+/// up or down, and comes back when the button is gone.
 ///
 /// It speaks first when the person has paused ([HelperHints]): one thing at a
 /// time, not oftener than [rest], and never over a dialog.
@@ -66,6 +72,16 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
   /// The place while it is dragged.
   double? _dragged;
 
+  /// Its middle beside the buttons of the page that lie at [_home], the middle
+  /// the person has given it.
+  double? _aside;
+  double? _home;
+
+  /// The buttons that the last frame had under it.
+  List<Rect> _under = const [];
+
+  final _page = GlobalKey();
+
   /// The person has pressed something since the last [_pause]. True at first:
   /// they have just come.
   bool _stirred = true;
@@ -94,6 +110,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     GestureBinding.instance.pointerRouter.addGlobalRoute(_pointer);
     HardwareKeyboard.instance.addHandler(_key);
     _pause = Timer.periodic(HelperCorner.pause, (_) => _paused());
+    WidgetsBinding.instance.addPostFrameCallback(_look);
   }
 
   @override
@@ -129,6 +146,108 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     if (!_worked) return;
     _worked = false;
     unawaited(_speak());
+  }
+
+  static const _margin = DsSpace.md;
+
+  /// The way the middle of the character has in a page of this [height].
+  static double _room(double height) =>
+      height - HelperCorner.speaking - _margin * 2;
+
+  static double _middle(double height, double place) =>
+      _margin + HelperCorner.speaking / 2 + _room(height) * place;
+
+  static double _place(double height, double middle) =>
+      ((middle - _margin - HelperCorner.speaking / 2) / _room(height)).clamp(
+        0.0,
+        1.0,
+      );
+
+  /// It is whole on the page: under the mouse, at work or speaking.
+  bool get _out =>
+      _hint != null ||
+      _hovered ||
+      _dragged != null ||
+      ref.read(helperChatProvider).thinking;
+
+  /// After every frame, as the page changes without the character: whether it
+  /// lies on a button. It moves only when the page stands still, so it does not
+  /// jump while the page is scrolled.
+  void _look(Duration _) {
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback(_look);
+    final page = _page.currentContext?.findRenderObject();
+    if (page is! RenderPageBelow || _out) return;
+    final height = page.size.height;
+    if (_room(height) <= 0) return;
+    final home = _middle(height, ref.read(helperHabitsProvider).place);
+    final aside = _home == home ? _aside : null;
+    final atHome = _buttons(page, home);
+    final beside = aside == null ? const <Rect>[] : _buttons(page, aside);
+    final under = [...atHome, ...beside];
+    if (!listEquals(under, _under)) {
+      _under = under;
+      WidgetsBinding.instance.scheduleFrame();
+      return;
+    }
+    final double? next;
+    if (atHome.isEmpty) {
+      next = null;
+    } else if (aside != null && beside.isEmpty) {
+      next = aside;
+    } else {
+      next = _free(page, home);
+    }
+    if (next == aside) return;
+    setState(() {
+      _home = home;
+      _aside = next;
+    });
+  }
+
+  /// The buttons of the page that the character would hide with its middle at
+  /// [middle]. One wide enough to be seen and pressed beside it does not count.
+  static List<Rect> _buttons(RenderPageBelow page, double middle) {
+    const half = HelperAvatar.small / 2 - 1;
+    const looks = 4;
+    final edge = page.size.width - HelperCorner.seen;
+    final found = <Rect>{};
+    for (var i = 0; i < looks; i++) {
+      final button = page.controlAt(
+        Offset(
+          page.size.width - HelperCorner.seen * 3 / 4,
+          middle - half + 2 * half * i / (looks - 1),
+        ),
+      );
+      if (button == null) continue;
+      if ((button.right - edge) * 4 > button.width) found.add(button);
+    }
+    return found.toList();
+  }
+
+  /// The nearest middle to [home] with no button under the character; `null` if
+  /// the whole edge has them.
+  static double? _free(RenderPageBelow page, double home) {
+    const steps = 12;
+    final height = page.size.height;
+    double? towards({required bool up}) {
+      var middle = home;
+      for (var i = 0; i < steps; i++) {
+        final under = _buttons(page, middle);
+        if (under.isEmpty) return middle;
+        const away = HelperAvatar.small / 2 + DsSpace.xs;
+        middle = up
+            ? under.map((b) => b.top).reduce(math.min) - away
+            : under.map((b) => b.bottom).reduce(math.max) + away;
+        if (middle < _middle(height, 0) || middle > _middle(height, 1)) break;
+      }
+      return null;
+    }
+
+    final up = towards(up: true);
+    final down = towards(up: false);
+    if (up == null || down == null) return up ?? down;
+    return home - up <= down - home ? up : down;
   }
 
   /// It is not the moment to speak, or the person asked for silence.
@@ -286,12 +405,15 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     return ListenableBuilder(
       listenable: reader.changes,
       builder: (context, _) => LayoutBuilder(
-        builder: (context, box) => _draw(
-          context,
-          box.biggest,
-          place: _dragged ?? habits.place,
-          thinks: thinks,
-          refused: freshError(reader.read()) != null,
+        builder: (context, box) => PageBelow(
+          key: _page,
+          child: _draw(
+            context,
+            box.biggest,
+            place: _dragged ?? habits.place,
+            thinks: thinks,
+            refused: freshError(reader.read()) != null,
+          ),
         ),
       ),
     );
@@ -307,11 +429,11 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     final hint = _hint;
     final out = hint != null || thinks || _hovered || _dragged != null;
     final size = hint != null ? HelperCorner.speaking : HelperAvatar.small;
-    const margin = DsSpace.md;
+    const margin = _margin;
     // The middle of the character keeps its place when it grows.
-    final room = page.height - HelperCorner.speaking - margin * 2;
-    if (room <= 0) return const SizedBox.shrink();
-    final middle = margin + HelperCorner.speaking / 2 + room * place;
+    if (_room(page.height) <= 0) return const SizedBox.shrink();
+    final home = _middle(page.height, place);
+    final middle = _home == home ? _aside ?? home : home;
     final motion = DsMotion.of(
       context,
       _dragged == null ? DsDuration.expand : Duration.zero,
@@ -367,7 +489,8 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
           height: size,
           child: _character(
             context,
-            room: room,
+            page: page.height,
+            middle: middle,
             size: size,
             mood: _mood(thinks: thinks, refused: refused),
             rests: !out,
@@ -392,7 +515,8 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
   /// bar and its keys do the same.
   Widget _character(
     BuildContext context, {
-    required double room,
+    required double page,
+    required double middle,
     required double size,
     required AvatarMood mood,
     required bool rests,
@@ -416,8 +540,9 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
             dragStartBehavior: DragStartBehavior.down,
             onTap: _open,
             onVerticalDragUpdate: (d) => setState(() {
-              final at = _dragged ?? ref.read(helperHabitsProvider).place;
-              _dragged = (at + d.delta.dy / room).clamp(0.0, 1.0);
+              // From where it is seen, also when that is beside a button.
+              final at = _dragged ?? _place(page, middle);
+              _dragged = (at + d.delta.dy / _room(page)).clamp(0.0, 1.0);
             }),
             onVerticalDragEnd: (_) => _drop(),
             onVerticalDragCancel: _drop,
