@@ -229,6 +229,16 @@ fn a_side_derived_from_the_contract_locks_the_contract_of_the_base() {
     );
     assert_eq!(states["counterparty"]["readOnly"], json!(true), "{got}");
 
+    // In a closed period the whole form says why, and the fields do not repeat it.
+    t.set_lock(org, Some("2026-03-31"));
+    let locked = t.ok("doc.get", json!({"id": act["id"]}));
+    let states = &locked["fieldStates"];
+    assert_eq!(states[""]["cause"], json!("PERIOD_LOCKED"), "{locked}");
+    assert_eq!(states["contract"]["readOnly"], json!(true), "{locked}");
+    assert!(states["contract"].get("hint").is_none(), "{locked}");
+    assert!(states["counterparty"].get("hint").is_none(), "{locked}");
+    t.set_lock(org, None);
+
     // Another contract gives 1001 under the contract, not under the read-only performer.
     let mut changed = got.clone();
     changed["header"]["contract"] = json!(c2);

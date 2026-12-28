@@ -346,6 +346,10 @@ class _DateEditorState extends State<_DateEditor> with PausableEditor {
     e.onChanged(iso, null, commit: true);
   }
 
+  /// The hint of a field that takes no input; the read view has none.
+  String? get _readHint =>
+      DsReadView.of(context) ? null : widget.editor.meta.hint;
+
   @override
   Widget build(BuildContext context) {
     // Touch: the on-screen digit keyboard (a date is typed without dots,
@@ -414,7 +418,7 @@ class _DateEditorState extends State<_DateEditor> with PausableEditor {
                     )
                     .copyWith(
                       // A read-only field shows no input format.
-                      hintText: widget.readOnly ? e.meta.hint : dateInputHint,
+                      hintText: widget.readOnly ? _readHint : dateInputHint,
                     )
                     .readOnly(context, when: widget.readOnly),
           textInputAction: TextInputAction.next,

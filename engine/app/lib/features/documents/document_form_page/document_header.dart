@@ -280,6 +280,7 @@ extension _DocumentHeader on _DocumentFormPageState {
       states: doc.fieldStates,
       errors: e.validationErrors,
       readOnly: readOnly,
+      reading: readOnly,
       org: doc.org,
       // A field of a block's type chooses in the context of its block.
       choice: (f) =>
@@ -397,25 +398,34 @@ extension _DocumentHeader on _DocumentFormPageState {
     );
     final view = doc.fieldStates.viewOf(comment, doc.header);
     final window = MediaQuery.sizeOf(context);
-    final editor = DsChangedMark(
-      marked: e.assistedPaths.contains('comment'),
-      child: FieldEditor(
-        key: ValueKey('header:comment:${e.generation}'),
-        focusNode: _commentFocus,
-        meta: view.meta,
-        value: doc.comment,
-        readOnly: readOnly,
-        stateHint: view.hint,
-        errorText: e.validationErrors.fieldMessage('comment'),
-        labelAside: CompactWindow.lowOf(context),
-        onChanged: (v, _, {required commit}) {
-          _noteTyping('comment', commit: commit);
-          e.setComment(v?.toString() ?? '');
-        },
-      ),
-    );
+    final commentError = e.validationErrors.fieldMessage('comment');
+    // A document that is only read says nothing about an empty comment.
+    final editor =
+        readOnly && doc.comment.trim().isEmpty && commentError == null
+        ? const SizedBox.shrink()
+        : DsReadView(
+            on: readOnly,
+            child: DsChangedMark(
+              marked: e.assistedPaths.contains('comment'),
+              child: FieldEditor(
+                key: ValueKey('header:comment:${e.generation}'),
+                focusNode: _commentFocus,
+                meta: view.meta,
+                value: doc.comment,
+                readOnly: readOnly,
+                stateHint: view.hint,
+                errorText: commentError,
+                labelAside: CompactWindow.lowOf(context),
+                onChanged: (v, _, {required commit}) {
+                  _noteTyping('comment', commit: commit);
+                  e.setComment(v?.toString() ?? '');
+                },
+              ),
+            ),
+          );
     final totals = _Totals(
       totals: documentTotals(doc, meta: e.meta),
+      reading: readOnly,
       // A total the server explains (`fieldStates["total:<key>"]`):
       // «?» and Shift+F1 on it, while the form is the saved version.
       explained: (key) =>
@@ -504,11 +514,16 @@ const _standardNames = {'number', 'date', 'org', 'comment'};
 class _Totals extends StatelessWidget {
   const _Totals({
     required this.totals,
+    required this.reading,
     required this.explained,
     required this.onExplain,
   });
 
   final List<DocumentTotal> totals;
+
+  /// The read view of a document that cannot be changed: the grand total is the
+  /// large figure under the table.
+  final bool reading;
 
   /// Whether the total with this key has its own explanation.
   final bool Function(String key) explained;
@@ -527,7 +542,14 @@ class _Totals extends StatelessWidget {
     // shape of its text.
     //
     // The totals close the document on a tile of their own, as high as the field
-    // beside it.
+    // beside it; in the read view they stand on the page like the values, as
+    // far from the edge of the page as they do on the tile.
+    if (reading) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DsSpace.xl),
+        child: _figures(context, theme),
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
@@ -578,8 +600,13 @@ class _Totals extends StatelessWidget {
       // The grand total stands out from the other figures; the others are
       // strong body text, so the six totals of a document in a currency take
       // two short lines and leave the table its rows.
+      // In the read view it is the one large figure; a low window keeps its
+      // height for the rows.
       style: t.key == 'total'
-          ? DsText.title(context).tabular
+          ? (reading && !CompactWindow.lowOf(context)
+                    ? DsText.headline(context)
+                    : DsText.title(context))
+                .tabular
                 .copyWith(color: DsColors.of(context).grandTotal)
           : DsText.strong(context).tabular,
     );

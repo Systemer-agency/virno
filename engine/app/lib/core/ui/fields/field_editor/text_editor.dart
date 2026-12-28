@@ -245,6 +245,7 @@ class _TextEditorState extends State<_TextEditor> with PausableEditor {
   /// The hint inside the field: the one from the metadata or, for an editable
   /// time of day, its format, as a date field shows «ДД.ММ.РРРР».
   String? get _hint {
+    if (DsReadView.of(context)) return null;
     final hint = e.meta.hint;
     if (hint != null && hint.isNotEmpty) return hint;
     return e.meta.semantic == FieldSemantic.time && !widget.readOnly

@@ -5,6 +5,7 @@ import '../tokens/ds_shape.dart';
 import '../tokens/ds_tokens.dart';
 import 'field_border.dart';
 import 'field_button/field_button.dart';
+import 'read_view.dart';
 
 /// The look of form fields: the single source of truth.
 ///
@@ -71,6 +72,7 @@ abstract final class DsFieldStyle {
   }) {
     if (label == null) return decoration;
     final room = labelRoom(context);
+    final reading = DsReadView.of(context);
     Widget? inBox(Widget? icon) => icon == null
         ? null
         : Padding(
@@ -84,20 +86,65 @@ abstract final class DsFieldStyle {
         lift: top ?? contentPadding.top,
         // The decorator puts the name where the value starts: after the padding,
         // or after the icon before the value.
-        indent: prefix == null
-            ? contentPadding.left
-            : DsSize.fieldButton + DsSpace.xs,
+        indent: prefix != null
+            ? DsSize.fieldButton + DsSpace.xs
+            : reading
+            ? 0
+            : contentPadding.left,
       ),
       prefixIcon: inBox(prefix),
       suffixIcon: inBox(decoration.suffixIcon),
-      border: borderOf(
-        Theme.of(context).colorScheme,
-        DsColors.of(context),
-        DsShape.of(context),
-        writes: writes,
-        room: room,
-      ),
+      filled: reading ? false : null,
+      contentPadding: reading ? readPadding : null,
+      border: reading
+          ? _readBorder(context, room: room)
+          : borderOf(
+              Theme.of(context).colorScheme,
+              DsColors.of(context),
+              DsShape.of(context),
+              writes: writes,
+              room: room,
+            ),
     );
+  }
+
+  /// Paddings of a value of the read view ([DsReadView]): with no box around
+  /// it, it starts where its name does.
+  static final EdgeInsets readPadding = contentPadding.copyWith(
+    left: 0,
+    right: 0,
+  );
+
+  /// The border of a value of the read view: none, but the keyboard (and an
+  /// error) still outlines the field.
+  static InputBorder _readBorder(BuildContext context, {required double room}) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = DsColors.of(context);
+    final shape = DsShape.of(context);
+    DsFieldBorder line(BorderSide side, {bool focused = false}) =>
+        DsFieldBorder(
+          borderRadius: BorderRadius.circular(shape.radiusControl),
+          borderSide: side,
+          focused: focused,
+          room: room,
+        );
+    return WidgetStateInputBorder.resolveWith((states) {
+      final error = states.contains(WidgetState.error);
+      if (states.contains(WidgetState.focused)) {
+        return line(
+          BorderSide(
+            color: error ? scheme.error : colors.focusRing,
+            width: DsFieldLine.strong,
+          ),
+          focused: true,
+        );
+      }
+      return line(
+        error
+            ? BorderSide(color: scheme.error, width: DsFieldLine.rest)
+            : BorderSide.none,
+      );
+    });
   }
 
   /// The room over the box in [decoration]: [labelRoom] if it has a name.
@@ -301,17 +348,26 @@ class DsFieldLabel extends StatelessWidget {
 extension DsFieldDecoration on InputDecoration {
   /// This decoration with the grey fill of a read-only field if [when], without
   /// the mark of a field to write in; a field to fill in keeps the clean fill of
-  /// the theme.
-  InputDecoration readOnly(BuildContext context, {bool when = true}) => when
-      ? copyWith(
-          fillColor: DsColors.of(context).fieldReadOnlyFill,
-          border: DsFieldStyle.borderOf(
-            Theme.of(context).colorScheme,
-            DsColors.of(context),
-            DsShape.of(context),
-            writes: false,
-            room: DsFieldStyle._roomOf(context, this),
-          ),
-        )
-      : this;
+  /// the theme. In the read view ([DsReadView]) it has no box at all.
+  InputDecoration readOnly(BuildContext context, {bool when = true}) {
+    if (!when) return this;
+    final room = DsFieldStyle._roomOf(context, this);
+    if (DsReadView.of(context)) {
+      return copyWith(
+        filled: false,
+        contentPadding: DsFieldStyle.readPadding,
+        border: DsFieldStyle._readBorder(context, room: room),
+      );
+    }
+    return copyWith(
+      fillColor: DsColors.of(context).fieldReadOnlyFill,
+      border: DsFieldStyle.borderOf(
+        Theme.of(context).colorScheme,
+        DsColors.of(context),
+        DsShape.of(context),
+        writes: false,
+        room: room,
+      ),
+    );
+  }
 }

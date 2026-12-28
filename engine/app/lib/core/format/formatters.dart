@@ -35,6 +35,14 @@ abstract final class Fmt {
 
   static String qty(Object? value) => _decimal(value, 3);
 
+  /// A quantity as it is read, without the zeros after the comma that say
+  /// nothing: `1600.000` → `1 600`, `2.500` → `2,5`.
+  static String qtyRead(Object? value) {
+    if (value == null) return '';
+    final text = value.toString();
+    return Decimal.tryParse(text)?.normalize().format() ?? text;
+  }
+
   static String price(Object? value) => _decimal(value, 4);
 
   /// At least 4 digits and all the significant ones: `41,2500`, `0,0017576`.

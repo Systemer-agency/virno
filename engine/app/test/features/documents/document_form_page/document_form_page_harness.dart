@@ -120,6 +120,13 @@ class DocumentFormHarness extends Harness {
   FieldHarness get date => field('date');
   FieldHarness get comment => field('comment');
 
+  /// The boxes of the header fields and of «Коментар», as drawn: a value of the
+  /// read view has none.
+  List<InputDecoration> get boxes => [
+    for (final e in inside(find.byType(InputDecorator)).evaluate())
+      (e.widget as InputDecorator).decoration,
+  ];
+
   // The header fields: `field(name)` of [FieldLookup].
 
   /// Counts builds of the header (`FormBuilder`) from now on, even before the

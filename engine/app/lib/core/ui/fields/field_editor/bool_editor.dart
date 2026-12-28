@@ -17,7 +17,7 @@ class _BoolEditor extends StatelessWidget {
       // change that the form saves.
       value: (editor.value ?? editor.meta.defaultValue) == true,
       errorText: editor.errorText,
-      helperText: editor.stateHint,
+      helperText: DsReadView.of(context) ? null : editor.stateHint,
       autofocus: editor.autofocusNow(context),
       onChanged: readOnly
           ? null

@@ -354,7 +354,8 @@ void main() {
       // Typing into a cell does not start editing; Ctrl+S / Ctrl+Enter do
       // nothing.
       final goods = form.table('goods');
-      expect(goods.cell(0, 'Кількість').text, '2,000');
+      // The read view: a quantity without the zeros that say nothing.
+      expect(goods.cell(0, 'Кількість').text, '2');
       await goods.select(0, 'Кількість');
       await goods.keys.press(LogicalKeyboardKey.digit7);
       expect(form.table('goods').editor, isNotShown);

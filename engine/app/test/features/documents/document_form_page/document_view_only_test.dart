@@ -113,7 +113,8 @@ void main() {
     expect(form.postButton.isEnabled, isFalse);
     expect(form.mainButton.canOpenMenu, isFalse);
     expect(form.field('counterparty').isReadOnly, isTrue);
-    expect(form.comment.isReadOnly, isTrue);
+    // An empty comment of a document that is only read is not shown.
+    expect(form.comment.exists, isFalse);
     expect(form.addRowButton, isNotShown);
 
     final goods = form.table('goods');

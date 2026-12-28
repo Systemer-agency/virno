@@ -13,6 +13,7 @@ import '../../tokens/ds_colors.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
 import '../field_style.dart';
+import '../read_view.dart';
 import '../field_text/field_text.dart';
 import 'type_ahead.dart';
 
@@ -548,13 +549,16 @@ class _DsDropdownFieldState<T> extends State<DsDropdownField<T>> {
           helperText: widget.helperText,
           // A list that cannot be changed still says its value: it looks like any
           // other read-only field (grey, in full ink), only its arrow is pale.
-          suffixIcon: Icon(
-            _open ? DsIcons.caretUp : DsIcons.caretDown,
-            size: DsSize.dropdownIcon,
-            color: _enabled
-                ? scheme.onSurfaceVariant
-                : scheme.onSurface.withValues(alpha: DsOpacity.disabled),
-          ),
+          // In the read view there is no list to open, so no arrow either.
+          suffixIcon: !_enabled && DsReadView.of(context)
+              ? null
+              : Icon(
+                  _open ? DsIcons.caretUp : DsIcons.caretDown,
+                  size: DsSize.dropdownIcon,
+                  color: _enabled
+                      ? scheme.onSurfaceVariant
+                      : scheme.onSurface.withValues(alpha: DsOpacity.disabled),
+                ),
         ),
       ).readOnly(context, when: !_enabled),
       child: DefaultTextStyle(
