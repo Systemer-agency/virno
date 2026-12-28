@@ -747,23 +747,33 @@ abstract final class DsMotion {
 /// (`HelperAvatar`): those of a drawing, so the character is the same person in
 /// every theme.
 abstract final class DsCharacter {
-  /// The disc behind the character: the light of the brand's icons, paler.
-  static const ground = Color(0xFFD3EAC4);
-  static const skin = Color(0xFFF1C7A3);
-  static const skinShade = Color(0xFFDDA581);
-  static const skinLine = Color(0xFFC98C68);
-  static const blush = Color(0xFFEE9A86);
-  static const lips = Color(0xFFA9503F);
-  static const mouth = Color(0xFF6E2B28);
-  static const hair = Color(0xFF3A2A22);
-  static const hairLight = Color(0xFF5A4133);
+  /// The disc behind the character: the light of the brand's icons, paler, and
+  /// where the light falls on it.
+  static const ground = Color(0xFFC3E2B1);
+  static const groundLight = Color(0xFFE9F6DF);
+  static const skin = Color(0xFFF4C9A6);
+  static const skinLight = Color(0xFFFCDDC1);
+  static const skinShade = Color(0xFFE0A57F);
+  static const skinLine = Color(0xFFC07F5C);
+  static const blush = Color(0xFFF08C78);
+  static const lips = Color(0xFF9C4437);
+  static const mouth = Color(0xFF6B2326);
+  static const tongue = Color(0xFFE27D74);
+  static const hair = Color(0xFF38261E);
+  static const hairLight = Color(0xFF6B4936);
+  static const hairShine = Color(0xFF93694D);
+  static const iris = Color(0xFF6E4A2C);
+  static const eyeShade = Color(0xFFD5DDD6);
   static const ink = Color(0xFF17201A);
   static const white = Color(0xFFFFFFFF);
-  static const jacket = Color(0xFF22302A);
+  static const jacket = Color(0xFF1F2D26);
+  static const jacketLight = Color(0xFF3A4F43);
   static const trim = Color(0xFF3F7A55);
-  static const shirtEdge = Color(0xFFD9E2D2);
-  static const pencil = Color(0xFFF2B63C);
+  static const trimLight = Color(0xFF6BA67F);
+  static const shirtShade = Color(0xFFD3DECF);
+  static const pencil = Color(0xFFF7C04A);
   static const pencilShade = Color(0xFFD9952A);
+  static const pencilMetal = Color(0xFFDCE3DC);
 
   /// The badge «!» beside the face.
   static const warning = Color(0xFFFFEFC7);
