@@ -1305,7 +1305,10 @@ class _DocumentFormPageState extends ConsumerState<DocumentFormPage>
                                 docFormSplitId => 0.30,
                                 _ => 0.14,
                               },
-                              minFirst: _formInSight(e),
+                              minFirst: _formInSight(
+                                e,
+                                readOnly: form.readOnly,
+                              ),
                               minSecond: doc.isPosted || !meta.postable
                                   ? 96
                                   : 64,

@@ -123,7 +123,7 @@ extension _DocumentHeader on _DocumentFormPageState {
         // table parts that stay in sight. With empty or short table parts the
         // header gets more room: the count is the most rows of any table part,
         // so switching tabs does not move the header.
-        restInSight: _tablesInSight(e),
+        restInSight: _tablesInSight(e, readOnly: readOnly),
         // The room of the form above the panel counts the footer at its actual
         // height (the totals of a document in a currency take three lines). A
         // footer no taller than [DsForm.footerInSight] changes nothing, so the
@@ -175,12 +175,15 @@ extension _DocumentHeader on _DocumentFormPageState {
   /// than the pane: [DsForm.tableInSightFor] of the row count of the document's
   /// longest table part, under a grid header as tall as the grid laid it out
   /// (one line while the labels fit, `widenToLabels`; two lines for long
-  /// labels).
-  double _tablesInSight(DocumentEditor e) => DsForm.tableInSightFor(
-    _mostRows(e),
-    header: _gridHeader ?? _tableSize.header,
-    row: _tableSize.row,
-  );
+  /// labels). A low window keeps no room for the next row of a [readOnly]
+  /// document, which takes none: the fields above get it.
+  double _tablesInSight(DocumentEditor e, {required bool readOnly}) =>
+      DsForm.tableInSightFor(
+        _mostRows(e),
+        header: _gridHeader ?? _tableSize.header,
+        row: _tableSize.row,
+        roomForNext: !(readOnly && CompactWindow.lowOf(context)),
+      );
 
   /// The sizes of the table parts: the chosen density, but «Щільна» in a window
   /// too low for the rows of «Звичайна» ([DsBreakpoint.lowHeight]).
@@ -205,10 +208,11 @@ extension _DocumentHeader on _DocumentFormPageState {
   /// ([_tablesInSight]) and the footer. The panel takes what is left, not a
   /// fixed share, so a low window keeps [DsForm.tableBudgetRows] rows of the
   /// table.
-  double _formInSight(DocumentEditor e) => e.tables.isEmpty
+  double _formInSight(DocumentEditor e, {required bool readOnly}) =>
+      e.tables.isEmpty
       ? _formMinHeight
       : FormBody.fieldsInSight +
-            _tablesInSight(e) +
+            _tablesInSight(e, readOnly: readOnly) +
             (_footerHeight ?? DsForm.footerInSight);
 
   int _mostRows(DocumentEditor e) {

@@ -371,19 +371,21 @@ abstract final class DsForm {
   /// «Додати рядок»), the grid header and the rows plus room for the next one,
   /// up to [tableBudgetRows]. That is one row for an empty table, two for a
   /// table with one row (the document header gets more room while the table is
-  /// short) and eight for a long one. The header scrolls above them
-  /// (`FormBody.restInSight`).
+  /// short) and eight for a long one. Without [roomForNext] a short table gets
+  /// only its rows (at least one): a document that takes no more rows. The
+  /// header scrolls above them (`FormBody.restInSight`).
   static double tableInSightFor(
     int rows, {
     double header = DsSize.gridHeader,
     double row = DsSize.gridRow,
+    bool roomForNext = true,
   }) =>
       // The gap under the tabs, and the margins and frame of the table part
       // card.
       DsSize.tab +
       DsSpace.xl +
       header +
-      (rows + 1).clamp(1, tableBudgetRows) * row;
+      (roomForNext ? rows + 1 : rows).clamp(1, tableBudgetRows) * row;
 }
 
 /// Window widths (logical pixels) at which a screen lays itself out for a phone

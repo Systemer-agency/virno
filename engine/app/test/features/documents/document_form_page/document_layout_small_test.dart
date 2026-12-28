@@ -411,4 +411,30 @@ void main() {
       }
     }
   });
+
+  // The hint under «Контрагент» is two lines: with a row under the short table
+  // kept for the next one, the field was cut off the pane.
+  testWidgets('1280×700: a locked document keeps no empty row under its short '
+      'table, so a field with a long hint stays in sight', (tester) async {
+    final doc = _withGoods(invoiceJson(status: 'POSTED'), 1);
+    doc['fieldStates'] = {
+      '': {'readOnly': true, 'hint': 'Період закрито до 31.03.2026'},
+      'counterparty': {
+        'readOnly': true,
+        'hint':
+            'На підставі цього документа введено «Податкова накладна '
+            'ПН-000034 від 20.12.2025»: поки вони проведені, поле не '
+            'змінюється',
+      },
+    };
+    final app = await pumpApp(
+      tester,
+      _tallRpc(doc),
+      location: '/documents/$invoiceId',
+    );
+    tester.view.physicalSize = const Size(1280, 700);
+    await tester.pumpAndSettle();
+    // The number with the date, then «Контрагент» with its hint.
+    expect(_wholeRows(app.documentForm.body), greaterThanOrEqualTo(2));
+  });
 }
