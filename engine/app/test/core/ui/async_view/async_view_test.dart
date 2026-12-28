@@ -241,7 +241,7 @@ void main() {
 
       expect((await body(EmptyState.roomFrom)).mark, isNotNull);
       expect((await body(EmptyState.roomFrom - 1)).mark, isNull);
-      expect((await body(2 * DsGrid.rowHeight)).mark, isNull);
+      expect((await body(2 * DsSize.gridRow)).mark, isNull);
     });
   });
 }

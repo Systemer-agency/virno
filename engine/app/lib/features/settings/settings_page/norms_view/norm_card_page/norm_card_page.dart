@@ -290,7 +290,7 @@ class _NormCardPageState extends ConsumerState<NormCardPage> {
       toolbar: Wrap(
         spacing: DsSpace.lg,
         runSpacing: DsSpace.sm,
-        crossAxisAlignment: WrapCrossAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.end,
         children: [
           SizedBox(
             width: DsForm.track,

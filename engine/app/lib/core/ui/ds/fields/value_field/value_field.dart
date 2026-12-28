@@ -39,11 +39,16 @@ class DsValueField extends StatelessWidget {
   Widget build(BuildContext context) {
     final field = InputDecorator(
       isEmpty: text.isEmpty,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        errorText: errorText,
-        suffixIcon: actions.isEmpty ? null : DsFieldActions(children: actions),
+      decoration: DsFieldStyle.labelled(
+        context,
+        label,
+        InputDecoration(
+          hintText: hint,
+          errorText: errorText,
+          suffixIcon: actions.isEmpty
+              ? null
+              : DsFieldActions(children: actions),
+        ),
       ).readOnly(context, when: readOnly),
       child: DsFieldText(text, textAlign: textAlign),
     );

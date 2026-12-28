@@ -200,7 +200,7 @@ class _VersionHistoryTableState extends ConsumerState<VersionHistoryTable> {
               child: Wrap(
                 spacing: DsSpace.md,
                 runSpacing: DsSpace.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
                   const ActionButtons(),
                   if (widget.hidePrefKey != null)

@@ -121,6 +121,7 @@ class _MarkupEditorState extends State<MarkupEditor> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ActionBar(
+          compact: DsBreakpoint.isLowWindow(MediaQuery.sizeOf(context)),
           trailing: [
             Text(
               _marks.isEmpty

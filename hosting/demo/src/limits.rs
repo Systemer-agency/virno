@@ -9,7 +9,7 @@ use engine::Error;
 use engine::kernel::Id;
 use serde_json::Value;
 
-use crate::companies::Company;
+use crate::companies::{Company, Story};
 
 /// How much one visitor and all of them together may take.
 #[derive(Debug, Clone, Copy)]
@@ -93,6 +93,8 @@ pub fn is_new_document(method: &str, params: &Value) -> bool {
 /// A prepared sample company.
 #[derive(Debug, Clone)]
 pub struct Sample {
+    /// The months it is filled with.
+    pub story: Story,
     /// Its database, which everybody may look at.
     pub base: String,
     /// The user of the shared sample, with the role «Лише перегляд».

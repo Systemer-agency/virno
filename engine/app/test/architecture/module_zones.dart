@@ -103,6 +103,11 @@ const moduleZones = <String, Zone>{
   // adds the menu «XML для ДПС» to a document's form
   // (`regforms_contributions.dart`).
   'features/regforms/': Zone.platform(module: 'regforms'),
+  // «Помічник»: a panel of the shell that answers questions about any screen.
+  // Its server side is an extension of the server (`hosting/helper`), not a
+  // module of the backend, so its `ClientModule` is the engine's and cannot be
+  // switched off.
+  'features/helper/': Zone.platform(module: 'engine'),
 
   // Module folders, by the backend module they are the client of.
   'features/assets/': Zone.module('assets'),

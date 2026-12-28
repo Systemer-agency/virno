@@ -313,7 +313,7 @@ class _ComparativesTabState extends ConsumerState<_ComparativesTab> {
                 Wrap(
                   spacing: 12,
                   runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.end,
                   children: [
                     SizedBox(
                       width: 360,

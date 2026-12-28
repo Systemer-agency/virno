@@ -145,7 +145,7 @@ void main() {
       expect(button.top, greaterThanOrEqualTo(last.top - 0.5));
       expect(
         button.bottom,
-        lessThanOrEqualTo(last.top + DsGrid.headerHeight + 0.5),
+        lessThanOrEqualTo(last.top + DsSize.gridHeader + 0.5),
       );
       expect(button.right, closeTo(table.rect.right, 0.5));
       for (final c in ['Код', 'Що в ньому', 'Вид']) {
@@ -243,6 +243,30 @@ void main() {
           names: const {0},
         );
         expect(w, [200 - 7, 100 - 25]);
+      });
+
+      test('a column of words is not cut under its label: the names give '
+          'the rest', () {
+        final w = layoutColumnsWithGutter(
+          const [name, text],
+          300,
+          32,
+          names: const {0},
+          labels: const {1: 90},
+        );
+        expect(w, [200 - 22, 90]);
+      });
+
+      test('when the stretching columns cannot give without cutting their '
+          'labels, the widest other column does', () {
+        const code = (width: 150.0, flex: 0, minWidth: 150.0);
+        final w = layoutColumnsWithGutter(
+          const [code, text],
+          250,
+          32,
+          labels: const {0: 60, 1: 100},
+        );
+        expect(w, [150 - 32, 100]);
       });
 
       test('no other column of words: the names give the place', () {

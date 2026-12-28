@@ -308,8 +308,8 @@ GridLookHarness _grid(WidgetTester tester) =>
 void main() {
   for (final variant in AppThemeVariant.values) {
     const expected = (
-      headerHeight: DsGrid.headerHeight,
-      rowHeight: DsGrid.rowHeight,
+      headerHeight: DsSize.gridHeader,
+      rowHeight: DsSize.gridRow,
       headerFontSize: DsFontSize.caption,
       headerWeight: FontWeight.w600,
       headerColoured: true,
@@ -324,7 +324,7 @@ void main() {
         expect(await _denseTable(tester), expected);
         expect(
           ScreenHarness(tester).first(GridFooterHarness.kind).size.height,
-          DsGrid.footerHeight,
+          (DsSize.gridRow + DsSpace.xs),
         );
       });
 
@@ -336,7 +336,7 @@ void main() {
               .totals
               .size
               .height,
-          DsGrid.footerHeight,
+          (DsSize.gridRow + DsSpace.xs),
         );
       });
 
@@ -496,7 +496,7 @@ void main() {
     final top = grid.rect.top;
     final row = grid.textOf('Перший').rect.center.dy;
     expect(
-      row - DsGrid.rowHeight / 2 - top,
+      row - DsSize.gridRow / 2 - top,
       GridStyle.headerHeightOf(grid.element, 2),
     );
   });

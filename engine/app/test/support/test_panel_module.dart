@@ -3,8 +3,8 @@
 // the top bar action that opens it; an action beside each place on the forms
 // (`forms.refusal`, `documents.post`) that opens the panel with what the place
 // passed it; and a key for a panel action from anywhere ([testPanelActionKey]).
-// No module of the program adds to these slots; a test passes this one to
-// `pumpApp(modules: …)`.
+// The program itself has one dock, the helper (`features/helper/`); a test
+// passes this module in its place to `pumpApp(modules: …)`.
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -15,6 +15,7 @@ import 'package:oblik/core/screen_edits.dart';
 import 'package:oblik/core/modules/client_module.dart';
 import 'package:oblik/core/modules/slot.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
+import 'package:oblik/features/helper/helper_module.dart';
 import 'package:oblik/modules.dart';
 import 'package:oblik/shell/app_shell/shell_dock_area/shell_dock_area.dart';
 import 'package:oblik/shell/app_shell/shell_slots.dart';
@@ -290,12 +291,19 @@ ClientModule testPanelModule({
   ],
 );
 
-/// The modules of the program followed by «Тестова панель».
+/// The modules of the program without the helper: a shell with no dock.
+final withoutDocks = [
+  for (final m in clientModules)
+    if (m != helperModule) m,
+];
+
+/// The modules of the program with «Тестова панель» in the place of the helper,
+/// so the shell has one dock, as in the program.
 List<ClientModule> withTestPanel({
   List<Contribution> extra = const [],
   bool places = true,
   ShellDock? dock,
 }) => [
-  ...clientModules,
+  ...withoutDocks,
   testPanelModule(extra: extra, places: places, dock: dock),
 ];

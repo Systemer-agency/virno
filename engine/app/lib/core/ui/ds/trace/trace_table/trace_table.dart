@@ -11,6 +11,7 @@ import '../../../../models/trace.dart';
 import '../../grid/grid_style.dart';
 import '../../page/section_title/section_title.dart';
 import '../../semantics_id.dart';
+import '../../tokens/ds_density.dart';
 import '../../tokens/ds_text.dart';
 import '../trace_format.dart';
 import '../trace_style.dart';
@@ -172,7 +173,7 @@ class _DsTraceTableState extends State<DsTraceTable> {
       return true;
     }
 
-    const step = DsTrace.scrollStep;
+    final step = DsGridSize.of(context).row;
     // A key the table can no longer act on passes to the card: the arrows leave
     // the table, PgDn scrolls the card.
     final moved = switch (key) {
@@ -231,7 +232,7 @@ class _DsTraceTableState extends State<DsTraceTable> {
   Widget _row(GridStyle style, List<double> widths, int row) => withSemanticsId(
     '${widget.gridId}/$row',
     Container(
-      height: DsGrid.rowHeight,
+      height: DsGridSize.of(context).row,
       decoration: style.rowBackground(color: style.rowColor()),
       child: _cells(
         widths,
@@ -268,10 +269,10 @@ class _DsTraceTableState extends State<DsTraceTable> {
             final scrolls = sideways || _scrollsDown;
             final body = _scrollsDown
                 ? SizedBox(
-                    height: DsTrace.tableMaxRows * DsGrid.rowHeight,
+                    height: DsTrace.tableMaxRows * DsGridSize.of(context).row,
                     child: ListView.builder(
                       controller: _vertical,
-                      itemExtent: DsGrid.rowHeight,
+                      itemExtent: DsGridSize.of(context).row,
                       itemCount: rows,
                       itemBuilder: (context, r) => _row(style, widths, r),
                     ),
@@ -291,8 +292,8 @@ class _DsTraceTableState extends State<DsTraceTable> {
                   DecoratedBox(
                     decoration: style.headerDecoration,
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: DsGrid.headerHeight,
+                      constraints: BoxConstraints(
+                        minHeight: DsGridSize.of(context).header,
                       ),
                       child: IntrinsicHeight(
                         child: _cells(
@@ -313,7 +314,7 @@ class _DsTraceTableState extends State<DsTraceTable> {
                   if (_table.totals.isNotEmpty)
                     Container(
                       key: ValueKey('${widget.gridId}:totals'),
-                      height: DsGrid.footerHeight,
+                      height: DsGridSize.of(context).footer,
                       decoration: style.footerDecoration,
                       child: _cells(
                         widths,

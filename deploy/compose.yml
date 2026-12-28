@@ -17,6 +17,12 @@ services:
       OBLIK_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       # What `backup` below reports, shown in «Керування базами».
       OBLIK_OFFSITE_STATUS: /backup-status/status.json
+      # The helper inside the program (../hosting/helper/README.md). Without a key or an address it
+      # only searches the help, and nothing goes to anybody.
+      VIRNO_HELPER_KEY: ${VIRNO_HELPER_KEY:-}
+      VIRNO_HELPER_URL: ${VIRNO_HELPER_URL:-}
+      VIRNO_HELPER_MODEL: ${VIRNO_HELPER_MODEL:-}
+      VIRNO_HELPER_DAILY: ${VIRNO_HELPER_DAILY:-}
       # What `pay` below writes: the databases nobody has paid for.
       VIRNO_ACCESS_FILE: /access/access.json
       # The support panel inside the program: on with both, off without the secret (README.md,

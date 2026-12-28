@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/ds_density.dart';
 import '../../tokens/ds_tokens.dart';
 import '../grid_style.dart';
 
@@ -24,7 +25,7 @@ class GridFooter extends StatelessWidget {
     final style = GridStyle.of(context);
     final items = children;
     return Container(
-      height: DsGrid.footerHeight,
+      height: DsGridSize.of(context).footer,
       decoration: style.footerDecoration,
       // The line of ink over the thin line above.
       foregroundDecoration: style.footerForeground(),

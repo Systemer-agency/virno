@@ -337,9 +337,8 @@ class _SheetDetailsState extends State<_SheetDetails> {
     final s = widget.sheet.sheet;
     final cols = s.columns;
     final col = _column >= 0 && _column < cols.length ? cols[_column] : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return MigrationFill(
+      before: [
         FormBuilder(
           fields: _sheetFields(s, col),
           values: {'kind': s.kind, 'columnField': col?.field},
@@ -385,49 +384,49 @@ class _SheetDetailsState extends State<_SheetDetails> {
             ),
           ),
         const SizedBox(height: DsSpace.sm),
-        Expanded(
-          child: Card(
-            clipBehavior: Clip.antiAlias,
-            child: DenseTable<SheetColumn>(
-              semanticsId: 'migration.columns',
-              key: const Key('migration-columns'),
-              emptyText: 'Колонок не знайдено',
-              onSelectionChanged: (i, _) => setState(() => _column = i),
-              onActivate: (_, c) => unawaited(_pick(c)),
-              onKey: (event, i) {
-                if (event is KeyDownEvent &&
-                    event.logicalKey == LogicalKeyboardKey.f4 &&
-                    i >= 0 &&
-                    i < cols.length) {
-                  unawaited(_pick(cols[i]));
-                  return KeyEventResult.handled;
-                }
-                return KeyEventResult.ignored;
-              },
-              columns: [
-                GridColumn(
-                  id: 'index',
-                  role: ColumnRole.amount,
-                  label: '№',
-                  value: (c) => '${c.index}',
-                ),
-                GridColumn(
-                  id: 'header',
-                  label: 'Заголовок у файлі',
-                  value: (c) => c.header,
-                  flex: 3,
-                ),
-                GridColumn(
-                  id: 'fieldLabel',
-                  label: 'Поле програми',
-                  value: (c) => c.fieldLabel ?? 'не переноситься',
-                  flex: 3,
-                ),
-              ],
-              rows: cols,
+      ],
+      fill: Card(
+        clipBehavior: Clip.antiAlias,
+        child: DenseTable<SheetColumn>(
+          semanticsId: 'migration.columns',
+          key: const Key('migration-columns'),
+          emptyText: 'Колонок не знайдено',
+          onSelectionChanged: (i, _) => setState(() => _column = i),
+          onActivate: (_, c) => unawaited(_pick(c)),
+          onKey: (event, i) {
+            if (event is KeyDownEvent &&
+                event.logicalKey == LogicalKeyboardKey.f4 &&
+                i >= 0 &&
+                i < cols.length) {
+              unawaited(_pick(cols[i]));
+              return KeyEventResult.handled;
+            }
+            return KeyEventResult.ignored;
+          },
+          columns: [
+            GridColumn(
+              id: 'index',
+              role: ColumnRole.amount,
+              label: '№',
+              value: (c) => '${c.index}',
             ),
-          ),
+            GridColumn(
+              id: 'header',
+              label: 'Заголовок у файлі',
+              value: (c) => c.header,
+              flex: 3,
+            ),
+            GridColumn(
+              id: 'fieldLabel',
+              label: 'Поле програми',
+              value: (c) => c.fieldLabel ?? 'не переноситься',
+              flex: 3,
+            ),
+          ],
+          rows: cols,
         ),
+      ),
+      after: [
         if (s.sample.isNotEmpty) ...[
           const SizedBox(height: DsSpace.sm),
           SectionTitle.minor('Перші рядки файлу'),
@@ -890,6 +889,41 @@ class _SidePanes extends StatelessWidget {
           Expanded(flex: secondFlex, child: second),
         ],
       );
+    },
+  );
+}
+
+/// A column of [before], [fill] and [after], where [fill] takes the rest of the
+/// height. A phone has no height for all of them at once: the column scrolls
+/// there, and [fill] keeps [DsForm.tableMinHeight].
+class MigrationFill extends StatelessWidget {
+  const MigrationFill({
+    super.key,
+    required this.before,
+    required this.fill,
+    this.after = const [],
+  });
+
+  final List<Widget> before;
+  final Widget fill;
+  final List<Widget> after;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final phone = DsBreakpoint.isPhone(constraints.maxWidth);
+      final column = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ...before,
+          if (phone)
+            SizedBox(height: DsForm.tableMinHeight, child: fill)
+          else
+            Expanded(child: fill),
+          ...after,
+        ],
+      );
+      return phone ? SingleChildScrollView(child: column) : column;
     },
   );
 }

@@ -19,15 +19,20 @@ import '../button_style.dart';
 ///   line would hold only that command (a phone's «⋮» under «Період» and
 ///   «Можливості»), the command before it moves down with it, if the two fit.
 ///
-/// The buttons of a bar are lower than those of a form ([DsSize.barButton]), and
-/// all but the filled one have the quiet edge of a field, so of a row of commands
-/// the eye takes the main one first ([DsButtonStyle.inBar]).
+/// All buttons of a bar but the filled one have the quiet edge of a field, so of
+/// a row of commands the eye takes the main one first ([DsButtonStyle.inBar]).
 class ActionBar extends StatelessWidget {
   const ActionBar({
     super.key,
     required this.children,
     this.trailing = const [],
+    this.compact = false,
   });
+
+  /// Smaller buttons with smaller text ([DsSize.compactButton]): the commands of
+  /// a low window, which must not push the rows of a table out of sight. The
+  /// bars inside are compact too.
+  final bool compact;
 
   final List<Widget> children;
   final List<Widget> trailing;
@@ -37,29 +42,60 @@ class ActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final small =
+        compact ||
+        (context.dependOnInheritedWidgetOfExactType<_Compact>()?.value ??
+            false);
+    // Always the same widgets, so a resize keeps the state of the buttons.
+    return _Compact(value: small, child: _bar(context, small));
+  }
+
+  Widget _bar(BuildContext context, bool small) {
     final lead = _CommandWrap(
       spacing: spacing,
       runSpacing: DsSpace.xs,
       children: children,
     );
-    if (trailing.isEmpty) return DsButtonStyle.inBar(context, lead);
+    if (trailing.isEmpty) {
+      return DsButtonStyle.inBar(context, lead, compact: small);
+    }
+    // Level at the bottom, so that buttons stand beside the box of a field of
+    // [trailing], under the room of its name; each side is as high as a button
+    // at least, and centres what is lower.
+    Widget side(Widget child) => ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: DsSize.control),
+      child: child,
+    );
     final bar = Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: lead,
+            heightFactor: 1,
+            child: side(lead),
           ),
         ),
         const SizedBox(width: spacing),
-        _CommandWrap(spacing: spacing, runSpacing: 0, children: trailing),
+        side(_CommandWrap(spacing: spacing, runSpacing: 0, children: trailing)),
       ],
     );
-    return DsButtonStyle.inBar(context, bar);
+    return DsButtonStyle.inBar(context, bar, compact: small);
   }
 }
 
-/// The commands in lines, each centred across its line ([ActionBar]).
+/// Tells the bars inside a compact one to be compact too ([ActionBar.compact]).
+class _Compact extends InheritedWidget {
+  const _Compact({required this.value, required super.child});
+
+  final bool value;
+
+  @override
+  bool updateShouldNotify(_Compact old) => value != old.value;
+}
+
+/// The commands in lines, each centred across its line ([ActionBar]). In a line
+/// with a field and the name over it, they are centred on the box of the field.
 class _CommandWrap extends MultiChildRenderObjectWidget {
   const _CommandWrap({
     required this.spacing,
@@ -205,6 +241,9 @@ class _RenderCommandWrap extends RenderBox
       widths.add(w);
       heights.add(h);
     }
+    if (heights.length == 1) {
+      heights[0] = math.max(heights[0], constraints.minHeight);
+    }
     final width = widths.fold(0.0, math.max);
     final height =
         heights.fold(0.0, (a, b) => a + b) +
@@ -221,10 +260,12 @@ class _RenderCommandWrap extends RenderBox
         final dx = _textDirection == TextDirection.rtl
             ? size.width - x - s.width
             : x;
-        (place[i].parentData! as _CommandData).offset = Offset(
-          dx,
-          y + (heights[l] - s.height) / 2,
-        );
+        var top = (heights[l] - s.height) / 2;
+        if (heights[l] >= DsSize.control + DsSize.fieldLabel) {
+          final onBox = heights[l] - DsSize.control / 2 - s.height / 2;
+          top = math.max(0, math.min(onBox, heights[l] - s.height));
+        }
+        (place[i].parentData! as _CommandData).offset = Offset(dx, y + top);
         if (s.width > 0) {
           x += s.width;
           drawn = true;

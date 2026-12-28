@@ -33,8 +33,10 @@ class TreeTableHarness extends Harness {
 
   /// How many rows the tree has room for under its header (a panel at
   /// 1280×700 must show at least five of «Пов'язані документи»).
-  double get rowsInView =>
-      (size.height - DsGrid.headerHeight) / DsGrid.rowHeight;
+  double get rowsInView {
+    final sizes = DsGridSize.of(element);
+    return (size.height - sizes.header) / sizes.row;
+  }
 
   /// The level of each row shown now (0 is a root).
   List<int> get depths => [for (final r in _state.rows) r.depth];

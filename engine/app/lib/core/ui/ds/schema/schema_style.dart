@@ -58,7 +58,7 @@ abstract final class DsSchema {
 /// levels are those of [DsSchema].
 abstract final class DsJsonTree {
   /// Height of a row: the row of a dense table.
-  static const double rowHeight = DsSize.gridRow;
+  static const double rowHeight = DsSize.gridRowDense;
 
   /// The maximum width of the search field over the tree.
   static const double searchMaxWidth = 420;

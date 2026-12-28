@@ -271,7 +271,7 @@ class _ReportTableState extends State<ReportTable> {
   bool _wrapFirst = false;
 
   /// The height of each visible row when the first column wraps; `null` means
-  /// every row is [DsGrid.rowHeight] (set on every layout).
+  /// every row is [DsGridSize.row] (set on every layout).
   List<double>? _heights;
 
   /// The height of a row by the text of its first cell, its weight and the
@@ -423,14 +423,14 @@ class _ReportTableState extends State<ReportTable> {
   double _rowHeight(int i) {
     final heights = _heights;
     return heights == null || i >= heights.length
-        ? DsGrid.rowHeight
+        ? DsGridSize.of(context).row
         : heights[i];
   }
 
   /// Where the visible row [i] starts in the list.
   double _rowTop(int i) {
     final heights = _heights;
-    if (heights == null) return i * DsGrid.rowHeight;
+    if (heights == null) return i * DsGridSize.of(context).row;
     var top = 0.0;
     for (var k = 0; k < i && k < heights.length; k++) {
       top += heights[k];
@@ -463,11 +463,11 @@ class _ReportTableState extends State<ReportTable> {
                   : 0),
         ),
     ];
-    return heights.any((h) => h > DsGrid.rowHeight) ? heights : null;
+    return heights.any((h) => h > DsGridSize.of(context).row) ? heights : null;
   }
 
   /// The height of a row whose first cell shows [text] in [room] on up to
-  /// [ReportTable.phoneFrozenLines] lines: [DsGrid.rowHeight] for one line; for
+  /// [ReportTable.phoneFrozenLines] lines: [DsGridSize.row] for one line; for
   /// more, the lines plus padding above and below them.
   double _firstCellHeight(
     BuildContext context,
@@ -475,7 +475,7 @@ class _ReportTableState extends State<ReportTable> {
     required bool bold,
     required double room,
   }) {
-    if (text.isEmpty || room <= 0) return DsGrid.rowHeight;
+    if (text.isEmpty || room <= 0) return DsGridSize.of(context).row;
     return _cellHeights.putIfAbsent((text, bold, room), () {
       final style = DefaultTextStyle.of(context).style
           .merge(GridStyle.of(context).cellText(emphasis: bold));
@@ -489,8 +489,8 @@ class _ReportTableState extends State<ReportTable> {
       final lines = painter.computeLineMetrics().length;
       final height = painter.height;
       painter.dispose();
-      if (lines <= 1) return DsGrid.rowHeight;
-      return math.max(DsGrid.rowHeight, height + 2 * DsSpace.xs);
+      if (lines <= 1) return DsGridSize.of(context).row;
+      return math.max(DsGridSize.of(context).row, height + 2 * DsSpace.xs);
     });
   }
 
@@ -1011,12 +1011,12 @@ class _ReportTableState extends State<ReportTable> {
 
   /// Height of the column-label tier: one line, or two if a label does not fit
   /// its column (set on every layout).
-  double _labelHeight = DsGrid.headerHeight;
+  double _labelHeight = DsSize.gridHeader;
 
   /// Lines of a label in the label tier.
   int _labelLines = 1;
 
-  static const _groupHeight = DsGrid.groupHeaderHeight;
+  double get _groupHeight => DsGridSize.of(context).groupHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -1166,13 +1166,13 @@ class _ReportTableState extends State<ReportTable> {
                         : ListView.builder(
                             controller: _vScroll,
                             itemExtent: heights == null
-                                ? DsGrid.rowHeight
+                                ? DsGridSize.of(context).row
                                 : null,
                             itemExtentBuilder: heights == null
                                 ? null
                                 : (i, _) => i < heights.length
                                       ? heights[i]
-                                      : DsGrid.rowHeight,
+                                      : DsGridSize.of(context).row,
                             itemCount: rows.length,
                             itemBuilder: (context, i) =>
                                 _rowWidget(context, rows, i, widths, scrolls),
@@ -1806,7 +1806,7 @@ class _ReportTableState extends State<ReportTable> {
         child: _frozenRow(
           context: context,
           firstWidth: widths.isEmpty ? 0 : widths.first,
-          height: DsGrid.footerHeight,
+          height: DsGridSize.of(context).footer,
           scrolls: scrolls,
           background: grid.headerColor,
           keyCells: _keyCount,

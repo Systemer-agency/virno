@@ -291,38 +291,41 @@ class _DsPeriodRangeFieldState extends State<DsPeriodRangeField> {
     final empty =
         (w.fromValue?.toString() ?? '').isEmpty ||
         (w.toValue?.toString() ?? '').isEmpty;
-    var decoration = InputDecoration(
-      labelText: w.required ? '${w.label} *' : w.label,
-      helperText: w.helperText,
-      errorText:
-          typing ??
-          w.errorText ??
-          (reversed ? DsPeriodRangeField.startAfterEnd : null),
-      suffixIcon: w.readOnly
-          ? null
-          : DsFieldActions(
-              children: [
-                DsFieldButton(
-                  id: 'period-presets',
-                  key: DsPeriodRangeField.presetsKey,
-                  tooltip: 'Готові періоди',
-                  shortcut: const SingleActivator(
-                    LogicalKeyboardKey.arrowDown,
-                    alt: true,
+    var decoration = DsFieldStyle.labelled(
+      context,
+      w.required ? '${w.label} *' : w.label,
+      InputDecoration(
+        helperText: w.helperText,
+        errorText:
+            typing ??
+            w.errorText ??
+            (reversed ? DsPeriodRangeField.startAfterEnd : null),
+        suffixIcon: w.readOnly
+            ? null
+            : DsFieldActions(
+                children: [
+                  DsFieldButton(
+                    id: 'period-presets',
+                    key: DsPeriodRangeField.presetsKey,
+                    tooltip: 'Готові періоди',
+                    shortcut: const SingleActivator(
+                      LogicalKeyboardKey.arrowDown,
+                      alt: true,
+                    ),
+                    icon: DsIcons.caretDown,
+                    onPressed: () => unawaited(_presets()),
                   ),
-                  icon: DsIcons.caretDown,
-                  onPressed: () => unawaited(_presets()),
-                ),
-                DsFieldButton(
-                  id: 'period-calendar',
-                  key: DsPeriodRangeField.calendarKey,
-                  tooltip: 'Календар',
-                  shortcut: const SingleActivator(LogicalKeyboardKey.f4),
-                  icon: DsIcons.calendarRange,
-                  onPressed: () => unawaited(_pick()),
-                ),
-              ],
-            ),
+                  DsFieldButton(
+                    id: 'period-calendar',
+                    key: DsPeriodRangeField.calendarKey,
+                    tooltip: 'Календар',
+                    shortcut: const SingleActivator(LogicalKeyboardKey.f4),
+                    icon: DsIcons.calendarRange,
+                    onPressed: () => unawaited(_pick()),
+                  ),
+                ],
+              ),
+      ),
     );
     if (w.required && empty && !w.readOnly) {
       decoration = DsFieldStyle.requiredEmpty(context, decoration);

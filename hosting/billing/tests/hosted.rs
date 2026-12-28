@@ -209,3 +209,26 @@ fn the_support_desk_signs_a_person_until_their_database_is_closed() {
     let info = p.call(Some(&token), "system.info.get", json!({}));
     assert!(info["result"]["bugReports"].is_boolean(), "{info}");
 }
+
+/// `virno-hosted` stands in the image in the place of `ledgerd`, so it has every extension of it.
+#[test]
+fn the_helper_works_here_as_in_ledgerd_but_not_in_a_closed_database() {
+    // nobody answers there: no call of this test reaches the provider
+    let p = Program::start_with(&[
+        ("VIRNO_HELPER_URL", "http://127.0.0.1:9/v1"),
+        ("VIRNO_HELPER_MODEL", "example-model"),
+    ]);
+    let (one, token) = p.base("ТОВ «Приклад»");
+    let status = p.call(Some(&token), "auth.status.get", json!({}));
+    assert_eq!(
+        status["result"]["extensions"]["helper"],
+        json!({"provider": "127.0.0.1", "model": "example-model"}),
+        "{status}"
+    );
+
+    p.close(&[&one]);
+    p.until(&token, false);
+    let question = json!({"messages": [{"role": "USER", "text": "Що це?"}]});
+    let refused = p.call(Some(&token), "helper.reply", question);
+    assert_eq!(refused["error"]["message"], CLOSED, "{refused}");
+}

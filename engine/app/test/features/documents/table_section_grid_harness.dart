@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/models/models.dart';
 import 'package:oblik/core/ui/data_display.dart';
 import 'package:oblik/core/ui/ds/ds.dart'
-    show GridCellMarks, GridHeaderLabel, GridStyle, RowCard;
+    show DsGridSize, GridCellMarks, GridHeaderLabel, GridStyle, RowCard;
 import 'package:oblik/core/ui/fields/field_editor/field_editor.dart'
     show browserFocusedFieldId, browserTextFieldHasFocus;
 import 'package:oblik/core/ui/lazy_column/lazy_column.dart';
@@ -41,6 +41,9 @@ class TableSectionGridHarness extends Harness {
   String get tableName => widgetAs<TableSectionGrid>().table.name;
 
   bool get isReadOnly => widgetAs<TableSectionGrid>().readOnly;
+
+  /// The sizes of a grid row in the theme the table is drawn in.
+  DsGridSize get gridSize => DsGridSize.of(element);
 
   List<FieldMeta> get _fields => _state.fields;
 

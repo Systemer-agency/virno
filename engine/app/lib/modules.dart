@@ -15,6 +15,7 @@ import 'features/diia_city/diia_city_module.dart';
 import 'features/finance/finance_module.dart';
 import 'features/fop/fop_module.dart';
 import 'features/fuel/fuel_module.dart';
+import 'features/helper/helper_module.dart';
 import 'features/hr/hr_module.dart';
 import 'features/inventory/inventory_module.dart';
 import 'features/localtax/localtax_module.dart';
@@ -36,6 +37,7 @@ import 'features/vat/vat_module.dart';
 /// report builder) are not here: its client adds them to these in its own entry
 /// point.
 final openClientModules = <ClientModule>[
+  helperModule,
   regformsModule,
   tradeModule,
   inventoryModule,

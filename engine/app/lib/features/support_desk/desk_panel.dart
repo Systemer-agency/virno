@@ -89,6 +89,10 @@ abstract class DeskPanel {
   /// Hides the page and gives the keyboard back to the program.
   void close();
 
+  /// Hides the page because something else of the program takes its place: the
+  /// keyboard goes where the program puts it, `onLeft` does not run.
+  void hide();
+
   /// Says that the support is being opened, instead of the page.
   void wait();
 

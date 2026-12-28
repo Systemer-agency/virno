@@ -1462,6 +1462,49 @@ enum HelpPart implements ServerEnum {
   static HelpPart? parse(Object? wire) => parseWire(values, wire);
 }
 
+/// What the client does next.
+///
+/// `rpc.discover`: `components.schemas.HelperEnd`.
+enum HelperEnd implements ServerEnum {
+  /// `text` is the answer.
+  answer('ANSWER'),
+
+  /// The client runs `calls` and sends their results.
+  calls('CALLS'),
+
+  /// The answer is too long and stops halfway.
+  cut('CUT'),
+
+  /// The model does not answer such a question.
+  refused('REFUSED');
+
+  const HelperEnd(this.wire);
+
+  @override
+  final String wire;
+
+  /// The value of the code [wire], else `null` (a code of a newer server).
+  static HelperEnd? parse(Object? wire) => parseWire(values, wire);
+}
+
+/// Who speaks in a message of the conversation with the helper.
+///
+/// `rpc.discover`: `param helper.reply messages [].role` — an inline list the
+/// client names until the server does.
+enum HelperRole implements ServerEnum {
+  user('USER'),
+  helper('HELPER'),
+  tools('TOOLS');
+
+  const HelperRole(this.wire);
+
+  @override
+  final String wire;
+
+  /// The value of the code [wire], else `null` (a code of a newer server).
+  static HelperRole? parse(Object? wire) => parseWire(values, wire);
+}
+
 /// `rpc.discover`: `components.schemas.HrEventKind`.
 enum HrEventKind implements ServerEnum {
   hire('HIRE', 'Прийняття'),

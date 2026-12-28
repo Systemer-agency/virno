@@ -371,8 +371,8 @@ abstract final class FormLayoutPolicy {
   /// Estimated height of a row: a multi-line text shows two lines.
   static double rowHeight(List<FormCell> row) =>
       row.any((c) => c.field.meta.kind == FieldKind.text)
-      ? DsSize.control + DsLineHeight.body
-      : DsSize.control.toDouble();
+      ? DsSize.fieldLabel + DsSize.control + DsLineHeight.body
+      : DsSize.fieldLabel + DsSize.control;
 
   // ---- columns ----------------------------------------------------------
 

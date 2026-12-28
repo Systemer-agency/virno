@@ -150,7 +150,7 @@ class _CatalogItemFormState extends ConsumerState<CatalogItemForm>
         PageEntrance<CatalogItemForm>,
         PageContextState<CatalogItemForm> {
   /// The header height of the table part's grid as last laid out; `null` means
-  /// one line ([DsGrid.headerHeight]).
+  /// one line ([DsGridSize.header]).
   double? _gridHeader;
 
   CatalogItem? _item;

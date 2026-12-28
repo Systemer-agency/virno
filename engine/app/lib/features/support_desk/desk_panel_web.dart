@@ -305,6 +305,16 @@ class _WebPanel extends DeskPanel {
   }
 
   @override
+  void hide() {
+    if (!shown) return;
+    final held = _within(web.document.activeElement);
+    _root?.style.display = 'none';
+    _holds = false;
+    // The view hears the keys again; what takes them is up to the program.
+    if (held) _view?.focus(web.FocusOptions(preventScroll: true));
+  }
+
+  @override
   void destroy() {
     if (_root == null) return;
     for (final MapEntry(key: type, value: listener) in _listeners.entries) {

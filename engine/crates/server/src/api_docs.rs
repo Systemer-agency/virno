@@ -286,7 +286,7 @@ fn readme(
         .count();
     let _ = writeln!(
         o,
-        "\n## Стан опису\n\n- Методів з типізованим результатом: {} з {}; решта — `x-untyped` (храповик: лише зменшується).\n- Методів із прикладами з YAML-випадків: {with_examples} з {}; решта — у `examples/MISSING.txt` (храповик: лише зменшується).\n- Помилки — `components.errors` з підказками «що робити далі» (`x-errors`); тіла документів, довідників і параметри звітів — `components.schemas` `doc:<type>`, `catalog:<type>`, `report:<code>`.",
+        "\n## Стан опису\n\n- Методів з типізованим результатом: {} з {}; решта — `x-untyped` (храповик: лише зменшується).\n- Методів із прикладами з YAML-випадків: {with_examples} з {}; решта — у `examples/MISSING.txt` (храповик: лише зменшується) і методи розширень сервера.\n- Помилки — `components.errors` з підказками «що робити далі» (`x-errors`); тіла документів, довідників і параметри звітів — `components.schemas` `doc:<type>`, `catalog:<type>`, `report:<code>`.",
         arr(&d["methods"]).len() - untyped,
         arr(&d["methods"]).len(),
         arr(&d["methods"]).len()

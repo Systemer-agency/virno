@@ -1,11 +1,11 @@
-//! The databases of the server: the sample companies, made at the start, and the copies of the
-//! visitors, made from their files and deleted when nobody uses them.
+//! The databases of the server: the sample companies, made at the start and again when a month
+//! ends, and the copies of the visitors, made from their files and deleted when nobody uses them.
 
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use engine::kernel::Id;
+use engine::kernel::{Date, Id};
 use engine::{App, Error};
 use serde_json::{Value, json};
 use server::auth::Caller;
@@ -14,8 +14,9 @@ use server::jobs::{JobEnv, JobKind, Live, Progress, Server, ServiceJob};
 use server::paths::Layout;
 use server::registry::{BaseEntry, now_rfc3339};
 use server::services::Services;
+use server::templates::Template;
 
-use crate::companies::Company;
+use crate::companies::{Company, Story};
 use crate::limits::Sample;
 use crate::{Guests, folder, random_text};
 
@@ -25,28 +26,57 @@ pub const AGENT: &str = "virno-demo";
 /// How often the copies nobody uses are looked for.
 const ROUND: Duration = Duration::from_secs(30);
 
-/// The work of the extension: it prepares the sample companies, then deletes the old copies.
+/// The work of the extension: it prepares the sample companies, keeps their months fresh and
+/// deletes the old copies.
 pub struct Keeper {
     guests: Arc<Guests>,
     server: Server,
+    /// The business date the samples were last looked at.
+    day: Option<Date>,
+    /// The companies to look at on that date.
     waiting: Vec<Company>,
 }
 
 impl Keeper {
     pub fn new(guests: Arc<Guests>, server: Server) -> Keeper {
-        let mut waiting = Company::ALL.to_vec();
-        waiting.reverse();
         Keeper {
             guests,
             server,
-            waiting,
+            day: None,
+            waiting: Vec::new(),
         }
+    }
+
+    /// Makes the sample `company` when there is none or its months are no longer the newest. The
+    /// old sample serves the visitors until the new one is ready.
+    fn refresh(&self, live: &Live, company: Company) -> Result<(), String> {
+        let story = story(live, company)?;
+        let old = self.guests.desk().sample(company).cloned();
+        if old.as_ref().is_some_and(|s| s.story == story) {
+            return Ok(());
+        }
+        if let Some(old) = &old {
+            free_name(live.services(), &old.base, company)?;
+        }
+        let sample = self.prepare(live, company, story)?;
+        tracing::info!(
+            company = company.code(),
+            through = %story.through,
+            bytes = sample.size,
+            "демо: приклад готовий"
+        );
+        self.guests.desk().prepared(company, sample);
+        if let Some(old) = old {
+            delete(live.services(), &old.base);
+            server::paths::discard_file(&old.file);
+        }
+        Ok(())
     }
 
     /// Makes the sample `company` through the methods of the program, like an administrator of a
     /// server: a database from the template with an administrator nobody is, the two users of the
     /// visitors, and the file the copies are made from.
-    fn prepare(&self, live: &Live, company: Company) -> Result<Sample, String> {
+    fn prepare(&self, live: &Live, company: Company, story: Story) -> Result<Sample, String> {
         let password = random_text()?;
         let made = call(
             live,
@@ -55,6 +85,7 @@ impl Keeper {
             json!({
                 "name": company.name(),
                 "template": company.template(),
+                "year": story.year,
                 "firstUser": {"name": "Адміністратор демо", "password": password},
                 "serverPassword": self.guests.password.expose(),
             }),
@@ -81,7 +112,7 @@ impl Keeper {
         call(live, Some(&token), "auth.logout", json!({}))?;
         let services = live.services();
         let dir = services.bases().map_err(|e| e.to_string())?;
-        let file = sample_file(dir.layout(), company)?;
+        let file = sample_file(dir.layout(), company, story)?;
         let source = dir.file_of(&base).map_err(|e| e.to_string())?;
         services
             .pool
@@ -94,6 +125,7 @@ impl Keeper {
             .map_err(|e| format!("файл прикладу: {e}"))?;
         let size = std::fs::metadata(&file).map_err(|e| e.to_string())?.len();
         Ok(Sample {
+            story,
             base,
             viewer,
             owner,
@@ -103,10 +135,37 @@ impl Keeper {
     }
 }
 
-fn sample_file(layout: &Layout, company: Company) -> Result<PathBuf, String> {
+/// The months the sample `company` must have today.
+fn story(live: &Live, company: Company) -> Result<Story, String> {
+    let offered = call(live, None, "infobase.template.list", json!({}))?;
+    let templates: Vec<Template> = serde_json::from_value(offered).map_err(|e| e.to_string())?;
+    templates
+        .iter()
+        .find(|t| t.code == company.template())
+        .and_then(|t| Story::newest(&t.periods))
+        .ok_or_else(|| format!("шаблон {} не пропонує жодного року", company.template()))
+}
+
+/// Gives the name of the old sample `base` to the one that replaces it.
+fn free_name(services: &Services, base: &str, company: Company) -> Result<(), String> {
+    services
+        .bases()
+        .and_then(|dir| {
+            dir.update(|r| {
+                if let Some(entry) = r.get_mut(base) {
+                    entry.name = format!("{} (минулий місяць)", company.name());
+                }
+                Ok(())
+            })
+        })
+        .map_err(|e| format!("назва попереднього прикладу: {e}"))
+}
+
+/// A file of its own for each month: copies are made from the old one until the new one is ready.
+fn sample_file(layout: &Layout, company: Company, story: Story) -> Result<PathBuf, String> {
     let dir = folder::samples_dir(layout);
     std::fs::create_dir_all(&dir).map_err(|e| format!("тека прикладів: {e}"))?;
-    let file = dir.join(format!("{}.db", company.code()));
+    let file = dir.join(format!("{}-{}.db", company.code(), story.through));
     // What a failed attempt left.
     server::paths::discard_file(&file);
     Ok(file)
@@ -125,21 +184,21 @@ impl ServiceJob for Keeper {
         let Some(live) = self.server.live() else {
             return Progress::Done;
         };
+        let today = live.app().today();
+        if self.day != Some(today) {
+            self.day = Some(today);
+            self.waiting = Company::ALL.into_iter().rev().collect();
+        }
         if let Some(company) = self.waiting.last().copied() {
-            match self.prepare(&live, company) {
-                Ok(sample) => {
-                    tracing::info!(
-                        company = company.code(),
-                        bytes = sample.size,
-                        "демо: приклад готовий"
-                    );
-                    self.guests.desk().prepared(company, sample);
+            match self.refresh(&live, company) {
+                Ok(()) => {
                     self.waiting.pop();
                     return Progress::Again(Duration::ZERO);
                 }
                 Err(e) => {
                     tracing::error!(company = company.code(), "демо: приклад не створено: {e}");
-                    discard_unfinished(live.services(), company);
+                    let kept = self.guests.desk().sample(company).map(|s| s.base.clone());
+                    discard_unfinished(live.services(), company, kept.as_deref());
                 }
             }
         }
@@ -158,15 +217,15 @@ impl ServiceJob for Keeper {
 }
 
 /// Deletes the database an unfinished [`Keeper::prepare`] left, so the next attempt may use its
-/// name.
-fn discard_unfinished(services: &Services, company: Company) {
+/// name; never `kept`, the sample the visitors have.
+fn discard_unfinished(services: &Services, company: Company, kept: Option<&str>) {
     let left = services
         .bases()
         .and_then(CatalogDirectory::registry)
         .map(|r| {
             r.bases
                 .iter()
-                .find(|b| b.name == company.name())
+                .find(|b| b.name == company.name() && kept != Some(b.id.as_str()))
                 .map(|b| b.id.clone())
         });
     match left {

@@ -1069,6 +1069,7 @@ dependencies = [
  "edition-support",
  "engine",
  "getrandom 0.3.4",
+ "helper",
  "hex",
  "kernel",
  "ring",
@@ -1090,6 +1091,7 @@ dependencies = [
  "chrono",
  "edition-support",
  "engine",
+ "helper",
  "hex",
  "mimalloc",
  "mod-assets",
@@ -1772,6 +1774,22 @@ name = "heck"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+
+[[package]]
+name = "helper"
+version = "0.24.1"
+dependencies = [
+ "edition-community",
+ "engine",
+ "http",
+ "livr",
+ "schemars",
+ "serde",
+ "serde_json",
+ "server",
+ "tracing",
+ "ureq",
+]
 
 [[package]]
 name = "hex"
@@ -4402,6 +4420,7 @@ dependencies = [
  "fs4",
  "futures-util",
  "getrandom 0.3.4",
+ "helper",
  "hex",
  "http-body-util",
  "hyper",

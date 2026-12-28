@@ -74,9 +74,9 @@ import 'top_bar/top_bar.dart';
 /// The banners over the page appear and disappear smoothly ([DsAppear]:
 /// «Оновити програму», no roles, the demo data).
 ///
-/// The modules add docks at the right edge ([ShellDockArea], slot `shell.dock`)
-/// and top bar actions (`shell.topBarAction`, shell_slots.dart); their keys are
-/// bound here. Without such an addition the shell is exactly as it would be
+/// The modules add docks at the right edge ([ShellDockArea], slot `shell.dock`),
+/// top bar actions (`shell.topBarAction`) and what floats over the page
+/// (`shell.corner`, shell_slots.dart); their keys are bound here. Without such an addition the shell is exactly as it would be
 /// without the slots.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({
@@ -549,10 +549,24 @@ class _AppShellState extends ConsumerState<AppShell> {
                       )
                     : null,
                 clipBehavior: beside ? Clip.antiAlias : Clip.none,
-                child: PageTools(
-                  shown: whole,
-                  onHelp: _openHelp,
-                  child: widget.child,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    PageTools(
+                      shown: whole,
+                      onHelp: _openHelp,
+                      child: widget.child,
+                    ),
+                    // What the modules keep over the page (`shell.corner`).
+                    if (beside)
+                      for (final c in modules.corners)
+                        Positioned.fill(
+                          key: ValueKey('shell-corner-${c.id}'),
+                          child: FocusTraversalGroup(
+                            child: Builder(builder: c.build),
+                          ),
+                        ),
+                  ],
                 ),
               ),
             ),
@@ -1128,11 +1142,11 @@ class _RailLabel extends StatelessWidget {
 
   /// The smallest share of its size a word too long for the line is drawn
   /// at.
-  static const double minScale = 0.7;
+  static const double minScale = 0.65;
 
   /// The height of a line of a label, in its font size: two lines and the
   /// icon fit the entry.
-  static const double lineHeight = 1.05;
+  static const double lineHeight = 1;
 
   /// The margin between a label and the sides of its entry.
   static const double margin = 1;

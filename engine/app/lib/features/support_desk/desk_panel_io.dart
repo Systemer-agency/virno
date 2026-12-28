@@ -32,6 +32,9 @@ class _NoPanel extends DeskPanel {
   void close() {}
 
   @override
+  void hide() {}
+
+  @override
   void wait() {}
 
   @override

@@ -373,7 +373,7 @@ void main() {
           table.height,
           lessThanOrEqualTo(
             page.recent.headerHeight +
-                DsGrid.rowHeight * (docs.isEmpty ? 2 : docs.length) +
+                DsSize.gridRow * (docs.isEmpty ? 2 : docs.length) +
                 // Columns wider than the tablet: the thumb under the rows.
                 (page.recent.showsHorizontalThumb ? DsGrid.thumbPlace : 0) +
                 2,

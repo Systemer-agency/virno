@@ -5,7 +5,7 @@
 //! - **`virno-pay`** ([`web`], [`desk`], [`bank`], [`store`]) opens the payment page of the bank,
 //!   learns from the bank what was charged and keeps until when each client has paid. It alone
 //!   knows the token of the bank and never sees the accounting.
-//! - **`virno-hosted`** is `ledgerd` of the Community edition with the extension [`access`]: it
+//! - **`virno-hosted`** is `ledgerd` of the Community edition with one extension more, [`access`]: it
 //!   reads the list of closed databases that `virno-pay` writes and lets nobody work in them.
 //!
 //! **What the bank says is asked, not believed.** A webhook only tells that something changed (its

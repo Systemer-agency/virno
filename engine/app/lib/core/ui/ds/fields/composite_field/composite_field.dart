@@ -389,11 +389,14 @@ class _DsCompositeFieldState extends State<DsCompositeField> {
     // all on focus (the web and the desktop) would let the next key replace the
     // character, leaving «arszawa» of «Warszawa».
     selectAllOnFocus: false,
-    decoration: InputDecoration(
-      labelText: _label,
-      helperText: widget.helperText,
-      hintText: _meta.hint,
-      errorText: widget.errorText,
+    decoration: DsFieldStyle.labelled(
+      context,
+      _label,
+      InputDecoration(
+        helperText: widget.helperText,
+        hintText: _meta.hint,
+        errorText: widget.errorText,
+      ),
     ),
     onSubmitted: (_) {
       if (_line == null) return;
@@ -417,32 +420,35 @@ class _DsCompositeFieldState extends State<DsCompositeField> {
     final readOnly = widget.readOnly;
     // The buttons are for the mouse; F4 and Shift+F4 do the same from the
     // keyboard, so Tab and Enter skip them.
-    var decoration = InputDecoration(
-      labelText: _label,
-      helperText: widget.helperText,
-      hintText: _meta.hint,
-      errorText: widget.errorText,
-      suffixIcon: DsFieldActions(
-        children: [
-          if (!readOnly && !_empty)
-            DsFieldButton(
-              id: '${_meta.name}-clear',
-              tooltip: 'Очистити',
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.f4,
-                shift: true,
+    var decoration = DsFieldStyle.labelled(
+      context,
+      _label,
+      InputDecoration(
+        helperText: widget.helperText,
+        hintText: _meta.hint,
+        errorText: widget.errorText,
+        suffixIcon: DsFieldActions(
+          children: [
+            if (!readOnly && !_empty)
+              DsFieldButton(
+                id: '${_meta.name}-clear',
+                tooltip: 'Очистити',
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.f4,
+                  shift: true,
+                ),
+                icon: DsIcons.close,
+                onPressed: _clear,
               ),
-              icon: DsIcons.close,
-              onPressed: _clear,
+            DsFieldButton(
+              id: '${_meta.name}-fill',
+              tooltip: readOnly ? 'Переглянути' : 'Заповнити',
+              shortcut: const SingleActivator(LogicalKeyboardKey.f4),
+              icon: DsIcons.more,
+              onPressed: _tap,
             ),
-          DsFieldButton(
-            id: '${_meta.name}-fill',
-            tooltip: readOnly ? 'Переглянути' : 'Заповнити',
-            shortcut: const SingleActivator(LogicalKeyboardKey.f4),
-            icon: DsIcons.more,
-            onPressed: _tap,
-          ),
-        ],
+          ],
+        ),
       ),
     ).readOnly(context, when: readOnly);
     // An empty required field is marked before a save asks for it.

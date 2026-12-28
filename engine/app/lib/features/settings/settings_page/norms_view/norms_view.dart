@@ -129,7 +129,7 @@ class _NormsViewState extends ConsumerState<NormsView> {
       filters: Wrap(
         spacing: DsSpace.md,
         runSpacing: DsSpace.md,
-        crossAxisAlignment: WrapCrossAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.end,
         children: [
           SizedBox(
             width: 320,

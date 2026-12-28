@@ -11,6 +11,7 @@ import 'package:oblik/core/ui/url_opener.dart';
 import 'package:oblik/features/auth/auth_controller.dart';
 import 'package:oblik/features/auth/auth_models.dart';
 import 'package:oblik/features/bug_report/bug_report_scope.dart';
+import 'package:oblik/features/helper/helper_contributions.dart';
 import 'package:oblik/features/support_desk/desk.dart';
 import 'package:oblik/features/support_desk/desk_panel.dart';
 import 'package:oblik/features/support_desk/desk_panel_io.dart' as native;
@@ -213,6 +214,35 @@ void main() {
         );
       }
       expect(panel.opened, hasLength(1), reason: 'the talk is not reloaded');
+    });
+  });
+
+  group('beside «Помічник», which has the same edge of the window', () {
+    testWidgets('its key takes the desk away and shows the helper', (
+      tester,
+    ) async {
+      final panel = FakeDeskPanel();
+      final app = await _pump(tester, deskRpc(), panel);
+      await app.openSupport();
+      await app.screen.keys.activator(helperKey);
+      expect(panel.shown, isFalse);
+      expect(panel.alive, isTrue, reason: 'the talk goes on');
+      expect(app.shell.docks.shownDock, 'helper');
+    });
+
+    testWidgets('open under the desk, it is brought back, not closed', (
+      tester,
+    ) async {
+      final panel = FakeDeskPanel();
+      final app = await _pump(tester, deskRpc(), panel);
+      await app.screen.keys.activator(helperKey);
+      await app.openSupport();
+      expect(app.shell.docks.shownDock, 'helper');
+      await app.screen.keys.activator(helperKey);
+      expect(panel.shown, isFalse);
+      expect(app.shell.docks.shownDock, 'helper');
+      await app.screen.keys.activator(helperKey);
+      expect(app.shell.docks.shownDock, isNull);
     });
   });
 

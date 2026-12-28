@@ -21,7 +21,7 @@ void main() {
     expect(button.icon, DsIcons.calendar);
     expect(button.tooltip, 'Календар (F4)');
     expect(button.excludedFromFocus, isTrue);
-    expect(button.size.height, lessThanOrEqualTo(DsGrid.rowHeight));
+    expect(button.size.height, lessThanOrEqualTo(DsSize.gridRow));
     await button.tap();
     expect(opened, 1);
   });

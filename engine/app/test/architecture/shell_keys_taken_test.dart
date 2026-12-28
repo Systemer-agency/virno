@@ -3,10 +3,17 @@
 // dock or action with such a key (`ShellContributions.of`), so a new key of a
 // screen must enter the table together with the screen; otherwise a module's
 // key would silently do nothing on that screen.
+//
+// The key of a dock or an action that a module of this program adds to the
+// shell is the other side of that rule: startup requires that the table does
+// not have it, so it is not looked for there.
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show SingleActivator;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oblik/core/modules/active_modules.dart';
+import 'package:oblik/modules.dart';
 import 'package:oblik/shell/app_shell/shell_keys.dart';
+import 'package:oblik/shell/app_shell/shell_slots.dart';
 
 import 'a4_rules.dart';
 import 'source_scanner.dart';
@@ -65,6 +72,14 @@ LogicalKeyboardKey? keyNamed(String name) {
 
 void main() {
   test('every chord with Ctrl, Alt or ⌘ of lib/ is in ShellKeys.taken', () {
+    final shell = ShellContributions.of(ActiveModules(clientModules));
+    final ofModules = [
+      for (final d in shell.docks) ...[
+        d.activator,
+        for (final k in d.keys) k.activator,
+      ],
+      for (final a in shell.actions) ?a.activator,
+    ];
     final missing = <String>[];
     for (final (path, src) in dartSources('lib')) {
       final code = blankCommentsAndStrings(src);
@@ -81,6 +96,7 @@ void main() {
           alt: chord.alt,
           meta: chord.meta,
         );
+        if (ofModules.any((k) => ShellKeys.same(k, activator))) continue;
         if (!ShellKeys.isTaken(activator)) {
           missing.add('$path:${lineOf(code, at)}: $chord');
         }

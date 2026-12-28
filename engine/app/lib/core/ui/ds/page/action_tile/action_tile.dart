@@ -130,8 +130,8 @@ class ActionTile extends StatelessWidget {
         EdgeInsetsDirectional.only(
           start: DsSpace.lg,
           end: DsSpace.sm,
-          top: DsSpace.xs,
-          bottom: DsSpace.xs,
+          top: DsSpace.xxs,
+          bottom: DsSpace.xxs,
         ),
       ),
       shape: WidgetStatePropertyAll(

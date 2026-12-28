@@ -46,6 +46,7 @@ class _SeaBalanceViewState extends ConsumerState<SeaBalanceView> {
       padding: DsPage.body,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             SizedBox(
               width: 170,

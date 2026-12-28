@@ -145,6 +145,15 @@ class FakeDeskPanel extends DeskPanel {
     _onLeft!();
   }
 
+  /// How many times something else took its place.
+  int hidden = 0;
+
+  @override
+  void hide() {
+    if (shown) hidden++;
+    shown = false;
+  }
+
   /// The page writes [message].
   void says(Object? message) => _onMessage!(message);
 

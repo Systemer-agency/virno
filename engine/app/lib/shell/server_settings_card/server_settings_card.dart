@@ -93,6 +93,7 @@ class _ServerSettingsCardState extends ConsumerState<ServerSettingsCard> {
           Wrap(
             spacing: 8,
             runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.end,
             children: [
               SizedBox(
                 width: 360,
@@ -100,9 +101,10 @@ class _ServerSettingsCardState extends ConsumerState<ServerSettingsCard> {
                   key: const Key('server-url'),
                   controller: _url,
                   onSubmitted: (_) => unawaited(_apply()),
-                  decoration: InputDecoration(
-                    labelText: 'Адреса сервера',
-                    errorText: _error,
+                  decoration: DsFieldStyle.labelled(
+                    context,
+                    'Адреса сервера',
+                    InputDecoration(errorText: _error),
                   ),
                 ),
               ),

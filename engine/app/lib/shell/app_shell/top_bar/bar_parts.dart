@@ -240,6 +240,11 @@ class _DockButtonState extends ConsumerState<DockButton> {
               child: _button(
                 context,
                 Key('dialog-top-bar-${widget.action.id}'),
+                // Outside the dialog: Tab from its last control would go to the
+                // button, and the dialog would take the focus back onto
+                // nothing. The mouse, a tap, a screen reader and the key of the
+                // dock still reach it.
+                inTabOrder: false,
               ),
             ),
           ),
@@ -248,7 +253,12 @@ class _DockButtonState extends ConsumerState<DockButton> {
     ],
   );
 
-  Widget _button(BuildContext context, Key key, {Color? color}) {
+  Widget _button(
+    BuildContext context,
+    Key key, {
+    Color? color,
+    bool inTabOrder = true,
+  }) {
     final action = widget.action;
     final mark = action.mark;
     return ToolbarIconButton(
@@ -257,6 +267,7 @@ class _DockButtonState extends ConsumerState<DockButton> {
       onPressed: () => runTopBarAction(this.context, ref, action),
       icon: action.icon,
       color: color,
+      inTabOrder: inTabOrder,
       face: mark == null
           ? null
           : SizedBox.square(
@@ -507,6 +518,7 @@ class AppMenuButton extends ConsumerWidget {
   const AppMenuButton({
     super.key,
     this.phone = false,
+    this.dense = false,
     this.color,
     this.holdsUser = true,
     this.holdsBase = false,
@@ -517,6 +529,10 @@ class AppMenuButton extends ConsumerWidget {
   });
 
   final bool phone;
+
+  /// The button is as small as the icons of a narrow bar
+  /// ([DsSize.compactButton]).
+  final bool dense;
 
   /// The colour of the icon on the top bar; the theme's one without it.
   final Color? color;
@@ -722,6 +738,8 @@ class AppMenuButton extends ConsumerWidget {
         key: const Key('app-menu'),
         tooltip: 'Меню',
         icon: const Icon(DsIcons.moreVertical),
+        // As wide as the icon buttons beside it, which are smaller there.
+        padding: EdgeInsets.all(dense ? DsSpace.xs : DsSpace.md),
         iconColor: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
         onSelected: (v) {
           if (UserChip.handleUserMenu(context, ref, v)) return;

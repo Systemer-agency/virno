@@ -71,7 +71,7 @@ extension _RequisitesStep on _SetupWizardPageState {
             ),
           ),
           child: SingleChildScrollView(
-            // Room for the floating label of the first row.
+            // Room for the outline of a first field with the keyboard.
             padding: const EdgeInsets.only(top: DsForm.labelRoom),
             child: _requisiteFields(code, codeWarning),
           ),
