@@ -192,6 +192,52 @@ class Website(unittest.TestCase):
                 self.assertEqual(re.findall(rf"<li(?:\s[^>]*)?>\s*{tick}", text), [])
                 self.assertEqual(re.findall(rf'<input type="radio"[^>]*>\s*{tick}', text), [])
 
+    def test_a_page_has_one_green_band_at_its_end_and_a_header_on_paper(self):
+        """docs/brand: a green band stands where the matter is finished, and there is only one.
+        The scene of the home page is the one exception."""
+        public = Path(__file__).parent / "public"
+        for page in sorted(public.rglob("*.html")):
+            name = str(page.relative_to(public))
+            if name == "index.html":
+                continue
+            with self.subTest(page=name):
+                main = re.search(r"<main.*?</main>", page.read_text("utf-8"), re.S)[0]
+                header = re.search(r'<section class="top\b.*?</section>', main, re.S)
+                if header:
+                    self.assertNotRegex(header[0], r'class="flood|<canvas|data-shape')
+                sections = re.findall(r'<section class="([^"]*)"', main)
+                green = [c for c in sections if {"fin", "v-section--done"} & set(c.split())]
+                self.assertLessEqual(len(green), 1)
+                if green:
+                    self.assertEqual(sections[-1], green[0])
+
+    def test_the_website_keeps_the_type_scale_and_the_three_weights_of_the_brandbook(self):
+        root = Path(__file__).parent
+        tokens = json.loads((root.parent / "docs/brand/tokens.json").read_text("utf-8"))
+        scale = {int(style["fontSize"][:-2]) for group in tokens["type"]["groups"] for style in group["styles"]}
+        css = re.sub(r"/\*.*?\*/|@font-face\{[^}]*\}", "", (root / "public/css/site.css").read_text("utf-8"), flags=re.S)
+        for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+            # The window of the program on the pages looks as the program does, not as the website.
+            if ".app" in selector:
+                continue
+            with self.subTest(rule=selector.strip()):
+                for weight in re.findall(r"(?:font-weight:\s*|font:\s*)(\d{3})\b", body):
+                    self.assertIn(weight, ("400", "600", "700"))
+                for size in re.findall(r"(?:font-size:\s*|font:\s*\d{3} )(\d+)px", body):
+                    self.assertIn(int(size), scale)
+
+    def test_the_help_is_searched_from_the_first_screen_and_a_button_of_the_demo_says_what_it_opens(self):
+        public = Path(__file__).parent / "public"
+        text = (public / "dovidka/index.html").read_text("utf-8")
+        header = re.search(r'<section class="top".*?</section>', text, re.S)[0]
+        self.assertRegex(header, r'data-help-search hidden><label for="([\w-]+)">[^<]+</label><input id="\1" type="search"')
+        self.assertIn('id="dov-n" role="status"', text)
+        for page, button in (("demo/index.html", r'data-company="(\w+)">([^<]+)</button>'),
+                             ("index.html", r'class="v-btn" href="/demo/\?company=(\w+)">([^<]+)</a>')):
+            with self.subTest(page=page):
+                names = dict(re.findall(button, (public / page).read_text("utf-8")))
+                self.assertEqual(names, {"trade": "Відкрити торгівлю", "fop": "Відкрити ФОП", "it": "Відкрити IT-компанію"})
+
     def test_the_packages_agree_with_their_cards_and_nothing_says_the_program_is_free(self):
         """A package on the server of a client is cheaper than on ours, and the cards show the cheapest."""
         public = Path(__file__).parent / "public"
