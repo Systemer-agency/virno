@@ -73509,6 +73509,69 @@
       ]
     },
     {
+      "name": "support.identity.get",
+      "summary": "Підписана особа людини для панелі підтримки Supporter",
+      "description": "Лише людина зі свого сеансу. Без налаштованої підтримки на сервері — помилка.",
+      "tags": [
+        {
+          "$ref": "#/components/tags/server"
+        },
+        {
+          "$ref": "#/components/tags/ns.support"
+        }
+      ],
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "title": "Identity",
+          "description": "The signed person of the desk.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The id of the person at Supporter, opaque.",
+              "type": "string"
+            },
+            "hash": {
+              "description": "The signature of `id`.",
+              "type": "string",
+              "x-secret": true
+            },
+            "name": {
+              "description": "The name of the person.",
+              "type": "string"
+            },
+            "company": {
+              "description": "The name of their database.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "hash",
+            "name",
+            "company"
+          ]
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/BUSINESS"
+        }
+      ],
+      "x-module": "server",
+      "x-namespace": "support",
+      "x-kind": "QUERY",
+      "x-effect": "NONE",
+      "x-speed": "FAST",
+      "x-access": "public",
+      "x-agent": "NEVER",
+      "x-audience": "PUBLIC",
+      "x-stability": "STABLE",
+      "x-since": "0.8.0"
+    },
+    {
       "name": "system.info.get",
       "summary": "Версія, шлях до бази, модулі, поточна дата",
       "tags": [
@@ -176606,6 +176669,10 @@
         "x-tagKind": "NAMESPACE",
         "description": "Майстер початкового налаштування"
       },
+      "ns.support": {
+        "name": "support.*",
+        "x-tagKind": "NAMESPACE"
+      },
       "ns.system": {
         "name": "system.*",
         "x-tagKind": "NAMESPACE",
@@ -177533,10 +177600,11 @@
         "helper",
         "infobase",
         "server",
-        "session"
+        "session",
+        "support"
       ],
       "areas": [],
-      "methods": 46,
+      "methods": 47,
       "documentTypes": 0,
       "catalogTypes": 0,
       "reports": 0
@@ -177994,6 +178062,14 @@
         "statements"
       ],
       "methods": 17
+    },
+    {
+      "code": "support",
+      "label": null,
+      "modules": [
+        "server"
+      ],
+      "methods": 1
     },
     {
       "code": "system",
@@ -181170,7 +181246,7 @@
       }
     ]
   },
-  "x-apiHash": "sha256:0062372600df0739",
+  "x-apiHash": "sha256:dc69b66799ed5ec1",
   "x-sharedSchemas": "Схеми, що повторюються, записано один раз у components.schemas з префіксами field:, enum:, param:, result:, type: і замінено на $ref (enum: — через allOf поруч із власними title і description поля); після розгортання $ref — той самий документ, частини якого віддають api.method і api.schema (без того, що названо в x-unpublished).",
   "x-unpublished": "Повний документ, без рецептів (x-guides — їх віддає api.guide)."
 }
