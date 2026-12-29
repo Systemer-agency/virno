@@ -1,0 +1,25 @@
+@font-face{font-family:"P";src:url(../../site/public/fonts/IBMPlexSans-latin.woff2) format("woff2");font-weight:100 700;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"P";src:url(../../site/public/fonts/IBMPlexSans-cyrillic.woff2) format("woff2");font-weight:100 700;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"P";src:url(../../site/public/fonts/IBMPlexSans-hryvnia.woff2) format("woff2");font-weight:100 700;unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F,U+20B4}
+:root{--done:#00A046;--doneink:#46DB7F;--ink:#17201A;--paper:#F3F6EC;--white:#fff;--line:#CBD6BC;--muted:#535D52;--lineink:#3D4A41;--mutedink:#B7C3B5;--light:#A9DB8C}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+body{font-family:"P";color:var(--ink);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.layer{position:absolute;inset:0;opacity:0;visibility:hidden}
+.abs{position:absolute}
+h1,h2{font-weight:700;letter-spacing:-.02em}
+.tick path{fill:none}
+.cap{position:absolute;left:88px;width:500px}
+.cap .k{font-size:26px;line-height:34px;font-weight:600;color:var(--muted);margin-bottom:18px}
+.cap h2{font-size:70px;line-height:74px}
+.cap p{font-size:29px;line-height:41px;margin-top:26px;color:var(--ink)}
+.keys{display:flex;gap:14px;margin-top:36px}
+.key{background:var(--white);border:3px solid var(--ink);border-bottom-width:11px;border-radius:10px;padding:12px 22px 10px;font-size:32px;line-height:40px;font-weight:700}
+.reg{position:absolute;left:88px;right:64px;top:946px;border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr)}
+.reg div{position:relative;padding:22px 0 0 50px;font-size:26px;line-height:34px;color:var(--muted)}
+.reg svg{position:absolute;left:0;top:20px;width:32px;height:38px}
+.reg i{position:absolute;left:6px;top:22px;font-style:normal;color:#77826F}
+.reg b{position:absolute;left:0;right:0;top:-3px;height:4px;background:var(--ink);transform-origin:0 0}
+.note{position:absolute;left:88px;top:1020px;font-size:22px;line-height:28px;color:var(--muted)}
+.tile{background:var(--white);border:2px solid var(--line);border-radius:16px;position:absolute}
+.tile.ink{background:var(--ink);border-color:var(--ink);color:#fff}
