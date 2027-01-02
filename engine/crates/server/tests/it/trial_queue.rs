@@ -31,6 +31,11 @@ use super::app_client::{Client, rpc};
 
 const PORT: u16 = 17385;
 
+/// The last month of the trade demo of these tests (`infobase.create {through}`): the month stays
+/// open and has payments to post again on any later day. The months of a demo created by its year
+/// alone depend on the day: once the year has passed, all of them are closed.
+const STORY_ENDS: &str = "2026-11";
+
 /// How many times each trial runs when nobody writes.
 const ROUNDS: usize = 3;
 /// How many writes arrive while the trials run, and the pause between them (as measured: a document
@@ -71,7 +76,7 @@ async fn trade(c: &Client, dir: &std::path::Path) -> Trade {
         c,
         "infobase.create",
         json!({"serverPassword": crate::app_client::ADMIN_PASSWORD, "name": "Торгівля",
-               "template": "demo_trade", "year": 2026}),
+               "template": "demo_trade", "through": STORY_ENDS}),
     )
     .await;
     assert!(created.get("error").is_none(), "{created:#}");
@@ -493,13 +498,13 @@ async fn with_stubs(
         )
         .expect("app mode state"),
     );
-    let created = rpc(
-        &c,
-        "infobase.create",
-        json!({"serverPassword": crate::app_client::ADMIN_PASSWORD, "name": "Черга",
-               "template": template, "year": 2026}),
-    )
-    .await;
+    let mut base = json!({"serverPassword": crate::app_client::ADMIN_PASSWORD, "name": "Черга",
+                          "template": template});
+    // An empty database has no story to end.
+    if template != "empty" {
+        base["through"] = json!(STORY_ENDS);
+    }
+    let created = rpc(&c, "infobase.create", base).await;
     assert!(created.get("error").is_none(), "{created:#}");
     let id = created["result"]["id"].as_str().expect("id").to_string();
     let file = dir.path().join("bases").join(&id).join("oblik.db");
