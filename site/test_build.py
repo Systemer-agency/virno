@@ -252,6 +252,23 @@ class Website(unittest.TestCase):
             with self.subTest(icon=icon.name):
                 self.assertEqual(icon.read_bytes(), (brand / "icons" / icon.name).read_bytes())
 
+    def test_the_page_of_the_brandbook_shows_the_colours_of_the_tokens_and_files_that_exist(self):
+        brand = Path(__file__).parent.parent / "docs/brand"
+        tokens = json.loads((brand / "tokens.json").read_text("utf-8"))
+        text = (brand / "brandbook.html").read_text("utf-8")
+        known = {token["value"]["light"] for token in tokens["color"]["tokens"]}
+        # Two more letters are the opacity of a tile of glass or a shadow.
+        found = {colour[:7] for colour in re.findall(r"#[0-9A-F]{6}(?:[0-9A-F]{2})?\b", text)}
+        self.assertEqual(found - known, set())
+        for section in re.findall(r"\['([\w-]+)','[^']+','(#\w{6})','(#\w{6})','(#\w{6})'\]", text):
+            with self.subTest(section=section[0]):
+                names = [f"section-{section[0]}{part}" for part in ("", "-dark", "-pale")]
+                values = {token["name"]: token["value"]["light"] for token in tokens["color"]["tokens"]}
+                self.assertEqual(list(section[1:]), [values[name] for name in names])
+        for path in re.findall(r"(?:src|href)=\"([^\"#$:]+)\"|url\(([^)]+)\)", text):
+            with self.subTest(file="".join(path)):
+                self.assertTrue((brand / "".join(path)).exists())
+
     def test_a_coloured_sheet_of_a_page_has_one_of_the_colours_of_the_sections(self):
         """docs/brand: paper, then a sheet in the colour of a section, then white cards."""
         public = Path(__file__).parent / "public"

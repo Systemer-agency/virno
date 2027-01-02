@@ -48,19 +48,27 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "OFL-1.1"
 
-# --- Font: Virno Sans (the interface of the client) ---
-# Static weights of IBM Plex Sans (npm @ibm/plex-sans 2.0.0), a subset with the
-# line metrics of Liberation Sans (engine/app/tool/ui_fonts.py): a Modified
-# Version under the OFL, renamed because «Plex» is a Reserved Font Name. The
-# licence text is next to it. Comes after the Liberation annotation: the last
-# match wins.
+# --- Fonts: Virno Sans and Virno Display (the interface of the client) ---
+# Static weights of Onest and of Unbounded, subsets with the line metrics of
+# Liberation Sans (engine/app/tool/ui_fonts.py): Modified Versions under the
+# OFL, with names of their own. The licence texts are next to them. Come after
+# the Liberation annotation: the last match wins.
 [[annotations]]
 path = [
   "engine/app/assets/fonts/VirnoSans-*.ttf",
   "engine/app/assets/fonts/LICENSE-OFL-VirnoSans.txt",
 ]
 precedence = "override"
-SPDX-FileCopyrightText = "2017 IBM Corp."
+SPDX-FileCopyrightText = "2021 The Onest Project Authors (https://github.com/googlefonts/onest)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = [
+  "engine/app/assets/fonts/VirnoDisplay-*.ttf",
+  "engine/app/assets/fonts/LICENSE-OFL-VirnoDisplay.txt",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)"
 SPDX-License-Identifier = "OFL-1.1"
 
 # --- The website (site/) -------------------------------------------------------
@@ -84,11 +92,18 @@ precedence = "override"
 SPDX-FileCopyrightText = "Google LLC"
 SPDX-License-Identifier = "Apache-2.0"
 
-# IBM Plex Sans as Google Fonts serves it (variable, split by script).
+# Onest and Unbounded, split by script (site/fonts.py). The page of the brand
+# book (docs/brand/brandbook.html) reads the same files.
 [[annotations]]
-path = "site/public/fonts/**"
+path = ["site/public/fonts/Onest-*.woff2", "site/public/fonts/OFL-Onest.txt"]
 precedence = "override"
-SPDX-FileCopyrightText = "2019 IBM Corp."
+SPDX-FileCopyrightText = "2021 The Onest Project Authors (https://github.com/googlefonts/onest)"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = ["site/public/fonts/Unbounded-*.woff2", "site/public/fonts/OFL-Unbounded.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)"
 SPDX-License-Identifier = "OFL-1.1"
 
 # A photo of a person: it is here only to be shown on the website.
