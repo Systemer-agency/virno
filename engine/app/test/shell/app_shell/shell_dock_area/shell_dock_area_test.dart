@@ -46,7 +46,6 @@ Future<TestApp> _pump(
   window: window,
   store: store,
   modules: withTestPanel(extra: extra),
-  pinnedMenu: true,
 );
 
 /// Ctrl+Shift+L, the key of «Тестова панель».
@@ -90,7 +89,6 @@ void main() {
         tester,
         standardRpc(),
         window: const Size(1440, 900),
-        pinnedMenu: true,
         modules: withoutDocks,
       );
       final without = plain.shell.topBar.rect;
@@ -118,9 +116,9 @@ void main() {
       // 1440 − 366 < 1100, so the menu keeps its icons only.
       expect(app.shell.sideNavigation.rect.width, SideNavigation.railWidth);
       // The page and its top bar end where the edge of the panel begins.
-      final bar = app.shell.topBar.rect;
+      final room = app.shell.roomRect;
       expect(
-        bar.right,
+        room.right,
         moreOrLessEquals(1440 - panel.width - ShellDockArea.handleWidth),
       );
       expect(docks.panelHasFocus, isTrue);
@@ -396,16 +394,16 @@ void main() {
         final panel = docks.panel('test_panel').rect;
         expect(panel.right, size.width);
         expect(panel.height, size.height);
-        final bar = app.shell.topBar.rect;
+        final room = app.shell.roomRect;
         expect(
-          bar.right,
+          room.right,
           moreOrLessEquals(panel.left - ShellDockArea.handleWidth),
         );
         // No empty strip: the menu from the left edge, the page up to the
         // edge of the panel, all of them as high as the window.
         expect(app.shell.sideNavigation.rect.left, 0);
         expect(app.shell.sideNavigation.rect.height, size.height);
-        expect(bar.left, app.shell.sideNavigation.rect.right);
+        expect(room.left, app.shell.sideNavigation.rect.right);
       });
     }
 
@@ -696,7 +694,7 @@ void main() {
         await app.shell.docks.waitForSave();
         final panel = app.shell.docks.panel('test_panel').rect;
         expect(panel.width, 1280 - 840 - ShellDockArea.handleWidth);
-        expect(app.shell.topBar.rect.right, panel.left - 6);
+        expect(app.shell.roomRect.right, panel.left - 6);
       });
     }
 

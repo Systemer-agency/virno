@@ -64,12 +64,10 @@ void main() {
     expect(app.shell.section('catalogs'), isNotShown);
     expect(app.shell.section('production'), isNotShown);
     expect(app.shell.section('retail'), isNotShown);
-    // The logo is «Головне»: no line of the menu repeats it.
-    expect(app.shell.sideNavigation, isNot(showsText('Головне')));
+    expect(app.shell.sideNavigation, showsText('Головне'));
     expect(app.screen, showsText('Банк і каса'));
     expect(app.shell.topBar, showsText('ТОВ «Приклад Трейд»'));
     expect(app.shell.periodLabel, 'Березень 2026');
-    expect(app.screen, showsText('База: demo.db'));
     expect(app.location, '/');
   });
 
@@ -135,9 +133,9 @@ void main() {
     );
   });
 
-  for (final pinned in [true, false]) {
+  for (final folded in [true, false]) {
     testWidgets('without a menu (the server cannot be reached) the '
-        '${pinned ? 'panel' : 'strip of icons'} says so and «Повторити» loads '
+        '${folded ? 'menu of pictures' : 'menu with names'} says so and «Повторити» loads '
         'it; the page shows the error', (tester) async {
       var fail = true;
       final rpc = standardRpc();
@@ -154,14 +152,14 @@ void main() {
         tester,
         rpc,
         location: '/section/sales',
-        pinnedMenu: pinned,
+        foldedMenu: folded,
       );
       expect(app.shell.sectionsError, isShown);
       const said = 'Не вдалося завантажити розділи';
-      if (pinned) {
-        expect(app.shell.sectionsError, showsText(said));
-      } else {
+      if (folded) {
         expect(app.shell.sectionsError.tooltipMessages, ['$said. Повторити']);
+      } else {
+        expect(app.shell.sectionsError, showsText(said));
       }
       expect(app.shell.sections, isEmpty);
       // The section page reports the error too, with its own «Повторити».
@@ -465,10 +463,8 @@ void main() {
     expect(nav.paintedSelectedKey, 'nav-sales');
   });
 
-  testWidgets('the icons of the menu have the ink of the menu whatever the '
-      'accounting area of the section, also one the client does not know', (
-    tester,
-  ) async {
+  testWidgets('a section has the picture of its accounting area, also in an area '
+      'the client does not know', (tester) async {
     Map<String, Object?> section(String code, int order, String accent) => {
       'code': code,
       'label': code,
@@ -491,9 +487,9 @@ void main() {
       store: {'session.period': '2026-03', 'ui.theme': 'virno'},
     );
     final SideNavigationHarness nav = app.shell.sideNavigation;
-    // The brand book: an icon has the colour of the ink.
-    expect(nav.iconColorOf('sales'), DsColors.virno.navForeground);
-    expect(nav.iconColorOf('space'), DsColors.virno.navForeground);
+    expect(nav.pictureOf('sales').picture, GlassIcons.sales);
+    // It has the picture of the service part of the program.
+    expect(nav.pictureOf('space').picture, GlassIcons.admin);
 
     await app.shell.openSection('space');
     expect(app.location, '/section/space');
@@ -505,7 +501,6 @@ void main() {
     final shell = app.shell;
     expect(shell.sections, containsAll(['main', 'sales', 'reporting']));
     expect(shell.sections, isNot(contains('production')));
-    expect(shell.baseLabel, 'База: demo.db');
     expect(shell.periodLabel, 'Березень 2026');
     expect(shell.organization, showsText('ТОВ «Приклад Трейд»'));
 

@@ -187,7 +187,7 @@ void main() {
         tester,
         rpc,
         location: '/documents/$invoiceId',
-        pinnedMenu: pinned,
+        foldedMenu: !pinned,
       );
       tester.view.physicalSize = const Size(1280, 700);
       await tester.pumpAndSettle();

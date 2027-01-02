@@ -573,12 +573,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1440, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final rpc = _rpc(_draft(step: '1'));
-    final app = await pumpApp(
-      tester,
-      rpc,
-      location: '/setup',
-      pinnedMenu: true,
-    );
+    final app = await pumpApp(tester, rpc, location: '/setup');
     final w = app.harness(SetupWizardPageHarness.kind);
     expect(w.stepTitle, 'Крок 2 з 9: Реквізити');
     // The driver types through «Реквізити» in this order with no pause (the

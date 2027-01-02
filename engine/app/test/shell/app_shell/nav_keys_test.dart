@@ -24,7 +24,6 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
-      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     final sections = app.shell.sections;
@@ -52,21 +51,13 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
-      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     final first = nav.listed.first;
     final before = nav.labelRectOf(first);
-    final logo = nav.logo.rect;
     await app.shell.holdAlt(longer);
-    expect(nav.keyTipOf('main'), '1');
-    expect(nav.logo.rect, logo);
-    expect(nav.keyTipRectOf('main').overlaps(logo), isFalse);
-    expect(
-      nav.keyTipRectOf('main').overlaps(app.shell.pinMenuButton.rect),
-      isFalse,
-    );
-    expect(nav.keyTipOf(first), '2');
+    expect(nav.keyTipOf(first), '1');
+    expect(nav.keyTipOf(nav.listed[1]), '2');
     expect(nav.labelRectOf(first), before);
     // A small box inside the entry, not a bar over its height (live 1440×900
     // showed the first build stretched to the whole entry).
@@ -88,7 +79,6 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
-      pinnedMenu: true,
     );
     final first = app.shell.sections.first;
     // Immediately, not after a wait.
@@ -120,7 +110,6 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
-      pinnedMenu: true,
     );
     final sections = app.shell.sections;
     await app.shell.holdAlt(longer);
@@ -141,7 +130,6 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
-      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     final sections = app.shell.sections;
@@ -159,7 +147,6 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
-      pinnedMenu: true,
     );
     final second = app.shell.sections[1];
     expect(app.shell.sideNavigation.tooltipOf(second), endsWith(' · ⌥2'));
@@ -174,7 +161,6 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1440, 900),
-      pinnedMenu: true,
     );
     final first = app.shell.sections.first;
     var spoken = app.screen.semanticsTextOf('section:$first');
@@ -194,7 +180,6 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1000, 700),
-      pinnedMenu: true,
     );
     final nav = app.shell.sideNavigation;
     final first = app.shell.sections.first;
@@ -217,7 +202,6 @@ void main() {
       rpc,
       location: '/settings?tab=interface',
       window: const Size(1440, 900),
-      pinnedMenu: true,
     );
     final view = app.harness(InterfaceSettingsViewHarness.kind);
     expect(view, isNot(showsText('Показувати клавіші в меню')));
@@ -226,9 +210,13 @@ void main() {
     await app.shell.releaseAlt();
   });
 
-  testWidgets('a finger sees no digits in the drawer of a phone; the tooltip '
-      'has no key', (tester) async {
-    final app = await pumpApp(tester, standardRpc(), window: WindowSize.phone);
+  testWidgets('a finger sees no digits in the menu of a phone held landscape; '
+      'the tooltip has no key', (tester) async {
+    final app = await pumpApp(
+      tester,
+      standardRpc(),
+      window: WindowSize.phoneLandscape,
+    );
     final shell = app.shell;
     await shell.navMenuButton.touch();
     final first = shell.sections.first;

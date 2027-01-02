@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/models/sections.dart';
 import '../../../core/ui/ds/ds.dart';
 import '../../../features/auth/auth_controller.dart';
-import '../../../features/auth/user_chip.dart';
+import '../../../features/auth/user_menu.dart';
 import '../side_navigation/side_navigation.dart';
 
 /// «Розділи» of a phone: the side menu as a page of tiles, each on the colour of
@@ -109,7 +109,7 @@ class SectionTiles extends ConsumerWidget {
                           TextButton.icon(
                             key: const Key('nav-logout'),
                             onPressed: () =>
-                                unawaited(UserChip.logout(context, ref)),
+                                unawaited(UserMenu.logout(context, ref)),
                             icon: const Icon(DsIcons.logOut),
                             label: const Text('Вийти'),
                           ),

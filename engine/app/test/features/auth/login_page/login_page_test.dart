@@ -21,18 +21,13 @@ void main() {
     final app = await pumpApp(tester, rpc, location: '/catalogs');
     expect(app.location, '/catalogs');
     expect(rpc.count('auth.status.get'), 1);
-    expect(app.screen.userChip.chip, isNotShown);
+    expect(app.shell.logoutButton, isNotShown);
   });
 
   testWidgets('without a session the shell goes to the login screen and '
       'returns to the asked page after the login', (tester) async {
     final rpc = withAuth(standardRpc());
-    final app = await pumpApp(
-      tester,
-      rpc,
-      location: '/catalogs',
-      pinnedMenu: true,
-    );
+    final app = await pumpApp(tester, rpc, location: '/catalogs');
     expect(app.location, startsWith('/login'));
     expect(Uri.parse(app.location).queryParameters['from'], '/catalogs');
     // The shell asked the server nothing before the login.
@@ -67,8 +62,8 @@ void main() {
     });
     expect(rpc.count('auth.login'), 0);
     expect(app.location, '/catalogs');
-    expect(app.screen.userChip.chip, isShown);
-    expect(app.screen, showsText('Анна Коваль'));
+    expect(app.shell.logoutButton, isShown);
+    expect(app.screen.signedIn, 'Вийти: Анна Коваль');
     // The token and the last user are kept for the next start.
     expect(
       app.store.getString(AuthStoreKeys.lastUser(testServer, baseId)),
@@ -83,7 +78,7 @@ void main() {
   testWidgets('↓ chooses a user with a password: the password field takes '
       'the focus, a wrong password shows under the field', (tester) async {
     final rpc = withAuth(standardRpc());
-    final app = await pumpApp(tester, rpc, pinnedMenu: true);
+    final app = await pumpApp(tester, rpc);
     expect(app.location, startsWith('/login'));
 
     final login = app.login;
@@ -109,7 +104,7 @@ void main() {
       'password': 'secret1',
     });
     expect(app.location, '/');
-    expect(app.screen, showsText('Олег Петренко'));
+    expect(app.screen.signedIn, 'Вийти: Олег Петренко');
   });
 
   // A user without a password is not signed in silently: she is preselected and
@@ -146,11 +141,10 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
-      pinnedMenu: true,
     );
     expect(app.location, '/catalogs');
     expect(rpc.count('auth.login'), 0);
-    expect(app.screen, showsText('Олег Петренко'));
+    expect(app.screen.signedIn, 'Вийти: Олег Петренко');
   });
 
   testWidgets('the keys of an older client without the server address are '
@@ -166,11 +160,10 @@ void main() {
         AuthStoreKeys.legacyToken(baseId): '$baseId.secret-$olegId',
         AuthStoreKeys.legacyLastUser(baseId): olegId,
       },
-      pinnedMenu: true,
     );
     expect(app.location, '/catalogs');
     expect(rpc.count('auth.login'), 0);
-    expect(app.screen, showsText('Олег Петренко'));
+    expect(app.screen.signedIn, 'Вийти: Олег Петренко');
     expect(app.store.getString(AuthStoreKeys.lastBase(testServer)), baseId);
     expect(
       app.store.getString(AuthStoreKeys.token(testServer, baseId)),
@@ -490,7 +483,6 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
       },
-      pinnedMenu: true,
     );
     expect(app.location, '/documents/$invoiceId');
     final error = app.documentForm.loadError;
@@ -505,7 +497,7 @@ void main() {
       ..poll();
     await tester.pumpAndSettle();
     expect(app.location, '/documents/$invoiceId');
-    expect(app.screen.userChip.chip, isShown);
+    expect(app.shell.logoutButton, isShown);
     expect(
       app.store.getString(AuthStoreKeys.token(testServer, baseId)),
       '$baseId.secret-$annaId',
@@ -582,9 +574,8 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
       },
-      pinnedMenu: true,
     );
-    await app.screen.userChip.logOut();
+    await app.screen.logOut();
     expect(rpc.count('auth.logout'), 1);
     expect(app.location, startsWith('/login'));
     // Not signed in silently again: the token is gone.
@@ -606,14 +597,8 @@ void main() {
       AuthStoreKeys.lastBase(testServer): baseId,
       AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
     };
-    final app = await pumpApp(
-      tester,
-      rpc,
-      location: '/catalogs',
-      store: store,
-      pinnedMenu: true,
-    );
-    await app.screen.userChip.logOut();
+    final app = await pumpApp(tester, rpc, location: '/catalogs', store: store);
+    await app.screen.logOut();
     expect(app.location, startsWith('/login'));
     // Олег is the second of the list (Анна is the first)
     expect(app.login.offeredUser, olegId);
@@ -633,7 +618,6 @@ void main() {
           AuthStoreKeys.lastUser(testServer, baseId),
         ),
       },
-      pinnedMenu: true,
     );
     expect(again.location, startsWith('/login'));
     expect(again.login.offeredUser, olegId);
@@ -653,9 +637,8 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
-      pinnedMenu: true,
     );
-    await app.screen.userChip.logOut();
+    await app.screen.logOut();
     expect(Uri.parse(app.location).queryParameters['from'], '/catalogs');
     final login = app.login;
     await login.user(annaId).tap();
@@ -666,7 +649,7 @@ void main() {
     expect(app.location, '/');
 
     await app.typeAddress('/catalogs');
-    await app.screen.userChip.logOut();
+    await app.screen.logOut();
     await app.login.user(annaId).tap();
     await app.login.password.enterText('secret9');
     await app.login.keys.enter();
@@ -690,9 +673,8 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
-      pinnedMenu: true,
     );
-    await app.screen.userChip.logOut();
+    await app.screen.logOut();
     await app.login.user(annaId).tap();
     await app.login.password.enterText('secret9');
     await app.login.repeat.enterText('secret9');
@@ -729,14 +711,13 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
-      pinnedMenu: true,
     );
     rpc.onValue('auth.user.list', {
       'base': {'id': baseId, 'name': 'ТОВ «Приклад Трейд»'},
       'needsFirstUser': true,
       'users': <JsonMap>[],
     });
-    await app.screen.userChip.logOut();
+    await app.screen.logOut();
     expect(Uri.parse(app.location).queryParameters['from'], '/catalogs');
     final form = app.login.firstUserFields;
     await form.name.enterText('Анна Коваль');
@@ -762,9 +743,8 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
-      pinnedMenu: true,
     );
-    await app.screen.userChip.logOut();
+    await app.screen.logOut();
     // {"kind":"CHART_OF_ACCOUNTS"}
     await app.typeAddress('/open?t=eyJraW5kIjoiQ0hBUlRfT0ZfQUNDT1VOVFMifQ');
     expect(

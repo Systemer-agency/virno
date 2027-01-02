@@ -93,7 +93,7 @@ void main() {
         'or four words; the list scrolls sideways only below $fitsFrom', (
       tester,
     ) async {
-      final app = await pumpApiDocs(tester, pinnedMenu: pinned);
+      final app = await pumpApiDocs(tester, foldedMenu: !pinned);
       await resizeWindow(tester, size);
       final page = app.harness(ApiOverviewPageHarness.kind);
       await page.tabs.select('Модулі й простори (48)');

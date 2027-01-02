@@ -33,6 +33,10 @@ class AppShellHarness extends Harness {
 
   Rect get pageRect => tester.getRect(_pageSheet);
 
+  /// The room beside the menu: the sheet with the paper around it.
+  Rect get roomRect =>
+      tester.getRect(inside(find.byKey(const ValueKey('shell-beside'))));
+
   /// The colour of the frame the sheet lies in.
   Color? get frameColor {
     Color? color;
@@ -60,9 +64,12 @@ class AppShellHarness extends Harness {
   List<String> get sections => [
     for (final e in descendantsOf(element))
       if (e.widget case InkWell(key: ValueKey<String>(:final value))
-          when value.startsWith('nav-'))
+          when value.startsWith('nav-') && !_commands.contains(value))
         value.substring(4),
   ];
+
+  /// What stands under the sections of the menu and is none of them.
+  static const _commands = {'nav-fold', 'nav-logout'};
 
   /// Clicks the section [code]; in the window of a phone opens «☰» first
   /// when its menu is closed.
@@ -80,23 +87,34 @@ class AppShellHarness extends Harness {
     if (!section(code).isVisible) await section(code).ensureVisible();
   }
 
-  /// «☰» of the top bar: the side menu of a phone (`nav-menu`).
+  /// «Розділи» under the page of a phone, «☰» of the top bar when it is held
+  /// landscape (`nav-menu`).
   ButtonHarness get navMenuButton =>
       byKey(ButtonHarness.kind, const Key('nav-menu'));
 
-  /// The pin beside the logo of the side menu: of the pinned panel or of the
-  /// one slid out over the page (`nav-pin`).
-  ButtonHarness get pinMenuButton =>
-      byKey(ButtonHarness.kind, const Key('nav-pin'));
+  /// «Згорнути меню» / «Розгорнути меню» under the sections (`nav-fold`).
+  WidgetHarness get foldMenuButton =>
+      byKey(WidgetHarness.kind, const Key('nav-fold'));
 
-  /// «☰» of the bar beside the strip of icons, which slides the whole menu out
-  /// (`nav-expand`).
-  ButtonHarness get expandMenuButton =>
-      byKey(ButtonHarness.kind, const Key('nav-expand'));
+  /// «Вийти» under the sections (`nav-logout`).
+  WidgetHarness get logoutButton =>
+      byKey(WidgetHarness.kind, const Key('nav-logout'));
 
-  /// «Вийти» at the bottom of the strip of icons (`rail-logout`).
-  WidgetHarness get railLogout =>
-      byKey(WidgetHarness.kind, const Key('rail-logout'));
+  /// The tooltip of a [command] under the sections; `null` without one.
+  String? tipOf(WidgetHarness command) {
+    String? tip;
+    command.element.visitAncestorElements((a) {
+      if (a.widget case Tooltip(:final message?)) {
+        tip = message;
+        return false;
+      }
+      return a.widget is! SideNavigation;
+    });
+    return tip;
+  }
+
+  /// The bar under the page of a phone held upright.
+  PhoneBarHarness get phoneBar => first(PhoneBarHarness.kind);
 
   /// The «☰» drawer with the side menu (`nav-drawer`).
   WidgetHarness get navDrawer =>
@@ -106,7 +124,7 @@ class AppShellHarness extends Harness {
   bool get sideMenuBesidePage =>
       exists && sideNavigation.exists && !navDrawer.exists;
 
-  /// Opens a phone's side menu with «☰» (a tester tap, so the input mode stays;
+  /// Opens a phone's sections with «Розділи» (a tester tap, so the input mode stays;
   /// for a finger use `navMenuButton.touch()`).
   Future<void> openNavMenu() => navMenuButton.tap();
 
@@ -156,12 +174,6 @@ class AppShellHarness extends Harness {
   }
 
   // ---- top bar ----------------------------------------------------------
-
-  ButtonHarness get baseButton =>
-      byKey(ButtonHarness.kind, const Key('base-button'));
-
-  /// «База: demo.db».
-  String get baseLabel => baseButton.label;
 
   /// The organization selector.
   WidgetHarness get organization =>
@@ -379,31 +391,21 @@ class SideNavigationHarness extends Harness {
   /// The mark under the selected entry.
   NavHighlightHarness get highlight => first(NavHighlightHarness.kind);
 
-  /// The sections with an entry under the logo.
+  /// The sections with an entry.
   List<String> get listed => [
-    for (final s in widgetAs<SideNavigation>().sections)
-      if (s.code != SideNavigation.homeCode) s.code,
+    for (final s in widgetAs<SideNavigation>().sections) s.code,
   ];
 
   /// The bounds of the mark of section [code]: where it is painted when the
   /// section is the selected one.
-  Rect fillRectOf(String code) => code == SideNavigation.homeCode
-      ? _brandTab.rect
-      : highlight.rectOf(listed.indexOf(code));
+  Rect fillRectOf(String code) => highlight.rectOf(listed.indexOf(code));
 
-  /// The tab under the logo, painted while «Головне» is open.
-  WidgetHarness get _brandTab =>
-      byKey(WidgetHarness.kind, const Key('nav-brand-tab'));
+  /// The picture in the entry of section [code].
+  GlassIconHarness pictureOf(String code) =>
+      entryOf(code).first(GlassIconHarness.kind);
 
-  /// The bounds of the icon in the entry of section [code].
-  Rect iconRectOf(String code) => tester.getRect(
-    find
-        .descendant(
-          of: find.byKey(Key('nav-$code')),
-          matching: find.byType(Icon),
-        )
-        .first,
-  );
+  /// The bounds of the picture in the entry of section [code].
+  Rect iconRectOf(String code) => pictureOf(code).rect;
 
   /// Whether the label of the entry of section [code] is cut by its box (an
   /// ellipsis or a clipped line) because it needs more width than it has.
@@ -452,34 +454,9 @@ class SideNavigationHarness extends Harness {
   /// lies under.
   String? get paintedSelectedKey {
     final mark = highlight.drawnRect;
-    final home = (_brandTab.element.widget as Material).color!.a > 0;
-    if (home && mark != null) return 'two marks';
-    if (home) return 'nav-${SideNavigation.homeCode}';
     if (mark == null) return null;
-    for (final s in widgetAs<SideNavigation>().sections) {
-      if (entryRectOf(s.code).contains(mark.center)) return 'nav-${s.code}';
-    }
-    return null;
-  }
-
-  /// The icon colour of the `nav-<code>` entry (in «virno», the accent of
-  /// the section's area).
-  Color? iconColorOf(String code) {
-    for (final e in descendantsOf(element)) {
-      if (e.widget.key != ValueKey('nav-$code')) continue;
-      Color? color;
-      void visit(Element child) {
-        final w = child.widget;
-        // The light of the icon is the first one; its line lies over it.
-        if (w is Icon) {
-          color = w.color;
-          return;
-        }
-        child.visitChildElements(visit);
-      }
-
-      e.visitChildElements(visit);
-      return color;
+    for (final code in listed) {
+      if (entryRectOf(code).contains(mark.center)) return 'nav-$code';
     }
     return null;
   }

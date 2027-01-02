@@ -22,7 +22,7 @@ import '../../../core/ui/input_mode/input_mode.dart';
 import '../../../core/ui/pwa/pwa_install.dart';
 import '../../../core/ui/theme_picker/theme_picker.dart';
 import '../../../features/auth/auth_controller.dart';
-import '../../../features/auth/user_chip.dart';
+import '../../../features/auth/user_menu.dart';
 import '../../../features/bases/base_session.dart';
 import '../../../features/bases/bases_api.dart';
 import '../../../features/bases/other_sessions.dart';
@@ -574,7 +574,7 @@ class AppMenuButton extends ConsumerWidget {
         // As wide as the icon buttons beside it, which are smaller there.
         padding: EdgeInsets.zero,
         onSelected: (v) {
-          if (UserChip.handleUserMenu(context, ref, v)) return;
+          if (UserMenu.handle(context, ref, v)) return;
           if (v.startsWith(_action)) {
             final id = v.substring(_action.length);
             final action = actions.where((a) => a.id == id).firstOrNull;
@@ -633,7 +633,7 @@ class AppMenuButton extends ConsumerWidget {
               const PopupMenuDivider(),
               // A narrow window: the items of the user chip.
               if (ref.read(currentUserProvider) case final user?)
-                ...UserChip.userMenuItems(user, header: true),
+                ...UserMenu.items(user),
               const PopupMenuItem(value: 'about', child: Text('Про програму')),
               const PopupMenuItem(
                 value: 'settings',

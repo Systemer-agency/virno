@@ -82,7 +82,7 @@ void main() {
     const window = Size(1440, 900);
     final app = await _pump(tester, window);
     final docks = app.shell.docks;
-    final page = app.shell.topBar.rect.right;
+    final page = app.shell.roomRect.right;
 
     await docks.pressKeyOnly(_key);
     await tester.pump();
@@ -96,7 +96,7 @@ void main() {
     // The page made room immediately (it is laid out once); the panel has no
     // focus yet.
     expect(
-      app.shell.topBar.rect.right,
+      app.shell.roomRect.right,
       window.width - width - ShellDockArea.handleWidth,
     );
     expect(page, window.width);
@@ -111,7 +111,7 @@ void main() {
     expect(rest.width, width);
     expect(rest.right, window.width);
     // In place: the page where it went at the start.
-    expect(app.shell.topBar.rect.right, docks.edge.rect.left);
+    expect(app.shell.roomRect.right, docks.edge.rect.left);
     expect(docks.panelHasFocus, isTrue);
     expect(testPanelText.text, 'abc');
   });
@@ -121,24 +121,24 @@ void main() {
     const window = Size(1440, 900);
     final app = await _pump(tester, window);
     final docks = app.shell.docks;
-    final page = app.shell.topBar.rect.right;
+    final page = app.shell.roomRect.right;
     await app.shell.keys.ctrlShift(_key);
     final width = docks.panel('test_panel').rect.width;
-    expect(app.shell.topBar.rect.right, docks.edge.rect.left);
+    expect(app.shell.roomRect.right, docks.edge.rect.left);
 
     await docks.pressKeyOnly(_key);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(docks.isMoving, isTrue);
     expect(docks.shownDock, isNull);
-    expect(app.shell.topBar.rect.right, page);
+    expect(app.shell.roomRect.right, page);
     final leaving = docks.panel('test_panel').rect;
     expect(leaving.width, width);
     expect(leaving.left, greaterThan(window.width - width));
 
     await docks.settle();
     expect(docks.panel('test_panel').exists, isFalse);
-    expect(app.shell.topBar.rect.right, page);
+    expect(app.shell.roomRect.right, page);
   });
 
   testWidgets('a phone: the panel covers the window coming in from the '
@@ -171,20 +171,20 @@ void main() {
     const window = Size(1440, 900);
     final app = await _pump(tester, window);
     final docks = app.shell.docks;
-    final page = app.shell.topBar.rect.right;
+    final page = app.shell.roomRect.right;
     await docks.pressKeyOnly(_key);
     await tester.pump();
     expect(docks.isMoving, isFalse);
     final rest = docks.panel('test_panel').rect;
     expect(rest.right, window.width);
-    expect(app.shell.topBar.rect.right, docks.edge.rect.left);
+    expect(app.shell.roomRect.right, docks.edge.rect.left);
     await tester.pump();
     expect(docks.panelHasFocus, isTrue);
     // Closed: it disappears immediately.
     await docks.pressKeyOnly(_key);
     await tester.pump();
     expect(docks.panel('test_panel').exists, isFalse);
-    expect(app.shell.topBar.rect.right, page);
+    expect(app.shell.roomRect.right, page);
   });
 
   testWidgets('kept open at the start: in place without motion', (

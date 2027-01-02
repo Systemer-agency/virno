@@ -418,7 +418,6 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
-      pinnedMenu: true,
     );
     final dash = app.harness(DashboardPageHarness.kind);
     expect(dash.unpostedTable, showsText('РН-000031'));
@@ -429,7 +428,7 @@ void main() {
       (p) =>
           _outsideQuery(p) ? {'items': <Object?>[], 'total': 0} : hers.future,
     );
-    await app.screen.userChip.logOut();
+    await app.screen.logOut();
     await app.login.user(annaId).tap();
     await app.login.password.enterText('secret9');
     await app.login.repeat.enterText('secret9');

@@ -27,6 +27,9 @@ class NavHighlightHarness extends Harness {
     null => null,
   };
 
+  /// The colour of the mark; `null` when no section is open.
+  Color? get fill => widgetAs<NavHighlight>().mark?.fill;
+
   /// Where the mark of the entry [index] belongs, on the screen.
   Rect rectOf(int index) =>
       _column.markRectOf(index)!.shift(_column.localToGlobal(Offset.zero));

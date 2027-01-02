@@ -144,10 +144,10 @@ void main() {
     final menu = AppMenuVersionHarness(tester);
     final open = await menu.open();
     // ↓ skips the version line and lands on «Тема», then «Можливості програми»
-    // (the first items at any width) and «Про програму»; Enter opens it.
-    await open.keys.arrowDown();
-    await open.keys.arrowDown();
-    await open.keys.arrowDown();
+    // (the first items at any width), «Ця база» and «Про програму»; Enter opens it.
+    for (var i = 0; i < 4; i++) {
+      await open.keys.arrowDown();
+    }
     await open.keys.enter();
     expect(menu.aboutDialog.facts.value('Версія'), 'virno 0.4.0');
   });

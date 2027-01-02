@@ -131,11 +131,11 @@ void main() {
         if (shown) {
           expect(o.docks.isOverlay, isFalse);
           expect(
-            o.app.shell.topBar.rect.right,
+            o.app.shell.roomRect.right,
             o.docks.panel('test_panel').rect.left - ShellDockArea.handleWidth,
           );
         } else {
-          expect(o.app.shell.topBar.rect.right, window.width);
+          expect(o.app.shell.roomRect.right, window.width);
         }
       });
     }
@@ -231,7 +231,7 @@ void main() {
       final o = await _pump(tester);
       await o.resize(const Size(1200, 800));
       expect(o.shown, isFalse);
-      expect(o.app.shell.topBar.rect.right, 1200);
+      expect(o.app.shell.roomRect.right, 1200);
       await o.resize(const Size(760, 700));
       expect(o.shown, isFalse);
       expect(o.docks.scrim.exists, isFalse);

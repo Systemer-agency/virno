@@ -1,7 +1,6 @@
-// The shell at the four window sizes of the check. Phone: «☰» opens its own
-// drawer with the sections, and no keys are shown under a finger. Tablet: the
-// icon strip, with keys in the tooltips. Laptop and wide screen: the menu with
-// labels, no keys until Alt alone is held, then the digits 1…9. Nothing
+// The shell at the four window sizes of the check. Phone: «Розділи» under the page
+// opens the page of tiles. Tablet: the menu of pictures, with keys in the tooltips.
+// Laptop and wide screen: the menu with the names, no keys until Alt alone is held, then the digits 1…9. Nothing
 // overflows at any of them (a RenderFlex overflow fails the test by itself).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +11,7 @@ import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
 
 void main() {
-  testWidgets('390×844: «☰» opens the drawer; a finger sees no keys', (
+  testWidgets('390×844: «Розділи» opens the tiles and puts them away', (
     tester,
   ) async {
     final app = await pumpApp(tester, standardRpc(), window: WindowSize.phone);
@@ -21,21 +20,16 @@ void main() {
     expect(drawer.isOpen, isFalse);
     await shell.navMenuButton.touch();
     expect(drawer.isOpen, isTrue);
-    final first = shell.sections.first;
-    expect(shell.sideNavigation.keyTipOf(first), isNull);
-    await drawer.tapScrim();
+    expect(drawer.first(SectionTilesHarness.kind), isShown);
+    expect(drawer.panel.rect.width, WindowSize.phone.width);
+    await shell.navMenuButton.touch();
     expect(drawer.isOpen, isFalse);
   });
 
   testWidgets('820×1180: the strip of icons, the key in the tooltip', (
     tester,
   ) async {
-    final app = await pumpApp(
-      tester,
-      standardRpc(),
-      window: WindowSize.tablet,
-      pinnedMenu: true,
-    );
+    final app = await pumpApp(tester, standardRpc(), window: WindowSize.tablet);
     final nav = app.shell.sideNavigation;
     final first = app.shell.sections.first;
     expect(nav.width, SideNavigation.railWidth);
@@ -47,12 +41,7 @@ void main() {
   for (final size in const [Size(1280, 700), Size(1920, 1080)]) {
     testWidgets('${size.width.toInt()}×${size.height.toInt()}: the menu '
         'with labels, the digits while Alt is held', (tester) async {
-      final app = await pumpApp(
-        tester,
-        standardRpc(),
-        window: size,
-        pinnedMenu: true,
-      );
+      final app = await pumpApp(tester, standardRpc(), window: size);
       final nav = app.shell.sideNavigation;
       final sections = app.shell.sections;
       expect(nav.width, SideNavigation.wideWidth);

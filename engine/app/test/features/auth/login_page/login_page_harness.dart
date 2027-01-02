@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/features/auth/first_user_form.dart';
 import 'package:oblik/features/auth/login_page/login_page.dart';
-import 'package:oblik/features/auth/user_chip.dart';
 
 import '../../../harness_core/harness.dart';
 
@@ -157,36 +156,17 @@ class FirstUserFieldsHarness extends Harness {
   Future<void> submit() => submitButton.tap();
 }
 
-/// `UserChip`: the signed-in user in the top bar and its menu.
-class UserChipHarness extends Harness {
-  UserChipHarness(super.tester, super.root, super.description);
-
-  static const kind = HarnessKind<UserChipHarness>(
-    'користувач',
-    _isChip,
-    UserChipHarness.new,
-  );
-
-  static bool _isChip(Widget w) => w is UserChip;
-
-  /// The `PopupMenuButton` (key `user-chip`); it shows nothing without a
-  /// session.
-  WidgetHarness get chip => byKey(WidgetHarness.kind, const Key('user-chip'));
-
-  /// Opens the menu of the user.
-  Future<MenuHarness> openMenu() async {
-    await chip.tap();
-    return MenuHarness(tester);
-  }
-
-  /// «Вийти».
-  Future<void> logOut() async {
-    final menu = await openMenu();
-    await menu.choose(const Key('user-chip-logout'));
-  }
-}
-
 extension LoginLookup on Harness {
-  /// The user chip of the top bar (its button, `user-chip`).
-  UserChipHarness get userChip => first(UserChipHarness.kind);
+  /// «Вийти: Олег Петренко» under the sections: who is signed in; `null` without a
+  /// session.
+  String? get signedIn {
+    final shell = screen.first(AppShellHarness.kind);
+    return shell.logoutButton.exists ? shell.tipOf(shell.logoutButton) : null;
+  }
+
+  /// «Вийти» of the user's items in «⋮».
+  Future<void> logOut() async {
+    final menu = await screen.first(AppShellHarness.kind).openAppMenu();
+    await menu.choose(const Key('user-menu-logout'));
+  }
 }

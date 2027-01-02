@@ -53,7 +53,7 @@ void main() {
     expect(panel.size.width, ShellDockArea.floatingSize.width);
     expect(docks.rect.right - panel.rect.right, ShellDockArea.floatingMargin);
     expect(docks.rect.bottom - panel.rect.bottom, ShellDockArea.floatingMargin);
-    expect(app.journal.rect.right, docks.rect.right);
+    expect(app.shell.roomRect.right, docks.rect.right);
 
     // A press on the page is the page's: the window stays.
     await app.journal.searchField.focus();

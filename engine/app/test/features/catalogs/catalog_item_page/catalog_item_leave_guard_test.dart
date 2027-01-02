@@ -154,7 +154,7 @@ void main() {
       );
       await _makeDirty(app);
 
-      await app.shell.railLogout.tap();
+      await app.shell.logoutButton.tap();
       final dialog = _dialog(app);
       expect(dialog, isShown);
       await dialog.stay();
@@ -162,7 +162,7 @@ void main() {
       expect(app.location, _card);
       expect(app.screen, showsText(_iban));
 
-      await app.shell.railLogout.tap();
+      await app.shell.logoutButton.tap();
       await dialog.discard();
       expect(dialog, isNotShown);
       expect(rpc.count('auth.logout'), 1);

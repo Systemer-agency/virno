@@ -1,7 +1,7 @@
 // The keyboard focus in the side menu is a ring in the colour of the text, in
 // every theme: the focus fill of the theme is made for a white sheet, and the
-// white labels of a dark panel would vanish on it. The logo of the menu slid out
-// over the page has the focus at once, so there it would be seen every time.
+// white labels of a dark panel would vanish on it. The first entry of the menu slid
+// out over the page has the focus at once, so there it would be seen every time.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,11 +33,11 @@ void main() {
         },
       );
       final colors = DsColors.of(app.shell.element);
-      await app.shell.expandMenuButton.tap();
-      final NavInkHarness logo = app.shell.navDrawer.first(NavInkHarness.kind);
-      expect(logo.ring, isNotNull);
+      await app.shell.foldMenuButton.tap();
+      final NavInkHarness first = app.shell.navDrawer.first(NavInkHarness.kind);
+      expect(first.ring, isNotNull);
       expect(
-        _contrast(logo.ring!, colors.navSelectedBackground),
+        _contrast(first.ring!, colors.navSelectedBackground),
         greaterThanOrEqualTo(3),
       );
 
@@ -49,7 +49,7 @@ void main() {
       for (var i = 0; i < 12 && entry.ring == null; i++) {
         await app.shell.press(LogicalKeyboardKey.tab);
       }
-      expect(logo.ring, isNull);
+      expect(first.ring, isNull);
       expect(
         _contrast(entry.ring!, colors.navBackground),
         greaterThanOrEqualTo(3),

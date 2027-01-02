@@ -10,7 +10,7 @@ import '../../../core/ui/actions/app_commands.dart';
 import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/input_mode/input_mode.dart';
 import '../../../features/auth/auth_controller.dart';
-import '../../../features/auth/user_chip.dart';
+import '../../../features/auth/user_menu.dart';
 import '../nav_highlight/nav_highlight.dart';
 import '../nav_ink/nav_ink.dart';
 import '../shell_keys.dart';
@@ -316,7 +316,7 @@ class _NavFoot extends ConsumerWidget {
             tooltip: 'Вийти: ${user.name}',
             wide: wide,
             height: height,
-            onTap: () => unawaited(UserChip.logout(context, ref)),
+            onTap: () => unawaited(UserMenu.logout(context, ref)),
           );
     final folds = fold == null
         ? null

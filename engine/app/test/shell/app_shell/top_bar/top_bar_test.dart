@@ -1,8 +1,6 @@
-// What every page has at hand: the organization, its database, the month, the
-// search and the buttons of the shell. A wide window has the first four at the
-// head of the side panel, one under another, and the buttons on the line of the
-// page's title, at the right edge of the window at every width; a narrow one has
-// all of them on one bar.
+// What every page has at hand: the organization, the month, the search and the
+// buttons of the shell, on one bar over the page at every width, on the colour of its
+// section. The database, the user and the help are items of «⋮».
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
@@ -17,10 +15,10 @@ import '../../../support/test_app.dart';
 
 void main() {
   testWidgets(
-    'the buttons of the shell stay at the right edge of the window at '
-    'every size, on the line of the title of the page',
+    'the buttons of the shell stay at the right edge of the page at every '
+    'size, on one line with the organization and the month',
     (tester) async {
-      final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
+      final app = await pumpApp(tester, standardRpc());
       final topBar = app.screen.topBar;
       // One window resized live through the sizes of the checks.
       for (final size in const [
@@ -33,19 +31,25 @@ void main() {
         tester.view.physicalSize = size;
         await tester.pumpAndSettle();
         final bar = topBar.rect;
-        expect(bar.right, size.width, reason: '$size');
+        expect(bar.right, app.shell.pageRect.right, reason: '$size');
         final menu = topBar.appMenu.rect;
         expect(
           menu.right,
-          closeTo(size.width - DsSpace.md, 1),
+          closeTo(bar.right - DsPage.gutter, 1),
           reason: '$size',
         );
-        expect(menu.center.dy, closeTo(bar.center.dy, 1), reason: '$size');
+        for (final part in [topBar.organization, topBar.paletteButton]) {
+          expect(
+            part.rect.center.dy,
+            closeTo(menu.center.dy, 1),
+            reason: '$size',
+          );
+        }
         // «Повідомити про проблему» is beside «⋮»: «Тема» and «Можливості
         // програми» are items of «⋮».
         final bug = topBar.bugReportButton.rect;
         expect(bug.right, lessThanOrEqualTo(menu.left + 1), reason: '$size');
-        expect(menu.left - bug.right, lessThan(8), reason: '$size');
+        expect(menu.left - bug.right, lessThan(16), reason: '$size');
       }
     },
   );
@@ -53,7 +57,7 @@ void main() {
   testWidgets(
     '«Тема» and «Можливості програми» are the first items of «⋮» at any width, not buttons of the bar',
     (tester) async {
-      final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
+      final app = await pumpApp(tester, standardRpc());
       for (final size in const [Size(1280, 700), Size(1920, 1080)]) {
         tester.view.physicalSize = size;
         await tester.pumpAndSettle();
@@ -82,34 +86,37 @@ void main() {
     },
   );
 
-  testWidgets('a wide window has no bar: the organization, its base, the month '
-      'and the search stand at the head of the side panel, over the sections', (
-    tester,
-  ) async {
-    final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
-    final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
-    expect(bar.isInPanel, isTrue);
-    expect(bar.baseButton, showsText('База: demo.db'));
-    expect(bar.organization, showsText('ТОВ «Приклад Трейд»'));
-    expect(bar.period, showsText('Березень 2026'));
-    expect(bar.liveStatus, isShown);
-    final panel = app.shell.sideNavigation.rect;
-    final parts = [
-      bar.organization.rect,
-      bar.baseButton.rect,
-      bar.period.rect,
-      bar.paletteButton.rect,
-      app.shell.navEntry(app.shell.sideNavigation.listed.first).rect,
-      bar.liveStatus.rect,
-    ];
-    for (final (i, part) in parts.indexed) {
-      expect(part.left, greaterThanOrEqualTo(panel.left), reason: '$i');
-      expect(part.right, lessThanOrEqualTo(panel.right), reason: '$i');
-      if (i > 0) {
-        expect(part.top, greaterThanOrEqualTo(parts[i - 1].bottom - 1));
+  testWidgets(
+    'a wide window: the organization, the month, the link, the search '
+    'and the buttons stand one after another over the page, each a tile',
+    (tester) async {
+      final app = await pumpApp(tester, standardRpc());
+      final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
+      expect(bar.organization, showsText('ТОВ «Приклад Трейд»'));
+      expect(bar.period, showsText('Березень 2026'));
+      expect(bar.paletteButton, showsText('Пошук і команди'));
+      final parts = [
+        bar.organization.rect,
+        bar.period.rect,
+        bar.paletteButton.rect,
+        bar.bugReportButton.rect,
+        bar.appMenu.rect,
+      ];
+      for (final (i, part) in parts.indexed) {
+        expect(bar.rect.contains(part.center), isTrue, reason: '$i');
+        if (i > 0) {
+          expect(
+            part.left,
+            greaterThanOrEqualTo(parts[i - 1].right),
+            reason: '$i',
+          );
+        }
       }
-    }
-  });
+      for (final tile in [bar.organization, bar.period, bar.paletteButton]) {
+        expect(tile.size.height, DsSize.barTile);
+      }
+    },
+  );
 
   testWidgets('a narrow window has them on one bar over the page', (
     tester,
@@ -118,13 +125,12 @@ void main() {
       tester,
       standardRpc(),
       window: const Size(1040, 800),
-      pinnedMenu: true,
     );
     final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
-    expect(bar.isInPanel, isFalse);
     expect(bar.organization, showsText('ТОВ «Приклад Трейд»'));
     expect(bar.period, showsText('Березень 2026'));
-    expect(bar.liveStatus, isShown);
+    // A link that is there says nothing.
+    expect(bar.liveStatus, isNotShown);
     expect(bar.organization.rect.left, lessThan(bar.period.rect.left));
     expect(bar.period.rect.right, lessThan(bar.appMenu.rect.left));
   });
@@ -153,7 +159,7 @@ void main() {
     testWidgets('a call repeated after 1009 for over 2 s says the user waits '
         'for another operation; its end hides it', (tester) async {
       final rpc = standardRpc();
-      final app = await pumpApp(tester, rpc, pinnedMenu: true);
+      final app = await pumpApp(tester, rpc);
       final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
       expect(bar.waitingNotice, isNotShown);
 
@@ -174,7 +180,6 @@ void main() {
       // A narrow window says the same on its bar.
       tester.view.physicalSize = const Size(1000, 800);
       await tester.pumpAndSettle();
-      expect(bar.isInPanel, isFalse);
       expect(bar.waitingNotice, isShown);
       tester.view.physicalSize = const Size(1280, 700);
       await tester.pumpAndSettle();
@@ -187,7 +192,7 @@ void main() {
     testWidgets('a repeat that ends within 2 s, a lost connection and the poll '
         'say nothing', (tester) async {
       final rpc = standardRpc();
-      final app = await pumpApp(tester, rpc, pinnedMenu: true);
+      final app = await pumpApp(tester, rpc);
       final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
 
       rpc.tellRetry(waiting('r1', 'doc.save', 1));
@@ -214,7 +219,7 @@ void main() {
       tester,
     ) async {
       final rpc = standardRpc();
-      final app = await pumpApp(tester, rpc, pinnedMenu: true);
+      final app = await pumpApp(tester, rpc);
       final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
       rpc
         ..tellRetry(waiting('r1', 'doc.post', 1))
@@ -242,7 +247,7 @@ void main() {
       tester,
     ) async {
       final rpc = standardRpc();
-      final app = await pumpApp(tester, rpc, pinnedMenu: true);
+      final app = await pumpApp(tester, rpc);
       final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
       expect(bar.upgradeNotice, isNotShown);
       rpc.tellRetry(
@@ -275,18 +280,18 @@ void main() {
     });
   });
 
-  // The program has no «Бази»; the database button says which database is open
-  // and offers «Ця база» and «Вийти й обрати іншу базу».
-  testWidgets('the menu of the base: its name and «Ця база»; without a login '
+  // The program has no «Бази»; «⋮» says which database is open and offers «Ця база»
+  // and «Вийти й обрати іншу базу».
+  testWidgets('«⋮» names the open base and has «Ця база»; without a login '
       'nothing to leave', (tester) async {
-    final app = await pumpApp(tester, standardRpc(), pinnedMenu: true);
-    final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
-    expect(bar.baseButton.tooltip, 'База: demo.db');
-    final menu = await bar.openBaseMenu();
-    expect(menu.extraIds, ['base-menu-name', 'base-menu-admin']);
-    expect(menu, showsText('Відкрита база: «demo.db»'));
-    await menu.chooseExtra('base-menu-admin');
-    expect(app.location, '/admin/base');
+    for (final window in const [Size(1600, 1000), Size(700, 900)]) {
+      final app = await pumpApp(tester, standardRpc(), window: window);
+      final menu = await app.shell.openAppMenu();
+      expect(menu.labels, containsAllInOrder(['База: demo.db', 'Ця база']));
+      expect(menu.labels, isNot(contains('Вийти й обрати іншу базу')));
+      await menu.choose(const Key('app-menu-base-admin'));
+      expect(app.location, '/admin/base');
+    }
   });
 
   testWidgets('«Вийти й обрати іншу базу» ends the session and opens the list '
@@ -301,16 +306,13 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
       },
-      pinnedMenu: true,
     );
-    final TopBarHarness bar = app.screen.first(TopBarHarness.kind);
-    final menu = await bar.openBaseMenu();
-    expect(menu.extraIds, [
-      'base-menu-name',
-      'base-menu-admin',
-      'base-menu-leave',
-    ]);
-    await menu.chooseExtra('base-menu-leave');
+    final menu = await app.shell.openAppMenu();
+    expect(
+      menu.labels,
+      containsAllInOrder(['Ця база', 'Вийти й обрати іншу базу']),
+    );
+    await menu.choose(const Key('app-menu-base-leave'));
     expect(rpc.count('auth.logout'), 1);
     expect(app.location, startsWith('/login'));
     final list = app.harness(BasesManagerHarness.kind);

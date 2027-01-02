@@ -38,6 +38,8 @@ export '../shell/app_shell/client_update_banner/client_update_banner_harness.dar
 export '../shell/app_shell/demo_fill_banner/demo_fill_banner_harness.dart';
 export '../shell/app_shell/no_roles_banner/no_roles_banner_harness.dart';
 export '../shell/app_shell/command_palette/command_palette_harness.dart';
+export '../shell/app_shell/phone_bar/phone_bar_harness.dart';
+export '../shell/app_shell/section_tiles/section_tiles_harness.dart';
 export '../shell/app_shell/shell_dock_area/shell_dock_area_harness.dart';
 export '../shell/app_shell/shell_drawer/shell_drawer_harness.dart';
 export '../shell/app_shell/top_bar/about_dialog/about_dialog_harness.dart';

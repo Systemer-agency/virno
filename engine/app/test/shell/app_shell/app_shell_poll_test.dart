@@ -207,8 +207,7 @@ void main() {
     final model = rpc.count('meta.model');
     await tester.pump(const Duration(seconds: 30));
     await app.screen.settle();
-    expect(dot.tone, StatusTone.success);
-    expect(dot.tooltip, 'Сервер на зв\'язку');
+    expect(dot, isNotShown, reason: 'a link that is there says nothing');
     expect(rpc.count('meta.model'), model);
     expect(error, isNotShown);
     expect(app.journal.table.columnTexts('Внутрішній №'), ['РН-000012']);
@@ -238,7 +237,7 @@ void main() {
     app.feed.failure = null;
     await tester.pump(const Duration(seconds: 6));
     await app.screen.settle();
-    expect(app.shell.liveStatus.tone, StatusTone.success);
+    expect(app.shell.liveStatus, isNotShown);
     expect(buildMetaCalls(rpc), 0);
     // What the shell reads again on «сервер міг змінитися» it still does.
     expect(rpc.count('meta.sections'), greaterThan(0));

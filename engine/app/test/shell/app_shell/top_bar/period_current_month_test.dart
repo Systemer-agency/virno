@@ -69,7 +69,7 @@ void main() {
     expect(app.screen, hidesTooltip('Наступний місяць'));
 
     withOrg = true;
-    ProviderScope.containerOf(app.shell.baseButton.element)
+    ProviderScope.containerOf(app.shell.appMenu.element)
         .invalidate(organizationsProvider);
     await tester.pumpAndSettle();
     expect(app.screen.periodButton, isShown);

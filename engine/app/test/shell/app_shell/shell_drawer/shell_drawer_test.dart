@@ -1,4 +1,4 @@
-// The «☰» drawer of a phone on the motion tokens: it slides in from the left
+// «Розділи» of a phone on the motion tokens: it slides in from the left
 // with its scrim over `DsDuration.drawerOpen`, the keyboard is in it
 // immediately, and the scrim, a swipe, Esc and the system «назад» close it. The
 // drawer goes, not the page under it (`BackLayers`).
@@ -93,8 +93,8 @@ Future<TestApp> _phone(WidgetTester tester, {String location = '/'}) {
   );
 }
 
-/// The drawer is as wide as the menu with labels of a large window.
-const _width = SideNavigation.wideWidth;
+/// The page of the sections is as wide as the phone.
+final _width = WindowSize.phone.width;
 
 void main() {
   testWidgets('it slides in through the frames with its scrim; the keyboard '
@@ -119,16 +119,28 @@ void main() {
     expect(drawer.scrim, isShown);
   });
 
-  testWidgets('the scrim and Esc close it; the keyboard goes back to «☰»', (
+  testWidgets('the scrim beside the menu of a phone held landscape closes it', (
+    tester,
+  ) async {
+    addTearDown(BackLayers.reset);
+    final app = await pumpApp(
+      tester,
+      standardRpc(),
+      window: WindowSize.phoneLandscape,
+    );
+    final drawer = app.shell.drawer;
+    await app.shell.openNavMenu();
+    expect(drawer.panel.rect.width, SideNavigation.wideWidth);
+    await drawer.tapScrim();
+    expect(drawer.panel, isNotShown);
+    expect(app.location, '/');
+  });
+
+  testWidgets('Esc closes it; the keyboard goes back to «Розділи»', (
     tester,
   ) async {
     final app = await _phone(tester);
     final drawer = app.shell.drawer;
-    await app.shell.openNavMenu();
-    await drawer.tapScrim();
-    expect(drawer.panel, isNotShown);
-    expect(app.location, '/');
-
     await app.shell.navMenuButton.focus();
     await app.shell.navMenuButton.keys.enter();
     expect(drawer.menuHasFocus, isTrue);
@@ -145,14 +157,14 @@ void main() {
     await app.shell.navMenuButton.touch();
     await drawer.panel.touchAndDrag(const Offset(-40, 0));
     expect(drawer.position, 1, reason: 'not past the half: back in');
-    await drawer.panel.touchAndDrag(const Offset(-150, 0));
+    await drawer.panel.touchAndDrag(const Offset(-250, 0));
     expect(drawer.panel, isNotShown);
     expect(app.location, '/');
   });
 
-  // A limitation of the help «Телефон і планшет»: «☰» opens by its button
+  // A limitation of the help «Телефон і планшет»: «Розділи» opens by its button
   // only, not by a swipe from the left edge.
-  testWidgets('a swipe from the left edge does not open it; «☰» does', (
+  testWidgets('a swipe from the left edge does not open it; «Розділи» does', (
     tester,
   ) async {
     final app = await _phone(tester);
@@ -171,7 +183,7 @@ void main() {
     await app.shell.navMenuButton.touch();
 
     // Past the half: it closes from 0.4, never jumping back in.
-    final out = await drawer.swipeFrames(const Offset(-0.6 * _width, 0));
+    final out = await drawer.swipeFrames(Offset(-0.6 * _width, 0));
     expect(out.first, closeTo(0.4, 0.02));
     for (var i = 1; i < out.length; i++) {
       expect(out[i], lessThanOrEqualTo(out[i - 1]), reason: 'frame $i: $out');
@@ -180,7 +192,7 @@ void main() {
 
     // Not past halfway: it slides back in from 0.8, never jumping ahead.
     await app.shell.navMenuButton.touch();
-    final back = await drawer.swipeFrames(const Offset(-0.2 * _width, 0));
+    final back = await drawer.swipeFrames(Offset(-0.2 * _width, 0));
     expect(back.first, closeTo(0.8, 0.02));
     expect(back[1] - back[0], lessThan(0.1), reason: 'the first frame: $back');
     for (var i = 1; i < back.length; i++) {
