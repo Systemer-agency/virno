@@ -360,7 +360,7 @@ Field.prototype.point = function (host) {
       var W = wall.clientWidth, H = wall.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (!W) return; wall.width = W * d; wall.height = H * d;
       var cols = Math.ceil(Math.sqrt(N * W / H)), rows = Math.ceil(N / cols), sd = 11, i; c = W / cols; var ry = H / rows;
       spr.a = sprite('#FFFFFF', .17, d); spr.b = sprite('#00A046', 1, d); spr.c = sprite('#FFFFFF', 1, d); cells = [];
-      var hit = document.createElement('canvas').getContext('2d'), P = new Path2D(TICK), k = H * .92 / (TB[3] - TB[1]), ox = W / 2 - (TB[0] + TB[2]) / 2 * k + W * .02, oy = H * .04 - TB[1] * k;
+      var hit = document.createElement('canvas').getContext('2d'), P = new Path2D(TICK), k = Math.min(H * .92 / (TB[3] - TB[1]), W * .84 / (TB[2] - TB[0])), ox = W / 2 - (TB[0] + TB[2]) / 2 * k, oy = H / 2 - (TB[1] + TB[3]) / 2 * k;
       for (i = 0; i < N; i++) { sd = (sd * 16807) % 2147483647; var cx = (i % cols) * c, cy = Math.floor(i / cols) * ry; cells.push([cx * d, cy * d, (i % cols) / cols * .72 + Math.sin(i / cols / rows * 5) * .07 + sd / 2147483647 * .22, hit.isPointInPath(P, (cx + c / 2 - ox) / k, (cy + ry / 2 - oy) / k)]); }
       cells.sort(function (p, q) { return p[2] - q[2]; }); x.clearRect(0, 0, wall.width, wall.height); cells.forEach(function (p) { x.drawImage(spr.a, p[0], p[1]); }); drawn = 0; fill();
     };
