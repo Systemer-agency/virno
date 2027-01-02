@@ -32,6 +32,7 @@ import 'balances_card.dart';
 import 'unposted_card.dart';
 import 'favourites_card.dart';
 import 'tasks_card.dart';
+import 'even_row.dart';
 
 /// «Робочий стіл» (Головне): what to do first and what waits in every section,
 /// the closing of the year, the working period, the organization, key balances with drill-down to reports, unposted documents, module
@@ -85,6 +86,9 @@ class _Dashboard extends ConsumerWidget {
 
   /// Below this width (inside the gutters), the cards form one column.
   static const double oneColumnBelow = 900;
+
+  /// From this width on, the closing of the year stands beside the tasks.
+  static const double _besideFrom = 960;
 
   DashboardPanelContext get _panelContext => DashboardPanelContext(
     org: _orgId,
@@ -236,14 +240,19 @@ class _Dashboard extends ConsumerWidget {
         : null;
     final unposted = journalShown ? DashboardUnpostedCard(dashKey: _key) : null;
     const favourites = DashboardFavouritesCard();
-    // What to do comes first, in one sentence and a list; under it the working
+    // What to do comes first, in one sentence and a list; beside it the working
     // month with its year, then the three figures of the books. Below, the wide
     // side is the documents that wait, the narrow one what one looks up: the
     // period, the reports, the details of the organization, which seldom change.
     // A narrow window reads the same tiles one under another.
+    final todo = tasks ? DashboardTasksCard(dashKey: _key) : null;
     final head = [
-      if (tasks) DashboardTasksCard(dashKey: _key),
-      ?closing,
+      if (todo != null && closing != null && width >= _besideFrom)
+        EvenRow(flex: const [4, 3], gap: DsPage.gap, children: [todo, closing])
+      else ...[
+        ?todo,
+        ?closing,
+      ],
       ...overBalances,
       ?balances,
     ];

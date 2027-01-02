@@ -25,6 +25,7 @@ class HelperAvatar extends StatefulWidget {
     this.still = false,
     this.rests = false,
     this.sign,
+    this.disc = true,
   });
 
   /// The size beside a conversation: the head. From here to [large] the picture
@@ -46,6 +47,10 @@ class HelperAvatar extends StatefulWidget {
 
   /// The dot beside the picture; `null` for none.
   final AvatarSign? sign;
+
+  /// On its own disc; without it the character stands on what is behind, as in
+  /// the head of the window.
+  final bool disc;
 
   @override
   State<HelperAvatar> createState() => _HelperAvatarState();
@@ -230,12 +235,27 @@ class _HelperAvatarState extends State<HelperAvatar>
         : colors.aiMark;
   }
 
+  /// The colours of the open section as they are in the brand book, in every
+  /// theme: they belong to the picture. A theme with one look for all the
+  /// sections keeps one picture too.
+  static DsSection _sectionOf(BuildContext context) {
+    final colors = DsSections.maybeOf(context);
+    final same =
+        colors == null ||
+        colors.desk.band == colors.of(DsSectionKind.sales).band;
+    return VirnoTheme.sections.of(
+      same ? DsSectionKind.desk : DsSectionScope.of(context),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ring = _ringOf(context);
-    final bust =
-        (widget.size - HelperAvatar.small) /
-        (HelperAvatar.large - HelperAvatar.small);
+    final section = _sectionOf(context);
+    final bust = widget.disc
+        ? (widget.size - HelperAvatar.small) /
+              (HelperAvatar.large - HelperAvatar.small)
+        : 1.0;
     return ExcludeSemantics(
       child: RepaintBoundary(
         child: AnimatedBuilder(
@@ -246,6 +266,8 @@ class _HelperAvatarState extends State<HelperAvatar>
               face: _face,
               ring: ring,
               bust: bust.clamp(0, 1),
+              section: section,
+              disc: widget.disc,
               sign: widget.sign,
             ),
           ),

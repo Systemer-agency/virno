@@ -80,7 +80,7 @@ abstract final class DsFontSize {
   static const double reading = 15;
 
   /// Block and dialog titles.
-  static const double title = 15;
+  static const double title = 17;
 
   /// Page titles.
   static const double headline = 26;
@@ -208,8 +208,13 @@ abstract final class DsSize {
   /// Height of a tab of a `TabBar`.
   static const double tab = 40;
 
-  /// Height of the bar of a phone (`TopBar`) and of the head of the icon panel.
-  static const double topBar = 48;
+  /// A tile of the bar over the page (the organization, the month, the search),
+  /// and a smaller one in a narrow window.
+  static const double barTile = 46;
+  static const double barTileDense = 40;
+
+  /// The bar over the page with the room over its tiles.
+  static const double topBar = 64;
 
   /// Widest tooltip: a long reason wraps instead of crossing the window.
   static const double tooltipMaxWidth = 420;
@@ -447,6 +452,9 @@ abstract final class DsOpacity {
 
   /// A line on the colour of a section.
   static const double lineOnGround = 0.28;
+
+  /// The white of a tile on the green of a work that is done.
+  static const double glassOnDone = 0.3;
 
   /// The scrim under a layer over the page (the drawer «☰», a side panel of a
   /// module over the page): `ColorScheme.scrim` at this opacity once the layer
@@ -756,12 +764,9 @@ abstract final class DsMotion {
 
 /// Colours of the character that is the face of the assistant
 /// (`HelperAvatar`): those of a drawing, so the character is the same person in
-/// every theme.
+/// every theme. The disc behind it and the edges of its cardigan have the colours
+/// of the open section.
 abstract final class DsCharacter {
-  /// The disc behind the character: the light of the brand's icons, paler, and
-  /// where the light falls on it.
-  static const ground = Color(0xFFC3E2B1);
-  static const groundLight = Color(0xFFE9F6DF);
   static const skin = Color(0xFFF4C9A6);
   static const skinLight = Color(0xFFFCDDC1);
   static const skinShade = Color(0xFFE0A57F);
@@ -778,21 +783,16 @@ abstract final class DsCharacter {
   static const ink = Color(0xFF17201A);
   static const white = Color(0xFFFFFFFF);
   static const jacket = Color(0xFF1F2D26);
-  static const jacketLight = Color(0xFF3A4F43);
-  static const trim = Color(0xFF3F7A55);
-  static const trimLight = Color(0xFF6BA67F);
+  static const jacketLight = Color(0xFF43594D);
+  static const sleeve = Color(0xFF2A3A32);
+  static const sleeveLight = Color(0xFF566F62);
   static const shirtShade = Color(0xFFD3DECF);
-  static const lamp = Color(0xFFF7C04A);
-  static const lampShade = Color(0xFFD9952A);
+  static const lamp = Color(0xFFFFD05C);
+  static const lampShade = Color(0xFF7A4D00);
 
-  /// The badge «!» beside the face.
-  static const warning = Color(0xFFFFEFC7);
-  static const onWarning = Color(0xFF6B4300);
-
-  /// The dot beside the face: it is there, at work, has news, has no connection.
-  static const online = Color(0xFF4C9A67);
-  static const busy = Color(0xFFD9952A);
-  static const news = Color(0xFFD9584A);
+  /// The dot beside the face: at work, has news, has no connection.
+  static const busy = Color(0xFFFFD05C);
+  static const news = Color(0xFFE5484D);
   static const offline = Color(0xFF9AA39C);
 }
 

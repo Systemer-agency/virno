@@ -55,10 +55,10 @@ class HelperCorner extends ConsumerStatefulWidget {
   static const stay = Duration(seconds: 30);
 
   /// Its height; on a phone also its width.
-  static const height = 48.0;
+  static const height = 64.0;
 
   /// The face on it.
-  static const face = 32.0;
+  static const face = 50.0;
 
   /// The widest bubble.
   static const bubble = 320.0;
@@ -71,6 +71,9 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
   HelperHint? _hint;
   bool _hovered = false;
   bool _pressed = false;
+
+  /// The keyboard is on it.
+  bool _focusSeen = false;
 
   /// The place while it is dragged.
   double? _dragged;
@@ -480,6 +483,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
                     : _Bubble(
                         key: ValueKey(hint.key),
                         hint: hint,
+                        above: low,
                         onRead: (read) => _read = read,
                         onFocus: (focused) => _focused = focused,
                         onAct: () => unawaited(_act(hint)),
@@ -512,7 +516,8 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
                 ? AvatarSign.busy
                 : hint != null
                 ? AvatarSign.news
-                : AvatarSign.online,
+                : null,
+            words: _words(thinks: thinks, refused: refused),
           ),
         ),
       ],
@@ -530,20 +535,33 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     };
   }
 
+  /// The line under the name: what it is doing or has to say.
+  String _words({required bool thinks, required bool refused}) {
+    if (thinks) return 'Думаю';
+    return switch (_hint) {
+      NewsHint(entry: ChatFailure()) => 'Немає відповіді',
+      NewsHint() => 'Є відповідь',
+      TipHint() || TaskHint() => 'Є підказка',
+      null => refused ? 'Пояснити помилку?' : 'Є запитання?',
+    };
+  }
+
   /// How far it rises under the mouse, and how large it is under a press.
   static const _lift = 2.0;
   static const _small = 0.95;
 
-  /// Not a stop of Tab and without an address of its own: the button of the top
-  /// bar and its keys do the same.
+  /// The button of the window: the mouse, a tap, Tab with Enter and a screen
+  /// reader open it.
   Widget _launcher(
     BuildContext context, {
     required double page,
     required double middle,
     required AvatarMood mood,
-    required AvatarSign sign,
+    required AvatarSign? sign,
+    required String words,
   }) {
     final scheme = Theme.of(context).colorScheme;
+    final shape = DsShape.of(context);
     final motion = DsMotion.of(context, DsDuration.collapse);
     final compact = CompactWindow.of(context);
     final face = HelperAvatar(
@@ -554,71 +572,104 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     );
     return Semantics(
       button: true,
+      identifier: 'action:helper-corner',
       label: 'Помічник',
       onTap: _open,
       excludeSemantics: true,
       child: MenuClick(
         onMenu: _menu,
-        child: FingerLongPress(
-          onLongPressStart: (d) => _menu(d.globalPosition),
-          child: MouseRegion(
-            cursor: SystemMouseCursors.click,
-            onEnter: (_) => setState(() => _hovered = true),
-            onExit: (_) => setState(() => _hovered = false),
-            child: GestureDetector(
-              key: const Key('helper-corner'),
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              dragStartBehavior: DragStartBehavior.down,
-              onTapDown: (_) => setState(() => _pressed = true),
-              onTapCancel: () => setState(() => _pressed = false),
-              onTap: () {
-                setState(() => _pressed = false);
+        child: FocusableActionDetector(
+          onShowFocusHighlight: (seen) => setState(() => _focusSeen = seen),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
                 _open();
+                return null;
               },
-              onVerticalDragUpdate: (d) => setState(() {
-                // From where it is seen, also when that is beside a button.
-                final at = _dragged ?? _place(page, middle);
-                _dragged = (at + d.delta.dy / _room(page)).clamp(0.0, 1.0);
-              }),
-              onVerticalDragEnd: (_) => _drop(),
-              onVerticalDragCancel: _drop,
-              child: AnimatedSlide(
-                duration: motion,
-                curve: DsMotion.standard,
-                offset: Offset(
-                  0,
-                  _hovered && !_pressed ? -_lift / HelperCorner.height : 0,
-                ),
-                child: AnimatedScale(
+            ),
+          },
+          child: FingerLongPress(
+            onLongPressStart: (d) => _menu(d.globalPosition),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: GestureDetector(
+                key: const Key('helper-corner'),
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                dragStartBehavior: DragStartBehavior.down,
+                onTapDown: (_) => setState(() => _pressed = true),
+                onTapCancel: () => setState(() => _pressed = false),
+                onTap: () {
+                  setState(() => _pressed = false);
+                  _open();
+                },
+                onVerticalDragUpdate: (d) => setState(() {
+                  // From where it is seen, also when that is beside a button.
+                  final at = _dragged ?? _place(page, middle);
+                  _dragged = (at + d.delta.dy / _room(page)).clamp(0.0, 1.0);
+                }),
+                onVerticalDragEnd: (_) => _drop(),
+                onVerticalDragCancel: _drop,
+                child: AnimatedSlide(
                   duration: motion,
                   curve: DsMotion.standard,
-                  scale: _pressed ? _small : 1,
-                  child: DecoratedBox(
-                    key: _button,
-                    decoration: ShapeDecoration(
-                      color: scheme.inverseSurface,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(
-                        (HelperCorner.height - HelperCorner.face) / 2,
+                  offset: Offset(
+                    0,
+                    _hovered && !_pressed ? -_lift / HelperCorner.height : 0,
+                  ),
+                  child: AnimatedScale(
+                    duration: motion,
+                    curve: DsMotion.standard,
+                    scale: _pressed ? _small : 1,
+                    child: DecoratedBox(
+                      key: _button,
+                      decoration: ShapeDecoration(
+                        color: _hovered
+                            ? scheme.surfaceContainerLow
+                            : scheme.surface,
+                        shape: StadiumBorder(
+                          side: _focusSeen
+                              ? BorderSide(
+                                  color: scheme.onSurface,
+                                  width: DsLine.focus,
+                                )
+                              : shape.overlaySide(scheme),
+                        ),
+                        shadows: shape.overlayShadow(scheme),
                       ),
-                      child: compact
-                          ? face
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                face,
-                                const SizedBox(width: DsSpace.md),
-                                Text(
-                                  'Помічник',
-                                  style: DsText.strong(context)
-                                      .copyWith(color: scheme.onInverseSurface),
-                                ),
-                                const SizedBox(width: DsSpace.md),
-                              ],
-                            ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(
+                          (HelperCorner.height - HelperCorner.face) / 2,
+                        ),
+                        child: compact
+                            ? face
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  face,
+                                  const SizedBox(width: DsSpace.lg),
+                                  Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Помічник',
+                                        style: DsText.strong(context),
+                                      ),
+                                      Text(
+                                        words,
+                                        key: const Key('helper-corner-words'),
+                                        style: DsText.captionMuted(context),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(width: DsSpace.lg),
+                                ],
+                              ),
+                      ),
                     ),
                   ),
                 ),
@@ -643,6 +694,7 @@ class _Bubble extends StatelessWidget {
   const _Bubble({
     super.key,
     required this.hint,
+    required this.above,
     required this.onRead,
     required this.onFocus,
     required this.onAct,
@@ -651,6 +703,9 @@ class _Bubble extends StatelessWidget {
   });
 
   final HelperHint hint;
+
+  /// It is over the button, and not under it.
+  final bool above;
   final ValueChanged<bool> onRead;
   final ValueChanged<bool> onFocus;
   final VoidCallback onAct;
@@ -665,8 +720,18 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final shape = DsShape.of(context);
     final detail = hint.detail;
     final mute = onMute;
+    // The corner by the button is almost straight: the words come from there.
+    final round = Radius.circular(shape.radiusDialog);
+    const straight = Radius.circular(DsSpace.md);
+    final corners = BorderRadius.only(
+      topLeft: round,
+      topRight: above ? round : straight,
+      bottomLeft: round,
+      bottomRight: above ? straight : round,
+    );
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): onLater},
       child: Focus(
@@ -677,12 +742,12 @@ class _Bubble extends StatelessWidget {
           onEnter: (_) => onRead(true),
           onExit: (_) => onRead(false),
           child: Material(
-            color: scheme.surfaceContainerLowest,
+            color: scheme.surface,
+            elevation: shape.overlayElevation,
+            shadowColor: shape.overlayShadowColor(scheme),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(
-                DsShape.of(context).radiusCard,
-              ),
-              side: BorderSide(color: scheme.onSurface),
+              borderRadius: corners,
+              side: shape.overlaySide(scheme),
             ),
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(DsSpace.lg),

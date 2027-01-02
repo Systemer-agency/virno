@@ -156,7 +156,7 @@ class _HelperPanelState extends ConsumerState<HelperPanel> {
                   : chat.last is ChatFailure &&
                         (chat.last! as ChatFailure).offline
                   ? AvatarSign.offline
-                  : AvatarSign.online,
+                  : null,
               words: _words(chat, screen, refused: refused),
               history: _history,
               onHistory: asks

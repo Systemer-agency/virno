@@ -13,6 +13,7 @@ import '../editor_pause.dart';
 import '../ds/buttons/button_style.dart';
 import '../ds/dialogs/dialog_transition/dialog_transition.dart';
 import '../ds/dialogs/dialog_style.dart';
+import '../ds/tokens/ds_ground.dart';
 import '../ds/tokens/ds_tokens.dart';
 import '../page_frame/page_frame.dart';
 import '../typed_ahead.dart' show TypedIntoField;
@@ -142,9 +143,6 @@ Future<T?> _show<T>(
     from: context,
     to: Navigator.of(context, rootNavigator: useRootNavigator).context,
   );
-  // The bar and the side panel colour their text buttons for their dark ground;
-  // a dialog opened from there is on its own.
-  final buttons = DsButtonStyle.belowNav(context);
   // The dialog's layer in the stack and the chain it was opened from (read
   // once, when it opens). The whole stack shares one scrim.
   final layer = DialogHost.openCount.value + 1;
@@ -160,12 +158,12 @@ Future<T?> _show<T>(
     layer: layer,
     chain: chain,
     card: card,
-    child: buttons == null
-        ? Builder(builder: builder)
-        : TextButtonTheme(
-            data: buttons,
-            child: Builder(builder: builder),
-          ),
+    // A dialog is a white sheet of its own, whatever the page under it lies on and
+    // whatever bar it was opened from.
+    child: DsButtonStyle.offBar(
+      context,
+      child: DsSheetGround(child: Builder(builder: builder)),
+    ),
   );
   Future<T?> push(ModalRoute<T> route) {
     final popped = navigator.push<T>(route);

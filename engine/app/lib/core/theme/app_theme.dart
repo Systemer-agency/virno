@@ -145,12 +145,7 @@ abstract final class AppTheme {
       ),
       // SegmentedButton ignores minimumSize: its height is 40 px plus the
       // density, so «compact» (−8) is what brings it to DsSize.button.
-      segmentedButtonTheme: _segments(
-        text,
-        scheme,
-        shape,
-        scheme.secondaryContainer,
-      ),
+      segmentedButtonTheme: _segments(text, scheme, shape),
       // A menu that opens under a button (the theme list of the top bar,
       // `⋮`, the user menu): the corners of a card of the theme.
       popupMenuTheme: PopupMenuThemeData(
@@ -330,11 +325,10 @@ abstract final class AppTheme {
     TextTheme text,
     ColorScheme scheme,
     DsShape shape,
-    Color fill,
   ) => SegmentedButtonThemeData(
     style: ButtonStyle(
       iconSize: const WidgetStatePropertyAll(DsSize.iconMd),
-      padding: const WidgetStatePropertyAll(DsButtonStyle.padding),
+      padding: const WidgetStatePropertyAll(EdgeInsets.zero),
       visualDensity: const VisualDensity(
         horizontal: 0,
         vertical: (DsSize.button - 40) / 4,
@@ -349,27 +343,12 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(shape.radiusControl),
         ),
       ),
-      side: WidgetStatePropertyAll(
-        shape.outlined
-            ? BorderSide(color: scheme.outlineVariant)
-            : BorderSide.none,
-      ),
-      // The chosen segment is a block of ink, like the one filled button.
-      backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? scheme.primary
-            : states.contains(WidgetState.disabled)
-            ? null
-            : shape.outlined
-            ? scheme.surface
-            : fill,
-      ),
+      // `AppSegmented` draws the track and the tile of the chosen one.
+      side: const WidgetStatePropertyAll(BorderSide.none),
+      backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       foregroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.disabled)
-            ? null
-            : states.contains(WidgetState.selected)
-            ? scheme.onPrimary
-            : scheme.onSurface,
+        (states) =>
+            states.contains(WidgetState.disabled) ? null : scheme.onSurface,
       ),
     ),
   );
@@ -439,13 +418,74 @@ abstract final class AppTheme {
         fill: white,
       ),
       outlinedButtonTheme: _quiet(scheme, colors, shape, quiet),
-      segmentedButtonTheme: _segments(sheet.textTheme, scheme, shape, quiet),
+      segmentedButtonTheme: _segments(sheet.textTheme, scheme, shape),
       tabBarTheme: sheet.tabBarTheme.copyWith(
         unselectedLabelColor: scheme.onSurfaceVariant,
       ),
     );
     DsTones.keep(ground.colorScheme, tones);
     return ground;
+  }
+
+  /// The theme of what lies on the green of a work that is done: ink for every
+  /// word, a tile of white glass, the check mark in white. [sheet] is the theme
+  /// of the white sheets around it.
+  static ThemeData done(ThemeData sheet) {
+    final own = sheet.extension<DsColors>();
+    if (own == null) return sheet;
+    return _dones[sheet] ??= _done(sheet, own);
+  }
+
+  static final _dones = Expando<ThemeData>();
+
+  static ThemeData _done(ThemeData sheet, DsColors own) {
+    final ground = own.brandGround;
+    final ink = own.onBrandGround;
+    final glass = Color.alphaBlend(
+      own.brandGroundCheck.withValues(alpha: DsOpacity.glassOnDone),
+      ground,
+    );
+    final scheme = sheet.colorScheme.copyWith(
+      onSurface: ink,
+      onSurfaceVariant: ink,
+      error: ink,
+      tertiary: ink,
+      // The chosen tile is white.
+      primaryContainer: own.brandGroundCheck,
+      onPrimaryContainer: ink,
+      secondaryContainer: glass,
+      surfaceContainerLow: glass,
+      outlineVariant: Color.alphaBlend(
+        ink.withValues(alpha: DsOpacity.lineOnGround),
+        ground,
+      ),
+    );
+    final tones = (sheet.extension<DsTones>() ?? DsThemes.virno.tones).copyWith(
+      success: ink,
+      warning: ink,
+    );
+    final colors = own.copyWith(check: own.brandGroundCheck, focusRing: ink);
+    final done = sheet.copyWith(
+      colorScheme: scheme,
+      textTheme: sheet.textTheme.apply(bodyColor: ink, displayColor: ink),
+      iconTheme: sheet.iconTheme.copyWith(color: ink),
+      extensions: [
+        for (final e in sheet.extensions.values)
+          switch (e) {
+            DsColors() => colors,
+            DsTones() => tones,
+            _ => e,
+          },
+      ],
+      textButtonTheme: TextButtonThemeData(
+        style: DsButtonStyle.text(
+          scheme,
+          colors,
+        ).merge(sheet.textButtonTheme.style),
+      ),
+    );
+    DsTones.keep(done.colorScheme, tones);
+    return done;
   }
 
   /// A page title and a large amount: the display font, its letters close.

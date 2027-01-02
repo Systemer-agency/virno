@@ -10,8 +10,11 @@ import '../../../core/ui/actions/push_page.dart';
 import '../../../core/ui/async_view/async_view.dart';
 import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/error_view/error_view.dart';
+import '../../../core/ui/overflow_text/overflow_text.dart';
 import '../../../shell/target_place.dart';
+import '../../sections/section_page/workspace_data.dart';
 import '../../sections/section_targets.dart';
+import '../../sections/sections_provider.dart';
 import '../dashboard_data.dart';
 import '../dashboard_tasks.dart';
 
@@ -76,14 +79,31 @@ class _DashboardTasksCardState extends ConsumerState<DashboardTasksCard> {
   Widget build(BuildContext context) {
     final provider = dashboardTasksProvider(widget.dashKey);
     final today = Fmt.date(ref.watch(businessTodayProvider));
+    final signals = ref.watch(provider);
+    final count = switch (signals.value) {
+      null => null,
+      final s => TasksSentence.of(
+        dashboardTasks(s),
+        failed: s.failed.length,
+      ).count,
+    };
     return TitledCard(
       key: const Key('dash-tasks'),
       title: 'Що зробити',
-      icon: DsIcons.flag,
-      subtitle: 'Станом на $today',
+      actions: [
+        if (count != null)
+          Expanded(
+            child: OverflowText(
+              count,
+              textAlign: TextAlign.end,
+              tooltip: 'Станом на $today',
+              style: DsText.captionMuted(context),
+            ),
+          ),
+      ],
       padding: EdgeInsets.zero,
       child: CompactAsync<SectionSignals>(
-        value: ref.watch(provider),
+        value: signals,
         minHeight: _height,
         padding: TitledCard.bodyPadding,
         onRetry: () => ref.invalidate(provider),
@@ -92,11 +112,35 @@ class _DashboardTasksCardState extends ConsumerState<DashboardTasksCard> {
     );
   }
 
+  /// The picture of what the signal [code] is about: a term, a currency, a check,
+  /// else the section that counts it.
+  GlassIconData _pictureOf(String code) {
+    if (code.contains('deadline') || code.contains('calendar')) {
+      return GlassIcons.deadline;
+    }
+    return switch (code) {
+      'fop.taxes_and_reports' => GlassIcons.deadline,
+      'cash.rates_not_entered' => GlassIcons.currency,
+      'hr.reservation_criteria' => GlassIcons.checkUp,
+      _ => switch ((ref.watch(sectionsProvider).value ?? const <SectionInfo>[])
+          .where((s) => workspaceSignals(s).any((i) => i.code == code))
+          .firstOrNull) {
+        final section? => sectionPicture(section),
+        null => GlassIcons.desk,
+      },
+    };
+  }
+
   Widget _body(SectionSignals signals) {
     final tasks = dashboardTasks(signals);
     final visible = _all ? tasks : tasks.take(_shown).toList();
     final rest = tasks.skip(visible.length).toList();
-    const line = Divider(height: DsLine.rule, thickness: DsLine.rule);
+    const line = Divider(
+      height: DsLine.rule,
+      thickness: DsLine.rule,
+      indent: TitledCard.inset,
+      endIndent: TitledCard.inset,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -106,6 +150,7 @@ class _DashboardTasksCardState extends ConsumerState<DashboardTasksCard> {
           _TaskRow(
             key: Key('dash-task-${task.signal.code}'),
             task: task,
+            picture: _pictureOf(task.signal.code),
             first: i == 0,
             onOpen: () => unawaited(_open(task)),
           ),
@@ -132,9 +177,9 @@ class _Sentence extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(
-      DsSpace.xl,
-      DsSpace.xs,
-      DsSpace.xl,
+      TitledCard.inset,
+      0,
+      TitledCard.inset,
       DsSpace.xl,
     ),
     child: Row(
@@ -155,8 +200,10 @@ class _Sentence extends StatelessWidget {
                   style: DsText.headline(context),
                 ),
               ),
-              const SizedBox(height: DsSpace.xs),
-              Text(sentence.rest, style: DsText.muted(context)),
+              if (sentence.rest case final rest?) ...[
+                const SizedBox(height: DsSpace.xs),
+                Text(rest, style: DsText.muted(context)),
+              ],
             ],
           ),
         ),
@@ -171,20 +218,19 @@ class _TaskRow extends StatelessWidget {
   const _TaskRow({
     super.key,
     required this.task,
+    required this.picture,
     required this.first,
     required this.onOpen,
   });
 
   final DashboardTask task;
+  final GlassIconData picture;
 
   /// The first row has the black button.
   final bool first;
   final VoidCallback onOpen;
 
-  /// The columns of the register: the word of the state and the button, so they
-  /// stand under one another whatever they say.
-  static const double _stateWidth = 96;
-  static const double _actionWidth = 196;
+  static const double _picture = 40;
 
   /// Lines of the server's sentence before «…» (whole in its tooltip).
   static const int _textLines = 2;
@@ -216,7 +262,7 @@ class _TaskRow extends StatelessWidget {
       final action = _action();
       return Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: DsSpace.xl,
+          horizontal: TitledCard.inset,
           vertical: DsSpace.lg,
         ),
         child: phone
@@ -226,6 +272,8 @@ class _TaskRow extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      GlassIcon(picture, size: _picture),
+                      const SizedBox(width: DsSpace.lg),
                       Expanded(child: title),
                       const SizedBox(width: DsSpace.md),
                       ?state,
@@ -247,6 +295,8 @@ class _TaskRow extends StatelessWidget {
               )
             : Row(
                 children: [
+                  GlassIcon(picture, size: _picture),
+                  const SizedBox(width: DsSpace.xl),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,16 +307,14 @@ class _TaskRow extends StatelessWidget {
                     const SizedBox(width: DsSpace.xl),
                     amount,
                   ],
-                  const SizedBox(width: DsSpace.xl),
-                  SizedBox(
-                    width: _stateWidth,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: state,
-                    ),
-                  ),
-                  const SizedBox(width: DsSpace.lg),
-                  SizedBox(width: _actionWidth, child: action),
+                  if (state != null) ...[
+                    const SizedBox(width: DsSpace.lg),
+                    state,
+                  ],
+                  if (action != null) ...[
+                    const SizedBox(width: DsSpace.lg),
+                    action,
+                  ],
                 ],
               ),
       );
@@ -278,11 +326,8 @@ class _TaskRow extends StatelessWidget {
       tone: StatusTone.error,
       label: task.state.label!,
     ),
-    TaskState.attention => StatusPill(
-      tone: StatusTone.warning,
-      label: task.state.label!,
-    ),
-    TaskState.plain => null,
+    // The order of the rows tells it: only what is late or fails has a word.
+    TaskState.attention || TaskState.plain => null,
   };
 
   Widget? _action() {
@@ -308,7 +353,7 @@ class _More extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(
-      horizontal: DsSpace.xl,
+      horizontal: TitledCard.inset,
       vertical: DsSpace.md,
     ),
     child: Row(
@@ -345,7 +390,7 @@ class _NotCounted extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(
-      horizontal: DsSpace.xl,
+      horizontal: TitledCard.inset,
       vertical: DsSpace.md,
     ),
     child: Row(

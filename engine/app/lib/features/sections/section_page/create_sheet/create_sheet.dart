@@ -59,6 +59,7 @@ class CreateSheet extends StatelessWidget {
               key: Key('ws-create-${a.code}'),
               semanticsId: 'tile:create.${a.code}',
               icon: workspaceActionIcon(a.target),
+              picture: workspaceActionPicture(a.target),
               label: a.label,
               hint: a.hint,
               autofocus: i == 0,
@@ -89,16 +90,20 @@ class _SheetRow extends StatelessWidget {
     required this.label,
     required this.onTap,
     required this.semanticsId,
+    this.picture,
     this.hint,
     this.autofocus = false,
   });
 
   final IconData icon;
+  final GlassIconData? picture;
   final String label;
   final String? hint;
   final VoidCallback onTap;
   final String semanticsId;
   final bool autofocus;
+
+  static const double _picture = 36;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +127,19 @@ class _SheetRow extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(icon, size: DsSize.iconLg, color: scheme.primary),
+                  SizedBox.square(
+                    dimension: _picture,
+                    child: Center(
+                      child: switch (picture) {
+                        final picture? => GlassIcon(picture, size: _picture),
+                        null => Icon(
+                          icon,
+                          size: DsSize.iconLg,
+                          color: scheme.primary,
+                        ),
+                      },
+                    ),
+                  ),
                   const SizedBox(width: DsSpace.xl),
                   Expanded(
                     child: Column(

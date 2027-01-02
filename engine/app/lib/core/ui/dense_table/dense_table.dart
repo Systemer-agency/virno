@@ -85,6 +85,7 @@ class GridColumn<T> {
     required this.value,
     this.role = ColumnRole.text,
     this.builder,
+    this.picture,
     this.flex = 1,
     this.sortable = true,
     this.sortValue,
@@ -167,6 +168,14 @@ class GridColumn<T> {
 
   /// Optional custom cell widget.
   final Widget Function(BuildContext context, T row)? builder;
+
+  /// The picture before the text of the cell (the section a document belongs
+  /// to). It repeats what the text says, so a screen reader skips it.
+  final GlassIconData? Function(T row)? picture;
+
+  /// The side of the [picture] and its room before the text.
+  static const double pictureSize = 24;
+  static const double _pictureRoom = pictureSize + DsSpace.md;
 
   /// The share of a column of words ([ColumnRole.words]) in the width the
   /// measured columns leave (a name over a comment: 3 to 1). Not a size.
@@ -2574,7 +2583,9 @@ class DenseTableState<T> extends State<DenseTable<T>>
       [words],
       emphasis: widget.rowTextStyle != null,
     );
-    final now = math.min(_widest(c), readable);
+    final now =
+        math.min(_widest(c), readable) +
+        (c.picture == null ? 0 : GridColumn._pictureRoom);
     final kept = _measuredWidths[c.id] ?? 0;
     return _measuredWidths[c.id] = math.max(now, kept);
   }();
@@ -3091,12 +3102,17 @@ class DenseTableState<T> extends State<DenseTable<T>>
                                     : Alignment.centerLeft,
                                 child:
                                     columns[c].builder?.call(context, row) ??
-                                    OverflowText(
-                                      columns[c].value(row),
-                                      tooltip: columns[c].tooltip?.call(row),
-                                      style: style
-                                          .cellText(numeric: columns[c].numeric)
-                                          .merge(rowStyle),
+                                    _withPicture(
+                                      columns[c].picture?.call(row),
+                                      OverflowText(
+                                        columns[c].value(row),
+                                        tooltip: columns[c].tooltip?.call(row),
+                                        style: style
+                                            .cellText(
+                                              numeric: columns[c].numeric,
+                                            )
+                                            .merge(rowStyle),
+                                      ),
                                     ),
                               ),
                             ),
@@ -3112,6 +3128,17 @@ class DenseTableState<T> extends State<DenseTable<T>>
       ),
     );
   }
+
+  static Widget _withPicture(GlassIconData? picture, Widget text) =>
+      picture == null
+      ? text
+      : Row(
+          children: [
+            GlassIcon(picture, size: GridColumn.pictureSize),
+            const SizedBox(width: DsSpace.md),
+            Expanded(child: text),
+          ],
+        );
 
   /// The cell at display position [p], column [c], with what copying needs: the
   /// fill of a [selected] range, the frame of the [cursor] cell (the column

@@ -220,42 +220,14 @@ abstract final class DsButtonStyle {
     overlayColor: DsHover.overlay(scheme.onSurface),
   );
 
-  /// A button of the side panel or of the bar: a field to press on their ground,
-  /// [filled] or bare, whose content has its own colours. With the keyboard it
-  /// gets a ring in the colour of their letters.
-  static ButtonStyle panel(
-    DsColors colors, {
-    required double radius,
-    required double height,
-    required EdgeInsetsGeometry padding,
-    bool filled = true,
-  }) => ButtonStyle(
-    textStyle: WidgetStatePropertyAll(
-      _label.copyWith(fontWeight: DsFontWeight.regular),
-    ),
-    foregroundColor: WidgetStatePropertyAll(colors.navForeground),
-    iconColor: WidgetStatePropertyAll(colors.navForeground),
-    backgroundColor: WidgetStatePropertyAll(
-      filled ? colors.navField : Colors.transparent,
-    ),
-    padding: WidgetStatePropertyAll(padding),
-    minimumSize: WidgetStatePropertyAll(Size(0, height)),
-    maximumSize: WidgetStatePropertyAll(Size(double.infinity, height)),
-    shape: WidgetStatePropertyAll(
-      RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
-    ),
-    side: _panelRing(colors.navForeground),
-    overlayColor: DsHover.overlay(colors.navForeground),
-  );
-
   /// A text button, a small action or a way out («Скасувати»): underlined ink,
   /// as a link of the brand book.
   static ButtonStyle text(ColorScheme scheme, DsColors colors) => ButtonStyle(
-    textStyle: WidgetStatePropertyAll(
-      _label.copyWith(
-        decoration: TextDecoration.underline,
-        decorationColor: scheme.onSurfaceVariant,
-      ),
+    textStyle: const WidgetStatePropertyAll(_label),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? scheme.onSurface.withValues(alpha: DsOpacity.disabled)
+          : scheme.onSurface,
     ),
     side: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.focused)
@@ -265,47 +237,103 @@ abstract final class DsButtonStyle {
     overlayColor: DsHover.overlay(scheme.onSurface),
   );
 
-  /// The text buttons inside [child] on the ground of the side panel or of the
-  /// bar: their words and icons in its ink, no line under them. In the panel they
-  /// stand at the start of its lines ([atStart]).
-  static Widget onNav({required Widget child, bool atStart = false}) => Builder(
-    builder: (context) {
-      final ink = DsColors.of(context).navForeground;
-      final page = belowNav(context) ?? TextButtonTheme.of(context);
-      return TextButtonTheme(
-        data: TextButtonThemeData(
-          style: ButtonStyle(
-            textStyle: const WidgetStatePropertyAll(_label),
-            foregroundColor: WidgetStatePropertyAll(ink),
-            iconColor: WidgetStatePropertyAll(ink),
-            overlayColor: DsHover.overlay(ink),
-            side: _panelRing(ink),
-            alignment: atStart ? AlignmentDirectional.centerStart : null,
-            padding: atStart
-                ? const WidgetStatePropertyAll(
-                    EdgeInsets.symmetric(horizontal: DsSpace.xs),
+  /// The buttons of the bar over the page inside [child]: each text and icon
+  /// button is a tile on the colour of the section, [side] high.
+  static Widget onTopBar({required Widget child, required double side}) =>
+      Builder(
+        builder: (context) {
+          final theme = Theme.of(context);
+          final scheme = theme.colorScheme;
+          final shape = DsShape.ofTheme(theme);
+          final edge = WidgetStateProperty.resolveWith(
+            (Set<WidgetState> states) => states.contains(WidgetState.focused)
+                ? BorderSide(
+                    color: DsColors.of(context).focusRing,
+                    width: DsLine.focus,
                   )
-                : null,
-          ).merge(TextButtonTheme.of(context).style),
-        ),
-        child: _NavGround(page: page, child: child),
+                : shape.tileSide(scheme),
+          );
+          final fill = WidgetStatePropertyAll(scheme.secondaryContainer);
+          final form = WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(shape.radiusControl),
+            ),
+          );
+          final ink = WidgetStatePropertyAll(scheme.onSurface);
+          return _BarGround(
+            side: side,
+            text: TextButtonTheme.of(context),
+            icon: IconButtonTheme.of(context),
+            child: TextButtonTheme(
+              data: TextButtonThemeData(
+                style: ButtonStyle(
+                  textStyle: const WidgetStatePropertyAll(_label),
+                  foregroundColor: ink,
+                  iconColor: ink,
+                  backgroundColor: fill,
+                  minimumSize: WidgetStatePropertyAll(Size(0, side)),
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: DsSpace.lg),
+                  ),
+                  shape: form,
+                  side: edge,
+                  overlayColor: DsHover.overlay(scheme.onSurface),
+                ).merge(TextButtonTheme.of(context).style),
+              ),
+              child: IconButtonTheme(
+                data: IconButtonThemeData(
+                  style: ButtonStyle(
+                    foregroundColor: ink,
+                    backgroundColor: fill,
+                    minimumSize: WidgetStatePropertyAll(Size.square(side)),
+                    shape: form,
+                    side: edge,
+                  ).merge(IconButtonTheme.of(context).style),
+                ),
+                child: child,
+              ),
+            ),
+          );
+        },
       );
-    },
+
+  /// The height of a tile of the bar [context] is in.
+  static double heightOfBar(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_BarGround>()?.side ??
+      DsSize.barTile;
+
+  /// A text button inside a tile of the bar: no fill of its own, [side] of room
+  /// before and after its words.
+  static ButtonStyle bare(double side) => ButtonStyle(
+    backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+    side: const WidgetStatePropertyAll(BorderSide.none),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: side)),
   );
 
-  /// The text buttons of the page around the [onNav] that [context] is in;
-  /// `null` outside one. A dialog opened from the bar has a ground of its own,
-  /// where the ink of the bar would not be seen.
-  static TextButtonThemeData? belowNav(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<_NavGround>()?.page;
+  /// The icon buttons inside a tile of the bar: no fill of their own.
+  static Widget bareIcons({required Widget child}) => Builder(
+    builder: (context) => IconButtonTheme(
+      data: IconButtonThemeData(
+        style: const ButtonStyle(
+          backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+          side: WidgetStatePropertyAll(BorderSide.none),
+        ).merge(IconButtonTheme.of(context).style),
+      ),
+      child: child,
+    ),
+  );
 
-  /// The ring of a focused button on the ground of the side panel or of the bar.
-  static WidgetStateProperty<BorderSide> _panelRing(Color ink) =>
-      WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.focused)
-            ? BorderSide(color: ink, width: DsLine.focus)
-            : BorderSide.none,
-      );
+  /// Gives the buttons of the page back to what opens from the bar ([onTopBar]):
+  /// a dialog is a sheet of its own, where a tile of the bar would not be seen.
+  static Widget offBar(BuildContext from, {required Widget child}) {
+    final bar = from.getInheritedWidgetOfExactType<_BarGround>();
+    return bar == null
+        ? child
+        : TextButtonTheme(
+            data: bar.text,
+            child: IconButtonTheme(data: bar.icon, child: child),
+          );
+  }
 
   /// The buttons of a row of commands inside [child]: [DsSize.barButton] high and,
   /// all but the filled one, with the edge of a field ([ColorScheme.outline]). In
@@ -466,13 +494,21 @@ abstract final class DsButtonStyle {
       };
 }
 
-/// Keeps the text buttons of the page for what leaves the ground of the bar
-/// ([DsButtonStyle.belowNav]).
-class _NavGround extends InheritedWidget {
-  const _NavGround({required this.page, required super.child});
+/// Keeps the height of the tiles of the bar, and the buttons of the page for what
+/// leaves it ([DsButtonStyle.offBar]).
+class _BarGround extends InheritedWidget {
+  const _BarGround({
+    required this.side,
+    required this.text,
+    required this.icon,
+    required super.child,
+  });
 
-  final TextButtonThemeData page;
+  final double side;
+  final TextButtonThemeData text;
+  final IconButtonThemeData icon;
 
   @override
-  bool updateShouldNotify(_NavGround old) => page != old.page;
+  bool updateShouldNotify(_BarGround old) =>
+      side != old.side || text != old.text || icon != old.icon;
 }

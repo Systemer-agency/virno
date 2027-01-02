@@ -65,11 +65,10 @@ class _PageTitle extends StatelessWidget {
           entries: entries,
           child: OverflowText(
             dirty ? '$title${PageFrame.dirtyMark}' : title,
-            style: narrow ? DsText.title(context) : DsText.headline(context),
-            maxLines: narrow ? 2 : 1,
+            style: PageFrame._titleStyle(context, narrow: narrow, phone: phone),
             // A long report name next to the buttons of its page takes two
             // smaller lines instead of being cut off with «…».
-            wrapStyle: narrow ? null : DsText.title(context),
+            wrapStyle: DsText.title(context),
           ),
         ),
         if (sub != null)
@@ -80,7 +79,7 @@ class _PageTitle extends StatelessWidget {
               Text(
                 sub,
                 key: PageFrame.subtitleKey,
-                style: DsText.captionMuted(context),
+                style: DsText.muted(context),
               ),
             )
           else
@@ -88,7 +87,7 @@ class _PageTitle extends StatelessWidget {
               OverflowText(
                 sub,
                 key: PageFrame.subtitleKey,
-                style: DsText.captionMuted(context),
+                style: DsText.muted(context),
               ),
             ),
       ],

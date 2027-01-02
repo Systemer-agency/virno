@@ -28,7 +28,6 @@ class DashboardFavouritesCard extends ConsumerWidget {
     return TitledCard(
       key: const Key('dash-favourites'),
       title: 'Обрані звіти',
-      icon: DsIcons.star,
       actions: [
         keyedAction(
           TextButton(

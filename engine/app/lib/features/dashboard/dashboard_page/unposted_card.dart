@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/formatters.dart';
+import '../../../core/models/document_picture.dart';
 import '../../../core/models/models.dart';
 import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/async_view/async_view.dart';
@@ -29,7 +30,6 @@ class DashboardUnpostedCard extends ConsumerWidget {
       title: total == null || total == 0
           ? 'Непроведені документи'
           : 'Непроведені документи ($total)',
-      icon: DsIcons.pending,
       padding: EdgeInsets.zero,
       actions: [
         keyedAction(
@@ -83,6 +83,7 @@ class DashboardUnpostedCard extends ConsumerWidget {
                     id: 'typeLabel',
                     label: 'Вид документа',
                     value: (d) => d.typeLabel,
+                    picture: (d) => documentPicture(d.type),
                     flex: 4,
                   ),
                   // Whom the documents concern, as their rows say

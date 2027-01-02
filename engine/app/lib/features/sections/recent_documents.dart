@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format/formatters.dart';
+import '../../core/models/document_picture.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/reload_on_changes.dart';
@@ -301,6 +302,7 @@ class RecentDocumentsTable extends ConsumerWidget {
             role: ColumnRole.name,
             label: 'Вид',
             value: (d) => d.typeLabel,
+            picture: (d) => documentPicture(d.type),
             flex: 3,
             card: RowCardPlace.title,
             // Readable in a narrow block.

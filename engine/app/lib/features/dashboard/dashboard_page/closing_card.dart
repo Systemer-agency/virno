@@ -14,9 +14,10 @@ import 'month_sentence.dart';
 
 // --- the working month and its year ------------------------------------------
 
-/// The year under «Що зробити»: how the working month stands, in one sentence, and
-/// under it the year as a strip of small tiles, where every closed month has its
-/// check mark. A month of the strip opens its closing.
+/// The year beside «Що зробити»: how the working month stands, in one sentence, and
+/// under it the year as small tiles, where every closed month has its check mark.
+/// The card is green while the month is closed. A tile opens the closing of its
+/// month.
 class DashboardClosingCard extends ConsumerWidget {
   const DashboardClosingCard({
     super.key,
@@ -41,17 +42,20 @@ class DashboardClosingCard extends ConsumerWidget {
     final unposted = documents
         ? ref.watch(unpostedDocsProvider(dashKey)).value?.total
         : null;
+    final month = status.value?.month(period);
+    final sentence = month == null
+        ? null
+        : MonthSentence.of(month, unposted: unposted);
     return TitledCard(
       key: const Key('dash-closing'),
       title: 'Закриття ${period.year} року',
-      icon: DsIcons.calendarOk,
-      padding: EdgeInsets.zero,
+      done: sentence?.checked ?? false,
       actions: [
         keyedAction(
           TextButton(
             key: const Key('dash-closing-open'),
             onPressed: () => context.go(closingLocation(year: period.year)),
-            child: const Text('Відкрити'),
+            child: const Text('Відкрити →'),
           ),
         ),
       ],
@@ -61,24 +65,19 @@ class DashboardClosingCard extends ConsumerWidget {
         onRetry: () => ref.invalidate(closingStatusProvider(key)),
         data: (s) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: DsSpace.xl,
           children: [
             MonthSentenceBand(
-              sentence: MonthSentence.of(s.month(period), unposted: unposted),
+              sentence:
+                  sentence ??
+                  MonthSentence.of(s.month(period), unposted: unposted),
               child: _summary(context, s),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                DsSpace.xl,
-                0,
-                DsSpace.xl,
-                DsSpace.xl,
-              ),
-              child: ClosingMonthGrid(
-                status: s,
-                selected: period,
-                compact: true,
-                onSelect: (p) => context.go(closingLocation(period: p)),
-              ),
+            ClosingMonthGrid(
+              status: s,
+              selected: period,
+              compact: true,
+              onSelect: (p) => context.go(closingLocation(period: p)),
             ),
           ],
         ),

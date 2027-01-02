@@ -63,7 +63,6 @@ class DashboardOrgCard extends ConsumerWidget {
     return TitledCard(
       key: const Key('dash-org'),
       title: 'Організація',
-      icon: DsIcons.company,
       actions: [
         if (opens)
           keyedAction(

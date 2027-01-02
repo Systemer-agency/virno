@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart' show AppTheme;
 import 'ds_sections.dart';
+import 'ds_shape.dart';
 
 /// What a page lies on: the colour of its section and the theme of the white
 /// sheets on it. It is in a theme only between a [DsPageGround] and the sheets.
@@ -30,10 +31,56 @@ class DsPageGround extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Theme(
-    data: AppTheme.ground(DsSheetGround.themeOf(context), section),
-    child: child,
+  Widget build(BuildContext context) => DsSectionScope(
+    section: section,
+    child: Theme(
+      data: AppTheme.ground(DsSheetGround.themeOf(context), section),
+      child: child,
+    ),
   );
+}
+
+/// Which section is open, for what follows its colour and is not on its page: a
+/// white sheet, the window of the helper.
+class DsSectionScope extends InheritedWidget {
+  const DsSectionScope({
+    super.key,
+    required this.section,
+    required super.child,
+  });
+
+  final DsSectionKind section;
+
+  /// The section around [context]; outside all of them the desk.
+  static DsSectionKind of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DsSectionScope>()?.section ??
+      DsSectionKind.desk;
+
+  /// Its colours in the theme of [context]; `null` in a theme without any.
+  static DsSection? colorsOf(BuildContext context) =>
+      DsSections.maybeOf(context)?.of(of(context));
+
+  /// The colour of the section for a bubble or a head on a white sheet. A theme
+  /// with one white look for every section marks them as it marks a chosen row.
+  static Color markOf(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final band = colorsOf(context)?.band;
+    return band == null || band == scheme.surface
+        ? scheme.primaryContainer
+        : band;
+  }
+
+  /// The quiet ground of the section on a white sheet, as [markOf].
+  static Color tintOf(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tint = colorsOf(context)?.tint;
+    return tint == null || tint == scheme.surface
+        ? scheme.primaryContainer
+        : tint;
+  }
+
+  @override
+  bool updateShouldNotify(DsSectionScope old) => section != old.section;
 }
 
 /// A white sheet on the page of a section: a card, a table, a dialog. Inside it
@@ -90,4 +137,48 @@ class DsCard extends StatelessWidget {
       child: child,
     ),
   );
+}
+
+/// A card on the colour of [section]: what it holds is drawn for that colour
+/// ([DsPageGround]). In a theme with one white look for every section it is a
+/// white card like the others.
+class DsBandCard extends StatelessWidget {
+  const DsBandCard({super.key, required this.section, required this.child});
+
+  final DsSectionKind section;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final sheet = DsSheetGround.themeOf(context);
+    final band = sheet.extension<DsSections>()?.of(section).band;
+    if (band == null || band == sheet.colorScheme.surface) {
+      return DsCard(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: child,
+      );
+    }
+    return DsPageGround(
+      section: section,
+      child: Material(
+        color: band,
+        shape: DsShape.ofTheme(sheet).tile(sheet.colorScheme),
+        clipBehavior: Clip.antiAlias,
+        child: child,
+      ),
+    );
+  }
+}
+
+/// The ground of a work that is done: green, with ink on it and a white check
+/// mark ([AppTheme.done]).
+class DsDoneGround extends StatelessWidget {
+  const DsDoneGround({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Theme(data: AppTheme.done(DsSheetGround.themeOf(context)), child: child);
 }

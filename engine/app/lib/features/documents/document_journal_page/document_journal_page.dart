@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
 import '../../../core/format/formatters.dart';
 import '../../../core/format/period.dart';
+import '../../../core/models/document_picture.dart';
 import '../../../core/models/models.dart';
 import '../../../core/models/sections.dart';
 import '../../../core/modules/active_modules.dart';
@@ -957,6 +958,7 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
             role: ColumnRole.name,
             label: 'Вид документа',
             value: (d) => d.typeLabel,
+            picture: (d) => documentPicture(d.type),
             sortKey: 'type',
             flex: 3,
             // In the journal of one kind every row would repeat the title of

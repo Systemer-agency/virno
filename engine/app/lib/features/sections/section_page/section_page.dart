@@ -1088,17 +1088,19 @@ class _MainColumn extends StatelessWidget {
   }
 }
 
-/// The section icon before its name in the title bar, the same as in the side
-/// menu.
+/// The picture of the section before its name in the title bar, the same as in the
+/// side menu.
 class _SectionMark extends StatelessWidget {
   const _SectionMark(this.section);
 
   final SectionInfo section;
 
   @override
-  Widget build(BuildContext context) => IconMark(
-    key: const Key('ws-section-mark'),
-    sectionIcon(section),
-    size: DsWorkspace.sectionBadge,
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: GlassIcon(
+      sectionPicture(section),
+      key: const Key('ws-section-mark'),
+      size: DsWorkspace.sectionBadge,
+    ),
   );
 }

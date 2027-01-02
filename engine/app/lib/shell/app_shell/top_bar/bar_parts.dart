@@ -1,7 +1,5 @@
-/// The parts of the frame of the program that stand on the `TopBar` of a narrow
-/// window and, in a wide one, in the side panel (`SidePanelHead`,
-/// `SidePanelFoot`) and in the corner of the page (`PageTools`). With `onPanel` a
-/// part takes the colours of the panel and its whole width.
+/// The parts of the frame of the program that stand on the `TopBar`, over the page
+/// on the colour of its section.
 library;
 
 import 'dart:async';
@@ -16,7 +14,6 @@ import '../../../core/providers.dart';
 import '../../../core/rpc/change_poller.dart';
 import '../../../core/session.dart';
 import '../../../core/models/sections.dart';
-import '../../../core/ui/actions/action_menu/action_menu.dart';
 import '../../../core/ui/actions/app_commands.dart';
 import '../../../core/ui/app_dialog/app_dialog.dart' show DialogHost;
 import '../../../core/ui/ds/ds.dart';
@@ -38,79 +35,48 @@ import '../shell_dock_area/shell_dock_area.dart';
 import '../shell_keys.dart';
 import '../shell_slots.dart';
 
-/// A field of the side panel: a button that shows a value and opens a choice.
-class _PanelField extends StatelessWidget {
-  const _PanelField({
-    super.key,
-    required this.onPressed,
-    required this.child,
-    this.filled = true,
-    this.height = fieldHeight,
-    this.padding = const EdgeInsets.symmetric(horizontal: DsSpace.md),
-  });
-
-  final VoidCallback? onPressed;
-  final Widget child;
-  final bool filled;
-  final double height;
-  final EdgeInsetsGeometry padding;
-
-  static const double fieldHeight = 34;
-
-  @override
-  Widget build(BuildContext context) => TextButton(
-    onPressed: onPressed,
-    style: DsButtonStyle.panel(
-      DsColors.of(context),
-      radius: DsShape.of(context).radiusControl,
-      height: height,
-      padding: padding,
-      filled: filled,
-    ),
-    child: child,
-  );
-}
-
-/// «Пошук і команди» with its key: a button that looks like the field it opens.
+/// «Пошук і команди» (Ctrl+K) with its words and its key: a field that opens the
+/// palette.
 class SearchButton extends StatelessWidget {
-  const SearchButton({
-    super.key,
-    required this.onPressed,
-    this.onPanel = false,
-  });
+  const SearchButton({super.key, required this.onPressed});
 
   final VoidCallback onPressed;
-  final bool onPanel;
+
+  static const double width = 300;
 
   @override
   Widget build(BuildContext context) {
-    final muted = DsColors.of(context).navMuted;
+    final scheme = Theme.of(context).colorScheme;
     final touch = InputModeScope.of(context) == InputMode.touch;
-    final icon = Icon(DsIcons.search, size: DsSize.iconMd, color: muted);
-    final label = Text(
-      'Пошук і команди',
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: muted),
-    );
-    // A finger has no keys.
-    final cap = touch
-        ? null
-        : KeyCap(AppCommands.hint(ShellKeys.palette), color: muted);
     return withSemanticsId(
       'action:palette-button',
-      _PanelField(
-        key: const Key('palette-button'),
-        onPressed: onPressed,
-        child: Row(
-          mainAxisSize: onPanel ? MainAxisSize.max : MainAxisSize.min,
-          children: [
-            icon,
-            const SizedBox(width: DsSpace.md),
-            if (onPanel) Expanded(child: label) else label,
-            if (cap != null && !onPanel) const SizedBox(width: DsSpace.lg),
-            ?cap,
-          ],
+      SizedBox(
+        width: width,
+        child: TextButton(
+          key: const Key('palette-button'),
+          onPressed: onPressed,
+          child: Row(
+            children: [
+              const Icon(DsIcons.search, size: DsSize.iconMd),
+              const SizedBox(width: DsSpace.md),
+              Expanded(
+                child: Text(
+                  'Пошук і команди',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: DsFontWeight.regular,
+                  ),
+                ),
+              ),
+              if (!touch)
+                KeyCap(
+                  AppCommands.hint(ShellKeys.palette),
+                  color: scheme.onSurface,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -136,13 +102,23 @@ void runTopBarAction(BuildContext context, WidgetRef ref, TopBarAction action) {
 /// above the barrier (`dialog-top-bar-<id>`), on the surface colour like
 /// «Повідомити про проблему»: a press opens the panel over the dialog
 /// (`ShellDockArea`, «Over a dialog»).
+///
+/// A dock that has its own button on the page ([aside]) needs none on the bar:
+/// only the button over the dialogs is left, at the end of the search.
 class DockButton extends ConsumerStatefulWidget {
-  const DockButton({super.key, required this.action, this.color});
+  const DockButton({
+    super.key,
+    required this.action,
+    this.color,
+    this.aside = false,
+  });
 
   final TopBarAction action;
 
   /// The colour of the icon on the top bar; the theme's one without it.
   final Color? color;
+
+  final bool aside;
 
   @override
   ConsumerState<DockButton> createState() => _DockButtonState();
@@ -227,6 +203,10 @@ class _DockButtonState extends ConsumerState<DockButton> {
         child: CompositedTransformFollower(
           link: _link,
           showWhenUnlinked: false,
+          targetAnchor: widget.aside ? Alignment.centerLeft : Alignment.topLeft,
+          followerAnchor: widget.aside
+              ? Alignment.centerRight
+              : Alignment.topLeft,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
@@ -280,13 +260,16 @@ class _DockButtonState extends ConsumerState<DockButton> {
 
   @override
   Widget build(BuildContext context) => FloatsOverDialogs(
+    before: widget.aside ? DsSize.barTile : 0,
     child: CompositedTransformTarget(
       link: _link,
-      child: _button(
-        context,
-        Key('top-bar-${widget.action.id}'),
-        color: widget.color,
-      ),
+      child: widget.aside
+          ? const SizedBox.shrink()
+          : _button(
+              context,
+              Key('top-bar-${widget.action.id}'),
+              color: widget.color,
+            ),
     ),
   );
 }
@@ -295,9 +278,12 @@ class _DockButtonState extends ConsumerState<DockButton> {
 /// reports to [DialogHost.reserveTopEnd] how far its left edge is from the
 /// right edge of the window.
 class FloatsOverDialogs extends StatefulWidget {
-  const FloatsOverDialogs({super.key, required this.child});
+  const FloatsOverDialogs({super.key, required this.child, this.before = 0});
 
   final Widget child;
+
+  /// How far before [child] the button over the dialogs starts.
+  final double before;
 
   @override
   State<FloatsOverDialogs> createState() => _FloatsOverDialogsState();
@@ -344,7 +330,7 @@ class _FloatsOverDialogsState extends State<FloatsOverDialogs> {
     // Its left edge and its bottom: a banner above the top bar pushes the
     // button down.
     DialogHost.reserveTopEnd(this, (
-      width: window.size.width - at.dx,
+      width: window.size.width - at.dx + widget.before,
       bottom: at.dy + box.size.height,
     ));
   }
@@ -354,43 +340,6 @@ class _FloatsOverDialogsState extends State<FloatsOverDialogs> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     return widget.child;
   }
-}
-
-/// The database menu entries (the program has no «Бази»; databases are chosen
-/// on the login screen): the full name of the open database; «Ця база»
-/// (`/admin/base`) for users who have it in their menu; «Вийти й обрати іншу
-/// базу», which ends the session and opens the login screen on its database
-/// list. [name] is the open database.
-List<ActionMenuEntry> baseMenuEntries(
-  BuildContext context,
-  WidgetRef ref,
-  String? name,
-) {
-  final (:admin, :leave) = baseMenuOffers(ref);
-  return [
-    ActionMenuEntry(
-      id: 'base-menu-name',
-      label: name == null ? 'Базу не відкрито' : 'Відкрита база: «$name»',
-      icon: DsIcons.database,
-    ),
-    if (admin)
-      ActionMenuEntry(
-        id: 'base-menu-admin',
-        label: 'Ця база',
-        icon: DsIcons.settings,
-        hint: 'Перейменувати, копія, резервні копії, скидання',
-        dividerBefore: true,
-        onPressed: () => context.go(AppRoutes.baseAdmin),
-      ),
-    if (leave)
-      ActionMenuEntry(
-        id: 'base-menu-leave',
-        label: 'Вийти й обрати іншу базу',
-        icon: DsIcons.logOut,
-        dividerBefore: !admin,
-        onPressed: () => unawaited(leaveToOtherBase(context, ref)),
-      ),
-  ];
 }
 
 /// What the database menu offers besides the name: «Ця база», if this item of
@@ -410,103 +359,6 @@ List<ActionMenuEntry> baseMenuEntries(
   );
 }
 
-/// «База: …»: shows which database is open and opens the database menu
-/// ([baseMenuEntries]). With [iconOnly] (a narrow window) it shows only the
-/// icon, with the name in its tooltip.
-class BaseButton extends ConsumerWidget {
-  const BaseButton({super.key, this.iconOnly = false, this.onPanel = false});
-
-  final bool iconOnly;
-
-  /// The small line under the name of the organization in the side panel.
-  final bool onPanel;
-
-  void _open(BuildContext context, WidgetRef ref, String? name) {
-    final box = context.findRenderObject();
-    final at = box is RenderBox && box.hasSize
-        ? box.localToGlobal(box.size.bottomLeft(Offset.zero))
-        : Offset.zero;
-    unawaited(
-      showEntryMenu(
-        context,
-        position: at,
-        entries: baseMenuEntries(context, ref, name),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(currentBaseNameProvider);
-    final tip = name == null ? 'Базу не відкрито' : 'База: $name';
-    final colors = DsColors.of(context);
-    if (iconOnly) {
-      return withSemanticsId(
-        'action:base-button',
-        Builder(
-          builder: (context) => ToolbarIconButton(
-            key: const Key('base-button'),
-            tooltip: tip,
-            icon: DsIcons.database,
-            color: colors.navForeground,
-            onPressed: () => _open(context, ref, name),
-          ),
-        ),
-      );
-    }
-    if (onPanel) {
-      return withSemanticsId(
-        'action:base-button',
-        Tooltip(
-          message: tip,
-          child: Builder(
-            builder: (context) => _PanelField(
-              key: const Key('base-button'),
-              filled: false,
-              height: 22,
-              padding: const EdgeInsets.symmetric(horizontal: DsSpace.xs),
-              onPressed: () => _open(context, ref, name),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  name == null ? 'База' : 'База: $name',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DsText.caption(context)
-                      .copyWith(color: colors.navMuted),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    // At 1280 px a long database name («ТОВ «Приклад Трейд»») would leave the
-    // organization selector less room than its icons need, so the name shrinks.
-    final narrow = MediaQuery.sizeOf(context).width < 1440;
-    return withSemanticsId(
-      'action:base-button',
-      Tooltip(
-        message: tip,
-        child: Builder(
-          builder: (context) => TextButton.icon(
-            key: const Key('base-button'),
-            onPressed: () => _open(context, ref, name),
-            icon: const Icon(DsIcons.database),
-            label: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: narrow ? 140 : 220),
-              child: Text(
-                name == null ? 'База' : 'База: $name',
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The `⋮` menu: the program version (a line, not an item), «Про програму»,
 /// «Налаштування», «Встановити застосунок» (in a browser that can install the
 /// program, `core/ui/pwa/`), «Завершити роботу» (app mode). On a [phone] it
@@ -518,10 +370,6 @@ class AppMenuButton extends ConsumerWidget {
   const AppMenuButton({
     super.key,
     this.phone = false,
-    this.dense = false,
-    this.color,
-    this.holdsUser = true,
-    this.holdsBase = false,
     this.holdsMonths = false,
     this.hasPeriod = false,
     required this.onHelp,
@@ -530,24 +378,9 @@ class AppMenuButton extends ConsumerWidget {
 
   final bool phone;
 
-  /// The button is as small as the icons of a narrow bar
-  /// ([DsSize.compactButton]).
-  final bool dense;
-
-  /// The colour of the icon on the top bar; the theme's one without it.
-  final Color? color;
-
-  /// The database is a menu item because the bar has no room for it (always so
-  /// on a [phone]).
-  final bool holdsBase;
-
   /// «Попередній місяць» and «Наступний місяць» are menu items because the bar has
   /// no room for the arrows of the period (always so on a [phone]).
   final bool holdsMonths;
-
-  /// The items of the user are here in a window without the side panel; `false`
-  /// where the panel shows them at its foot (`UserChip`).
-  final bool holdsUser;
 
   /// The bar has a working period: its months are items here if [holdsMonths].
   final bool hasPeriod;
@@ -699,7 +532,7 @@ class AppMenuButton extends ConsumerWidget {
             const _MenuLine(DsIcons.chat, supportTitle),
           ),
         ),
-      if (holdsBase && base != null) ...[
+      if (base != null) ...[
         PopupMenuItem<String>(
           key: const Key('app-menu-base'),
           enabled: false,
@@ -739,8 +572,7 @@ class AppMenuButton extends ConsumerWidget {
         tooltip: 'Меню',
         icon: const Icon(DsIcons.moreVertical),
         // As wide as the icon buttons beside it, which are smaller there.
-        padding: EdgeInsets.all(dense ? DsSpace.xs : DsSpace.md),
-        iconColor: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+        padding: EdgeInsets.zero,
         onSelected: (v) {
           if (UserChip.handleUserMenu(context, ref, v)) return;
           if (v.startsWith(_action)) {
@@ -800,7 +632,7 @@ class AppMenuButton extends ConsumerWidget {
               if (phone) ..._actionItems(context),
               const PopupMenuDivider(),
               // A narrow window: the items of the user chip.
-              if (ref.read(currentUserProvider) case final user? when holdsUser)
+              if (ref.read(currentUserProvider) case final user?)
                 ...UserChip.userMenuItems(user, header: true),
               const PopupMenuItem(value: 'about', child: Text('Про програму')),
               const PopupMenuItem(
@@ -849,11 +681,7 @@ class _MenuLine extends StatelessWidget {
 }
 
 class OrganizationSelector extends ConsumerWidget {
-  const OrganizationSelector({super.key, this.onPanel = false});
-
-  /// The heading of the side panel: the name in strong letters over its whole
-  /// width.
-  final bool onPanel;
+  const OrganizationSelector({super.key});
 
   /// The minimum width that still shows part of the name beside the two icons.
   static const double _minNamed = 80;
@@ -862,7 +690,7 @@ class OrganizationSelector extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final orgs = ref.watch(organizationsProvider);
     final active = ref.watch(activeOrganizationProvider).value;
-    final ink = DsColors.of(context).navForeground;
+    final ink = Theme.of(context).colorScheme.onSurface;
     return orgs.when(
       skipLoadingOnReload: true,
       loading: () => SizedBox(
@@ -918,23 +746,12 @@ class OrganizationSelector extends ConsumerWidget {
             borderRadius: BorderRadius.circular(
               DsShape.of(context).radiusControl,
             ),
-            child: onPanel
-                ? _named(context, active?.name)
-                : LayoutBuilder(
-                    builder: (context, box) => Padding(
-                      padding: const EdgeInsets.all(DsSpace.xs),
-                      child: box.maxWidth < _minNamed
-                          ? Icon(
-                              DsIcons.company,
-                              size: DsSize.iconLg,
-                              color: ink,
-                            )
-                          : ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 340),
-                              child: _named(context, active?.name),
-                            ),
-                    ),
-                  ),
+            child: LayoutBuilder(
+              builder: (context, box) => _named(
+                context,
+                box.maxWidth < _minNamed ? null : active?.name ?? '—',
+              ),
+            ),
           ),
         );
       },
@@ -942,63 +759,70 @@ class OrganizationSelector extends ConsumerWidget {
   }
 
   /// The name with the mark of a choice after it.
-  Widget _named(BuildContext context, String? name) => Padding(
-    padding: onPanel
-        ? const EdgeInsets.symmetric(
-            horizontal: DsSpace.xs,
-            vertical: DsSpace.xxs,
-          )
-        : EdgeInsets.zero,
-    child: Row(
-      mainAxisSize: onPanel ? MainAxisSize.max : MainAxisSize.min,
-      children: [
-        if (!onPanel) ...[
-          Icon(
-            DsIcons.company,
-            size: DsSize.iconMd,
-            color: DsColors.of(context).navForeground,
+
+  /// The tile of the organization; its picture alone where a name has no room.
+  Widget _named(BuildContext context, String? name) {
+    final scheme = Theme.of(context).colorScheme;
+    return Ink(
+      height: DsButtonStyle.heightOfBar(context),
+      decoration: ShapeDecoration(
+        color: scheme.secondaryContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            DsShape.of(context).radiusControl,
           ),
-          const SizedBox(width: DsSpace.md),
-        ],
-        Flexible(
-          fit: onPanel ? FlexFit.tight : FlexFit.loose,
-          child: Text(
-            name ?? '—',
-            maxLines: onPanel ? 2 : 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: DsColors.of(context).navForeground,
-              fontWeight: DsFontWeight.strong,
+          side: DsShape.of(context).tileSide(scheme),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg - 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GlassIcon(GlassIcons.company, size: _picture),
+          if (name != null) ...[
+            const SizedBox(width: DsSpace.md),
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 300),
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DsText.body(context)
+                      .copyWith(fontWeight: DsFontWeight.strong),
+                ),
+              ),
             ),
-          ),
-        ),
-        const SizedBox(width: DsSpace.xxs),
-        Icon(
-          DsIcons.chevronDown,
-          size: DsSize.iconSm,
-          color: DsColors.of(context).navMuted,
-        ),
-      ],
-    ),
-  );
+            const SizedBox(width: DsSpace.sm),
+            Icon(
+              DsIcons.chevronDown,
+              size: DsSize.iconSm,
+              color: scheme.onSurface,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static const double _picture = 28;
 }
 
-/// The working period: «‹», the month (opens the month picker), «›» in one
-/// block, since the three move the same thing. Without
-/// [arrows], only the month is shown (on a phone, where «‹ ›» are items of
-/// `⋮`).
+/// The working period («Березень 2026»): a click opens the months, the arrows
+/// beside it go one month back and forward. One tile of the bar.
 class PeriodSelector extends ConsumerWidget {
-  const PeriodSelector({super.key, this.arrows = true, this.onPanel = false});
+  const PeriodSelector({super.key, this.arrows = true});
 
+  /// Whether the arrows stand beside the month; without them the months are items
+  /// of `⋮`.
   final bool arrows;
-  final bool onPanel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final period = ref.watch(workingPeriodProvider);
     final notifier = ref.read(workingPeriodProvider.notifier);
-    final colors = DsColors.of(context);
-    final ink = colors.navForeground;
+    final scheme = Theme.of(context).colorScheme;
+    final shape = DsShape.of(context);
     Future<void> pick() async {
       final picked = await showMonthPicker(
         context,
@@ -1010,63 +834,49 @@ class PeriodSelector extends ConsumerWidget {
 
     final month = withSemanticsId(
       'action:period-selector',
-      onPanel
-          ? _PanelField(
-              key: const Key('period-selector'),
-              filled: false,
-              onPressed: () => unawaited(pick()),
-              child: Center(
-                child: _Turning(
-                  text: period.label,
-                  style: TextStyle(color: ink, fontWeight: DsFontWeight.strong),
-                ),
-              ),
-            )
-          : TextButton.icon(
-              key: const Key('period-selector'),
-              onPressed: () => unawaited(pick()),
-              // Between ‹ and › a month needs no icon, and the organization
-              // beside it gets the room for its name.
-              icon: arrows ? null : const Icon(DsIcons.calendarMonth),
-              label: Text(period.label, overflow: TextOverflow.ellipsis),
-            ),
-    );
-    final steps = Row(
-      mainAxisSize: onPanel ? MainAxisSize.max : MainAxisSize.min,
-      children: [
-        if (arrows)
-          ToolbarIconButton(
-            key: const Key('period-previous'),
-            tooltip: 'Попередній місяць',
-            icon: DsIcons.chevronLeft,
-            color: ink,
-            dense: onPanel,
-            onPressed: () => unawaited(notifier.previous()),
-          ),
-        if (onPanel) Expanded(child: month) else Flexible(child: month),
-        if (arrows)
-          ToolbarIconButton(
-            key: const Key('period-next'),
-            tooltip: 'Наступний місяць',
-            icon: DsIcons.chevronRight,
-            color: ink,
-            dense: onPanel,
-            onPressed: () => unawaited(notifier.next()),
-          ),
-      ],
-    );
-    if (!arrows) return steps;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.navField,
-        borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
+      TextButton(
+        key: const Key('period-selector'),
+        style: DsButtonStyle.bare(arrows ? DsSpace.sm : DsSpace.lg),
+        onPressed: () => unawaited(pick()),
+        child: _Turning(
+          text: period.label,
+          style: DsText.body(
+            context,
+          ).copyWith(color: scheme.onSurface, fontWeight: DsFontWeight.strong),
+        ),
       ),
-      child: onPanel
-          ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: DsSpace.xs),
-              child: steps,
-            )
-          : steps,
+    );
+    Widget step(Key key, String tip, IconData icon, VoidCallback go) =>
+        ToolbarIconButton(key: key, tooltip: tip, icon: icon, onPressed: go);
+    return Material(
+      color: scheme.secondaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(shape.radiusControl),
+        side: shape.tileSide(scheme),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: DsButtonStyle.bareIcons(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (arrows)
+              step(
+                const Key('period-previous'),
+                'Попередній місяць',
+                DsIcons.chevronLeft,
+                () => unawaited(notifier.previous()),
+              ),
+            Flexible(child: month),
+            if (arrows)
+              step(
+                const Key('period-next'),
+                'Наступний місяць',
+                DsIcons.chevronRight,
+                () => unawaited(notifier.next()),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1098,10 +908,7 @@ class _Turning extends StatelessWidget {
 /// this window has taken over 2 s and is being repeated because the database is
 /// busy with another operation (1009). Nothing otherwise.
 class WaitingNotice extends ConsumerWidget {
-  const WaitingNotice({super.key, this.onPanel = false});
-
-  /// The words whole, over the bottom line of the side panel.
-  final bool onPanel;
+  const WaitingNotice({super.key});
 
   static const text = 'Чекаємо на завершення операції іншого користувача…';
 
@@ -1120,21 +927,6 @@ class WaitingNotice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final upgrade = ref.watch(waitingForUpgradeProvider);
-    if (onPanel) {
-      if (!upgrade && !ref.watch(waitingForOthersProvider)) {
-        return const SizedBox.shrink();
-      }
-      final words = upgrade ? upgradeText : text;
-      return withSemanticsId(
-        upgrade ? 'status:waiting-upgrade' : 'status:waiting-others',
-        PanelNote(
-          key: Key(upgrade ? 'waiting-upgrade' : 'waiting-others'),
-          icon: DsIcons.hourglass,
-          text: words,
-          tooltip: upgrade ? _upgradeTip : _tip,
-        ),
-      );
-    }
     if (upgrade) {
       return const Flexible(
         child: Padding(
@@ -1165,70 +957,20 @@ class WaitingNotice extends ConsumerWidget {
   }
 }
 
-/// A line about what the program does now, over the foot of the side panel: an
-/// icon and the words in full, on as many lines as they take.
-class PanelNote extends StatelessWidget {
-  const PanelNote({
-    super.key,
-    required this.icon,
-    required this.text,
-    this.tooltip,
-  });
-
-  final IconData icon;
-  final String text;
-  final String? tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = DsColors.of(context);
-    return Tooltip(
-      message: tooltip ?? '',
-      child: Container(
-        padding: const EdgeInsets.all(DsSpace.lg),
-        color: colors.navField,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: DsSize.iconMd, color: colors.navForeground),
-            const SizedBox(width: DsSpace.md),
-            Expanded(
-              child: Text(
-                text,
-                style: DsText.caption(context)
-                    .copyWith(color: colors.navForeground),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The dot of the link with the server: the result of the last poll
-/// (`changes.since`).
+/// The dot that says the server does not answer, by the last poll
+/// (`changes.since`). A connection that is there says nothing.
 class LiveStatusIndicator extends ConsumerWidget {
   const LiveStatusIndicator({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(liveStatusProvider).value ?? LiveStatus.connecting;
+    if (status != LiveStatus.disconnected) return const SizedBox.shrink();
     return StatusDot(
       key: const Key('live-status'),
-      tone: switch (status) {
-        LiveStatus.connected => StatusTone.success,
-        LiveStatus.connecting => StatusTone.pending,
-        LiveStatus.disconnected => StatusTone.error,
-      },
+      tone: StatusTone.error,
       tooltip: status.label,
-      // The bar and the panel are ink in most themes: a connection that is there
-      // stays quiet, a lost one is as light as the text.
-      color: switch (status) {
-        LiveStatus.connected ||
-        LiveStatus.connecting => DsColors.of(context).navDivider,
-        LiveStatus.disconnected => DsColors.of(context).navForeground,
-      },
+      color: Theme.of(context).colorScheme.error,
     );
   }
 }

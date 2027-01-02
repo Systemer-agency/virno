@@ -42,7 +42,11 @@ final helperDock = ShellDock(
 final helperContributions = <Contribution>[
   shellDock.add(helperDock),
   shellTopBarAction.add(
-    TopBarAction.openDock(helperDock, icon: DsIcons.question),
+    TopBarAction.openDock(
+      helperDock,
+      icon: DsIcons.question,
+      onPage: (ref) => !ref.watch(helperHabitsProvider.select((h) => h.hidden)),
+    ),
   ),
   shellCorner.add(
     ShellCorner(

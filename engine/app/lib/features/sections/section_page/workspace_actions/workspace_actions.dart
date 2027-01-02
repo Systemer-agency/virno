@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/models/document_picture.dart';
 import '../../../../core/models/sections.dart';
 import '../../../../core/models/target.dart';
 import '../../../../core/ui/actions/action_menu/action_menu.dart';
@@ -20,6 +21,26 @@ IconData workspaceActionIcon(Target target) => switch (target) {
   ProcessorTarget() => DsIcons.run,
   CatalogTarget() => DsIcons.book,
   _ => DsIcons.open,
+};
+
+/// The picture of a «Створити» action: of the document it makes, of the list or
+/// the reports it opens; `null` where its icon says it.
+GlassIconData? workspaceActionPicture(Target target) => switch (target) {
+  NewDocumentTarget(:final type) => documentPicture(type),
+  ReportTarget() => GlassIcons.reports,
+  CatalogTarget(:final type) => _catalogs[type],
+  _ => null,
+};
+
+final _catalogs = <String, GlassIconData>{
+  'organization': GlassIcons.company,
+  'counterparty': GlassIcons.company,
+  'bank': GlassIcons.bank,
+  'employee': GlassIcons.people,
+  'person': GlassIcons.people,
+  'item': GlassIcons.item,
+  'warehouse': GlassIcons.stock,
+  'currency': GlassIcons.currency,
 };
 
 /// What the block of [actions] does, as its title says: «Створити», or
@@ -231,6 +252,7 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
     label: a.label,
     hint: a.hint,
     icon: workspaceActionIcon(a.target),
+    picture: workspaceActionPicture(a.target),
     primary: i == 0,
     shortcut: _keyOf(i),
     focusNode: _focus.node(i),

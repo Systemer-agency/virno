@@ -171,10 +171,10 @@ final class ShellActionContext {
 ///
 /// [TopBarAction.openDock] is the usual action for a dock: its button opens or
 /// closes the dock, the tooltip is the dock name with its key, and the face is
-/// the dock's [ShellMark] if it has one. **A dock button is always on the bar**
-/// (on a phone, a tablet and a desktop, never in the `⋮` menu: the assistant
-/// button is always visible); over a dialog the shell draws it in the same
-/// place, above the barrier. A standalone action is an item of `⋮` on a phone,
+/// the dock's [ShellMark] if it has one. **A dock always has a button in sight**:
+/// its own on the page ([onPage]), or this one on the bar (on a phone, a tablet
+/// and a desktop, never in the `⋮` menu); over a dialog the shell draws it on
+/// the bar, above the barrier. A standalone action is an item of `⋮` on a phone,
 /// where the bar has no room for it.
 final class TopBarAction {
   const TopBarAction({
@@ -183,14 +183,18 @@ final class TopBarAction {
     required this._tooltip,
     required ShellAction this.onPressed,
     this.activator,
-  }) : dock = null;
+  }) : dock = null,
+       onPage = null;
 
   /// Opens or closes [dock]. Its key is the dock key, which is bound only once.
-  const TopBarAction.openDock(ShellDock this.dock, {required this.icon})
-    : _id = null,
-      _tooltip = null,
-      onPressed = null,
-      activator = null;
+  const TopBarAction.openDock(
+    ShellDock this.dock, {
+    required this.icon,
+    this.onPage,
+  }) : _id = null,
+       _tooltip = null,
+       onPressed = null,
+       activator = null;
 
   final String? _id;
   final String? _tooltip;
@@ -205,6 +209,13 @@ final class TopBarAction {
 
   /// The dock this action opens ([TopBarAction.openDock]).
   final ShellDock? dock;
+
+  /// Whether the dock has a button of its own on the page now
+  /// (`shell.corner`); `null` if it never has.
+  final bool Function(WidgetRef ref)? onPage;
+
+  /// The bar then keeps only the button over the dialogs.
+  bool hasOwnButton(WidgetRef ref) => onPage?.call(ref) ?? false;
 
   /// Unique among actions: `[a-z][a-z0-9_]*`. The button's key is
   /// `top-bar-<id>`; the key of the `⋮` item on a phone is

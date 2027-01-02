@@ -80,11 +80,14 @@ class SplitButton extends StatelessWidget {
     final radius = Radius.circular(DsShape.of(context).radiusControl);
     final mainEnabled = !busy && onPressed != null;
     final arrowEnabled = !busy && menuEnabled;
-    final side = BorderSide(
-      color: mainEnabled || arrowEnabled
-          ? scheme.onSurface
-          : scheme.outlineVariant,
-    );
+    final outlined = DsShape.of(context).outlined;
+    final side = !outlined
+        ? null
+        : BorderSide(
+            color: mainEnabled || arrowEnabled
+                ? scheme.onSurface
+                : scheme.outlineVariant,
+          );
     Widget tip(String? message, Widget child) =>
         message == null ? child : Tooltip(message: message, child: child);
     final mainShape = RoundedRectangleBorder(
@@ -189,8 +192,8 @@ class SplitButton extends StatelessWidget {
     );
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: filled
-          // A hairline of the surface between the two filled parts.
+      children: filled || !outlined
+          // A hairline of the ground between the two parts.
           ? [main, const SizedBox(width: _seam), menu]
           // The arrow shares the border with the main part.
           : [

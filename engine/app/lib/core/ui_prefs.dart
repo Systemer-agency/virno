@@ -142,7 +142,7 @@ class InterfacePrefs {
     this.showTechCodes = false,
     this.notifyOthers = true,
     this.stayAfterPost = false,
-    this.navCollapsed = true,
+    this.navCollapsed = false,
   });
 
   /// Shows the sections the organization does not use (greyed out).
@@ -161,9 +161,8 @@ class InterfacePrefs {
   /// of «⋮».
   final bool stayAfterPost;
 
-  /// The side panel of a wide window is not pinned: it stands as the strip of
-  /// icons, and «☰» opens it over the page. So it starts; a user who pins the
-  /// whole panel keeps it.
+  /// The side menu of a wide window is folded to its pictures. It starts with the
+  /// names of the sections; who folds it finds it folded next time.
   final bool navCollapsed;
 
   InterfacePrefs copyWith({
@@ -201,7 +200,7 @@ class InterfacePrefsNotifier extends Notifier<InterfacePrefs> {
       showTechCodes: store.getString(_codesKey) == 'true',
       notifyOthers: store.getString(_notifyKey) != 'false',
       stayAfterPost: store.getString(_stayKey) == 'true',
-      navCollapsed: store.getString(_navKey) != 'false',
+      navCollapsed: store.getString(_navKey) == 'true',
     );
   }
 

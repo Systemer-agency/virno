@@ -89,25 +89,30 @@ List<DashboardTask> dashboardTasks(SectionSignals signals) {
 /// It calls the books checked only when every signal has been counted.
 @immutable
 class TasksSentence {
-  const TasksSentence._(this.text, this.rest, {this.checked = false});
+  const TasksSentence._(
+    this.text, {
+    this.rest,
+    this.count,
+    this.checked = false,
+  });
 
   factory TasksSentence.of(List<DashboardTask> tasks, {required int failed}) {
     if (tasks.isEmpty) {
       return failed > 0
           ? const TasksSentence._(
               'Не все вдалося перевірити.',
-              'Серед перевіреного нагальних справ немає',
+              rest: 'Серед перевіреного нагальних справ немає',
             )
           : const TasksSentence._(
               'Нагальних справ немає.',
-              'Перевірено все, до чого у вас є доступ',
+              rest: 'Перевірено все, до чого у вас є доступ',
               checked: true,
             );
     }
     final overdue = tasks.where((t) => t.state == TaskState.overdue).length;
     return TasksSentence._(
       'Найперше: ${lowerFirst(tasks.first.title)}.',
-      [
+      count: [
         'Усього справ: ${tasks.length}',
         if (overdue > 0) 'прострочено: $overdue',
       ].join(', '),
@@ -116,8 +121,11 @@ class TasksSentence {
 
   final String text;
 
-  /// The line under it.
-  final String rest;
+  /// The line under it, when no task waits.
+  final String? rest;
+
+  /// How many tasks wait, and how many of them are late.
+  final String? count;
 
   /// Everything was checked and nothing waits: the check mark may stand here.
   final bool checked;

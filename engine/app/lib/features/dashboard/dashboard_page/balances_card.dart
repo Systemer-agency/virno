@@ -31,7 +31,7 @@ class DashboardBalancesCard extends ConsumerStatefulWidget {
 
 class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
   /// The height kept for the tiles while the figures load.
-  static const double _tileHeight = 132;
+  static const double _tileHeight = 226;
 
   /// The width from which the three figures stand side by side.
   static const double _rowFrom = 760;
@@ -91,7 +91,7 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: SectionTitle(
-                'Ключові залишки на ${Fmt.date(dashKey.period.toIso)}',
+                'Ключові залишки на ${Fmt.date(dashKey.period.toIso)}, грн',
               ),
             ),
           ),
@@ -101,30 +101,33 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
           minHeight: _tileHeight,
           onRetry: () => ref.invalidate(keyBalancesProvider(dashKey)),
           data: (b) {
-            final tiles = [
+            List<Widget> tiles({required bool fill}) => [
               _BalanceTile(
                 key: const Key('balance-money'),
                 title: 'Грошові кошти',
-                icon: DsIcons.wallet,
-                main: true,
+                section: DsSectionKind.bank,
+                picture: GlassIcons.docCash,
+                fill: fill,
                 amount: b.money,
                 lines: [
-                  _BalanceLine(
-                    _label('Каса', KeyAccounts.cash),
-                    b[KeyAccounts.cash]?.debit,
-                    () => _drill(context, KeyAccounts.cash),
-                  ),
                   _BalanceLine(
                     _label('Рахунки в банках', KeyAccounts.bank),
                     b[KeyAccounts.bank]?.debit,
                     () => _drill(context, KeyAccounts.bank),
+                  ),
+                  _BalanceLine(
+                    _label('Каса', KeyAccounts.cash),
+                    b[KeyAccounts.cash]?.debit,
+                    () => _drill(context, KeyAccounts.cash),
                   ),
                 ],
               ),
               _BalanceTile(
                 key: const Key('balance-receivables'),
                 title: _label('Заборгованість покупців', KeyAccounts.customers),
-                icon: DsIcons.tag,
+                section: DsSectionKind.sales,
+                picture: GlassIcons.sales,
+                fill: fill,
                 amount: b[KeyAccounts.customers]?.debit,
                 onTap: () => _drill(
                   context,
@@ -149,7 +152,9 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
                   'Заборгованість постачальникам',
                   KeyAccounts.suppliers,
                 ),
-                icon: DsIcons.basket,
+                section: DsSectionKind.purchases,
+                picture: GlassIcons.purchases,
+                fill: fill,
                 amount: b[KeyAccounts.suppliers]?.credit,
                 onTap: () => _drill(
                   context,
@@ -175,14 +180,16 @@ class _DashboardBalancesCardState extends ConsumerState<DashboardBalancesCard> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: DsPage.gap,
-                    children: tiles,
+                    children: tiles(fill: false),
                   );
                 }
                 return IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: DsPage.gap,
-                    children: [for (final t in tiles) Expanded(child: t)],
+                    children: [
+                      for (final t in tiles(fill: true)) Expanded(child: t),
+                    ],
                   ),
                 );
               },
@@ -204,148 +211,142 @@ class _BalanceLine {
   final VoidCallback onTap;
 }
 
-/// A figure of the books as a tile: what it is, the amount in large figures, and
-/// under it the lines it is explained by, their amounts in one column. The money
-/// ([main]) is the tile of ink, the first thing the eye finds on the page.
+/// A figure of the books as a card in the colour of its section: what it is, the
+/// amount in large figures and, at the foot, the lines it is explained by, each a
+/// tile that opens its report.
 class _BalanceTile extends StatelessWidget {
   const _BalanceTile({
     super.key,
     required this.title,
-    required this.icon,
+    required this.section,
+    required this.picture,
     required this.amount,
     required this.lines,
-    this.main = false,
+    required this.fill,
     this.onTap,
   });
 
   final String title;
-  final IconData icon;
+  final DsSectionKind section;
+  final GlassIconData picture;
 
   /// A decimal from the server; `null` if not given.
   final String? amount;
   final List<_BalanceLine> lines;
-  final bool main;
+
+  /// Whether the card takes the height of its row, its lines at the foot.
+  final bool fill;
   final VoidCallback? onTap;
 
-  static const _sides = EdgeInsets.symmetric(horizontal: DsSpace.xl);
+  static const double _picture = 56;
+
+  /// The room in the card, and the part of it that belongs to the head, so that
+  /// the light of a pressed head has corners of its own.
+  static const double _room = TitledCard.inset;
+  static const double _head = DsSpace.lg;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DsBandCard(
+    section: section,
+    child: Builder(builder: _content),
+  );
+
+  Widget _content(BuildContext context) {
     final value = amount;
-    final scheme = Theme.of(context).colorScheme;
-    final colors = DsColors.of(context);
-    // The tile of ink takes the colours of the button of ink, in every theme.
-    final ink = main ? scheme.onPrimary : scheme.onSurface;
-    final quiet = main ? ink : scheme.onSurfaceVariant;
-    final figure = Text(
-      value == null ? '—' : '${Fmt.amount(value)} грн',
-      key: const Key('balance-amount'),
-      maxLines: 1,
-      style: (main ? DsText.display(context) : DsText.headline(context))
-          .copyWith(color: ink, fontFeatures: DsFont.tabularFigures),
-    );
+    final radius = DsShape.of(context).radiusControl;
     Widget head = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        DsSpace.xl,
-        DsSpace.lg,
-        DsSpace.xl,
-        DsSpace.sm,
-      ),
-      child: Column(
+      padding: const EdgeInsets.all(_head),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              DuoIcon(
-                icon,
-                size: DsSize.iconTitle,
-                color: ink,
-                light: main ? _light(scheme, colors) : null,
-              ),
-              const SizedBox(width: DsSpace.md),
-              Expanded(
-                child: Text(
-                  title,
-                  style: DsText.strong(context).copyWith(color: ink),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: DsText.strong(context)),
+                const SizedBox(height: DsSpace.xs),
+                // The figures of a row of cards stand on one line.
+                SizedBox(
+                  height: _figureHeight(context),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      value == null ? '—' : Fmt.amount(value),
+                      key: const Key('balance-amount'),
+                      maxLines: 1,
+                      style: DsText.display(context),
+                    ),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: DsSpace.xs),
-          // The figures of a row of tiles stand on one line.
-          SizedBox(
-            height: _figureHeight(context),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: figure,
+              ],
             ),
           ),
+          const SizedBox(width: DsSpace.md),
+          GlassIcon(picture, size: _picture),
         ],
       ),
     );
     if (onTap case final open?) {
       head = Tooltip(
         message: 'Розшифрувати в оборотно-сальдовій відомості',
-        child: InkCell(onTap: open, color: ink, child: head),
+        child: InkCell(onTap: open, radius: radius, child: head),
       );
     }
-    return DsCard(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      color: main ? scheme.primary : null,
-      shape: main
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(
-                DsShape.of(context).radiusCard,
-              ),
-            )
-          : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          head,
-          for (final l in lines)
-            InkCell(
-              onTap: l.onTap,
-              color: ink,
-              child: Padding(
-                padding: _sides.add(
-                  const EdgeInsets.symmetric(vertical: DsSpace.xs),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l.label,
-                        style: DsText.muted(context).copyWith(color: quiet),
-                      ),
-                    ),
-                    Text(
-                      l.amount == null ? '—' : Fmt.amount(l.amount),
-                      style: DsText.body(context).tabular.copyWith(
-                        color: ink,
-                        decoration: TextDecoration.underline,
-                        decorationColor: main ? ink : scheme.outline,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          const SizedBox(height: DsSpace.md),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(padding: const EdgeInsets.all(_room - _head), child: head),
+        if (fill) const Spacer(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(_room, DsSpace.xs, _room, _room),
+          child: Column(
+            spacing: DsSpace.sm,
+            children: [
+              for (final l in lines) _line(context, l, radius: radius),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
-  /// The light of an icon on the tile of ink: that of the panel where the tile is
-  /// dark, that of a sheet where it is light (the dark theme).
-  static Color _light(ColorScheme scheme, DsColors colors) =>
-      ThemeData.estimateBrightnessForColor(scheme.primary) == Brightness.dark
-      ? colors.navIconLight
-      : DsColors.virno.iconLight;
+  Widget _line(
+    BuildContext context,
+    _BalanceLine line, {
+    required double radius,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.secondaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: DsShape.of(context).tileSide(scheme),
+      ),
+      child: InkCell(
+        onTap: line.onTap,
+        radius: radius,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: DsSize.barTile),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+            child: Row(
+              spacing: DsSpace.md,
+              children: [
+                Expanded(child: Text(line.label, style: DsText.body(context))),
+                Text(
+                  line.amount == null ? '—' : Fmt.amount(line.amount),
+                  style: DsText.strong(context).tabular,
+                ),
+                const Icon(DsIcons.chevronRight, size: DsSize.iconSm),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   static double _figureHeight(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(DsFontSize.display) * 1.25;

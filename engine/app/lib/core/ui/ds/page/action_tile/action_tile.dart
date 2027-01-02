@@ -4,6 +4,7 @@ import '../../../input_mode/input_mode.dart';
 import '../../buttons/key_cap/key_cap.dart';
 import '../../icons/ds_icons.dart';
 import '../../icons/duo_icon/duo_icon.dart';
+import '../../icons/glass_icon/glass_icon.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_colors.dart';
 import '../../tokens/ds_shape.dart';
@@ -33,6 +34,7 @@ class ActionTile extends StatelessWidget {
     this.hint,
     this.shortcut,
     this.icon = DsIcons.docAdd,
+    this.picture,
     this.primary = false,
     this.showIcon = true,
     this.lines = DsWorkspace.actionGridLines,
@@ -56,6 +58,7 @@ class ActionTile extends StatelessWidget {
        hint = null,
        shortcut = null,
        icon = DsIcons.chevronDown,
+       picture = null,
        primary = false,
        showIcon = false,
        lines = DsWorkspace.actionGridLines,
@@ -76,6 +79,12 @@ class ActionTile extends StatelessWidget {
   /// The key of the button as the user reads it («1»); `null` for none.
   final String? shortcut;
   final IconData icon;
+
+  /// The picture of what it creates, in place of [icon].
+  final GlassIconData? picture;
+
+  /// The side of the box of the [picture] or the [icon].
+  static const double pictureSize = 32;
 
   /// The main action of the area: the block of ink.
   final bool primary;
@@ -106,7 +115,7 @@ class ActionTile extends StatelessWidget {
   }) {
     final cap = key == null ? 0.0 : KeyCap.widthOf(context, key);
     return DsSpace.lg +
-        (hasIcon ? DsSize.iconTitle + DsSpace.md : 0) +
+        (hasIcon ? pictureSize + DsSpace.md : 0) +
         (key != null ? DsSpace.md + cap : DsSpace.sm) +
         DsSpace.sm;
   }
@@ -147,11 +156,19 @@ class ActionTile extends StatelessWidget {
     final content = Row(
       children: [
         if (showIcon) ...[
-          DuoIcon(
-            icon,
-            size: DsSize.iconTitle,
-            color: foreground,
-            light: primary ? DsColors.of(context).navIconLight : null,
+          SizedBox.square(
+            dimension: pictureSize,
+            child: Center(
+              child: switch (picture) {
+                final picture? => GlassIcon(picture, size: pictureSize),
+                null => DuoIcon(
+                  icon,
+                  size: DsSize.iconLg,
+                  color: foreground,
+                  light: primary ? DsColors.of(context).navIconLight : null,
+                ),
+              },
+            ),
           ),
           const SizedBox(width: DsSpace.md),
         ],
