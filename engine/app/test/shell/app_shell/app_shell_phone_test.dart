@@ -182,7 +182,7 @@ void main() {
     // «Оновити» and «Створити (Ins)» may wrap once here.
     expect(frame.actionLines, lessThanOrEqualTo(2));
     expect(frame.moreActions, isShown);
-    expect(app.journal.createButton.label, 'Створити (Ins)');
+    expect(app.journal.createButton.label, 'Створити');
     final menu = await frame.openMoreActions();
     expect(menu.labels, contains('Провести (Ctrl+Enter)'));
     await menu.keys.escape();

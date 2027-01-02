@@ -605,6 +605,9 @@ pub fn document_states(ctx: &ReadCtx<'_>, doc: &Document) -> Result<FieldStates>
         (None, Some(l)) => Some((l, ReadOnlyCause::PeriodLocked)),
         (None, None) => None,
     };
+    // A form locked as a whole says why once, above the fields: the rules of the documents entered
+    // on each other would repeat a reason under the fields, or explain what may be entered.
+    let open = whole.is_none();
     if let Some((reason, cause)) = whole {
         whole_form_read_only(
             meta.standard_fields.iter().chain(&meta.fields),
@@ -614,12 +617,14 @@ pub fn document_states(ctx: &ReadCtx<'_>, doc: &Document) -> Result<FieldStates>
             &mut out,
         );
     }
-    // The side of a document that describes the operation of its base.
-    crate::platform::meta::base_side::states(ctx, meta, doc, &mut out)?;
-    // The mirror rule: a base whose side is relied on by posted documents entered on it.
-    crate::platform::meta::base_side::reverse_states(ctx, meta, doc, &mut out)?;
-    // The date of a document that consumes its base: not before it.
-    crate::platform::meta::base_date::states(ctx, meta, doc, &mut out)?;
+    if open {
+        // The side of a document that describes the operation of its base.
+        crate::platform::meta::base_side::states(ctx, meta, doc, &mut out)?;
+        // The mirror rule: a base whose side is relied on by posted documents entered on it.
+        crate::platform::meta::base_side::reverse_states(ctx, meta, doc, &mut out)?;
+        // The date of a document that consumes its base: not before it.
+        crate::platform::meta::base_date::states(ctx, meta, doc, &mut out)?;
+    }
     if let Ok(ty) = app.document_type(&doc.doc_type) {
         for (p, state) in crate::document::hooks::view(ctx, ty, doc)? {
             put(&mut out, p, state);

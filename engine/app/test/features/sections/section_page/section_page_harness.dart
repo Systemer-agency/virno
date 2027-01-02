@@ -142,9 +142,6 @@ class SectionPageHarness extends Harness {
     if (index.exists) index.rect,
   ];
 
-  /// The key legend under «Нещодавні».
-  WidgetHarness get legend => byKey(WidgetHarness.kind, const Key('ws-legend'));
-
   /// «Спершу створіть організацію».
   EmptyStateHarness get noOrganization =>
       byKey(EmptyStateHarness.kind, const Key('ws-no-org'));

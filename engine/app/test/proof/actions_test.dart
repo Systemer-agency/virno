@@ -134,7 +134,7 @@ void main() {
     final form = app.documentForm;
     final button = form.command(rateAll);
     expect(button.isEnabled, isTrue);
-    expect(button.tooltip, _hint);
+    expect(button.tooltip, 'Оцінити всі зразки (Alt+F). $_hint');
     expect(form.field('verdict').text, 'Добре');
 
     await button.tap();

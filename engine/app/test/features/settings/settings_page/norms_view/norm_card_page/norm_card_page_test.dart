@@ -152,22 +152,27 @@ void main() {
       final (app, card) = await _card(tester, _wage);
       await card.version('01.01.2026', layer: 'Ваша').select();
       expect(card.actions.labels, [
-        'Нова версія (Ins)',
-        'Нова версія на основі обраної (F2)',
-        'Вилучити свою (Del)',
+        'Нова версія',
+        'Нова версія на основі обраної',
+        'Інші дії',
       ]);
+      expect(card.actions.action('create').tooltip, contains('(Ins)'));
+      expect(card.actions.action('open').tooltip, contains('(F2)'));
+      final menu = await card.moreActions.open();
+      expect(menu.labelOf('withdraw'), 'Вилучити свою (Del)');
+      await card.keys.escape();
       await card.version('01.01.2026', layer: 'Вбудована').select();
       expect(card.actions.labels, [
-        'Нова версія (Ins)',
-        'Нова версія на основі обраної (F2)',
+        'Нова версія',
+        'Нова версія на основі обраної',
         'Прийняти вбудовану',
       ]);
       await card.version('01.01.2025').select();
       expect(card.actions.labels, [
-        'Нова версія (Ins)',
-        'Нова версія на основі обраної (F2)',
+        'Нова версія',
+        'Нова версія на основі обраної',
       ]);
-      expect(app.screen, hidesText('Вилучити свою (Del)'));
+      expect(app.screen, hidesText('Вилучити свою'));
     });
 
     testWidgets('without the right the actions stay with the reason of the '
@@ -192,8 +197,10 @@ void main() {
       final app = await pumpApp(tester, rpc, location: AppRoutes.norms);
       final card = await app.harness(NormsViewHarness.kind).openCard(_wage);
       await card.version('01.01.2026', layer: 'Ваша').select();
-      expect(card.actions.canRun('withdraw'), isFalse);
-      expect(card.actions.reasonOf('withdraw'), noSetupReason);
+      final menu = await card.moreActions.open();
+      expect(menu.canRun('withdraw'), isFalse);
+      expect(menu.reasonOf('withdraw'), noSetupReason);
+      await card.keys.escape();
       expect(card.actions.canRun('create'), isFalse);
       await card.keys.deleteRow();
       expect(app.screen, showsText(noSetupReason));

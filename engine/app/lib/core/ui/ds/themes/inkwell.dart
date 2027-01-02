@@ -95,6 +95,7 @@ abstract final class InkwellTheme {
     fieldRequiredEmpty: Color(0xFF8A5A00),
     fieldHint: Color(0xFF4A524A),
     focusRing: _ink,
+    rowSelection: Color(0xFFFFE58A),
     coveredVeil: Color(0x66000000),
     overlay: _white,
     tooltip: _ink,

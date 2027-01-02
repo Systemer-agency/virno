@@ -51,7 +51,7 @@ const _readyBar = [
   'XLSX',
   'PDF',
   'Усі друковані форми',
-  'Сформувати (Ctrl+Enter)',
+  'Сформувати',
 ];
 
 /// The fake server of the reports, without saved variants.

@@ -27,9 +27,6 @@ class SectionBarHarness extends Harness {
   ButtonHarness favourite(String code) =>
       byKey(ButtonHarness.kind, Key('ws-fav-$code'));
 
-  /// The line that tells how a report gets into the row.
-  WidgetHarness get hint => byKey(WidgetHarness.kind, const Key('ws-fav-hint'));
-
   /// The card with the index, over the page.
   WidgetHarness get contents =>
       byKey(WidgetHarness.kind, const Key('ws-contents'));

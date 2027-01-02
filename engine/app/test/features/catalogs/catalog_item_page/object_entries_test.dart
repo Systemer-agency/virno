@@ -482,11 +482,10 @@ void main() {
         rpc,
         window: WindowSize.phone,
       );
-      // The menu has its own identifier, not that of the card's «⋮», which the
-      // card does not have here: «Записати» is in the menu of «Записати і
-      // закрити ▾», and the one action left to fold stays a button.
+      // The menu has its own identifier, not that of the card's «⋮», which
+      // holds «Позначити на вилучення», a red command.
       expect(app.screen.hasId('action:object-entries-menu'), isTrue);
-      expect(app.screen.hasId('action:more-actions'), isFalse);
+      expect(app.screen.hasId('action:more-actions'), isTrue);
       var menu = await panel.openPhoneMenu();
       expect(menu.labels, [
         'Відкрити у звітах',

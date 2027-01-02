@@ -227,7 +227,8 @@ void main() {
     // A long press with a finger selects, and «Скинути…» names that database.
     await list.holdRow(ownBase);
     expect(list, isShown);
-    final reset = await list.reset();
+    await (await list.moreCommands.touchOpen()).touchEntry('reset');
+    final reset = app.screen.first(ResetBaseDialogHarness.kind);
     expect(reset, showsText('Скинути базу «Моя тестова ТОВ»?'));
     await reset.dismiss();
     // A finger tap chooses the database, like «Увійти».
@@ -293,8 +294,10 @@ void main() {
   }
 
   for (final window in [WindowSize.tablet, const Size(1280, 700)]) {
-    testWidgets('${window.width.toInt()}×${window.height.toInt()}: every '
-        'command under the list is a button, no «⋮»', (tester) async {
+    testWidgets('${window.width.toInt()}×${window.height.toInt()}: the '
+        'commands under the list are buttons, the red ones are in «⋮»', (
+      tester,
+    ) async {
       final app = await pumpApp(
         tester,
         serverRpc(),
@@ -302,9 +305,12 @@ void main() {
         window: window,
         store: remembering(demoBase),
       );
-      final line = bases(app).actionLine;
-      expect(line.actionIds, ['choose', 'create', 'reset', 'markDeletion']);
-      expect(line.menus, 0);
+      final list = bases(app);
+      final line = list.actionLine;
+      expect(line.actionIds, ['choose', 'create']);
+      expect(line.menus, 1);
+      final menu = await list.moreCommands.open();
+      expect(menu.ids, ['reset', 'markDeletion']);
     });
   }
 
@@ -742,9 +748,12 @@ void main() {
         'сервера: змінною оточення OBLIK_SERVER_ADMIN_PASSWORD або командою '
         '«ledgerd server set-admin-password» на машині сервера';
     expect(list.serverAdminBar, showsText(reason));
-    for (final b in [list.newButton, list.resetButton, list.deleteButton]) {
-      expect(b.isEnabled, isFalse);
-      expect(b.tooltip, contains(reason));
+    expect(list.newButton.isEnabled, isFalse);
+    expect(list.newButton.tooltip, contains(reason));
+    for (final id in ['reset', 'markDeletion']) {
+      final command = await list.command(id);
+      expect(command.enabled, isFalse);
+      expect(command.reason, contains(reason));
     }
     expect(list.serverJournalButton.isEnabled, isFalse);
     expect(list.serverAdminEnterButton.isEnabled, isFalse);
@@ -1094,7 +1103,7 @@ void typedIntoDialogTests() {
       );
       final list = bases(app);
       await list.select(ownBase);
-      await list.resetButton.tapWithoutSettle();
+      await (await list.moreCommands.open()).chooseWithoutSettle('reset');
       await list.keys.typeAsTheBrowserAtOnce('abc12345');
       final reset = app.screen.first(ResetBaseDialogHarness.kind);
       expect(reset.nameField.text, 'abc12345');

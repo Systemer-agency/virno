@@ -107,7 +107,7 @@ void main() {
     expect(bar.actionIds, ['create']);
     final frame = screen.first(PageFrameHarness.kind);
     expect(frame.actionLines, 1);
-    expect(frame.actionLabels, ['Оновити', 'Створити (Ins)', 'Інші дії']);
+    expect(frame.actionLabels, ['Оновити', 'Створити', 'Інші дії']);
     expect(screen.first(ActionHostHarness.kind).keyedWithoutTarget, isEmpty);
 
     await frame.openMoreActions();
@@ -147,11 +147,11 @@ void main() {
       ], reason: '$size');
       final frame = screen.first(PageFrameHarness.kind);
       expect(frame.actionLabels, [
-        'Провести (Ctrl+Enter)',
+        'Провести',
         'Скасувати проведення',
         'Оновити',
         'Заповнити',
-        'Створити (Ins)',
+        'Створити',
         'Інші дії',
       ], reason: '$size');
       await frame.openMoreActions();
@@ -174,7 +174,7 @@ void main() {
     final frame = screen.first(PageFrameHarness.kind);
     // The menu goes after the main buttons of the first set of folding buttons,
     // and that set has no main buttons here.
-    expect(frame.actionLabels, ['Інші дії', 'Оновити', 'Створити (Ins)']);
+    expect(frame.actionLabels, ['Інші дії', 'Оновити', 'Створити']);
     await frame.touchMoreActions();
     final menu = frame.actionMenu;
     // «Відкрити» and «Скопіювати» have no button here and are not in this menu:

@@ -44,6 +44,7 @@ class ListBuilder<T> extends StatefulWidget {
     required this.columns,
     required this.rowKey,
     this.actions,
+    this.buttons,
     this.filters,
     this.onRetry,
     this.emptyText = 'Немає даних',
@@ -73,6 +74,11 @@ class ListBuilder<T> extends StatefulWidget {
   /// The list's actions for the selected row (`null` if the list is empty or
   /// not loaded yet).
   final List<AppAction> Function(T? selected)? actions;
+
+  /// The ids of the actions that are buttons over the rows; the others are
+  /// entries of «⋮» (and of the menu of a row). With `null` every action is a
+  /// button.
+  final List<String> Function(T? selected)? buttons;
 
   /// Widgets after the buttons: a check box, a filter, a search field.
   final Widget? filters;
@@ -231,11 +237,19 @@ class _ListBuilderState<T> extends State<ListBuilder<T>> {
                 runSpacing: DsSpace.md,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  // On a phone the rows are the page: the main button stays,
-                  // the others are in «⋮» (and in the menu of a row).
+                  // A destructive action is in «⋮». On a phone the rows are
+                  // the page: the main button stays, the others are in «⋮»
+                  // (and in the menu of a row).
                   if (actions.isNotEmpty)
-                    const ActionFold(child: ActionButtons()),
+                    ActionFold(
+                      child: ActionButtons(
+                        only: widget.buttons?.call(_selectedIn(rows)),
+                      ),
+                    ),
                   ?filters,
+                  // What has no button; the search stands before it.
+                  if (actions.isNotEmpty && widget.buttons != null)
+                    const ActionMoreButton(),
                 ],
               ),
             ),

@@ -247,6 +247,11 @@ class FieldEditor extends StatelessWidget {
 
   String get label => meta.required ? '${meta.label} *' : meta.label;
 
+  /// The name as the field shows it: without the mark of a required one in the
+  /// read view ([DsReadView]), where nothing is entered.
+  String labelIn(BuildContext context) =>
+      DsReadView.of(context) ? meta.label : label;
+
   /// Whether the field takes the focus by itself now: it is the [autofocus]
   /// field and the keyboard belongs to the pages (`PageKeyboard.isWithPages`).
   /// A form that a module opens while the user types in its panel waits: its
@@ -276,6 +281,8 @@ class FieldEditor extends StatelessWidget {
     // The server computes the value, so there is nothing to enter here: no
     // format hint and no picker. The hint says where the value comes from.
     final ro = readOnly || meta.readOnly || meta.computed;
+    // The read view has no input hints: neither under the field nor in it.
+    final reading = DsReadView.of(context);
     final editor = switch (meta.kind) {
       FieldKind.bool_ => _BoolEditor(editor: this, readOnly: ro),
       FieldKind.enum_ => _EnumEditor(editor: this, readOnly: ro),
@@ -299,9 +306,9 @@ class FieldEditor extends StatelessWidget {
       FieldKind.composite => DsCompositeField(
         meta: meta,
         value: value,
-        label: label,
+        label: labelIn(context),
         errorText: errorText,
-        helperText: stateHint,
+        helperText: reading ? null : stateHint,
         readOnly: ro,
         autofocus: autofocusNow(context),
         focusNode: focusNode,
@@ -348,7 +355,7 @@ class FieldEditor extends StatelessWidget {
     // password). A finger cannot hover: in the touch mode a field one types
     // into shows the hint by «ⓘ» ([_decoration]), because a long press there
     // selects the text, and the other fields show it on a long press.
-    final hint = meta.hint;
+    final hint = reading ? null : meta.hint;
     final touch = InputModeScope.of(context) == InputMode.touch;
     Widget field = hint == null || hint.isEmpty
         ? editor
@@ -621,7 +628,8 @@ InputDecoration _decoration(
   };
   // «ⓘ» of the touch mode: the whole hint, which the mouse reads by
   // hovering the field (FieldEditor.build).
-  final hint = e.meta.hint;
+  final reading = DsReadView.of(context);
+  final hint = reading ? null : e.meta.hint;
   final info =
       hint != null &&
           hint.isNotEmpty &&
@@ -631,10 +639,10 @@ InputDecoration _decoration(
   final trailing = [?suffix, ?info, ?explain];
   final decoration = DsFieldStyle.labelled(
     context,
-    e.labelAside ? null : e.label,
+    e.labelAside ? null : e.labelIn(context),
     InputDecoration(
-      helperText: e.stateHint,
-      hintText: e.meta.hint,
+      helperText: reading ? null : e.stateHint,
+      hintText: hint,
       errorText: error ?? e.errorText,
       suffixIcon: switch (trailing) {
         [] => null,

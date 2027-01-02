@@ -656,7 +656,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
               ? null
               : _recent(org, fill: wide);
           final recent = block == null ? null : _part(_tabRecent, block);
-          final footer = _legend(context);
           // A section without journals («Довідники», «Адміністрування») has
           // nothing to fill the page under the blocks, so the index takes the
           // full width under them, in as many columns as that width allows.
@@ -673,7 +672,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
               onRefresh: _pullRefresh,
               child: _MainColumn(
                 blocks: [...top, ...lower],
-                footer: footer,
                 below: TabOrder.part(
                   _tabIndex,
                   framed(index(columns: columns)),
@@ -702,18 +700,13 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
               beforeLeaving: () => _barKey.currentState?.close(navigates: true),
             ),
             child: wide
-                ? _MainColumn(
-                    blocks: [...top, ...lower],
-                    recent: recent,
-                    footer: footer,
-                  )
+                ? _MainColumn(blocks: [...top, ...lower], recent: recent)
                 // A tablet held upright: a finger pulls the page to refresh it.
                 : RefreshIndicator(
                     onRefresh: _pullRefresh,
                     child: _MainColumn(
                       blocks: [...top, ...lower],
                       recent: recent,
-                      footer: footer,
                       fill: false,
                     ),
                   ),
@@ -754,7 +747,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
   }) {
     final section = _section;
     final recent = org == null || !section.visible ? null : _recent(org);
-    final footer = _legend(context);
     SectionIndex index({SectionInfo? annex}) => SectionIndex(
       key: annex == null ? _indexKey : _annexIndexKey,
       section: annex ?? section,
@@ -809,10 +801,6 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
             // The cards have their natural height and no separate scrolling, so
             // a finger on them scrolls the page (RecentBlock).
             _part(_tabRecent, recent),
-            const SizedBox(height: DsWorkspace.blockGap),
-          ],
-          if (footer is! SizedBox) ...[
-            footer,
             const SizedBox(height: DsWorkspace.blockGap),
           ],
           _part(_tabIndex, index()),
@@ -977,45 +965,16 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
       onAll: _openAll,
     );
   }
-
-  Widget _legend(BuildContext context) {
-    final verb = workspaceActionsVerb(_actions).toLowerCase();
-    final text = AppCommands.byInput(
-      context,
-      keys: [
-        if (_actions.isNotEmpty)
-          _actions.length == 1
-              ? '1 — $verb'
-              : '1–${_actions.length.clamp(1, workspaceActionKeys)} — $verb',
-        // A user who may create nothing here (Ins says why) is not offered it.
-        if (_section.items.any(
-          (i) => i.kind == MenuItemKind.document && i.create,
-        ))
-          '${AppCommands.createKey} — створити документ',
-        'Tab — між блоками',
-        'набір тексту — пошук',
-        'Enter — відкрити',
-      ].join(' · '),
-      touch: '',
-    );
-    if (text.isEmpty) return const SizedBox.shrink();
-    return Text(
-      text,
-      key: const Key('ws-legend'),
-      style: DsText.captionMuted(context),
-    );
-  }
 }
 
 /// The workplace's main column: the blocks, «Нещодавні» filling the remaining
 /// height (at least [DsWorkspace.recentMinHeight]: in a lower window the column
-/// scrolls) or, without [fill], as high as their rows, and the key legend;
-/// without «Нещодавні», the index below.
+/// scrolls) or, without [fill], as high as their rows; without «Нещодавні», the
+/// index below.
 class _MainColumn extends StatelessWidget {
   const _MainColumn({
     required this.blocks,
     this.recent,
-    this.footer,
     this.below,
     this.annex,
     this.fill = true,
@@ -1023,7 +982,6 @@ class _MainColumn extends StatelessWidget {
 
   final List<Widget> blocks;
   final Widget? recent;
-  final Widget? footer;
 
   /// The index under the blocks of a section without «Нещодавні».
   final Widget? below;
@@ -1037,7 +995,6 @@ class _MainColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recent = this.recent;
-    final footer = this.footer;
     final below = this.below;
     final annex = this.annex;
     const sides = EdgeInsets.symmetric(horizontal: DsPage.gutter);
@@ -1069,18 +1026,7 @@ class _MainColumn extends StatelessWidget {
               DsPage.gutter,
               DsPage.gutter,
             ),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  recent,
-                  if (footer != null) ...[
-                    const SizedBox(height: DsSpace.md),
-                    footer,
-                  ],
-                ],
-              ),
-            ),
+            sliver: SliverToBoxAdapter(child: recent),
           )
         else if (recent != null)
           SliverLayoutBuilder(
@@ -1106,17 +1052,10 @@ class _MainColumn extends StatelessWidget {
                 sliver: SliverToBoxAdapter(
                   child: SizedBox(
                     height: height,
+                    // As high as its rows, not stretched to the window.
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // As high as its rows: the legend right under a
-                        // short table, not at the bottom of the window.
-                        Flexible(child: recent),
-                        if (footer != null) ...[
-                          const SizedBox(height: DsSpace.md),
-                          footer,
-                        ],
-                      ],
+                      children: [Flexible(child: recent)],
                     ),
                   ),
                 ),
@@ -1139,10 +1078,6 @@ class _MainColumn extends StatelessWidget {
                   if (annex != null) ...[
                     const SizedBox(height: DsWorkspace.blockGap),
                     annex,
-                  ],
-                  if (footer != null) ...[
-                    if (below != null) const SizedBox(height: DsSpace.md),
-                    footer,
                   ],
                 ],
               ),

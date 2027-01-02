@@ -79,7 +79,7 @@ void main() {
     final journal = app.journal;
     expect(journal.first(ActionHostHarness.kind).keyedWithoutTarget, isEmpty);
     final menu = await journal.moreActions.open();
-    expect(menu.ids, ['open', 'copy', 'markDeletion']);
+    expect(menu.ids, ['open', 'copy', 'markDeletion', 'unpost']);
     expect(menu.labelOf('open'), 'Відкрити (F2)');
     expect(menu.labelOf('markDeletion'), 'Позначити на вилучення (Del)');
     await menu.choose('open');

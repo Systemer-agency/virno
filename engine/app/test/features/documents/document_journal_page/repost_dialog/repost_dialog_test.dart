@@ -116,13 +116,15 @@ void main() {
     final rpc = _rpc()
       ..onValue('doc.repost', {'reposted': 2, 'errors': <Object?>[]});
     final (app, dialog) = await _open(tester, rpc);
-    expect(dialog.runButton.label, 'Перепровести (Ctrl+Enter)');
+    expect(dialog.runButton.label, 'Перепровести');
+    expect(dialog.runButton.tooltip, contains('(Ctrl+Enter)'));
     // Right after opening: the focus is in «З», the key works.
     expect(dialog.from.hasFocus, isTrue);
     await dialog.keys.submit();
     expect(rpc.count('doc.repost'), 1);
     expect(dialog.summary, 'Перепроведено документів: 2');
-    expect(dialog.runButton.label, 'Перепровести ще раз (Ctrl+Enter)');
+    expect(dialog.runButton.label, 'Перепровести ще раз');
+    expect(dialog.runButton.tooltip, contains('(Ctrl+Enter)'));
 
     await dialog.from.commitText('01.04.2026');
     await dialog.keys.submit();

@@ -1,6 +1,6 @@
 // The mode of input: a finger switches the app to the touch mode, a mouse back;
-// the labels of the actions carry their keys only for the mouse and the
-// keyboard.
+// the tooltips and menus of the actions carry their keys only for the mouse and
+// the keyboard.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,8 +108,8 @@ AppAction _counting(String id, String label, {SingleActivator? key}) =>
       },
     );
 
-/// The actions of [_pumpShifting]: under a finger «Створити (Ins)» and
-/// «Провести (Ctrl+Enter)» lose their keys, and what follows them shifts left.
+/// The actions of [_pumpShifting]: «Створити» and «Провести» have keys, which
+/// only their tooltips name, so a change of the mode moves no button.
 final _counted = [
   _counting('create', 'Створити', key: AppCommands.create),
   _counting('post', 'Провести', key: AppCommands.submit),
@@ -117,7 +117,7 @@ final _counted = [
   _counting('copy', 'Скопіювати', key: AppCommands.copy),
 ];
 
-/// A row of buttons whose labels get shorter in touch mode, followed by «⋮»
+/// A row of buttons with keys, followed by «⋮»
 /// (the «Скопіювати» action has no button), under the scope that the app has
 /// above its pages and menus.
 Future<ScreenHarness> _pumpShifting(WidgetTester tester) {
@@ -171,11 +171,12 @@ void main() {
     final app = await pumpApp(tester, _rpc(), location: '/documents');
     final mode = app.harness(InputModeScopeHarness.kind);
     expect(mode.mode, InputMode.pointer);
-    expect(app.journal.createButton.label, 'Створити (Ins)');
+    expect(app.journal.createButton.label, 'Створити');
+    expect(app.journal.createButton.tooltip, 'Створити (Ins)');
   });
 
   testWidgets('a finger switches the app to the touch mode and drops the '
-      'keys from the labels; the mouse brings them back', (tester) async {
+      'keys from the tooltips; the mouse brings them back', (tester) async {
     final app = await pumpApp(
       tester,
       _rpc(),
@@ -188,13 +189,15 @@ void main() {
     await title.touch();
     expect(mode.mode, InputMode.touch);
     expect(app.journal.createButton.label, 'Створити');
+    expect(app.journal.createButton.tooltip, isNull);
 
     await title.click();
     expect(mode.mode, InputMode.pointer);
-    expect(app.journal.createButton.label, 'Створити (Ins)');
+    expect(app.journal.createButton.label, 'Створити');
+    expect(app.journal.createButton.tooltip, 'Створити (Ins)');
   });
 
-  testWidgets('labels: with the keys for the mouse, without for a finger', (
+  testWidgets('keys: in the tooltips for the mouse, none for a finger', (
     tester,
   ) async {
     final screen = await _pumpScope(tester);
@@ -202,25 +205,22 @@ void main() {
     final buttons = screen.first(ActionButtonsHarness.kind);
     final tip = screen.byKey(WidgetHarness.kind, const Key('refresh-tip'));
     expect(mode.mode, InputMode.pointer);
-    expect(buttons.labels, [
-      'Створити (Ins)',
-      'Історія змін',
-      'Провести (Ctrl+Enter)',
-    ]);
+    expect(buttons.labels, ['Створити', 'Історія змін', 'Провести']);
+    expect(buttons.reasonOf('create'), 'Створити (Ins)');
+    expect(buttons.reasonOf('post'), 'Провести (Ctrl+Enter)');
     expect(tip.value, 'Оновити (Ctrl+Shift+F5)');
 
     await buttons.action('history').touch();
     expect(mode.mode, InputMode.touch);
     expect(buttons.labels, ['Створити', 'Історія змін', 'Провести']);
+    expect(buttons.reasonOf('create'), isNull);
+    expect(buttons.reasonOf('post'), isNull);
     expect(tip.value, 'Оновити');
 
     await buttons.action('history').click();
     expect(mode.mode, InputMode.pointer);
-    expect(buttons.labels, [
-      'Створити (Ins)',
-      'Історія змін',
-      'Провести (Ctrl+Enter)',
-    ]);
+    expect(buttons.reasonOf('create'), 'Створити (Ins)');
+    expect(buttons.reasonOf('post'), 'Провести (Ctrl+Enter)');
     expect(tip.value, 'Оновити (Ctrl+Shift+F5)');
   });
 
@@ -251,7 +251,7 @@ void main() {
 
     await screen.keys.tab();
     expect(mode.mode, InputMode.touch);
-    expect(buttons.labelOf('create'), 'Створити');
+    expect(buttons.reasonOf('create'), isNull);
   });
 
   testWidgets('the taps of a desktop test keep the mode of the pointer', (
@@ -264,7 +264,7 @@ void main() {
     await buttons.action('history').longPress();
     await buttons.action('history').rightClick();
     expect(mode.mode, InputMode.pointer);
-    expect(buttons.labelOf('create'), 'Створити (Ins)');
+    expect(buttons.reasonOf('create'), 'Створити (Ins)');
   });
 
   testWidgets('without a scope a widget reads the pointer', (tester) async {
@@ -292,13 +292,15 @@ void main() {
       modules: [_module],
     );
     final form = app.documentForm;
-    expect(form.toolbarLabels, contains('Дія модуля (Ctrl+Shift+E)'));
+    expect(form.toolbarLabels, contains('Дія модуля'));
+    expect(form.command('test-touch').tooltip, 'Дія модуля (Ctrl+Shift+E)');
     // «Провести ▾» says in its tooltip what its main part does, with the key.
     expect(form.mainButton.label, 'Провести');
     expect(form.mainButton.tooltip, 'Провести і закрити (Ctrl+Enter)');
 
     await app.screen.first(PageFrameHarness.kind).touch();
     expect(form.toolbarLabels, contains('Дія модуля'));
+    expect(form.command('test-touch').tooltip, isNull);
     expect(form.toolbarLabels, contains('Провести'));
     expect(form.mainButton.tooltip, 'Провести і закрити');
     // The entries of its menu show no key to a finger either.
@@ -324,15 +326,13 @@ void main() {
       expect(_runs, {'create': 1, 'history': 1});
       expect(mode.mode, InputMode.touch);
       expect(buttons.labels, ['Створити', 'Провести', 'Історія змін']);
+      expect(buttons.reasonOf('create'), isNull);
 
       // And back: the first click after a finger runs what it lands on.
       await buttons.action('history').click();
       expect(_runs, {'create': 1, 'history': 2});
-      expect(buttons.labels, [
-        'Створити (Ins)',
-        'Провести (Ctrl+Enter)',
-        'Історія змін',
-      ]);
+      expect(buttons.labels, ['Створити', 'Провести', 'Історія змін']);
+      expect(buttons.reasonOf('create'), 'Створити (Ins)');
     });
 
     testWidgets('«⋮» after the buttons opens at the first touch', (

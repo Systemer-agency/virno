@@ -283,11 +283,9 @@ void main() {
         location: '${AnalyticsPage.route}?tab=rules',
       );
       await page.focusRow('Підрозділ');
-      expect(page.action('markDeletion').isEnabled, isFalse);
-      expect(
-        page.action('markDeletion').tooltip,
-        'Вид не ввімкнено на цю дату',
-      );
+      final menu = await page.moreActions.open();
+      expect(menu.canRun('markDeletion'), isFalse);
+      expect(menu.reasonOf('markDeletion'), 'Вид не ввімкнено на цю дату');
     });
   });
 }

@@ -97,7 +97,8 @@ void main() {
       expect(page.actionLines, 1);
       expect(page.actionsUnderTitle, isFalse);
       expect(page.actionLabels, isNot(contains('Дт/Кт')));
-      expect(page.actionLabels, contains('Скасувати проведення'));
+      // Red, so it is in «⋮», not a button.
+      expect(page.actionLabels, isNot(contains('Скасувати проведення')));
       expect(
         ScreenHarness(tester).button(const Key('doc-based-on-button')),
         isShown,
@@ -108,8 +109,8 @@ void main() {
         'without the buttons the strip explains', (tester) async {
       final page = await _open(tester, size: size, doc: _posted(locked: true));
       expect(page.actionsUnderTitle, isFalse);
-      expect(page.actionLabels, isNot(contains('Записати (Ctrl+S)')));
-      expect(page.actionLabels, isNot(contains('Провести (Ctrl+Enter)')));
+      expect(page.actionLabels, isNot(contains('Записати')));
+      expect(page.actionLabels, isNot(contains('Провести')));
       expect(page.actionLabels, isNot(contains('Скасувати проведення')));
     });
 
@@ -153,7 +154,7 @@ void main() {
       ScreenHarness(tester)
           .button(const Key('action-hr.shiftRoster.fill'))
           .tooltip,
-      'Зміни за графіком роботи',
+      'Заповнити за циклом графіка (Alt+F). Зміни за графіком роботи',
     );
   });
 }

@@ -174,6 +174,10 @@ class _PeriodEditorState extends State<_PeriodEditor> with PausableEditor {
     e.onChanged(wire, null, commit: true);
   }
 
+  /// The hint of a field that takes no input; the read view has none.
+  String? get _readHint =>
+      DsReadView.of(context) ? null : widget.editor.meta.hint;
+
   @override
   Widget build(BuildContext context) {
     // A finger: the screen keyboard of digits (`122025` is 12.2025).
@@ -219,7 +223,7 @@ class _PeriodEditorState extends State<_PeriodEditor> with PausableEditor {
                   )
                   .copyWith(
                     // A read-only field shows no input format.
-                    hintText: widget.readOnly ? e.meta.hint : 'ММ.РРРР',
+                    hintText: widget.readOnly ? _readHint : 'ММ.РРРР',
                   )
                   .readOnly(context, when: widget.readOnly),
           textInputAction: TextInputAction.next,

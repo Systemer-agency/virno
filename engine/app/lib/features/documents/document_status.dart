@@ -6,6 +6,7 @@ import '../../core/models/meta.dart' show DocumentTypeMeta;
 import '../../core/models/server_enums.g.dart';
 import '../../core/models/server_notice.dart';
 import '../../core/providers.dart';
+import '../../core/ui/dense_table/dense_table.dart' show ColumnRole;
 import '../../core/ui/ds/ds.dart';
 
 /// Label of a document marked for deletion.
@@ -80,9 +81,21 @@ StatusLook docStatusLook(
         ),
       };
 
+/// The word of the «Стан» column of a list of documents, which names only the
+/// exception: «Чернетка» of a draft. A posted document (a saved one of a type
+/// that is never posted) is the normal state and has no word; a marked one has
+/// its icon instead.
+String docListState(DocStatus status, {bool postable = true}) =>
+    status == DocStatus.draft && postable ? status.label : '';
+
+/// The role of the «Стан» column: as wide as a word only while a row has one
+/// ([someWord]), else as narrow as the icon of a marked document.
+ColumnRole docStateRole(bool someWord) =>
+    someWord ? ColumnRole.status : ColumnRole.mark;
+
 /// The status of a document, wherever it is shown: the form header, related
-/// documents, journals (with [iconOnly] in the «Стан» column, where the label
-/// is the tooltip) and section lists.
+/// documents, journals and section lists (there [listed], only the exception;
+/// the whole state is in the tooltip of the column).
 class DocStatusBadge extends StatelessWidget {
   const DocStatusBadge({
     super.key,
@@ -90,6 +103,7 @@ class DocStatusBadge extends StatelessWidget {
     this.deletionMark = false,
     this.postable = true,
     this.iconOnly = false,
+    this.listed = false,
     this.withTooltip = true,
     this.prominent = false,
   });
@@ -100,6 +114,10 @@ class DocStatusBadge extends StatelessWidget {
   /// The type of the document is posted at all ([docStatusLook]).
   final bool postable;
   final bool iconOnly;
+
+  /// In the «Стан» column of a list: nothing for the normal state, the word
+  /// ([docListState]) for a draft, the icon for a marked document.
+  final bool listed;
 
   /// The status in the document title bar: a filled label in the status tone, so
   /// «Проведено» and «Чернетка» are visible at a glance.
@@ -116,12 +134,17 @@ class DocStatusBadge extends StatelessWidget {
       deletionMark: deletionMark,
       postable: postable,
     );
+    if (listed &&
+        !deletionMark &&
+        docListState(status, postable: postable).isEmpty) {
+      return const SizedBox.shrink();
+    }
     if (prominent && !iconOnly) {
       return StatusPill.of(look);
     }
     return StatusBadge.of(
       look,
-      iconOnly: iconOnly,
+      iconOnly: iconOnly || (listed && deletionMark),
       tooltip: withTooltip ? look.label : '',
     );
   }

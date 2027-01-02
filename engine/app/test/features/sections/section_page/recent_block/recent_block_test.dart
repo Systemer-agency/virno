@@ -664,8 +664,8 @@ void main() {
     expect(recent.mode.selectedLabel, 'Мої');
   });
 
-  testWidgets('the keyboard: Tab comes to «Мої · Усі», «Усі документи '
-      'розділу», the table; ↓ and Enter open the document; Shift+Tab back', (
+  testWidgets('the keyboard: Tab comes to «Мої · Усі», the table, «Усі '
+      'документи розділу»; ↓ and Enter open the document; Shift+Tab back', (
     tester,
   ) async {
     final rpc = _rpc(
@@ -681,17 +681,16 @@ void main() {
       await keys.tab();
     }
     expect(recent.mode.hasFocus, isTrue, reason: 'Tab reaches «Мої · Усі»');
-    // Tab goes through the title line in order, «Мої», «Усі» (each segment is a
-    // focus stop of AppSegmented), «Усі документи розділу», and then the rows.
+    // Tab goes in the order of the screen: «Мої», «Усі» (each segment is a
+    // focus stop of AppSegmented), the rows, then «Усі документи розділу».
     await keys.tab();
     expect(recent.mode.hasFocus, isTrue);
     await keys.tab();
-    expect(recent.allDocuments.hasFocus, isTrue);
-    await keys.tab();
     expect(recent.table.hasFocus, isTrue);
-    await keys.shiftTab();
-    expect(recent.allDocuments.hasFocus, isTrue);
     await keys.tab();
+    expect(recent.allDocuments.hasFocus, isTrue);
+    await keys.shiftTab();
+    expect(recent.table.hasFocus, isTrue);
     await keys.arrowDown();
     await keys.enter();
     expect(app.location, '/documents/${_id(1)}');

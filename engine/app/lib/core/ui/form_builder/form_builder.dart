@@ -71,6 +71,7 @@ class FormBuilder extends StatefulWidget {
     this.states,
     this.errors,
     this.readOnly = false,
+    this.reading = false,
     this.quick = false,
     this.quickFields = const [],
     this.prefilled = const {},
@@ -105,6 +106,10 @@ class FormBuilder extends StatefulWidget {
 
   /// The whole form is read-only.
   final bool readOnly;
+
+  /// The read view ([DsReadView]) of a form that cannot be changed: the values
+  /// stand without boxes and hints, and a field with no value is not shown.
+  final bool reading;
 
   /// The quick form: the main fields and the switch «Усі реквізити».
   final bool quick;
@@ -368,6 +373,18 @@ class FormBuilderState extends State<FormBuilder> {
     });
   }
 
+  /// Whether [f] has nothing to show: neither a value nor the name of one
+  /// ([FieldMeta.reprKey]).
+  bool _empty(FieldMeta f) {
+    bool blank(Object? v) =>
+        v == null ||
+        (v is String && v.trim().isEmpty) ||
+        (v is Iterable && v.isEmpty) ||
+        (v is Map && v.isEmpty);
+    return blank(widget.values[f.name]) &&
+        blank(widget.reprs[f.name] ?? widget.values[f.reprKey]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final states = widget.states ?? FieldStates.unknown;
@@ -401,6 +418,13 @@ class FormBuilderState extends State<FormBuilder> {
           return null;
         }
         final f = view.meta;
+        // In the read view a field with nothing in it says nothing.
+        if (widget.reading &&
+            errors?.fieldMessage(f.name) == null &&
+            _empty(f) &&
+            (!joined || field.name != pair!.$1.name || _empty(pair.$2))) {
+          return null;
+        }
         if (joined && field.name == pair!.$1.name) {
           final (fromView, toView) = period;
           shown.addAll([f.name, toView.meta.name]);
@@ -434,8 +458,11 @@ class FormBuilderState extends State<FormBuilder> {
     );
     _shown = shown;
     final toggle = widget.quick && left > 0;
-    Widget body = FocusTraversalGroup(
-      child: FormGrid(key: _grid, groups: groups),
+    Widget body = DsReadView(
+      on: widget.reading,
+      child: FocusTraversalGroup(
+        child: FormGrid(key: _grid, groups: groups),
+      ),
     );
     if (toggle) {
       final quick = _quickNow;

@@ -191,13 +191,24 @@ class PartyDocumentsPanel extends ConsumerWidget {
                   unawaited(pushPage(context, AppRoutes.document(d.id))),
               columns: [
                 GridColumn(
-                  role: ColumnRole.mark,
+                  role: docStateRole(
+                    docs.items.any(
+                      (d) =>
+                          !d.deletionMark &&
+                          docListState(
+                            d.status,
+                            postable: !recorded.contains(d.type),
+                          ).isNotEmpty,
+                    ),
+                  ),
                   label: '',
                   title: 'Стан',
-                  value: (d) => docStatusLook(
-                    d.status,
-                    postable: !recorded.contains(d.type),
-                  ).label,
+                  value: (d) => d.deletionMark
+                      ? ''
+                      : docListState(
+                          d.status,
+                          postable: !recorded.contains(d.type),
+                        ),
                   tooltip: (d) => docStatusLook(
                     d.status,
                     deletionMark: d.deletionMark,
@@ -208,7 +219,7 @@ class PartyDocumentsPanel extends ConsumerWidget {
                     status: d.status,
                     deletionMark: d.deletionMark,
                     postable: !recorded.contains(d.type),
-                    iconOnly: true,
+                    listed: true,
                     withTooltip: false,
                   ),
                 ),

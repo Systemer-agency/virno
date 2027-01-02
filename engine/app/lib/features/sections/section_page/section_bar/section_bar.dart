@@ -107,9 +107,6 @@ class SectionBarState extends State<SectionBar> {
         if (i.kind == MenuItemKind.report && widget.favourites.contains(i.code))
           i,
     ];
-    final hasReports = widget.section.items.any(
-      (i) => i.kind == MenuItemKind.report,
-    );
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -156,12 +153,6 @@ class SectionBarState extends State<SectionBar> {
                         icon: const Icon(DsIcons.starred),
                         label: Text(item.label),
                       ),
-                    ),
-                  if (favourites.isEmpty && hasReports)
-                    Text(
-                      'Позначте звіт зірочкою — він з’явиться тут.',
-                      key: const Key('ws-fav-hint'),
-                      style: DsText.captionMuted(context),
                     ),
                 ],
               ),

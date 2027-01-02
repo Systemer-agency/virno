@@ -479,7 +479,7 @@ void main() {
       await _pump(tester, page(), size: WindowSize.phone);
       final frame = ScreenHarness(tester).first(PageFrameHarness.kind);
       expect(frame.actionLines, 1);
-      expect(frame.actionLabels, ['Інші дії', 'Друк', 'Створити (Ins)']);
+      expect(frame.actionLabels, ['Інші дії', 'Друк', 'Створити']);
       await frame.openMoreActions();
       final menu = frame.actionMenu;
       expect(menu.ids, ['post', 'unpost', 'test_mod.fill', 'copy']);
@@ -532,12 +532,12 @@ void main() {
         await _pump(tester, page(), size: size);
         expect(frame.moreActions, isNotShown, reason: '$size');
         expect(frame.actionLabels, [
-          'Провести (Ctrl+Enter)',
+          'Провести',
           'Скасувати проведення',
           'Друк',
-          'Створити (Ins)',
+          'Створити',
           'Дія модуля',
-          'Скопіювати (F9)',
+          'Скопіювати',
         ], reason: '$size');
       }
     });

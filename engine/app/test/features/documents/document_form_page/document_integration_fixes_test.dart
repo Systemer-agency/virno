@@ -169,7 +169,7 @@ void main() {
     // as buttons, because the server reports them as unavailable
     // (`availableActions`).
     expect(form.hasMainButton, isFalse);
-    expect(form.unpostButton, isNotShown);
+    expect(form.toolbarLabels, isNot(contains('Скасувати проведення')));
     expect(form.addRowButton, isNotShown);
     // The period field shows the month as ММ.РРРР.
     expect(form.field('period').text, '03.2026');

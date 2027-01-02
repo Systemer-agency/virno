@@ -547,7 +547,8 @@ void main() {
     expect(app.screen, showsText('20025'));
     expect(app.screen, showsText('Х'), reason: 'a mark of the form');
     expect(app.screen, showsTextContaining('Форму сформовано без помилок'));
-    expect(app.screen, showsText('Завантажити ZIP (Ctrl+S)'));
+    expect(page.package.exportButton, showsText('Завантажити ZIP'));
+    expect(page.package.exportButton.tooltip, contains('(Ctrl+S)'));
 
     // The annex: its table, its single values with the lines the package
     // describes.

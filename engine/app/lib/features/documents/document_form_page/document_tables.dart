@@ -60,7 +60,7 @@ extension _DocumentTables on _DocumentFormPageState {
             accounts: accounts,
           )
         : e;
-    final Widget grid = matrix
+    final Widget shown = matrix
         ? MatrixGrid(
             key: _matrixKey(table.name),
             table: table,
@@ -99,6 +99,9 @@ extension _DocumentTables on _DocumentFormPageState {
             // With a two-line header the eight rows stay in sight too.
             onHeaderHeight: _onGridHeader,
           );
+    // The cells of a document that is only read show numbers without the
+    // zeros that say nothing.
+    final Widget grid = DsReadView(on: readOnly, child: shown);
     void select(int i) => _update(() => _tableIndex = i);
     final toolbar = [if (!tableReadOnly && !matrix) _tableToolbar(table)];
     final strip = tables.length == 1

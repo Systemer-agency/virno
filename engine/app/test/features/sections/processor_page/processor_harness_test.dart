@@ -79,7 +79,8 @@ void main() {
     expect(processor.title, 'Калькуляція собівартості');
     expect(processor.param(FieldHarness.kind, 'period').text, '03.2026');
     await processor.param(TextFieldHarness.kind, 'note').enterText('ок');
-    expect(processor.runButton.label, 'Виконати (Ctrl+Enter)');
+    expect(processor.runButton.label, 'Виконати');
+    expect(processor.runButton.tooltip, contains('(Ctrl+Enter)'));
     await processor.run();
     final ask = processor.confirmDialog;
     expect(ask, isShown);

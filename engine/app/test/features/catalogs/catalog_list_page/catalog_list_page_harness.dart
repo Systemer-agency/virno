@@ -33,9 +33,12 @@ class CatalogListHarness extends Harness {
   ButtonHarness get createButton =>
       byKey(ButtonHarness.kind, const Key('action-create'));
 
-  /// The command [id] of the list (`action-<id>`): `copy`, `markDeletion`…
+  /// The command [id] of the list that has a button (`action-<id>`): `copy`…
   ButtonHarness action(String id) =>
       byKey(ButtonHarness.kind, Key('action-$id'));
+
+  /// «⋮» of the list: the commands without a button, the red ones among them.
+  ActionMoreButtonHarness get more => first(ActionMoreButtonHarness.kind);
 
   Future<void> search(String text) => searchField.search(text);
 

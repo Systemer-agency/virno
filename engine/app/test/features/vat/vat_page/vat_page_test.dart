@@ -464,11 +464,12 @@ void main() {
       expect(registry.generateButton.isEnabled, isFalse);
       expect(registry.generateButton.tooltip, contains(noRun));
       await registry.selectRow('ПН-000004'); // rejected: could be resent
-      expect(registry.submitButton.isEnabled, isFalse);
-      expect(registry.submitButton.tooltip, contains(noRun));
+      final submit = await registry.command('submit');
+      expect(submit.enabled, isFalse);
+      expect(submit.reason, contains(noRun));
       expect(registry.submitAllButton.isEnabled, isFalse);
       // The history reads only: not refused.
-      expect(registry.historyButton.isEnabled, isTrue);
+      expect((await registry.command('history')).enabled, isTrue);
 
       await registry.generateWithKey();
       expect(app.screen, showsText(noRun));
@@ -485,7 +486,7 @@ void main() {
       final registry = vat.registry;
 
       await registry.selectRow('ПН-000001');
-      await registry.submitButton.tap();
+      await registry.choose('submit');
       expect(rpc.lastParams('vat.erpn.submit'), {'id': tn1});
       final result = registry.submitResultDialog;
       expect(result.title, 'ПН ПН-000001: результат реєстрації');
@@ -547,12 +548,12 @@ void main() {
       final registry = vat.registry;
 
       await registry.selectRow('ПН-000002'); // registered
-      expect(registry.submitButton.isEnabled, isFalse);
-      expect(registry.explainButton.isEnabled, isFalse);
+      expect((await registry.command('submit')).enabled, isFalse);
+      expect((await registry.command('explain')).enabled, isFalse);
 
       await registry.selectRow('ПН-000003'); // suspended
-      expect(registry.submitButton.isEnabled, isFalse);
-      expect(registry.explainButton.isEnabled, isTrue);
+      expect((await registry.command('submit')).enabled, isFalse);
+      expect((await registry.command('explain')).enabled, isTrue);
 
       // F8 opens the explanation dialog with the suspension reason.
       await registry.explainWithKey();
@@ -561,7 +562,7 @@ void main() {
       await explain.dismiss();
 
       await registry.selectRow('ПН-000004'); // rejected → can resend
-      expect(registry.submitButton.isEnabled, isTrue);
+      expect((await registry.command('submit')).enabled, isTrue);
       await registry.submitWithKey();
       expect(rpc.lastParams('vat.erpn.submit'), {'id': tn4});
       final result = registry.submitResultDialog;
@@ -639,7 +640,6 @@ void main() {
         await registry.keys.arrowDown();
       }
       expect(table.selectedIndex, 3); // ПН-000004, rejected
-      expect(registry.submitButton.isEnabled, isTrue);
       await registry.submitWithKey();
       expect(rpc.lastParams('vat.erpn.submit'), {'id': tn4});
     });
@@ -685,7 +685,7 @@ void main() {
       expect(registry, showsText('ПН-000001 (чернетка)'));
 
       await registry.selectRow('ПН-000001 (чернетка)');
-      await registry.submitButton.tap();
+      await registry.choose('submit');
       expect(registry.postBeforeSubmitDialog, isShown);
       expect(rpc.count('doc.post'), 0);
 
@@ -693,7 +693,7 @@ void main() {
       await registry.postBeforeSubmitDialog.cancel();
       expect(rpc.count('vat.erpn.submit'), 0);
 
-      await registry.submitButton.tap();
+      await registry.choose('submit');
       await registry.postBeforeSubmitOkButton.tap();
       expect(rpc.paramsOf('doc.post'), [
         {'id': tn1},
@@ -742,7 +742,7 @@ void main() {
       final (_, vat) = await _pumpVat(tester, rpc);
       final registry = vat.registry;
       await registry.selectRow('ПН-000001');
-      await registry.submitButton.tap();
+      await registry.choose('submit');
       expect(rpc.lastParams('vat.erpn.submit'), {
         'id': tn1,
         'date': '2026-04-20',
@@ -904,14 +904,14 @@ void main() {
       final registry = vat.registry;
 
       await registry.selectRow('ПН-000001');
-      expect(registry.buyerRegisterButton.isEnabled, isFalse);
+      expect((await registry.command('buyerRegister')).enabled, isFalse);
       await registry.selectRow('РК-000002');
-      expect(registry.buyerRegisterButton.isEnabled, isFalse);
+      expect((await registry.command('buyerRegister')).enabled, isFalse);
       await registry.selectRow('РК-000001');
-      expect(registry.buyerRegisterButton.isEnabled, isTrue);
+      expect((await registry.command('buyerRegister')).enabled, isTrue);
       expect(registry, showsText('Очікує реєстрації покупцем'));
 
-      await registry.buyerRegisterButton.tap();
+      await registry.choose('buyerRegister');
       expect(rpc.lastParams('vat.erpn.registerByBuyer'), {'id': rk1});
       expect(
         app.screen,
@@ -922,7 +922,7 @@ void main() {
       );
       // The registry is reloaded: nothing waits for the buyer any more.
       expect(app.screen, hidesText('Очікує реєстрації покупцем'));
-      expect(registry.buyerRegisterButton.isEnabled, isFalse);
+      expect((await registry.command('buyerRegister')).enabled, isFalse);
 
       // F9 on a row that does not wait for the buyer only explains why
       await registry.selectRow('ПН-000001');
@@ -937,7 +937,7 @@ void main() {
       final (_, vat) = await _pumpVat(tester, rpc);
       final registry = vat.registry;
       await registry.selectRow('РК-000001');
-      await registry.historyButton.tap();
+      await registry.choose('history');
       expect(rpc.lastParams('vat.erpnReceipt.list'), {'id': rk1});
       final history = registry.historyDialog;
       expect(history.title, 'Квитанції ЄРПН: РК РК-000001');
@@ -956,7 +956,7 @@ void main() {
 
       // a document never submitted
       await registry.selectRow('РК-000002');
-      await registry.historyButton.tap();
+      await registry.choose('history');
       expect(
         registry.historyDialog,
         showsText('Документ ще не подавали до ЄРПН.'),
@@ -979,7 +979,7 @@ void main() {
       final (_, vat) = await _pumpVat(tester, rpc);
       final registry = vat.registry;
       await registry.selectRow('РК-000002');
-      await registry.submitButton.tap();
+      await registry.choose('submit');
       final result = registry.submitResultDialog;
       expect(result, showsText('Не вистачає ліміту СЕА ПДВ'));
       expect(result, showsText('20,00 грн'));

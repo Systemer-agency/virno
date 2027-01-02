@@ -84,7 +84,8 @@ void main() {
     expect(view.issuesField.label, 'Токен для повідомлень');
     expect(view.filesField.label, 'Токен для файлів');
     expect(view.issuesField.hintText, contains('test-owner/reports'));
-    expect(view.saveButton.label, 'Зберегти (Ctrl+S)');
+    expect(view.saveButton.label, 'Зберегти');
+    expect(view.saveButton.tooltip, contains('(Ctrl+S)'));
     // The user has saved no tokens, so there is nothing to reset.
     expect(view.resetButton.isEnabled, isFalse);
     expect(view.readOnlyNotice, isNotShown);

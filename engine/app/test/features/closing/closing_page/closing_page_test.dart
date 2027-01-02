@@ -637,9 +637,8 @@ void main() {
     final app = await pumpApp(tester, rpc, location: '/closing?period=2026-05');
     final closing = app.harness(ClosingPageHarness.kind);
     expect(app.screen, showsText('Травень 2026 — Потребує перезакриття'));
-    // The action label includes its shortcut (ActionButtons).
-    expect(app.screen, showsText('Перезакрити місяць (Ctrl+Enter)'));
-    expect(closing.closeButton.label, 'Перезакрити місяць (Ctrl+Enter)');
+    expect(closing.closeButton.label, 'Перезакрити місяць');
+    expect(closing.closeButton.tooltip, contains('(Ctrl+Enter)'));
     await closing.closeButton.tap();
     expect(app.screen, showsText('Перезакриття місяця: Травень 2026'));
     expect(closing.closeMonthDialog.title, 'Перезакриття місяця: Травень 2026');

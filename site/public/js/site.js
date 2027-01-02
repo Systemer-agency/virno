@@ -198,15 +198,17 @@ Field.prototype.point = function (host) {
     f.addEventListener('change', function (e) { lists.forEach(function (l) { l.hidden = l.dataset.whoList !== e.target.value; }); });
   });
 
+  /* пошук: без огляду на регістр і апостроф */
+  var plain = function (s) { return s.toLowerCase().replace(/[\u2019'\u02bc]/g, ''); };
+
   /* добір розділів */
   var tools = $('#dobir');
   if (tools) {
     var items = $$('.s-list>li[data-w]'), count = $('#skilky'), none = $('#nemaie'), q = $('#poshuk');
-    var norm = function (s) { return s.toLowerCase().replace(/[\u2019'\u02bc]/g, ''); };
     var filter = function () {
-      var w = $('input[name=who]:checked', tools).value, words = norm(q.value).split(/\s+/).filter(Boolean), n = 0;
+      var w = $('input[name=who]:checked', tools).value, words = plain(q.value).split(/\s+/).filter(Boolean), n = 0;
       items.forEach(function (i) {
-        var t = norm(i.textContent), ok = (w === 'all' || i.dataset.w.split(' ').indexOf(w) >= 0) && words.every(function (x) { return t.indexOf(x) >= 0; });
+        var t = plain(i.textContent), ok = (w === 'all' || i.dataset.w.split(' ').indexOf(w) >= 0) && words.every(function (x) { return t.indexOf(x) >= 0; });
         i.hidden = !ok; if (ok) n++;
       });
       count.textContent = 'Показано ' + n + ' з ' + items.length; none.hidden = n > 0;
@@ -215,6 +217,27 @@ Field.prototype.point = function (host) {
     $('#skynuty').addEventListener('click', function () { q.value = ''; $('input[value=all]', tools).checked = true; filter(); q.focus(); });
     filter();
   }
+
+  /* довідка: питання, у яких є всі набрані слова */
+  var help = $('[data-help-search]');
+  if (help) (function () {
+    var q = $('input', help), items = $$('.dov details'), groups = $$('.dov .s-two'), count = $('#dov-n');
+    var seek = function () {
+      /* без останньої літери довгого слова: «виписка» знаходить і «виписки» */
+      var words = plain(q.value).split(/\s+/).filter(Boolean).map(function (x) { return x.length > 4 ? x.slice(0, -1) : x; }), n = 0;
+      items.forEach(function (d) {
+        /* шукаємо і в назві теми, під якою стоїть питання */
+        var h = d.closest('.s-two'), t = plain((h && $('h2', h) ? $('h2', h).textContent + ' ' : '') + d.textContent), ok = words.every(function (x) { return t.indexOf(x) >= 0; });
+        d.hidden = !ok; if (ok) n++;
+      });
+      groups.forEach(function (g) { g.hidden = !$$('details', g).some(function (d) { return !d.hidden; }); });
+      count.hidden = !words.length;
+      count.textContent = n ? 'Знайдено: ' + n : 'Нічого не знайдено';
+    };
+    help.hidden = false;
+    q.addEventListener('input', seek);
+    seek();
+  })();
 
   /* копіювання команд */
   $$('[data-copy]').forEach(function (b) {
@@ -230,9 +253,19 @@ Field.prototype.point = function (host) {
   var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); };
   var ramp = function (x, a, b) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   var TICK = 'M0.86 -43.02C0.38 -43.71 0.54 -44.63 1.23 -45.11L12.7 -53.14C13.38 -53.62 14.3 -53.46 14.79 -52.77L30.79 -29.91C43.65 -52.17 56.5 -74.44 69.36 -96.7C69.78 -97.43 70.68 -97.67 71.4 -97.25L83.53 -90.25C84.26 -89.83 84.5 -88.93 84.08 -88.2C67.09 -58.78 50.11 -29.36 33.12 0.05C32.59 0.98 31.69 1.02 31.08 0.14L0.86 -43.02Z', TB = [0.58,-97.46,84.28,0.77], LINE = [[7.0, -49.1], [19.2, -31.6], [31.5, -14.1], [54.5, -53.9], [77.5, -93.8]];
+  /* Місце галочки в першому екрані: поруч із заголовком на широкому екрані, над ним на вузькому.
+     Ні на меню, ні на літери вона не заходить. Ширину заголовка міряємо його шрифтом, бо під час
+     появи літери ще стоять ширше. */
   var tickBox = function (W, H) {
-    if (W > 900 && W > H) { var h = Math.min(H * .98, W * .72), w = h * 0.852; return { x: W - w * .885, y: H * .015, w: w, h: h }; }
-    var w2 = Math.min(W * .9, H * .43); return { x: W - w2 - W * .02, y: H * .075, w: w2, h: w2 / 0.852 };
+    var h1 = $('.hero h1'), r = h1.getBoundingClientRect(), s = h1.closest('.stage').getBoundingClientRect(), top = $('.v-header').offsetHeight + 8;
+    var size = parseFloat(getComputedStyle(h1).fontSize), g = document.createElement('canvas').getContext('2d'); g.font = '700 ' + size + 'px "IBM Plex Sans"';
+    var end = r.left - s.left + Math.max.apply(null, $$('span', h1).map(function (x) { return g.measureText(x.textContent).width - .05 * size * x.textContent.length; }));
+    if (W > 900 && W > H) {
+      var w = Math.min(W - end - 48, (H - top - 24) * .852);
+      return { x: end + (W - end - w) / 2, y: top + (H - top - w / .852) / 2, w: w, h: w / .852 };
+    }
+    var room = Math.max(96, r.top - s.top - top - 8), w2 = Math.min(W * .9, room * .852);
+    return { x: W - w2 - Math.max(8, W * .06), y: top + (room - w2 / .852) / 2, w: w2, h: w2 / .852 };
   };
   var drawTick = function (x, w, h) { x.setTransform(w / (TB[2] - TB[0]), 0, 0, h / (TB[3] - TB[1]), 0, 0); x.translate(-TB[0], -TB[1]); x.fill(new Path2D(TICK)); };
   var tickOrder = (function () {
@@ -249,7 +282,7 @@ Field.prototype.point = function (host) {
   var film = $('#film');
   if (film) (function () {
     var stage = $('.stage', film), hero = $('.hero', film), win = $('.win', film), appEl = $('.app', film), flood = $('.flood', film), cv = $('.gl', film);
-    var arts = $$('.tale article', film), scenes = $$('.sc', film), menu = $$('aside p', film), days = $$('.days li', film), field = null, vis = false, T = 0, S0 = 1.12, INTRO = .86, STEP = .42, cur = -2, H = 1, W = 1;
+    var arts = $$('.tale article', film), scenes = $$('.sc', film), menu = $$('aside p', film), days = $$('.days li', film), field = null, vis = false, T = 0, S0 = 1.12, INTRO = .6, STEP = .36, cur = -2, H = 1, W = 1;
     var slots = function () {
       var st = win.style.transform; win.style.transform = 'none';
       var a = appEl.getBoundingClientRect(), s = stage.getBoundingClientRect(), e = parseFloat(getComputedStyle(appEl).fontSize); win.style.transform = st;
@@ -297,7 +330,7 @@ Field.prototype.point = function (host) {
         if (field && field.ok) { if (!still.matches) field.z += dt; if (t < 1.4 || field._last) { field.draw(); field._last = t < 1.4; } }
         return t < 1.45 && !still.matches || T < 3;
       });
-      seen(film, function (v) { vis = v; if (v) { place(); if (field && (field.w !== cv.clientWidth || field.h !== cv.clientHeight)) field.size(); kick(); } else if (!film.offsetHeight && !$$('.top').some(function (t) { return t.offsetHeight; })) document.body.classList.remove('wet'); });
+      seen(film, function (v) { vis = v; if (v) { place(); if (field && (field.w !== cv.clientWidth || field.h !== cv.clientHeight)) field.size(); kick(); } else if (!film.offsetHeight) document.body.classList.remove('wet'); });
     });
     addEventListener('scroll', function () { if (vis) { paint(); kick(); } }, { passive: true });
     var rw = 0; addEventListener('resize', function () { place(); if (field && film.offsetHeight && (innerWidth !== rw || innerWidth > 900)) { rw = innerWidth; field.size(); } paint(); kick(); });
@@ -307,23 +340,6 @@ Field.prototype.point = function (host) {
     });
     paint();
   })();
-
-  /* верх інших сторінок: цифри сходяться в знак сторінки */
-  $$('.top[data-shape]').forEach(function (s) {
-    var cv = $('.gl', s), field = null, vis = false, T = 0, txt = s.dataset.shape;
-    var box = function (W, H) { var wide = W > 900, h = wide ? H * .8 : H * .42, w = wide ? W * .5 : W * .74; if (!wide) h = Math.min(h, $('h1', s).getBoundingClientRect().top - s.getBoundingClientRect().top - 82); return { x: W - w - (wide ? W * .02 : 8), y: wide ? H * .1 : 70, w: w, h: h }; };
-    var draw = function (x, w, h) { if (txt === 'sys') { var q = Math.min(w, h) / 166.2; x.setTransform(q, 0, 0, q, w - 166.2 * q - w * .04, (h - 166.2 * q) / 2); x.fill(new Path2D('M166.2 97.61L118.14 97.61L152.12 131.59L131.6 152.12L97.61 118.13L97.61 166.2L68.58 166.2L68.58 118.14L34.6 152.12L14.08 131.59L48.06 97.61L0 97.61L0 68.58L48.06 68.58L14.08 34.6L34.6 14.07L68.58 48.05L68.58 0L97.61 0L97.61 48.06L131.6 14.07L152.12 34.6L118.13 68.58L166.2 68.58Z')); return; }
-      if (txt === 'sum') { var k = Math.min(w / 100, h / 124); x.setTransform(k, 0, 0, k, w - 96 * k, (h - 120 * k) / 2); x.fill(new Path2D('M0 0H92V22H36L66 60L36 98H94V120H0V101L33 60L0 19Z')); return; } x.textAlign = 'right'; x.textBaseline = 'alphabetic'; var z = h * 1.28; x.font = '700 ' + z + 'px "IBM Plex Sans"'; var m = x.measureText(txt).width; if (m > w) { z *= w / m; x.font = '700 ' + z + 'px "IBM Plex Sans"'; } x.fillText(txt, w, h * .5 + z * .35); };
-    seen(s, function (v) {
-      vis = v; if (!v) return; document.body.classList.add('wet');
-      fontsReady.then(function () {
-        if (!field) { try { field = new Field(cv, { box: box, draw: draw, order: function (x) { return x; }, max: 3000 }); field.point(s); } catch (e) { field = { ok: false }; } if (still.matches) T = 9; }
-        else if (field.ok && field.w !== cv.clientWidth) field.size(); kick();
-      });
-    });
-    frames.push(function (dt) { if (!vis || !field || !field.ok) return false; T += dt; field.t = T; if (!still.matches) field.z += dt; field.flood = [0, 0, 1e5]; field.draw(); return !still.matches; });
-    addEventListener('resize', function () { if (field && field.ok && s.offsetHeight && field.w !== cv.clientWidth) { field.size(); kick(); } });
-  });
 
   /* шапка: щойно відгорнули, стає вгорі й лишається там */
   var head = $('.v-header');
@@ -469,7 +485,7 @@ Field.prototype.point = function (host) {
   /* живі блоки статей */
   var wdg = {
     pay: function (w) {
-      w.innerHTML = '<label class="big" for="oklad">Оклад на місяць, грн</label><input id="oklad" type="number" inputmode="numeric" min="0" step="100" value="30000"><div class="pay-b" aria-hidden="true"><i></i><i></i><i></i><i></i></div><dl class="kv" aria-live="polite"><div class="big" style="--c:var(--done)"><dt>На руки</dt><dd></dd></div><div style="--c:#2F5D8C"><dt>ПДФО 18 %</dt><dd></dd></div><div style="--c:#8A4B08"><dt>Військовий збір 5 %</dt><dd></dd></div><div style="--c:var(--ink)"><dt>ЄСВ 22 %, понад оклад</dt><dd></dd></div><div class="big"><dt>Витрати підприємства</dt><dd></dd></div></dl><p class="v-small" style="margin-top:14px" data-n></p>';
+      w.innerHTML = '<label class="big" for="oklad">Оклад на місяць, грн</label><input id="oklad" type="number" inputmode="numeric" min="0" step="100" value="30000"><div class="pay-b" aria-hidden="true"><i></i><i></i><i></i><i></i></div><dl class="kv" aria-live="polite"><div class="big" style="--c:var(--done)"><dt>На руки</dt><dd></dd></div><div style="--c:var(--ink)"><dt>ПДФО 18 %</dt><dd></dd></div><div style="--c:var(--field)"><dt>Військовий збір 5 %</dt><dd></dd></div><div style="--c:var(--white);--b:inset 0 0 0 2px var(--ink)"><dt>ЄСВ 22 %, понад оклад</dt><dd></dd></div><div class="big"><dt>Витрати підприємства</dt><dd></dd></div></dl><p class="v-small" style="margin-top:14px" data-n></p>';
       var i = $('input', w), d = $$('dd', w), b = $$('.pay-b i', w), n = $('[data-n]', w);
       var go = function () { var g = Math.max(0, Math.min(+i.value || 0, 9999999)) * 100, p = Math.round(g * .18), v = Math.round(g * .05), base = g ? Math.min(Math.max(g, 864700), 17294000) : 0, e = Math.round(base * .22); [g - p - v, p, v, e, g + e].forEach(function (x, k) { d[k].textContent = money(x); }); [g - p - v, p, v, e].forEach(function (x, k) { b[k].style.setProperty('--f', Math.max(x, 1)); }); n.textContent = !g ? '' : g < 864700 ? 'Оклад менший за мінімальну зарплату 8 647 грн, тому на основному місці роботи ЄСВ пораховано з мінімальної.' : g > 17294000 ? 'Оклад більший за межу 172 940 грн, з решти ЄСВ не платять.' : ''; };
       i.addEventListener('input', go); go();

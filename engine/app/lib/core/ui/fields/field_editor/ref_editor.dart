@@ -553,6 +553,10 @@ class _RefEditorState extends ConsumerState<_RefEditor> with PausableEditor {
       onPressed: refused != null ? null : () => unawaited(_openItem()),
     );
     if (widget.readOnly) {
+      // In the read view a reference reads as a link: it is underlined, a press
+      // opens the item and «Відкрити» stands right after the name.
+      final inline = DsReadView.of(context) && hasValue && canOpen;
+      final link = inline && refused == null;
       return Focus(
         focusNode: _focus,
         autofocus: e.autofocusNow(context),
@@ -560,7 +564,12 @@ class _RefEditorState extends ConsumerState<_RefEditor> with PausableEditor {
         child: ListenableBuilder(
           listenable: _focus,
           builder: (context, _) => GestureDetector(
-            onTap: _focus.requestFocus,
+            onTap: link
+                ? () {
+                    _focus.requestFocus();
+                    unawaited(_openItem());
+                  }
+                : _focus.requestFocus,
             child: _decorated(
               focused: _focus.hasFocus,
               empty: !hasValue,
@@ -568,9 +577,28 @@ class _RefEditorState extends ConsumerState<_RefEditor> with PausableEditor {
                 context,
                 e,
                 readOnly: true,
-                suffix: canOpen ? DsFieldActions(children: [open]) : null,
+                suffix: canOpen && !inline
+                    ? DsFieldActions(children: [open])
+                    : null,
               ).readOnly(context),
-              child: DsFieldText(hasValue ? _text : ''),
+              child: inline
+                  ? Row(
+                      children: [
+                        Flexible(child: DsFieldText(_text, link: link)),
+                        const SizedBox(width: DsSpace.xs),
+                        // The button is taller than the line of the value and
+                        // takes no more height than it.
+                        SizedBox(
+                          width: DsSize.fieldButton,
+                          height: DsLineHeight.body,
+                          child: OverflowBox(
+                            maxHeight: DsSize.fieldButton,
+                            child: open,
+                          ),
+                        ),
+                      ],
+                    )
+                  : DsFieldText(hasValue ? _text : ''),
             ),
           ),
         ),

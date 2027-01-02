@@ -42,11 +42,11 @@ void main() {
     expect(bar.isOpen, isFalse);
   });
 
-  testWidgets('a starred report stands in the row and opens from there; '
-      'without one a line says how to get it', (tester) async {
+  testWidgets('a starred report stands in the row and opens from there', (
+    tester,
+  ) async {
     final (app, section) = await _open(tester);
     final bar = section.bar;
-    expect(bar.hint.text, 'Позначте звіт зірочкою — він з’явиться тут.');
 
     final index = await section.openIndex();
     final code = index.itemKeys
@@ -55,7 +55,6 @@ void main() {
     await index.star(code).tap();
     expect(bar.isOpen, isTrue);
     expect(bar.favourite(code).exists, isTrue);
-    expect(bar.hint.exists, isFalse);
 
     await bar.toggle.tap();
     await bar.favourite(code).tap();

@@ -392,6 +392,14 @@ class _CatalogListViewState extends ConsumerState<CatalogListView> {
               reloading: value.isLoading && page != null,
               rowKey: (item) => item.id,
               actions: _actions,
+              // «Створити», and for the chosen row «Відкрити» and
+              // «Скопіювати»; «Група», the deletion mark and «Оновити» are
+              // in «⋮».
+              buttons: (item) => [
+                meta.action(StandardCommand.create.id)?.id ??
+                    StandardCommand.create.id,
+                if (item != null) ...['open', 'copy'],
+              ],
               filters: _filters(),
               emptyText: value.isLoading
                   ? 'Завантаження…'
@@ -462,13 +470,15 @@ class _CatalogListViewState extends ConsumerState<CatalogListView> {
     crossAxisAlignment: WrapCrossAlignment.end,
     children: [
       SizedBox(
-        width: 260,
+        width: 360,
         child: DsSearchField(
           key: const Key('catalog-search'),
           controller: _search,
           onChanged: _onSearch,
           list: _tableFocus,
-          hint: 'Пошук: ${catalogSearchHint(meta)}',
+          // A short hint that is never cut; the tooltip names every field.
+          hint: 'Пошук: ${catalogSearchShortHint(meta)}',
+          tooltip: 'Пошук: ${catalogSearchHint(meta)}',
         ),
       ),
       DsCheckboxField.inline(

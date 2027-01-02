@@ -104,6 +104,8 @@ void main() {
       doc['fieldStates'] = {
         '': {'readOnly': true, 'hint': 'Період закрито до 31.03.2026'},
       };
+      // The read view shows «Коментар» only when there is one.
+      doc['comment'] = 'Оплата за договором';
     }
     doc['type'] = 'cash.bank_receipt';
     doc['header'] = {for (var i = 0; i < 24; i++) 'f$i': 'v$i'};

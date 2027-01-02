@@ -380,8 +380,12 @@ void main() {
       location: '/processor/production/production.costing',
     );
     final processor = app.processor;
-    expect(processor.runButton.label, 'Розрахувати собівартість (Ctrl+Enter)');
-    expect(app.screen, showsTooltip('Розподіляє витрати місяця на випуск'));
+    expect(processor.runButton.label, 'Розрахувати собівартість');
+    expect(
+      processor.runButton.tooltip,
+      'Розрахувати собівартість (Ctrl+Enter). '
+      'Розподіляє витрати місяця на випуск',
+    );
     expect(processor.backButton.tooltip, 'Назад (Esc)');
     await processor.keys.escape();
     expect(app.location, '/section/production');

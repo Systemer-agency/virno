@@ -139,6 +139,9 @@ class ActionHostState extends State<ActionHost> {
   /// otherwise draw them.
   final _folds = <Object, Set<String>>{};
 
+  /// The actions each owner leaves to «⋮» even if they are the only one.
+  final _always = <Object, Set<String>>{};
+
   /// The «⋮» menus of this host, in the order they appeared: `true` is one the
   /// screen put itself (`ActionMoreButton()`), `false` one that an
   /// `ActionButtons` adds for what it folds.
@@ -176,15 +179,26 @@ class ActionHostState extends State<ActionHost> {
     _changed();
   }
 
-  /// [owner] (an `ActionButtons` in an `ActionFold` on a phone) leaves the
-  /// actions [ids] to «⋮»; an empty set means it folds nothing.
-  void foldsTargets(Object owner, Set<String> ids) {
-    if (ids.isEmpty) {
-      if (_folds.remove(owner) != null) _changed();
+  /// [owner] (an `ActionButtons` in an `ActionFold`) leaves the actions [ids]
+  /// to «⋮» to save width, and [always] whatever the width; empty sets mean it
+  /// folds nothing.
+  void foldsTargets(
+    Object owner,
+    Set<String> ids, {
+    Set<String> always = const {},
+  }) {
+    final had = _folds[owner];
+    final fixed = _always[owner];
+    if (ids.isEmpty && always.isEmpty) {
+      if (had == null && fixed == null) return;
+      _folds.remove(owner);
+      _always.remove(owner);
+      _changed();
       return;
     }
-    if (_same(_folds[owner], ids)) return;
+    if (_same(had, ids) && _same(fixed, always)) return;
     _folds[owner] = ids;
+    _always[owner] = always;
     _changed();
   }
 
@@ -200,6 +214,7 @@ class ActionHostState extends State<ActionHost> {
   void dropTargets(Object owner) {
     final had = _targets.remove(owner) != null;
     final folded = _folds.remove(owner) != null;
+    _always.remove(owner);
     final menu = _menus.remove(owner) != null;
     if (had || folded || menu) _changed();
   }
@@ -236,12 +251,15 @@ class ActionHostState extends State<ActionHost> {
   /// folded actions go.
   bool get hasOwnMenu => _menus.values.any((own) => own);
 
-  /// The actions the buttons of an `ActionFold` leave to «⋮» on a phone, in
-  /// their order. Empty if there would be only one: a single action in a menu
-  /// saves no width, so it stays a button.
+  /// The actions the buttons of an `ActionFold` leave to «⋮». Those folded to
+  /// save width (a phone) stay buttons if there would be only one: a single
+  /// action in a menu saves none. Those folded always (a destructive action of
+  /// a bar) are in the menu even alone.
   Set<String> get folded {
     final asked = <String>{for (final ids in _folds.values) ...ids};
-    return asked.length < 2 ? const {} : asked;
+    final always = <String>{for (final ids in _always.values) ...ids};
+    if (always.isEmpty && asked.length < 2) return const {};
+    return {...asked, ...always};
   }
 
   /// Call this when the state the actions are built from has changed (the
@@ -307,9 +325,9 @@ class ActionHostState extends State<ActionHost> {
           disabledReason: a.disabledReason,
           hint: a.hint,
           primary: a.primary,
+          quiet: a.quiet,
           destructive: a.destructive,
           confirm: a.confirm,
-          keyInLabel: a.keyInLabel,
           menu: a.menu,
           buttonLabel: a.buttonLabel,
           run: () async {

@@ -256,21 +256,29 @@ class RecentDocumentsTable extends ConsumerWidget {
       // view, and the rest move behind horizontal scrolling.
       columns: [
         GridColumn(
-          role: ColumnRole.mark,
+          role: docStateRole(
+            rows.any(
+              (d) =>
+                  !d.deletionMark &&
+                  docListState(
+                    d.status,
+                    postable: !recorded.contains(d.type),
+                  ).isNotEmpty,
+            ),
+          ),
           id: 'state',
           label: '',
           title: 'Стан',
-          value: (d) => docStatusLook(
-            d.status,
-            postable: !recorded.contains(d.type),
-          ).label,
+          value: (d) => d.deletionMark
+              ? ''
+              : docListState(d.status, postable: !recorded.contains(d.type)),
           sortable: false,
           card: RowCardPlace.state,
           builder: (context, d) => DocStatusBadge(
             status: d.status,
             deletionMark: d.deletionMark,
             postable: !recorded.contains(d.type),
-            iconOnly: true,
+            listed: true,
           ),
         ),
         GridColumn(

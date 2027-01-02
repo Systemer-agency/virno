@@ -46,7 +46,8 @@ void main() {
     // The first user has no password: she sets one to sign in (a login is
     // always with a password).
     expect(login.setPasswordNotice, showsTextContaining('Задайте пароль'));
-    expect(login.submitButton, showsText('Задати пароль і увійти (Enter)'));
+    expect(login.submitButton, showsText('Задати пароль і увійти'));
+    expect(login.submitButton.tooltip, contains('(Enter)'));
     expect(login.password.hasFocus, isTrue);
 
     await login.keys.enter();

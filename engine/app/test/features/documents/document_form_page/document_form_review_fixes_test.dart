@@ -347,14 +347,15 @@ void main() {
       // The strip says why: «Записати», «Провести» and «Скасувати проведення»,
       // unavailable for that reason, are not shown as buttons.
       expect(form.hasMainButton, isFalse);
-      expect(form.unpostButton, isNotShown);
+      expect(form.toolbarLabels, isNot(contains('Скасувати проведення')));
       expect(form.addRowButton, isNotShown);
       expect(form.field('counterparty').isReadOnly, isTrue);
 
       // Typing into a cell does not start editing; Ctrl+S / Ctrl+Enter do
       // nothing.
       final goods = form.table('goods');
-      expect(goods.cell(0, 'Кількість').text, '2,000');
+      // The read view: a quantity without the zeros that say nothing.
+      expect(goods.cell(0, 'Кількість').text, '2');
       await goods.select(0, 'Кількість');
       await goods.keys.press(LogicalKeyboardKey.digit7);
       expect(form.table('goods').editor, isNotShown);

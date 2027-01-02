@@ -97,6 +97,7 @@ abstract final class EveningTheme {
     fieldRequiredEmpty: Color(0xFFFFD27A),
     fieldHint: Color(0xFF9AA697),
     focusRing: _snow,
+    rowSelection: Color(0xFF3D4F44),
     coveredVeil: Color(0x66050806),
     overlay: Color(0xFF1C2620),
     tooltip: _snow,

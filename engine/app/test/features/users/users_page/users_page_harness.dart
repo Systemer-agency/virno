@@ -124,7 +124,6 @@ class AgentTokensViewHarness extends Harness {
   ButtonHarness get createButton => list.action('create');
 
   /// «Відкликати (Del)».
-  ButtonHarness get revokeButton => list.action('markDeletion');
 
   /// «Підключити ШІ-агента…».
   ButtonHarness get connectButton => list.action('connectAgent');
@@ -162,7 +161,9 @@ class SessionsViewHarness extends Harness {
   DenseTableHarness get table => list.table;
 
   /// «Завершити сеанс (Del)».
-  ButtonHarness get endButton => list.action('endSession');
+  /// «Завершити сеанс» is red, so it is in «⋮».
+  Future<({bool enabled, String? reason})> get endCommand =>
+      list.command('endSession');
 
   /// «Завершити сеанс?» → «Завершити сеанс».
   ButtonHarness get endConfirmButton => screen.confirmDialog.confirmButton;

@@ -492,7 +492,8 @@ void main() {
         location: AppRoutes.networkSettings,
       );
       final network = app.harness(NetworkSettingsViewHarness.kind);
-      expect(network.saveButton.label, 'Зберегти (Ctrl+S)');
+      expect(network.saveButton.label, 'Зберегти');
+      expect(network.saveButton.tooltip, contains('(Ctrl+S)'));
       final idle = network.field('idleHours');
       await idle.enterText('200');
       await network.keys.save();
@@ -595,9 +596,11 @@ void main() {
         location: '/settings?tab=accounting',
       );
       final policy = app.harness(AccountingPolicyCardHarness.kind);
-      expect(policy.saveButton.label, 'Записати політику (Ctrl+S)');
+      expect(policy.saveButton.label, 'Записати політику');
       final close79 = policy.field('close79Monthly');
       await close79.toggle();
+      // The key is in the tooltip of the button once there is a change.
+      expect(policy.saveButton.tooltip, contains('(Ctrl+S)'));
       // Ctrl+S from a field of the card
       await close79.focus();
       await policy.keys.save();

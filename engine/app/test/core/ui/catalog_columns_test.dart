@@ -189,5 +189,18 @@ void main() {
     });
     expect(catalogSearchHint(meta), 'Код, назва, ЄДРПОУ / РНОКПП');
     expect(catalogSearchHint(null), 'Код, назва');
+    // A short list of fields is shown whole.
+    expect(catalogSearchShortHint(meta), 'Код, назва, ЄДРПОУ / РНОКПП');
+    expect(catalogSearchShortHint(null), 'Код, назва');
+    // A long one names the first two and says there are more.
+    final many = CatalogTypeMeta.fromJson({
+      ...catalogTypes[1],
+      'searchBy': ['code', 'name', 'edrpou', 'iban', 'address'],
+    });
+    expect(
+      catalogSearchHint(many),
+      'Код, назва, ЄДРПОУ / РНОКПП, IBAN, Адреса',
+    );
+    expect(catalogSearchShortHint(many), 'Код, назва та інше');
   });
 }

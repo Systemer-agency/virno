@@ -39,7 +39,7 @@ const _forbiddenCalls = {
 /// The theme's grid colors: a feature takes them from `GridStyle` instead.
 /// `DsSize.gridHeader` is a height ([_gridHeight]), not a colour.
 final _gridColour = RegExp(
-  r'(?<!\bDsSize)\.(gridHeader|gridStripe|gridSelection)\b',
+  r'(?<!\bDsSize)\.(gridHeader|gridStripe|rowSelection)\b',
 );
 
 /// A row struck through by hand: a row marked for deletion looks the same

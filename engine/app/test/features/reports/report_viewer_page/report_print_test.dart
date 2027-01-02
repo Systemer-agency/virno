@@ -129,7 +129,8 @@ void main() {
     final preview = ScreenHarness(tester).first(ReportPrintPreviewHarness.kind);
     expect(preview.saveButton.label, 'Зберегти HTML');
     expect(preview.saveButton.look, ButtonLook.outlined);
-    expect(preview.printButton.label, 'Друкувати (Ctrl+P)');
+    expect(preview.printButton.label, 'Друкувати');
+    expect(preview.printButton.tooltip, contains('(Ctrl+P)'));
     expect(preview.printButton.look, ButtonLook.filled);
     expect(preview.printButton.isEnabled, isTrue);
   });

@@ -79,92 +79,112 @@ class _VatPageState extends ConsumerState<VatPage> {
     // The title bar actions: on a phone the import stays a button and the two
     // registers go into «⋮» (the page frame's `ActionFold`), because three
     // buttons would take two lines there.
-    return ActionHost(
-      actions: _actions(context, ref, org.value?.id),
-      child: AppTabController(
-        length: VatTab.values.length,
-        initialIndex: initialTab.index,
-        child: PageFrame(
-          title: 'ПДВ',
-          subtitle: '${org.value?.name ?? ''} • ${period.label}',
-          actions: const [ActionButtons()],
-          child: AsyncView(
-            value: org,
-            onRetry: () => ref.invalidate(organizationsProvider),
-            data: (o) {
-              final id = o?.id;
-              if (id == null) {
-                return const EmptyState(
-                  icon: DsIcons.companyOff,
-                  message:
-                      'Немає організацій. Створіть організацію в довідниках.',
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppTabBar.page(
-                    tabs: [
-                      for (final t in VatTab.values)
-                        AppTab(
-                          t.label,
-                          key: Key('vat-tab-${t.name}'),
-                          icon: t.icon,
+    return AppTabController(
+      length: VatTab.values.length,
+      initialIndex: initialTab.index,
+      child: Builder(
+        builder: (context) {
+          final tabs = AppTabController.of(context);
+          return ListenableBuilder(
+            listenable: tabs,
+            builder: (context, page) => ActionHost(
+              actions: _actions(
+                context,
+                ref,
+                org.value?.id,
+                registry: tabs.index == VatTab.registry.index,
+              ),
+              child: page!,
+            ),
+            child: PageFrame(
+              title: 'ПДВ',
+              subtitle: '${org.value?.name ?? ''} • ${period.label}',
+              actions: const [ActionButtons()],
+              child: AsyncView(
+                value: org,
+                onRetry: () => ref.invalidate(organizationsProvider),
+                data: (o) {
+                  final id = o?.id;
+                  if (id == null) {
+                    return const EmptyState(
+                      icon: DsIcons.companyOff,
+                      message: 'Немає організацій. Створіть організацію в довідниках.',
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppTabBar.page(
+                        tabs: [
+                          for (final t in VatTab.values)
+                            AppTab(
+                              t.label,
+                              key: Key('vat-tab-${t.name}'),
+                              icon: t.icon,
+                            ),
+                        ],
+                      ),
+                      Expanded(
+                        child: AppTabView(
+                          children: [
+                            TaxInvoiceRegistry(org: id, period: period),
+                            VatDeadlinesView(org: id, period: period),
+                            SeaBalanceView(org: id, period: period),
+                            VatDeclarationView(org: id, period: period),
+                            VatDataTableView(org: id),
+                          ],
                         ),
+                      ),
                     ],
-                  ),
-                  Expanded(
-                    child: AppTabView(
-                      children: [
-                        TaxInvoiceRegistry(org: id, period: period),
-                        VatDeadlinesView(org: id, period: period),
-                        SeaBalanceView(org: id, period: period),
-                        VatDeclarationView(org: id, period: period),
-                        VatDataTableView(org: id),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+                  );
+                },
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 
-  /// «Імпорт вхідних ПН і РК (XML)» (the primary one; with an organization) and
-  /// the module's reports «Реєстр виданих ПН» and «Реєстр отриманих ПН».
-  List<AppAction> _actions(BuildContext context, WidgetRef ref, String? org) =>
-      [
-        if (org != null)
-          AppAction(
-            id: 'importIncoming',
-            label: 'Імпорт вхідних ПН і РК (XML)',
-            icon: DsIcons.upload,
-            primary: true,
-            run: () async {
-              await _importIncoming(context, ref, org);
-              return null;
-            },
-          ),
-        AppAction(
-          id: 'registerOut',
-          label: 'Реєстр виданих ПН',
-          run: () async {
-            context.go(AppRoutes.report('vat.register_out', run: true));
-            return null;
-          },
-        ),
-        AppAction(
-          id: 'registerIn',
-          label: 'Реєстр отриманих ПН',
-          run: () async {
-            context.go(AppRoutes.report('vat.register_in', run: true));
-            return null;
-          },
-        ),
-      ];
+  /// «Імпорт вхідних ПН і РК (XML)» (of the registry tab, with an organization;
+  /// the main one of the title bar, outlined: the step of the period is the
+  /// filled button of the registry) and the module's reports «Реєстр виданих
+  /// ПН» and «Реєстр отриманих ПН».
+  List<AppAction> _actions(
+    BuildContext context,
+    WidgetRef ref,
+    String? org, {
+    required bool registry,
+  }) => [
+    if (registry && org != null)
+      AppAction(
+        id: 'importIncoming',
+        label: 'Імпорт вхідних ПН і РК (XML)',
+        icon: DsIcons.upload,
+        primary: true,
+        quiet: true,
+        run: () async {
+          await _importIncoming(context, ref, org);
+          return null;
+        },
+      ),
+    AppAction(
+      id: 'registerOut',
+      label: 'Реєстр виданих ПН',
+      run: () async {
+        context.go(AppRoutes.report('vat.register_out', run: true));
+        return null;
+      },
+    ),
+    AppAction(
+      id: 'registerIn',
+      label: 'Реєстр отриманих ПН',
+      run: () async {
+        context.go(AppRoutes.report('vat.register_in', run: true));
+        return null;
+      },
+    ),
+  ];
 }
 
 /// «Імпорт вхідних ПН і РК (XML)»: the DPS XML files (or a ZIP of them) that

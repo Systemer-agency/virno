@@ -43,6 +43,13 @@ String displayFieldValue(FieldMeta meta, JsonMap data) {
   }
 }
 
+/// [displayFieldValue] in the read view of a document: a quantity without the
+/// zeros that say nothing ([Fmt.qtyRead]).
+String displayReadValue(FieldMeta meta, JsonMap data) =>
+    meta.kind == FieldKind.qty && !meta.plain
+    ? Fmt.qtyRead(data[meta.name])
+    : displayFieldValue(meta, data);
+
 /// The display text of a [FieldKind.composite] field value: what the server
 /// wrote it as (`presentation`); for an old one-line value (a string, or the
 /// object's `text`), that line; for parts not written yet, their display texts

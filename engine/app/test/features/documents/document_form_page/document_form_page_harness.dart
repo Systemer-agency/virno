@@ -99,9 +99,6 @@ class DocumentFormHarness extends Harness {
   ButtonHarness get postStayButton =>
       byKey(ButtonHarness.kind, const Key('action-postStay'));
 
-  /// «Скасувати проведення» (`unpost`), which asks for confirmation first.
-  DangerButtonHarness get unpostButton =>
-      byKey(DangerButtonHarness.kind, const Key('action-unpost'));
   SplitButtonHarness get printButton =>
       byKey(SplitButtonHarness.kind, const Key('doc-print'));
   ToolbarIconButtonHarness get moreButton =>
@@ -119,6 +116,13 @@ class DocumentFormHarness extends Harness {
 
   FieldHarness get date => field('date');
   FieldHarness get comment => field('comment');
+
+  /// The boxes of the header fields and of «Коментар», as drawn: a value of the
+  /// read view has none.
+  List<InputDecoration> get boxes => [
+    for (final e in inside(find.byType(InputDecorator)).evaluate())
+      (e.widget as InputDecorator).decoration,
+  ];
 
   // The header fields: `field(name)` of [FieldLookup].
 
@@ -313,6 +317,9 @@ class DocumentFormHarness extends Harness {
   /// «⋮» → «Позначити на вилучення» / «Зняти позначку».
   Future<void> toggleDeletionMark() =>
       moreAction(const Key('doc-mark-deleted'));
+
+  /// «⋮» → «Скасувати проведення», which asks for confirmation first.
+  Future<void> unpost() => moreAction(const Key('doc-unpost'));
 
   /// «⋮» → «Ввести на підставі» → [type].
   Future<void> enterBasedOn(String type) async {

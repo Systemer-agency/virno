@@ -121,15 +121,16 @@ void main() {
     final rpc = _rpc();
     final app = await pumpApp(tester, rpc, location: '/documents');
     final journal = app.journal;
-    expect(journal.unpostButton.label, 'Скасувати проведення');
-    await journal.unpostButton.tap();
+    final menu = await journal.moreActions.open();
+    expect(menu.labelOf('unpost'), 'Скасувати проведення');
+    await menu.choose('unpost');
     final ask = journal.unpostDialog;
     expect(ask, isShown);
     expect(ask.cancelButton.label, 'Скасувати');
     await ask.cancel();
     expect(rpc.count('doc.unpost'), 0);
 
-    await journal.unpostButton.tap();
+    await journal.unpost();
     expect(ask.confirmButton.look, ButtonLook.filled);
     expect(ask.confirmButton.label, 'Скасувати проведення');
     await ask.confirm();
@@ -164,8 +165,9 @@ void main() {
       ]);
     final app = await pumpApp(tester, rpc, location: '/documents');
     final journal = app.journal;
-    expect(journal.isDanger('unpost'), isTrue);
-    await journal.unpostButton.tap();
+    final menu = await journal.moreActions.open();
+    expect(menu.isDanger('unpost'), isTrue);
+    await menu.choose('unpost');
     final ask = journal.unpostDialog;
     expect(
       ask.message,

@@ -8,6 +8,7 @@ class _EnumEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reading = DsReadView.of(context);
     final offered = editor.options;
     final disabled = editor.disabledOptions ?? const <String, String>{};
     final current = editor.value?.toString();
@@ -32,7 +33,7 @@ class _EnumEditor extends StatelessWidget {
       return DsRadioGroup<String>(
         key: ValueKey('enum:${editor.meta.name}'),
         value: known ? current : null,
-        label: editor.meta.label.isEmpty ? null : editor.label,
+        label: editor.meta.label.isEmpty ? null : editor.labelIn(context),
         errorText: editor.errorText,
         options: [
           for (final v in values)
@@ -49,10 +50,10 @@ class _EnumEditor extends StatelessWidget {
       value: known ? current : null,
       autofocus: editor.autofocusNow(context),
       focusNode: editor.focusNode,
-      label: editor.label,
-      hint: editor.meta.hint,
+      label: editor.labelIn(context),
+      hint: reading ? null : editor.meta.hint,
       errorText: editor.errorText,
-      helperText: editor.stateHint,
+      helperText: reading ? null : editor.stateHint,
       optionHint: hints.isEmpty ? null : (v) => hints[v],
       items: [
         if (!editor.meta.required)

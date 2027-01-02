@@ -18,6 +18,7 @@ class DsSearchField extends StatelessWidget {
     this.focusNode,
     this.label,
     this.hint,
+    this.tooltip,
     this.autofocus = false,
     this.onChanged,
     this.onSubmitted,
@@ -31,6 +32,10 @@ class DsSearchField extends StatelessWidget {
   final FocusNode? focusNode;
   final String? label;
   final String? hint;
+
+  /// What the tooltip says, when [hint] is a short form of it. Without it the
+  /// tooltip repeats [hint].
+  final String? tooltip;
   final bool autofocus;
 
   /// `false` keeps the text and the caret when the field gets the focus, so a
@@ -69,14 +74,15 @@ class DsSearchField extends StatelessWidget {
   /// The field. Hovering shows in full what it searches, since a hint longer
   /// than a narrow field («Пошук: Код, назва, Повне найменування, Код ЄДРПОУ…»)
   /// is cut inside it.
-  Widget _field(BuildContext context, FocusNode? list) => switch (hint) {
-    final h? when h.isNotEmpty => Tooltip(
-      message: h,
-      excludeFromSemantics: true,
-      child: _input(context, list),
-    ),
-    _ => _input(context, list),
-  };
+  Widget _field(BuildContext context, FocusNode? list) =>
+      switch (tooltip ?? hint) {
+        final h? when h.isNotEmpty => Tooltip(
+          message: h,
+          excludeFromSemantics: true,
+          child: _input(context, list),
+        ),
+        _ => _input(context, list),
+      };
 
   Widget _input(BuildContext context, FocusNode? list) => TextField(
     controller: controller,

@@ -123,7 +123,10 @@ void main() {
       'aside, and comes back when the button is gone', (tester) async {
     final (app, corner) = await open(tester);
     final create = app.journal.createButton.rect;
-    await corner.dragCharacter(create.center.dy - corner.character.center.dy);
+    // Still over the button. Its middle may be above the highest place of the
+    // character, as the button stands in the row of the title.
+    final put = create.bottom;
+    await corner.dragCharacter(put - corner.character.center.dy);
     final place = saved(app)['place']! as num;
     final aside = corner.character.center.dy;
     expect(corner.character.rect.overlaps(create), isFalse);
@@ -135,7 +138,7 @@ void main() {
     // Another page has no button there: it comes to where it was put.
     app.router.go('/help');
     await corner.settle();
-    expect(corner.character.center.dy, closeTo(create.center.dy, 1));
+    expect(corner.character.center.dy, closeTo(put, 1));
     expect(saved(app)['place'], place);
 
     // Dragged from beside a button, it starts from where it is seen.

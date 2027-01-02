@@ -19,9 +19,8 @@ import '../action_host/action_host_harness.dart';
 import 'package:oblik/core/models/server_enums.g.dart';
 
 void main() {
-  testWidgets('buttons: labels with keys, looks, reasons, semantics', (
-    tester,
-  ) async {
+  testWidgets('buttons: labels, keys in the tooltips, looks, reasons, '
+      'semantics', (tester) async {
     final screen = await pumpActionScreen(tester, [
       AppAction(
         id: 'create',
@@ -50,11 +49,13 @@ void main() {
     ]);
     final buttons = screen.first(ActionButtonsHarness.kind);
     expect(buttons.labels, [
-      'Створити (Ins)',
+      'Створити',
       'Історія змін',
-      'Позначити на вилучення (Del)',
+      'Позначити на вилучення',
       'Провести',
     ]);
+    expect(buttons.reasonOf('create'), 'Створити (Ins)');
+    expect(buttons.reasonOf('markDeletion'), 'Позначити на вилучення (Del)');
     expect(buttons.lookOf('create'), ButtonLook.filled);
     expect(buttons.lookOf('history'), ButtonLook.outlined);
     expect(buttons.isDanger('markDeletion'), isTrue);
@@ -62,7 +63,8 @@ void main() {
     expect(buttons.canRun('create'), isTrue);
     expect(buttons.canRun('post'), isFalse);
     expect(buttons.reasonOf('post'), 'Період закрито');
-    expect(buttons.reasonOf('create'), isNull);
+    // An action that is available and has no key has no tooltip at all.
+    expect(buttons.reasonOf('history'), isNull);
     expect(buttons.hasSemanticsId('post'), isTrue);
     expect(buttons.hasSemanticsId('nothing'), isFalse);
   });
@@ -153,7 +155,7 @@ void main() {
         only: const ['save', 'history'],
       );
       expect(screen.first(ActionButtonsHarness.kind).labels, [
-        'Записати (Ctrl+S)',
+        'Записати',
         'Історія змін',
       ]);
     });
@@ -265,7 +267,6 @@ void main() {
         id: 'save',
         label: 'Записати',
         shortcut: save,
-        keyInLabel: false,
         hint: 'Записати зміни документа (Ctrl+S)',
         run: () async => null,
       ),
@@ -273,7 +274,6 @@ void main() {
         id: 'fill',
         label: 'Заповнити',
         shortcut: const SingleActivator(LogicalKeyboardKey.f9, alt: true),
-        keyInLabel: false,
         hint: 'Додає всі товари з обліковим залишком',
         run: () async => null,
       ),
@@ -477,7 +477,7 @@ void main() {
     ]);
     final buttons = screen.first(ActionButtonsHarness.kind);
     expect(buttons.labels, [
-      'Провести (Ctrl+Enter)',
+      'Провести',
       'Позначити на вилучення',
       'Скасувати проведення',
     ]);

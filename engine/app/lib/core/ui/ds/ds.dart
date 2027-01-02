@@ -60,6 +60,7 @@ export 'fields/message_field/message_field.dart';
 export 'fields/period_range/period_range.dart';
 export 'fields/radio_group/radio_group.dart';
 export 'fields/read_only_field/read_only_field.dart';
+export 'fields/read_view.dart';
 export 'fields/ref_suggest_list/ref_suggest_list.dart';
 export 'fields/search_field/search_field.dart';
 export 'fields/value_field/value_field.dart';

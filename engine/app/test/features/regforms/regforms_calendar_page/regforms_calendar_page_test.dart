@@ -225,10 +225,8 @@ void main() {
     final app = await pumpApp(tester, rpc, location: '/regforms/calendar');
     final calendar = app.harness(RegformsCalendarPageHarness.kind);
     await calendar.table.row(0).select();
-    expect(
-      calendar.filedButton,
-      showsText('Зняти позначку «подано» (Ctrl+Enter)'),
-    );
+    expect(calendar.filedButton, showsText('Зняти позначку «подано»'));
+    expect(calendar.filedButton.tooltip, contains('(Ctrl+Enter)'));
     expect(
       calendar.details,
       showsText('подано, 04.12.2026, позначка бухгалтера'),

@@ -2383,7 +2383,8 @@ class TableSectionGridState extends State<TableSectionGrid> {
 
   /// The header of column [c] as shown, with « *» if the column is required by
   /// the metadata or by the server's state of the object
-  /// (`fieldStates.<table>/<row>/<field>.required`).
+  /// (`fieldStates.<table>/<row>/<field>.required`); a table that cannot be
+  /// changed asks for nothing.
   String columnLabel(int c) {
     final f = fields[c];
     final required = widget.editor.fieldStates.isColumnRequired(
@@ -2391,7 +2392,7 @@ class TableSectionGridState extends State<TableSectionGrid> {
       f,
       widget.editor.formValues,
     );
-    return required ? '${f.label} *' : f.label;
+    return required && !widget.readOnly ? '${f.label} *' : f.label;
   }
 
   /// Shows the hint of the column's field over its header: a short header names
@@ -2636,7 +2637,7 @@ class TableSectionGridState extends State<TableSectionGrid> {
       );
     } else {
       content = Text(
-        displayFieldValue(f, row),
+        _valueText(f, row),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         textAlign: numeric ? TextAlign.right : TextAlign.left,
@@ -3120,8 +3121,14 @@ class TableSectionGridState extends State<TableSectionGrid> {
     final f = _fieldAt(r, c);
     if (!_visibleInRow(fields[c], r, row)) return '';
     if (f.kind == FieldKind.bool_) return row[f.name] == true ? f.label : '';
-    return displayFieldValue(f, row);
+    return _valueText(f, row);
   }
+
+  /// The text of a value as a cell or a card shows it: in the read view a
+  /// quantity has no zeros that say nothing.
+  String _valueText(FieldMeta f, DocRow row) => DsReadView.of(context)
+      ? displayReadValue(f, row)
+      : displayFieldValue(f, row);
 
   /// Whether the row [r] has an error of the last check (a cell or the
   /// whole row).
@@ -3418,7 +3425,7 @@ class TableSectionGridState extends State<TableSectionGrid> {
       if (f.kind == FieldKind.bool_) {
         return leaving.row[f.name] == true ? f.label : '';
       }
-      return displayFieldValue(f, leaving.row);
+      return _valueText(f, leaving.row);
     }
 
     return IgnorePointer(
