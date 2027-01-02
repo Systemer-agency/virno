@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../harness_core/harness.dart';
+import '../../../support/app_fonts.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/test_app.dart';
 
@@ -34,6 +35,10 @@ final _journalRows = [
 ];
 
 void main() {
+  // The line of the filters has room for the switch of the dates with the widths
+  // of the real letters.
+  setUpAll(loadAppFonts);
+
   testWidgets('journal: the list, its search, a document opened', (
     tester,
   ) async {

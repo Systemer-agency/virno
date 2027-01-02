@@ -491,7 +491,7 @@ class _VacationSchedulePageState extends ConsumerState<VacationSchedulePage> {
                           const SizedBox(height: DsSpace.sm),
                         ],
                         Expanded(
-                          child: Card(
+                          child: DsCard(
                             clipBehavior: Clip.antiAlias,
                             child: _table(context, org, year, d.lines),
                           ),

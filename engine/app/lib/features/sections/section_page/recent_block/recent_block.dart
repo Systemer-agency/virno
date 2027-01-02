@@ -224,7 +224,7 @@ class RecentBlock extends ConsumerWidget {
           ? 'Ви ще не відкривали документів розділу. $hintText.'
           : _empty(context, phone: phone),
     );
-    final card = Card(
+    final card = DsCard(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: table,

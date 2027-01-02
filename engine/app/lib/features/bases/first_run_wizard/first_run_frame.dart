@@ -65,7 +65,7 @@ class FirstRunFrame extends StatelessWidget {
           child: SizedBox(
             width: width,
             height: math.min(height, constraints.maxHeight),
-            child: Card(
+            child: DsCard(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: content,

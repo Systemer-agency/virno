@@ -98,6 +98,12 @@ class StatementsPageHarness extends Harness {
 
   ButtonHarness get recordCategoryButton => button(const Key('action-record'));
 
+  /// A finger moves over the page by [by].
+  Future<void> swipe(Offset by) async {
+    await tester.drag(root, by);
+    await settle();
+  }
+
   /// The table of the category criteria (assets, revenue, staff).
   WidgetHarness get categoryCriteria =>
       byKey(WidgetHarness.kind, const Key('category-criteria'));

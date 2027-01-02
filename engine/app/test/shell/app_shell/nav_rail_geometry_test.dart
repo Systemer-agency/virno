@@ -1,14 +1,10 @@
-// The icon panel of the side menu (a tablet, a narrow window: 600 to 1100 px;
-// in the compact menu the item «Склад» must not look shifted and smaller when
-// it is active). Every entry of the panel is one box: the fill of the selected
-// entry has the same size and position whichever entry it is (centred in the
-// panel, its icon on the middle line and at the same height whether the label
-// takes one line or two), and no label is cut («Банк і к…», «Місцеві …»,
-// «Адмініст…» at 76 px), at the widths of a tablet held either way, with a
-// mouse and with a finger. In a low window the entries draw together until the
-// whole menu is in sight; only a label of two lines keeps its room there. The
-// test uses the program's fonts, because whether a label is cut depends on the
-// real width of the text.
+// The boxes of the side menu. Every entry of the menu of pictures (a tablet, a
+// narrow window, a menu folded by hand) is one box: the mark of the open section has
+// the same size and place whichever entry it is, and its picture stands in the middle
+// of the menu. In the menu with names no name is cut. In a low window the entries draw
+// together until the whole menu is in sight, «Вийти» under it too. The test uses the
+// program's fonts, because whether a name is cut depends on the real width of the
+// text.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
@@ -29,15 +25,13 @@ void main() {
   Future<List<String>> faultsOf(
     AppShellHarness shell, {
     bool finger = false,
-    bool low = false,
   }) async {
     final nav = shell.sideNavigation;
-    final rail = nav.rect;
+    final menu = nav.rect;
+    final wide = menu.width == SideNavigation.wideWidth;
     final faults = <String>[];
     Rect? first;
-    double? iconTop;
-    // The height of the fill, by the lines of the label.
-    final heights = <int, double>{};
+    Rect? firstIcon;
     for (final code in nav.listed) {
       if (finger) {
         await shell.revealSection(code);
@@ -51,41 +45,30 @@ void main() {
       final fill = nav.fillRectOf(code);
       final icon = nav.iconRectOf(code);
       first ??= fill;
-      iconTop ??= icon.top - fill.top;
-      if ((icon.top - fill.top - iconTop).abs() > 0.01) {
+      firstIcon ??= icon;
+      if (fill.size != first.size || fill.left != first.left) {
         faults.add(
-          '«$code»: the icon stands ${icon.top - fill.top} px below the top '
-          'of its fill, not $iconTop as in the first one',
+          '«$code»: the mark $fill is not where the first one, $first',
         );
       }
-      if (fill.width != first.width || fill.left != first.left) {
+      if (icon.size != firstIcon.size || icon.left != firstIcon.left) {
         faults.add(
-          '«$code»: the fill $fill is not where the first one, $first',
+          '«$code»: the picture $icon is not where the first one, $firstIcon',
         );
       }
-      final lines = (nav.labelRectOf(code).height / DsFontSize.small).floor();
-      final height = heights.putIfAbsent(lines, () => fill.height);
-      if (fill.height != height) {
-        faults.add('«$code»: the fill is ${fill.height} px high, not $height');
+      if ((icon.center.dy - fill.center.dy).abs() > 0.01) {
+        faults.add('«$code»: the picture $icon is not amid its mark $fill');
       }
-      // The fill of the open section is a tile on the panel, the same room at
-      // both sides of it.
-      final before = fill.left - rail.left;
-      if (before <= 0 || (rail.right - fill.right - before).abs() > 0.01) {
-        faults.add('«$code»: the fill $fill is not a tile amid $rail');
+      // The mark runs into the page: no paper between them.
+      if (fill.left <= menu.left || fill.right < menu.right) {
+        faults.add('«$code»: the mark $fill does not run out of $menu');
       }
-      if ((icon.center.dx - rail.center.dx).abs() > 0.01) {
-        faults.add(
-          '«$code»: the icon $icon is not on the middle of the panel $rail',
-        );
+      if (!wide && (icon.center.dx - menu.center.dx).abs() > 0.01) {
+        faults.add('«$code»: the picture $icon is not in the middle of $menu');
       }
-      if (nav.labelCutOf(code)) {
-        faults.add('«$code»: the label is cut');
+      if (wide && nav.labelCutOf(code)) {
+        faults.add('«$code»: the name is cut');
       }
-    }
-    // Where there is room, every entry is as high as the one of two lines.
-    if (heights.values.toSet().length > 1 && !low) {
-      faults.add('the fills are of different heights: $heights');
     }
     return faults;
   }
@@ -100,149 +83,150 @@ void main() {
   ]) {
     final name = '${window.width.toInt()}×${window.height.toInt()}';
 
-    testWidgets('$name: the selected fill is the same box for every entry, '
-        'no label is cut', (tester) async {
-      final app = await pumpApp(
-        tester,
-        standardRpc(),
-        window: window,
-        pinnedMenu: true,
-      );
+    testWidgets('$name: the pictures, the mark is the same box for every '
+        'entry', (tester) async {
+      final app = await pumpApp(tester, standardRpc(), window: window);
       expect(app.shell.sideNavigation.width, SideNavigation.railWidth);
       expect(app.shell.sections, hasLength(greaterThan(9)));
-      expect(await faultsOf(app.shell, low: window.height < 768), isEmpty);
+      expect(await faultsOf(app.shell), isEmpty);
     });
   }
 
-  // The insides of a browser on a laptop of 1366×768 and of 1280×720, where the
-  // program starts with this menu.
+  // The insides of a browser on a laptop of 1366×768 and of 1280×720, with the
+  // names and folded.
   for (final window in const [
     Size(1280, 700),
     Size(1366, 650),
     Size(1280, 620),
   ]) {
-    final name = '${window.width.toInt()}×${window.height.toInt()}';
+    for (final folded in const [false, true]) {
+      final name = '${window.width.toInt()}×${window.height.toInt()}';
 
-    testWidgets('$name: the whole menu is in sight over «Вийти», no label is '
-        'cut', (tester) async {
-      final app = await pumpApp(
-        tester,
-        withAuth(standardRpc(), signedIn: annaId),
-        window: window,
-        store: {
-          'session.period': '2026-03',
-          AuthStoreKeys.lastBase(testServer): baseId,
-          AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
+      testWidgets(
+        '$name${folded ? ', folded' : ''}: the whole menu is in sight '
+        'over «Вийти», no name is cut',
+        (tester) async {
+          final app = await pumpApp(
+            tester,
+            withAuth(standardRpc(), signedIn: annaId),
+            window: window,
+            foldedMenu: folded,
+            store: {
+              'session.period': '2026-03',
+              AuthStoreKeys.lastBase(testServer): baseId,
+              AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$annaId',
+            },
+          );
+          final nav = app.shell.sideNavigation;
+          expect(
+            nav.width,
+            folded ? SideNavigation.railWidth : SideNavigation.wideWidth,
+          );
+          expect(nav.listed, hasLength(13));
+          final exit = app.shell.logoutButton.rect;
+          expect(exit.bottom, lessThanOrEqualTo(window.height));
+          var above = nav.brandBand.rect.bottom;
+          for (final code in nav.listed) {
+            final entry = nav.entryRectOf(code);
+            expect(entry.top, greaterThanOrEqualTo(above), reason: code);
+            expect(entry.height, greaterThanOrEqualTo(24), reason: code);
+            above = entry.bottom;
+          }
+          expect(above, lessThanOrEqualTo(app.shell.foldMenuButton.rect.top));
+          expect(
+            app.shell.foldMenuButton.rect.bottom,
+            lessThanOrEqualTo(exit.top),
+          );
+          expect(await faultsOf(app.shell), isEmpty);
         },
       );
-      final nav = app.shell.sideNavigation;
-      expect(nav.width, SideNavigation.railWidth);
-      expect(nav.listed, hasLength(12));
-      final exit = app.shell.railLogout.rect;
-      expect(exit.bottom, lessThanOrEqualTo(window.height));
-      var above = nav.brandBand.rect.bottom;
-      for (final code in nav.listed) {
-        final entry = nav.entryRectOf(code);
-        expect(entry.top, greaterThanOrEqualTo(above), reason: code);
-        expect(nav.labelRectOf(code).bottom, lessThanOrEqualTo(entry.bottom));
-        above = entry.bottom;
-      }
-      expect(above, lessThanOrEqualTo(exit.top));
-      expect(await faultsOf(app.shell, low: true), isEmpty);
-    });
+    }
   }
 
-  testWidgets(
-    'the panel of icons shows the check mark of the logo in its middle, '
-    'the panel with labels the logo at the left',
-    (tester) async {
-      final rail = await pumpApp(
-        tester,
-        standardRpc(),
-        window: const Size(1024, 768),
-        pinnedMenu: true,
-      );
-      var nav = rail.shell.sideNavigation;
-      expect(nav.logo.markOnly, isTrue);
-      expect(nav.logo.size.height, BrandLogo.markHeight);
-      expect(nav.logo.size.width, lessThan(nav.rect.width - 16));
-      expect(nav.logo.center.dx, closeTo(nav.rect.center.dx, 0.01));
-      expect(nav.logo.center.dy, closeTo(nav.brandBand.center.dy, 0.01));
-
-      final wide = await pumpApp(
-        tester,
-        standardRpc(),
-        window: const Size(1440, 900),
-        pinnedMenu: true,
-      );
-      nav = wide.shell.sideNavigation;
-      expect(nav.logo.markOnly, isFalse);
-      expect(nav.logo.size.height, BrandLogo.panelHeight);
-      // On one line with the icons of the sections.
-      expect(nav.logo.rect.left, nav.iconRectOf(nav.listed.first).left);
-      expect(nav.logo.center.dy, closeTo(nav.brandBand.center.dy, 0.01));
-    },
-  );
-
-  testWidgets(
-    'the logo is the entry of «Головне»: on it the logo stands on the '
-    'tile of the open section',
-    (tester) async {
-      for (final window in const [Size(1024, 768), Size(1440, 900)]) {
-        final app = await pumpApp(
-          tester,
-          standardRpc(),
-          window: window,
-          pinnedMenu: true,
-        );
-        final shell = app.shell;
-        final nav = shell.sideNavigation;
-        expect(shell.sections.first, 'main');
-        expect(nav.listed, isNot(contains('main')));
-        expect(nav.paintedSelectedKey, 'nav-main');
-        final tab = nav.fillRectOf('main');
-        final other = nav.fillRectOf(nav.listed.first);
-        expect((tab.left, tab.right), (other.left, other.right));
-        expect(tab.contains(nav.logo.center), isTrue);
-
-        await shell.openSection('sales');
-        expect(app.location, '/section/sales');
-        expect(nav.paintedSelectedKey, 'nav-sales');
-        await shell.section('main').tap();
-        expect(app.location, '/');
-        expect(nav.paintedSelectedKey, 'nav-main');
-      }
-    },
-  );
-
-  testWidgets('a finger (no digits of Alt): the same boxes', (tester) async {
+  testWidgets('a taller window gives the entries more room', (tester) async {
     final app = await pumpApp(
       tester,
       standardRpc(),
-      window: WindowSize.tablet,
-      pinnedMenu: true,
+      window: const Size(1280, 620),
     );
-    expect(await faultsOf(app.shell, finger: true), isEmpty);
+    final shell = app.shell;
+    final low = shell.navEntry('sales').size.height;
+    tester.view.physicalSize = const Size(1280, 1000);
+    await tester.pumpAndSettle();
+    expect(shell.navEntry('sales').size.height, greaterThan(low));
   });
 
-  testWidgets('the digit of Alt stands at the top right corner of the icon', (
-    tester,
-  ) async {
-    final app = await pumpApp(
+  testWidgets('the menu of pictures shows the check mark of the logo in its '
+      'middle, the menu with names the whole logo at the left', (tester) async {
+    final rail = await pumpApp(
       tester,
       standardRpc(),
       window: const Size(1024, 768),
-      pinnedMenu: true,
     );
-    final nav = app.shell.sideNavigation;
-    final first = nav.listed.first;
-    await app.shell.holdAlt(const Duration(milliseconds: 300));
-    final tip = nav.keyTipRectOf(first);
-    final icon = nav.iconRectOf(first);
-    expect(tip.left, greaterThanOrEqualTo(icon.right));
-    expect(tip.left - icon.right, lessThanOrEqualTo(4));
-    expect(tip.top, lessThan(icon.center.dy));
-    expect(tip.right, lessThanOrEqualTo(nav.fillRectOf(first).right));
-    await app.shell.releaseAlt();
+    var nav = rail.shell.sideNavigation;
+    expect(nav.logo.markOnly, isTrue);
+    expect(nav.logo.size.height, BrandLogo.markHeight);
+    expect(nav.logo.size.width, lessThan(nav.rect.width - 16));
+    expect(nav.logo.center.dx, closeTo(nav.rect.center.dx, 0.01));
+    expect(nav.brandBand.rect.contains(nav.logo.center), isTrue);
+
+    final wide = await pumpApp(
+      tester,
+      standardRpc(),
+      window: const Size(1440, 900),
+    );
+    nav = wide.shell.sideNavigation;
+    expect(nav.logo.markOnly, isFalse);
+    expect(nav.logo.size.height, BrandLogo.panelHeight);
+    expect(nav.logo.rect.left, lessThan(nav.iconRectOf('sales').right));
+    expect(nav.brandBand.rect.contains(nav.logo.center), isTrue);
   });
+
+  testWidgets('the logo opens «Головне», as the first entry does', (
+    tester,
+  ) async {
+    for (final window in const [Size(1024, 768), Size(1440, 900)]) {
+      final app = await pumpApp(tester, standardRpc(), window: window);
+      final shell = app.shell;
+      final nav = shell.sideNavigation;
+      expect(nav.listed.first, 'main');
+      expect(nav.paintedSelectedKey, 'nav-main');
+
+      await shell.openSection('sales');
+      expect(app.location, '/section/sales');
+      expect(nav.paintedSelectedKey, 'nav-sales');
+      await nav.brandBand.tap();
+      expect(app.location, '/');
+      expect(nav.paintedSelectedKey, 'nav-main');
+
+      await shell.openSection('sales');
+      await shell.section('main').tap();
+      expect(app.location, '/');
+    }
+  });
+
+  testWidgets('a finger (no digits of Alt): the same boxes', (tester) async {
+    final app = await pumpApp(tester, standardRpc(), window: WindowSize.tablet);
+    expect(await faultsOf(app.shell, finger: true), isEmpty);
+  });
+
+  testWidgets(
+    'the digit of Alt stands at the top right corner of the picture',
+    (tester) async {
+      final app = await pumpApp(
+        tester,
+        standardRpc(),
+        window: const Size(1024, 768),
+      );
+      final nav = app.shell.sideNavigation;
+      final first = nav.listed.first;
+      await app.shell.holdAlt(const Duration(milliseconds: 300));
+      final tip = nav.keyTipRectOf(first);
+      final icon = nav.iconRectOf(first);
+      expect((tip.left - icon.right).abs(), lessThanOrEqualTo(8));
+      expect(tip.top, lessThan(icon.center.dy));
+      expect(tip.right, lessThanOrEqualTo(nav.rect.right));
+      await app.shell.releaseAlt();
+    },
+  );
 }

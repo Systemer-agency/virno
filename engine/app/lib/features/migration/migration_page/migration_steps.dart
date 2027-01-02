@@ -84,7 +84,7 @@ class MigrationFilesStep extends StatelessWidget {
         ),
         const SizedBox(height: DsSpace.md),
         Expanded(
-          child: Card(
+          child: DsCard(
             clipBehavior: Clip.antiAlias,
             child: DenseTable<MigrationFile>(
               semanticsId: 'migration.files',
@@ -223,7 +223,7 @@ class MigrationRecognizeStep extends StatelessWidget {
           child: _SidePanes(
             firstFlex: 2,
             secondFlex: 3,
-            first: Card(
+            first: DsCard(
               clipBehavior: Clip.antiAlias,
               child: DenseTable<SheetRef>(
                 semanticsId: 'migration.sheets',
@@ -385,7 +385,7 @@ class _SheetDetailsState extends State<_SheetDetails> {
           ),
         const SizedBox(height: DsSpace.sm),
       ],
-      fill: Card(
+      fill: DsCard(
         clipBehavior: Clip.antiAlias,
         child: DenseTable<SheetColumn>(
           semanticsId: 'migration.columns',
@@ -430,7 +430,7 @@ class _SheetDetailsState extends State<_SheetDetails> {
         if (s.sample.isNotEmpty) ...[
           const SizedBox(height: DsSpace.sm),
           SectionTitle.minor('Перші рядки файлу'),
-          Card(
+          DsCard(
             clipBehavior: Clip.antiAlias,
             child: DenseTable<List<String>>(
               semanticsId: 'migration.sample',
@@ -518,7 +518,7 @@ class MigrationAccountsStep extends StatelessWidget {
         ),
         const SizedBox(height: DsSpace.sm),
         Expanded(
-          child: Card(
+          child: DsCard(
             clipBehavior: Clip.antiAlias,
             child: DenseTable<AccountLine>(
               semanticsId: 'migration.accounts',
@@ -804,7 +804,7 @@ class MigrationReportTabs extends StatelessWidget {
         Expanded(
           child: AppTabSwitch(
             index: tab,
-            child: Card(
+            child: DsCard(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: body,
@@ -883,7 +883,7 @@ class _SidePanes extends StatelessWidget {
         children: [
           Expanded(flex: firstFlex, child: first),
           SizedBox(
-            width: phone ? null : DsPage.gutter,
+            width: phone ? null : DsPage.blockGap,
             height: phone ? DsSpace.md : null,
           ),
           Expanded(flex: secondFlex, child: second),

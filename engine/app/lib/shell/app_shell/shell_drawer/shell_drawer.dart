@@ -38,6 +38,7 @@ class ShellDrawer extends StatefulWidget {
     required this.child,
     required this.drawer,
     this.width = 200,
+    this.onChanged,
   });
 
   /// The page and its bars, under the drawer.
@@ -48,6 +49,10 @@ class ShellDrawer extends StatefulWidget {
 
   /// The width of the panel.
   final double width;
+
+  /// The drawer has opened or closed: what stands beside it says so (the bar of a
+  /// phone).
+  final VoidCallback? onChanged;
 
   @override
   State<ShellDrawer> createState() => ShellDrawerState();
@@ -134,6 +139,7 @@ class ShellDrawerState extends State<ShellDrawer>
       unawaited(_motion.forward());
     }
     setState(() {});
+    widget.onChanged?.call();
     // The focus does not wait for the motion: what is typed goes to the
     // menu from the first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -164,6 +170,7 @@ class ShellDrawerState extends State<ShellDrawer>
       unawaited(_motion.reverse());
     }
     setState(() {});
+    widget.onChanged?.call();
   }
 
   void _onStatus(AnimationStatus status) {

@@ -152,13 +152,12 @@ void main() {
         AuthStoreKeys.lastBase(testServer): baseId,
         AuthStoreKeys.token(testServer, baseId): '$baseId.secret-$olegId',
       },
-      pinnedMenu: true,
     );
     _start(app);
     await app.screen.pump();
     expect(app.screen.demoFill.notice, isShown);
 
-    await app.screen.userChip.logOut();
+    await app.screen.logOut();
     await app.login.user(annaId).tap();
     await app.login.password.enterText('secret9');
     await app.login.repeat.enterText('secret9');

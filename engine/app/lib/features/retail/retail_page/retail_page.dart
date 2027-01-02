@@ -460,7 +460,7 @@ class _PreviewTable extends StatelessWidget {
           key: const Key('z-preview-summary'),
         ),
         const SizedBox(height: 8),
-        Card(
+        DsCard(
           margin: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
           child: DenseTable<ZReportPreview>(

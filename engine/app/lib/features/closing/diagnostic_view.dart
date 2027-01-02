@@ -103,8 +103,15 @@ class DiagnosticTile extends StatelessWidget {
   /// Called before navigating (e.g. to close a dialog).
   final VoidCallback? onNavigate;
 
+  /// A narrower tile has its link under the text, so the text keeps the width.
+  static const double _wide = 420;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => _tile(context, narrow: box.maxWidth < _wide),
+  );
+
+  Widget _tile(BuildContext context, {required bool narrow}) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final d = diagnostic;
@@ -116,7 +123,9 @@ class DiagnosticTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(width: 3, color: color),
-          Expanded(child: _body(context, d, color, secondary, link)),
+          Expanded(
+            child: _body(context, d, color, secondary, link, narrow: narrow),
+          ),
         ],
       ),
     );
@@ -164,13 +173,12 @@ class DiagnosticTile extends StatelessWidget {
     Diagnostic d,
     Color color,
     TextStyle secondary,
-    DrillTarget? link,
-  ) {
+    DrillTarget? link, {
+    required bool narrow,
+  }) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    // On a phone, the link goes under the text, so the text keeps the width.
-    final under =
-        link != null && DsBreakpoint.isPhone(MediaQuery.sizeOf(context).width);
+    final under = link != null && narrow;
     final button = link == null
         ? null
         : keyedAction(

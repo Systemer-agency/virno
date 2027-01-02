@@ -195,7 +195,7 @@ void main() {
     },
   );
 
-  testWidgets('1440×900: what to do stands over the month, as wide as it is, '
+  testWidgets('1440×900: what to do stands beside the year, as high as it is, '
       'and the rest keeps its places', (tester) async {
     final rpc = _rpc();
     fakeWorkspace(rpc);
@@ -209,8 +209,10 @@ void main() {
     final tasks = dash.tasksCard.rect;
     final closing = dash.card('dash-closing').rect;
     final balances = dash.balancesCard.rect;
-    expect(tasks.bottom, lessThan(closing.top));
-    expect((tasks.left, tasks.right), (closing.left, closing.right));
+    expect((tasks.top, tasks.bottom), (closing.top, closing.bottom));
+    expect(closing.left - tasks.right, closeTo(DsPage.gap, 0.1));
+    expect(tasks.width, greaterThan(closing.width));
+    expect((tasks.left, closing.right), (balances.left, balances.right));
     expect(closing.bottom, lessThan(balances.top));
     expect(
       dash.card('dash-unposted').rect.top,
@@ -324,6 +326,7 @@ void main() {
     expect(dash.periodCard, showsText('5 чернеток: '));
     expect(dash.periodCard, showsText('2 раніше →'));
     expect(dash.periodCard, showsText('3 пізніше →'));
+    await dash.outsideDraftsBefore.ensureVisible();
     await dash.outsideDraftsBefore.tap();
     expect(
       app.location,

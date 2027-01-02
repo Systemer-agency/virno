@@ -136,7 +136,7 @@ class ApiDocsFrame extends ConsumerStatefulWidget {
   /// The least and the most width of the contents, and its share of the
   /// window.
   static const double navMinWidth = 240;
-  static const double navMaxWidth = 380;
+  static const double navMaxWidth = 420;
   static const double navShare = 0.22;
 
   /// The width of the contents beside a page [width] wide: a share of the

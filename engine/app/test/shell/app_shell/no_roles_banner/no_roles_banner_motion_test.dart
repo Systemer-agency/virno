@@ -42,8 +42,9 @@ void main() {
     final app = await _pump(tester, rpc);
     final strip = app.screen.noRoles;
     expect(strip.notice, isShown);
+    final page = app.shell.pageRect.top;
     final barTop = app.shell.topBar.rect.top;
-    expect(barTop, greaterThan(0), reason: 'the strip is over the bar');
+    expect(barTop, greaterThan(page), reason: 'the strip is over the bar');
 
     roles = [
       {'code': 'cashier', 'name': 'Касир'},
@@ -57,12 +58,12 @@ void main() {
     await tester.pump(DsDuration.bannerOut ~/ 2);
     final mid = app.shell.topBar.rect.top;
     expect(strip.appear.presence, inExclusiveRange(0, 1));
-    expect(mid, inExclusiveRange(0, barTop));
+    expect(mid, inExclusiveRange(page, barTop));
     expect(strip.appear.takesTaps, isFalse, reason: 'it is going away');
 
     await tester.pumpAndSettle();
     expect(strip.notice, isNotShown);
-    expect(app.shell.topBar.rect.top, 0);
+    expect(app.shell.topBar.rect.top, app.shell.pageRect.top);
   });
 
   testWidgets('without the animations of the system the strip goes at once', (
@@ -87,6 +88,6 @@ void main() {
       expect(strip.appear.isMoving, isFalse);
     }
     expect(strip.notice, isNotShown);
-    expect(app.shell.topBar.rect.top, 0);
+    expect(app.shell.topBar.rect.top, app.shell.pageRect.top);
   });
 }

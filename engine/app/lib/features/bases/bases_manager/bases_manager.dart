@@ -476,7 +476,7 @@ class _BasesManagerState extends ConsumerState<BasesManager> {
                 ],
               ),
               const SizedBox(height: DsSpace.md),
-              Card(
+              DsCard(
                 margin: EdgeInsets.zero,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

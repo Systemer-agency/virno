@@ -89,16 +89,15 @@ void main() {
       greaterThanOrEqualTo(DsForm.tableBudgetRows),
     );
     expect(form.split.isCollapsed, isFalse);
-    // 1920×1080: nearly all of them, in the roomy rows of «Звичайна» density
+    // 1920×1080: most of them, in the roomy rows of «Звичайна» density
     tester.view.physicalSize = const Size(1920, 1080);
     await tester.pumpAndSettle();
-    expect(app.screen.shownRows('goods'), greaterThanOrEqualTo(11));
+    expect(app.screen.shownRows('goods'), greaterThanOrEqualTo(10));
   });
 
   testWidgets('a window lower than 800 px gives its height to the rows: dense '
-      'table parts, «Коментар» beside its box and smaller buttons over them', (
-    tester,
-  ) async {
+      'table parts, «Коментар» beside its box, a lower head with the state beside '
+      'the number and smaller buttons', (tester) async {
     final rpc = standardRpc()
       ..onValue('doc.get', _withGoods(invoiceJson(status: 'POSTED'), 2));
     final app = await pumpApp(tester, rpc, location: '/documents/$invoiceId');
@@ -116,19 +115,33 @@ void main() {
       );
     }
 
+    // Whether «Проведено» is on the line of the number and the date, and how low
+    // the title of the page ends.
+    (bool, double) head() => (
+      (form.status.rect.center.dy - form.page.subtitleText.rect.center.dy)
+              .abs() <
+          DsSpace.sm,
+      form.page.titleText.rect.bottom,
+    );
+
     tester.view.physicalSize = const Size(1920, 1080);
     await tester.pumpAndSettle();
     var (name, box, button) = look();
+    final (besideNumber, roomyHead) = head();
     expect(form.table().gridSize, DsGridSize.roomy);
     expect(name.bottom, lessThanOrEqualTo(box.top + 0.5));
     expect(button, DsSize.button);
+    expect(besideNumber, isFalse);
 
     tester.view.physicalSize = const Size(1280, 700);
     await tester.pumpAndSettle();
     (name, box, button) = look();
+    final (besideNumberLow, lowHead) = head();
     expect(form.table().gridSize, DsGridSize.dense);
     expect(name.right, lessThanOrEqualTo(box.left));
     expect(button, DsSize.compactButton);
+    expect(besideNumberLow, isTrue);
+    expect(lowHead, lessThan(roomyHead));
   });
 
   // A document in a currency has six totals in two lines under the table. At
@@ -166,7 +179,8 @@ void main() {
   // an empty panel «Документ не формує проводок». The bar over the page, which
   // comes with the strip of icons, takes the height of one row.
   for (final (:pinned, :rows) in [
-    (pinned: true, rows: 12),
+    // Beside the whole menu the four fields of the header take two rows.
+    (pinned: true, rows: 9),
     (pinned: false, rows: 11),
   ]) {
     testWidgets('a type without records (movements NONE): the panel stands '
@@ -187,7 +201,7 @@ void main() {
         tester,
         rpc,
         location: '/documents/$invoiceId',
-        pinnedMenu: pinned,
+        foldedMenu: !pinned,
       );
       tester.view.physicalSize = const Size(1280, 700);
       await tester.pumpAndSettle();
@@ -300,9 +314,8 @@ void main() {
       tester,
       _tallRpc(empty),
       location: '/documents/$invoiceId',
+      window: const Size(1280, 700),
     );
-    tester.view.physicalSize = const Size(1280, 700);
-    await tester.pumpAndSettle();
     final body = app.screen.first(FormBodyHarness.kind);
     expect(body.cutUnits, isEmpty);
     expect(_wholeRows(body), greaterThanOrEqualTo(3));

@@ -104,12 +104,12 @@ def render(page, header, footer, public):
     return with_versions(public, f"""<!DOCTYPE html>
 {GENERATED}
 <html lang="uk"><head><meta charset="utf-8"><title>{title}</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F3F6EC">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F7F9F5">
 <meta name="description" content="{description}">
 {robots}
 <meta property="og:site_name" content="virno"><meta property="og:title" content="{title}"><meta property="og:description" content="{description}"><meta property="og:type" content="{kind}"><meta property="og:locale" content="uk_UA"><meta property="og:image" content="{SITE}/img/og-1200x630.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="icon" href="/img/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/img/apple-touch-icon-180.png">
-<link rel="preload" href="/fonts/IBMPlexSans-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{versioned(public, "css/site.css")}">{NOSCRIPT}</head><body class="v">
+<link rel="preload" href="/fonts/Unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/Onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{versioned(public, "css/site.css")}">{NOSCRIPT}</head><body class="v">
 <a class="skip" href="#{content_id[1]}">До змісту</a>
 {nav.strip()}
 <main id="{page.name.replace("/", "-")}">{page.body}</main>

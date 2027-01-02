@@ -543,7 +543,7 @@ class _TaxInvoiceRegistryState extends ConsumerState<TaxInvoiceRegistry> {
               const SizedBox(height: 8),
               _RegistryBusyBar(loading: value.isLoading),
             ],
-            table: Card(
+            table: DsCard(
               clipBehavior: Clip.antiAlias,
               child: AsyncView<List<TaxInvoiceEntry>>(
                 value: value,

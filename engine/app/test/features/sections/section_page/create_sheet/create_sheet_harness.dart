@@ -1,5 +1,5 @@
-// Drives the «Створити» sheet of a phone, which the floating button of a
-// section's workplace opens.
+// Drives the «Створити» sheet of a phone, which the «+» of the bar under the page
+// and «Ще N» of a section open.
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/sections/section_page/create_sheet/create_sheet.dart';

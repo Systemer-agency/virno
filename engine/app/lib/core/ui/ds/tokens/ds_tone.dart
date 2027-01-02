@@ -65,19 +65,22 @@ class DsTones extends ThemeExtension<DsTones> {
   /// (a test with a bare `ThemeData`) gets the tones of the default «virno»,
   /// just as `DsColors.of` does for its roles.
   static DsTones forScheme(ColorScheme scheme) {
-    // `ThemeData` keeps a copy of the scheme: the last one found is
-    // remembered, so a grid of many cells compares the schemes once.
-    if (identical(scheme, _lastScheme)) return _lastTones;
-    final found =
+    // `ThemeData` keeps a copy of the scheme: the tones are remembered by the
+    // object, so a grid of many cells compares the schemes once.
+    return _known[scheme] ??=
+        _made[scheme] ??
         DsThemes.all.where((t) => t.scheme == scheme).firstOrNull?.tones ??
         DsThemes.virno.tones;
-    _lastScheme = scheme;
-    _lastTones = found;
-    return found;
   }
 
-  static ColorScheme? _lastScheme;
-  static DsTones _lastTones = DsThemes.virno.tones;
+  static final _known = Expando<DsTones>();
+
+  /// The tones of a [scheme] made out of a theme's own one: the colours of a
+  /// section on its page (`AppTheme.ground`).
+  /// Found by its value, as `Theme.of` gives a copy of the scheme.
+  static void keep(ColorScheme scheme, DsTones tones) => _made[scheme] = tones;
+
+  static final _made = <ColorScheme, DsTones>{};
 
   @override
   DsTones copyWith({

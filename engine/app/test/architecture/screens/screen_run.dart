@@ -118,7 +118,7 @@ void runScreens(List<ScreenCase> screens, FakeRpc Function() rpc) {
           rpc(),
           location: screen.location,
           window: runWindows.first,
-          pinnedMenu: _runLayouts.first.pinned,
+          foldedMenu: !_runLayouts.first.pinned,
         );
         await screen.open?.call(app);
         // A screen the fixture has no data for shows an error: the report says

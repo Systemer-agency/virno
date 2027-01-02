@@ -161,8 +161,14 @@ Future<(TestApp, VatPageHarness)> _pumpVat(
   WidgetTester tester,
   FakeRpc rpc, {
   String location = '/vat',
+  bool foldedMenu = false,
 }) async {
-  final app = await pumpApp(tester, rpc, location: location);
+  final app = await pumpApp(
+    tester,
+    rpc,
+    location: location,
+    foldedMenu: foldedMenu,
+  );
   return (app, app.harness(VatPageHarness.kind));
 }
 
@@ -224,7 +230,7 @@ void main() {
         tester.view.physicalSize = const Size(1280, 700);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final (_, vat) = await _pumpVat(tester, vatRpc());
+        final (_, vat) = await _pumpVat(tester, vatRpc(), foldedMenu: true);
         final table = vat.registry.table;
         const receipt = 'Рег. № / квитанція';
         expect(table.columns.last, receipt);

@@ -7,9 +7,8 @@ import '../brand_outlines.dart';
 /// The logo of virno: the lowercase word whose first letter is the check mark,
 /// [height] high; its width follows the proportions of the logo, which is never
 /// stretched, tilted or framed. The check mark is green and the letters are ink;
-/// on the side panel ([onPanel]) they take the colours of the panel, and on the
-/// tab of its open section ([onTab]) those of the tab. A screen reader reads it
-/// as «virno».
+/// on the side panel ([onPanel]) they take the colours of the panel. A screen
+/// reader reads it as «virno».
 ///
 /// With [writes] the word stands there from the first frame and the check mark
 /// is written after it, once ([DsDuration.check]): the login, the first start.
@@ -21,7 +20,6 @@ class BrandLogo extends StatelessWidget {
     super.key,
     this.height = panelHeight,
     this.onPanel = false,
-    this.onTab = false,
     this.writes = false,
   }) : markOnly = false;
 
@@ -29,15 +27,14 @@ class BrandLogo extends StatelessWidget {
     super.key,
     this.height = markHeight,
     this.onPanel = false,
-    this.onTab = false,
     this.writes = false,
   }) : markOnly = true;
 
-  /// The height of the logo in the side panel: the word is 91 px wide.
-  static const double panelHeight = 35;
+  /// The height of the logo in the side panel: the word is 114 px wide.
+  static const double panelHeight = 44;
 
   /// The height of the check mark in the narrow panel.
-  static const double markHeight = 26;
+  static const double markHeight = 34;
 
   /// The name a screen reader says.
   static const name = 'virno';
@@ -46,9 +43,6 @@ class BrandLogo extends StatelessWidget {
 
   /// Whether the logo stands on the side panel or another surface of its colour.
   final bool onPanel;
-
-  /// Whether the logo stands on the tab of the open section of that panel.
-  final bool onTab;
 
   /// Whether the check mark is written when the logo appears.
   final bool writes;
@@ -69,16 +63,10 @@ class BrandLogo extends StatelessWidget {
     final colors = DsColors.of(context);
     Widget logo(double written) => CustomPaint(
       painter: BrandLogoPainter(
-        letters: onTab
-            ? colors.navSelectedForeground
-            : onPanel
+        letters: onPanel
             ? colors.navBrand
             : Theme.of(context).colorScheme.onSurface,
-        check: onTab
-            ? colors.navSelectedCheck
-            : onPanel
-            ? colors.navCheck
-            : colors.check,
+        check: onPanel ? colors.navCheck : colors.check,
         markOnly: markOnly,
         written: written,
       ),

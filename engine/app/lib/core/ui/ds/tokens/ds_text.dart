@@ -12,11 +12,11 @@ import 'ds_tokens.dart';
 abstract final class DsText {
   static TextTheme _theme(BuildContext context) => Theme.of(context).textTheme;
 
-  /// Body text (13 px): the default of `Text`, named for composition.
+  /// Body text (14 px): the default of `Text`, named for composition.
   static TextStyle body(BuildContext context) =>
       _theme(context).bodyMedium ?? const TextStyle(fontSize: DsFontSize.body);
 
-  /// Caption (12 px): a note under a block, a secondary line of a row.
+  /// Caption (13 px): a note under a block, a secondary line of a row.
   static TextStyle caption(BuildContext context) =>
       _theme(context).bodySmall ??
       const TextStyle(fontSize: DsFontSize.caption);
@@ -45,21 +45,38 @@ abstract final class DsText {
     height: 1,
   );
 
-  /// Section and dialog title (15 px).
+  /// Section and dialog title (17 px).
   static TextStyle title(BuildContext context) =>
       _theme(context).titleMedium ??
       const TextStyle(fontSize: DsFontSize.title);
 
-  /// Page title (20 px).
+  /// A sentence at the head of a card, the title of a page in a narrow window
+  /// (26 px).
   static TextStyle headline(BuildContext context) =>
       _theme(context).titleLarge ??
       const TextStyle(fontSize: DsFontSize.headline);
 
-  /// The one figure a card is about (24 px): strong tabular figures.
+  /// The title of a page in a low window (20 px).
+  static TextStyle headlineLow(BuildContext context) =>
+      headline(context).copyWith(
+        fontSize: DsFontSize.headlineLow,
+        height: 24 / DsFontSize.headlineLow,
+        letterSpacing: DsFontSize.headlineLow * DsFont.tight,
+      );
+
+  /// The title of a page in a wide window (34 px).
+  static TextStyle page(BuildContext context) => headline(context).copyWith(
+    fontSize: DsFontSize.display,
+    height: 38 / DsFontSize.display,
+    letterSpacing: DsFontSize.display * DsFont.tight,
+  );
+
+  /// The one figure a card is about (34 px): strong tabular figures.
   static TextStyle display(BuildContext context) => headline(context).copyWith(
     fontSize: DsFontSize.display,
     fontWeight: DsFontWeight.strong,
     height: 1.2,
+    letterSpacing: DsFontSize.display * DsFont.tight,
     fontFeatures: DsFont.tabularFigures,
   );
 }

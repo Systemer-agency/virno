@@ -175,6 +175,7 @@ class _HelperComposerState extends ConsumerState<HelperComposer> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final shape = DsShape.of(context);
     final service = ref.watch(helperServiceProvider);
     final thinks = ref.watch(helperChatProvider.select((c) => c.thinking));
     final listens = _before != null;
@@ -188,12 +189,18 @@ class _HelperComposerState extends ConsumerState<HelperComposer> {
         listenable: widget.focusNode,
         builder: (context, child) => DecoratedBox(
           decoration: BoxDecoration(
-            color: _drops ? scheme.primaryContainer : scheme.surface,
-            borderRadius: BorderRadius.circular(DsShape.of(context).radiusCard),
+            color: _drops
+                ? scheme.primaryContainer
+                : shape.outlined
+                ? scheme.surface
+                : scheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(shape.radiusCard),
             border: Border.all(
               color: widget.focusNode.hasFocus || _drops
                   ? scheme.onSurface
-                  : scheme.outline,
+                  : shape.outlined
+                  ? scheme.outline
+                  : Colors.transparent,
             ),
           ),
           child: child,

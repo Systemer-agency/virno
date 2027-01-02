@@ -23,6 +23,7 @@ class _PageTitle extends StatelessWidget {
     required this.subtitle,
     required this.subtitleCopyLabel,
     required this.copySubtitle,
+    required this.status,
     required this.narrow,
     required this.phone,
   });
@@ -32,6 +33,9 @@ class _PageTitle extends StatelessWidget {
   final String? subtitle;
   final String? subtitleCopyLabel;
   final bool copySubtitle;
+
+  /// Beside the subtitle.
+  final Widget? status;
   final bool narrow;
   final bool phone;
 
@@ -65,11 +69,10 @@ class _PageTitle extends StatelessWidget {
           entries: entries,
           child: OverflowText(
             dirty ? '$title${PageFrame.dirtyMark}' : title,
-            style: narrow ? DsText.title(context) : DsText.headline(context),
-            maxLines: narrow ? 2 : 1,
+            style: PageFrame._titleStyle(context, narrow: narrow, phone: phone),
             // A long report name next to the buttons of its page takes two
             // smaller lines instead of being cut off with «…».
-            wrapStyle: narrow ? null : DsText.title(context),
+            wrapStyle: DsText.title(context),
           ),
         ),
         if (sub != null)
@@ -80,16 +83,24 @@ class _PageTitle extends StatelessWidget {
               Text(
                 sub,
                 key: PageFrame.subtitleKey,
-                style: DsText.captionMuted(context),
+                style: DsText.muted(context),
               ),
             )
           else
-            subtitleLine(
-              OverflowText(
-                sub,
-                key: PageFrame.subtitleKey,
-                style: DsText.captionMuted(context),
-              ),
+            Row(
+              spacing: DsSpace.md,
+              children: [
+                Flexible(
+                  child: subtitleLine(
+                    OverflowText(
+                      sub,
+                      key: PageFrame.subtitleKey,
+                      style: DsText.muted(context),
+                    ),
+                  ),
+                ),
+                ?status,
+              ],
             ),
       ],
     );

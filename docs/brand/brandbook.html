@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Брендбук virno</title>
+<meta name="description" content="Брендбук бухгалтерської програми virno: логотип, тринадцять кольорів розділів, стани, шрифти, форма, скляні іконки, помічник, рух і слово.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="logos/virno/favicon.svg">
+<style>
+/* Значення — з tokens.json. Сторінка читає шрифти сайту, щоб не тримати другу копію. */
+@font-face{font-family:"Onest";src:url(../../site/public/fonts/Onest-latin.woff2) format("woff2");font-weight:400 700;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Onest";src:url(../../site/public/fonts/Onest-cyrillic.woff2) format("woff2");font-weight:400 700;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:"Onest";src:url(../../site/public/fonts/Onest-hryvnia.woff2) format("woff2");font-weight:400 700;unicode-range:U+20B4}
+@font-face{font-family:"Unbounded";src:url(../../site/public/fonts/Unbounded-latin.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Unbounded";src:url(../../site/public/fonts/Unbounded-cyrillic.woff2) format("woff2");font-weight:500;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:"Unbounded";src:url(../../site/public/fonts/Unbounded-hryvnia.woff2) format("woff2");font-weight:500;unicode-range:U+20B4}
+:root{--done:#00A046;--done-on-ink:#46DB7F;--ink:#17201A;--ink-hover:#35463C;--paper:#F7F9F5;--white:#FFFFFF;--muted:#4C564F;--muted-on-color:#333F37;--tint:#EEF3ED;--tint-hover:#E2EAE0;--line:#E2E8DF;--c:#8FCEFF;--c-dark:#06478C;--c-pale:#EAF5FF;--glass:#FFFFFFA8;--sheet:34px;--card:26px;--ctl:16px;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:88px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/26px Onest,Arial,sans-serif;overflow-x:clip;color-scheme:light}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}ul{list-style:none}img,svg{display:block;max-width:100%}
+h1,h2,.sum{font-family:Unbounded,Onest,sans-serif;font-weight:500;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,52px);line-height:1.1}h2{font-size:clamp(25px,3vw,34px);line-height:1.24}
+h3{font-size:22px;line-height:30px;font-weight:700}
+.lead{margin-top:14px;max-width:640px;font-size:19px;line-height:28px}.m{color:var(--muted)}.sm{font-size:15px;line-height:22px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+nav{position:sticky;top:12px;z-index:5;display:flex;align-items:center;gap:6px;margin:12px 12px 0;padding:10px 14px 10px 28px;background:var(--white);border-radius:24px;box-shadow:0 8px 28px #17201A14;overflow-x:auto;scrollbar-width:none}
+nav img{width:86px;flex:none;margin-right:auto}
+nav a{flex:none;padding:10px 14px;border-radius:14px;color:inherit;text-decoration:none;font-weight:600;font-size:15px;line-height:22px}nav a:hover{background:var(--tint)}
+.sheet{margin:12px;padding:clamp(28px,5vw,64px) clamp(20px,4.6vw,60px);border-radius:var(--sheet);background:var(--c);--muted:var(--muted-on-color);transition:background .25s}
+.plain{margin:12px;padding:clamp(28px,5vw,64px) clamp(20px,4.6vw,60px)}
+.in{max-width:1296px;margin:0 auto}
+.g{display:grid;gap:14px;margin-top:32px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{padding:26px;border-radius:var(--card);background:var(--white);--muted:#4C564F}
+/* перший аркуш */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,4vw,64px);align-items:center}
+.hero .logo{width:min(100%,420px);margin-bottom:clamp(28px,4vw,56px)}
+.pick{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:8px;margin-top:clamp(28px,4vw,48px)}
+.pick button{display:grid;justify-items:center;gap:6px;padding:10px 2px;border-radius:18px;background:var(--glass);font-size:13px;line-height:18px;font-weight:600}
+.pick button:hover{background:var(--white)}.pick [aria-pressed=true]{background:var(--ink);color:var(--white)}.pick img{width:44px;height:44px}
+.win{display:grid;grid-template-columns:150px minmax(0,1fr);border-radius:26px;background:var(--paper);overflow:hidden;box-shadow:0 24px 60px #17201A26;font-size:13px;line-height:18px}
+.win aside{padding:18px 0 18px 12px}.win aside>img{width:76px;margin:0 0 14px 6px}
+.win li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px 0 0 12px;font-weight:500}.win li img{width:24px;height:24px}.win li.on{background:var(--c);font-weight:700;transition:background .25s}
+.win .pg{margin:8px 8px 8px 0;padding:14px;border-radius:22px;background:var(--c);transition:background .25s}
+.win .row{display:flex;gap:8px}.win .tile{padding:8px 12px;border-radius:12px;background:var(--glass);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.win .tile.k{margin-left:auto;background:var(--ink);color:var(--white)}
+.win .t{display:flex;align-items:center;gap:12px;margin:16px 0 14px}.win .t img{width:56px}.win .t b{font:500 24px/30px Unbounded,Onest,sans-serif;letter-spacing:-.05em}
+.win table{border-radius:18px;font-size:13px;line-height:18px}.win td,.win th{padding:9px 12px}
+table{width:100%;border-collapse:collapse;background:var(--white);border-radius:var(--card);overflow:hidden;font-variant-numeric:tabular-nums}
+th{padding:10px 20px;background:var(--paper);font-size:13px;line-height:18px;font-weight:600;color:#4C564F;text-align:left}td{padding:12px 20px;border-top:1px solid var(--line)}.n{text-align:right;white-space:nowrap}
+.ok{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:10px;background:#EBF0EA;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}.ok.d{background:#DDF5E5}.ok.w{background:#FFE7A3}.ok.e{background:#FFD9D4;color:#8F1414}.ok img{width:13px}
+/* логотип */
+.lg{display:grid;place-items:center;height:210px;border-radius:var(--card);background:var(--b)}.lg img{width:min(62%,230px)}
+.cap{margin-top:10px;font-size:15px;line-height:22px;color:var(--muted)}.cap b{color:var(--ink)}
+.free{position:relative;padding:36px;border-radius:12px;outline:1.5px dashed var(--ink);width:min(100%,360px)}.free img{width:100%}
+.no{position:relative;display:grid;place-items:center;height:150px;border-radius:20px;background:var(--tint);overflow:hidden}.no img{width:130px}
+/* кольори */
+.sw{display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:136px;padding:18px 20px;border-radius:var(--card);background:var(--b);text-align:left}
+.sw b{font-weight:700}.sw span{font-size:15px;line-height:22px}.sw:hover{box-shadow:inset 0 0 0 3px var(--ink)}.sw.l{box-shadow:inset 0 0 0 1.5px var(--line)}.sw.l:hover{box-shadow:inset 0 0 0 3px var(--ink)}
+.sec:first-child,.sec:nth-child(n+12){grid-column:span 2}.sec{padding:20px;border-radius:var(--card);background:var(--b)}.sec>img{width:72px;margin-bottom:22px}.sec .two{display:flex;gap:6px;margin-top:14px}
+.sec button{flex:1;padding:8px 4px;border-radius:12px;font-size:13px;line-height:18px;font-weight:600}
+/* шрифти */
+.spec{font:500 clamp(44px,8vw,104px)/1.02 Unbounded,Onest,sans-serif;letter-spacing:-.06em}.spec2{font:600 clamp(44px,8vw,104px)/1.02 Onest,Arial,sans-serif;letter-spacing:-.03em}
+.ty{display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px 24px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line)}.ty:first-child{border:0}
+/* форма */
+.lay{position:relative;padding:22px 22px 22px 150px;border-radius:12px;background:var(--paper)}.lay>i{position:absolute;left:22px;top:24px;font-style:normal;font-weight:600}
+.lay .s{padding:22px;border-radius:var(--sheet);background:var(--c)}.lay .k{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.lay .k div{min-height:96px;padding:16px 20px;border-radius:var(--card);background:var(--white);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 22px;border-radius:var(--ctl);font-weight:600}.btn.a{background:var(--ink);color:var(--white)}.btn.a:hover{background:var(--ink-hover)}.btn.q{background:var(--tint)}.btn.q:hover{background:var(--tint-hover)}.btn.gl{background:var(--glass)}.btn.gl:hover{background:var(--white)}
+label{display:block;font-weight:600;font-size:15px;line-height:22px}input{display:block;width:100%;height:48px;margin-top:6px;padding:0 16px;border:0;border-radius:var(--ctl);background:var(--tint);color:inherit;font:inherit}
+.ic{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:22px 10px;margin-top:32px}.ic li{display:grid;justify-items:center;gap:8px;text-align:center;font-size:14px;line-height:19px}.ic img{width:72px;height:72px}
+.av{border-radius:var(--card);background:var(--b);padding:22px 22px 20px}.av img{width:100%;max-width:210px;margin:0 auto 16px;border-radius:50%}
+.mark{width:min(100%,250px);margin:6px auto 22px;display:block}.mark path{clip-path:inset(0 0 0 0)}.mark.go path{animation:w .42s var(--ease)}@keyframes w{from{clip-path:inset(0 100% 0 0)}}
+.say{padding:18px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:4px 24px}.say:first-child{border:0}.say s{color:var(--muted);text-decoration:none}
+.fin{background:var(--done);--muted:var(--ink)}.fin a{color:inherit;font-weight:600;text-underline-offset:5px;text-decoration-thickness:2px}.fin li{padding:12px 0;border-top:1px solid #17201A33}.fin .mk{width:clamp(120px,20vw,250px)}
+#copied{position:fixed;left:50%;bottom:24px;translate:-50% 90px;padding:12px 20px;border-radius:16px;background:var(--ink);color:var(--white);font-weight:600;transition:translate .25s var(--ease)}#copied.on{translate:-50% 0}
+@media(max-width:1100px){.sec:nth-child(n+12){grid-column:auto}.hero{grid-template-columns:minmax(0,1fr)}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:repeat(7,minmax(0,1fr))}.ic{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:640px){.sec{padding:16px}.sec>img{width:56px}.sec .two{flex-wrap:wrap}.sec button{flex:1 1 100%}.sheet,.plain{margin:8px;border-radius:28px}.g2,.g3{grid-template-columns:minmax(0,1fr)}.g4{gap:10px}.pick{grid-template-columns:repeat(4,minmax(0,1fr))}.ic{grid-template-columns:repeat(3,minmax(0,1fr))}.win{grid-template-columns:56px minmax(0,1fr)}.win aside>img,.win li span,.hid{display:none}.win li{justify-content:center;padding:8px 0}.ty,.say{grid-template-columns:minmax(0,1fr)}.lay{padding:56px 14px 14px}.lg{height:150px}.sw{min-height:112px;padding:14px 16px}.card{padding:20px}td,th{padding:10px 12px}nav{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Зміст"><img src="logos/virno/virno-logo.svg" alt="virno"><a href="#logo">Логотип</a><a href="#kolir">Кольори</a><a href="#shryft">Шрифти</a><a href="#forma">Форма</a><a href="#ikonky">Іконки</a><a href="#pomichnyk">Помічник</a><a href="#slovo">Слово</a></nav>
+
+<header class="sheet" id="top"><div class="in">
+<div class="hero">
+<div><img class="logo" src="logos/virno/virno-logo.svg" alt="virno" id="herologo">
+<h1>Один колір на розділ, галочка лише на звіреному</h1>
+<p class="lead">Бухгалтер звіряє платіж і ставить галочку. virno робить те саме: поряд із кожною сумою видно, чи її звірено.</p></div>
+<div class="win" aria-hidden="true"><aside><img src="logos/virno/virno-logo.svg" alt=""><ul id="menu"></ul></aside>
+<div class="pg"><div class="row"><span class="tile">ТОВ «Приклад»</span><span class="tile hid">Грудень 2026</span><span class="tile k">Створити</span></div>
+<div class="t"><img id="wi" alt=""><b id="wt"></b></div>
+<table><tr><th>Документ</th><th class="n">Сума</th><th class="hid">Стан</th></tr><tbody id="wr"></tbody></table></div></div>
+</div>
+<div class="pick" id="pick" role="group" aria-label="Колір розділу"></div>
+</div></header>
+
+<section class="plain" id="logo"><div class="in">
+<h2>Логотип: перша літера — галочка</h2>
+<p class="lead">Дві прямі риски однієї товщини, кінці зрізано впоперек. Малі літери, завжди «virno». Форму не змінюємо: оновлюються лише правила, де й на чому вона стоїть.</p>
+<div class="g g4" id="lgs"></div>
+<div class="g g2"><div class="card"><div class="free"><img src="logos/virno/virno-logo.svg" alt="virno"></div><p style="margin-top:20px">Навколо вільна третина висоти логотипа. На екрані він не вужчий за 72 px, вужче стоїть іконка.</p></div>
+<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:22px"><img src="logos/virno/ikonka.svg" alt="Іконка програми" width="112"><img src="logos/virno/ikonka-temna.svg" alt="Темна іконка" width="112"><img src="logos/virno/favicon.svg" alt="Значок вкладки" width="48"><p style="flex:1 1 200px">Іконка програми, темна іконка й значок вкладки. Літер у них немає, сама галочка.</p></div></div>
+<h3 style="margin-top:44px">Так не робимо</h3>
+<div class="g g4" style="margin-top:16px" id="nos"></div>
+</div></section>
+
+<section class="sheet" id="kolir" style="background:var(--white);--muted:#4C564F"><div class="in">
+<h2>Кольори: папір, чорнило й один колір на розділ</h2>
+<p class="lead">Колір розділу каже «де ви», а не «що сталося». Стан завжди називає слово. Натисніть на колір, щоб скопіювати код.</p>
+<div class="g g4" id="base"></div>
+<h3 style="margin-top:44px">Тринадцять розділів</h3><p class="m">Тло аркуша, темний для знаків і блідий для плиток. Текст на кожному чорнильний.</p>
+<div class="g g4" style="margin-top:18px" id="secs"></div>
+<h3 style="margin-top:44px">Стани</h3>
+<div style="overflow-x:auto;margin-top:14px"><table style="min-width:680px;background:var(--paper)"><tr><th>Документ</th><th>Що пишемо</th><th>Коли</th></tr>
+<tr><td>РН-000032</td><td><span class="ok d"><img src="logos/virno/halochka.svg" alt="">Проведено</span></td><td>Документ у регістрах, місяць закрито, звірка сходиться</td></tr>
+<tr><td>РР-000018</td><td><span class="ok">Записано</span></td><td>Документ, який ніколи не проводять</td></tr>
+<tr><td>ПН-000044</td><td><span class="ok">Чернетка</span></td><td>Ще не проведено</td></tr>
+<tr><td>Граничний строк</td><td><span class="ok w">! Сьогодні останній день</span></td><td>Є час виправити</td></tr>
+<tr><td>Звірка</td><td><span class="ok e">! Різниця 120,00 грн</span></td><td>Не сходиться або прострочено</td></tr></table></div>
+</div></section>
+
+<section class="plain" id="shryft"><div class="in">
+<h2>Шрифти: Unbounded для головного, Onest для решти</h2>
+<div class="g g2"><div class="card"><p class="spec">96 000</p><p style="margin-top:22px"><b>Unbounded, 500.</b> Назва екрана, велика сума, заголовок сайту. Літери щільніше, від −0,045 до −0,06 em. Не дрібніший за 20 px.</p></div>
+<div class="card"><p class="spec2">Звірено</p><p style="margin-top:22px"><b>Onest, 400–700.</b> Текст, кнопки, таблиці, назви блоків. Цифри в таблицях однакової ширини.</p></div></div>
+<div class="card" style="margin-top:14px" id="types"></div>
+</div></section>
+
+<section class="sheet" id="forma"><div class="in">
+<h2>Форма: папір, аркуш розділу, білі картки</h2>
+<p class="lead">Рамок немає, край показує колір. Лінія ділить лише рядки на білому.</p>
+<div class="g"><div class="lay"><i>Папір</i><div class="s"><b>Аркуш розділу, радіус 34, відступ 12</b><div class="k"><div>Картка, радіус 26</div><div>Між картками 14</div></div></div></div></div>
+<div class="g g3"><div class="card"><h3>Кнопки</h3><p class="m" style="margin:6px 0 18px">Чорнильна на екрані одна.</p><p style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn a">Провести</button><button class="btn q">Друк</button></p></div>
+<div class="card"><h3>Поле</h3><label style="margin-top:16px" for="sum">Сума, грн<input id="sum" value="96 000,00" inputmode="decimal"></label></div>
+<div style="align-self:center;padding:26px"><h3>Тиха кнопка на кольорі</h3><p class="m" style="margin:6px 0 18px">Біла на 66 %, щоб крізь неї було видно розділ.</p><button class="btn gl">Скопіювати</button></div></div>
+<div class="g" style="overflow-x:auto"><table><tr><th>Номер</th><th>Контрагент</th><th>Стан</th><th class="n">Сума, грн</th></tr>
+<tr><td>РН-000032</td><td>ТОВ «Бета-Опт»</td><td><span class="ok d"><img src="logos/virno/halochka.svg" alt="">Проведено</span></td><td class="n">411 600,00</td></tr>
+<tr style="background:#E6F1FF"><td>РН-000031</td><td>ТОВ «Альфа-Маркет»</td><td><span class="ok">Чернетка</span></td><td class="n">96 000,00</td></tr>
+<tr><td>РН-000030</td><td>ФОП Приклад О. П.</td><td><span class="ok d"><img src="logos/virno/halochka.svg" alt="">Проведено</span></td><td class="n">18 450,00</td></tr></table></div>
+</div></section>
+
+<section class="plain" id="ikonky"><div class="in">
+<h2>Скляна іконка показує місце, лінійна — дію</h2>
+<p class="lead">Три шари на сітці 64: форма двох відтінків розділу, матове скло зі світлим краєм, темний знак на склі. Поруч завжди стоїть слово.</p>
+<ul class="ic" id="icons"></ul>
+</div></section>
+
+<section class="sheet" id="pomichnyk" style="background:#8FCEFF"><div class="in">
+<h2>Помічник — колега в круглих окулярах</h2>
+<p class="lead">Не пункт меню, а біла плаваюча кнопка в правому нижньому куті. Це завжди та сама людина: змінюються очі, брови, рот, нахил голови й рука. Коло за ним бере колір розділу.</p>
+<div class="g g4" id="avs"></div>
+<p style="margin-top:22px;max-width:640px">Говорить перший рідко: одна думка за раз, не більше трьох на день. Галочки в нього немає: вона каже «звірено», а відповідь помічника ще треба перевірити.</p>
+</div></section>
+
+<section class="plain" id="slovo"><div class="in">
+<div class="g g2" style="margin-top:0;align-items:start"><div><h2>Рух: галочка пишеться один раз</h2><p class="lead">420 мс зліва направо, у відповідь на дію. Колір аркуша й вкладка змінюються за 150–250 мс. Нічого не вилітає.</p></div>
+<div class="card" style="text-align:center"><svg class="mark" id="mark" viewBox="0 0 81.8 96" aria-hidden="true"><path fill="#00A046" d="M0.27 53.2C-0.2 52.53 -0.04 51.63 0.63 51.16L11.84 43.31C12.51 42.84 13.4 43 13.88 43.67L29.52 66.01C42.09 44.26 54.65 22.49 67.21 0.74C67.62 0.03 68.5 -0.21 69.21 0.2L81.06 7.04C81.78 7.45 82.01 8.33 81.6 9.05C65 37.8 48.4 66.55 31.8 95.29C31.28 96.2 30.4 96.24 29.8 95.38L0.27 53.2Z"/></svg><button class="btn a" id="play">Провести ще раз</button></div></div>
+<h2 style="margin-top:72px">Слово: що сталося, потім що робити</h2>
+<div class="card" style="margin-top:28px" id="says"></div>
+</div></section>
+
+<footer class="sheet fin"><div class="in hero"><div><h2>Файли бренду</h2><ul style="margin-top:22px">
+<li><a href="README.md">README.md</a>, усі правила словами</li><li><a href="tokens.json">tokens.json</a>, кольори, розміри й радіуси для макетів і сайту</li><li><a href="logos/virno/">logos/virno</a>, логотип та іконки програми</li><li><a href="icons/">icons</a>, 27 скляних іконок</li><li><a href="teksty.md">teksty.md</a>, приклади й словник</li></ul></div>
+<div style="justify-self:center"><img class="mk" src="logos/virno/halochka-bila.svg" alt=""></div></div></footer>
+<div id="copied" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),L='logos/virno/';
+const S=[['desk','Головне','#DAE6D8','#2C3B33','#EEF4EC'],['sales','Продаж','#FFB583','#9A3A00','#FFF1E7'],['purchases','Закупівля','#CFB3FF','#4B1B9C','#F5EFFF'],['stock','Склад','#FFD05C','#7A4D00','#FFF6DD'],['bank','Банк і каса','#8FCEFF','#06478C','#EAF5FF'],['assets','ОЗ і НМА','#B4CEDD','#1F475F','#EDF4F8'],['people','Кадри','#FFB2D3','#8E1355','#FFF0F6'],['payroll','Зарплата','#86E3D8','#00554F','#E6FAF7'],['vat','ПДВ','#FFA297','#8F1414','#FFEFED'],['local-taxes','Місцеві податки','#D5E26C','#4A5503','#F7FADF'],['reports','Звітність','#B7BCFF','#2A2D9E','#F0F1FF'],['closing','Закриття','#00A046','#00552A','#E3F7EA'],['admin','Адміністрування','#C8D1C8','#2E3A33','#EFF3EF']];
+const D={sales:[['РН-000032','411 600,00',1],['РН-000031','96 000,00',0],['РН-000030','18 450,00',1]],bank:[['ПВ-000118','−54 000,00',1],['НБ-000094','96 000,00',1],['НБ-000093','18 450,00',0]]},any=[['Документ 3','96 000,00',1],['Документ 2','18 450,00',0],['Документ 1','54 000,00',1]];
+const choose=k=>{const s=S.find(x=>x[0]===k),r=document.documentElement.style;r.setProperty('--c',s[2]);r.setProperty('--c-dark',s[3]);r.setProperty('--c-pale',s[4]);
+ $('#herologo').src=L+(k==='closing'?'virno-logo-na-zelenomu.svg':'virno-logo.svg');
+ const i=S.indexOf(s),from=Math.min(Math.max(i-2,0),S.length-6);
+ $('#menu').innerHTML=S.slice(from,from+6).map(x=>`<li class="${x===s?'on':''}"><img src="icons/${x[0]}.svg" alt=""><span>${x[1]}</span></li>`).join('');
+ $('#wi').src=`icons/${k}.svg`;$('#wt').textContent=s[1];
+ $('#wr').innerHTML=(D[k]||any).map(([a,b,d])=>`<tr><td>${a}</td><td class="n">${b}</td><td class="hid"><span class="ok ${d?'d':''}">${d?`<img src="${L}halochka.svg" alt="">Проведено`:'Чернетка'}</span></td></tr>`).join('');
+ document.querySelectorAll('#pick button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
+$('#pick').innerHTML=S.map(s=>`<button type="button" data-k="${s[0]}"><img src="icons/${s[0]}.svg" alt="">${s[1].replace('Адміністру','Адміністру\u00AD')}</button>`).join('');
+$('#pick').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.dataset.k)};
+choose('bank');
+$('#lgs').innerHTML=[['#FFFFFF','virno-logo','На білому й на папері'],['#FFA297','virno-logo','На кольорі розділу, без підкладки'],['#00A046','virno-logo-na-zelenomu','На зеленому галочка біла'],['#17201A','virno-logo-na-temnomu','На чорнилі']].map(([b,f,t])=>`<figure><div class="lg" style="--b:${b}"><img src="${L}${f}.svg" alt="virno"></div><figcaption class="cap"><b>${t}</b><br>${f}.svg</figcaption></figure>`).join('');
+$('#nos').innerHTML=[['transform:scaleX(1.5)','virno-logo','Не розтягуємо'],['transform:rotate(-9deg)','virno-logo','Не нахиляємо'],['filter:hue-rotate(140deg)','virno-logo','Не перефарбовуємо під розділ'],['padding:26px 24px;border-radius:50%;background:#FFFFFF;width:100px','halochka','Не беремо галочку в коло чи рамку']].map(([s,f,t])=>`<figure><div class="no"><img style="${s}" src="${L}${f}.svg" alt=""></div><figcaption class="cap">${t}</figcaption></figure>`).join('');
+const sw=(n,c,u,d)=>`<button type="button" class="sw${/F[5-9A-F]$/i.test(c)&&c>'#F'?' l':''}" style="--b:${c};color:${d?'#FFFFFF':'#17201A'}" data-c="${c}"><b>${n}</b><span>${c}</span><span>${u}</span></button>`;
+$('#base').innerHTML=sw('Папір','#F7F9F5','тло, меню')+sw('Білий','#FFFFFF','картки, таблиці')+sw('Чорнило','#17201A','текст, головна кнопка',1)+sw('Звірено','#00A046','лише галочка й «Закриття»')+sw('Другорядний','#4C564F','пояснення',1)+sw('Поле','#EEF3ED','поле, тиха кнопка')+sw('Лінія','#E2E8DF','між рядками')+sw('Вибрано','#E6F1FF','рядок, де ви стоїте');
+$('#secs').innerHTML=S.map(s=>`<div class="sec" style="--b:${s[2]}"><img src="icons/${s[0]}.svg" alt=""><b>${s[1]}</b><div class="two"><button type="button" data-c="${s[2]}" style="background:#FFFFFFA8">${s[2]}</button><button type="button" data-c="${s[3]}" style="background:${s[3]};color:#FFFFFF">${s[3]}</button><button type="button" data-c="${s[4]}" style="background:${s[4]}">${s[4]}</button></div></div>`).join('');
+$('#types').innerHTML=[['Сайт, перший екран','Unbounded 52 / 58','Цифри сходяться','font:500 clamp(30px,4.4vw,52px)/1.12 Unbounded,Onest;letter-spacing:-.055em'],['Сума документа','Unbounded 42 / 46','411 600,00','font:500 clamp(30px,3.6vw,42px)/1.1 Unbounded,Onest;letter-spacing:-.05em'],['Назва екрана','Unbounded 26–34','Журнал документів','font:500 clamp(25px,2.6vw,30px)/1.2 Unbounded,Onest;letter-spacing:-.045em'],['Назва блоку','Onest 700, 17–22','Потребує уваги','font:700 20px/28px Onest'],['Текст','Onest 400, 14 у програмі, 17 на сайті','Кожна сума веде до документа','font:400 17px/26px Onest'],['Назва поля','Onest 600, 13','Контрагент','font:600 13px/18px Onest']].map(([a,b,t,s])=>`<div class="ty"><div><b>${a}</b><br><span class="sm m">${b}</span></div><div style="${s}">${t}</div></div>`).join('');
+$('#icons').innerHTML=[...S.map(s=>[s[0],s[1]]),['doc-sale','Реалізація'],['doc-goods-in','Надходження'],['doc-bank-in','Гроші на рахунок'],['doc-bank-out','Оплата'],['doc-cash','Касовий ордер'],['doc-invoice','Рахунок'],['doc-vat-in','Податкова накладна'],['doc-payout','Виплата зарплати'],['item','Товар'],['company','Підприємство'],['currency','Валюта'],['deadline','Строк'],['check-up','Перевірка'],['helper','Помічник']].map(([f,t])=>`<li><img src="icons/${f}.svg" alt="">${t}</li>`).join('');
+$('#avs').innerHTML=[['vitaietsia','Вітається','Вікно щойно відкрилося','#EAF5FF'],['dumaie','Думає','Шукає відповідь у даних','#EAF5FF'],['vidpovidaie','Відповідає','Відповідь уже є','#EAF5FF'],['pereprosyt','Перепитує','Бракує дати чи контрагента','#EAF5FF']].map(([f,t,u,b])=>`<div class="av" style="--b:${b}"><img src="helper/${f}.svg" alt=""><h3>${t}</h3><p class="sm" style="color:#4C564F">${u}</p></div>`).join('');
+$('#says').innerHTML=[['Місяць закрито','Листопад звірено. Усе вірно.','Вітаємо! Ви успішно закрили місяць!'],['Різниця','Не сходиться на 120,00 грн. Галочки поки немає.','Помилка звірки даних'],['Порожньо','Звіряти ще нічого. Створіть перший документ.','Немає даних'],['Кнопка','Завершити звірку','ОК']].map(([w,y,n])=>`<div class="say"><b class="sm">${w}</b><div>${y}</div><s>Не так: ${n}</s></div>`).join('');
+let t;document.addEventListener('click',e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;const say=x=>{const o=$('#copied');o.textContent=x;o.classList.add('on');clearTimeout(t);t=setTimeout(()=>o.classList.remove('on'),1600)};(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>say('Скопійовано '+c),()=>say(c))});
+$('#play').onclick=()=>{const m=$('#mark');m.classList.remove('go');void m.getBoundingClientRect();m.classList.add('go')};
+}
+</script>
+</body>
+</html>

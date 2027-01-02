@@ -350,7 +350,7 @@ class _VatDataTableViewState extends ConsumerState<VatDataTableView> {
                     const SizedBox(height: 8),
                     BusyBar(busy: busy),
                   ],
-                  table: Card(
+                  table: DsCard(
                     clipBehavior: Clip.antiAlias,
                     child: ActionHost(
                       actions: _tableActions(codes),

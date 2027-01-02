@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/ds_ground.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
 
@@ -91,7 +92,7 @@ class CellTiles extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
-      side: BorderSide(color: scheme.outlineVariant),
+      side: DsShape.of(context).tileSide(scheme),
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,7 +101,7 @@ class CellTiles extends StatelessWidget {
           if (c > 0) const SizedBox(width: gap),
           Expanded(
             child: r * columns + c < children.length
-                ? Card(
+                ? DsCard(
                     margin: EdgeInsets.zero,
                     clipBehavior: Clip.antiAlias,
                     shape: shape,

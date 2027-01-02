@@ -526,7 +526,7 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
             MigrationSummary(report: r, done: true),
             const SizedBox(height: DsSpace.md),
             SectionTitle('Документи'),
-            Card(
+            DsCard(
               clipBehavior: Clip.antiAlias,
               child: DenseTable<MigrationDoc>(
                 semanticsId: 'migration.documents',
@@ -575,7 +575,7 @@ class _MigrationPageState extends ConsumerState<MigrationPage> {
             const SizedBox(height: DsSpace.md),
             SectionTitle('Журнал перенесень'),
           ],
-          fill: Card(
+          fill: DsCard(
             clipBehavior: Clip.antiAlias,
             child: DenseTable<MigrationBatch>(
               semanticsId: 'migration.batches',

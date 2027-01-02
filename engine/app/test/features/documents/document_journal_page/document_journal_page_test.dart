@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/format/period_range.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/documents/document_journal_page/document_journal_page.dart';
 
 import '../../../harness_core/harness.dart';
@@ -136,6 +137,27 @@ void main() {
     expect(one.journal.table.shownColumns, contains('Внутрішній №'));
     final all = await pumpApp(tester, _rpc(), location: '/documents');
     expect(all.journal.table.shownColumns, contains('Вид документа'));
+  });
+
+  testWidgets('every row has the picture of its document before the words, and '
+      'so has its card on a phone', (tester) async {
+    for (final window in [const Size(1920, 1080), WindowSize.phone]) {
+      final app = await pumpApp(
+        tester,
+        _rpc(),
+        location: '/documents',
+        window: window,
+      );
+      final table = app.journal.table;
+      expect(
+        [
+          for (final (i, _) in _rows.indexed)
+            table.row(i).first(GlassIconHarness.kind).picture,
+        ],
+        [GlassIcons.docSale, GlassIcons.docBankIn],
+        reason: '$window',
+      );
+    }
   });
 
   // A limitation stated in the «Платформа» help: the journal has no postings

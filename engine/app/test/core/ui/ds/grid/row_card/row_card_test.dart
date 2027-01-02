@@ -47,6 +47,7 @@ RowCard _card(
   bool selected = false,
   bool error = false,
   Widget? status,
+  GlassIconData? picture,
   List<RowCardAction> actions = const [],
   Widget? body,
   VoidCallback? onTap,
@@ -62,6 +63,7 @@ RowCard _card(
   selected: selected,
   error: error,
   status: status,
+  picture: picture,
   actions: actions,
   body: body,
   onTap: onTap,
@@ -100,6 +102,40 @@ void main() {
     expect(amount.top, title.top);
     expect(card.rectOfText('2').top, greaterThan(title.bottom));
     expect(card.rectOfText('1').right, lessThanOrEqualTo(title.left));
+  });
+
+  testWidgets('a card with a picture: the picture before the words, the state '
+      'at the end of the second line, under the amount, not before the title', (
+    tester,
+  ) async {
+    const state = Text('Чернетка');
+    const values = ['Папір А4', '2', '150,00', 'Основний', '300,00'];
+    final screen = await pumpComponent(
+      tester,
+      _phone(_card(values, status: state, picture: GlassIcons.docSale)),
+      window: const Size(390, 844),
+    );
+    final card = screen.first(RowCardHarness.kind);
+    final picture = card.first(GlassIconHarness.kind);
+    final title = card.rectOfText('Папір А4');
+    final amount = card.rectOfText('300,00');
+    final word = card.rectOfText('Чернетка');
+    expect(picture.picture, GlassIcons.docSale);
+    expect(picture.rect.right, lessThanOrEqualTo(title.left));
+    expect(word.top, greaterThanOrEqualTo(amount.bottom - 0.5));
+    expect(word.right, closeTo(amount.right, 0.5));
+    expect(card.size.height, RowCard.collapsedHeight);
+
+    // Without a picture the state is before the title, as in a table part.
+    await pumpComponent(
+      tester,
+      _phone(_card(values, status: state)),
+      window: const Size(390, 844),
+    );
+    expect(
+      card.rectOfText('Чернетка').right,
+      lessThanOrEqualTo(card.rectOfText('Папір А4').left),
+    );
   });
 
   testWidgets('a long title and second line are cut, the amount stays whole', (

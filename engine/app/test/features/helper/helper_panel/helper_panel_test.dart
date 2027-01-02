@@ -5,7 +5,6 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Key;
 import 'package:oblik/core/config/server_config.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
@@ -24,6 +23,7 @@ import '../../../support/fixtures_auth.dart' show olegId;
 import '../../../support/fixtures_helper.dart';
 import '../../../support/fixtures_workspace.dart';
 import '../../../support/test_app.dart';
+import '../helper_corner/helper_corner_harness.dart';
 import 'helper_panel_harness.dart';
 
 /// What the model fills in: one row of goods for the first counterparty.
@@ -115,7 +115,7 @@ void main() {
       store: server.store(consent: consent),
       window: window,
     );
-    await app.shell.topBar.button(const Key('top-bar-helper')).tap();
+    await app.screen.first(HelperCornerHarness.kind).character.tap();
     return (app, app.screen.first(HelperPanelHarness.kind));
   }
 
@@ -303,6 +303,7 @@ void main() {
     expect(card, contains(counterparties.first['name']));
     expect(server.rpc.count('doc.save'), 0);
 
+    await panel.draftButton(1).ensureVisible();
     await panel.draftButton(1).tap();
     expect(app.location, startsWith('/documents/new'));
     expect(app.documentForm.isDirty, isTrue);

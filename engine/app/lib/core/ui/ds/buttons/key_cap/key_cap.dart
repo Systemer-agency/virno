@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../page/page_style.dart';
+import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 
@@ -35,14 +38,19 @@ class KeyCap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shape = DsShape.of(context);
     final ink = color ?? Theme.of(context).colorScheme.onSurfaceVariant;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: ink.withValues(alpha: DsWorkspace.keyCapFill),
-        border: Border.all(
-          color: ink.withValues(alpha: DsWorkspace.keyCapEdge),
+        color: shape.outlined
+            ? ink.withValues(alpha: DsWorkspace.keyCapFill)
+            : null,
+        border: shape.outlined
+            ? Border.all(color: ink.withValues(alpha: DsWorkspace.keyCapEdge))
+            : null,
+        borderRadius: BorderRadius.circular(
+          math.min(shape.radiusMark, DsSpace.sm),
         ),
-        borderRadius: BorderRadius.circular(DsRadius.bar),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: DsWorkspace.keyCap),

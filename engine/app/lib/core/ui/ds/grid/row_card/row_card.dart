@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../input_mode/finger_long_press/finger_long_press.dart';
 import '../../buttons/toolbar_icon_button/toolbar_icon_button.dart';
+import '../../icons/glass_icon/glass_icon.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
@@ -63,6 +66,7 @@ class RowCard extends StatelessWidget {
     required this.spec,
     required this.valueOf,
     this.number,
+    this.picture,
     this.status,
     this.position = 0,
     this.selected = false,
@@ -88,6 +92,15 @@ class RowCard extends StatelessWidget {
 
   /// The row number shown on the left (from 1); `null` shows none.
   final int? number;
+
+  /// The picture of what the row is, at the start of the card (the section a
+  /// document belongs to). Its text says the same. The state of such a card is at
+  /// the end of its second line: beside the title a word of a state would leave no
+  /// room for the title.
+  final GlassIconData? picture;
+
+  /// The side of [picture].
+  static const double pictureSize = 34;
 
   /// The row state (the icon of a state column, an error or warning mark:
   /// `GridCellMarks.rowStatus`), drawn before the title at the size of a small
@@ -211,17 +224,20 @@ class RowCard extends StatelessWidget {
       style.cellText(numeric: true, emphasis: true),
     );
 
+    final state = status == null
+        ? null
+        : IconTheme.merge(
+            data: const IconThemeData(size: DsSize.iconSm),
+            child: status!,
+          );
     final header = SizedBox(
       height: expanded ? expandedHeaderHeight : lineHeight,
       child: Row(
         children: [
-          if (status case final s?)
+          if (picture == null && state != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: DsSpace.xs),
-              child: IconTheme.merge(
-                data: const IconThemeData(size: DsSize.iconSm),
-                child: s,
-              ),
+              child: state,
             ),
           Expanded(
             child: _PartsLine(
@@ -257,10 +273,21 @@ class RowCard extends StatelessWidget {
     );
     final detail = SizedBox(
       height: lineHeight,
-      child: _PartsLine(
-        parts: content.detail,
-        style: detailStyle,
-        nodeOf: _cellId,
+      child: Row(
+        children: [
+          Expanded(
+            child: _PartsLine(
+              parts: content.detail,
+              style: detailStyle,
+              nodeOf: _cellId,
+            ),
+          ),
+          if (picture != null && state != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: gap),
+              child: state,
+            ),
+        ],
       ),
     );
     final lines = Row(
@@ -273,6 +300,11 @@ class RowCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: style.rowNumberText,
             ),
+          ),
+        if (picture case final picture?)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: DsSpace.lg),
+            child: GlassIcon(picture, size: pictureSize),
           ),
         Expanded(
           child: Column(
@@ -320,12 +352,20 @@ class RowCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: style.selectionColor(focused: focused),
-                  border: Border(bottom: style.divider),
+              // The corners of the frame around it.
+              ClipRRect(
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(
+                    math.max(0, shape.radiusCard - DsGrid.cursorWidth),
+                  ),
                 ),
-                child: head,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: style.selectionColor(focused: focused),
+                    border: Border(bottom: style.divider),
+                  ),
+                  child: head,
+                ),
               ),
               if (body case final b?)
                 Padding(padding: const EdgeInsets.all(DsSpace.md), child: b),

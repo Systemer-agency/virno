@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui_prefs.dart';
 import '../actions/app_commands.dart';
+import '../ds/tokens/ds_shape.dart';
 import '../ds/tokens/ds_tokens.dart';
 import '../input_mode/input_mode.dart';
 import '../tab_order.dart';
@@ -599,7 +600,9 @@ class SplitPaneState extends ConsumerState<SplitPane>
         final line = Container(
           width: _vertical ? null : 1,
           height: _vertical ? 1 : null,
-          color: scheme.outlineVariant,
+          color: DsShape.of(context).outlined
+              ? scheme.outlineVariant
+              : Colors.transparent,
         );
         final grip = Container(
           width: _vertical ? 36 : 3,

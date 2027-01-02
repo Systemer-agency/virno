@@ -579,7 +579,11 @@ extension _CatalogItemView on _CatalogItemFormState {
       // On a short window or a phone the panel keeps its tabs, controls and
       // three rows of its table in view; a panel with a title and a few rows
       // asks for less and leaves the space to the fields.
-      minSecond: (own != null ? ext.sideMin : null) ?? DsForm.panelInSight,
+      minSecond:
+          (own != null ? ext.sideMin : null) ??
+          (CompactWindow.of(context)
+              ? DsForm.panelInSightPhone
+              : DsForm.panelInSight),
       // The pane paints its own background, and the checkboxes' ink needs a
       // Material above them and below that background.
       first: Material(type: MaterialType.transparency, child: fields),

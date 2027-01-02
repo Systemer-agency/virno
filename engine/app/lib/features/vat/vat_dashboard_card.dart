@@ -132,7 +132,6 @@ class DashboardVatCard extends ConsumerWidget {
     return TitledCard(
       key: const Key('dash-vat'),
       title: 'Реєстрація податкових накладних',
-      icon: DsIcons.receipt,
       padding: EdgeInsets.zero,
       actions: [
         keyedAction(

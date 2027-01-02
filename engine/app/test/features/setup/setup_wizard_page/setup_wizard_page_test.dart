@@ -2867,6 +2867,8 @@ void main() {
         tester,
         rpcOf(draftAt('4', profile: const {})),
         location: '/setup',
+        // Every field of the step is in sight.
+        window: const Size(1600, 1400),
       );
       w = _wizard(app);
       expect(

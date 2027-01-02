@@ -206,7 +206,7 @@ class SectionBarState extends State<SectionBar> {
         child: DsEnter(
           child: FocusScope(
             node: _panel,
-            child: Card(
+            child: DsCard(
               key: const Key('ws-contents'),
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,

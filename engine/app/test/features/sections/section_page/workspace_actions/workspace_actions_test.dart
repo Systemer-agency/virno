@@ -47,7 +47,7 @@ void main() {
       tester,
       rpc,
       location: '/section/sales',
-      window: const Size(1120, 900),
+      window: const Size(1440, 900),
     );
     final page0 = app.harness(SectionPageHarness.kind);
     final actions = page0.actions;
@@ -118,7 +118,7 @@ void main() {
             h,
             inInclusiveRange(
               DsWorkspace.actionHeight,
-              actions.rowCount == 1 ? 66 : 48,
+              actions.rowCount == 1 ? 72 : DsWorkspace.actionHeight,
             ),
             reason: at,
           );

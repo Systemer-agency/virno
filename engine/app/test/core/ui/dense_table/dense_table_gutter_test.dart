@@ -7,7 +7,8 @@
 //   no header;
 // * a table without the switch (a data panel) has the whole width;
 // * a table wider than its space, scrolled to its end, shows its last column
-//   whole, left of the switch.
+//   whole, left of the switch;
+// * no sum is cut for it: the columns of words give the place.
 //
 // Generic: made-up columns of a table that opens its rows, no type of the
 // program. The program's font is loaded, because whether a label is cut depends
@@ -81,6 +82,7 @@ Future<DenseTableHarness> _pump(
   int extra = 0,
   Map<String, String> store = const {},
   List<String>? heard,
+  List<GridColumn<_Space>>? columns,
 }) async {
   tester.view.physicalSize = window;
   tester.view.devicePixelRatio = 1.0;
@@ -104,7 +106,7 @@ Future<DenseTableHarness> _pump(
             sortPrefsId: 'spaces.test',
             onActivate: opens ? (_, _) {} : null,
             onContextMenu: (_, s, _, _) => heard?.add('меню ${s.code}'),
-            columns: _columns(extra: extra),
+            columns: columns ?? _columns(extra: extra),
           ),
         ),
       ),
@@ -180,6 +182,52 @@ void main() {
       expect(DenseTableState.layoutGutter, DsSize.control);
     });
   }
+
+  testWidgets('the place of the switch is not taken from the sums: in every '
+      'width where the columns fit without it the sums stay whole', (
+    tester,
+  ) async {
+    for (var width = 820.0; width <= 1100; width += 20) {
+      final table = await _pump(
+        tester,
+        window: Size(width, 700),
+        columns: [
+          // A column of words that is no wider than its label: it has no place
+          // to give.
+          GridColumn(
+            id: 'label',
+            role: ColumnRole.name,
+            label: 'Контрагент або працівник',
+            value: (_) => 'ТОВ',
+          ),
+          for (final (i, sum) in const [
+            '1 234 567,00',
+            '98 765 432,10',
+            '12 300,00',
+            '5 000 000,00',
+            '14 500 000,00',
+            '765 432,10',
+            '2 400 000,00',
+          ].indexed)
+            GridColumn(
+              id: 'sum$i',
+              role: ColumnRole.amount,
+              label: 'Сума $i',
+              value: (_) => sum,
+            ),
+        ],
+      );
+      expect(table.layoutToggle, isShown, reason: '$width');
+      expect(
+        [
+          for (final c in table.clippedTexts())
+            if (c.text.endsWith(',00') || c.text.endsWith(',10')) c.text,
+        ],
+        isEmpty,
+        reason: '$width',
+      );
+    }
+  });
 
   testWidgets('1280×700: the first long press of a finger on a cut text of '
       'a cell opens the menu of the row, the tooltip does not take it', (

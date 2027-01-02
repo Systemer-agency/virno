@@ -1,7 +1,7 @@
 // The helper of the program: a window in the corner of the page with an avatar
-// that answers questions about the program and the books, its button on the top
-// bar and in the corner of every page, and «Пояснити помилку»
-// beside a refusal of the server.
+// that answers questions about the program and the books, its button in the
+// corner of every page (on the top bar where the corner has none), and «Пояснити
+// помилку» beside a refusal of the server.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -42,7 +42,13 @@ final helperDock = ShellDock(
 final helperContributions = <Contribution>[
   shellDock.add(helperDock),
   shellTopBarAction.add(
-    TopBarAction.openDock(helperDock, icon: DsIcons.question),
+    TopBarAction.openDock(
+      helperDock,
+      icon: DsIcons.question,
+      onPage: (context, ref) =>
+          HelperCorner.fitsIn(MediaQuery.sizeOf(context)) &&
+          !ref.watch(helperHabitsProvider.select((h) => h.hidden)),
+    ),
   ),
   shellCorner.add(
     ShellCorner(

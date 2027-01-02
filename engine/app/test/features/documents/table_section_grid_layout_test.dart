@@ -33,6 +33,7 @@ Future<(TestApp, DocumentFormHarness)> _open(
   List<ClientModule>? modules,
   Size window = WindowSize.phone,
   Map<String, String> store = const {'session.period': '2026-03'},
+  bool foldedMenu = false,
 }) async {
   final app = await pumpApp(
     tester,
@@ -41,6 +42,7 @@ Future<(TestApp, DocumentFormHarness)> _open(
     window: window,
     modules: modules,
     store: store,
+    foldedMenu: foldedMenu,
   );
   // On a phone the table lies in the scroll of the form, under the fields.
   if (CompactWindow.isCompact(window)) {
@@ -365,6 +367,7 @@ void main() {
       tester,
       rpc: _wideRpc(rows: 60),
       window: WindowSize.tabletLandscape,
+      foldedMenu: true,
     );
     final samples = form.table('samples');
     expect(samples.showsCards, isFalse);

@@ -38,7 +38,6 @@ abstract final class AvatarShapes {
   static final trimRight = _path(
     'M160 181.5 L152 179 L121 252 L121 262 L134 262 Z',
   );
-  static final trimEdges = _path('M88 179 L119 252 M152 179 L121 252');
 
   // ---- the head
 
@@ -74,42 +73,52 @@ abstract final class AvatarShapes {
     'M88 50 C93 38 107 32 122 35 C109 37 99 43 95 54 C93 58 86 56 88 50 Z',
   );
 
-  // ---- the hand
+  // ---- the hand, upright, with the wrist at (0, 0): it turns round that point,
+  // and the sleeve and the cuff are on the same axis
+
+  /// Where the wrist is in the picture, and how far the whole arm leans.
+  static const wrist = Offset(189, 191);
+  static const lean = 5.0;
 
   static final sleeve = _path(
-    'M152 262 C156 232 166 212 179 193 L207 204 C206 222 206 240 210 262 Z',
+    'M-16.5 9 L16.5 9 C19 28 24 48 29 80 L-27 80 C-23 50 -19 28 -16.5 9 Z',
   );
-  static final sleeveEdge = _path('M152 262 C156 232 166 212 179 193');
+  static final sleeveEdges = _path(
+    'M-16.5 9 C-19 28 -23 50 -27 80 M16.5 9 C19 28 24 48 29 80',
+  );
   static final cuff = _path(
-    'M181 186 Q195 189 209 197 L206 208 Q192 200 177 197 Z',
+    'M-11.5 1.5 L11.5 1.5 Q15.5 1.5 15.5 5.5 L15.5 9.5 Q15.5 13.5 11.5 13.5 '
+    'L-11.5 13.5 Q-15.5 13.5 -15.5 9.5 L-15.5 5.5 Q-15.5 1.5 -11.5 1.5 Z',
   );
   static final palm = _path(
-    'M182 176 C178 162 183 150 196 149 C209 148 217 157 214 171 '
-    'C212 183 208 190 206 196 L184 188 C184 184 183 180 182 176 Z',
+    'M-10 9 L-10.5 -4 C-13 -12 -16.4 -20 -16.4 -30 C-16.4 -38 -9 -41 0 -41 '
+    'C9 -41 16.2 -38 16.3 -30 C16.4 -19 12.5 -11 10.5 -4 L10 9 Z',
   );
   static final fingers = _path(
-    'M187.5 158 L183 137 M196.5 154 L195.5 130 M205.5 156 L208 134 '
-    'M185 177 L172 165',
+    'M-12 -35 L-15.5 -57 M-3.9 -38 L-4.8 -63 M4.6 -38 L6.4 -60.5',
   );
-  static final littleFinger = _path('M211 163 L218 146');
+  static final littleFinger = _path('M12.3 -33 L17.6 -50');
+  static final thumb = _path('M-10 -13 C-17 -18 -22 -25 -25.5 -33');
   static final palmLines = _path(
-    'M192 151 L191.6 145 M201 151 L201.6 145 M190 172 Q199 176 208 169',
+    'M-8 -40 L-8.7 -46.5 M0.4 -41 L0.6 -47.5 M8.5 -39 L9.7 -45 '
+    'M-9.5 -27 C-4.5 -23.5 -3.5 -15 -6.5 -8 M-1 -24 Q6 -22.5 10.5 -27',
   );
+  static final wristShade = _path('M-10.4 -2 L10.4 -2 L10 5 L-10 5 Z');
 
   // ---- the light
 
-  static final onGround = _radial(const Offset(88, 78), 170, const [
-    DsCharacter.groundLight,
-    DsCharacter.ground,
-  ]);
+  /// On the disc behind the character, which has the colours of a section.
+  static ui.Gradient onGround(DsSection section) => _onGround[section] ??=
+      _radial(const Offset(88, 78), 170, [section.tint, section.band]);
+  static final _onGround = <DsSection, ui.Gradient>{};
   static final onJacket = _radial(const Offset(70, 182), 130, const [
     DsCharacter.jacketLight,
     DsCharacter.jacket,
   ]);
   static final onSleeve = ui.Gradient.linear(
-    const Offset(160, 225),
-    const Offset(212, 240),
-    const [DsCharacter.jacketLight, DsCharacter.jacket],
+    const Offset(-22, 0),
+    const Offset(26, 0),
+    const [DsCharacter.sleeveLight, DsCharacter.sleeve],
   );
   static final onFace = ui.Gradient.radial(
     const Offset(104, 88),

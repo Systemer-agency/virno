@@ -1,6 +1,6 @@
-// Tests the outline of a field and its mark, the «риска»: a quiet line and a mark
-// at rest, ink and a full edge with the keyboard, amber when the field waits to be
-// filled in, red when it is wrong, and no mark where nothing is written.
+// Tests the outline of a field: none at rest where the fill tells the field, a
+// quiet line and a mark, the «риска», in a theme of lines; ink with the keyboard,
+// red when it is wrong, and no mark where nothing is written.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/theme/app_theme.dart';
@@ -29,17 +29,19 @@ void main() {
     test('${v.name}: the state of the field is in its mark and its line', () {
       final scheme = v.spec.scheme;
       final rest = resolved(v, {});
-      expect(rest.mark, scheme.outline);
+      final outlined = v.spec.shape.outlined;
+      expect(rest.mark, outlined ? scheme.outline : isNull);
       expect(rest.focused, isFalse);
-      expect(rest.borderSide.width, DsFieldLine.rest);
+      expect(rest.borderSide.width, outlined ? DsFieldLine.rest : 0);
 
       final focused = resolved(v, {WidgetState.focused});
       expect(focused.focused, isTrue);
-      expect(focused.mark, focused.borderSide.color);
+      expect(focused.borderSide.color, v.spec.colors.focusRing);
+      expect(focused.mark, outlined ? focused.borderSide.color : isNull);
       expect(focused.borderSide.width, DsFieldLine.strong);
 
       final wrong = resolved(v, {WidgetState.error});
-      expect(wrong.mark, scheme.error);
+      expect(wrong.mark, outlined ? scheme.error : isNull);
       expect(wrong.borderSide.color, scheme.error);
 
       expect(resolved(v, {WidgetState.disabled}).mark, isNull);

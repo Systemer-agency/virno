@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../json.dart';
 import '../ui/ds/icons/ds_icons.dart';
+import '../ui/ds/icons/glass_icon/glass_icon.dart';
+import '../ui/ds/tokens/ds_sections.dart';
 import 'actions.dart';
 import 'server_enums.g.dart';
 import 'target.dart';
@@ -590,6 +592,71 @@ class MenuAccess {
       if (showsDocument(t)) t,
   ];
 }
+
+/// What a section is about: its colour ([DsSections]) and its picture
+/// ([sectionPicture]). By the icon the server names; a section of a module with
+/// an icon of its own goes by its accounting area.
+DsSectionKind sectionKind(SectionInfo s) =>
+    _kinds[s.icon] ??
+    switch (s.accent) {
+      AccountingArea.general => DsSectionKind.desk,
+      AccountingArea.money => DsSectionKind.bank,
+      AccountingArea.sales => DsSectionKind.sales,
+      AccountingArea.purchases => DsSectionKind.purchases,
+      AccountingArea.stock => DsSectionKind.stock,
+      AccountingArea.people => DsSectionKind.people,
+      AccountingArea.taxes => DsSectionKind.vat,
+      AccountingArea.reporting => DsSectionKind.reports,
+      AccountingArea.service || null => DsSectionKind.admin,
+    };
+
+const _kinds = <String, DsSectionKind>{
+  'home': DsSectionKind.desk,
+  'storefront': DsSectionKind.sales,
+  'point_of_sale': DsSectionKind.sales,
+  'shopping_cart': DsSectionKind.purchases,
+  'inventory': DsSectionKind.stock,
+  'inventory_2': DsSectionKind.stock,
+  'warehouse': DsSectionKind.stock,
+  'factory': DsSectionKind.stock,
+  'account_balance': DsSectionKind.bank,
+  'domain': DsSectionKind.assets,
+  'badge': DsSectionKind.people,
+  'payments': DsSectionKind.payroll,
+  'receipt_long': DsSectionKind.vat,
+  'account_balance_wallet': DsSectionKind.localTaxes,
+  'assessment': DsSectionKind.reports,
+  'lock_clock': DsSectionKind.closing,
+  'menu_book': DsSectionKind.admin,
+  'settings': DsSectionKind.admin,
+  'admin_panel_settings': DsSectionKind.admin,
+};
+
+/// The picture of a section in the menu, on its page and in the lists of
+/// sections.
+GlassIconData sectionPicture(SectionInfo s) => switch (s.icon) {
+  // two sections of one colour are told apart by the picture
+  'point_of_sale' => GlassIcons.docInvoice,
+  'factory' => GlassIcons.item,
+  _ => pictureOfKind(sectionKind(s)),
+};
+
+/// The picture of what a section is about.
+GlassIconData pictureOfKind(DsSectionKind kind) => switch (kind) {
+  DsSectionKind.desk => GlassIcons.desk,
+  DsSectionKind.sales => GlassIcons.sales,
+  DsSectionKind.purchases => GlassIcons.purchases,
+  DsSectionKind.stock => GlassIcons.stock,
+  DsSectionKind.bank => GlassIcons.bank,
+  DsSectionKind.assets => GlassIcons.assets,
+  DsSectionKind.people => GlassIcons.people,
+  DsSectionKind.payroll => GlassIcons.payroll,
+  DsSectionKind.vat => GlassIcons.vat,
+  DsSectionKind.localTaxes => GlassIcons.localTaxes,
+  DsSectionKind.reports => GlassIcons.reports,
+  DsSectionKind.closing => GlassIcons.closing,
+  DsSectionKind.admin => GlassIcons.admin,
+};
 
 /// The icon of a section by the name used in `SectionMeta.icon` (the owner of a
 /// section names its icon). An unknown name is a folder.

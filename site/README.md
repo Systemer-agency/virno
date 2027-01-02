@@ -13,6 +13,10 @@
 | `public/css`, `public/js`, `public/fonts`, `public/img` | стилі, скрипти, шрифти, картинки: їх змінюють просто тут, далі `make site` — він дописує в адресу `?v=…` за вмістом файлу |
 | `public/**/*.html`, `sitemap.xml`, `robots.txt`, `manifest.json` | **створює `make site`** — руками не змінюйте |
 
+Шрифти Onest і Unbounded вирізає `fonts.py`: як його запустити, написано на початку файла. Кольори, розміри й форми — з [tokens.json](../docs/brand/tokens.json), скляні іконки в `public/img/icons/` — копії [docs/brand/icons](../docs/brand/icons/): і те, і те перевіряє `make site-check`.
+
+Смуга сторінки — аркуш кольору розділу: `class="v-section band c-bank"`. Білі картки кладіть на нього або на `v-section--white`, а не просто на папір. Дві сусідні смуги одного кольору без проміжку — `open` на першій і `join` на другій.
+
 ## Змінити сторінку
 
 1. Виправте файл у `src/`. Сторінка починається з коментаря: `title` — назва вкладки, `description` — опис для пошуку. Посилання на свої сторінки — від кореня: `/tsiny/`, `/vprovadzhennia/#koshtorys`.

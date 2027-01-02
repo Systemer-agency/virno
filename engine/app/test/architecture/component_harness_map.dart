@@ -20,20 +20,17 @@ const componentHarnessMap = <String, String>{
   // «?» under it (explain_mark_test.dart).
   'ExplainLabel': 'ExplainButtonHarness',
   // ---- zone: core/ui and shell ----
-  // `TopBarHarness` reads and drives the parts of the frame wherever they
-  // stand: on the bar, in the side panel, on the line of the page's title.
+  // `TopBarHarness` reads and drives the parts of the bar.
   'AppMenuButton': 'TopBarHarness',
-  'BaseButton': 'TopBarHarness',
   'DockButton': 'TopBarHarness',
   'FloatsOverDialogs': 'TopBarHarness',
   'LiveStatusIndicator': 'TopBarHarness',
   'OrganizationSelector': 'TopBarHarness',
   'PeriodSelector': 'TopBarHarness',
   'SearchButton': 'TopBarHarness',
-  // The room it keeps free is that of `PageToolsHarness.tools`.
-  'PageCorner': 'PageToolsHarness',
-  // The kind matches `StatusPill` on the bar and `PanelNote` on the side panel.
-  'PanelNote': 'WaitingNoticeHarness',
+  'WaitingNotice': 'TopBarHarness',
+  // `AppSegmentedHarness.labels` reads the label on the tile of each segment.
+  'SegmentChip': 'AppSegmentedHarness',
   // The kind matches `AsyncView` and `CompactAsync`.
   'CompactAsync': 'AsyncViewHarness',
   // The kind matches `LoadingIndicator` and `CompactLoading`.

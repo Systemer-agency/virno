@@ -10,7 +10,7 @@ abstract final class DsPage {
   /// Gutter of a page body: between the window edge (or the title bar) and
   /// the content, which starts under the title of the page. Lists, forms,
   /// settings and reports use the same one.
-  static const double gutter = DsSpace.xl;
+  static const double gutter = 22;
 
   /// Padding of a page body: the [gutter] at the sides and below, and a small gap
   /// under the title, whose line has room of its own. `PageFrame(padded: true)`,
@@ -41,12 +41,26 @@ abstract final class DsPage {
   static const EdgeInsets sheetToolbar = EdgeInsets.all(DsSpace.lg);
 
   /// Height of the title bar of a page.
-  static const double titleBarHeight = 56;
+  static const double titleBarHeight = 68;
+
+  /// Height of the title bar in a low window ([DsBreakpoint.isLowWindow]),
+  /// where the rows of the page need the room.
+  static const double titleBarHeightLow = 52;
 
   /// Padding of the title bar of a page.
-  static const EdgeInsets titleBarPadding = EdgeInsets.symmetric(
-    horizontal: DsSpace.xl,
-    vertical: DsSpace.sm,
+  static const EdgeInsets titleBarPadding = EdgeInsets.fromLTRB(
+    gutter,
+    18,
+    gutter,
+    14,
+  );
+
+  /// Padding of the title bar in a low window.
+  static const EdgeInsets titleBarPaddingLow = EdgeInsets.fromLTRB(
+    gutter,
+    DsSpace.xs,
+    gutter,
+    DsSpace.xs,
   );
 
   /// Readable width of a settings card or a form card in a wide window.
@@ -62,7 +76,7 @@ abstract final class DsWorkspace {
   /// of up to [actionGridLines] lines and the key. It is denser than a card and
   /// squarer than a toolbar button (not one long row). A name that needs more
   /// room (with larger text) makes its row taller.
-  static const double actionHeight = 44;
+  static const double actionHeight = 56;
 
   /// The minimum width of a «Створити» cell. The grid has as many equal-width
   /// columns as fit (`auto-fill`, as [signalLineMinWidth]), and fewer when a
@@ -102,7 +116,7 @@ abstract final class DsWorkspace {
 
   /// The minimum width of a line: the sheet has as many columns of lines as fit,
   /// all equally wide.
-  static const double signalLineMinWidth = 340;
+  static const double signalLineMinWidth = 300;
 
   /// The minimum height of a line: the number, the name and a sentence under it.
   /// A longer name or sentence makes the line taller.
@@ -131,7 +145,7 @@ abstract final class DsWorkspace {
   // --- the title bar ------------------------------------------------------
 
   /// Side of the section icon before the section name.
-  static const double sectionBadge = 26;
+  static const double sectionBadge = 64;
 
   // --- «Усе в розділі» ----------------------------------------------------
 

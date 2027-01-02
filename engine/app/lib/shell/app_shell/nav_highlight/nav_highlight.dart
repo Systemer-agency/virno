@@ -1,11 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ds/ds.dart';
 
-/// How the selected entry of the side menu is marked: a tile with its [fill] and
-/// the [radius] of its corners.
+/// How the selected entry of the side menu is marked: a tab of the colour [fill]
+/// that runs into the page at the end of the menu. Its corners at the start are
+/// eased by [radius], and so are the two where it meets the page.
 @immutable
 class NavMark {
   const NavMark({required this.fill, required this.radius});
@@ -21,8 +24,8 @@ class NavMark {
   int get hashCode => Object.hash(fill, radius);
 }
 
-/// The entries of the side menu one under another with one mark under them: a tile
-/// behind the [selected] entry. When another section opens, the mark slides from the old entry to the new one ([DsDuration.navSelect],
+/// The entries of the side menu one under another with one mark under them: a tab
+/// behind the [selected] entry that runs into the page. When another section opens, the mark slides from the old entry to the new one ([DsDuration.navSelect],
 /// [DsMotion.standard]), so the eye follows where the user went. It is painted,
 /// not laid out: nothing moves in the menu, and the entries take the press from
 /// the first frame. With system animations off it is in its place immediately.
@@ -244,6 +247,31 @@ class RenderNavColumn extends RenderFlex {
     return null;
   }
 
+  /// The outline of the mark over [rect]: the corners at the start eased, and at
+  /// the end, where the page begins, a curve over the entry and one under it.
+  static Path outlineOf(Rect rect, double radius) {
+    final r = Radius.circular(radius);
+    final corner = Radius.circular(math.min(radius, rect.height / 2));
+    return Path()
+      ..moveTo(rect.right, rect.top - radius)
+      ..arcToPoint(Offset(rect.right - radius, rect.top), radius: r)
+      ..lineTo(rect.left + corner.x, rect.top)
+      ..arcToPoint(
+        Offset(rect.left, rect.top + corner.y),
+        radius: corner,
+        clockwise: false,
+      )
+      ..lineTo(rect.left, rect.bottom - corner.y)
+      ..arcToPoint(
+        Offset(rect.left + corner.x, rect.bottom),
+        radius: corner,
+        clockwise: false,
+      )
+      ..lineTo(rect.right - radius, rect.bottom)
+      ..arcToPoint(Offset(rect.right, rect.bottom + radius), radius: r)
+      ..close();
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
     final home = markRectOf(_selected);
@@ -262,11 +290,8 @@ class RenderNavColumn extends RenderFlex {
       _drawnRect = rect;
       _drawnMark = NavMark(fill: fill, radius: mark.radius);
       final canvas = context.canvas;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          rect.shift(offset),
-          Radius.circular(mark.radius),
-        ),
+      canvas.drawPath(
+        outlineOf(rect.shift(offset), mark.radius),
         Paint()..color = fill,
       );
     }

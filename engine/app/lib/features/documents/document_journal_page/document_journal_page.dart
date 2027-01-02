@@ -33,6 +33,7 @@ import '../../print/print_button.dart';
 import '../../sections/sections_provider.dart';
 import '../../users/others_changes.dart';
 import '../document_form_page/document_form_page.dart' show newDraftDate;
+import '../document_picture.dart';
 import '../document_slots.dart';
 import '../document_status.dart';
 import '../period_note.dart' show periodGenitive;
@@ -119,8 +120,10 @@ class DocumentJournalPage extends ConsumerStatefulWidget {
 }
 
 /// The words «Вид документа» and «Контрагент» of the journal keep readable
-/// in a narrow window (they were cut to a few letters at 1280×700).
-const _readableName = 'Реалізація товарів';
+/// in a narrow window (they were cut to a few letters at 1280×700). The kind has
+/// a picture before its words, so it needs fewer of them.
+const _readableKind = 'Списання з банку';
+const _readableParty = 'ТОВ «Альфа-Сервіс»';
 
 class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
     with PrintingState<DocumentJournalPage> {
@@ -848,7 +851,7 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
               ],
               const SizedBox(height: 12),
               Expanded(
-                child: Card(
+                child: DsCard(
                   clipBehavior: Clip.antiAlias,
                   child: AsyncView<JournalRows>(
                     value: rows,
@@ -864,232 +867,239 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
     );
   }
 
-  Widget _table(JournalRows data, {required bool loading}) =>
-      DenseTable<DocListItem>(
-        key: _tableKey,
-        focusNode: _tableFocus,
-        // No autofocus while the user types in a module's panel
-        // (`PageKeyboard`).
-        autofocus: PageKeyboard.isWithPages(context),
-        rows: data.items,
-        rowKey: (d) => d.id,
-        // The rows on the screen are read again: a quiet line under the header.
-        reloading: loading,
-        sort: _sort,
-        onSortChanged: _onSort,
-        sortPrefsId: _sortPrefsId,
-        // The user shows, hides and reorders the columns of this kind's journal
-        // («Колонки…» in the header menu or a row menu, Shift+F10); the choice
-        // is kept with the column widths.
-        columnsPrefsId: _sortPrefsId,
-        // Enter, F2, a double click and one touch of a finger: «Відкрити»
-        // of the host.
-        onActivate: (_, _) => unawaited(_host.currentState?.run('open')),
-        onSelectionChanged: (i, _) => setState(() => _selectedIndex = i),
-        onContextMenu: _rowMenu,
-        emptyText:
-            'Документів за відбором '
-            '${Fmt.date(_from)}–${Fmt.date(_to)} немає',
-        rowTextStyle: (context, d) =>
-            d.deletionMark ? GridStyle.of(context).deletedRowText : null,
-        footer: data.hasMore
-            ? TextButton(
-                onPressed: loading ? null : () => unawaited(_loadMore()),
-                child: Text(
-                  'Завантажити ще (показано ${data.items.length} з '
-                  '${data.total})',
-                ),
-              )
-            : null,
-        columns: [
-          GridColumn(
-            role: docStateRole(
-              data.items.any(
-                (d) =>
-                    !d.deletionMark &&
-                    docListState(
-                      d.status,
-                      postable: !_recorded.contains(d.type),
-                    ).isNotEmpty,
-              ),
+  Widget _table(
+    JournalRows data, {
+    required bool loading,
+  }) => DenseTable<DocListItem>(
+    key: _tableKey,
+    focusNode: _tableFocus,
+    // No autofocus while the user types in a module's panel
+    // (`PageKeyboard`).
+    autofocus: PageKeyboard.isWithPages(context),
+    rows: data.items,
+    rowKey: (d) => d.id,
+    // The rows on the screen are read again: a quiet line under the header.
+    reloading: loading,
+    sort: _sort,
+    onSortChanged: _onSort,
+    sortPrefsId: _sortPrefsId,
+    // The user shows, hides and reorders the columns of this kind's journal
+    // («Колонки…» in the header menu or a row menu, Shift+F10); the choice
+    // is kept with the column widths.
+    columnsPrefsId: _sortPrefsId,
+    // Enter, F2, a double click and one touch of a finger: «Відкрити»
+    // of the host.
+    onActivate: (_, _) => unawaited(_host.currentState?.run('open')),
+    onSelectionChanged: (i, _) => setState(() => _selectedIndex = i),
+    onContextMenu: _rowMenu,
+    emptyText:
+        'Документів за відбором '
+        '${Fmt.date(_from)}–${Fmt.date(_to)} немає',
+    rowTextStyle: (context, d) =>
+        d.deletionMark ? GridStyle.of(context).deletedRowText : null,
+    footer: data.hasMore
+        ? TextButton(
+            onPressed: loading ? null : () => unawaited(_loadMore()),
+            child: Text(
+              'Завантажити ще (показано ${data.items.length} з '
+              '${data.total})',
             ),
-            id: 'state',
-            label: '',
-            title: 'Стан',
-            value: (d) => d.deletionMark
-                ? ''
-                : docListState(d.status, postable: !_recorded.contains(d.type)),
-            sortKey: 'status',
-            tooltip: (d) => docStatusLook(
-              d.status,
-              deletionMark: d.deletionMark,
-              postable: !_recorded.contains(d.type),
-            ).label,
-            // A narrow window keeps the state, date, number, counterparty and
-            // amount in view; the rest goes behind the horizontal scroll.
-            essential: true,
-            builder: (context, d) => DocStatusBadge(
-              status: d.status,
-              deletionMark: d.deletionMark,
-              postable: !_recorded.contains(d.type),
-              listed: true,
-              withTooltip: false,
+          )
+        : null,
+    columns: [
+      GridColumn(
+        role: docStateRole(
+          data.items.any(
+            (d) =>
+                !d.deletionMark &&
+                docListState(
+                  d.status,
+                  postable: !_recorded.contains(d.type),
+                ).isNotEmpty,
+          ),
+        ),
+        id: 'state',
+        label: '',
+        title: 'Стан',
+        value: (d) => d.deletionMark
+            ? ''
+            : docListState(d.status, postable: !_recorded.contains(d.type)),
+        sortKey: 'status',
+        tooltip: (d) => docStatusLook(
+          d.status,
+          deletionMark: d.deletionMark,
+          postable: !_recorded.contains(d.type),
+        ).label,
+        // A narrow window keeps the state, date, number, counterparty and
+        // amount in view; the rest goes behind the horizontal scroll.
+        essential: true,
+        builder: (context, d) => DocStatusBadge(
+          status: d.status,
+          deletionMark: d.deletionMark,
+          postable: !_recorded.contains(d.type),
+          listed: true,
+          withTooltip: false,
+        ),
+      ),
+      GridColumn(
+        role: ColumnRole.date,
+        id: 'date',
+        label: 'Дата',
+        value: (d) => Fmt.date(d.date),
+        sortKey: 'date',
+        // The card of a journal of all kinds: «РН-000032 · Реалізація товарів»
+        // over «20.12.2026 · ТОВ «Бета-Опт»».
+        card: _type == null ? RowCardPlace.detail : RowCardPlace.title,
+      ),
+      GridColumn(
+        role: ColumnRole.code,
+        id: 'number',
+        label: DocNumber.label,
+        value: (d) => d.number,
+        sortKey: 'number',
+        card: RowCardPlace.title,
+      ),
+      GridColumn(
+        id: 'type',
+        role: ColumnRole.name,
+        label: 'Вид документа',
+        value: (d) => d.typeLabel,
+        picture: (d) => ref.read(documentPictureProvider)(d.type),
+        sortKey: 'type',
+        flex: 3,
+        card: _type == null ? RowCardPlace.title : null,
+        essential: false,
+        // In the journal of one kind every row would repeat the title of
+        // the page; «Колонки…» brings it back.
+        hiddenByDefault: _type != null,
+        // A narrow window keeps the kind readable; the comment and the
+        // state give way first.
+        sample: _readableKind,
+      ),
+      // The operation kind (`operation$`) is shown only if some row on the
+      // page has one: most document kinds have none.
+      if (data.items.any((d) => d.operationLabel != null))
+        GridColumn(
+          id: 'operation',
+          label: 'Вид операції',
+          value: (d) => d.operationLabel ?? '',
+          sortKey: 'operation',
+          flex: 2,
+        ),
+      // Whom the documents concern, as the rows on the page tell:
+      // «Контрагент», «Працівник» (a payroll document without a
+      // counterparty), «Контрагент або працівник». The column stays when
+      // nobody is named, since its sort and width belong to the journal.
+      GridColumn(
+        id: 'party',
+        role: ColumnRole.name,
+        label: DocListItem.partyColumnLabel(data.items) ?? 'Контрагент',
+        value: (d) => d.counterparty ?? '',
+        sortKey: 'counterparty',
+        flex: 3,
+        essential: true,
+        sample: _readableParty,
+      ),
+      // The counterparty's role in the document: «Покупець»,
+      // «Постачальник», «Казначейство» (the row's `counterparty$role$`).
+      // The column appears only if some row on the page has one: an older
+      // server sends no roles.
+      if (data.items.any((d) => d.partyRoleLabel != null))
+        GridColumn(
+          id: 'role',
+          // A word of a closed list, whole in every window.
+          role: ColumnRole.code,
+          label: 'Роль',
+          value: (d) => d.partyRoleLabel ?? '',
+        ),
+      GridColumn(
+        role: ColumnRole.amount,
+        id: 'total',
+        label: 'Сума',
+        value: (d) => Fmt.amountIn(d.total, d.currency),
+        sortKey: 'total',
+        essential: true,
+      ),
+      // The column beside the status shows the state in the books
+      // (`businessState`), such as «Не підтверджена обліковими даними» of
+      // an incoming tax invoice. It appears only when a row of the page has
+      // one. A damaged document is reported in the same column: its row
+      // stays and opens, and the amount that cannot be read is blank.
+      if (data.items.any(
+        (d) => d.businessState != null || d.damaged.isNotEmpty,
+      ))
+        GridColumn(
+          id: 'businessState',
+          label: 'Стан обліку',
+          value: (d) => d.damaged.isNotEmpty
+              ? damagedLabel
+              : d.businessState?.label ?? '',
+          tooltip: (d) => d.damaged.isNotEmpty
+              ? damagedHint(d.damaged)
+              : d.businessState?.hint ?? '',
+          // A share, not a fixed 210 px: the column is empty in most rows,
+          // and its pill keeps its whole text in the tooltip.
+          flex: 2,
+          builder: (context, d) => switch (d.businessState) {
+            _ when d.damaged.isNotEmpty => StatusPill(
+              key: const Key('journal-damaged'),
+              tone: StatusTone.error,
+              label: damagedLabel,
+              tooltip: damagedHint(d.damaged),
             ),
-          ),
-          GridColumn(
-            role: ColumnRole.date,
-            id: 'date',
-            label: 'Дата',
-            value: (d) => Fmt.date(d.date),
-            sortKey: 'date',
-            essential: true,
-          ),
-          GridColumn(
-            role: ColumnRole.code,
-            id: 'number',
-            label: DocNumber.label,
-            value: (d) => d.number,
-            sortKey: 'number',
-            essential: true,
-          ),
-          GridColumn(
-            id: 'type',
-            role: ColumnRole.name,
-            label: 'Вид документа',
-            value: (d) => d.typeLabel,
-            sortKey: 'type',
-            flex: 3,
-            // In the journal of one kind every row would repeat the title of
-            // the page; «Колонки…» brings it back.
-            hiddenByDefault: _type != null,
-            // A narrow window keeps the kind readable; the comment and the
-            // state give way first.
-            sample: _readableName,
-          ),
-          // The operation kind (`operation$`) is shown only if some row on the
-          // page has one: most document kinds have none.
-          if (data.items.any((d) => d.operationLabel != null))
-            GridColumn(
-              id: 'operation',
-              label: 'Вид операції',
-              value: (d) => d.operationLabel ?? '',
-              sortKey: 'operation',
-              flex: 2,
+            final s? => StatusPill(
+              tone: toneOfOutcome(s.outcome),
+              label: s.label,
+              tooltip: s.hint,
             ),
-          // Whom the documents concern, as the rows on the page tell:
-          // «Контрагент», «Працівник» (a payroll document without a
-          // counterparty), «Контрагент або працівник». The column stays when
-          // nobody is named, since its sort and width belong to the journal.
-          GridColumn(
-            id: 'party',
-            role: ColumnRole.name,
-            label: DocListItem.partyColumnLabel(data.items) ?? 'Контрагент',
-            value: (d) => d.counterparty ?? '',
-            sortKey: 'counterparty',
-            flex: 3,
-            essential: true,
-            sample: _readableName,
-          ),
-          // The counterparty's role in the document: «Покупець»,
-          // «Постачальник», «Казначейство» (the row's `counterparty$role$`).
-          // The column appears only if some row on the page has one: an older
-          // server sends no roles.
-          if (data.items.any((d) => d.partyRoleLabel != null))
-            GridColumn(
-              id: 'role',
-              // A word of a closed list, whole in every window.
-              role: ColumnRole.code,
-              label: 'Роль',
-              value: (d) => d.partyRoleLabel ?? '',
-            ),
-          GridColumn(
-            role: ColumnRole.amount,
-            id: 'total',
-            label: 'Сума',
-            value: (d) => Fmt.amountIn(d.total, d.currency),
-            sortKey: 'total',
-            essential: true,
-          ),
-          // The column beside the status shows the state in the books
-          // (`businessState`), such as «Не підтверджена обліковими даними» of
-          // an incoming tax invoice. It appears only when a row of the page has
-          // one. A damaged document is reported in the same column: its row
-          // stays and opens, and the amount that cannot be read is blank.
-          if (data.items.any(
-            (d) => d.businessState != null || d.damaged.isNotEmpty,
-          ))
-            GridColumn(
-              id: 'businessState',
-              label: 'Стан обліку',
-              value: (d) => d.damaged.isNotEmpty
-                  ? damagedLabel
-                  : d.businessState?.label ?? '',
-              tooltip: (d) => d.damaged.isNotEmpty
-                  ? damagedHint(d.damaged)
-                  : d.businessState?.hint ?? '',
-              // A share, not a fixed 210 px: the column is empty in most rows,
-              // and its pill keeps its whole text in the tooltip.
-              flex: 2,
-              builder: (context, d) => switch (d.businessState) {
-                _ when d.damaged.isNotEmpty => StatusPill(
-                  key: const Key('journal-damaged'),
-                  tone: StatusTone.error,
-                  label: damagedLabel,
-                  tooltip: damagedHint(d.damaged),
-                ),
-                final s? => StatusPill(
-                  tone: toneOfOutcome(s.outcome),
-                  label: s.label,
-                  tooltip: s.hint,
-                ),
-                null => const SizedBox.shrink(),
-              },
-            ),
-          GridColumn(
-            id: 'comment',
-            label: 'Коментар',
-            value: (d) => d.comment,
-            sortKey: 'comment',
-            flex: 2,
-          ),
-          // Shows who created the document («Автор»); «Змінив» shows who
-          // changed it last.
-          GridColumn(
-            id: 'author',
-            label: 'Автор',
-            value: (d) => d.createdBy ?? '',
-            tooltip: (d) => d.createdAt == null
-                ? ''
-                : '${d.createdBy ?? 'Створено'}, '
-                      '${Fmt.dateTime(d.createdAt!)}',
-            sortKey: 'author',
-            // A share too: a name fits 100 px on a laptop and grows on a wide
-            // window.
-            flex: 1,
-          ),
-          // On request («Колонки…»): when it was created, who changed it last.
-          GridColumn(
-            role: ColumnRole.date,
-            id: 'createdAt',
-            label: 'Дата створення',
-            value: (d) => Fmt.dateTime(d.createdAt),
-            sortKey: 'createdAt',
-            hiddenByDefault: true,
-          ),
-          GridColumn(
-            id: 'changedBy',
-            label: 'Змінив',
-            value: (d) => d.updatedBy ?? '',
-            tooltip: (d) => d.updatedAt == null
-                ? ''
-                : '${d.updatedBy ?? 'Змінено'}, '
-                      '${Fmt.dateTime(d.updatedAt!)}',
-            sortKey: 'changedBy',
-            flex: 1,
-            hiddenByDefault: true,
-          ),
-        ],
-      );
+            null => const SizedBox.shrink(),
+          },
+        ),
+      GridColumn(
+        id: 'comment',
+        label: 'Коментар',
+        value: (d) => d.comment,
+        sortKey: 'comment',
+        flex: 2,
+      ),
+      // Shows who created the document («Автор»); «Змінив» shows who
+      // changed it last.
+      GridColumn(
+        id: 'author',
+        label: 'Автор',
+        value: (d) => d.createdBy ?? '',
+        tooltip: (d) => d.createdAt == null
+            ? ''
+            : '${d.createdBy ?? 'Створено'}, '
+                  '${Fmt.dateTime(d.createdAt!)}',
+        sortKey: 'author',
+        // A share too: a name fits 100 px on a laptop and grows on a wide
+        // window.
+        flex: 1,
+      ),
+      // On request («Колонки…»): when it was created, who changed it last.
+      GridColumn(
+        role: ColumnRole.date,
+        id: 'createdAt',
+        label: 'Дата створення',
+        value: (d) => Fmt.dateTime(d.createdAt),
+        sortKey: 'createdAt',
+        hiddenByDefault: true,
+      ),
+      GridColumn(
+        id: 'changedBy',
+        label: 'Змінив',
+        value: (d) => d.updatedBy ?? '',
+        tooltip: (d) => d.updatedAt == null
+            ? ''
+            : '${d.updatedBy ?? 'Змінено'}, '
+                  '${Fmt.dateTime(d.updatedAt!)}',
+        sortKey: 'changedBy',
+        flex: 1,
+        hiddenByDefault: true,
+      ),
+    ],
+  );
 
   /// Shows the commands of row [i] on a right click or a long press. The host
   /// gets that row's commands immediately, before the page rebuilds for the

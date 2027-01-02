@@ -147,16 +147,15 @@ class _Function extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final shape = DsShape.of(context);
     final cell = keyedAction(
       Material(
         key: Key('helper-function-${function.id}'),
-        color: scheme.surface,
+        color: shape.outlined ? scheme.surface : scheme.secondaryContainer,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            DsShape.of(context).radiusControl,
-          ),
-          side: BorderSide(color: scheme.outlineVariant),
+          borderRadius: BorderRadius.circular(shape.radiusControl),
+          side: shape.tileSide(scheme),
         ),
         child: InkWell(
           onTap: () => onRun(function),
@@ -305,7 +304,7 @@ class _Task extends StatelessWidget {
     return keyedAction(
       Material(
         key: Key('helper-task-${task.signal.code}'),
-        color: scheme.primaryContainer,
+        color: DsSectionScope.tintOf(context),
         clipBehavior: Clip.antiAlias,
         borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
         child: InkWell(

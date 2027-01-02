@@ -155,7 +155,8 @@ void main() {
     expect(app.documentForm.table('entries').rowCount, 2);
     // The header is built once, with the kinds of the subconto already known.
     // The shell, which takes the form's help topic and the section to
-    // highlight, does not rebuild its page (DsColors.withPageAccent).
+    // highlight, does not rebuild its page (`AppTheme.ground` gives the same
+    // theme for the same section).
     expect(header.count, 1);
   });
 

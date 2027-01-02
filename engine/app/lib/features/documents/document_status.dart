@@ -83,8 +83,8 @@ StatusLook docStatusLook(
 
 /// The word of the «Стан» column of a list of documents, which names only the
 /// exception: «Чернетка» of a draft. A posted document (a saved one of a type
-/// that is never posted) is the normal state and has no word; a marked one has
-/// its icon instead.
+/// that is never posted) is the normal state and has its sign alone; a marked one
+/// has its icon.
 String docListState(DocStatus status, {bool postable = true}) =>
     status == DocStatus.draft && postable ? status.label : '';
 
@@ -115,8 +115,9 @@ class DocStatusBadge extends StatelessWidget {
   final bool postable;
   final bool iconOnly;
 
-  /// In the «Стан» column of a list: nothing for the normal state, the word
-  /// ([docListState]) for a draft, the icon for a marked document.
+  /// In the «Стан» column of a list: the sign alone for the normal state (the
+  /// check mark of a posted document), the word ([docListState]) for a draft,
+  /// the icon for a marked document.
   final bool listed;
 
   /// The status in the document title bar: a filled label in the status tone, so
@@ -137,7 +138,11 @@ class DocStatusBadge extends StatelessWidget {
     if (listed &&
         !deletionMark &&
         docListState(status, postable: postable).isEmpty) {
-      return const SizedBox.shrink();
+      return StatusBadge.of(
+        look,
+        iconOnly: true,
+        tooltip: withTooltip ? look.label : '',
+      );
     }
     if (prominent && !iconOnly) {
       return StatusPill.of(look);

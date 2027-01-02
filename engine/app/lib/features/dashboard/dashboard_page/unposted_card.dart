@@ -10,6 +10,7 @@ import '../../../core/ui/ds/ds.dart';
 import '../../../core/ui/async_view/async_view.dart';
 import '../../../core/ui/dense_table/dense_table.dart';
 import '../../../shell/routes.dart';
+import '../../documents/document_picture.dart';
 import '../dashboard_data.dart';
 import 'all_good.dart';
 
@@ -24,12 +25,12 @@ class DashboardUnpostedCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final docs = ref.watch(unpostedDocsProvider(dashKey));
     final total = docs.value?.total;
+    final pictureOf = ref.watch(documentPictureProvider);
     return TitledCard(
       key: const Key('dash-unposted'),
       title: total == null || total == 0
           ? 'Непроведені документи'
           : 'Непроведені документи ($total)',
-      icon: DsIcons.pending,
       padding: EdgeInsets.zero,
       actions: [
         keyedAction(
@@ -83,6 +84,7 @@ class DashboardUnpostedCard extends ConsumerWidget {
                     id: 'typeLabel',
                     label: 'Вид документа',
                     value: (d) => d.typeLabel,
+                    picture: (d) => pictureOf(d.type),
                     flex: 4,
                   ),
                   // Whom the documents concern, as their rows say

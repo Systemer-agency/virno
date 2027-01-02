@@ -38,19 +38,19 @@ abstract final class DsRadius {
   static const double bar = 1;
 
   /// A small mark: a key cap, a status label, a counter, a tooltip.
-  static const double mark = 6;
+  static const double mark = 8;
 
   /// Buttons, fields, entries of the side panel, small tiles.
-  static const double control = 10;
+  static const double control = 16;
 
   /// Tiles: cards, panels, tables.
-  static const double card = 16;
+  static const double card = 26;
 
   /// Dialogs.
-  static const double dialog = 20;
+  static const double dialog = 30;
 
-  /// The sheet of the page in the frame of the side panel and the bar.
-  static const double page = 20;
+  /// The coloured sheet of a section beside the menu.
+  static const double page = 34;
 }
 
 /// Widths of a line.
@@ -80,7 +80,10 @@ abstract final class DsFontSize {
   static const double reading = 15;
 
   /// Block and dialog titles.
-  static const double title = 15;
+  static const double title = 17;
+
+  /// Page titles in a low window, which has no room to spare.
+  static const double headlineLow = 20;
 
   /// Page titles.
   static const double headline = 26;
@@ -100,19 +103,24 @@ abstract final class DsFontWeight {
 
 /// Font families and figure features.
 abstract final class DsFont {
-  /// The font of the whole interface in every theme: «Virno Sans», cut out of
-  /// IBM Plex Sans, the font of the brand book (pubspec.yaml). Its line metrics
+  /// The font of the text in every theme: «Virno Sans», cut out of Onest, the
+  /// font of the brand book (pubspec.yaml). Its line metrics
   /// are those of Liberation Sans and its figures are of one width, so a line of
   /// text and a column of amounts take the same room as in the print forms.
   static const text = 'Virno Sans';
+
+  /// The font of a page title and of a large amount ([DsFontSize.headline] and
+  /// larger): «Virno Display», cut out of Unbounded, the second font of the brand
+  /// book. It has one weight, [DsFontWeight.heading].
+  static const display = 'Virno Display';
 
   /// The font of what [text] lacks (italics, a character outside its subset),
   /// also the font of the print forms: Liberation Sans.
   static const fallback = 'Liberation Sans';
 
-  /// The tracking of a page title and a large figure: large letters stand closer
-  /// than the letters of the text.
-  static const double tight = -0.2;
+  /// The tracking of [display], a share of the font size: its wide letters stand
+  /// close.
+  static const double tight = -0.045;
 
   /// Machine text: XML, JSON, codes of a file, hashes.
   static const mono = 'monospace';
@@ -203,8 +211,22 @@ abstract final class DsSize {
   /// Height of a tab of a `TabBar`.
   static const double tab = 40;
 
-  /// Height of the bar of a phone (`TopBar`) and of the head of the icon panel.
-  static const double topBar = 48;
+  /// A tile of the bar over the page (the organization, the month, the search),
+  /// and a smaller one in a narrow window.
+  static const double barTile = 46;
+  static const double barTileDense = 40;
+
+  /// The same in a low window ([DsBreakpoint.isLowWindow]), which a mouse works.
+  static const double barTileLow = 36;
+
+  /// The bar over the page with the room over its tiles.
+  static const double topBar = 64;
+
+  /// The same bar in a low window ([DsBreakpoint.isLowWindow]).
+  static const double topBarLow = 46;
+
+  /// The bar at the bottom of a phone (`PhoneBar`).
+  static const double phoneBar = 76;
 
   /// Widest tooltip: a long reason wraps instead of crossing the window.
   static const double tooltipMaxWidth = 420;
@@ -336,6 +358,10 @@ abstract final class DsForm {
   static const double footerInSight =
       DsSize.fieldLabel + DsSize.control + DsSpace.md + DsSpace.lg + DsSpace.xs;
 
+  /// The same in a low window, where the label of the comment stands beside its
+  /// box and the divider of the panel gives the space below.
+  static const double footerInSightLow = DsSize.control + DsSpace.lg;
+
   /// Minimum height of the panel under the fields of a catalog card (its
   /// divider `split.catalogCard.<type>`, `SplitPane.minSecond`): the tabs, two
   /// rows of controls (the period and the buttons of «Проводки», the title of a
@@ -351,6 +377,10 @@ abstract final class DsForm {
       3 * DsSize.gridRow +
       2 * DsSpace.lg +
       DsSpace.xl;
+
+  /// The same on a phone, where the bar at the bottom takes its height from the
+  /// page: the table of the panel scrolls sooner, and the panel stays in sight.
+  static const double panelInSightPhone = panelInSight - DsSize.phoneBar;
 
   /// Minimum height of a side panel of a catalog card without tabs: a title
   /// with its button, the grid header and three rows (the status of «Дія Сіті»
@@ -433,10 +463,23 @@ abstract final class DsBreakpoint {
   /// content. A phone keeps the sizes of a finger.
   static bool isLowWindow(Size window) =>
       window.height < lowHeight && !isCompactWindow(window);
+
+  /// Whether [window] is that of a phone held sideways: the bars over and under
+  /// its page are lower.
+  static bool isPhoneAside(Size window) => window.height < compactHeight;
 }
 
 /// Opacities that are not colours of a theme.
 abstract final class DsOpacity {
+  /// The white of a quiet button on the colour of a section.
+  static const double onGround = 0.66;
+
+  /// A line on the colour of a section.
+  static const double lineOnGround = 0.28;
+
+  /// The white of a tile on the green of a work that is done.
+  static const double glassOnDone = 0.3;
+
   /// The scrim under a layer over the page (the drawer «☰», a side panel of a
   /// module over the page): `ColorScheme.scrim` at this opacity once the layer
   /// is fully in (Material 3: 32 %).
@@ -745,12 +788,9 @@ abstract final class DsMotion {
 
 /// Colours of the character that is the face of the assistant
 /// (`HelperAvatar`): those of a drawing, so the character is the same person in
-/// every theme.
+/// every theme. The disc behind it and the edges of its cardigan have the colours
+/// of the open section.
 abstract final class DsCharacter {
-  /// The disc behind the character: the light of the brand's icons, paler, and
-  /// where the light falls on it.
-  static const ground = Color(0xFFC3E2B1);
-  static const groundLight = Color(0xFFE9F6DF);
   static const skin = Color(0xFFF4C9A6);
   static const skinLight = Color(0xFFFCDDC1);
   static const skinShade = Color(0xFFE0A57F);
@@ -767,21 +807,16 @@ abstract final class DsCharacter {
   static const ink = Color(0xFF17201A);
   static const white = Color(0xFFFFFFFF);
   static const jacket = Color(0xFF1F2D26);
-  static const jacketLight = Color(0xFF3A4F43);
-  static const trim = Color(0xFF3F7A55);
-  static const trimLight = Color(0xFF6BA67F);
+  static const jacketLight = Color(0xFF43594D);
+  static const sleeve = Color(0xFF2A3A32);
+  static const sleeveLight = Color(0xFF566F62);
   static const shirtShade = Color(0xFFD3DECF);
-  static const lamp = Color(0xFFF7C04A);
-  static const lampShade = Color(0xFFD9952A);
+  static const lamp = Color(0xFFFFD05C);
+  static const lampShade = Color(0xFF7A4D00);
 
-  /// The badge «!» beside the face.
-  static const warning = Color(0xFFFFEFC7);
-  static const onWarning = Color(0xFF6B4300);
-
-  /// The dot beside the face: it is there, at work, has news, has no connection.
-  static const online = Color(0xFF4C9A67);
-  static const busy = Color(0xFFD9952A);
-  static const news = Color(0xFFD9584A);
+  /// The dot beside the face: at work, has news, has no connection.
+  static const busy = Color(0xFFFFD05C);
+  static const news = Color(0xFFE5484D);
   static const offline = Color(0xFF9AA39C);
 }
 

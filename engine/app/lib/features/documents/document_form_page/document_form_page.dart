@@ -247,7 +247,7 @@ class _DocumentFormPageState extends ConsumerState<DocumentFormPage>
   bool _panelCollapsed = false;
 
   /// The height of the form footer (the comment and the totals) from the last
-  /// layout; `null` if not laid out yet ([DsForm.footerInSight]).
+  /// layout; `null` while it is no taller than [_footerInSight].
   double? _footerHeight;
 
   /// The height, from the last layout, of the grid header of the table part
@@ -1285,6 +1285,7 @@ class _DocumentFormPageState extends ConsumerState<DocumentFormPage>
                 copySubtitle: !doc.isNew,
                 fieldsFirst: true,
                 onBack: _close,
+                status: _status(form),
                 actions: _toolbar(form, actions, extension, post: places.post),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1301,8 +1302,10 @@ class _DocumentFormPageState extends ConsumerState<DocumentFormPage>
                                 doc,
                                 meta,
                               )) {
-                                docFormUnpostedSplitId => 0.45,
-                                docFormSplitId => 0.30,
+                                docFormUnpostedSplitId =>
+                                  CompactWindow.lowOf(context) ? 0.54 : 0.45,
+                                docFormSplitId =>
+                                  CompactWindow.lowOf(context) ? 0.24 : 0.30,
                                 _ => 0.14,
                               },
                               minFirst: _formInSight(
@@ -1318,7 +1321,14 @@ class _DocumentFormPageState extends ConsumerState<DocumentFormPage>
                               onCollapsedChanged: _onPanelCollapsed,
                               first: body,
                               secondHeader: postingsHeader,
-                              second: panels,
+                              second: DsSheetGround(
+                                child: Material(
+                                  color: DsSheetGround.themeOf(context)
+                                      .colorScheme
+                                      .surface,
+                                  child: panels,
+                                ),
+                              ),
                             ),
                     ),
                   ],

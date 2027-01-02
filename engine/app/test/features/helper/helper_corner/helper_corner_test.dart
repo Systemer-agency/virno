@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/config/server_config.dart';
 import 'package:oblik/core/json.dart';
@@ -13,12 +14,14 @@ import 'package:oblik/features/helper/helper_corner/helper_corner.dart';
 import 'package:oblik/features/helper/helper_hints.dart';
 import 'package:oblik/features/support_desk/desk_panel.dart';
 
+import '../../../core/ui/ds/page/keep_clear_harness.dart';
 import '../../../harness_core/harness.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/fixtures_auth.dart';
 import '../../../support/fixtures_helper.dart';
 import '../../../support/fixtures_workspace.dart';
 import '../../../support/test_app.dart';
+import '../../dashboard/dashboard_page/dashboard_page_harness.dart';
 import '../../support_desk/fake_desk.dart';
 import '../helper_panel/helper_panel_harness.dart';
 import 'helper_corner_harness.dart';
@@ -91,7 +94,7 @@ void main() {
     expect(corner.rect.right - corner.character.rect.right, DsSpace.xxl);
     expect(corner.rect.bottom - corner.character.rect.bottom, DsSpace.xxl);
     expect(corner.character.size.height, HelperCorner.height);
-    expect(corner.character.text, 'Помічник');
+    expect(corner.character.texts, ['Помічник', 'Є запитання?']);
     expect(corner.mood, AvatarMood.calm);
     expect(corner.hint, isNull);
     await corner.character.click();
@@ -147,6 +150,73 @@ void main() {
     expect(corner.character.center.dy, closeTo(aside, 1));
     await corner.dragCharacter(200);
     expect(corner.character.center.dy, closeTo(aside + 200, 1));
+  }, variant: _desktop);
+
+  for (final window in const [Size(1280, 700), Size(1366, 768)]) {
+    testWidgets('in a low window (${window.width.toInt()}×'
+        '${window.height.toInt()}) it is the face alone, and no part of the '
+        'totals of a document is under it', (tester) async {
+      final (app, corner) = await open(
+        tester,
+        location: '/documents/$invoiceId',
+        window: window,
+        prepare: (s) => s.rpc.onValue('doc.get', invoiceJson(status: 'DRAFT')),
+      );
+      final totals = app.documentForm.first(KeepClearHarness.kind).rect;
+      expect(corner.character.size, const Size.square(HelperCorner.lowHeight));
+      expect(corner.character.texts, isEmpty);
+      expect(corner.character.rect.overlaps(totals), isFalse);
+      // Put on the edge of the figures, where it would hide a small part of a
+      // wide box, it steps aside too.
+      await corner.dragCharacter(totals.center.dy - corner.character.center.dy);
+      expect(corner.character.rect.overlaps(totals), isFalse);
+    }, variant: _desktop);
+  }
+
+  testWidgets(
+    'no part of the totals of a report is under it: they do not scroll '
+    'from under it',
+    (tester) async {
+      final (app, corner) = await open(
+        tester,
+        location: '/reports/trial_balance?run=1',
+        prepare: (s) => s.rpc.onValue('report.run', trialBalanceResult),
+      );
+      final totals = app.report.table.totals.rect;
+      expect(totals.width, greaterThan(corner.character.rect.width));
+      expect(corner.character.rect.overlaps(totals), isFalse);
+      expect(corner.character.rect.bottom, lessThanOrEqualTo(totals.top));
+    },
+    variant: _desktop,
+  );
+
+  testWidgets('no sum of the desk is under it, wherever it was put', (
+    tester,
+  ) async {
+    final (app, corner) = await open(
+      tester,
+      location: '/',
+      window: const Size(1440, 900),
+    );
+    final sums = app
+        .harness(DashboardPageHarness.kind)
+        .payablesTile
+        .all(KeepClearHarness.kind);
+    expect(sums, isNotEmpty);
+    for (final sum in sums) {
+      await corner.dragCharacter(
+        sum.rect.center.dy - corner.character.center.dy,
+      );
+      expect(corner.character.rect.overlaps(sum.rect), isFalse);
+    }
+  }, variant: _desktop);
+
+  testWidgets('a phone held sideways has no room for it: its button is on the '
+      'bar', (tester) async {
+    final (app, corner) = await open(tester, window: const Size(844, 390));
+    expect(corner.isThere, isFalse);
+    await app.screen.button(const Key('top-bar-helper')).tap();
+    expect(app.shell.docks.shownDock, 'helper');
   }, variant: _desktop);
 
   testWidgets('its menu hides it, and the panel brings it back', (

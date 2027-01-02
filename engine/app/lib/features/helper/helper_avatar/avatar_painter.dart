@@ -9,9 +9,6 @@ import 'avatar_shapes.dart';
 
 /// What the dot beside the picture says.
 enum AvatarSign {
-  /// It is there and answers.
-  online(DsCharacter.online),
-
   /// It works on an answer.
   busy(DsCharacter.busy),
 
@@ -38,7 +35,9 @@ class AvatarPainter extends CustomPainter {
     required this.face,
     required this.ring,
     required this.bust,
+    required this.section,
     this.sign,
+    this.disc = true,
   });
 
   final AvatarFace face;
@@ -48,8 +47,15 @@ class AvatarPainter extends CustomPainter {
 
   final double bust;
 
-  /// Whether the helper is there, as a dot at the bottom right; `null` for none.
+  /// The colours of the disc behind it and of the edges of its cardigan.
+  final DsSection section;
+
+  /// What it is busy with, as a dot at the bottom right; `null` for none.
   final AvatarSign? sign;
+
+  /// Whether the picture is a disc with a ring; without it the shoulders end at
+  /// the edge of the picture.
+  final bool disc;
 
   /// The size from which the ring stands apart from the picture; on a smaller
   /// one it is its edge.
@@ -64,7 +70,7 @@ class AvatarPainter extends CustomPainter {
     final center = size.center(Offset.zero);
     final far = side >= apart;
     // The picture makes room for the ring as the ring is drawn.
-    final shown = (face.ring / 0.28).clamp(0.0, 1.0);
+    final shown = disc ? (face.ring / 0.28).clamp(0.0, 1.0) : 0.0;
     final radius = side / 2 * (far ? 1 - 0.1 * shown : 1);
     final view = Rect.lerp(_head, _bust, bust)!;
     if (face.fades > 0) {
@@ -75,9 +81,14 @@ class AvatarPainter extends CustomPainter {
       ..translate(center.dx, center.dy)
       ..scale(radius * 2 / view.width)
       ..translate(-view.center.dx, -view.center.dy)
-      ..save()
-      ..clipPath(Path()..addOval(view))
-      ..drawRect(view, _lit(AvatarShapes.onGround));
+      ..save();
+    if (disc) {
+      canvas
+        ..clipPath(Path()..addOval(view))
+        ..drawRect(view, _lit(AvatarShapes.onGround(section)));
+    } else {
+      canvas.clipRect(view);
+    }
     _paintBody(canvas);
     _paintHead(canvas);
     if (face.arm > 0) _paintHand(canvas);
@@ -85,7 +96,7 @@ class AvatarPainter extends CustomPainter {
     _paintMarks(canvas, view, far: far);
     canvas.restore();
     if (face.fades > 0) canvas.restore();
-    if (face.ring > 0) _paintRing(canvas, center, side, far: far);
+    if (disc && face.ring > 0) _paintRing(canvas, center, side, far: far);
     if (sign case final sign?) _paintSign(canvas, center, side, sign);
   }
 
@@ -150,9 +161,8 @@ class AvatarPainter extends CustomPainter {
         ..drawPath(collar, _line(DsCharacter.shirtShade, 1.4));
     }
     canvas
-      ..drawPath(AvatarShapes.trimLeft, _fill(DsCharacter.trim))
-      ..drawPath(AvatarShapes.trimRight, _fill(DsCharacter.trim))
-      ..drawPath(AvatarShapes.trimEdges, _line(DsCharacter.trimLight, 1.6))
+      ..drawPath(AvatarShapes.trimLeft, _fill(section.band))
+      ..drawPath(AvatarShapes.trimRight, _fill(section.band))
       ..restore();
   }
 
@@ -338,20 +348,24 @@ class AvatarPainter extends CustomPainter {
     final down = 110 * (1 - face.arm) + 70 * (1 - (2.5 * bust).clamp(0, 1));
     canvas
       ..save()
-      ..translate(-15, down - 2)
+      ..translate(AvatarShapes.wrist.dx, AvatarShapes.wrist.dy + down)
+      ..rotate(AvatarShapes.lean * math.pi / 180)
       ..drawPath(AvatarShapes.sleeve, _lit(AvatarShapes.onSleeve))
       ..drawPath(
-        AvatarShapes.sleeveEdge,
-        _line(DsCharacter.ink.withValues(alpha: 0.5), 2.4),
+        AvatarShapes.sleeveEdges,
+        _line(DsCharacter.ink.withValues(alpha: 0.55), 2.2),
       )
       ..save()
-      ..translate(195, 194)
       ..rotate(face.wave * math.pi / 180)
-      ..translate(-195, -194)
-      ..drawPath(AvatarShapes.fingers, _line(DsCharacter.skin, 9))
-      ..drawPath(AvatarShapes.littleFinger, _line(DsCharacter.skin, 7.6))
+      ..drawPath(AvatarShapes.fingers, _line(DsCharacter.skin, 8.8))
+      ..drawPath(AvatarShapes.littleFinger, _line(DsCharacter.skin, 8))
+      ..drawPath(AvatarShapes.thumb, _line(DsCharacter.skin, 9.4))
       ..drawPath(AvatarShapes.palm, _fill(DsCharacter.skin))
-      ..drawPath(AvatarShapes.palmLines, _line(DsCharacter.skinShade, 1.8))
+      ..drawPath(AvatarShapes.palmLines, _line(DsCharacter.skinShade, 1.7))
+      ..drawPath(
+        AvatarShapes.wristShade,
+        _fill(DsCharacter.skinShade.withValues(alpha: 0.55)),
+      )
       ..restore()
       ..drawPath(AvatarShapes.cuff, _fill(DsCharacter.white))
       ..drawPath(AvatarShapes.cuff, _line(DsCharacter.shirtShade, 1.4))
@@ -385,9 +399,7 @@ class AvatarPainter extends CustomPainter {
           Offset(12.0 * (i - 1), 0),
           now ? 4.4 : 3.4,
           _fill(
-            (now ? DsCharacter.trim : DsCharacter.trimLight).withValues(
-              alpha: face.thinks * (now ? 1 : 0.6),
-            ),
+            DsCharacter.ink.withValues(alpha: face.thinks * (now ? 1 : 0.35)),
           ),
         );
       }
@@ -400,7 +412,7 @@ class AvatarPainter extends CustomPainter {
         canvas.drawLine(
           at(angle + lower, 0.84),
           at(angle + lower, 0.84 + 0.1 * face.cheers),
-          _line(DsCharacter.trim.withValues(alpha: face.cheers), 5 * k),
+          _line(DsCharacter.ink.withValues(alpha: face.cheers), 4.6 * k),
         );
       }
     }
@@ -429,15 +441,14 @@ class AvatarPainter extends CustomPainter {
         ..translate(badge.dx, badge.dy)
         ..scale(k * face.asks)
         ..drawCircle(Offset.zero, 17, _fill(DsCharacter.white))
-        ..drawCircle(Offset.zero, 17, _line(DsCharacter.trim, 2.6))
         ..drawPath(
           Path()
             ..moveTo(-5, -4)
             ..cubicTo(-5, -11, 6, -11, 5.5, -4.5)
             ..cubicTo(5, -0.5, 0, -1, 0, 3.5),
-          _line(DsCharacter.trim, 4),
+          _line(DsCharacter.ink, 4),
         )
-        ..drawCircle(const Offset(0, 9.5), 2.5, _fill(DsCharacter.trim))
+        ..drawCircle(const Offset(0, 9.5), 2.5, _fill(DsCharacter.ink))
         ..restore();
     }
     if (face.warns > 0) {
@@ -446,14 +457,13 @@ class AvatarPainter extends CustomPainter {
         ..save()
         ..translate(badge.dx, badge.dy)
         ..scale(k * face.warns)
-        ..drawCircle(Offset.zero, 17, _fill(DsCharacter.warning))
-        ..drawCircle(Offset.zero, 17, _line(DsCharacter.onWarning, 2.6))
+        ..drawCircle(Offset.zero, 17, _fill(DsCharacter.lamp))
         ..drawLine(
           const Offset(0, -8),
           const Offset(0, 0.5),
-          _line(DsCharacter.onWarning, 4.6),
+          _line(DsCharacter.ink, 4.6),
         )
-        ..drawCircle(const Offset(0, 8), 2.8, _fill(DsCharacter.onWarning))
+        ..drawCircle(const Offset(0, 8), 2.8, _fill(DsCharacter.ink))
         ..restore();
     }
   }
@@ -463,6 +473,8 @@ class AvatarPainter extends CustomPainter {
       old.face != face ||
       old.ring != ring ||
       old.bust != bust ||
+      old.section != section ||
+      old.disc != disc ||
       old.sign != sign;
 
   // ---- the shapes

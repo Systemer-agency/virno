@@ -286,7 +286,10 @@ void main() {
       location: '/',
       store: _store,
     );
-    expect(app.harness(FopDashboardCardHarness.kind).openPanel.label, legal);
+    final open = app.harness(FopDashboardCardHarness.kind).openPanel;
+    expect(open.label, legal);
+    // A desktop has the room for the whole of it.
+    expect(open.rect.width, greaterThan(400));
     // The button has an address, so a script finds it without a screenshot.
     expect(app.screen.hasId('action:dashboard-fop-open'), isTrue);
 

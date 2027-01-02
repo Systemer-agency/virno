@@ -60,9 +60,8 @@ class MonthSentence {
   final bool checked;
 }
 
-/// The sentence at the head of the dashboard. A month that is closed gets the
-/// green tile of the page with the check mark on it; it is written when the month
-/// becomes closed.
+/// The sentence at the head of the closing card, with the large check mark of a
+/// month that is closed; the mark is written when the month becomes closed.
 class MonthSentenceBand extends StatelessWidget {
   const MonthSentenceBand({
     super.key,
@@ -75,65 +74,42 @@ class MonthSentenceBand extends StatelessWidget {
   /// What stands under the sentence.
   final Widget child;
 
+  static const double _mark = 96;
+  static const double _smallMark = 56;
+
+  /// The width of the card that has room for the large mark.
+  static const double _markFrom = 400;
+
   @override
-  Widget build(BuildContext context) {
-    final colors = DsColors.of(context);
-    final checked = sentence.checked;
-    final style = DsText.headline(context);
-    return AnimatedContainer(
-      duration: DsMotion.of(context, DsDuration.tab),
-      decoration: BoxDecoration(
-        color: checked
-            ? colors.brandGround
-            : colors.brandGround.withValues(alpha: 0),
-        borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
-      ),
-      margin: checked
-          ? const EdgeInsets.fromLTRB(
-              DsSpace.xl,
-              DsSpace.xs,
-              DsSpace.xl,
-              DsSpace.lg,
-            )
-          : EdgeInsets.zero,
-      padding: checked
-          ? const EdgeInsets.all(DsSpace.xl)
-          : const EdgeInsets.fromLTRB(DsSpace.xl, 0, DsSpace.xl, DsSpace.xl),
-      child: Row(
-        children: [
-          Expanded(
-            child: DefaultTextStyle.merge(
-              style: checked ? TextStyle(color: colors.onBrandGround) : null,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      sentence.text,
-                      key: const Key('dash-sentence'),
-                      style: checked
-                          ? style.copyWith(color: colors.onBrandGround)
-                          : style,
-                    ),
-                  ),
-                  const SizedBox(height: DsSpace.xs),
-                  child,
-                ],
-              ),
-            ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Row(
+      children: [
+        if (sentence.checked) ...[
+          CheckMark(
+            size: box.maxWidth < _markFrom ? _smallMark : _mark,
+            writes: true,
           ),
-          if (checked) ...[
-            const SizedBox(width: DsSpace.xl),
-            CheckMark(
-              size: DsSize.iconXl * 2,
-              color: colors.brandGroundCheck,
-              writes: true,
-            ),
-          ],
+          const SizedBox(width: DsSpace.lg),
         ],
-      ),
-    );
-  }
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  sentence.text,
+                  key: const Key('dash-sentence'),
+                  style: DsText.headline(context),
+                ),
+              ),
+              const SizedBox(height: DsSpace.xs),
+              child,
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }

@@ -14,6 +14,7 @@ import '../../core/ui/dense_table/dense_table.dart';
 import '../../core/ui/ds/ds.dart';
 import '../../core/ui/error_view/error_view.dart';
 import '../../shell/routes.dart';
+import '../documents/document_picture.dart';
 import '../documents/document_status.dart';
 import 'sections_provider.dart';
 import '../../core/ui/actions/push_page.dart';
@@ -205,6 +206,7 @@ class RecentDocumentsTable extends ConsumerWidget {
     int? rowsShown,
   }) {
     final recorded = ref.watch(recordedTypesProvider);
+    final pictureOf = ref.watch(documentPictureProvider);
     return DenseTable<DocListItem>(
       rows: rows,
       maxVisibleRows: cards ? limit : rowsShown,
@@ -301,6 +303,7 @@ class RecentDocumentsTable extends ConsumerWidget {
             role: ColumnRole.name,
             label: 'Вид',
             value: (d) => d.typeLabel,
+            picture: (d) => pictureOf(d.type),
             flex: 3,
             card: RowCardPlace.title,
             // Readable in a narrow block.

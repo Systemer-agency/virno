@@ -433,7 +433,7 @@ class _ProgramSettingsViewState extends ConsumerState<ProgramSettingsView> {
   static const double _lowBody = 300;
 
   /// The largest share of the body that the panel takes.
-  static const _panelShare = 0.4;
+  static const _panelShare = 0.42;
 }
 
 /// The module of the core settings (`attachment.max_kb`).

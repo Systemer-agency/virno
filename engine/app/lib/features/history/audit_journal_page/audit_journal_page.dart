@@ -972,7 +972,7 @@ class _EntryCard extends StatelessWidget {
     final details = entry.details ?? const <String, Object?>{};
     final before = details['before'] ?? entry.summary?.before;
     final after = details['after'] ?? entry.summary?.after;
-    return Card(
+    return DsCard(
       key: Key('audit-entry-${entry.id}'),
       margin: const EdgeInsets.only(bottom: DsSpace.md),
       child: Padding(

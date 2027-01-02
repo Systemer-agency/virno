@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
 import 'package:oblik/features/users/users_page/users_page.dart';
-import 'package:oblik/shell/app_shell/app_shell.dart';
 import 'package:oblik/shell/routes.dart';
 
 import '../../../harness_core/harness.dart';
@@ -680,7 +679,6 @@ void main() {
         'auth.lastBase': baseId,
         'auth.token.$baseId': '$baseId.secret-$annaId',
       },
-      pinnedMenu: true,
     );
     for (final location in [
       AppRoutes.adminUsers,
@@ -703,13 +701,7 @@ void main() {
         tester.view.physicalSize = size;
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '$location $size');
-        // The side panel shows who works here; a window without the panel has
-        // the user items in the menu `⋮`.
-        expect(
-          app.screen.byKey(WidgetHarness.kind, const Key('user-chip')),
-          size.width >= SideNavigation.wideFrom ? isShown : isNotShown,
-          reason: '$location $size',
-        );
+        expect(app.shell.logoutButton, isShown, reason: '$location $size');
       }
     }
     tester.view.physicalSize = const Size(1000, 700);
@@ -721,7 +713,7 @@ void main() {
       menu.item(const Key('user-menu-header')).label,
       'Користувач: Анна Коваль',
     );
-    expect(menu.item(const Key('user-chip-logout')), isShown);
+    expect(menu.item(const Key('user-menu-logout')), isShown);
   });
 
   // The screen does not itself overflow on a phone (upright or landscape) or a

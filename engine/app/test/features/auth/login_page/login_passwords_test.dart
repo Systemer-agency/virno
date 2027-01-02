@@ -111,7 +111,7 @@ void main() {
         changed = true;
         return loginJson(olegId, 'Олег Петренко');
       });
-    final app = await pumpApp(tester, rpc, pinnedMenu: true);
+    final app = await pumpApp(tester, rpc);
     final login = app.login;
     await login.keys.arrowDown();
     await login.password.enterText('secret1');
@@ -152,7 +152,7 @@ void main() {
       'currentPassword': 'secret1',
     });
     expect(app.location, '/');
-    expect(app.screen, showsText('Олег Петренко'));
+    expect(app.screen.signedIn, 'Вийти: Олег Петренко');
   });
 
   testWidgets('the given password changed meanwhile (currentPassword '

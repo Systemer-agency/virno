@@ -12,6 +12,10 @@ import 'package:oblik/core/theme/app_theme.dart';
 import '../../../harness_core/harness.dart';
 import '../../../support/test_theme.dart';
 
+/// One theme for every pump: two builds of it are not equal, so a page pumped
+/// twice would run from one to the other, and its tiles after it.
+final _theme = AppTheme.of(testThemeVariant);
+
 /// Shows [child] alone, as the design-system tests view a single component:
 /// with the suite's theme (`OBLIK_TEST_THEME`), in a scaffold, at the top left
 /// corner of a [window]. [settle] waits for animations to end (`false` for a
@@ -32,7 +36,7 @@ Future<ScreenHarness> pumpComponent(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      theme: theme ?? AppTheme.of(testThemeVariant),
+      theme: theme ?? _theme,
       shortcuts: shortcuts,
       builder: builder,
       home: Scaffold(

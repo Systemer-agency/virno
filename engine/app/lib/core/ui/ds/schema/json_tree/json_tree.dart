@@ -946,6 +946,9 @@ class _Footer extends StatelessWidget {
   final JsonTreeRow? row;
   final GridStyle style;
 
+  /// The most of the line that the keys may take.
+  static const double _keysShare = 0.6;
+
   @override
   Widget build(BuildContext context) {
     final r = row;
@@ -989,9 +992,16 @@ class _Footer extends StatelessWidget {
             ),
             if (constraints.maxWidth >= DsSchema.stackedBelow) ...[
               const SizedBox(width: DsSpace.lg),
-              Text(
-                '→ ← розгорнути й згорнути · * і - — усе під курсором',
-                style: DsText.captionMuted(context),
+              // On two lines where one would leave no room for the path.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * _keysShare,
+                ),
+                child: Text(
+                  '→ ← розгорнути й згорнути · * і - — усе під курсором',
+                  maxLines: 2,
+                  style: DsText.captionMuted(context),
+                ),
               ),
             ],
           ],

@@ -198,7 +198,7 @@ class VatDeclarationView extends ConsumerWidget {
             table: _withSettings(
               ref,
               d,
-              Card(
+              DsCard(
                 clipBehavior: Clip.antiAlias,
                 child: DenseTable<DeclarationLine>(
                   semanticsId: 'vat.declaration',
@@ -294,7 +294,7 @@ class _Total extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final nonZero = !(Decimal.tryParse(amount)?.isZero ?? true);
-    return Card(
+    return DsCard(
       color: highlight && nonZero ? theme.colorScheme.primaryContainer : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

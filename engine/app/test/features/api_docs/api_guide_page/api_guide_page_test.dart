@@ -111,9 +111,10 @@ void main() {
       final app = await pumpApiDocs(tester, location: _guide);
       await resizeWindow(tester, size);
       final page = app.harness(ApiGuidePageHarness.kind);
-      expect(page.steps.rect.right, size.width);
+      final sheet = app.shell.pageRect;
+      expect(page.steps.rect.right, sheet.right);
       // The step under the cursor reaches the bottom of the window.
-      expect(page.first(SplitPaneHarness.kind).rect.bottom, size.height);
+      expect(page.first(SplitPaneHarness.kind).rect.bottom, sheet.bottom);
       expect(tester.takeException(), isNull);
     });
   }

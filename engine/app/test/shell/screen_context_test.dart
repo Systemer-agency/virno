@@ -514,7 +514,7 @@ void main() {
           );
       expect(lastError(app)!.message, refusal.message);
 
-      await app.shell.railLogout.tap();
+      await app.shell.logoutButton.tap();
       expect(lastError(app), isNull);
       await app.login.user(annaId).tap();
       await app.login.password.enterText('secret9');
@@ -548,7 +548,7 @@ void main() {
               return null;
             },
           );
-      await app.shell.railLogout.tap();
+      await app.shell.logoutButton.tap();
       expect(app.location, startsWith('/login'));
       late.complete();
       await slow;

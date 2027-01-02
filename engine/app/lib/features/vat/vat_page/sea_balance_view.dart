@@ -81,7 +81,7 @@ class _SeaBalanceViewState extends ConsumerState<SeaBalanceView> {
             alignment: Alignment.topLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: Card(
+              child: DsCard(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: _SeaBreakdown(sea: sea, date: _effectiveDate),

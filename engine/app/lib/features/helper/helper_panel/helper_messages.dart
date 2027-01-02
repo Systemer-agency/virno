@@ -149,7 +149,6 @@ class _Question extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Align(
       alignment: Alignment.centerRight,
       child: FractionallySizedBox(
@@ -188,7 +187,7 @@ class _Question extends StatelessWidget {
             if (question.text.isNotEmpty)
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: scheme.primary,
+                  color: DsSectionScope.markOf(context),
                   borderRadius: _corners(context, ofPerson: true),
                 ),
                 child: Padding(
@@ -199,8 +198,7 @@ class _Question extends StatelessWidget {
                   child: SelectableText(
                     question.text,
                     semanticsLabel: question.text,
-                    style: DsText.body(context)
-                        .copyWith(color: scheme.onPrimary),
+                    style: DsText.body(context),
                   ),
                 ),
               ),
@@ -295,7 +293,7 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      color: Theme.of(context).colorScheme.secondaryContainer,
       borderRadius: _corners(context, ofPerson: false),
     ),
     child: Padding(

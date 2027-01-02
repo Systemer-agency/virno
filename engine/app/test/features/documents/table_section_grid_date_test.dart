@@ -72,7 +72,13 @@ void main() {
     tester,
   ) async {
     final rpc = _rpc();
-    final app = await pumpApp(tester, rpc, location: '/documents/$invoiceId');
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/documents/$invoiceId',
+      // The test font is wide: the last column needs the room of the menu.
+      foldedMenu: true,
+    );
     final goods = app.documentForm.table('goods');
     expect(goods.cell(0, 'Місяць').text, '01.2024');
     await goods.typeInto(0, 'Місяць', '7');

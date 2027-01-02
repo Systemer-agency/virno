@@ -201,7 +201,7 @@ abstract final class DsFieldStyle {
     final border = DsFieldBorder(
       borderRadius: BorderRadius.circular(DsShape.of(context).radiusControl),
       borderSide: BorderSide(color: color),
-      mark: color,
+      mark: DsShape.of(context).outlined ? color : null,
       room: _roomOf(context, decoration),
     );
     return decoration.copyWith(enabledBorder: border);
@@ -224,14 +224,20 @@ abstract final class DsFieldStyle {
             color: color,
             width: focused ? DsFieldLine.strong : DsFieldLine.rest,
           ),
-          mark: writes ? mark : null,
+          mark: writes && shape.outlined ? mark : null,
           focused: focused,
           room: room,
         );
+    // The fill alone tells the field; the border still carries its corners.
+    final none = DsFieldBorder(
+      borderRadius: BorderRadius.circular(shape.radiusControl),
+      borderSide: BorderSide.none,
+      room: room,
+    );
     return WidgetStateInputBorder.resolveWith((states) {
       final error = states.contains(WidgetState.error);
       if (states.contains(WidgetState.disabled)) {
-        return line(scheme.outlineVariant);
+        return shape.outlined ? line(scheme.outlineVariant) : none;
       }
       if (states.contains(WidgetState.focused)) {
         final color = error ? scheme.error : colors.focusRing;
@@ -239,7 +245,9 @@ abstract final class DsFieldStyle {
       }
       return error
           ? line(scheme.error, mark: scheme.error)
-          : line(scheme.outlineVariant, mark: scheme.outline);
+          : shape.outlined
+          ? line(scheme.outlineVariant, mark: scheme.outline)
+          : none;
     });
   }
 
@@ -258,8 +266,9 @@ abstract final class DsFieldStyle {
   static InputDecorationThemeData theme(
     ColorScheme scheme,
     DsColors colors,
-    DsShape shape,
-  ) {
+    DsShape shape, {
+    Color? fill,
+  }) {
     // Material draws a label above the value at 0.75 of its style.
     final labelBase = text.copyWith(
       fontSize: labelSize / DsForm.floatingLabelScale,
@@ -283,7 +292,9 @@ abstract final class DsFieldStyle {
       // A field to fill in is a clean sheet on the page; what cannot be changed
       // takes the grey of [DsFieldDecoration.readOnly].
       filled: true,
-      fillColor: scheme.surface,
+      fillColor: shape.outlined
+          ? scheme.surface
+          : fill ?? scheme.secondaryContainer,
       isDense: true,
       // Density is already in the tokens: no further −8 px of «compact».
       visualDensity: VisualDensity.standard,

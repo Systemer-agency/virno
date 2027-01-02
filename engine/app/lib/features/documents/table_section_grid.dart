@@ -2005,6 +2005,10 @@ class TableSectionGridState extends State<TableSectionGrid> {
 
   // --- layout ----------------------------------------------------------------------
 
+  /// The width of a column of numbers, which gives up none of it.
+  static double _leastOf(({double? width, int flex, double minWidth}) spec) =>
+      spec.width ?? spec.minWidth;
+
   /// The width the layout gives the column of [f] ([roleOfField]). A value
   /// column (an amount, a quantity, a date, an account) fits its widest value
   /// in the rows (or [columnSampleOf] its kind) and its label in two lines, and
@@ -2236,7 +2240,10 @@ class TableSectionGridState extends State<TableSectionGrid> {
             },
             labels: {
               for (var c = 0; c < fields.length; c++)
-                c: ?_labelWidths[columnLabel(c)],
+                // A number is never cut.
+                c: ?_roleOf(c) == ColumnRole.amount
+                    ? _leastOf(_colSpec(c))
+                    : _labelWidths[columnLabel(c)],
             },
           );
           final header = GridStyle.headerHeightOf(

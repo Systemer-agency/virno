@@ -29,11 +29,13 @@ import '../helper_screen.dart';
 import 'page_below.dart';
 
 /// The button of the helper in the corner of the page: its face and its name; on
-/// a phone the face alone. A press opens the window of the helper ([dock]); it
-/// can be dragged up and down, and its menu hides it.
+/// a phone and in a low window the face alone. A press opens the window of the
+/// helper ([dock]); it can be dragged up and down, and its menu hides it. A phone
+/// held sideways has no room for it ([fitsIn]): the button is on the bar at the
+/// top there.
 ///
-/// A button of the page under it stays the page's: it steps aside, up or down,
-/// and comes back when the button is gone.
+/// A button or the total ([KeepClear]) of the page under it stays the page's: it
+/// steps aside, up or down, and comes back when the button is gone.
 ///
 /// It speaks first when the person has paused ([HelperHints]), in a card over
 /// the button: one thing at a time, not oftener than [rest], a few times a day,
@@ -55,10 +57,21 @@ class HelperCorner extends ConsumerStatefulWidget {
   static const stay = Duration(seconds: 30);
 
   /// Its height; on a phone also its width.
-  static const height = 48.0;
+  static const height = 64.0;
 
-  /// The face on it.
-  static const face = 32.0;
+  /// Its height and its width in a low window ([DsBreakpoint.isLowWindow]), where
+  /// the page under it has no room to spare.
+  static const lowHeight = 48.0;
+
+  /// The face on it, and the face in the bubble.
+  static const face = 50.0;
+  static const lowFace = 38.0;
+
+  static double heightIn(Size window) =>
+      DsBreakpoint.isLowWindow(window) ? lowHeight : height;
+
+  /// Whether a page of this [window] has room for it.
+  static bool fitsIn(Size window) => !DsBreakpoint.isPhoneAside(window);
 
   /// The widest bubble.
   static const bubble = 320.0;
@@ -71,6 +84,9 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
   HelperHint? _hint;
   bool _hovered = false;
   bool _pressed = false;
+
+  /// The keyboard is on it.
+  bool _focusSeen = false;
 
   /// The place while it is dragged.
   double? _dragged;
@@ -154,18 +170,16 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
 
   static const _margin = DsSpace.xxl;
 
+  double get _height => HelperCorner.heightIn(MediaQuery.sizeOf(context));
+
   /// The way the middle of the button has in a page of this [height].
-  static double _room(double height) =>
-      height - HelperCorner.height - _margin * 2;
+  double _room(double height) => height - _height - _margin * 2;
 
-  static double _middle(double height, double place) =>
-      _margin + HelperCorner.height / 2 + _room(height) * place;
+  double _middle(double height, double place) =>
+      _margin + _height / 2 + _room(height) * place;
 
-  static double _place(double height, double middle) =>
-      ((middle - _margin - HelperCorner.height / 2) / _room(height)).clamp(
-        0.0,
-        1.0,
-      );
+  double _place(double height, double middle) =>
+      ((middle - _margin - _height / 2) / _room(height)).clamp(0.0, 1.0);
 
   /// It stays where it is: the person has it under the hand or reads over it.
   bool get _held => _hint != null || _hovered || _dragged != null;
@@ -208,13 +222,22 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     });
   }
 
+  /// Whether the button stands at the start of the page: on a phone, where the
+  /// sums of the lists are at its end.
+  bool get _atStart => CompactWindow.of(context);
+
   /// The controls of the page that a [button] of the helper would hide with its
   /// middle at [middle]. One wide enough to be seen and pressed beside it does
   /// not count.
-  static List<Rect> _buttons(RenderPageBelow page, Size button, double middle) {
+  List<Rect> _buttons(RenderPageBelow page, Size button, double middle) {
     const looks = 4;
     final own = Rect.fromCenter(
-      center: Offset(page.size.width - _margin - button.width / 2, middle),
+      center: Offset(
+        _atStart
+            ? _margin + button.width / 2
+            : page.size.width - _margin - button.width / 2,
+        middle,
+      ),
       width: button.width,
       height: button.height,
     ).deflate(1);
@@ -226,8 +249,9 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
               Offset(own.width * x / (looks - 1), own.height * y / (looks - 1)),
         );
         if (control == null) continue;
-        if (own.intersect(control).width * 4 > control.width) {
-          found.add(control);
+        final (:place, :whole) = control;
+        if (whole || own.intersect(place).width * 4 > place.width) {
+          found.add(place);
         }
       }
     }
@@ -236,7 +260,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
 
   /// The nearest middle to [home] with no button under it; `null` if
   /// the whole edge has them.
-  static double? _free(RenderPageBelow page, Size button, double home) {
+  double? _free(RenderPageBelow page, Size button, double home) {
     const steps = 12;
     final height = page.size.height;
     double? towards({required bool up}) {
@@ -416,6 +440,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     final habits = ref.watch(helperHabitsProvider);
     final gone =
         habits.hidden ||
+        !HelperCorner.fitsIn(MediaQuery.sizeOf(context)) ||
         ref.watch(helperOpenProvider) ||
         ShellDockArea.isOverPage(context) ||
         // The keyboard of a phone leaves the page no room to spare.
@@ -455,7 +480,8 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
       context,
       _dragged == null ? DsDuration.expand : Duration.zero,
     );
-    const half = HelperCorner.height / 2;
+    final height = _height;
+    final half = height / 2;
     final low = middle > page.height / 2;
     return Stack(
       children: [
@@ -466,7 +492,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
           top: low ? null : middle + half + DsSpace.md,
           bottom: low ? page.height - middle + half + DsSpace.md : null,
           child: Align(
-            alignment: low ? Alignment.bottomRight : Alignment.topRight,
+            alignment: Alignment(_atStart ? -1 : 1, low ? 1 : -1),
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -480,6 +506,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
                     : _Bubble(
                         key: ValueKey(hint.key),
                         hint: hint,
+                        above: low,
                         onRead: (read) => _read = read,
                         onFocus: (focused) => _focused = focused,
                         onAct: () => unawaited(_act(hint)),
@@ -500,9 +527,10 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
         AnimatedPositioned(
           duration: motion,
           curve: DsMotion.standard,
-          right: _margin,
+          left: _atStart ? _margin : null,
+          right: _atStart ? null : _margin,
           top: middle - half,
-          height: HelperCorner.height,
+          height: height,
           child: _launcher(
             context,
             page: page.height,
@@ -512,7 +540,8 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
                 ? AvatarSign.busy
                 : hint != null
                 ? AvatarSign.news
-                : AvatarSign.online,
+                : null,
+            words: _words(thinks: thinks, refused: refused),
           ),
         ),
       ],
@@ -530,28 +559,42 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     };
   }
 
+  /// The line under the name: what it is doing or has to say.
+  String _words({required bool thinks, required bool refused}) {
+    if (thinks) return 'Думаю';
+    return switch (_hint) {
+      NewsHint(entry: ChatFailure()) => 'Немає відповіді',
+      NewsHint() => 'Є відповідь',
+      TipHint() || TaskHint() => 'Є підказка',
+      null => refused ? 'Пояснити помилку?' : 'Є запитання?',
+    };
+  }
+
   /// How far it rises under the mouse, and how large it is under a press.
   static const _lift = 2.0;
   static const _small = 0.95;
 
-  /// Not a stop of Tab and without an address of its own: the button of the top
-  /// bar and its keys do the same.
+  /// The button of the window: the mouse, a tap, Tab with Enter and a screen
+  /// reader open it.
   Widget _launcher(
     BuildContext context, {
     required double page,
     required double middle,
     required AvatarMood mood,
-    required AvatarSign sign,
+    required AvatarSign? sign,
+    required String words,
   }) {
     final scheme = Theme.of(context).colorScheme;
+    final shape = DsShape.of(context);
     final motion = DsMotion.of(context, DsDuration.collapse);
-    final compact = CompactWindow.of(context);
-    final face = HelperAvatar(
-      size: HelperCorner.face,
-      mood: mood,
-      sign: sign,
-      rests: true,
-    );
+    final compact = CompactWindow.of(context) || CompactWindow.lowOf(context);
+    final height = _height;
+    final side = height == HelperCorner.height
+        ? HelperCorner.face
+        : HelperCorner.lowFace;
+    // The paper of the button around the face.
+    final around = (height - side) / 2;
+    final face = HelperAvatar(size: side, mood: mood, sign: sign, rests: true);
     return Semantics(
       button: true,
       label: 'Помічник',
@@ -559,66 +602,99 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
       excludeSemantics: true,
       child: MenuClick(
         onMenu: _menu,
-        child: FingerLongPress(
-          onLongPressStart: (d) => _menu(d.globalPosition),
-          child: MouseRegion(
-            cursor: SystemMouseCursors.click,
-            onEnter: (_) => setState(() => _hovered = true),
-            onExit: (_) => setState(() => _hovered = false),
-            child: GestureDetector(
-              key: const Key('helper-corner'),
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              dragStartBehavior: DragStartBehavior.down,
-              onTapDown: (_) => setState(() => _pressed = true),
-              onTapCancel: () => setState(() => _pressed = false),
-              onTap: () {
-                setState(() => _pressed = false);
+        child: FocusableActionDetector(
+          onShowFocusHighlight: (seen) => setState(() => _focusSeen = seen),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
                 _open();
+                return null;
               },
-              onVerticalDragUpdate: (d) => setState(() {
-                // From where it is seen, also when that is beside a button.
-                final at = _dragged ?? _place(page, middle);
-                _dragged = (at + d.delta.dy / _room(page)).clamp(0.0, 1.0);
-              }),
-              onVerticalDragEnd: (_) => _drop(),
-              onVerticalDragCancel: _drop,
-              child: AnimatedSlide(
-                duration: motion,
-                curve: DsMotion.standard,
-                offset: Offset(
-                  0,
-                  _hovered && !_pressed ? -_lift / HelperCorner.height : 0,
-                ),
-                child: AnimatedScale(
+            ),
+          },
+          child: FingerLongPress(
+            onLongPressStart: (d) => _menu(d.globalPosition),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: GestureDetector(
+                key: const Key('helper-corner'),
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                dragStartBehavior: DragStartBehavior.down,
+                onTapDown: (_) => setState(() => _pressed = true),
+                onTapCancel: () => setState(() => _pressed = false),
+                onTap: () {
+                  setState(() => _pressed = false);
+                  _open();
+                },
+                onVerticalDragUpdate: (d) => setState(() {
+                  // From where it is seen, also when that is beside a button.
+                  final at = _dragged ?? _place(page, middle);
+                  _dragged = (at + d.delta.dy / _room(page)).clamp(0.0, 1.0);
+                }),
+                onVerticalDragEnd: (_) => _drop(),
+                onVerticalDragCancel: _drop,
+                child: AnimatedSlide(
                   duration: motion,
                   curve: DsMotion.standard,
-                  scale: _pressed ? _small : 1,
-                  child: DecoratedBox(
-                    key: _button,
-                    decoration: ShapeDecoration(
-                      color: scheme.inverseSurface,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(
-                        (HelperCorner.height - HelperCorner.face) / 2,
+                  offset: Offset(
+                    0,
+                    _hovered && !_pressed ? -_lift / height : 0,
+                  ),
+                  child: AnimatedScale(
+                    duration: motion,
+                    curve: DsMotion.standard,
+                    scale: _pressed ? _small : 1,
+                    child: DecoratedBox(
+                      key: _button,
+                      decoration: ShapeDecoration(
+                        color: _hovered
+                            ? scheme.surfaceContainerLow
+                            : scheme.surface,
+                        shape: StadiumBorder(
+                          side: _focusSeen
+                              ? BorderSide(
+                                  color: scheme.onSurface,
+                                  width: DsLine.focus,
+                                )
+                              : shape.overlaySide(scheme),
+                        ),
+                        shadows: shape.overlayShadow(scheme),
                       ),
-                      child: compact
-                          ? face
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                face,
-                                const SizedBox(width: DsSpace.md),
-                                Text(
-                                  'Помічник',
-                                  style: DsText.strong(context)
-                                      .copyWith(color: scheme.onInverseSurface),
-                                ),
-                                const SizedBox(width: DsSpace.md),
-                              ],
-                            ),
+                      child: Padding(
+                        padding: EdgeInsets.all(compact ? around : 0),
+                        child: compact
+                            ? face
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Padding(
+                                    padding: EdgeInsets.all(around),
+                                    child: face,
+                                  ),
+                                  SizedBox(width: DsSpace.lg - around),
+                                  Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Помічник',
+                                        style: DsText.strong(context),
+                                      ),
+                                      Text(
+                                        words,
+                                        key: const Key('helper-corner-words'),
+                                        style: DsText.captionMuted(context),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(width: DsSpace.lg),
+                                ],
+                              ),
+                      ),
                     ),
                   ),
                 ),
@@ -643,6 +719,7 @@ class _Bubble extends StatelessWidget {
   const _Bubble({
     super.key,
     required this.hint,
+    required this.above,
     required this.onRead,
     required this.onFocus,
     required this.onAct,
@@ -651,6 +728,9 @@ class _Bubble extends StatelessWidget {
   });
 
   final HelperHint hint;
+
+  /// It is over the button, and not under it.
+  final bool above;
   final ValueChanged<bool> onRead;
   final ValueChanged<bool> onFocus;
   final VoidCallback onAct;
@@ -665,8 +745,18 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final shape = DsShape.of(context);
     final detail = hint.detail;
     final mute = onMute;
+    // The corner by the button is almost straight: the words come from there.
+    final round = Radius.circular(shape.radiusDialog);
+    const straight = Radius.circular(DsSpace.md);
+    final corners = BorderRadius.only(
+      topLeft: round,
+      topRight: above ? round : straight,
+      bottomLeft: round,
+      bottomRight: above ? straight : round,
+    );
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): onLater},
       child: Focus(
@@ -677,12 +767,12 @@ class _Bubble extends StatelessWidget {
           onEnter: (_) => onRead(true),
           onExit: (_) => onRead(false),
           child: Material(
-            color: scheme.surfaceContainerLowest,
+            color: scheme.surface,
+            elevation: shape.overlayElevation,
+            shadowColor: shape.overlayShadowColor(scheme),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(
-                DsShape.of(context).radiusCard,
-              ),
-              side: BorderSide(color: scheme.onSurface),
+              borderRadius: corners,
+              side: shape.overlaySide(scheme),
             ),
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(DsSpace.lg),

@@ -257,7 +257,8 @@ class PostingsHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
+    final sheet = DsSheetGround.themeOf(context);
+    final scheme = sheet.colorScheme;
     final m = _movements(ref, doc)?.value;
     final key = doc.key;
     final fileCount = doc.files && key != null
@@ -277,67 +278,74 @@ class PostingsHeader extends ConsumerWidget {
             if (glTotal != null) 'Сума: ${Fmt.amount(glTotal.amount)}',
           ].join(' · ');
     final selected = collapsed ? null : tabs.indexWhere((t) => t.id == current);
-    return ColoredBox(
+    // The head of the white sheet the postings are on.
+    return Material(
       key: const Key('postings-header'),
-      color: scheme.surfaceContainerLow,
-      child: AppTabBar(
-        dense: true,
-        leading: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: DsSpace.md,
-            end: DsSpace.xs,
+      color: scheme.surface,
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(DsShape.ofTheme(sheet).radiusCard),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: DsSheetGround(
+        child: AppTabBar(
+          dense: true,
+          leading: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: DsSpace.md,
+              end: DsSpace.xs,
+            ),
+            child: Icon(
+              DsIcons.bank,
+              size: DsSize.iconSm,
+              color: scheme.onSurfaceVariant,
+            ),
           ),
-          child: Icon(
-            DsIcons.bank,
-            size: DsSize.iconSm,
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-        tabs: [
-          for (final t in tabs)
-            AppTab(t.text, key: Key(_tabKey(t.id)), tooltip: t.tooltip),
-        ],
-        selected: selected == null || selected < 0 ? null : selected,
-        onSelected: (i) => onTab(tabs[i].id),
-        trailing: [
-          if (summary != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                summary,
-                key: const Key('postings-summary'),
-                style: TextStyle(
-                  color: scheme.onSurfaceVariant,
-                  fontFeatures: DsFont.tabularFigures,
+          tabs: [
+            for (final t in tabs)
+              AppTab(t.text, key: Key(_tabKey(t.id)), tooltip: t.tooltip),
+          ],
+          selected: selected == null || selected < 0 ? null : selected,
+          onSelected: (i) => onTab(tabs[i].id),
+          trailing: [
+            if (summary != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(
+                  summary,
+                  key: const Key('postings-summary'),
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontFeatures: DsFont.tabularFigures,
+                  ),
                 ),
               ),
-            ),
-          if (doc.key case final key? when doc.posted)
+            if (doc.key case final key? when doc.posted)
+              ToolbarIconButton(
+                key: const Key('postings-window'),
+                tooltip: 'Результат проведення у вікні',
+                dense: true,
+                onPressed: () => context.push(
+                  AppRoutes.report(
+                    'document_movements',
+                    params: {'id': key.id},
+                    run: true,
+                  ),
+                ),
+                icon: DsIcons.open,
+              ),
             ToolbarIconButton(
-              key: const Key('postings-window'),
-              tooltip: 'Результат проведення у вікні',
-              dense: true,
-              onPressed: () => context.push(
-                AppRoutes.report(
-                  'document_movements',
-                  params: {'id': key.id},
-                  run: true,
-                ),
+              key: const Key('postings-toggle'),
+              tooltip: withHostKey(
+                context,
+                collapsed ? 'Розгорнути панель' : 'Згорнути панель',
+                const PrimaryActivator(LogicalKeyboardKey.keyD, shift: true),
               ),
-              icon: DsIcons.open,
+              dense: true,
+              onPressed: onToggleCollapsed,
+              icon: collapsed ? DsIcons.chevronUp : DsIcons.chevronDown,
             ),
-          ToolbarIconButton(
-            key: const Key('postings-toggle'),
-            tooltip: withHostKey(
-              context,
-              collapsed ? 'Розгорнути панель' : 'Згорнути панель',
-              const PrimaryActivator(LogicalKeyboardKey.keyD, shift: true),
-            ),
-            dense: true,
-            onPressed: onToggleCollapsed,
-            icon: collapsed ? DsIcons.chevronUp : DsIcons.chevronDown,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

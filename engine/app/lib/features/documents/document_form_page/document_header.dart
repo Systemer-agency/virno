@@ -92,11 +92,22 @@ extension _DocumentHeader on _DocumentFormPageState {
     // A low window keeps its height for the fields and the rows.
     final low = CompactWindow.lowOf(context);
     final header = Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: DsSpace.xl,
-        vertical: low ? DsSpace.xs : DsSpace.lg,
+      padding: EdgeInsets.fromLTRB(
+        DsPage.gutter,
+        low ? 0 : DsSpace.xs,
+        DsPage.gutter,
+        low ? DsSpace.xxs : DsSpace.lg,
       ),
-      child: _header(e, readOnly: readOnly, accounts, subcontoKinds),
+      child: DsCard(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: DsSpace.xl,
+            vertical: low ? DsSpace.xs : DsSpace.lg,
+          ),
+          child: _header(e, readOnly: readOnly, accounts, subcontoKinds),
+        ),
+      ),
     );
     return TableAreaKeys(
       onInsert: _insertRow(e, readOnly: readOnly),
@@ -126,25 +137,25 @@ extension _DocumentHeader on _DocumentFormPageState {
         restInSight: _tablesInSight(e, readOnly: readOnly),
         // The room of the form above the panel counts the footer at its actual
         // height (the totals of a document in a currency take three lines). A
-        // footer no taller than [DsForm.footerInSight] changes nothing, so the
+        // footer no taller than [_footerInSight] changes nothing, so the
         // form is not rebuilt for it.
         onFooterHeight: (h) {
           final now = _footerHeight;
-          final changes = now == null ? h > DsForm.footerInSight : h != now;
+          final changes = now == null ? h > _footerInSight : h != now;
           if (mounted && changes) _update(() => _footerHeight = h);
         },
         rest: tables == null
             ? null
             : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DsSpace.xl),
+                padding: const EdgeInsets.symmetric(horizontal: DsPage.gutter),
                 child: _inTableSize(tables),
               ),
         footer: Padding(
           // In a low window the divider under it gives the space below.
           padding: EdgeInsets.fromLTRB(
-            DsSpace.xl,
+            DsPage.gutter,
             low ? DsSpace.xxs : DsSpace.md,
-            DsSpace.xl,
+            DsPage.gutter,
             low ? 0 : DsSpace.md,
           ),
           child: _footer(e, readOnly: readOnly),
@@ -193,15 +204,13 @@ extension _DocumentHeader on _DocumentFormPageState {
   /// [child] in the theme that gives the table parts and the postings
   /// [_tableSize]. Always a `Theme`, so a resize keeps the state of the grids
   /// under it.
-  Widget _inTableSize(Widget child) {
-    final theme = Theme.of(context);
-    return Theme(
-      data: theme.copyWith(
-        extensions: [...theme.extensions.values, _tableSize],
-      ),
+  Widget _inTableSize(Widget child) => Builder(
+    // The ground of the place where it lies: a page or a white sheet.
+    builder: (context) => Theme(
+      data: DsGround.themeWith(Theme.of(context), _tableSize),
       child: child,
-    );
-  }
+    ),
+  );
 
   /// The least height of the form above the postings panel (the first pane of
   /// its divider): two rows of fields, the table parts in sight
@@ -213,7 +222,12 @@ extension _DocumentHeader on _DocumentFormPageState {
       ? _formMinHeight
       : FormBody.fieldsInSight +
             _tablesInSight(e, readOnly: readOnly) +
-            (_footerHeight ?? DsForm.footerInSight);
+            (_footerHeight ?? _footerInSight);
+
+  /// The height the form counts for its footer until the footer is taller.
+  double get _footerInSight => CompactWindow.lowOf(context)
+      ? DsForm.footerInSightLow
+      : DsForm.footerInSight;
 
   int _mostRows(DocumentEditor e) {
     var most = 0;
@@ -462,7 +476,7 @@ extension _DocumentHeader on _DocumentFormPageState {
                   constraints.maxWidth * (1 - _commentMinShare) - DsSpace.xxl,
                 ),
               ),
-              child: totals,
+              child: KeepClear(child: totals),
             ),
           ],
         ],

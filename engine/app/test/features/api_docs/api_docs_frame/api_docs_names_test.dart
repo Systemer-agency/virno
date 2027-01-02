@@ -76,9 +76,9 @@ void main() {
   }
 
   // What a module does is read by its first words even where the list scrolls
-  // sideways (1280); at 1440 the whole list fits beside the strip of icons, and
-  // beside the whole menu only its module lies past the edge; a wider window
-  // fits it all either way.
+  // sideways; at 1440 beside the strip of icons only the module lies past the
+  // edge (the code of a namespace names it too), and a wider window fits it all
+  // either way.
   for (final (size, :pinned) in [
     (const Size(1440, 900), pinned: false),
     (const Size(1440, 900), pinned: true),
@@ -88,27 +88,30 @@ void main() {
     final at =
         '${size.width.toInt()}×${size.height.toInt()}'
         '${pinned ? ' beside the whole menu' : ''}';
-    final fitsFrom = pinned ? 1600 : 1440;
-    testWidgets('$at: «Що в ньому» is at least 220 px wide — the first three '
-        'or four words; the list scrolls sideways only below $fitsFrom', (
-      tester,
-    ) async {
-      final app = await pumpApiDocs(tester, pinnedMenu: pinned);
-      await resizeWindow(tester, size);
-      final page = app.harness(ApiOverviewPageHarness.kind);
-      await page.tabs.select('Модулі й простори (48)');
-      // The column keeps the width of its sample «Довідники, документи,
-      // проведення»; a table that fits takes the space for the switch from this
-      // column, leaving it a few px below the sample, rather than scrolling.
-      final about = page.places.row(0).cell('Що в ньому').rect.width;
-      expect(about, greaterThanOrEqualTo(220));
-      expect(page.places.scrollsHorizontally, size.width < fitsFrom);
-      if (size.width >= 1440) {
-        final methods = page.places.row(0).cell('Методів').rect;
-        expect(methods.right, lessThanOrEqualTo(page.places.rect.right));
-      }
-      expect(tester.takeException(), isNull);
-    });
+    // The narrowest window with room for the whole menu and the whole list: the
+    // list gives the switch of the grid its place out of this column.
+    final words = size.width == 1600 ? 200 : 220;
+    testWidgets(
+      '$at: «Що в ньому» is at least $words px wide — the first three '
+      'or four words; the list scrolls sideways only below 1600',
+      (tester) async {
+        final app = await pumpApiDocs(tester, foldedMenu: !pinned);
+        await resizeWindow(tester, size);
+        final page = app.harness(ApiOverviewPageHarness.kind);
+        await page.tabs.select('Модулі й простори (48)');
+        // The column keeps the width of its sample «Довідники, документи,
+        // проводки»; a table that fits takes the space for the switch from this
+        // column, leaving it a few px below the sample, rather than scrolling.
+        final about = page.places.row(0).cell('Що в ньому').rect.width;
+        expect(about, greaterThanOrEqualTo(words));
+        expect(page.places.scrollsHorizontally, size.width < 1600);
+        if (size.width >= (pinned ? 1600 : 1440)) {
+          final methods = page.places.row(0).cell('Методів').rect;
+          expect(methods.right, lessThanOrEqualTo(page.places.rect.right));
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   testWidgets('the contents are cards; a table picked by the switch of the '

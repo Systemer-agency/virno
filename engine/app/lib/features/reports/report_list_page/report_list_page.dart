@@ -203,7 +203,7 @@ class _ReportListPageState extends ConsumerState<ReportListPage> {
             data: (_) {
               return Padding(
                 padding: DsPage.body,
-                child: Card(
+                child: DsCard(
                   clipBehavior: Clip.antiAlias,
                   child: DenseTable<ReportEntry>(
                     semanticsId: 'reports',

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/actions/action_menu/action_menu.dart';
 import '../../../core/ui/ds/ds.dart';
+import '../../../core/ui/page_frame/compact_window.dart';
 import '../../../shell/app_shell/shell_dock_area/shell_dock_area.dart';
 import '../helper_avatar/helper_avatar.dart';
 import '../helper_habits.dart';
@@ -15,7 +16,7 @@ class HelperHeader extends StatelessWidget {
   const HelperHeader({
     super.key,
     required this.mood,
-    required this.sign,
+    this.sign,
     required this.words,
     this.history = false,
     this.onHistory,
@@ -23,7 +24,7 @@ class HelperHeader extends StatelessWidget {
   });
 
   final AvatarMood mood;
-  final AvatarSign sign;
+  final AvatarSign? sign;
   final String words;
 
   /// The earlier conversations are shown.
@@ -31,76 +32,97 @@ class HelperHeader extends StatelessWidget {
   final VoidCallback? onHistory;
   final VoidCallback? onClear;
 
-  static const _face = 44.0;
+  static const _face = 96.0;
+  static const _smallFace = 72.0;
+
+  /// The head lies inside the window, and its corners follow those of the window.
+  static const _inset = DsSpace.sm;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(_inset, _inset, _inset, 0),
+    child: DsPageGround(
+      section: DsSectionScope.of(context),
+      child: Builder(builder: _head),
+    ),
+  );
+
+  Widget _head(BuildContext context) {
     final clear = onClear;
     final talks = onHistory;
-    return ColoredBox(
-      color: scheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          DsSpace.lg,
-          DsSpace.md,
-          DsSpace.xs,
-          DsSpace.md,
-        ),
-        child: Row(
-          children: [
-            HelperAvatar(size: _face, mood: mood, sign: sign),
-            const SizedBox(width: DsSpace.lg),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Помічник',
-                    style: DsText.strong(context)
-                        .copyWith(color: scheme.onPrimaryContainer),
+    return Material(
+      key: const Key('helper-head'),
+      color: DsSectionScope.markOf(context),
+      borderRadius: BorderRadius.circular(
+        DsShape.of(context).radiusDialog - _inset,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          const SizedBox(width: DsSpace.md),
+          HelperAvatar(
+            size: CompactWindow.of(context) ? _smallFace : _face,
+            mood: mood,
+            sign: sign,
+            disc: false,
+          ),
+          const SizedBox(width: DsSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (clear != null)
+                      keyedAction(
+                        Tooltip(
+                          message: 'Нова розмова',
+                          child: TextButton(
+                            key: const Key('helper-clear'),
+                            onPressed: clear,
+                            child: const Text('Нова'),
+                          ),
+                        ),
+                      ),
+                    if (talks != null)
+                      ToolbarIconButton(
+                        key: const Key('helper-talks'),
+                        icon: DsIcons.history,
+                        tooltip: history ? 'До розмови' : 'Історія розмов',
+                        onPressed: talks,
+                      ),
+                    const _Habits(),
+                    ToolbarIconButton(
+                      key: const Key('helper-close'),
+                      icon: DsIcons.close,
+                      tooltip: 'Закрити помічника',
+                      onPressed: () => ShellDockArea.close(context),
+                    ),
+                  ],
+                ),
+                Text('Помічник', style: DsText.headline(context)),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    right: DsSpace.md,
+                    bottom: DsSpace.lg,
                   ),
-                  Semantics(
+                  child: Semantics(
                     liveRegion: true,
                     child: Text(
                       words,
                       key: const Key('helper-words'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: DsText.caption(context)
-                          .copyWith(color: scheme.onPrimaryContainer),
+                      style: DsText.caption(context),
                     ),
                   ),
-                ],
-              ),
-            ),
-            if (clear != null)
-              keyedAction(
-                Tooltip(
-                  message: 'Нова розмова',
-                  child: TextButton(
-                    key: const Key('helper-clear'),
-                    onPressed: clear,
-                    child: const Text('Нова'),
-                  ),
                 ),
-              ),
-            if (talks != null)
-              ToolbarIconButton(
-                key: const Key('helper-talks'),
-                icon: DsIcons.history,
-                tooltip: history ? 'До розмови' : 'Історія розмов',
-                onPressed: talks,
-              ),
-            const _Habits(),
-            ToolbarIconButton(
-              key: const Key('helper-close'),
-              icon: DsIcons.close,
-              tooltip: 'Закрити помічника',
-              onPressed: () => ShellDockArea.close(context),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

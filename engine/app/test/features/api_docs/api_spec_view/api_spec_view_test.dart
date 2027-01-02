@@ -276,8 +276,9 @@ void main() {
       final (app, spec) = await _openSpec(tester, '/api-docs/module/vat');
       await resizeWindow(tester, size);
       final text = spec.textRect;
-      expect(text.right, size.width);
-      expect(text.bottom, size.height);
+      final sheet = app.shell.pageRect;
+      expect(text.right, sheet.right);
+      expect(text.bottom, sheet.bottom);
       expect(tester.takeException(), isNull);
       expect(app.screen, isNotNull);
     });

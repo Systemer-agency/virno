@@ -63,7 +63,6 @@ class DashboardPeriodCard extends ConsumerWidget {
     return TitledCard(
       key: const Key('dash-period'),
       title: 'Поточний період',
-      icon: DsIcons.calendarMonth,
       actions: [
         if (closing)
           keyedAction(

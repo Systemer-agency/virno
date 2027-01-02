@@ -14,8 +14,6 @@ import '../ds/ds.dart';
 import '../input_mode/finger_long_press/finger_long_press.dart';
 import '../input_mode/menu_click/menu_click.dart';
 import '../overflow_text/overflow_text.dart';
-import 'compact_window.dart';
-import 'page_corner.dart';
 
 export 'compact_window.dart';
 
@@ -59,9 +57,6 @@ part 'under_title.dart';
 /// sheets start with a line of ink of their own; only while something is
 /// scrolled away under the title a thin line shows that there is more above.
 ///
-/// In a wide window the buttons of the shell lie on the same line, at its end
-/// ([PageCorner]).
-///
 /// The title and the subtitle copy themselves (`_PageTitle`): the right button
 /// on a line (a long press of a finger) opens «Копіювати назву» and the entry
 /// of the subtitle ([subtitleCopyLabel]); there is no other copy button.
@@ -87,6 +82,7 @@ class PageFrame extends StatelessWidget {
     this.busy,
     this.padded = false,
     this.enters = true,
+    this.status,
   });
 
   /// The page name, as it is copied: without the mark of [dirty].
@@ -123,6 +119,11 @@ class PageFrame extends StatelessWidget {
   final FutureOr<void> Function()? onBack;
 
   final List<Widget> actions;
+
+  /// The state of what the page shows («Проведено»): before the [actions], and in
+  /// a low window ([DsBreakpoint.isLowWindow]) beside the [subtitle], where it
+  /// takes no room from the title.
+  final Widget? status;
   final Widget child;
 
   /// The Tab order of a form: [leading] («←»), then the fields of [child] top
@@ -147,7 +148,7 @@ class PageFrame extends StatelessWidget {
   /// dashboard, a section page).
   final bool enters;
 
-  /// Window width below which the title wraps to two lines.
+  /// Window width below which the title is a size smaller.
   static const narrowWidth = 1366.0;
 
   /// Key of the subtitle under the title.
@@ -194,6 +195,18 @@ class PageFrame extends StatelessWidget {
   /// go to a separate line under it, aligned to the end.
   static const titleMinWidth = 240.0;
 
+  /// The title: the largest in a wide window, smaller in a [narrow] one and on a
+  /// [phone], the smallest in a low one.
+  static TextStyle _titleStyle(
+    BuildContext context, {
+    required bool narrow,
+    required bool phone,
+  }) => DsBreakpoint.isLowWindow(MediaQuery.sizeOf(context))
+      ? DsText.headlineLow(context)
+      : narrow || phone
+      ? DsText.headline(context)
+      : DsText.page(context);
+
   /// The width the title needs beside the actions: [titleMinWidth], or less in
   /// the window of a phone ([phone]) for a shorter title and subtitle, so
   /// «Продаж» with «ⓘ» and «?» keeps one line on a phone of 360 px, where 240
@@ -223,11 +236,8 @@ class PageFrame extends StatelessWidget {
     }
 
     final own = math.max(
-      widthOf(
-        shownTitle,
-        narrow ? DsText.title(context) : DsText.headline(context),
-      ),
-      subtitle == null ? 0.0 : widthOf(subtitle!, DsText.caption(context)),
+      widthOf(shownTitle, _titleStyle(context, narrow: narrow, phone: phone)),
+      subtitle == null ? 0.0 : widthOf(subtitle!, DsText.body(context)),
     );
     final need =
         own +
@@ -242,6 +252,7 @@ class PageFrame extends StatelessWidget {
     final window = MediaQuery.sizeOf(context);
     final narrow = window.width < narrowWidth;
     final phone = DsBreakpoint.isCompactWindow(window);
+    final low = DsBreakpoint.isLowWindow(window);
     final back = onBack;
     final target = back == null && leading == null
         ? PageBack.targetOf(context)
@@ -272,8 +283,10 @@ class PageFrame extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          constraints: const BoxConstraints(minHeight: DsPage.titleBarHeight),
-          padding: DsPage.titleBarPadding,
+          constraints: BoxConstraints(
+            minHeight: low ? DsPage.titleBarHeightLow : DsPage.titleBarHeight,
+          ),
+          padding: low ? DsPage.titleBarPaddingLow : DsPage.titleBarPadding,
           child: _TitleBar(
             minTitle: _minTitle(
               context,
@@ -281,7 +294,6 @@ class PageFrame extends StatelessWidget {
               phone: phone,
               leading: leadingButton,
             ),
-            corner: PageCorner.widthOf(context),
             children: [
               Row(
                 children: [
@@ -300,6 +312,7 @@ class PageFrame extends StatelessWidget {
                       subtitle: subtitle,
                       subtitleCopyLabel: subtitleCopyLabel,
                       copySubtitle: copySubtitle,
+                      status: low ? status : null,
                       narrow: narrow,
                       phone: phone,
                     ),
@@ -309,8 +322,14 @@ class PageFrame extends StatelessWidget {
               _ownNodes(
                 ActionFold(
                   child: ActionBar(
-                    compact: CompactWindow.lowOf(context),
-                    children: actions,
+                    compact: low,
+                    children: [
+                      if (!low && status != null) ...[
+                        status!,
+                        const SizedBox(width: DsSpace.md),
+                      ],
+                      ...actions,
+                    ],
                   ),
                 ),
               ),
@@ -334,9 +353,7 @@ class PageFrame extends StatelessWidget {
             Semantics(
               container: true,
               explicitChildNodes: true,
-              child: PageCorner.none(
-                child: _UnderTitle(child: enters ? DsEnter(child: body) : body),
-              ),
+              child: _UnderTitle(child: enters ? DsEnter(child: body) : body),
             ),
           ),
         ),
@@ -420,27 +437,18 @@ class PageFrame extends StatelessWidget {
 /// actions leave the title at least [minTitle]; otherwise the title takes the
 /// whole line and the actions the line under it, from the same edge.
 class _TitleBar extends MultiChildRenderObjectWidget {
-  const _TitleBar({
-    required this.minTitle,
-    required this.corner,
-    required super.children,
-  }) : assert(children.length == 2);
+  const _TitleBar({required this.minTitle, required super.children})
+    : assert(children.length == 2);
 
   final double minTitle;
 
-  /// The width kept free at the end of the first line for the buttons of the
-  /// shell ([PageCorner]).
-  final double corner;
-
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderTitleBar(minTitle, corner);
+      _RenderTitleBar(minTitle);
 
   @override
   void updateRenderObject(BuildContext context, _RenderTitleBar renderObject) {
-    renderObject
-      ..minTitle = minTitle
-      ..corner = corner;
+    renderObject.minTitle = minTitle;
   }
 }
 
@@ -450,19 +458,12 @@ class _RenderTitleBar extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TitleBarData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _TitleBarData> {
-  _RenderTitleBar(this._minTitle, this._corner);
+  _RenderTitleBar(this._minTitle);
 
   double _minTitle;
   set minTitle(double value) {
     if (value == _minTitle) return;
     _minTitle = value;
-    markNeedsLayout();
-  }
-
-  double _corner;
-  set corner(double value) {
-    if (value == _corner) return;
-    _corner = value;
     markNeedsLayout();
   }
 
@@ -478,13 +479,12 @@ class _RenderTitleBar extends RenderBox
   }
 
   @override
-  double computeMinIntrinsicWidth(double height) => _minTitle + _corner;
+  double computeMinIntrinsicWidth(double height) => _minTitle;
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
       _title.getMaxIntrinsicWidth(height) +
-      _actions.getMaxIntrinsicWidth(height) +
-      _corner;
+      _actions.getMaxIntrinsicWidth(height);
 
   @override
   double computeMinIntrinsicHeight(double width) => math.max(
@@ -501,22 +501,20 @@ class _RenderTitleBar extends RenderBox
   @override
   void performLayout() {
     final width = constraints.maxWidth;
-    // The first line ends before the buttons of the shell.
-    final line = math.max(0.0, width - _corner);
     final title = _title;
     final actions = _actions;
     // Lays the actions out in one line at their own width (as a `Row` does).
     // They stay beside the title while they leave it [_minTitle]; otherwise
     // they go under it, wrapped at the full width.
     actions.layout(const BoxConstraints(), parentUsesSize: true);
-    final inLine = line - actions.size.width >= _minTitle;
+    final inLine = width - actions.size.width >= _minTitle;
     if (!inLine) {
       actions.layout(BoxConstraints(maxWidth: width), parentUsesSize: true);
     }
     final titleData = title.parentData! as _TitleBarData;
     final actionsData = actions.parentData! as _TitleBarData;
     if (inLine) {
-      final titleWidth = line - actions.size.width;
+      final titleWidth = width - actions.size.width;
       title.layout(
         BoxConstraints.tightFor(width: titleWidth),
         parentUsesSize: true,
@@ -531,7 +529,7 @@ class _RenderTitleBar extends RenderBox
       );
       size = Size(width, height);
     } else {
-      title.layout(BoxConstraints.tightFor(width: line), parentUsesSize: true);
+      title.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
       titleData.offset = Offset.zero;
       final top = title.size.height + _lineGap;
       actionsData.offset = Offset(0, top);

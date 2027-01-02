@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/json.dart';
 import 'package:oblik/core/models/models.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/fuel/fuel_module.dart';
 import 'package:oblik/features/fuel/waybill_norm_panel.dart';
 import 'package:oblik/modules.dart';
@@ -332,6 +335,22 @@ void main() {
       await form.panel.collapseButton.tap();
       expect(form.panel, isNotShown);
     });
+
+    testWidgets(
+      'the strip of a collapsed panel stands in the edge of the page: '
+      'the fields keep the width they have without a panel',
+      (tester) async {
+        final app = await open(tester, waybillRpc());
+        final form = app.harness(WaybillWithNormHarness.kind);
+        await form.toggleByKey();
+        final strip = form.expandButton.rect;
+        final fields = [
+          for (final f in form.all(FieldHarness.kind)) f.rect.right,
+        ].reduce(math.max);
+        expect(strip.left, greaterThanOrEqualTo(fields));
+        expect(form.rect.right - fields, lessThanOrEqualTo(DsPage.gutter + 1));
+      },
+    );
 
     testWidgets('a panel the user collapsed opens collapsed', (tester) async {
       final rpc = waybillRpc()

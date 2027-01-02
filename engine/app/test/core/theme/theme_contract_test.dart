@@ -6,6 +6,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show BorderSide;
 import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 
@@ -69,35 +70,61 @@ void main() {
         expect(DsRadius.card, lessThan(DsRadius.dialog));
       });
 
-      test('has no shadow anywhere: a layer has an outline of ink', () {
+      test('a tile and a dialog have no shadow; a layer over the page has an '
+          'outline of ink, or a soft one with a shadow', () {
         final theme = AppTheme.of(v);
+        final shape = spec.shape;
+        final scheme = spec.scheme;
         expect(theme.shadowColor.a, 0);
-        expect(spec.scheme.shadow.a, 0);
-        for (final e in [
-          theme.cardTheme.elevation,
-          theme.dialogTheme.elevation,
-          theme.popupMenuTheme.elevation,
-        ]) {
-          expect(e, 0);
+        expect(scheme.shadow.a, 0);
+        expect(theme.cardTheme.elevation, 0);
+        expect(theme.dialogTheme.elevation, 0);
+        expect(theme.popupMenuTheme.elevation, shape.overlayElevation);
+        final side = shape.overlaySide(scheme);
+        if (shape.outlined) {
+          expect(side.color, scheme.onSurface);
+          expect(shape.tileSide(scheme).color, scheme.outlineVariant);
+          expect(shape.overlayShadow(scheme), isEmpty);
+          expect(shape.overlayElevation, 0);
+          expect(shape.overlayShadowColor(scheme).a, 0);
+        } else {
+          expect(side.color, scheme.onSurface.withValues(alpha: side.color.a));
+          expect(side.color.a, lessThan(0.1));
+          expect(shape.tileSide(scheme), BorderSide.none);
+          expect(shape.overlayShadow(scheme), isNotEmpty);
+          expect(shape.overlayElevation, greaterThan(0));
         }
-        expect(
-          spec.shape.overlaySide(spec.scheme).color,
-          spec.scheme.onSurface,
-        );
+      });
+
+      test('a theme with a line around its blocks keeps one ground for every '
+          'section', () {
+        final bands = {
+          for (final k in DsSectionKind.values) spec.sections.of(k).band,
+        };
+        if (spec.shape.outlined) {
+          expect(bands, {spec.colors.page});
+        }
       });
     });
   }
 
-  test('the whole interface is one font in every theme, with Liberation Sans '
-      'behind it for a character it lacks', () {
+  test('every theme has the two fonts of the brand book, with Liberation Sans '
+      'behind them for a character they lack', () {
     expect(AppTheme.fontFamily, 'Virno Sans');
+    expect(DsFont.display, 'Virno Display');
     expect(DsFont.fallback, 'Liberation Sans');
     for (final v in AppThemeVariant.values) {
       final t = AppTheme.of(v).textTheme;
+      // The title of a page and a large amount.
+      for (final style in [t.titleLarge, t.headlineSmall]) {
+        expect(style?.fontFamily, DsFont.display, reason: v.name);
+        expect(style?.fontFamilyFallback, [
+          DsFont.text,
+          DsFont.fallback,
+        ], reason: v.name);
+      }
       for (final style in [
-        t.titleLarge,
         t.titleMedium,
-        t.headlineSmall,
         t.bodyLarge,
         t.bodyMedium,
         t.bodySmall,

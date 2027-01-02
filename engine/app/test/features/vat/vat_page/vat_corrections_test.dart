@@ -593,7 +593,9 @@ void main() {
       expect(table, showsText('Податок на прибуток'));
 
       // F9 on the row copies it into the row fields; Enter adds it.
-      await table.rowWithText('Податок на прибуток').select();
+      final paid = table.rowWithText('Податок на прибуток');
+      await paid.ensureVisible();
+      await paid.select();
       await table.keys.copyRow();
       expect(settings.paymentAccount.text, 'UA000000000000000000000000001');
       await settings.paymentAmount.commitText('50');

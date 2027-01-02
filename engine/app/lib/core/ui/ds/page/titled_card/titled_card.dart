@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../buttons/button_style.dart';
+import '../../tokens/ds_colors.dart';
+import '../../tokens/ds_ground.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../lift_card/lift_card.dart';
@@ -25,6 +27,7 @@ class TitledCard extends StatelessWidget {
     this.width,
     this.onTap,
     this.mark,
+    this.done = false,
   }) : expandable = false,
        initiallyExpanded = false;
 
@@ -41,7 +44,8 @@ class TitledCard extends StatelessWidget {
     this.initiallyExpanded = false,
   }) : expandable = true,
        onTap = null,
-       mark = null;
+       mark = null,
+       done = false;
 
   final String title;
   final Widget child;
@@ -69,20 +73,27 @@ class TitledCard extends StatelessWidget {
   /// target.
   final VoidCallback? onTap;
 
+  /// The card tells of a work that is done: it is green, with ink on it
+  /// ([DsDoneGround]).
+  final bool done;
+
+  /// The room between the edge of the card and what is in it.
+  static const double inset = 20;
+
   /// Padding of the title inside the tile.
   static const EdgeInsets titlePadding = EdgeInsets.fromLTRB(
+    inset,
     DsSpace.xl,
-    DsSpace.lg,
     DsSpace.lg,
     DsSpace.md,
   );
 
   /// Padding of the body under the title.
   static const EdgeInsets bodyPadding = EdgeInsets.fromLTRB(
-    DsSpace.xl,
+    inset,
     0,
-    DsSpace.xl,
-    DsSpace.xl,
+    inset,
+    inset,
   );
 
   /// Height the title row reserves even without commands, so cards in a
@@ -110,7 +121,10 @@ class TitledCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      done ? DsDoneGround(child: Builder(builder: _build)) : _build(context);
+
+  Widget _build(BuildContext context) {
     final Widget block;
     if (expandable) {
       final content = Theme(
@@ -119,7 +133,7 @@ class TitledCard extends StatelessWidget {
         child: ExpansionTile(
           initiallyExpanded: initiallyExpanded,
           tilePadding: const EdgeInsetsDirectional.only(
-            start: DsSpace.xl,
+            start: inset,
             end: DsSpace.lg,
           ),
           title: _title(context),
@@ -128,7 +142,7 @@ class TitledCard extends StatelessWidget {
           children: [child],
         ),
       );
-      block = Card(
+      block = DsCard(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         child: content,
@@ -149,9 +163,10 @@ class TitledCard extends StatelessWidget {
       );
       block = onTap != null
           ? LiftCard(onTap: onTap, child: content)
-          : Card(
+          : DsCard(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
+              color: done ? DsColors.of(context).brandGround : null,
               child: content,
             );
     }

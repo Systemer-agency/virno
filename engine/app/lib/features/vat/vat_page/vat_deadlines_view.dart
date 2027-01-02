@@ -164,7 +164,7 @@ class _VatDeadlinesViewState extends ConsumerState<VatDeadlinesView> {
                 ),
                 const SizedBox(height: 8),
               ],
-              table: Card(
+              table: DsCard(
                 clipBehavior: Clip.antiAlias,
                 child: DenseTable<DeadlineRow>(
                   sortPrefsId: 'vat.deadlines',

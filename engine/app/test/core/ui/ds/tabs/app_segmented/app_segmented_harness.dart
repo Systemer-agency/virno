@@ -29,11 +29,12 @@ class AppSegmentedHarness extends Harness {
   SegmentedButton<Object?> get _segmented =>
       _button.widget as SegmentedButton<Object?>;
 
-  /// The text of a segment's label: a `Text`, or one inside the node
+  /// The text of a segment's label: the `Text` on its tile, inside the node
   /// `tab:<key>` of a segment with a text key.
   static String? _labelOf(Widget? label) => switch (label) {
     final Text t => t.data,
     final Semantics s => _labelOf(s.child),
+    final SegmentChip c => _labelOf(c.child),
     _ => null,
   };
 

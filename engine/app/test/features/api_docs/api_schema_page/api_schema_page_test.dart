@@ -212,8 +212,9 @@ void main() {
       final app = await pumpApiDocs(tester, location: _invoice);
       await resizeWindow(tester, size);
       final page = app.harness(ApiSchemaPageHarness.kind);
-      expect(page.tree.rect.right, size.width);
-      expect(page.tree.rect.bottom, size.height);
+      final sheet = app.shell.pageRect;
+      expect(page.tree.rect.right, sheet.right);
+      expect(page.tree.rect.bottom, sheet.bottom);
       await page.tree.expandAll();
       await page.tree.keys.end();
       expect(page.tree.rowAt(page.tree.rowCount - 1).isVisible, isTrue);

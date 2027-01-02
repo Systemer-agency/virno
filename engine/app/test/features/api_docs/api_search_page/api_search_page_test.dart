@@ -198,9 +198,10 @@ void main() {
       );
       await resizeWindow(tester, size);
       final results = app.harness(ApiSearchPageHarness.kind).frame.results;
+      final sheet = app.shell.pageRect;
       // The list lies on its sheet at the margins of the page.
-      expect(results.rect.right, size.width - DsPage.gutter);
-      expect(results.rect.bottom, size.height - DsPage.gutter);
+      expect(results.rect.right, sheet.right - DsPage.gutter);
+      expect(results.rect.bottom, sheet.bottom - DsPage.gutter);
       expect(tester.takeException(), isNull);
     });
   }

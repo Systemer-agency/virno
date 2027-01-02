@@ -86,6 +86,9 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
   /// grid with its tabs.
   static const _tablesMinHeight = 260.0;
 
+  /// The same on a phone held sideways: the tabs, a header and two rows.
+  static const _tablesLeastHeight = 166.0;
+
   SetupDraft? _draft;
   Object? _loadError;
   int _index = 0;
@@ -1326,7 +1329,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               Expanded(
                 child: phone
                     ? Focus(focusNode: _stepFocus, child: _stepBody())
-                    : Card(
+                    : DsCard(
                         clipBehavior: Clip.antiAlias,
                         child: Padding(
                           padding: const EdgeInsets.all(DsSpace.xl),

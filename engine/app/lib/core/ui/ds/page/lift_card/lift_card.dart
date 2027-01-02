@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/ds_ground.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
 
@@ -48,22 +49,19 @@ class LiftCardState extends State<LiftCard> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final shape = DsShape.of(context);
-    return Card(
+    return DsCard(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       color: widget.color,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(shape.radiusCard),
-        side: BorderSide(
-          color: widget.isSelected || isRaised || _focused
-              ? scheme.onSurface
-              : scheme.outlineVariant,
-          width: _focused
-              ? DsLine.focus
-              : widget.isSelected
-              ? DsLine.block
-              : DsLine.rule,
-        ),
+        side: _focused
+            ? BorderSide(color: scheme.onSurface, width: DsLine.focus)
+            : widget.isSelected
+            ? BorderSide(color: scheme.onSurface, width: DsLine.block)
+            : isRaised
+            ? BorderSide(color: scheme.onSurface)
+            : shape.tileSide(scheme),
       ),
       child: InkWell(
         focusNode: widget.focusNode,

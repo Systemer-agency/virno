@@ -177,7 +177,7 @@ class _EmbeddedReportState extends State<EmbeddedReport> {
           const SizedBox(height: DsSpace.xs),
         ],
         Expanded(
-          child: Card(
+          child: DsCard(
             clipBehavior: Clip.antiAlias,
             child: ReportTable(
               result: r,

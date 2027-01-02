@@ -31,6 +31,7 @@ import '../../../core/ui/form_builder/form_focus_place.dart';
 import '../../../core/ui/form_error_note/form_error_note.dart';
 import '../../../core/ui/form_grid/form_grid.dart';
 import '../../../core/ui/pickers/pickers.dart';
+import '../../../core/ui/page_frame/compact_window.dart';
 import '../../../core/ui/page_transition/page_transition.dart';
 import '../../../core/ui/split_pane/split_pane.dart';
 import '../../../core/ui/unload_guard.dart';

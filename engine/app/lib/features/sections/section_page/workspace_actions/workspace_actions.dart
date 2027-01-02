@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/models/sections.dart';
@@ -7,6 +8,7 @@ import '../../../../core/models/target.dart';
 import '../../../../core/ui/actions/action_menu/action_menu.dart';
 import '../../../../core/ui/ds/ds.dart';
 import '../../../../core/ui/input_mode/input_mode.dart';
+import '../../../documents/document_picture.dart';
 import '../workspace_focus.dart';
 
 /// How many actions «Створити» have a key: 1…5.
@@ -20,6 +22,29 @@ IconData workspaceActionIcon(Target target) => switch (target) {
   ProcessorTarget() => DsIcons.run,
   CatalogTarget() => DsIcons.book,
   _ => DsIcons.open,
+};
+
+/// The picture of a «Створити» action: of the document it makes, of the list or
+/// the reports it opens; `null` where its icon says it.
+GlassIconData? workspaceActionPicture(
+  Target target,
+  DocumentPictures pictureOf,
+) => switch (target) {
+  NewDocumentTarget(:final type) => pictureOf(type),
+  ReportTarget() => GlassIcons.reports,
+  CatalogTarget(:final type) => _catalogs[type],
+  _ => null,
+};
+
+final _catalogs = <String, GlassIconData>{
+  'organization': GlassIcons.company,
+  'counterparty': GlassIcons.company,
+  'bank': GlassIcons.bank,
+  'employee': GlassIcons.people,
+  'person': GlassIcons.people,
+  'item': GlassIcons.item,
+  'warehouse': GlassIcons.stock,
+  'currency': GlassIcons.currency,
 };
 
 /// What the block of [actions] does, as its title says: «Створити», or
@@ -42,7 +67,7 @@ String workspaceActionsVerb(List<WorkspaceAction> actions) =>
 /// (keys 1…5 work whether or not a cell is visible). The block is one Tab stop;
 /// the arrows move through the grid in both directions and, past its edge, to
 /// the block above or below.
-class WorkspaceActions extends StatefulWidget {
+class WorkspaceActions extends ConsumerStatefulWidget {
   const WorkspaceActions({
     super.key,
     required this.actions,
@@ -77,10 +102,10 @@ class WorkspaceActions extends StatefulWidget {
   final void Function({required bool up})? onLeave;
 
   @override
-  State<WorkspaceActions> createState() => WorkspaceActionsState();
+  ConsumerState<WorkspaceActions> createState() => WorkspaceActionsState();
 }
 
-class WorkspaceActionsState extends State<WorkspaceActions> {
+class WorkspaceActionsState extends ConsumerState<WorkspaceActions> {
   final _focus = RovingFocus('workspace-actions');
 
   /// Moves keyboard focus to the button where Tab stops; `false` if there is
@@ -231,6 +256,10 @@ class WorkspaceActionsState extends State<WorkspaceActions> {
     label: a.label,
     hint: a.hint,
     icon: workspaceActionIcon(a.target),
+    picture: workspaceActionPicture(
+      a.target,
+      ref.watch(documentPictureProvider),
+    ),
     primary: i == 0,
     shortcut: _keyOf(i),
     focusNode: _focus.node(i),

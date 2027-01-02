@@ -271,7 +271,10 @@ class _AccrualsStrip extends ConsumerWidget {
     return Container(
       key: const Key('payroll-accruals'),
       color: theme.colorScheme.surfaceContainerLow,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DsPage.gutter,
+        vertical: DsSpace.xs,
+      ),
       constraints: const BoxConstraints(minHeight: 36),
       alignment: Alignment.centerLeft,
       child: value.when(
@@ -379,7 +382,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsView> {
               list.where((e) => e.id == _employee).firstOrNull ?? list.first;
           return LayoutBuilder(
             builder: (context, box) {
-              final staff = Card(
+              final staff = DsCard(
                 clipBehavior: Clip.antiAlias,
                 child: DenseTable<PayrollEmployee>(
                   semanticsId: 'payroll.employees',

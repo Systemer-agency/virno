@@ -21,7 +21,6 @@ class DsColors extends ThemeExtension<DsColors> {
     required this.navMuted,
     required this.navSelectedForeground,
     required this.navSelectedBackground,
-    required this.navField,
     required this.navBrand,
     required this.navCheck,
     required this.navIconLight,
@@ -74,33 +73,14 @@ class DsColors extends ThemeExtension<DsColors> {
   /// it opened are one sheet.
   final Color navSelectedBackground;
 
-  /// Fill of a control of the panel (the organization, the period, the search).
-  final Color navField;
-
   /// The letters of the logo on the panel.
   final Color navBrand;
 
   /// The check mark of the logo on the panel.
   final Color navCheck;
 
-  /// The check mark of the logo on the tab of the open section: on a light tab
-  /// the one of a sheet, on a dark tab the one of the panel.
-  Color get navSelectedCheck =>
-      ThemeData.estimateBrightnessForColor(navSelectedBackground) ==
-          Brightness.light
-      ? check
-      : navCheck;
-
   /// The light of an icon of the panel (`DuoIcon`), under its line.
   final Color navIconLight;
-
-  /// The light of the icon of the open section: on a light tab the one of a sheet,
-  /// on a dark tab the one of the panel.
-  Color get navSelectedIconLight =>
-      ThemeData.estimateBrightnessForColor(navSelectedBackground) ==
-          Brightness.light
-      ? iconLight
-      : navIconLight;
 
   /// Lines of the panel.
   final Color navDivider;
@@ -196,7 +176,6 @@ class DsColors extends ThemeExtension<DsColors> {
     Color? navMuted,
     Color? navSelectedForeground,
     Color? navSelectedBackground,
-    Color? navField,
     Color? navBrand,
     Color? navCheck,
     Color? navIconLight,
@@ -231,7 +210,6 @@ class DsColors extends ThemeExtension<DsColors> {
     navMuted: navMuted ?? this.navMuted,
     navSelectedForeground: navSelectedForeground ?? this.navSelectedForeground,
     navSelectedBackground: navSelectedBackground ?? this.navSelectedBackground,
-    navField: navField ?? this.navField,
     navBrand: navBrand ?? this.navBrand,
     navCheck: navCheck ?? this.navCheck,
     navIconLight: navIconLight ?? this.navIconLight,

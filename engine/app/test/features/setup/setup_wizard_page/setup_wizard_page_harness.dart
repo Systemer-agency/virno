@@ -126,11 +126,18 @@ class SetupWizardPageHarness extends Harness {
   TextFieldHarness get startMonth => input('start.date');
 
   /// Presses F4 in the month of the start of accounting, then picks month
-  /// [month] of the shown year.
-  Future<void> pickStart(int month) async {
+  /// [month] of [year], whatever the year of the machine is.
+  Future<void> pickStart(int month, {int year = 2026}) async {
     await startMonth.focus();
     await keys.openPicker();
-    await screen.monthPicker.choose(month);
+    final picker = screen.monthPicker;
+    while (picker.year > year) {
+      await picker.previousYear();
+    }
+    while (picker.year < year) {
+      await picker.nextYear();
+    }
+    await picker.choose(month);
   }
 
   /// A value of the balance control `status:setup-balance.<figure>` (`debit`,

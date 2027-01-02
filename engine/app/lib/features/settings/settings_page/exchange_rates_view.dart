@@ -593,7 +593,7 @@ class _ExchangeRatesViewState extends ConsumerState<ExchangeRatesView> {
         ),
         const SizedBox(height: DsSpace.lg),
         Expanded(
-          child: Card(
+          child: DsCard(
             clipBehavior: Clip.antiAlias,
             child: AsyncView<List<ExchangeRate>>(
               value: rates,

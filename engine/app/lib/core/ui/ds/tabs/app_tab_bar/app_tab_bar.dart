@@ -603,6 +603,7 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
               fill: scheme.secondaryContainer,
               ink: scheme.onSurface,
               radius: DsShape.of(context).radiusControl,
+              mark: DsShape.of(context).outlined,
               // The focused strip rings its current tab: the only focus ring of
               // a strip that is a single Tab stop.
               focused: _focused,
@@ -671,20 +672,23 @@ class _AppTabBarState extends State<AppTabBar> with TickerProviderStateMixin {
   }
 }
 
-/// The current tab of a strip: a small tile with the mark of the current thing (the
-/// «риска» of a field and of the selected row) at its start. With the keyboard on
-/// the strip ([focused]) an ink line goes round it.
+/// The current tab of a strip: a tile under its name. A theme drawn with lines
+/// puts the mark of the current thing ([mark], the «риска» of a field and of the
+/// selected row) at its start. With the keyboard on the strip ([focused]) an ink
+/// line goes round it.
 class TabTileDecoration extends Decoration {
   const TabTileDecoration({
     required this.fill,
     required this.ink,
     required this.radius,
+    this.mark = true,
     this.focused = false,
   });
 
   final Color fill;
   final Color ink;
   final double radius;
+  final bool mark;
   final bool focused;
 
   /// The room over and under the tile in the strip.
@@ -700,10 +704,11 @@ class TabTileDecoration extends Decoration {
       other.fill == fill &&
       other.ink == ink &&
       other.radius == radius &&
+      other.mark == mark &&
       other.focused == focused;
 
   @override
-  int get hashCode => Object.hash(fill, ink, radius, focused);
+  int get hashCode => Object.hash(fill, ink, radius, mark, focused);
 }
 
 class _TabTilePainter extends BoxPainter {
@@ -733,6 +738,7 @@ class _TabTilePainter extends BoxPainter {
           ..color = look.ink,
       );
     }
+    if (!look.mark) return;
     canvas.drawRRect(
       DsFieldMark.at(
         tile.outerRect,
