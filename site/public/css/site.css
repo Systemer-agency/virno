@@ -1065,44 +1065,61 @@ html{scroll-padding-top:82px}
 
 /* ================= чат (js/chat.js) ================= */
 /* Кнопка нижча за шапку, щоб меню телефона її накривало; панель вища за все. */
-.chat-b{position:fixed;z-index:19;right:20px;bottom:20px;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:12px 22px 12px 18px;border:0;border-radius:27px;background:var(--white);color:var(--ink);font:600 17px/24px var(--font-sans);cursor:pointer;box-shadow:0 10px 34px rgba(23,32,26,.2)}
+.chat{--c:#8FCEFF;--x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.25' d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E")}
+.chat-b{position:fixed;z-index:19;right:20px;bottom:20px;display:inline-flex;align-items:center;gap:12px;min-height:64px;padding:8px 24px 8px 8px;border:0;border-radius:32px;background:var(--white);color:var(--ink);font:600 17px/24px var(--font-sans);cursor:pointer;box-shadow:0 10px 34px rgba(23,32,26,.2)}
 .chat-b:hover{background:var(--tint)}
 .v .chat-b:focus-visible{box-shadow:0 0 0 9px var(--paper)}
-.chat-i{width:24px;height:24px;flex:none;background:currentColor;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.25' d='M3.5 4.5h17v12h-9l-5 4v-4h-3zM8 10.5h8'/%3E%3C/svg%3E");-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-.open .chat-i{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.25' d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E")}
+/* Помічник з брендбуку; на відкритій панелі на його місці хрестик. */
+.chat-f{width:48px;height:48px;flex:none;border-radius:50%;background:var(--c) url(../img/pomichnyk.svg) center/cover no-repeat}
+.open .chat-b .chat-f,.chat-e{display:grid;place-items:center;background:var(--tint)}
+.open .chat-b .chat-f::before,.chat-e::before{content:"";width:22px;height:22px;background:var(--ink);-webkit-mask:var(--x) center/contain no-repeat;mask:var(--x) center/contain no-repeat;forced-color-adjust:none}
 .chat-c{min-width:26px;padding:0 7px;border-radius:13px;background:var(--ink);color:var(--white);font-size:15px;font-weight:700;line-height:26px;text-align:center;font-variant-numeric:tabular-nums}
 .chat-c:empty{display:none}
 .chat-x{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .chat.away:not(.open) .chat-b{visibility:hidden}
 /* Сховано через visibility: фрейм живе далі й рахує нові відповіді. */
-.chat-p{position:fixed;z-index:30;right:20px;bottom:86px;display:flex;flex-direction:column;width:400px;height:min(640px,calc(100dvh - 106px));border-radius:30px;overflow:hidden;background:var(--white);box-shadow:0 18px 60px rgba(23,32,26,.26);visibility:hidden;opacity:0;transition:opacity .16s,visibility 0s .16s}
+.chat-p{position:fixed;z-index:30;right:20px;bottom:96px;display:flex;flex-direction:column;width:400px;height:min(660px,calc(100dvh - 116px));border-radius:30px;overflow:hidden;background:var(--paper);box-shadow:0 18px 60px rgba(23,32,26,.26);visibility:hidden;opacity:0;transition:opacity .16s,visibility 0s .16s}
 /* Видима одразу: у сховану панель фокус не стане. */
 .open .chat-p{visibility:visible;opacity:1;transition:opacity .16s}
 .v .chat-p:focus{outline:none}
-.chat-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 20px;border-bottom:1px solid var(--line)}
-.chat .chat-s{padding:24px 20px 0}.chat .chat-s:empty,.chat-s[hidden],.chat-p.on .chat-h{display:none}
-.chat .chat-s+.chat-s{padding-top:12px}.chat-s .v-btn{margin-top:16px}
+/* Аркуш кольору розділу, як угорі кожної сторінки. */
+.chat-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 16px 18px 20px;background:var(--c)}
+.chat-h b{display:block;font:500 21px/28px var(--font-display);letter-spacing:-.045em}
+.chat-h span{display:block;font-size:15px;line-height:22px}
+.chat-e{width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:var(--white);cursor:pointer}
+.chat-e:hover{background:var(--c-pale,#EAF5FF)}
+.chat-m{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px;overflow-y:auto}
+.chat-a{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--radius-md);background:var(--white)}
+.chat-a .chat-f{width:64px;height:64px}
+.chat-o{flex:1;display:flex;flex-direction:column;gap:10px}
+.chat-o[hidden],.chat-t[hidden]{display:none}
+.chat-o i{width:84%;height:104px;border-radius:var(--radius-md);background:var(--white)}
+.chat-o i+i{width:56%;height:44px}
+.chat-o i+i+i{width:100%;height:54px;margin-top:auto;background:var(--tint)}
+.chat-t .v-btn{margin-top:12px}
 .chat-k{display:flex;flex-wrap:wrap;gap:0 24px}.chat-k a{padding:10px 0}
-.chat-p iframe{flex:1;min-height:0;width:100%;border:0;visibility:hidden}
-.open .chat-p.on iframe{visibility:visible}
-.chat-n{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 20px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;line-height:22px}
+.chat-p iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper);visibility:hidden;opacity:0}
+.open .chat-p.on iframe{visibility:visible;opacity:1;transition:opacity .2s}
+/* Чат показує власну шапку, доки не навчився ховати її на наше прохання (клас bare). */
+.chat-p.on:not(.bare) .chat-h,.chat-p:not(.on) .chat-n,.chat-p.bare .chat-n{display:none}
+.chat-n{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 20px;background:var(--white);color:var(--muted);font-size:15px;line-height:22px}
 .chat-n .v-link{display:none;color:var(--ink)}
 @media (max-width:640px),(max-height:500px){
 .chat-b{right:14px;bottom:14px}
 .chat-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .chat-p{inset:0;width:100%;height:100dvh;border:0;border-radius:0}
-.chat-n{padding:4px 20px}.chat-p.on .chat-n .v-link{display:block;flex:none}
+.chat-n{padding:4px 20px}.chat-n .v-link{display:block;flex:none}
 .chat-full{overflow:hidden}.chat-full .chat-b{visibility:hidden}
 }
 /* Унизу сторінки кнопка не лягає на останні рядки підвалу. */
-@media (max-width:900px){.v-footer{padding-bottom:88px}}
+@media (max-width:900px){.v-footer{padding-bottom:98px}}
 /* на телефоні окреме посилання й елемент керування не нижчі за 48px */
 @media (max-width:767px){
 .s-row .v-link,.hero-c .v-link,.acc-all .v-link,.rail .v-link,.fin .v-link,.stm .v-link,.pk-g .v-link,.dm .v-link{display:inline-flex;align-items:center;min-height:48px}
 .v-logo{display:flex;align-items:center;min-height:48px}
 .v-footer nav a,.v-menu summary,.v-btn--s,button.v-link,.s-t button.v-link{min-height:48px}
 }
-@media (prefers-reduced-motion:reduce){.chat .chat-p{transition:none}}
+@media (prefers-reduced-motion:reduce){.chat .chat-p,.chat .chat-p iframe{transition:none}}
 @media print{.chat{display:none}}
 /* шапка в телефоні: логотип, «Відкрити демо» і «Меню» в один рядок */
 @media (max-width:767px){.v-header .v-wrap{gap:10px;min-height:72px;padding:0 10px 0 16px}.v-header.fix .v-wrap{min-height:60px}.v-header .v-logo{width:112px;margin-right:auto}.v-header .v-btn,.v-header .v-menu summary{min-height:44px;padding:0 14px;font-size:15px;line-height:20px}.v-header .v-menu nav .v-btn{font-size:17px}}
