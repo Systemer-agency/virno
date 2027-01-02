@@ -379,7 +379,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsView> {
               list.where((e) => e.id == _employee).firstOrNull ?? list.first;
           return LayoutBuilder(
             builder: (context, box) {
-              final staff = Card(
+              final staff = DsCard(
                 clipBehavior: Clip.antiAlias,
                 child: DenseTable<PayrollEmployee>(
                   semanticsId: 'payroll.employees',

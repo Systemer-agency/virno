@@ -1279,7 +1279,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
         ),
       );
     }
-    return Card(
+    return DsCard(
       clipBehavior: Clip.antiAlias,
       child: ClosingImpactPanel(
         key: ValueKey('impact-panel-${month.period}'),
@@ -1352,7 +1352,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
                   children: [
                     _grow(
                       phone,
-                      Card(
+                      DsCard(
                         clipBehavior: Clip.antiAlias,
                         child: ClosingStepsTable(
                           key: ValueKey(
@@ -1407,7 +1407,7 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
               ),
               diagnostics: Padding(
                 padding: const EdgeInsets.only(left: 4),
-                child: Card(
+                child: DsCard(
                   clipBehavior: Clip.antiAlias,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

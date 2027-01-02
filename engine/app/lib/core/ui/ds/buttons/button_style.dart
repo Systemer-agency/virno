@@ -21,6 +21,7 @@ import '../../input_mode/input_mode.dart';
 import '../semantics_id.dart';
 import '../tokens/ds_colors.dart';
 import '../tokens/ds_hover.dart';
+import '../tokens/ds_shape.dart';
 import '../tokens/ds_tokens.dart';
 
 /// Button weight: [filled] is the primary action of a screen or dialog (only
@@ -187,29 +188,37 @@ abstract final class DsButtonStyle {
 
   /// An outlined button, the other actions of a screen: a white sheet with an
   /// outline and letters of ink.
-  static ButtonStyle outlined(ColorScheme scheme, DsColors colors) =>
-      ButtonStyle(
-        textStyle: const WidgetStatePropertyAll(_label),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => _ink(scheme.onSurface, scheme, states),
-        ),
-        iconColor: WidgetStateProperty.resolveWith(
-          (states) => _ink(scheme.onSurface, scheme, states),
-        ),
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.disabled)
-              ? Colors.transparent
-              : scheme.surface,
-        ),
-        side: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.disabled)
-              ? BorderSide(color: scheme.outlineVariant)
-              : states.contains(WidgetState.focused)
-              ? BorderSide(color: colors.focusRing, width: DsLine.focus)
-              : BorderSide(color: scheme.onSurface),
-        ),
-        overlayColor: DsHover.overlay(scheme.onSurface),
-      );
+  static ButtonStyle outlined(
+    ColorScheme scheme,
+    DsColors colors, {
+    required Color fill,
+    required bool outlined,
+  }) => ButtonStyle(
+    textStyle: const WidgetStatePropertyAll(_label),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => _ink(scheme.onSurface, scheme, states),
+    ),
+    iconColor: WidgetStateProperty.resolveWith(
+      (states) => _ink(scheme.onSurface, scheme, states),
+    ),
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? (outlined ? Colors.transparent : fill.withValues(alpha: 0.5))
+          : fill,
+    ),
+    side: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? (outlined
+                ? BorderSide(color: scheme.outlineVariant)
+                : BorderSide.none)
+          : states.contains(WidgetState.focused)
+          ? BorderSide(color: colors.focusRing, width: DsLine.focus)
+          : outlined
+          ? BorderSide(color: scheme.onSurface)
+          : BorderSide.none,
+    ),
+    overlayColor: DsHover.overlay(scheme.onSurface),
+  );
 
   /// A button of the side panel or of the bar: a field to press on their ground,
   /// [filled] or bare, whose content has its own colours. With the keyboard it
@@ -336,7 +345,9 @@ abstract final class DsButtonStyle {
                       states.contains(WidgetState.focused) ||
                           states.contains(WidgetState.disabled)
                       ? side?.resolve(states)
-                      : BorderSide(color: scheme.outline),
+                      : DsShape.of(context).outlined
+                      ? BorderSide(color: scheme.outline)
+                      : BorderSide.none,
                 ),
               )
               .merge(outlined),

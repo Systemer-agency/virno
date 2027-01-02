@@ -904,7 +904,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             // A user whose password the administrator sets has nothing to type,
             // so the keyboard stays in the list.
             autofocus: mode == _Mode.adminSets && !(aside && _user == null),
-            child: Card(
+            child: DsCard(
               margin: EdgeInsets.zero,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 320),

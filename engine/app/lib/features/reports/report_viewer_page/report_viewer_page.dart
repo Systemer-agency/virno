@@ -1638,7 +1638,7 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
             const SizedBox(height: DsSpace.xs),
           ],
           Expanded(
-            child: Card(
+            child: DsCard(
               clipBehavior: Clip.antiAlias,
               child: ReportTable(
                 key: ValueKey('report-table-${_stack.length}'),

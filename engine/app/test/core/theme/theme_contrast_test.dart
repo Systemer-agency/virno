@@ -38,6 +38,7 @@ void main() {
       scheme: scheme ?? base.scheme,
       tones: tones ?? base.tones,
       colors: colors ?? base.colors,
+      sections: base.sections,
       shape: base.shape,
     );
 
@@ -108,6 +109,7 @@ List<DsThemeSpec> _spoilers(DsThemeSpec spec, Color what, Color on) {
     scheme: s ?? spec.scheme,
     tones: t ?? spec.tones,
     colors: c ?? spec.colors,
+    sections: spec.sections,
     shape: spec.shape,
   );
   for (final (from, to) in [(what, on), (on, what)]) {

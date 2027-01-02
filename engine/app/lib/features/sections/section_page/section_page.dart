@@ -875,7 +875,7 @@ class _WorkspacePageState extends ConsumerState<_WorkspacePage> {
 
   /// The index «Усе в розділі» in its card.
   static Widget _indexCard(Widget index) => DsEnter(
-    child: Card(
+    child: DsCard(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(DsWorkspace.indexPadding),

@@ -1326,7 +1326,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               Expanded(
                 child: phone
                     ? Focus(focusNode: _stepFocus, child: _stepBody())
-                    : Card(
+                    : DsCard(
                         clipBehavior: Clip.antiAlias,
                         child: Padding(
                           padding: const EdgeInsets.all(DsSpace.xl),

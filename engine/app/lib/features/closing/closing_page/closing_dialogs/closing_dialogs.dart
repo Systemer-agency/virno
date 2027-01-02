@@ -137,7 +137,7 @@ class _CloseMonthDialogState extends ConsumerState<_CloseMonthDialog> {
               padding: const EdgeInsets.only(top: DsSpace.lg),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 460),
-                child: Card(
+                child: DsCard(
                   margin: EdgeInsets.zero,
                   clipBehavior: Clip.antiAlias,
                   child: ClosingImpactPanel(

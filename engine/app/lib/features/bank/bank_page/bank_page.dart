@@ -582,7 +582,7 @@ class _BankPageState extends ConsumerState<BankPage>
           SectionTitle('Останні банківські документи'),
           const SizedBox(height: 4),
           Expanded(
-            child: Card(
+            child: DsCard(
               clipBehavior: Clip.antiAlias,
               child: RecentDocumentsTable(
                 key: ValueKey('bank-recent:$org'),
@@ -677,7 +677,7 @@ class _BankPageState extends ConsumerState<BankPage>
         const SizedBox(height: 8),
         Expanded(
           flex: 3,
-          child: Card(
+          child: DsCard(
             clipBehavior: Clip.antiAlias,
             child: _PreviewTable(
               lines: lines,
@@ -704,7 +704,7 @@ class _BankPageState extends ConsumerState<BankPage>
           const SizedBox(height: 4),
           Expanded(
             flex: 2,
-            child: Card(
+            child: DsCard(
               clipBehavior: Clip.antiAlias,
               child: _CreatedTable(
                 rows: _created,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../buttons/button_style.dart';
+import '../../tokens/ds_ground.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_tokens.dart';
 import '../lift_card/lift_card.dart';
@@ -128,7 +129,7 @@ class TitledCard extends StatelessWidget {
           children: [child],
         ),
       );
-      block = Card(
+      block = DsCard(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         child: content,
@@ -149,7 +150,7 @@ class TitledCard extends StatelessWidget {
       );
       block = onTap != null
           ? LiftCard(onTap: onTap, child: content)
-          : Card(
+          : DsCard(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: content,

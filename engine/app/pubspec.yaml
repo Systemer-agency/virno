@@ -66,19 +66,25 @@ flutter:
         - asset: assets/fonts/LiberationSans-Bold.ttf
           weight: 700
     # The font of the interface (`DsFont.text`): «Virno Sans», cut by
-    # `tool/ui_fonts.py` out of IBM Plex Sans, the font of the brand book (SIL
-    # Open Font License 1.1, assets/fonts/LICENSE-OFL-VirnoSans.txt; the name
-    # «Plex» is reserved for the original). The weights 400, 600 and 700, the
-    # subset of Latin, Cyrillic, punctuation, currency, arrows and mathematics,
-    # the line metrics of Liberation Sans (a line is as high as in the print
-    # forms) and figures of one width. Text in italics and a character outside
-    # the subset come from Liberation Sans.
+    # `tool/ui_fonts.py` out of Onest, the font of the brand book (SIL Open Font
+    # License 1.1, assets/fonts/LICENSE-OFL-VirnoSans.txt). The weights 400, 600
+    # and 700, the subset of Latin, Cyrillic, punctuation, currency, arrows and
+    # mathematics, the line metrics of Liberation Sans (a line is as high as in
+    # the print forms) and figures of one width. Text in italics and a character
+    # outside the subset come from Liberation Sans.
     - family: Virno Sans
       fonts:
         - asset: assets/fonts/VirnoSans-Regular.ttf
         - asset: assets/fonts/VirnoSans-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/VirnoSans-Bold.ttf
+          weight: 700
+    # The font of page titles and large amounts (`DsFont.display`): «Virno
+    # Display», cut by the same script out of Unbounded (SIL Open Font License
+    # 1.1, assets/fonts/LICENSE-OFL-VirnoDisplay.txt), one weight.
+    - family: Virno Display
+      fonts:
+        - asset: assets/fonts/VirnoDisplay-Bold.ttf
           weight: 700
     # The icons (`DsIcons`), drawn for virno by `tool/ui_icons.py`.
     - family: VirnoIcons

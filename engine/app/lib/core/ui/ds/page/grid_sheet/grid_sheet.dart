@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../tokens/ds_ground.dart';
 import '../../tokens/ds_tokens.dart';
 import '../page_style.dart';
 
@@ -31,6 +32,6 @@ class GridSheet extends StatelessWidget {
       ? child
       : Padding(
           padding: margin,
-          child: Card(clipBehavior: Clip.antiAlias, child: child),
+          child: DsCard(clipBehavior: Clip.antiAlias, child: child),
         );
 }

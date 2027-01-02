@@ -290,7 +290,7 @@ class _BalanceTile extends StatelessWidget {
         child: InkCell(onTap: open, color: ink, child: head),
       );
     }
-    return Card(
+    return DsCard(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       color: main ? scheme.primary : null,

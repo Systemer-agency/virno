@@ -437,7 +437,7 @@ class CatalogTablesPanelState extends ConsumerState<CatalogTablesPanel> {
       // The shown table part comes in with the same motion as every tab.
       child: AppTabSwitch(
         index: index,
-        child: Card(
+        child: DsCard(
           clipBehavior: Clip.antiAlias,
           child: TableSectionGrid(
             key: _gridKey(table.name),

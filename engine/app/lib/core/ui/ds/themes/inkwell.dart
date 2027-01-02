@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/ds_colors.dart';
+import '../tokens/ds_sections.dart';
 import '../tokens/ds_shape.dart';
 import '../tokens/ds_tokens.dart';
 import '../tokens/ds_tone.dart';
@@ -74,7 +75,7 @@ abstract final class InkwellTheme {
     navForeground: _white,
     navMuted: Color(0xFFD5DCD3),
     navSelectedForeground: _ink,
-    navSelectedBackground: Color(0xFFFFE58A),
+    navSelectedBackground: _white,
     navField: Color(0xFF2B2F2B),
     navBrand: _white,
     navCheck: _doneOnInk,
@@ -112,12 +113,26 @@ abstract final class InkwellTheme {
     onAiMark: _white,
   );
 
+  /// One ground for every section: this theme is for those whom colours disturb.
+  static const sections = DsSections.same(
+    DsSection(
+      band: _white,
+      dark: _ink,
+      tint: Color(0xFFF4F6F1),
+      muted: _muted,
+      error: Color(0xFF8A0F0A),
+      warning: Color(0xFF573600),
+      success: Color(0xFF0B4221),
+    ),
+  );
+
   static const shape = DsShape(
     radiusControl: DsRadius.control,
     radiusCard: DsRadius.card,
     radiusDialog: DsRadius.dialog,
     radiusMark: DsRadius.mark,
     gridColumnRules: true,
+    outlined: true,
   );
 
   static const spec = DsThemeSpec(
@@ -130,6 +145,7 @@ abstract final class InkwellTheme {
     scheme: scheme,
     tones: tones,
     colors: colors,
+    sections: sections,
     shape: shape,
   );
 }

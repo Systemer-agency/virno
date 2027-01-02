@@ -25,7 +25,7 @@ class InterfaceSettingsView extends ConsumerWidget {
     return ListView(
       padding: DsPage.body,
       children: [
-        Card(
+        DsCard(
           child: Column(
             children: [
               // Lists every theme of the registry, with the description of the

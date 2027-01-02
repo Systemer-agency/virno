@@ -211,7 +211,7 @@ class _HrJournalPageState extends ConsumerState<HrJournalPage> {
             );
             return Padding(
               padding: DsPage.body,
-              child: Card(
+              child: DsCard(
                 clipBehavior: Clip.antiAlias,
                 child: DenseTable<HrEvent>(
                   key: const Key('hr-journal-table'),

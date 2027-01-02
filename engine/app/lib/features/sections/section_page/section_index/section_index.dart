@@ -263,7 +263,7 @@ class SectionIndexState extends State<SectionIndex> {
                     if (i > 0 && (g as _Group).titled)
                       const SizedBox(height: DsWorkspace.indexGroupGap),
                     if (whole)
-                      Card(
+                      DsCard(
                         margin: EdgeInsets.zero,
                         child: Padding(
                           padding: const EdgeInsets.all(

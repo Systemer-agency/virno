@@ -315,6 +315,7 @@ ThemeData _themeWith(AppThemeVariant variant, {required bool columnRules}) {
       scheme: t.scheme,
       tones: t.tones,
       colors: t.colors,
+      sections: t.sections,
       shape: t.shape.copyWith(gridColumnRules: columnRules),
     ),
   );

@@ -130,7 +130,7 @@ extension _DocumentTables on _DocumentFormPageState {
             onSelected: select,
             trailing: toolbar,
           );
-    final body = Card(clipBehavior: Clip.antiAlias, child: grid);
+    final body = DsCard(clipBehavior: Clip.antiAlias, child: grid);
     final keyed = tables.length == 1
         ? body
         : TabKeys.controlled(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/ds_colors.dart';
+import '../tokens/ds_sections.dart';
 import '../tokens/ds_shape.dart';
 import '../tokens/ds_tone.dart';
 import 'ds_theme_spec.dart';
@@ -75,8 +76,8 @@ abstract final class TreasuryTheme {
     navBackground: Color(0xFFEEF1EA),
     navForeground: _ink,
     navMuted: _muted,
-    navSelectedForeground: _white,
-    navSelectedBackground: _ink,
+    navSelectedForeground: _ink,
+    navSelectedBackground: _white,
     navField: _white,
     navBrand: _ink,
     navCheck: _done,
@@ -114,7 +115,20 @@ abstract final class TreasuryTheme {
     onAiMark: _white,
   );
 
-  static const shape = DsShape.virno;
+  /// One ground for every section: this theme is for those whom colours disturb.
+  static const sections = DsSections.same(
+    DsSection(
+      band: _white,
+      dark: _ink,
+      tint: _paper,
+      muted: _muted,
+      error: Color(0xFF8C1D18),
+      warning: Color(0xFF6B4300),
+      success: Color(0xFF14532D),
+    ),
+  );
+
+  static const shape = DsShape.lined;
 
   static const spec = DsThemeSpec(
     code: 'treasury',
@@ -126,6 +140,7 @@ abstract final class TreasuryTheme {
     scheme: scheme,
     tones: tones,
     colors: colors,
+    sections: sections,
     shape: shape,
   );
 }

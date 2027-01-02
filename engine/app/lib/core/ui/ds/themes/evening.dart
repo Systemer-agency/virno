@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/ds_colors.dart';
+import '../tokens/ds_sections.dart';
 import '../tokens/ds_shape.dart';
 import '../tokens/ds_tone.dart';
 import 'ds_theme_spec.dart';
@@ -72,17 +73,17 @@ abstract final class EveningTheme {
   /// The roles beyond the scheme.
   static const colors = DsColors(
     page: _night,
-    navBackground: _ink,
+    navBackground: _night,
     navForeground: _snow,
     navMuted: _muted,
     navSelectedForeground: _snow,
-    navSelectedBackground: _night,
+    navSelectedBackground: Color(0xFF243029),
     navField: _inkLight,
     navBrand: _white,
     navCheck: _done,
     navIconLight: Color(0xFF3F7A55),
     navDivider: _line,
-    topBarBackground: _ink,
+    topBarBackground: _night,
     check: _done,
     iconLight: Color(0xFF3F7A55),
     brandGround: Color(0xFF00A046),
@@ -114,6 +115,127 @@ abstract final class EveningTheme {
     onAiMark: _ink,
   );
 
+  /// The colours of the sections after dark: the same ones, deep and quiet.
+  static const sections = DsSections(
+    desk: DsSection(
+      band: Color(0xFF243029),
+      dark: Color(0xFFDAE6D8),
+      tint: Color(0xFF232F28),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    sales: DsSection(
+      band: Color(0xFF4A250A),
+      dark: Color(0xFFFFB583),
+      tint: Color(0xFF5F2E0C),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    purchases: DsSection(
+      band: Color(0xFF29184C),
+      dark: Color(0xFFCFB3FF),
+      tint: Color(0xFF341D62),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    stock: DsSection(
+      band: Color(0xFF3D2D0A),
+      dark: Color(0xFFFFD05C),
+      tint: Color(0xFF4D390C),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    bank: DsSection(
+      band: Color(0xFF0C2B45),
+      dark: Color(0xFF8FCEFF),
+      tint: Color(0xFF0E3559),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    assets: DsSection(
+      band: Color(0xFF162B32),
+      dark: Color(0xFFB4CEDD),
+      tint: Color(0xFF1B3540),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    people: DsSection(
+      band: Color(0xFF45152E),
+      dark: Color(0xFFFFB2D3),
+      tint: Color(0xFF58193A),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    payroll: DsSection(
+      band: Color(0xFF09302C),
+      dark: Color(0xFF86E3D8),
+      tint: Color(0xFF0A3D37),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    vat: DsSection(
+      band: Color(0xFF451513),
+      dark: Color(0xFFFFA297),
+      tint: Color(0xFF591917),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    localTaxes: DsSection(
+      band: Color(0xFF28300C),
+      dark: Color(0xFFD5E26C),
+      tint: Color(0xFF333D0D),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    reports: DsSection(
+      band: Color(0xFF1B204D),
+      dark: Color(0xFFB7BCFF),
+      tint: Color(0xFF212763),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    closing: DsSection(
+      band: Color(0xFF09301C),
+      dark: Color(0xFF46DB7F),
+      tint: Color(0xFF0A3D23),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+    admin: DsSection(
+      band: Color(0xFF252F29),
+      dark: Color(0xFFC8D1C8),
+      tint: Color(0xFF242E28),
+      muted: Color(0xFFB7C3B5),
+      error: Color(0xFFFFB3AB),
+      warning: Color(0xFFFFD27A),
+      success: Color(0xFF8FE3B0),
+    ),
+  );
+
   static const shape = DsShape.virno;
 
   static const spec = DsThemeSpec(
@@ -126,6 +248,7 @@ abstract final class EveningTheme {
     scheme: scheme,
     tones: tones,
     colors: colors,
+    sections: sections,
     shape: shape,
   );
 }

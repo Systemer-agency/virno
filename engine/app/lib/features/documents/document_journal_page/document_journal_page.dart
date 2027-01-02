@@ -848,7 +848,7 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
               ],
               const SizedBox(height: 12),
               Expanded(
-                child: Card(
+                child: DsCard(
                   clipBehavior: Clip.antiAlias,
                   child: AsyncView<JournalRows>(
                     value: rows,

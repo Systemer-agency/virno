@@ -390,7 +390,7 @@ class _PlannedCostViewState extends ConsumerState<PlannedCostView> {
           const SizedBox(height: 16),
           SectionTitle('Специфікація: ${p.bomName}'),
           const SizedBox(height: 8),
-          Card(
+          DsCard(
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: DenseTable<PlannedProposal>(
@@ -565,7 +565,7 @@ class _CostArticlesViewState extends ConsumerState<CostArticlesView> {
           ),
         ),
         Expanded(
-          child: Card(
+          child: DsCard(
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             clipBehavior: Clip.antiAlias,
             child: DenseTable<CostArticleRow>(
@@ -705,7 +705,7 @@ class _DivisionsView extends ConsumerWidget {
             ),
           ),
           Expanded(
-            child: Card(
+            child: DsCard(
               margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               clipBehavior: Clip.antiAlias,
               child: DenseTable<DivisionSettingsRow>(

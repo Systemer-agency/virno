@@ -38,19 +38,19 @@ abstract final class DsRadius {
   static const double bar = 1;
 
   /// A small mark: a key cap, a status label, a counter, a tooltip.
-  static const double mark = 6;
+  static const double mark = 8;
 
   /// Buttons, fields, entries of the side panel, small tiles.
-  static const double control = 10;
+  static const double control = 16;
 
   /// Tiles: cards, panels, tables.
-  static const double card = 16;
+  static const double card = 26;
 
   /// Dialogs.
-  static const double dialog = 20;
+  static const double dialog = 30;
 
-  /// The sheet of the page in the frame of the side panel and the bar.
-  static const double page = 20;
+  /// The coloured sheet of a section beside the menu.
+  static const double page = 34;
 }
 
 /// Widths of a line.
@@ -100,19 +100,24 @@ abstract final class DsFontWeight {
 
 /// Font families and figure features.
 abstract final class DsFont {
-  /// The font of the whole interface in every theme: «Virno Sans», cut out of
-  /// IBM Plex Sans, the font of the brand book (pubspec.yaml). Its line metrics
+  /// The font of the text in every theme: «Virno Sans», cut out of Onest, the
+  /// font of the brand book (pubspec.yaml). Its line metrics
   /// are those of Liberation Sans and its figures are of one width, so a line of
   /// text and a column of amounts take the same room as in the print forms.
   static const text = 'Virno Sans';
+
+  /// The font of a page title and of a large amount ([DsFontSize.headline] and
+  /// larger): «Virno Display», cut out of Unbounded, the second font of the brand
+  /// book. It has one weight, [DsFontWeight.heading].
+  static const display = 'Virno Display';
 
   /// The font of what [text] lacks (italics, a character outside its subset),
   /// also the font of the print forms: Liberation Sans.
   static const fallback = 'Liberation Sans';
 
-  /// The tracking of a page title and a large figure: large letters stand closer
-  /// than the letters of the text.
-  static const double tight = -0.2;
+  /// The tracking of [display], a share of the font size: its wide letters stand
+  /// close.
+  static const double tight = -0.045;
 
   /// Machine text: XML, JSON, codes of a file, hashes.
   static const mono = 'monospace';
@@ -437,6 +442,12 @@ abstract final class DsBreakpoint {
 
 /// Opacities that are not colours of a theme.
 abstract final class DsOpacity {
+  /// The white of a quiet button on the colour of a section.
+  static const double onGround = 0.66;
+
+  /// A line on the colour of a section.
+  static const double lineOnGround = 0.28;
+
   /// The scrim under a layer over the page (the drawer «☰», a side panel of a
   /// module over the page): `ColorScheme.scrim` at this opacity once the layer
   /// is fully in (Material 3: 32 %).

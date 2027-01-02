@@ -1,5 +1,5 @@
 // The program's fonts in a test (pubspec.yaml `fonts:`): Virno Sans for the
-// text (`DsFont.text`) with Liberation Sans behind it (`DsFont.fallback`),
+// text (`DsFont.text`), Virno Display for titles (`DsFont.display`), with Liberation Sans behind it (`DsFont.fallback`),
 // Liberation Mono for `DsFont.mono`, the icons of virno and those of the
 // widgets of Flutter. Without them a test draws every glyph as a square of the
 // font size («FlutterTest»), so text is twice as wide as the accountant sees it. A check of what a screen
@@ -24,6 +24,7 @@ Future<void> loadAppFonts() async {
     'VirnoSans-SemiBold.ttf',
     'VirnoSans-Bold.ttf',
   ]);
+  await family('Virno Display', const ['VirnoDisplay-Bold.ttf']);
   await family('VirnoIcons', const ['VirnoIcons.ttf']);
   await family('Liberation Sans', const [
     'LiberationSans-Regular.ttf',

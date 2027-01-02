@@ -488,7 +488,7 @@ class _CalendarTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    return DsCard(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: DenseTable<FopObligation>(

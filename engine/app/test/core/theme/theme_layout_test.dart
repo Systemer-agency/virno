@@ -70,6 +70,7 @@ ThemeData _everyTokenChanged() {
         navSelectedBackground: const Color(0xFF25406A),
         focusRing: const Color(0xFF8A3A14),
       ),
+      sections: m.sections,
       shape: m.shape.copyWith(
         radiusControl: 0,
         radiusCard: 12,

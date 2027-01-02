@@ -382,7 +382,7 @@ class _ClosingRunSectionState extends State<ClosingRunSection> {
               ),
             ),
           ),
-        Card(
+        DsCard(
           clipBehavior: Clip.antiAlias,
           child: ClosingStepsTable(
             semanticsId: '$id.steps',
@@ -426,7 +426,7 @@ class _ClosingRunSectionState extends State<ClosingRunSection> {
           if (s.entries.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Card(
+              child: DsCard(
                 clipBehavior: Clip.antiAlias,
                 child: ClosingEntriesTable(
                   key: Key('closing-entries-${s.code}'),

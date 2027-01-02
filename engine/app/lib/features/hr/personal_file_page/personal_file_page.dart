@@ -267,7 +267,7 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
               final phone = DsBreakpoint.isPhone(box.maxWidth);
               final staff = _employeeList(context, employees, list, selectedId);
               final file = selectedId == null
-                  ? const Card(
+                  ? const DsCard(
                       child: EmptyState(
                         icon: DsIcons.badge,
                         message: 'Оберіть працівника',
@@ -306,7 +306,7 @@ class _PersonalFilePageState extends ConsumerState<PersonalFilePage> {
     AsyncValue<List<HrEmployee>> value,
     List<HrEmployee> list,
     String? selectedId,
-  ) => Card(
+  ) => DsCard(
     clipBehavior: Clip.antiAlias,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

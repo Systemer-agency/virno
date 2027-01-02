@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/ds_colors.dart';
+import '../tokens/ds_sections.dart';
 import '../tokens/ds_shape.dart';
 import '../tokens/ds_tone.dart';
 
 /// A client theme as data: its colour scheme, the colours of meaning
-/// ([DsTones]), the roles beyond the scheme ([DsColors]) and its shape
-/// ([DsShape]). `AppTheme.build` makes a `ThemeData` from it; no code of the
+/// ([DsTones]), the roles beyond the scheme ([DsColors]), the colours of the
+/// sections ([DsSections]) and its shape ([DsShape]). `AppTheme.build` makes a `ThemeData` from it; no code of the
 /// client asks which theme is active.
 ///
 /// Every part and every role of a part is required: a theme that lacks one does
@@ -22,6 +23,7 @@ class DsThemeSpec {
     required this.scheme,
     required this.tones,
     required this.colors,
+    required this.sections,
     required this.shape,
     this.labelAsWordmark = false,
   });
@@ -50,6 +52,9 @@ class DsThemeSpec {
   final ColorScheme scheme;
   final DsTones tones;
   final DsColors colors;
+
+  /// The colour of every section ([DsSections]).
+  final DsSections sections;
   final DsShape shape;
 
   /// The name is the word of the logo: the list of themes draws it as the
