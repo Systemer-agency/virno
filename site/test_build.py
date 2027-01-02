@@ -190,7 +190,38 @@ class Website(unittest.TestCase):
             text = page.read_text("utf-8")
             with self.subTest(page=str(page.relative_to(public))):
                 self.assertEqual(re.findall(rf"<li(?:\s[^>]*)?>\s*{tick}", text), [])
-                self.assertEqual(re.findall(rf'<input type="radio"[^>]*>\s*{tick}', text), [])
+                # A choice is shown by ink: a radio button and a check box alike.
+                self.assertEqual(re.findall(rf'<input type="(?:radio|checkbox)"[^>]*>\s*(?:<span[^>]*>\s*)?{tick}', text), [])
+
+    def test_the_logo_and_the_check_mark_are_those_of_the_brandbook(self):
+        site = Path(__file__).parent
+        master = site.parent / "docs/brand/logos/virno"
+
+        def drawn(name):
+            text = (master / f"{name}.svg").read_text("utf-8")
+            return re.search(r'viewBox="([^"]+)"', text)[1], re.findall(r'<path [^>]*?d="([^"]+)"', text)
+
+        box, word = drawn("virno-logo")
+        for part in ("header", "footer"):
+            with self.subTest(part=part):
+                logo = re.search(r'<a class="v-logo".*?</a>', (site / f"src/{part}.html").read_text("utf-8"), re.S)[0]
+                self.assertIn(f'viewBox="{box}"', logo)
+                self.assertEqual(re.findall(r' d="([^"]+)"', logo), word)
+        box, (tick,) = drawn("halochka")
+        _, (small,) = drawn("halochka-dribna")
+        script = (site / "public/js/site.js").read_text("utf-8")
+        self.assertIn(f"TICK = '{tick}', TB = [{', '.join(box.split())}]", script)
+        self.assertIn(f"new Path2D('{small}')", script)
+        self.assertIn(f"viewBox='{box}'%3E%3Cpath d='{tick}'", (site / "public/css/site.css").read_text("utf-8"))
+        for page in sorted((site / "public").rglob("*.html")):
+            with self.subTest(page=str(page.relative_to(site))):
+                for svg in re.findall(r'<svg class="(?:tk|fin-t|v-tick)\b.*?</svg>', page.read_text("utf-8"), re.S):
+                    self.assertIn(f'viewBox="{box}"', svg)
+                    if "#i-tk" not in svg:
+                        self.assertIn(f'd="{tick}"', svg)
+        home = (site / "public/index.html").read_text("utf-8")
+        self.assertIn(f'<path id="i-tk" d="{tick}"', home)
+        self.assertEqual((site / "public/img/favicon.svg").read_bytes(), (master / "favicon.svg").read_bytes())
 
     def test_a_page_has_one_green_band_at_its_end_and_a_header_on_paper(self):
         """docs/brand: a green band stands where the matter is finished, and there is only one.

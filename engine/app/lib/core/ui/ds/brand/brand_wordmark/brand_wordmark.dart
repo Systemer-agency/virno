@@ -15,9 +15,9 @@ class BrandWordmark extends StatelessWidget {
   });
 
   /// The height in a line of body text: the letters are as tall as the small
-  /// letters of a title, the check mark rises above them. The word is then as
-  /// narrow as the brand book allows (72 px).
-  static const double lineHeight = 29;
+  /// letters of a title, the check mark rises above them. The word is then
+  /// a little wider than the least the brand book allows (72 px).
+  static const double lineHeight = 24;
 
   /// What a screen reader hears.
   final String label;

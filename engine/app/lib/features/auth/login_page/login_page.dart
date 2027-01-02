@@ -1107,7 +1107,7 @@ class _Frame extends ConsumerWidget {
               mark: const BrandWordmark(
                 key: Key('login-logo'),
                 label: BrandLogo.name,
-                height: 48,
+                height: 40,
                 writes: true,
               ),
               // Where the server accepts it, a problem can be reported before
@@ -1117,6 +1117,7 @@ class _Frame extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  const SizedBox(height: DsSpace.md),
                   child,
                   if (!reports) ...[
                     const SizedBox(height: DsSpace.lg),

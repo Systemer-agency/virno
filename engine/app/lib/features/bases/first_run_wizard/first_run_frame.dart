@@ -89,7 +89,7 @@ class FirstRunFrame extends StatelessWidget {
               const BrandWordmark(
                 key: Key('first-run-logo'),
                 label: BrandLogo.name,
-                height: 40,
+                height: 34,
                 writes: true,
               ),
               const SizedBox(width: DsSpace.lg),

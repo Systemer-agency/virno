@@ -189,7 +189,7 @@ class AboutProgramDialog extends ConsumerWidget {
           const BrandWordmark(
             key: Key('about-logo'),
             label: BrandLogo.name,
-            height: 44,
+            height: 36,
             writes: true,
           ),
           const SizedBox(height: DsSpace.lg),

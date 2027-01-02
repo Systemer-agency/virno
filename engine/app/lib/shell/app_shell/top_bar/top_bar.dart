@@ -78,7 +78,7 @@ class TopBar extends ConsumerWidget {
 
   /// The height of the logo on the bar of a phone, and the room that holds it
   /// beside the month: the word is never less than 72 px wide.
-  static const double _logo = 32;
+  static const double _logo = 26;
   static const double logoRoom = 360;
 
   @override

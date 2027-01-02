@@ -24,7 +24,7 @@ void main() {
     final line = screen.byKey(BrandWordmarkHarness.kind, const Key('line'));
     final big = screen.byKey(BrandWordmarkHarness.kind, const Key('big'));
     expect(line.size.height, BrandWordmark.lineHeight);
-    expect(line.size.width, closeTo(BrandWordmark.widthOf(29), 0.01));
+    expect(line.size.width, closeTo(BrandWordmark.widthOf(24), 0.01));
     expect(big.size.width, closeTo(BrandWordmark.widthOf(40), 0.01));
     // The brand book: a logo narrower than 72 px does not read.
     expect(line.size.width, greaterThanOrEqualTo(72));
