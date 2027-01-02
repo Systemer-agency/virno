@@ -252,7 +252,7 @@ Field.prototype.point = function (host) {
   /* ================= нова головна ================= */
   var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); };
   var ramp = function (x, a, b) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-  var TICK = 'M0.86 -43.02C0.38 -43.71 0.54 -44.63 1.23 -45.11L12.7 -53.14C13.38 -53.62 14.3 -53.46 14.79 -52.77L30.79 -29.91C43.65 -52.17 56.5 -74.44 69.36 -96.7C69.78 -97.43 70.68 -97.67 71.4 -97.25L83.53 -90.25C84.26 -89.83 84.5 -88.93 84.08 -88.2C67.09 -58.78 50.11 -29.36 33.12 0.05C32.59 0.98 31.69 1.02 31.08 0.14L0.86 -43.02Z', TB = [0.58,-97.46,84.28,0.77], LINE = [[7.0, -49.1], [19.2, -31.6], [31.5, -14.1], [54.5, -53.9], [77.5, -93.8]];
+  var TICK = 'M17.91 45.53L37.2 68.51L75.84 4.88C78.74 0.09 84.98 -1.43 89.77 1.47C94.56 4.38 96.08 10.62 93.17 15.4L47.2 91.12C45.51 93.92 42.57 95.72 39.31 95.97C36.05 96.22 32.87 94.88 30.77 92.38L2.38 58.58C-1.23 54.29 -0.67 47.89 3.62 44.29C7.91 40.69 14.3 41.25 17.91 45.53Z', TB = [0, 0, 94.6, 96], LINE = [[10.1, 52.1], [24.3, 69.0], [38.5, 85.9], [61.5, 48.0], [84.5, 10.1]];
   /* Місце галочки в першому екрані: поруч із заголовком на широкому екрані, над ним на вузькому.
      Ні на меню, ні на літери вона не заходить. Ширину заголовка міряємо його шрифтом, бо під час
      появи літери ще стоять ширше. */
@@ -261,11 +261,14 @@ Field.prototype.point = function (host) {
     var size = parseFloat(getComputedStyle(h1).fontSize), g = document.createElement('canvas').getContext('2d'); g.font = '500 ' + size + 'px "Unbounded"';
     var end = r.left - s.left + Math.max.apply(null, $$('span', h1).map(function (x) { return g.measureText(x.textContent).width - .06 * size * x.textContent.length; }));
     if (W > 900 && W > H) {
-      var w = Math.min(W - end - 48, (H - top - 24) * .852);
-      return { x: end + (W - end - w) / 2, y: top + (H - top - w / .852) / 2, w: w, h: w / .852 };
+      var w = Math.min(W - end - 48, (H - top - 24) * .985);
+      return { x: end + (W - end - w) / 2, y: top + (H - top - w / .985) / 2, w: w, h: w / .985 };
     }
-    var room = Math.max(96, r.top - s.top - top - 8), w2 = Math.min(W * .9, room * .852);
-    return { x: W - w2 - Math.max(8, W * .06), y: top + (room - w2 / .852) / 2, w: w2, h: w2 / .852 };
+    var room = r.top - s.top - top - 8, first = $('span', h1);
+    /* на найменшому телефоні над заголовком місця немає: галочка стає праворуч від першого слова */
+    if (room < 96) { var x1 = r.left - s.left + g.measureText(first.textContent).width - .06 * size * first.textContent.length, h = Math.min(size * 1.1, W - x1 - 24); return { x: W - h - 12, y: r.top - s.top + (size * 1.1 - h) / 2 - 4, w: h * .985, h: h }; }
+    var w2 = Math.min(W * .9, room * .985);
+    return { x: W - w2 - Math.max(8, W * .06), y: top + (room - w2 / .985) / 2, w: w2, h: w2 / .985 };
   };
   var drawTick = function (x, w, h) { x.setTransform(w / (TB[2] - TB[0]), 0, 0, h / (TB[3] - TB[1]), 0, 0); x.translate(-TB[0], -TB[1]); x.fill(new Path2D(TICK)); };
   var tickOrder = (function () {
@@ -352,12 +355,12 @@ Field.prototype.point = function (host) {
   var wall = $('#testy');
   if (wall) (function () {
     var N = 10370, x = wall.getContext('2d'), cells = [], drawn = 0, spr = {}, cnt = $('[data-count]'), c = 8, vis = false;
-    var sprite = function (col, a, d) { var s = document.createElement('canvas'); s.width = s.height = Math.ceil(c * d); var g = s.getContext('2d'), k = c * d * .86 / 95; g.setTransform(k, 0, 0, k, c * d * .1, c * d * .07); g.translate(0, 94); g.globalAlpha = a; g.fillStyle = col; g.fill(new Path2D('M0.88 -40.15C0.39 -40.83 0.53 -41.75 1.21 -42.24L16.18 -53.12C16.86 -53.61 17.78 -53.47 18.28 -52.79L29.59 -37.22C40.7 -55.72 51.82 -74.22 62.93 -92.71C63.37 -93.43 64.27 -93.66 64.99 -93.23L80.85 -83.7C81.57 -83.27 81.8 -82.36 81.36 -81.64C65 -54.4 48.63 -27.17 32.27 0.07C31.72 0.98 30.8 1.02 30.17 0.16L0.88 -40.15Z')); return s; };
+    var sprite = function (col, a, d) { var s = document.createElement('canvas'); s.width = s.height = Math.ceil(c * d); var g = s.getContext('2d'), k = c * d * .84 / 96; g.setTransform(k, 0, 0, k, c * d * .08, c * d * .08); g.globalAlpha = a; g.fillStyle = col; g.fill(new Path2D('M21.47 44.02L37.44 63.04L72.16 5.85C75.65 0.11 83.13 -1.72 88.87 1.77C94.61 5.25 96.44 12.73 92.95 18.47L49.43 90.15C47.4 93.5 43.88 95.66 39.97 95.96C36.06 96.26 32.25 94.66 29.73 91.66L2.85 59.66C-1.47 54.52 -0.8 46.85 4.34 42.53C9.48 38.21 17.15 38.88 21.47 44.02Z')); return s; };
     var size = function () {
       var W = wall.clientWidth, H = wall.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (!W) return; wall.width = W * d; wall.height = H * d;
       var cols = Math.ceil(Math.sqrt(N * W / H)), rows = Math.ceil(N / cols), sd = 11, i; c = W / cols; var ry = H / rows;
       spr.a = sprite('#FFFFFF', .17, d); spr.b = sprite('#00A046', 1, d); spr.c = sprite('#FFFFFF', 1, d); cells = [];
-      var hit = document.createElement('canvas').getContext('2d'), P = new Path2D(TICK), k = H * .92 / (TB[3] - TB[1]), ox = W / 2 - (TB[0] + TB[2]) / 2 * k + W * .02, oy = H * .04 - TB[1] * k;
+      var hit = document.createElement('canvas').getContext('2d'), P = new Path2D(TICK), k = Math.min(H * .92 / (TB[3] - TB[1]), W * .84 / (TB[2] - TB[0])), ox = W / 2 - (TB[0] + TB[2]) / 2 * k, oy = H / 2 - (TB[1] + TB[3]) / 2 * k;
       for (i = 0; i < N; i++) { sd = (sd * 16807) % 2147483647; var cx = (i % cols) * c, cy = Math.floor(i / cols) * ry; cells.push([cx * d, cy * d, (i % cols) / cols * .72 + Math.sin(i / cols / rows * 5) * .07 + sd / 2147483647 * .22, hit.isPointInPath(P, (cx + c / 2 - ox) / k, (cy + ry / 2 - oy) / k)]); }
       cells.sort(function (p, q) { return p[2] - q[2]; }); x.clearRect(0, 0, wall.width, wall.height); cells.forEach(function (p) { x.drawImage(spr.a, p[0], p[1]); }); drawn = 0; fill();
     };
@@ -499,7 +502,7 @@ Field.prototype.point = function (host) {
     },
     close: function (w) {
       var S = ['Залишки банку й каси збігаються з виписками', 'Чернеток і від’ємних залишків на складі немає', 'Валютні залишки переоцінено', 'Амортизацію нараховано', 'Собівартість пораховано', 'Розрахунки з покупцями й постачальниками звірено', 'Податкові накладні виписано на всі аванси', 'Доходи й витрати закрито на рахунок 79'];
-      w.innerHTML = '<ul class="ckl">' + S.map(function (s) { return '<li><label><input type="checkbox"><span class="bx"><svg class="tk" viewBox="' + [TB[0], TB[1], TB[2] - TB[0], TB[3] - TB[1]].join(' ') + '" aria-hidden="true"><path d="' + TICK + '"/></svg></span><span>' + s + '</span></label></li>'; }).join('') + '</ul><p class="end" aria-live="polite"></p>';
+      w.innerHTML = '<ul class="ckl">' + S.map(function (s) { return '<li><label><input type="checkbox"><span class="bx"></span><span>' + s + '</span></label></li>'; }).join('') + '</ul><p class="end" aria-live="polite"></p>';
       var go = function () { var n = $$('input:checked', w).length; $('.end', w).textContent = n === S.length ? 'Усе вірно. Місяць можна закривати.' : 'Готово ' + n + ' з ' + S.length; }; w.addEventListener('change', go); go();
     },
     stmt: function (w) {

@@ -113,7 +113,7 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                 title: ConsentPage.title,
                 mark: const BrandLogo(
                   key: Key('consent-logo'),
-                  height: 48,
+                  height: 40,
                   writes: true,
                 ),
                 child: ActionHost(

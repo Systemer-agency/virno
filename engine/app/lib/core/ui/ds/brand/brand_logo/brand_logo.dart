@@ -30,11 +30,11 @@ class BrandLogo extends StatelessWidget {
     this.writes = false,
   }) : markOnly = true;
 
-  /// The height of the logo in the side panel: the word is 114 px wide.
-  static const double panelHeight = 44;
+  /// The height of the logo in the side panel: the word is 136 px wide.
+  static const double panelHeight = 36;
 
   /// The height of the check mark in the narrow panel.
-  static const double markHeight = 34;
+  static const double markHeight = 30;
 
   /// The name a screen reader says.
   static const name = 'virno';

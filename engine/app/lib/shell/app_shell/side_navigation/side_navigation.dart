@@ -246,7 +246,7 @@ class _NavBrand extends StatelessWidget {
   final ValueChanged<SectionInfo> onHome;
 
   static const double height = 64;
-  static const double _top = 14;
+  static const double _top = 16;
   static const double _start = 22;
 
   @override
