@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../input_mode/finger_long_press/finger_long_press.dart';
@@ -92,7 +94,9 @@ class RowCard extends StatelessWidget {
   final int? number;
 
   /// The picture of what the row is, at the start of the card (the section a
-  /// document belongs to). Its text says the same.
+  /// document belongs to). Its text says the same. The state of such a card is at
+  /// the end of its second line: beside the title a word of a state would leave no
+  /// room for the title.
   final GlassIconData? picture;
 
   /// The side of [picture].
@@ -220,17 +224,20 @@ class RowCard extends StatelessWidget {
       style.cellText(numeric: true, emphasis: true),
     );
 
+    final state = status == null
+        ? null
+        : IconTheme.merge(
+            data: const IconThemeData(size: DsSize.iconSm),
+            child: status!,
+          );
     final header = SizedBox(
       height: expanded ? expandedHeaderHeight : lineHeight,
       child: Row(
         children: [
-          if (status case final s?)
+          if (picture == null && state != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: DsSpace.xs),
-              child: IconTheme.merge(
-                data: const IconThemeData(size: DsSize.iconSm),
-                child: s,
-              ),
+              child: state,
             ),
           Expanded(
             child: _PartsLine(
@@ -266,10 +273,21 @@ class RowCard extends StatelessWidget {
     );
     final detail = SizedBox(
       height: lineHeight,
-      child: _PartsLine(
-        parts: content.detail,
-        style: detailStyle,
-        nodeOf: _cellId,
+      child: Row(
+        children: [
+          Expanded(
+            child: _PartsLine(
+              parts: content.detail,
+              style: detailStyle,
+              nodeOf: _cellId,
+            ),
+          ),
+          if (picture != null && state != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: gap),
+              child: state,
+            ),
+        ],
       ),
     );
     final lines = Row(
@@ -334,12 +352,20 @@ class RowCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: style.selectionColor(focused: focused),
-                  border: Border(bottom: style.divider),
+              // The corners of the frame around it.
+              ClipRRect(
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(
+                    math.max(0, shape.radiusCard - DsGrid.cursorWidth),
+                  ),
                 ),
-                child: head,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: style.selectionColor(focused: focused),
+                    border: Border(bottom: style.divider),
+                  ),
+                  child: head,
+                ),
               ),
               if (body case final b?)
                 Padding(padding: const EdgeInsets.all(DsSpace.md), child: b),

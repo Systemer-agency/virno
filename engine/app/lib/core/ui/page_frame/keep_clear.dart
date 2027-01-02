@@ -1,0 +1,17 @@
+import 'package:flutter/widgets.dart';
+
+/// A part of a page that must stay in sight, such as the total of a document: a
+/// button that floats over the page (`HelperCorner`) steps aside from it, as it
+/// does from a button of the page.
+class KeepClear extends StatelessWidget {
+  const KeepClear({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MetaData(
+    metaData: this,
+    behavior: HitTestBehavior.translucent,
+    child: child,
+  );
+}

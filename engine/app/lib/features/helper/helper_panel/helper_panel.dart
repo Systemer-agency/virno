@@ -362,7 +362,8 @@ class _ConsentState extends State<_Consent> {
   @override
   Widget build(BuildContext context) {
     final provider = widget.service.provider;
-    return SingleChildScrollView(
+    // The words scroll in a low window; the button under them is always in sight.
+    final words = SingleChildScrollView(
       padding: const EdgeInsets.all(DsSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,8 +397,16 @@ class _ConsentState extends State<_Consent> {
             'внизу цього вікна.',
             style: DsText.captionMuted(context),
           ),
-          const SizedBox(height: DsSpace.lg),
-          keyedAction(
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: words),
+        Padding(
+          padding: const EdgeInsets.all(DsSpace.lg),
+          child: keyedAction(
             FilledButton(
               key: const Key('helper-begin'),
               onPressed: () => widget.onAllow(
@@ -410,8 +419,8 @@ class _ConsentState extends State<_Consent> {
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

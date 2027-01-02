@@ -204,8 +204,48 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
       c.aiMark,
       s.surface,
     ),
+    // The page of a section lies on its colour. A theme with one ground for all
+    // of them has one row of pairs.
+    for (final (name, look) in sectionLooks(spec)) ...[
+      text('$name: onSurface / band', s.onSurface, look.band),
+      text('$name: muted / band', look.muted, look.band),
+      text('$name: error / band', look.error, look.band),
+      text('$name: warning / band', look.warning, look.band),
+      text('$name: success / band', look.success, look.band),
+      text('$name: dark / tint (знак на білому аркуші)', look.dark, look.tint),
+    ],
   ];
 }
+
+/// The looks of the sections of [spec] with their names; one look for all of them
+/// has one name.
+List<(String, DsSection)> sectionLooks(DsThemeSpec spec) {
+  final first = spec.sections.of(DsSectionKind.values.first);
+  return DsSectionKind.values.every(
+        (k) => identical(spec.sections.of(k), first),
+      )
+      ? [('усі розділи', first)]
+      : [
+          for (final k in DsSectionKind.values)
+            (_sectionNames[k]!, spec.sections.of(k)),
+        ];
+}
+
+const _sectionNames = {
+  DsSectionKind.desk: 'Робочий стіл',
+  DsSectionKind.sales: 'Продаж',
+  DsSectionKind.purchases: 'Закупівля',
+  DsSectionKind.stock: 'Склад',
+  DsSectionKind.bank: 'Банк і каса',
+  DsSectionKind.assets: 'Необоротні активи',
+  DsSectionKind.people: 'Кадри',
+  DsSectionKind.payroll: 'Зарплата',
+  DsSectionKind.vat: 'ПДВ',
+  DsSectionKind.localTaxes: 'Місцеві податки',
+  DsSectionKind.reports: 'Звіти',
+  DsSectionKind.closing: 'Закриття',
+  DsSectionKind.admin: 'Адміністрування',
+};
 
 /// The pairs of [spec] below their threshold, one line each: the theme,
 /// the pair, both colours and the ratio.

@@ -198,10 +198,9 @@ void main() {
     });
   });
 
-  testWidgets('the current tab is a tile with the mark of the current thing; '
-      'with the keyboard on the strip a line of ink goes round it', (
-    tester,
-  ) async {
+  testWidgets('the current tab is a tile, with the mark of the current thing '
+      'in a theme of lines; with the keyboard on the strip a line of ink goes '
+      'round it', (tester) async {
     await _pump(
       tester,
       const AppTabController(
@@ -211,15 +210,18 @@ void main() {
     );
     final bar = ScreenHarness(tester).firstOfType<TabBar>().widgetAs<TabBar>();
     final scheme = AppTheme.of().colorScheme;
-    TabTileDecoration look({bool focused = false}) => TabTileDecoration(
-      fill: scheme.secondaryContainer,
-      ink: scheme.onSurface,
-      radius: DsShape.virno.radiusControl,
-      focused: focused,
-    );
-    expect(bar.indicator, look());
+    TabTileDecoration look({bool mark = true, bool focused = false}) =>
+        TabTileDecoration(
+          fill: scheme.secondaryContainer,
+          ink: scheme.onSurface,
+          radius: DsShape.virno.radiusControl,
+          mark: mark,
+          focused: focused,
+        );
+    expect(bar.indicator, look(mark: false));
     expect(look().hashCode, look().hashCode);
     expect(look(), isNot(look(focused: true)));
+    expect(look(), isNot(look(mark: false)));
     void paint(Canvas canvas, Decoration of) => of.createBoxPainter().paint(
       canvas,
       Offset.zero,
@@ -235,6 +237,10 @@ void main() {
       Radius.circular(DsShape.virno.radiusControl),
     );
     final mark = DsFieldMark.at(tile.outerRect, inset: DsSpace.md);
+    expect(
+      (Canvas canvas) => paint(canvas, look(mark: false)),
+      paintsExactlyCountTimes(#drawRRect, 1),
+    );
     expect(
       (Canvas canvas) => paint(canvas, look()),
       paints

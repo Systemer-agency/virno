@@ -192,13 +192,27 @@ class SplitButton extends StatelessWidget {
     );
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: filled || !outlined
-          // A hairline of the ground between the two parts.
+      children: filled
+          // A hairline of the surface between the two filled parts.
           ? [main, const SizedBox(width: _seam), menu]
-          // The arrow shares the border with the main part.
+          // The arrow shares the border with the main part; without a border a
+          // soft line stands between the two.
           : [
               main,
-              Transform.translate(offset: const Offset(-1, 0), child: menu),
+              Transform.translate(
+                offset: const Offset(-_seam, 0),
+                child: outlined
+                    ? menu
+                    : DecoratedBox(
+                        position: DecorationPosition.foreground,
+                        decoration: BoxDecoration(
+                          border: Border(
+                            left: BorderSide(color: scheme.outlineVariant),
+                          ),
+                        ),
+                        child: menu,
+                      ),
+              ),
             ],
     );
   }

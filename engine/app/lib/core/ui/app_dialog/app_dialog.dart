@@ -152,6 +152,7 @@ Future<T?> _show<T>(
       barrierColor ??
       _barrierOf(layer) ??
       Theme.of(context).dialogTheme.barrierColor;
+  final offBar = DsButtonStyle.offBar(context);
   Widget host(BuildContext _) => DialogHost(
     themes: themes,
     pageBound: pageBound,
@@ -160,10 +161,7 @@ Future<T?> _show<T>(
     card: card,
     // A dialog is a white sheet of its own, whatever the page under it lies on and
     // whatever bar it was opened from.
-    child: DsButtonStyle.offBar(
-      context,
-      child: DsSheetGround(child: Builder(builder: builder)),
-    ),
+    child: offBar(DsSheetGround(child: Builder(builder: builder))),
   );
   Future<T?> push(ModalRoute<T> route) {
     final popped = navigator.push<T>(route);

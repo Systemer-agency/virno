@@ -473,7 +473,7 @@ extension _DocumentHeader on _DocumentFormPageState {
                   constraints.maxWidth * (1 - _commentMinShare) - DsSpace.xxl,
                 ),
               ),
-              child: totals,
+              child: KeepClear(child: totals),
             ),
           ],
         ],

@@ -1,6 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../core/ui/page_frame/keep_clear.dart';
+
 /// What lies over the page and can look at the buttons under it
 /// ([RenderPageBelow.controlAt]).
 class PageBelow extends SingleChildRenderObjectWidget {
@@ -18,8 +20,9 @@ class RenderPageBelow extends RenderProxyBox {
       !_looking && super.hitTest(result, position: position);
 
   /// The place in this box of the button, the link or the switch of the page
-  /// that a press at [position] would reach if nothing lay over it; `null` if
-  /// there is none, or one that cannot be pressed now.
+  /// that a press at [position] would reach if nothing lay over it, or of what
+  /// must stay in sight there ([KeepClear]); `null` if there is none, or one that
+  /// cannot be pressed now.
   Rect? controlAt(Offset position) {
     var over = parent;
     while (over != null && over is! RenderStack) {
@@ -34,16 +37,23 @@ class RenderPageBelow extends RenderProxyBox {
       _looking = false;
     }
     for (final hit in hits.path) {
-      final box = hit.target;
-      if (box is! RenderSemanticsAnnotations) continue;
-      final says = box.properties;
-      final control =
-          (says.button ?? false) ||
-          (says.link ?? false) ||
-          says.checked != null ||
-          says.toggled != null;
-      if (!control) continue;
-      if (says.enabled == false) return null;
+      final RenderBox box;
+      switch (hit.target) {
+        case final RenderSemanticsAnnotations control:
+          final says = control.properties;
+          final pressed =
+              (says.button ?? false) ||
+              (says.link ?? false) ||
+              says.checked != null ||
+              says.toggled != null;
+          if (!pressed) continue;
+          if (says.enabled == false) return null;
+          box = control;
+        case final RenderMetaData kept when kept.metaData is KeepClear:
+          box = kept;
+        default:
+          continue;
+      }
       return MatrixUtils.transformRect(
         box.getTransformTo(over),
         Offset.zero & box.size,

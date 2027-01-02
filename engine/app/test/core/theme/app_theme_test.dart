@@ -11,6 +11,8 @@ import 'package:oblik/core/storage/key_value_store.dart';
 import 'package:oblik/core/theme/app_theme.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 
+import 'theme_contrast.dart' show hex;
+
 /// Relative luminance of [c] (WCAG 2.1).
 double _luminance(Color c) {
   double channel(double v) =>
@@ -42,16 +44,16 @@ void main() {
       // Buttons, letters and the selection are ink, never green.
       expect(s.primary, const Color(0xFF17201A));
       expect(s.onPrimary, const Color(0xFFFFFFFF));
-      expect(s.primaryContainer, const Color(0xFFECF3DB));
-      expect(s.secondary, const Color(0xFF535D52));
-      expect(s.error, const Color(0xFF8C1D18));
+      expect(s.primaryContainer, const Color(0xFFE6F1FF));
+      expect(s.secondary, const Color(0xFF4C564F));
+      expect(s.error, const Color(0xFF8F1414));
       expect(s.surface, const Color(0xFFFFFFFF));
       expect(s.onSurface, const Color(0xFF17201A));
-      expect(s.surfaceContainerLow, const Color(0xFFF3F6EC));
-      expect(s.surfaceContainerHigh, const Color(0xFFF3F6EC));
-      expect(s.onSurfaceVariant, const Color(0xFF535D52));
+      expect(s.surfaceContainerLow, const Color(0xFFF7F9F5));
+      expect(s.surfaceContainerHigh, const Color(0xFFF7F9F5));
+      expect(s.onSurfaceVariant, const Color(0xFF4C564F));
       expect(s.outline, const Color(0xFF77826F));
-      expect(s.outlineVariant, const Color(0xFFCBD6BC));
+      expect(s.outlineVariant, const Color(0xFFE2E8DF));
       expect(s.inverseSurface, const Color(0xFF17201A));
       expect(s.inversePrimary, const Color(0xFFFFFFFF));
     });
@@ -60,19 +62,18 @@ void main() {
       final theme = AppTheme.of();
       final c = theme.extension<DsColors>()!;
       expect(c, same(DsColors.virno));
-      expect(c.page, const Color(0xFFF3F6EC));
-      expect(theme.scaffoldBackgroundColor, const Color(0xFFF3F6EC));
-      // The side panel is ink; the selected section is a tab of the paper of
-      // the page, the same in every section.
-      expect(c.navBackground, const Color(0xFF17201A));
-      expect(c.navForeground, const Color(0xFFFFFFFF));
-      expect(c.navSelectedBackground, c.page);
+      expect(c.page, const Color(0xFFF7F9F5));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFF7F9F5));
+      // The side panel is the paper of the page with letters of ink; the
+      // selected section is in its own colour (below).
+      expect(c.navBackground, c.page);
+      expect(c.navForeground, const Color(0xFF17201A));
       expect(c.navSelectedForeground, const Color(0xFF17201A));
-      expect(c.navDivider, const Color(0xFF3D4A41));
+      expect(c.navDivider, const Color(0xFFDCE3D9));
       expect(c.topBarBackground, c.navBackground);
-      // The logo on ink: white letters, a light check mark.
-      expect(c.navBrand, const Color(0xFFFFFFFF));
-      expect(c.navCheck, const Color(0xFF46DB7F));
+      // The logo on paper: letters of ink, the green check mark.
+      expect(c.navBrand, const Color(0xFF17201A));
+      expect(c.navCheck, c.check);
       // Green is the check mark and the green band of the login, nothing else.
       expect(c.check, const Color(0xFF00A046));
       expect(c.brandGround, const Color(0xFF00A046));
@@ -80,16 +81,49 @@ void main() {
       expect(c.brandGroundCheck, const Color(0xFFFFFFFF));
       expect(c.focusRing, const Color(0xFF17201A));
       expect(c.debit, const Color(0xFF17201A));
-      expect(c.credit, const Color(0xFF535D52));
+      expect(c.credit, const Color(0xFF4C564F));
       expect(c.grandTotal, const Color(0xFF17201A));
       expect(c.aiMark, const Color(0xFF17201A));
+    });
+
+    test('the colour of every section: its page, its sign, its tint', () {
+      final sections = AppTheme.of().extension<DsSections>()!;
+      expect(
+        {
+          for (final kind in DsSectionKind.values)
+            kind.name: [
+              for (final c in [
+                sections.of(kind).band,
+                sections.of(kind).dark,
+                sections.of(kind).tint,
+              ])
+                hex(c),
+            ],
+        },
+        {
+          'desk': ['#DAE6D8', '#2C3B33', '#EEF4EC'],
+          'sales': ['#FFB583', '#9A3A00', '#FFF1E7'],
+          'purchases': ['#CFB3FF', '#4B1B9C', '#F5EFFF'],
+          'stock': ['#FFD05C', '#7A4D00', '#FFF6DD'],
+          'bank': ['#8FCEFF', '#06478C', '#EAF5FF'],
+          'assets': ['#B4CEDD', '#1F475F', '#EDF4F8'],
+          'people': ['#FFB2D3', '#8E1355', '#FFF0F6'],
+          'payroll': ['#86E3D8', '#00554F', '#E6FAF7'],
+          'vat': ['#FFA297', '#8F1414', '#FFEFED'],
+          'localTaxes': ['#D5E26C', '#4A5503', '#F7FADF'],
+          'reports': ['#B7BCFF', '#2A2D9E', '#F0F1FF'],
+          // The brand green: in «Закриття» the work is done.
+          'closing': ['#00A046', '#00552A', '#E3F7EA'],
+          'admin': ['#C8D1C8', '#2E3A33', '#EFF3EF'],
+        },
+      );
     });
 
     test('the tones', () {
       final theme = AppTheme.of();
       final t = theme.extension<DsTones>()!;
       expect(t, same(DsThemes.virno.tones));
-      expect(t.success, const Color(0xFF14532D));
+      expect(t.success, const Color(0xFF00552A));
       expect(t.warning, const Color(0xFF6B4300));
       expect(t.favourite, const Color(0xFF17201A));
       final s = theme.colorScheme;
@@ -104,21 +138,21 @@ void main() {
       expect(f, same(DsShape.virno));
       expect(
         [f.radiusControl, f.radiusCard, f.radiusDialog, f.radiusMark],
-        [10, 16, 20, 6],
+        [16, 26, 30, 8],
       );
       expect(
         [DsRadius.control, DsRadius.card, DsRadius.dialog, DsRadius.mark],
-        [10, 16, 20, 6],
+        [16, 26, 30, 8],
       );
       expect(f.gridColumnRules, isFalse);
-      // ThemeData takes the radii from the form; a layer over the page has an
-      // ink outline and no shadow.
+      // ThemeData takes the radii from the form; a white sheet has no outline,
+      // its fill tells it from the colour it lies on.
+      expect(f.outlined, isFalse);
       expect(theme.cardTheme.shape, f.tile(theme.colorScheme));
       expect(
         f.tile(theme.colorScheme),
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(f.radiusCard),
-          side: BorderSide(color: theme.colorScheme.outlineVariant),
         ),
       );
       expect(
@@ -134,18 +168,14 @@ void main() {
           side: f.overlaySide(theme.colorScheme),
         ),
       );
-      expect(
-        f.overlaySide(theme.colorScheme).color,
-        theme.colorScheme.onSurface,
-      );
-      for (final elevation in [
-        theme.dialogTheme.elevation,
-        theme.cardTheme.elevation,
-        theme.popupMenuTheme.elevation,
-      ]) {
-        expect(elevation, 0);
-      }
-      // The three weights of the brand book: a heading is bold.
+      // A tile never casts a shadow; a menu, which has no veil under it, does.
+      expect(theme.dialogTheme.elevation, 0);
+      expect(theme.cardTheme.elevation, 0);
+      expect(theme.popupMenuTheme.elevation, f.overlayElevation);
+      // The title of a page is in the display font, the heading of a block is
+      // bold text.
+      expect(theme.textTheme.titleLarge?.fontFamily, DsFont.display);
+      expect(theme.textTheme.titleMedium?.fontFamily, DsFont.text);
       expect(theme.textTheme.titleLarge?.fontWeight, DsFontWeight.heading);
       expect(
         theme.dialogTheme.titleTextStyle?.fontWeight,
@@ -259,8 +289,8 @@ void main() {
       expect(c.debit, isNot(c.credit));
     });
 
-    test('the navigation panel is dark and its text reads', () {
-      expect(_luminance(c.navBackground), lessThan(0.05));
+    test('the navigation panel is light paper and its text reads', () {
+      expect(_luminance(c.navBackground), greaterThan(0.85));
       expect(c.navForeground, _contrastAtLeast(4.5, c.navBackground));
       expect(c.navBrand, _contrastAtLeast(4.5, c.navBackground));
       expect(

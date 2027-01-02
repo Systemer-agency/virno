@@ -91,7 +91,7 @@ void main() {
     expect(corner.rect.right - corner.character.rect.right, DsSpace.xxl);
     expect(corner.rect.bottom - corner.character.rect.bottom, DsSpace.xxl);
     expect(corner.character.size.height, HelperCorner.height);
-    expect(corner.character.text, 'Помічник');
+    expect(corner.character.texts, ['Помічник', 'Є запитання?']);
     expect(corner.mood, AvatarMood.calm);
     expect(corner.hint, isNull);
     await corner.character.click();
@@ -147,6 +147,22 @@ void main() {
     expect(corner.character.center.dy, closeTo(aside, 1));
     await corner.dragCharacter(200);
     expect(corner.character.center.dy, closeTo(aside + 200, 1));
+  }, variant: _desktop);
+
+  testWidgets('in a low window it is lower, and the total of a document stays '
+      'in sight', (tester) async {
+    final (app, corner) = await open(
+      tester,
+      location: '/documents/$invoiceId',
+      window: const Size(1280, 700),
+      prepare: (s) => s.rpc.onValue('doc.get', invoiceJson(status: 'DRAFT')),
+    );
+    final total = app.documentForm.totalBox('total').rect;
+    expect(corner.character.size.height, HelperCorner.lowHeight);
+    expect(corner.character.rect.overlaps(total), isFalse);
+    // Put on the figure, it steps aside.
+    await corner.dragCharacter(total.center.dy - corner.character.center.dy);
+    expect(corner.character.rect.overlaps(total), isFalse);
   }, variant: _desktop);
 
   testWidgets('its menu hides it, and the panel brings it back', (

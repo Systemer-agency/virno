@@ -32,8 +32,8 @@ import 'page_below.dart';
 /// a phone the face alone. A press opens the window of the helper ([dock]); it
 /// can be dragged up and down, and its menu hides it.
 ///
-/// A button of the page under it stays the page's: it steps aside, up or down,
-/// and comes back when the button is gone.
+/// A button or the total ([KeepClear]) of the page under it stays the page's: it
+/// steps aside, up or down, and comes back when the button is gone.
 ///
 /// It speaks first when the person has paused ([HelperHints]), in a card over
 /// the button: one thing at a time, not oftener than [rest], a few times a day,
@@ -57,8 +57,16 @@ class HelperCorner extends ConsumerStatefulWidget {
   /// Its height; on a phone also its width.
   static const height = 64.0;
 
-  /// The face on it.
+  /// Its height in a low window ([DsBreakpoint.isLowWindow]), where the page under
+  /// it has no room to spare.
+  static const lowHeight = 48.0;
+
+  /// The face on it, and the face in the bubble.
   static const face = 50.0;
+  static const lowFace = 38.0;
+
+  static double heightIn(Size window) =>
+      DsBreakpoint.isLowWindow(window) ? lowHeight : height;
 
   /// The widest bubble.
   static const bubble = 320.0;
@@ -157,18 +165,16 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
 
   static const _margin = DsSpace.xxl;
 
+  double get _height => HelperCorner.heightIn(MediaQuery.sizeOf(context));
+
   /// The way the middle of the button has in a page of this [height].
-  static double _room(double height) =>
-      height - HelperCorner.height - _margin * 2;
+  double _room(double height) => height - _height - _margin * 2;
 
-  static double _middle(double height, double place) =>
-      _margin + HelperCorner.height / 2 + _room(height) * place;
+  double _middle(double height, double place) =>
+      _margin + _height / 2 + _room(height) * place;
 
-  static double _place(double height, double middle) =>
-      ((middle - _margin - HelperCorner.height / 2) / _room(height)).clamp(
-        0.0,
-        1.0,
-      );
+  double _place(double height, double middle) =>
+      ((middle - _margin - _height / 2) / _room(height)).clamp(0.0, 1.0);
 
   /// It stays where it is: the person has it under the hand or reads over it.
   bool get _held => _hint != null || _hovered || _dragged != null;
@@ -467,7 +473,8 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
       context,
       _dragged == null ? DsDuration.expand : Duration.zero,
     );
-    const half = HelperCorner.height / 2;
+    final height = _height;
+    final half = height / 2;
     final low = middle > page.height / 2;
     return Stack(
       children: [
@@ -516,7 +523,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
           left: _atStart ? _margin : null,
           right: _atStart ? null : _margin,
           top: middle - half,
-          height: HelperCorner.height,
+          height: height,
           child: _launcher(
             context,
             page: page.height,
@@ -574,12 +581,11 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     final shape = DsShape.of(context);
     final motion = DsMotion.of(context, DsDuration.collapse);
     final compact = CompactWindow.of(context);
-    final face = HelperAvatar(
-      size: HelperCorner.face,
-      mood: mood,
-      sign: sign,
-      rests: true,
-    );
+    final height = _height;
+    final side = height == HelperCorner.height
+        ? HelperCorner.face
+        : HelperCorner.lowFace;
+    final face = HelperAvatar(size: side, mood: mood, sign: sign, rests: true);
     return Semantics(
       button: true,
       identifier: 'action:helper-corner',
@@ -627,7 +633,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
                   curve: DsMotion.standard,
                   offset: Offset(
                     0,
-                    _hovered && !_pressed ? -_lift / HelperCorner.height : 0,
+                    _hovered && !_pressed ? -_lift / height : 0,
                   ),
                   child: AnimatedScale(
                     duration: motion,
@@ -650,9 +656,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
                         shadows: shape.overlayShadow(scheme),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.all(
-                          (HelperCorner.height - HelperCorner.face) / 2,
-                        ),
+                        padding: EdgeInsets.all((height - side) / 2),
                         child: compact
                             ? face
                             : Row(

@@ -112,7 +112,7 @@ class AppSegmented<T> extends StatelessWidget {
           // itself.
           label: Semantics(
             identifier: keyedId('tab', s.key) ?? optionIdOf(s.value) ?? '',
-            child: _Chip(
+            child: SegmentChip(
               fill: s.value == selected ? chip : null,
               color: s.value == selected ? ofChip : null,
               radius: radius,
@@ -129,8 +129,9 @@ class AppSegmented<T> extends StatelessWidget {
 }
 
 /// A segment on the track: the chosen one has the tile ([fill]).
-class _Chip extends StatelessWidget {
-  const _Chip({
+class SegmentChip extends StatelessWidget {
+  const SegmentChip({
+    super.key,
     required this.fill,
     required this.color,
     required this.radius,

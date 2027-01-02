@@ -40,8 +40,8 @@ void main() {
         'Створити: Реалізація товарів і послуг, клавіша 1',
       );
       expect(screen.semanticsIds, contains('tile:create.sale'));
-      // Squarer than a button of a toolbar; not a card
-      expect(tile.height, inInclusiveRange(DsWorkspace.actionHeight, 48));
+      // A tile with a picture, higher than a button of a toolbar.
+      expect(tile.height, DsWorkspace.actionHeight);
       expect(tile.size.width, 220);
       expect(tile.nameMaxLines, DsWorkspace.actionGridLines);
 
@@ -98,7 +98,7 @@ void main() {
         ),
       );
       final tile = screen.first(ActionTileHarness.kind);
-      expect(tile.height, inInclusiveRange(DsWorkspace.actionHeight, 48));
+      expect(tile.height, DsWorkspace.actionHeight);
       expect(tile.nameMaxLines, DsWorkspace.actionGridLines);
       expect(tile.isNameCut, isTrue);
       expect(tile.tooltip, startsWith('Оцінка сумнівної дебіторської'));

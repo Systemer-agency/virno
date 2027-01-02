@@ -325,9 +325,10 @@ abstract final class DsButtonStyle {
 
   /// Gives the buttons of the page back to what opens from the bar ([onTopBar]):
   /// a dialog is a sheet of its own, where a tile of the bar would not be seen.
-  static Widget offBar(BuildContext from, {required Widget child}) {
+  /// [from] is read at once: it may be gone while the dialog is still open.
+  static Widget Function(Widget child) offBar(BuildContext from) {
     final bar = from.getInheritedWidgetOfExactType<_BarGround>();
-    return bar == null
+    return (child) => bar == null
         ? child
         : TextButtonTheme(
             data: bar.text,

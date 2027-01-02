@@ -1,5 +1,5 @@
-// What the helper adds to the program: its button on the top bar, its key, and
-// «Пояснити помилку» beside a refusal of the server.
+// What the helper adds to the program: its button on the page or on the top bar,
+// its key, and «Пояснити помилку» beside a refusal of the server.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Key;
@@ -13,30 +13,44 @@ import '../../shell/place_actions/place_actions_harness.dart';
 import '../../support/fixtures.dart';
 import '../../support/fixtures_helper.dart';
 import '../../support/test_app.dart';
-import 'helper_avatar/helper_avatar_harness.dart';
+import 'helper_corner/helper_corner_harness.dart';
 import 'helper_panel/helper_panel_harness.dart';
 
 final _id = counterparties.first['id']! as String;
 final _desktop = TargetPlatformVariant.only(TargetPlatform.linux);
 
 void main() {
-  testWidgets('the button and Ctrl+Shift+F1 open the panel', (tester) async {
-    final server = HelperServer(standardRpc());
-    final app = await pumpApp(
-      tester,
-      server.rpc,
-      overrides: server.overrides,
-      store: server.store(consent: 'data'),
-    );
-    final button = app.shell.topBar.button(const Key('top-bar-helper'));
-    expect(button.tooltip, 'Помічник (Ctrl+Shift+F1)');
-    expect(app.shell.docks.shownDock, isNull);
-    await app.screen.keys.activator(helperKey);
-    expect(app.shell.docks.shownDock, 'helper');
-    expect(app.screen.first(HelperPanelHarness.kind).question.writes, isTrue);
-    await button.tap();
-    expect(app.shell.docks.shownDock, isNull);
-  }, variant: _desktop);
+  testWidgets(
+    'the button on the page and Ctrl+Shift+F1 open the panel; the bar '
+    'has a button only while that one is hidden',
+    (tester) async {
+      final server = HelperServer(standardRpc());
+      final app = await pumpApp(
+        tester,
+        server.rpc,
+        overrides: server.overrides,
+        store: server.store(consent: 'data'),
+      );
+      final corner = app.screen.first(HelperCornerHarness.kind);
+      final onBar = app.shell.topBar.button(const Key('top-bar-helper'));
+      expect(app.shell.docks.shownDock, isNull);
+      expect(onBar, isNotShown);
+      await app.screen.keys.activator(helperKey);
+      expect(app.shell.docks.shownDock, 'helper');
+      expect(app.screen.first(HelperPanelHarness.kind).question.writes, isTrue);
+      await app.screen.keys.activator(helperKey);
+      expect(app.shell.docks.shownDock, isNull);
+
+      await corner.chooseInMenu('helper_corner_hide');
+      expect(corner.isThere, isFalse);
+      expect(onBar.tooltip, 'Помічник (Ctrl+Shift+F1)');
+      await onBar.tap();
+      expect(app.shell.docks.shownDock, 'helper');
+      await onBar.tap();
+      expect(app.shell.docks.shownDock, isNull);
+    },
+    variant: _desktop,
+  );
 
   testWidgets('with the panel closed the button thinks, tells of the answer, '
       'and forgets it when the panel opens', (tester) async {
@@ -47,32 +61,36 @@ void main() {
       overrides: server.overrides,
       store: server.store(consent: 'questions'),
     );
-    final button = app.shell.topBar.button(const Key('top-bar-helper'));
-    HelperAvatarHarness face() => button.first(HelperAvatarHarness.kind);
+    final corner = app.screen.first(HelperCornerHarness.kind);
     HelperPanelHarness panel() => app.screen.first(HelperPanelHarness.kind);
-    expect(face().mood, AvatarMood.calm);
+    Future<void> toggle() => app.screen.keys.activator(helperKey);
+    expect(corner.mood, AvatarMood.calm);
 
     HarnessSettle.framesOnly();
-    await app.screen.keys.activator(helperKey);
+    await toggle();
     // The answer comes with the panel open: there is nothing to tell.
     server.answers([helperAnswer('Перша.')]);
     await panel().ask('Що це?');
     expect(panel().text, contains('Перша.'));
-    expect(face().mood, AvatarMood.calm);
+    await toggle();
+    expect(corner.mood, AvatarMood.calm);
 
+    await toggle();
     final later = server.answersLater();
     await panel().ask('А це?');
-    expect(face().mood, AvatarMood.thinking);
-    await app.screen.keys.activator(helperKey);
+    await toggle();
     expect(app.shell.docks.shownDock, isNull);
-    expect(face().mood, AvatarMood.thinking);
+    expect(corner.mood, AvatarMood.thinking);
+    expect(corner.character.texts, contains('Думаю'));
     later.complete(helperAnswer('Друга.'));
     await app.screen.settle();
-    expect(face().mood, AvatarMood.pleased);
+    expect(corner.mood, AvatarMood.pleased);
+    expect(corner.character.texts, contains('Є відповідь'));
 
-    await app.screen.keys.activator(helperKey);
+    await toggle();
     expect(panel().text, contains('Друга.'));
-    expect(face().mood, AvatarMood.calm);
+    await toggle();
+    expect(corner.mood, AvatarMood.calm);
   }, variant: _desktop);
 
   testWidgets('«Пояснити помилку» beside a refused save asks about the refusal '

@@ -591,8 +591,9 @@ void main() {
     expect(changes, hasLength(1));
     await host.other.focus();
     expect(changes, hasLength(2));
-    expect(changes.last, (value: '2026-04-07', repr: null, commit: true));
-    expect(host.editor.text, '07.04.2026');
+    final year = DateTime.now().year;
+    expect(changes.last, (value: '$year-04-07', repr: null, commit: true));
+    expect(host.editor.text, '07.04.$year');
   });
 
   // `3112` → 31.12 of the current year and `31` → the 31st of the current

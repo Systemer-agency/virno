@@ -102,14 +102,19 @@ void main() {
 /// holds [what] or [on] is tried.
 List<DsThemeSpec> _spoilers(DsThemeSpec spec, Color what, Color on) {
   final out = <DsThemeSpec>[];
-  DsThemeSpec with_({ColorScheme? s, DsColors? c, DsTones? t}) => DsThemeSpec(
+  DsThemeSpec with_({
+    ColorScheme? s,
+    DsColors? c,
+    DsTones? t,
+    DsSections? sections,
+  }) => DsThemeSpec(
     code: spec.code,
     label: spec.label,
     description: spec.description,
     scheme: s ?? spec.scheme,
     tones: t ?? spec.tones,
     colors: c ?? spec.colors,
-    sections: spec.sections,
+    sections: sections ?? spec.sections,
     shape: spec.shape,
   );
   for (final (from, to) in [(what, on), (on, what)]) {
@@ -197,6 +202,55 @@ List<DsThemeSpec> _spoilers(DsThemeSpec spec, Color what, Color on) {
         if (x == from) c.copyWith(chartSeries: [...c.chartSeries]..[i] = to),
     ];
     out.addAll(colors.map((x) => with_(c: x)));
+    for (final kind in DsSectionKind.values) {
+      final look = spec.sections.of(kind);
+      DsSection one({
+        Color? band,
+        Color? dark,
+        Color? muted,
+        Color? error,
+        Color? warning,
+        Color? success,
+      }) => DsSection(
+        band: band ?? look.band,
+        dark: dark ?? look.dark,
+        tint: look.tint,
+        muted: muted ?? look.muted,
+        error: error ?? look.error,
+        warning: warning ?? look.warning,
+        success: success ?? look.success,
+      );
+      for (final spoiled in [
+        if (v(look.band) case final x?) one(band: x),
+        if (v(look.dark) case final x?) one(dark: x),
+        if (v(look.muted) case final x?) one(muted: x),
+        if (v(look.error) case final x?) one(error: x),
+        if (v(look.warning) case final x?) one(warning: x),
+        if (v(look.success) case final x?) one(success: x),
+      ]) {
+        out.add(with_(sections: _with(spec.sections, kind, spoiled)));
+      }
+    }
   }
   return out;
+}
+
+/// [all] with the look of [kind] changed to [look].
+DsSections _with(DsSections all, DsSectionKind kind, DsSection look) {
+  DsSection at(DsSectionKind k) => k == kind ? look : all.of(k);
+  return DsSections(
+    desk: at(DsSectionKind.desk),
+    sales: at(DsSectionKind.sales),
+    purchases: at(DsSectionKind.purchases),
+    stock: at(DsSectionKind.stock),
+    bank: at(DsSectionKind.bank),
+    assets: at(DsSectionKind.assets),
+    people: at(DsSectionKind.people),
+    payroll: at(DsSectionKind.payroll),
+    vat: at(DsSectionKind.vat),
+    localTaxes: at(DsSectionKind.localTaxes),
+    reports: at(DsSectionKind.reports),
+    closing: at(DsSectionKind.closing),
+    admin: at(DsSectionKind.admin),
+  );
 }

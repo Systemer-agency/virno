@@ -29,7 +29,7 @@ abstract final class VirnoTheme {
   static const _field = Color(0xFF77826F); // the outline of a mark
   static const _muted = Color(0xFF4C564F); // text that steps back
   static const _done = Color(0xFF00A046); // the check mark
-  static const _selected = Color(0xFFDDEBFF); // the current row
+  static const _selected = Color(0xFFE6F1FF); // the current row
   static const _warnTint = Color(0xFFFFE7A3);
 
   /// The colour scheme, role by role.

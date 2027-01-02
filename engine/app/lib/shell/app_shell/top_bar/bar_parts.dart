@@ -758,11 +758,10 @@ class OrganizationSelector extends ConsumerWidget {
     );
   }
 
-  /// The name with the mark of a choice after it.
-
   /// The tile of the organization; its picture alone where a name has no room.
   Widget _named(BuildContext context, String? name) {
     final scheme = Theme.of(context).colorScheme;
+    final edge = DsShape.of(context).tileSide(scheme);
     return Ink(
       height: DsButtonStyle.heightOfBar(context),
       decoration: ShapeDecoration(
@@ -771,10 +770,11 @@ class OrganizationSelector extends ConsumerWidget {
           borderRadius: BorderRadius.circular(
             DsShape.of(context).radiusControl,
           ),
-          side: DsShape.of(context).tileSide(scheme),
+          side: edge,
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg - 2),
+      // An Ink adds the width of its line to the room around its content.
+      padding: EdgeInsets.symmetric(horizontal: DsSpace.lg - 2 - edge.width),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

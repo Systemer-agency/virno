@@ -467,7 +467,7 @@ void main() {
         expect(strokes(style.rowForeground()), isEmpty);
       }
       // The fill of a row is kept under the rules.
-      const selection = Color(0xFFE3E7DD);
+      final selection = DsColors.virno.rowSelection;
       expect((on.rowBackground(color: selection) as GridPaint).fill, selection);
       expect(off.rowColor(), scheme.surface);
       expect(off.rowColor(selected: true), selection);
