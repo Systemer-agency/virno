@@ -54,7 +54,7 @@ function Field(cv, o) {
   sh(g.VERTEX_SHADER, FIELD_V); sh(g.FRAGMENT_SHADER, FIELD_F); g.linkProgram(pr); g.useProgram(pr);
   this.u = {}; ['R', 'D', 'T', 'P', 'Z', 'M', 'F', 'cInk', 'cTick', 'cOn', 'cWin'].forEach(function (n) { this.u[n] = g.getUniformLocation(pr, n); }, this);
   var S = 72, at = document.createElement('canvas'); at.width = S * 10; at.height = S; var x = at.getContext('2d');
-  x.font = '600 ' + S * .98 + 'px "IBM Plex Sans",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.font = '600 ' + S * .98 + 'px "Onest",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   for (var i = 0; i < 10; i++) x.fillText(i, S * (i + .5), S * .85);
   g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, at); g.generateMipmap(g.TEXTURE_2D);
   g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
@@ -258,8 +258,8 @@ Field.prototype.point = function (host) {
      появи літери ще стоять ширше. */
   var tickBox = function (W, H) {
     var h1 = $('.hero h1'), r = h1.getBoundingClientRect(), s = h1.closest('.stage').getBoundingClientRect(), top = $('.v-header').offsetHeight + 8;
-    var size = parseFloat(getComputedStyle(h1).fontSize), g = document.createElement('canvas').getContext('2d'); g.font = '700 ' + size + 'px "IBM Plex Sans"';
-    var end = r.left - s.left + Math.max.apply(null, $$('span', h1).map(function (x) { return g.measureText(x.textContent).width - .05 * size * x.textContent.length; }));
+    var size = parseFloat(getComputedStyle(h1).fontSize), g = document.createElement('canvas').getContext('2d'); g.font = '500 ' + size + 'px "Unbounded"';
+    var end = r.left - s.left + Math.max.apply(null, $$('span', h1).map(function (x) { return g.measureText(x.textContent).width - .06 * size * x.textContent.length; }));
     if (W > 900 && W > H) {
       var w = Math.min(W - end - 48, (H - top - 24) * .852);
       return { x: end + (W - end - w) / 2, y: top + (H - top - w / .852) / 2, w: w, h: w / .852 };
@@ -272,7 +272,7 @@ Field.prototype.point = function (host) {
     var P = [], L = 0, i, j;  for (i = 0; i < 4; i++) { var a = LINE[i], b = LINE[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]); for (j = 0; j < 16; j++) P.push([a[0] + (b[0] - a[0]) * j / 16, a[1] + (b[1] - a[1]) * j / 16, L + d * j / 16]); L += d; }
     return function (fx, fy) { var x = TB[0] + fx * (TB[2] - TB[0]), y = TB[1] + fy * (TB[3] - TB[1]), m = 1e9, u = 0; P.forEach(function (p) { var d = Math.hypot(p[0] - x, p[1] - y); if (d < m) { m = d; u = p[2] / L; } }); return u; };
   })();
-  var fontsReady = document.fonts ? Promise.all([document.fonts.load('600 72px "IBM Plex Sans"', '0123456789'), document.fonts.load('700 72px "IBM Plex Sans"', 'Ц20')]) : Promise.resolve();
+  var fontsReady = document.fonts ? Promise.all([document.fonts.load('600 72px "Onest"', '0123456789'), document.fonts.load('500 72px "Unbounded"', 'Ц20')]) : Promise.resolve();
   var frames = [], last = 0, running = false;
   var loop = function (now) { var dt = Math.min(.05, (now - last) / 1000 || .016), go = false; last = now; frames.forEach(function (f) { go = f(dt) || go; }); running = go; if (go) requestAnimationFrame(loop); };
   var kick = function () { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };

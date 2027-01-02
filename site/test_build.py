@@ -19,7 +19,7 @@ class Build(unittest.TestCase):
         for d in ("src/pages/blog", "public/css", "public/js", "public/img", "public/fonts"):
             Path(tmp.name, d).mkdir(parents=True)
         for f in ("css/site.css", "js/site.js", "js/chat.js", "js/demo.js", "js/pay.js", "img/favicon.svg", "img/favicon-32.png",
-                  "img/apple-touch-icon-180.png", "fonts/IBMPlexSans-cyrillic.woff2"):
+                  "img/apple-touch-icon-180.png", "fonts/Unbounded-cyrillic.woff2", "fonts/Onest-cyrillic.woff2"):
             (self.public / f).write_text("x")
         (self.src / "header.html").write_text('<a data-nav="blog" href="/blog/">Блог</a><a href="/login">Увійти</a>')
         (self.src / "footer.html").write_text('<a href="/support">Підтримка</a>')
@@ -172,7 +172,7 @@ class Website(unittest.TestCase):
 
     def test_the_home_page_shows_the_program_before_the_demo_is_opened(self):
         text = (Path(__file__).parent / "public/index.html").read_text("utf-8")
-        demo = re.search(r'<section class="pk pk-demo" id="demo">.*?</section>', text, re.S)[0]
+        demo = re.search(r'<section class="pk pk-demo band c-desk" id="demo">.*?</section>', text, re.S)[0]
         # It plays by itself, so it is silent, and it is downloaded only when seen (site.js).
         video = re.search(r"<video ([^>]*)>", demo)[1]
         for part in ("muted", "playsinline", 'preload="none"', 'poster="/img/', 'aria-label="'):
@@ -211,10 +211,12 @@ class Website(unittest.TestCase):
                 if green:
                     self.assertEqual(sections[-1], green[0])
 
-    def test_the_website_keeps_the_type_scale_and_the_three_weights_of_the_brandbook(self):
+    def test_the_website_keeps_the_type_scale_and_the_weights_of_the_brandbook(self):
         root = Path(__file__).parent
         tokens = json.loads((root.parent / "docs/brand/tokens.json").read_text("utf-8"))
-        scale = {int(style["fontSize"][:-2]) for group in tokens["type"]["groups"] for style in group["styles"]}
+        styles = [style for group in tokens["type"]["groups"] for style in group["styles"]]
+        scale = {int(style["fontSize"][:-2]) for style in styles}
+        weights = {str(style["fontWeight"]) for style in styles}
         css = re.sub(r"/\*.*?\*/|@font-face\{[^}]*\}", "", (root / "public/css/site.css").read_text("utf-8"), flags=re.S)
         for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
             # The window of the program on the pages looks as the program does, not as the website.
@@ -222,14 +224,57 @@ class Website(unittest.TestCase):
                 continue
             with self.subTest(rule=selector.strip()):
                 for weight in re.findall(r"(?:font-weight:\s*|font:\s*)(\d{3})\b", body):
-                    self.assertIn(weight, ("400", "600", "700"))
+                    self.assertIn(weight, weights)
                 for size in re.findall(r"(?:font-size:\s*|font:\s*\d{3} )(\d+)px", body):
                     self.assertIn(int(size), scale)
+
+    def test_the_website_takes_its_colours_shapes_and_icons_from_the_brandbook(self):
+        root = Path(__file__).parent
+        brand = root.parent / "docs/brand"
+        tokens = json.loads((brand / "tokens.json").read_text("utf-8"))
+        css = (root / "public/css/site.css").read_text("utf-8")
+        variables = dict(re.findall(r"--([\w-]+):([^;}]+)", re.search(r":root\{[^}]*\}", css)[0]))
+        colours = {token["name"]: token["value"]["light"] for token in tokens["color"]["tokens"]}
+        values = {token["name"]: token["value"] for part in ("spacing", "radius", "layout") for token in tokens[part]["tokens"]}
+        own = {name: value for name, value in variables.items() if name in colours | values}
+        self.assertLessEqual({"done", "ink", "paper", "white", "muted", "radius-card", "radius-page", "inset", "space-9"}, set(own))
+        self.assertEqual(own, {name: (colours | values)[name] for name in own})
+        sections = {name.removeprefix("section-") for name in colours if re.fullmatch(r"section-(?!.*-(?:dark|pale)$).+", name)}
+        self.assertEqual(len(sections), 13)
+        for name in sorted(sections - {"closing"}):  # the green one is the colour of the last band
+            with self.subTest(section=name):
+                found = re.search(rf"\.c-{name}\{{--c:(#\w+);--c-dark:(#\w+);--c-pale:(#\w+)\}}", css)
+                self.assertEqual(found.groups(), tuple(colours[f"section-{name}{part}"] for part in ("", "-dark", "-pale")))
+        icons = sorted((root / "public/img/icons").glob("*.svg"))
+        pages = "".join(page.read_text("utf-8") for page in (root / "public").rglob("*.html"))
+        self.assertEqual({icon.name for icon in icons}, set(re.findall(r"/img/icons/([\w-]+\.svg)", pages)))
+        for icon in icons:
+            with self.subTest(icon=icon.name):
+                self.assertEqual(icon.read_bytes(), (brand / "icons" / icon.name).read_bytes())
+
+    def test_a_coloured_sheet_of_a_page_has_one_of_the_colours_of_the_sections(self):
+        """docs/brand: paper, then a sheet in the colour of a section, then white cards."""
+        public = Path(__file__).parent / "public"
+        sections = set(re.findall(r"\.c-([\w-]+)\{--c:", (public / "css/site.css").read_text("utf-8")))
+        for page in sorted(public.rglob("*.html")):
+            with self.subTest(page=str(page.relative_to(public))):
+                text = page.read_text("utf-8")
+                for classes in re.findall(r'<section class="([^"]*)"', text):
+                    names = classes.split()
+                    colours = [name for name in names if name.startswith("c-")]
+                    self.assertEqual(len(colours), int("band" in names), classes)
+                    self.assertLessEqual({name.removeprefix("c-") for name in colours}, sections)
+                # A sheet that goes on into the next one is of the same colour.
+                parts = re.findall(r'<section class="([^"]*)"', text)
+                for before, after in zip(["", *parts], [*parts, ""]):
+                    self.assertEqual("open" in before.split(), "join" in after.split(), (before, after))
+                    if "open" in before.split():
+                        self.assertEqual(re.findall(r"\bc-[\w-]+", before), re.findall(r"\bc-[\w-]+", after))
 
     def test_the_help_is_searched_from_the_first_screen_and_a_button_of_the_demo_says_what_it_opens(self):
         public = Path(__file__).parent / "public"
         text = (public / "dovidka/index.html").read_text("utf-8")
-        header = re.search(r'<section class="top".*?</section>', text, re.S)[0]
+        header = re.search(r'<section class="top\b.*?</section>', text, re.S)[0]
         self.assertRegex(header, r'data-help-search hidden><label for="([\w-]+)">[^<]+</label><input id="\1" type="search"')
         self.assertIn('id="dov-n" role="status"', text)
         for page, button in (("demo/index.html", r'data-company="(\w+)">([^<]+)</button>'),
@@ -395,10 +440,9 @@ class Website(unittest.TestCase):
             sections.update((name, int(order)) for name, order in found)
         self.assertIn("Продаж", sections)
         menu = re.search(r"<aside.*?</aside>", self.film(), re.S)[0]
-        shown = [name for name in re.findall(r"</svg>(?:<span>)?([^<>]+)<", menu) if name in sections]
-        # The logo of the menu is «Головне», and «Довідники» are on the page of «Адміністрування»:
-        # neither has an entry of its own.
-        self.assertEqual(shown, sorted(sections.keys() - {"Головне", "Довідники"}, key=sections.get))
+        shown = [name for name in re.findall(r'<p data-m="\d+"><img src="/img/icons/[^"]+" alt=""><span>([^<>]+)</span></p>', menu) if name in sections]
+        # «Довідники» are on the page of «Адміністрування» and have no entry of their own.
+        self.assertEqual(shown, sorted(sections.keys() - {"Довідники"}, key=sections.get))
         self.assertIn("Вийти</div></aside>", menu)
 
     def test_every_icon_of_the_film_is_drawn(self):
