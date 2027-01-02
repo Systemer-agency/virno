@@ -271,11 +271,13 @@ class _BalanceTile extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      value == null ? '—' : Fmt.amount(value),
-                      key: const Key('balance-amount'),
-                      maxLines: 1,
-                      style: DsText.display(context),
+                    child: KeepClear(
+                      child: Text(
+                        value == null ? '—' : Fmt.amount(value),
+                        key: const Key('balance-amount'),
+                        maxLines: 1,
+                        style: DsText.display(context),
+                      ),
                     ),
                   ),
                 ),
@@ -327,22 +329,32 @@ class _BalanceTile extends StatelessWidget {
       child: InkCell(
         onTap: line.onTap,
         radius: radius,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: DsSize.barTile),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
-            child: Row(
-              spacing: DsSpace.md,
-              children: [
-                Expanded(child: Text(line.label, style: DsText.body(context))),
-                Text(
-                  line.amount == null ? '—' : Fmt.amount(line.amount),
-                  style: DsText.strong(context).tabular,
+        child: Row(
+          children: [
+            const SizedBox(width: DsSpace.lg),
+            Expanded(child: Text(line.label, style: DsText.body(context))),
+            // The whole end of the line, which is not too small for the helper
+            // to notice.
+            KeepClear(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: DsSize.barTile),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DsSpace.lg),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: DsSpace.md,
+                    children: [
+                      Text(
+                        line.amount == null ? '—' : Fmt.amount(line.amount),
+                        style: DsText.strong(context).tabular,
+                      ),
+                      const Icon(DsIcons.chevronRight, size: DsSize.iconSm),
+                    ],
+                  ),
                 ),
-                const Icon(DsIcons.chevronRight, size: DsSize.iconSm),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

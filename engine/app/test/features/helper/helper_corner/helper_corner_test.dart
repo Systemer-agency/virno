@@ -21,6 +21,7 @@ import '../../../support/fixtures_auth.dart';
 import '../../../support/fixtures_helper.dart';
 import '../../../support/fixtures_workspace.dart';
 import '../../../support/test_app.dart';
+import '../../dashboard/dashboard_page/dashboard_page_harness.dart';
 import '../../support_desk/fake_desk.dart';
 import '../helper_panel/helper_panel_harness.dart';
 import 'helper_corner_harness.dart';
@@ -188,6 +189,27 @@ void main() {
     },
     variant: _desktop,
   );
+
+  testWidgets('no sum of the desk is under it, wherever it was put', (
+    tester,
+  ) async {
+    final (app, corner) = await open(
+      tester,
+      location: '/',
+      window: const Size(1440, 900),
+    );
+    final sums = app
+        .harness(DashboardPageHarness.kind)
+        .payablesTile
+        .all(KeepClearHarness.kind);
+    expect(sums, isNotEmpty);
+    for (final sum in sums) {
+      await corner.dragCharacter(
+        sum.rect.center.dy - corner.character.center.dy,
+      );
+      expect(corner.character.rect.overlaps(sum.rect), isFalse);
+    }
+  }, variant: _desktop);
 
   testWidgets('a phone held sideways has no room for it: its button is on the '
       'bar', (tester) async {
