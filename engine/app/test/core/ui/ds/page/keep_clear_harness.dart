@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:oblik/core/ui/page_frame/keep_clear.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 
-import '../../../harness_core/core.dart';
+import '../../../../harness_core/core.dart';
 
 /// `KeepClear`: a part of a page that must stay in sight.
 class KeepClearHarness extends Harness {

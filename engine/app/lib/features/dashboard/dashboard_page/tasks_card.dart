@@ -214,8 +214,8 @@ class _Sentence extends StatelessWidget {
   );
 }
 
-/// One task: a line of the register in a wide window, a block with its button
-/// under the text on a phone.
+/// One task: a line of the register in a wide window; on a phone its words, its
+/// sum and its button stand one under another beside the picture.
 class _TaskRow extends StatelessWidget {
   const _TaskRow({
     super.key,
@@ -268,31 +268,34 @@ class _TaskRow extends StatelessWidget {
           vertical: DsSpace.lg,
         ),
         child: phone
-            ? Column(
+            ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      GlassIcon(picture, size: _picture),
-                      const SizedBox(width: DsSpace.lg),
-                      Expanded(child: title),
-                      const SizedBox(width: DsSpace.md),
-                      ?state,
-                    ],
+                  GlassIcon(picture, size: _picture),
+                  const SizedBox(width: DsSpace.lg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: DsSpace.xs,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: DsSpace.md,
+                          children: [
+                            Expanded(child: title),
+                            ?state,
+                          ],
+                        ),
+                        ?text,
+                        ?amount,
+                        if (action != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: DsSpace.xs),
+                            child: action,
+                          ),
+                      ],
+                    ),
                   ),
-                  if (text != null) ...[
-                    const SizedBox(height: DsSpace.xs),
-                    text,
-                  ],
-                  if (amount != null) ...[
-                    const SizedBox(height: DsSpace.xs),
-                    amount,
-                  ],
-                  if (action != null) ...[
-                    const SizedBox(height: DsSpace.md),
-                    action,
-                  ],
                 ],
               )
             : Row(

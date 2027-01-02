@@ -14,7 +14,7 @@ import 'package:oblik/features/helper/helper_corner/helper_corner.dart';
 import 'package:oblik/features/helper/helper_hints.dart';
 import 'package:oblik/features/support_desk/desk_panel.dart';
 
-import '../../../core/ui/page_frame/keep_clear_harness.dart';
+import '../../../core/ui/ds/page/keep_clear_harness.dart';
 import '../../../harness_core/harness.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/fixtures_auth.dart';
@@ -171,6 +171,23 @@ void main() {
       expect(corner.character.rect.overlaps(totals), isFalse);
     }, variant: _desktop);
   }
+
+  testWidgets(
+    'no part of the totals of a report is under it: they do not scroll '
+    'from under it',
+    (tester) async {
+      final (app, corner) = await open(
+        tester,
+        location: '/reports/trial_balance?run=1',
+        prepare: (s) => s.rpc.onValue('report.run', trialBalanceResult),
+      );
+      final totals = app.report.table.totals.rect;
+      expect(totals.width, greaterThan(corner.character.rect.width));
+      expect(corner.character.rect.overlaps(totals), isFalse);
+      expect(corner.character.rect.bottom, lessThanOrEqualTo(totals.top));
+    },
+    variant: _desktop,
+  );
 
   testWidgets('a phone held sideways has no room for it: its button is on the '
       'bar', (tester) async {

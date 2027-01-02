@@ -1522,7 +1522,12 @@ class _ReportViewerState extends ConsumerState<ReportViewer>
         if (!techParams.contains(f.name)) f,
     ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(
+        DsPage.gutter,
+        DsSpace.lg,
+        DsPage.gutter,
+        DsSpace.md,
+      ),
       child: FocusTraversalGroup(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

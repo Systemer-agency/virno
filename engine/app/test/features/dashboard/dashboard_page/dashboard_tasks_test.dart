@@ -254,8 +254,15 @@ void main() {
     final dash = app.harness(DashboardPageHarness.kind);
     final row = dash.task('payroll.salary_overdue');
     final button = dash.taskButton('payroll.salary_overdue');
+    final picture = row.first(GlassIconHarness.kind).rect;
     expect(button.rect.top, greaterThan(row.rect.top + row.rect.height / 2));
     expect(button.rect.left, lessThan(row.rect.center.dx));
+    // All its words are beside the picture, one under another.
+    for (final MapEntry(key: text, value: place) in row.layout.entries) {
+      if (!text.startsWith('text:')) continue;
+      expect(place.left, greaterThanOrEqualTo(picture.right), reason: text);
+    }
+    expect(button.rect.left, greaterThanOrEqualTo(picture.right));
   });
 
   testWidgets('no section has signals for the user: no card, nothing asked', (

@@ -551,7 +551,12 @@ class _CostArticlesViewState extends ConsumerState<CostArticlesView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(
+            DsPage.gutter,
+            DsSpace.lg,
+            DsPage.gutter,
+            DsSpace.md,
+          ),
           child: _NoteWithActions(
             note: Text(
               'Стаття калькуляції групує витрати в калькуляції (МР 373 '
@@ -566,7 +571,12 @@ class _CostArticlesViewState extends ConsumerState<CostArticlesView> {
         ),
         Expanded(
           child: DsCard(
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            margin: const EdgeInsets.fromLTRB(
+              DsPage.gutter,
+              0,
+              DsPage.gutter,
+              DsPage.gutter,
+            ),
             clipBehavior: Clip.antiAlias,
             child: DenseTable<CostArticleRow>(
               semanticsId: 'production.articles',
@@ -668,7 +678,12 @@ class _DivisionsView extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(
+              DsPage.gutter,
+              DsSpace.lg,
+              DsPage.gutter,
+              DsSpace.md,
+            ),
             child: _NoteWithActions(
               note: Text(
                 'Налаштування на ${Fmt.date(period.toIso)}: рівень '
@@ -706,7 +721,12 @@ class _DivisionsView extends ConsumerWidget {
           ),
           Expanded(
             child: DsCard(
-              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              margin: const EdgeInsets.fromLTRB(
+                DsPage.gutter,
+                0,
+                DsPage.gutter,
+                DsPage.gutter,
+              ),
               clipBehavior: Clip.antiAlias,
               child: DenseTable<DivisionSettingsRow>(
                 semanticsId: 'production.divisions',

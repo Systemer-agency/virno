@@ -271,7 +271,10 @@ class _AccrualsStrip extends ConsumerWidget {
     return Container(
       key: const Key('payroll-accruals'),
       color: theme.colorScheme.surfaceContainerLow,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DsPage.gutter,
+        vertical: DsSpace.xs,
+      ),
       constraints: const BoxConstraints(minHeight: 36),
       alignment: Alignment.centerLeft,
       child: value.when(

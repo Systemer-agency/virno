@@ -67,7 +67,7 @@ class SideNavigation extends StatelessWidget {
   static const double wideFrom = 1100;
 
   /// The width of the menu with names (and of a phone's drawer).
-  static const double wideWidth = 232;
+  static const double wideWidth = 208;
 
   /// The width of the menu of pictures.
   static const double railWidth = 84;

@@ -122,7 +122,7 @@ class DocumentJournalPage extends ConsumerStatefulWidget {
 /// The words «Вид документа» and «Контрагент» of the journal keep readable
 /// in a narrow window (they were cut to a few letters at 1280×700). The kind has
 /// a picture before its words, so it needs fewer of them.
-const _readableKind = 'Рахунок-фактура';
+const _readableKind = 'Списання з банку';
 const _readableParty = 'ТОВ «Альфа-Сервіс»';
 
 class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
