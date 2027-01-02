@@ -1318,7 +1318,14 @@ class _DocumentFormPageState extends ConsumerState<DocumentFormPage>
                               onCollapsedChanged: _onPanelCollapsed,
                               first: body,
                               secondHeader: postingsHeader,
-                              second: panels,
+                              second: DsSheetGround(
+                                child: ColoredBox(
+                                  color: DsSheetGround.themeOf(context)
+                                      .colorScheme
+                                      .surface,
+                                  child: panels,
+                                ),
+                              ),
                             ),
                     ),
                   ],

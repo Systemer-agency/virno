@@ -2385,6 +2385,7 @@ class DenseTableState<T> extends State<DenseTable<T>>
     if (widget.rows.isEmpty) return _empty();
     final spec = cardSpec;
     final columns = widget.columns;
+    final pictures = columns.where((c) => c.picture != null).firstOrNull;
     final focused = focusNode.hasFocus;
     final order = _order;
     final selectedIndex = selected;
@@ -2415,6 +2416,7 @@ class DenseTableState<T> extends State<DenseTable<T>>
               child: RowCard(
                 spec: spec,
                 valueOf: (c) => columns[c].value(row),
+                picture: pictures?.picture?.call(row),
                 status: _statusOf(context, spec, row),
                 position: p,
                 selected: i == selectedIndex,

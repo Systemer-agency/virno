@@ -48,6 +48,7 @@ class TopBar extends ConsumerWidget {
     required this.onOpenPalette,
     this.onHelp,
     this.onOpenMenu,
+    this.searches = true,
   });
 
   final VoidCallback onOpenPalette;
@@ -60,6 +61,9 @@ class TopBar extends ConsumerWidget {
   /// and then there is no button.
   final VoidCallback? onOpenMenu;
 
+  /// Whether the search is here: the bar of a phone has it under the page.
+  final bool searches;
+
   /// From this bar width, plus [actionWidth] for every module action, the bar
   /// shows the search with its words; a narrower bar shows its icon, so the
   /// organization keeps the room for its name.
@@ -71,6 +75,11 @@ class TopBar extends ConsumerWidget {
   /// Below this bar width (plus [actionWidth] for every module action) the tiles
   /// are smaller and the arrows of the period are items of `⋮`.
   static const double roomyWidth = 640;
+
+  /// The height of the logo on the bar of a phone, and the room that holds it
+  /// beside the month: the word is never less than 72 px wide.
+  static const double _logo = 32;
+  static const double logoRoom = 360;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -131,6 +140,11 @@ class TopBar extends ConsumerWidget {
                   ),
                   SizedBox(width: gap),
                 ],
+                // The menu that holds the logo elsewhere is not beside the page.
+                if (!searches && room >= logoRoom) ...[
+                  const ExcludeSemantics(child: BrandLogo(height: _logo)),
+                  SizedBox(width: gap * 2),
+                ],
                 // This part gets all the free width, so the buttons after it stay at
                 // the right edge at any window width. With a loose `Flexible` next to
                 // a `Spacer`, the unused share would stay empty at the end of the
@@ -155,7 +169,9 @@ class TopBar extends ConsumerWidget {
                 SizedBox(width: gap),
                 const LiveStatusIndicator(),
                 SizedBox(width: gap),
-                if (labelled)
+                if (!searches)
+                  const SizedBox.shrink()
+                else if (labelled)
                   SearchButton(onPressed: onOpenPalette)
                 else
                   ToolbarIconButton(

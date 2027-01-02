@@ -113,7 +113,7 @@ class SideNavigation extends StatelessWidget {
               ),
               Flexible(
                 child: sections.isEmpty
-                    ? _NavStatus(wide: wide, error: loadError, onRetry: onRetry)
+                    ? NavStatus(wide: wide, error: loadError, onRetry: onRetry)
                     : ListView(
                         shrinkWrap: true,
                         padding: const EdgeInsets.symmetric(
@@ -457,8 +457,8 @@ class _GroupLine extends StatelessWidget {
 
 /// The panel without sections: the menu loads (empty), or it could not be
 /// loaded (the message and «Повторити»).
-class _NavStatus extends StatelessWidget {
-  const _NavStatus({required this.wide, this.error, this.onRetry});
+class NavStatus extends StatelessWidget {
+  const NavStatus({super.key, this.wide = true, this.error, this.onRetry});
 
   final bool wide;
   final Object? error;

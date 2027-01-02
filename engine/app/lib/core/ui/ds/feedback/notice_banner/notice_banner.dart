@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../diagnostics/client_diagnostics.dart';
 import '../../icons/ds_icons.dart';
+import '../../page/page_style.dart';
 import '../../semantics_id.dart';
+import '../../tokens/ds_ground.dart';
 import '../../tokens/ds_text.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
@@ -199,16 +201,22 @@ class NoticeBanner extends StatelessWidget {
           ),
         ),
     ];
-    return Material(
+    // On the colour of a page a strip is a tile, as everything there.
+    final floats =
+        strip &&
+        !DsShape.of(context).outlined &&
+        Theme.of(context).extension<DsGround>() != null;
+    final flush = (strip && !floats) || bar;
+    final banner = Material(
       color: bg,
-      shape: strip || bar
+      shape: flush
           ? const RoundedRectangleBorder()
           : RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(
                 DsShape.of(context).radiusControl,
               ),
             ),
-      clipBehavior: strip || bar ? Clip.none : Clip.antiAlias,
+      clipBehavior: flush ? Clip.none : Clip.antiAlias,
       child: Padding(
         padding: bar
             ? DsNotice.barPadding
@@ -248,6 +256,17 @@ class NoticeBanner extends StatelessWidget {
         ),
       ),
     );
+    return floats
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(
+              DsPage.gutter,
+              0,
+              DsPage.gutter,
+              DsSpace.md,
+            ),
+            child: banner,
+          )
+        : banner;
   }
 }
 

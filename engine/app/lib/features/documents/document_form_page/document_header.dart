@@ -92,11 +92,22 @@ extension _DocumentHeader on _DocumentFormPageState {
     // A low window keeps its height for the fields and the rows.
     final low = CompactWindow.lowOf(context);
     final header = Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: DsSpace.xl,
-        vertical: low ? DsSpace.xs : DsSpace.lg,
+      padding: EdgeInsets.fromLTRB(
+        DsPage.gutter,
+        low ? 0 : DsSpace.xs,
+        DsPage.gutter,
+        low ? DsSpace.sm : DsSpace.lg,
       ),
-      child: _header(e, readOnly: readOnly, accounts, subcontoKinds),
+      child: DsCard(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: DsSpace.xl,
+            vertical: low ? DsSpace.sm : DsSpace.lg,
+          ),
+          child: _header(e, readOnly: readOnly, accounts, subcontoKinds),
+        ),
+      ),
     );
     return TableAreaKeys(
       onInsert: _insertRow(e, readOnly: readOnly),
@@ -136,15 +147,15 @@ extension _DocumentHeader on _DocumentFormPageState {
         rest: tables == null
             ? null
             : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DsSpace.xl),
+                padding: const EdgeInsets.symmetric(horizontal: DsPage.gutter),
                 child: _inTableSize(tables),
               ),
         footer: Padding(
           // In a low window the divider under it gives the space below.
           padding: EdgeInsets.fromLTRB(
-            DsSpace.xl,
+            DsPage.gutter,
             low ? DsSpace.xxs : DsSpace.md,
-            DsSpace.xl,
+            DsPage.gutter,
             low ? 0 : DsSpace.md,
           ),
           child: _footer(e, readOnly: readOnly),

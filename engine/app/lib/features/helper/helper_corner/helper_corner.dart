@@ -211,13 +211,22 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     });
   }
 
+  /// Whether the button stands at the start of the page: on a phone, where the
+  /// sums of the lists are at its end.
+  bool get _atStart => CompactWindow.of(context);
+
   /// The controls of the page that a [button] of the helper would hide with its
   /// middle at [middle]. One wide enough to be seen and pressed beside it does
   /// not count.
-  static List<Rect> _buttons(RenderPageBelow page, Size button, double middle) {
+  List<Rect> _buttons(RenderPageBelow page, Size button, double middle) {
     const looks = 4;
     final own = Rect.fromCenter(
-      center: Offset(page.size.width - _margin - button.width / 2, middle),
+      center: Offset(
+        _atStart
+            ? _margin + button.width / 2
+            : page.size.width - _margin - button.width / 2,
+        middle,
+      ),
       width: button.width,
       height: button.height,
     ).deflate(1);
@@ -239,7 +248,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
 
   /// The nearest middle to [home] with no button under it; `null` if
   /// the whole edge has them.
-  static double? _free(RenderPageBelow page, Size button, double home) {
+  double? _free(RenderPageBelow page, Size button, double home) {
     const steps = 12;
     final height = page.size.height;
     double? towards({required bool up}) {
@@ -469,7 +478,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
           top: low ? null : middle + half + DsSpace.md,
           bottom: low ? page.height - middle + half + DsSpace.md : null,
           child: Align(
-            alignment: low ? Alignment.bottomRight : Alignment.topRight,
+            alignment: Alignment(_atStart ? -1 : 1, low ? 1 : -1),
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -504,7 +513,8 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
         AnimatedPositioned(
           duration: motion,
           curve: DsMotion.standard,
-          right: _margin,
+          left: _atStart ? _margin : null,
+          right: _atStart ? null : _margin,
           top: middle - half,
           height: HelperCorner.height,
           child: _launcher(

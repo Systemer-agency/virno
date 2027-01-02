@@ -9,12 +9,14 @@ import '../../core/diagnostics/ui_events.dart';
 import '../../core/format/period.dart';
 import '../../core/json.dart';
 import '../../core/models/sections.dart';
+import '../../core/models/target.dart';
 import '../../core/modules/active_modules.dart';
 import '../../core/providers.dart';
 import '../../core/session.dart';
 import '../../core/ui/ds/ds.dart';
 import '../../core/ui/actions/page_back_keys/page_back_keys.dart';
 import '../../core/ui/actions/push_page.dart';
+import '../../core/ui/app_dialog/app_dialog.dart';
 import '../../core/ui/error_view/error_view.dart';
 import '../../core/ui/page_frame/compact_window.dart';
 import '../../core/ui_prefs.dart';
@@ -23,9 +25,13 @@ import '../../features/bases/bases_api.dart';
 import '../../features/help/help_link.dart';
 import '../../features/help/help_source.dart';
 import '../../features/sections/menu_layout.dart';
+import '../../features/sections/section_page/create_sheet/create_sheet.dart';
 import '../../features/sections/sections_provider.dart';
 import 'client_update_banner/client_update_banner.dart';
 import 'demo_fill_banner/demo_fill_banner.dart';
+import 'phone_bar/phone_bar.dart';
+import 'phone_create.dart';
+import 'section_tiles/section_tiles.dart';
 import 'side_navigation/side_navigation.dart';
 import 'command_palette/command_palette.dart';
 import 'no_roles_banner/no_roles_banner.dart';
@@ -207,6 +213,35 @@ class _AppShellState extends ConsumerState<AppShell> {
     final same = here?.uri.toString() == target;
     drawer!.close(navigates: !same);
     if (!same) Router.neglect(context, () => context.go(target));
+  }
+
+  /// Whether the page of sections covers the page of a phone.
+  bool get _sectionsOpen => _drawer.currentState?.isOpen ?? false;
+
+  /// An entry of the phone bar: [location] under the sections, when they are open.
+  void _goPhone(String location) {
+    final same = _uri.toString() == location;
+    _drawer.currentState?.close(navigates: !same);
+    if (same) return;
+    UiEvents.instance.command('shell:phone-bar');
+    Router.neglect(context, () => context.go(location));
+  }
+
+  /// «+» of the phone bar: the documents of the open section, those of every day
+  /// elsewhere.
+  Future<void> _createOnPhone(List<WorkspaceAction> actions) async {
+    _drawer.currentState?.close();
+    final choice = await showAppDialog<CreateSheetChoice>(
+      context,
+      builder: (_) => CreateSheet(actions: actions, allTypes: false),
+    );
+    if (choice
+        case CreateSheetAction(
+          action: WorkspaceAction(target: NewDocumentTarget(:final type)),
+        )
+        when mounted) {
+      await pushPage<void>(context, AppRoutes.newDocument(type));
+    }
   }
 
   /// Section highlighted by the last build.
@@ -482,6 +517,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     // A phone: the side menu is the drawer of «☰».
     final compact = CompactWindow.of(context);
     final drawer = compact && !bare;
+    // Held upright it has a bar under the page, unless the keyboard is there.
+    final size = MediaQuery.sizeOf(context);
+    final bar =
+        drawer &&
+        size.height >= DsBreakpoint.compactHeight &&
+        MediaQuery.viewInsetsOf(context).bottom == 0;
     final collapsed = ref.watch(
       interfacePrefsProvider.select((p) => p.navCollapsed),
     );
@@ -501,6 +542,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final open = sections.where((s) => s.code == code).firstOrNull;
     final kind = open == null ? DsSectionKind.desk : sectionKind(open);
     final modules = ShellContributions.of(ref.watch(activeModulesProvider));
+    final creates = bar
+        ? phoneCreateActions(open, visible)
+        : const <WorkspaceAction>[];
     // The window is measured inside the area of the docks: a dock beside the page
     // leaves the shell less room.
     final body = Builder(
@@ -528,7 +572,10 @@ class _AppShellState extends ConsumerState<AppShell> {
             TopBar(
               onOpenPalette: () => unawaited(_openPalette()),
               onHelp: _openHelp,
-              onOpenMenu: drawer ? () => _drawer.currentState?.open() : null,
+              onOpenMenu: drawer && !bar
+                  ? () => _drawer.currentState?.open()
+                  : null,
+              searches: !bar,
             ),
             Expanded(
               key: const ValueKey('shell-page'),
@@ -597,15 +644,55 @@ class _AppShellState extends ConsumerState<AppShell> {
         );
         // Built at every width, so the page keeps its place in the tree when
         // the window is resized.
-        return ShellDrawer(
+        final pages = ShellDrawer(
           key: _drawer,
-          width: SideNavigation.wideWidth,
-          drawer: drawer
+          width: bar ? size.width : SideNavigation.wideWidth,
+          drawer: bar
+              ? SectionTiles(
+                  sections: sections,
+                  selected: code,
+                  onSelect: _goSection,
+                  loadError: ref.watch(sectionsProvider).error,
+                  onRetry: () => ref.invalidate(sectionsProvider),
+                )
+              : drawer
               ? nav(wide: true)
               : beside && !roomy
               ? nav(wide: true, onFold: () => _drawer.currentState?.close())
               : null,
+          onChanged: bar ? () => setState(() {}) : null,
           child: row,
+        );
+        return Column(
+          children: [
+            Expanded(key: const ValueKey('shell-pages'), child: pages),
+            if (bar)
+              DsSectionScope(
+                section: _sectionsOpen ? DsSectionKind.desk : kind,
+                child: PhoneBar(
+                  place: _sectionsOpen
+                      ? PhonePlace.sections
+                      : switch (_uri.pathSegments) {
+                          [] => PhonePlace.desk,
+                          ['documents'] => PhonePlace.journal,
+                          ['section', _] => PhonePlace.sections,
+                          _ => null,
+                        },
+                  onDesk: () => _goPhone(AppRoutes.dashboard),
+                  onSections: () => _sectionsOpen
+                      ? _drawer.currentState?.close()
+                      : _drawer.currentState?.open(),
+                  onJournal: () => _goPhone(AppRoutes.documents),
+                  onSearch: () {
+                    _drawer.currentState?.close();
+                    unawaited(_openPalette());
+                  },
+                  onCreate: creates.isEmpty
+                      ? null
+                      : () => unawaited(_createOnPhone(creates)),
+                ),
+              ),
+          ],
         );
       },
     );

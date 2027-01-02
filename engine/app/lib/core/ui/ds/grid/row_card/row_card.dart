@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../input_mode/finger_long_press/finger_long_press.dart';
 import '../../buttons/toolbar_icon_button/toolbar_icon_button.dart';
+import '../../icons/glass_icon/glass_icon.dart';
 import '../../semantics_id.dart';
 import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_text.dart';
@@ -63,6 +64,7 @@ class RowCard extends StatelessWidget {
     required this.spec,
     required this.valueOf,
     this.number,
+    this.picture,
     this.status,
     this.position = 0,
     this.selected = false,
@@ -88,6 +90,13 @@ class RowCard extends StatelessWidget {
 
   /// The row number shown on the left (from 1); `null` shows none.
   final int? number;
+
+  /// The picture of what the row is, at the start of the card (the section a
+  /// document belongs to). Its text says the same.
+  final GlassIconData? picture;
+
+  /// The side of [picture].
+  static const double pictureSize = 34;
 
   /// The row state (the icon of a state column, an error or warning mark:
   /// `GridCellMarks.rowStatus`), drawn before the title at the size of a small
@@ -273,6 +282,11 @@ class RowCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: style.rowNumberText,
             ),
+          ),
+        if (picture case final picture?)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: DsSpace.lg),
+            child: GlassIcon(picture, size: pictureSize),
           ),
         Expanded(
           child: Column(

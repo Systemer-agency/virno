@@ -396,6 +396,8 @@ abstract final class AppTheme {
     );
     final colors = own.copyWith(
       page: look.band,
+      // The green check mark turns white on the green page of «Закриття».
+      check: look.band == own.check ? white : null,
       iconLight: shape.outlined ? null : white,
     );
     final ground = sheet.copyWith(
