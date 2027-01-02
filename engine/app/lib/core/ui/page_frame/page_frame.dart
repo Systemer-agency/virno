@@ -14,7 +14,6 @@ import '../ds/ds.dart';
 import '../input_mode/finger_long_press/finger_long_press.dart';
 import '../input_mode/menu_click/menu_click.dart';
 import '../overflow_text/overflow_text.dart';
-import 'compact_window.dart';
 
 export 'compact_window.dart';
 
@@ -83,6 +82,7 @@ class PageFrame extends StatelessWidget {
     this.busy,
     this.padded = false,
     this.enters = true,
+    this.status,
   });
 
   /// The page name, as it is copied: without the mark of [dirty].
@@ -119,6 +119,11 @@ class PageFrame extends StatelessWidget {
   final FutureOr<void> Function()? onBack;
 
   final List<Widget> actions;
+
+  /// The state of what the page shows («Проведено»): before the [actions], and in
+  /// a low window ([DsBreakpoint.isLowWindow]) beside the [subtitle], where it
+  /// takes no room from the title.
+  final Widget? status;
   final Widget child;
 
   /// The Tab order of a form: [leading] («←»), then the fields of [child] top
@@ -191,12 +196,16 @@ class PageFrame extends StatelessWidget {
   static const titleMinWidth = 240.0;
 
   /// The title: the largest in a wide window, smaller in a [narrow] one and on a
-  /// [phone].
+  /// [phone], the smallest in a low one.
   static TextStyle _titleStyle(
     BuildContext context, {
     required bool narrow,
     required bool phone,
-  }) => narrow || phone ? DsText.headline(context) : DsText.page(context);
+  }) => DsBreakpoint.isLowWindow(MediaQuery.sizeOf(context))
+      ? DsText.headlineLow(context)
+      : narrow || phone
+      ? DsText.headline(context)
+      : DsText.page(context);
 
   /// The width the title needs beside the actions: [titleMinWidth], or less in
   /// the window of a phone ([phone]) for a shorter title and subtitle, so
@@ -243,6 +252,7 @@ class PageFrame extends StatelessWidget {
     final window = MediaQuery.sizeOf(context);
     final narrow = window.width < narrowWidth;
     final phone = DsBreakpoint.isCompactWindow(window);
+    final low = DsBreakpoint.isLowWindow(window);
     final back = onBack;
     final target = back == null && leading == null
         ? PageBack.targetOf(context)
@@ -273,8 +283,10 @@ class PageFrame extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          constraints: const BoxConstraints(minHeight: DsPage.titleBarHeight),
-          padding: DsPage.titleBarPadding,
+          constraints: BoxConstraints(
+            minHeight: low ? DsPage.titleBarHeightLow : DsPage.titleBarHeight,
+          ),
+          padding: low ? DsPage.titleBarPaddingLow : DsPage.titleBarPadding,
           child: _TitleBar(
             minTitle: _minTitle(
               context,
@@ -300,6 +312,7 @@ class PageFrame extends StatelessWidget {
                       subtitle: subtitle,
                       subtitleCopyLabel: subtitleCopyLabel,
                       copySubtitle: copySubtitle,
+                      status: low ? status : null,
                       narrow: narrow,
                       phone: phone,
                     ),
@@ -309,8 +322,14 @@ class PageFrame extends StatelessWidget {
               _ownNodes(
                 ActionFold(
                   child: ActionBar(
-                    compact: CompactWindow.lowOf(context),
-                    children: actions,
+                    compact: low,
+                    children: [
+                      if (!low && status != null) ...[
+                        status!,
+                        const SizedBox(width: DsSpace.md),
+                      ],
+                      ...actions,
+                    ],
                   ),
                 ),
               ),

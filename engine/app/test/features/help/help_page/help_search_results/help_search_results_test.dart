@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/rpc/rpc_exception.dart';
 import 'package:oblik/features/help/help_book.dart' show bookQueryMax;
@@ -137,6 +138,8 @@ void main() {
       tester,
       rpc,
       location: '/help/book/vat',
+      // Room for all eight of them.
+      window: const Size(1600, 1200),
       help: _pages(),
     );
     final help = app.harness(HelpPageHarness.kind);

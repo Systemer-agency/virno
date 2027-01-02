@@ -41,8 +41,6 @@
 | navForeground / navBackground | 4,50 | 15,76 | 14,63 | 16,76 | 21,00 |
 | navBrand / navBackground | 4,50 | 15,76 | 14,63 | 18,33 | 21,00 |
 | navMuted / navBackground | 4,50 | 7,21 | 6,02 | 10,03 | 15,01 |
-| navForeground / navField (місяць, пошук) | 4,50 | 14,85 | 16,69 | 10,93 | 13,60 |
-| navMuted / navField (пошук) | 4,50 | 6,79 | 6,87 | 6,54 | 9,72 |
 | navForeground / topBar | 4,50 | 15,76 | 14,63 | 16,76 | 21,00 |
 | navMuted / topBar | 4,50 | 7,21 | 6,02 | 10,03 | 15,01 |
 | navSelectedForeground / navSelectedBackground (вибраний розділ) | 4,50 | 12,95 | 16,69 | 12,55 | 21,00 |

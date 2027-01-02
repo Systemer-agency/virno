@@ -78,7 +78,6 @@ abstract final class EveningTheme {
     navMuted: _muted,
     navSelectedForeground: _snow,
     navSelectedBackground: Color(0xFF243029),
-    navField: _inkLight,
     navBrand: _white,
     navCheck: _done,
     navIconLight: Color(0xFF3F7A55),

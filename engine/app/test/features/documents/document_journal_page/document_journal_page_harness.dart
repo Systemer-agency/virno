@@ -126,9 +126,14 @@ class DocumentJournalHarness extends Harness {
     const Key('journal-date-mode'),
   ).widgetAs<AppSegmented<JournalDateMode>>().selected;
 
-  /// Clicks the date mode [mode].
-  Future<void> chooseDateMode(JournalDateMode mode) =>
-      dateModeSegment(mode).tap();
+  /// Clicks the date mode [mode]; where the line of the filters has no room for
+  /// the switch, «Ще фільтри» is opened first.
+  Future<void> chooseDateMode(JournalDateMode mode) async {
+    if (!dateModeSegment(mode).exists) {
+      await button(JournalFilterBar.moreKey).tap();
+    }
+    await dateModeSegment(mode).tap();
+  }
 
   // ---- the list ---------------------------------------------------------
 

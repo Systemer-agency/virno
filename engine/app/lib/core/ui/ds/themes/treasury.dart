@@ -78,7 +78,6 @@ abstract final class TreasuryTheme {
     navMuted: _muted,
     navSelectedForeground: _ink,
     navSelectedBackground: _white,
-    navField: _white,
     navBrand: _ink,
     navCheck: _done,
     navIconLight: Color(0xFFA9DB8C),

@@ -1,6 +1,7 @@
 // The frame of «Опис API»: the contents, the search, the keys between the
 // panes, «Назад», the identifiers and the window sizes.
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/core/rpc/rpc_client.dart';
@@ -10,6 +11,9 @@ import 'package:oblik/core/ui/fields/field_editor/field_editor.dart'
 import '../../../harness_core/harness.dart';
 import '../api_docs_fixtures.dart';
 import 'api_docs_frame_harness.dart';
+
+/// As wide as [WindowSize.phone] and higher, so that more cards are in sight.
+final _tallPhone = Size(WindowSize.phone.width, 1200);
 
 void main() {
   testWidgets('the contents list the overview, the model, the recipes, '
@@ -319,18 +323,18 @@ void main() {
       final app = await pumpApiDocs(tester, location: '/api-docs/module/vat');
       await resizeWindow(tester, size);
       final frame = app.harness(ApiDocsFrameHarness.kind);
-      // The frame takes all the space the shell leaves, up to the right and
-      // bottom edges of the window.
-      expect(frame.rect.right, size.width);
-      expect(frame.rect.bottom, size.height);
+      final sheet = app.shell.pageRect;
+      // The frame takes the whole sheet of the page.
+      expect(frame.rect.right, sheet.right);
+      expect(frame.rect.bottom, sheet.bottom);
       // The contents: a share of the width within its limits.
       final nav = frame.nav.rect;
-      expect(nav.width, inInclusiveRange(240, 380));
+      expect(nav.width, inInclusiveRange(240, 420));
       // The table of the page fills the rest, down to the bottom.
       final methods = frame.grid('apiDocs.methods').rect;
       // The list lies on its sheet at the margins of the page.
-      expect(methods.right, size.width - DsPage.gutter);
-      expect(methods.bottom, size.height - DsPage.gutter);
+      expect(methods.right, sheet.right - DsPage.gutter);
+      expect(methods.bottom, sheet.bottom - DsPage.gutter);
       expect(methods.left, greaterThan(nav.right));
       expect(tester.takeException(), isNull);
     });
@@ -339,7 +343,7 @@ void main() {
   testWidgets('on a phone the page takes the width; «Зміст» shows the '
       'contents instead, an entry opens its page', (tester) async {
     final app = await pumpApiDocs(tester, location: '/api-docs/module/vat');
-    await resizeWindow(tester, WindowSize.phone);
+    await resizeWindow(tester, _tallPhone);
     var frame = app.harness(ApiDocsFrameHarness.kind);
     expect(frame.nav, isNotShown);
     final methods = frame.grid('apiDocs.methods').rect;
@@ -372,7 +376,7 @@ void main() {
       'the first line, its code and what it does under it, within the '
       'width', (tester) async {
     final app = await pumpApiDocs(tester, location: '/api-docs/module/vat');
-    await resizeWindow(tester, WindowSize.phone);
+    await resizeWindow(tester, _tallPhone);
     final frame = app.harness(ApiDocsFrameHarness.kind);
     await frame.contentsButton.touch();
     expect(frame.nav.showsCards, isTrue);

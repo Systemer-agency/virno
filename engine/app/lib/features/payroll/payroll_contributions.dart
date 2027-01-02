@@ -12,6 +12,8 @@ import 'payroll_setup/payroll_setup.dart';
 /// What the client module `payroll` of `payroll/` adds to the slots of the
 /// generic screens (`payroll_module.dart`).
 final payrollContributions = <Contribution>[
+  for (final type in const [salaryPaymentDoc, 'payroll.salary_advance'])
+    documentPicture.on(type, GlassIcons.docPayout),
   // Adds the «Зарплата» tab to the balances of «Нове підприємство».
   for (final part in payrollSetupParts) setupPart.add(part),
   // «Реєстр для банку…» of a payment through the bank.

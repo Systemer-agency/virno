@@ -48,7 +48,7 @@ void main() {
     expect(nav.width, SideNavigation.railWidth);
     expect(nav.entryOf('sales'), hidesText('Продаж'));
     expect(nav.tooltipOf('sales'), startsWith('Продаж'));
-    expect(shell.tipOf(shell.foldMenuButton), 'Розгорнути меню');
+    expect(shell.foldMenuButton.tooltip, 'Розгорнути меню');
     expect(shell.drawer.isOpen, isFalse);
     expect(_saved(rpc), [true]);
 
@@ -80,7 +80,7 @@ void main() {
       expect(shell.drawer.panel.rect.width, SideNavigation.wideWidth);
       // «Згорнути меню» of the slid-out menu puts it away.
       await shell.navDrawer
-          .byKey(WidgetHarness.kind, const Key('nav-fold'))
+          .byKey(ButtonHarness.kind, const Key('nav-fold'))
           .tap();
       expect(shell.drawer.isOpen, isFalse);
       expect(_saved(rpc), isEmpty);
@@ -123,7 +123,7 @@ void main() {
       );
       final shell = app.shell;
       final exit = shell.logoutButton;
-      expect(shell.tipOf(exit), startsWith('Вийти: '));
+      expect(exit.tooltip, startsWith('Вийти: '));
       expect(exit.rect.top, greaterThan(shell.foldMenuButton.rect.top));
       expect(
         exit.rect.bottom,

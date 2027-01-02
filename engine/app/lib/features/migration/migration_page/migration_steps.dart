@@ -883,7 +883,7 @@ class _SidePanes extends StatelessWidget {
         children: [
           Expanded(flex: firstFlex, child: first),
           SizedBox(
-            width: phone ? null : DsPage.gutter,
+            width: phone ? null : DsPage.blockGap,
             height: phone ? DsSpace.md : null,
           ),
           Expanded(flex: secondFlex, child: second),

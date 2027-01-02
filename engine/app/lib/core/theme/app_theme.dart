@@ -361,14 +361,27 @@ abstract final class AppTheme {
     final sections = sheet.extension<DsSections>();
     final own = sheet.extension<DsColors>();
     if (sections == null || own == null) return sheet;
-    return (_grounds[sheet] ??= {})[section] ??= _ground(
-      sheet,
+    final known = _knownSheet(sheet);
+    return (_grounds[known] ??= {})[section] ??= _ground(
+      known,
       sections.of(section),
       own,
     );
   }
 
   static final _grounds = Expando<Map<DsSectionKind, ThemeData>>();
+
+  /// [sheet], or the one a ground was made for before if they are equal.
+  /// `Theme.of` gives a localized copy of the theme and remembers only the last
+  /// few copies; with another ground the page would be built anew whenever the
+  /// shell around it is.
+  static ThemeData _knownSheet(ThemeData sheet) {
+    final last = _lastSheet;
+    if (last != null && (identical(last, sheet) || last == sheet)) return last;
+    return _lastSheet = sheet;
+  }
+
+  static ThemeData? _lastSheet;
 
   static ThemeData _ground(ThemeData sheet, DsSection look, DsColors own) {
     final shape = DsShape.ofTheme(sheet);

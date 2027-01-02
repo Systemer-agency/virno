@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oblik/core/config/server_config.dart';
 import 'package:oblik/core/json.dart';
@@ -13,6 +14,7 @@ import 'package:oblik/features/helper/helper_corner/helper_corner.dart';
 import 'package:oblik/features/helper/helper_hints.dart';
 import 'package:oblik/features/support_desk/desk_panel.dart';
 
+import '../../../core/ui/page_frame/keep_clear_harness.dart';
 import '../../../harness_core/harness.dart';
 import '../../../support/fixtures.dart';
 import '../../../support/fixtures_auth.dart';
@@ -149,20 +151,33 @@ void main() {
     expect(corner.character.center.dy, closeTo(aside + 200, 1));
   }, variant: _desktop);
 
-  testWidgets('in a low window it is lower, and the total of a document stays '
-      'in sight', (tester) async {
-    final (app, corner) = await open(
-      tester,
-      location: '/documents/$invoiceId',
-      window: const Size(1280, 700),
-      prepare: (s) => s.rpc.onValue('doc.get', invoiceJson(status: 'DRAFT')),
-    );
-    final total = app.documentForm.totalBox('total').rect;
-    expect(corner.character.size.height, HelperCorner.lowHeight);
-    expect(corner.character.rect.overlaps(total), isFalse);
-    // Put on the figure, it steps aside.
-    await corner.dragCharacter(total.center.dy - corner.character.center.dy);
-    expect(corner.character.rect.overlaps(total), isFalse);
+  for (final window in const [Size(1280, 700), Size(1366, 768)]) {
+    testWidgets('in a low window (${window.width.toInt()}×'
+        '${window.height.toInt()}) it is the face alone, and no part of the '
+        'totals of a document is under it', (tester) async {
+      final (app, corner) = await open(
+        tester,
+        location: '/documents/$invoiceId',
+        window: window,
+        prepare: (s) => s.rpc.onValue('doc.get', invoiceJson(status: 'DRAFT')),
+      );
+      final totals = app.documentForm.first(KeepClearHarness.kind).rect;
+      expect(corner.character.size, const Size.square(HelperCorner.lowHeight));
+      expect(corner.character.texts, isEmpty);
+      expect(corner.character.rect.overlaps(totals), isFalse);
+      // Put on the edge of the figures, where it would hide a small part of a
+      // wide box, it steps aside too.
+      await corner.dragCharacter(totals.center.dy - corner.character.center.dy);
+      expect(corner.character.rect.overlaps(totals), isFalse);
+    }, variant: _desktop);
+  }
+
+  testWidgets('a phone held sideways has no room for it: its button is on the '
+      'bar', (tester) async {
+    final (app, corner) = await open(tester, window: const Size(844, 390));
+    expect(corner.isThere, isFalse);
+    await app.screen.button(const Key('top-bar-helper')).tap();
+    expect(app.shell.docks.shownDock, 'helper');
   }, variant: _desktop);
 
   testWidgets('its menu hides it, and the panel brings it back', (

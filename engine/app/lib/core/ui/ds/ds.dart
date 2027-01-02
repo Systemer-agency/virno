@@ -15,6 +15,7 @@ export 'brand/brand_panel/brand_panel.dart';
 export 'brand/brand_wordmark/brand_wordmark.dart';
 export 'buttons/action_bar/action_bar.dart';
 export 'buttons/arrow_menu/arrow_menu.dart';
+export 'buttons/bar_button/bar_button.dart';
 export 'buttons/busy_button/busy_button.dart';
 export 'buttons/button_style.dart' hide dsButton;
 export 'buttons/create_button/create_button.dart';

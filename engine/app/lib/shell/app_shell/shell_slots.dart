@@ -212,10 +212,11 @@ final class TopBarAction {
 
   /// Whether the dock has a button of its own on the page now
   /// (`shell.corner`); `null` if it never has.
-  final bool Function(WidgetRef ref)? onPage;
+  final bool Function(BuildContext context, WidgetRef ref)? onPage;
 
   /// The bar then keeps only the button over the dialogs.
-  bool hasOwnButton(WidgetRef ref) => onPage?.call(ref) ?? false;
+  bool hasOwnButton(BuildContext context, WidgetRef ref) =>
+      onPage?.call(context, ref) ?? false;
 
   /// Unique among actions: `[a-z][a-z0-9_]*`. The button's key is
   /// `top-bar-<id>`; the key of the `⋮` item on a phone is

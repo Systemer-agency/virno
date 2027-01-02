@@ -42,6 +42,7 @@ export '../shell/app_shell/phone_bar/phone_bar_harness.dart';
 export '../shell/app_shell/section_tiles/section_tiles_harness.dart';
 export '../shell/app_shell/shell_dock_area/shell_dock_area_harness.dart';
 export '../shell/app_shell/shell_drawer/shell_drawer_harness.dart';
+export '../shell/app_shell/side_navigation/side_navigation_harness.dart';
 export '../shell/app_shell/top_bar/about_dialog/about_dialog_harness.dart';
 export '../shell/app_shell/top_bar/top_bar_harness.dart';
 export '../shell/app_shell/top_bar/update_mark/update_mark_harness.dart';

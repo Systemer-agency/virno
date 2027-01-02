@@ -270,7 +270,10 @@ void main() {
     await help.findByKey();
     final bar = help.findBar;
     expect(bar.exists, isTrue);
-    expect(bar.rect.width, greaterThan(WindowSize.phone.width - 40));
+    expect(
+      bar.rect.width,
+      greaterThanOrEqualTo(WindowSize.phone.width - 2 * DsPage.gutter),
+    );
     await bar.type('накладна');
     expect(bar.counter, '1 з 3');
   });

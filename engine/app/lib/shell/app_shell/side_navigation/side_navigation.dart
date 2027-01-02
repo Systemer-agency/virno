@@ -222,7 +222,6 @@ String _tipOf(SectionInfo section, SingleActivator? key) => [
 Widget _named(String message, {required bool wide, required Widget child}) =>
     Tooltip(
       message: message,
-      waitDuration: wide ? null : Duration.zero,
       positionDelegate: wide
           ? null
           : (at) => Offset(
@@ -372,66 +371,63 @@ class _FootEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = DsColors.of(context);
-    final radius = BorderRadius.circular(_markRadius);
     final sign = Icon(icon, size: _footIcon, color: colors.navForeground);
-    final entry = Material(
-      type: MaterialType.transparency,
-      borderRadius: radius,
-      clipBehavior: Clip.antiAlias,
-      child: NavInk(
-        inkKey: Key(id),
-        borderRadius: radius,
-        onTap: onTap,
-        child: SizedBox(
-          height: height,
-          child: switch (label) {
-            null => Center(child: sign),
-            final label => Row(
-              children: [
-                const SizedBox(width: _NavItem.padding),
-                SizedBox(
-                  width: _NavItem.picture,
-                  child: Center(child: sign),
-                ),
-                const SizedBox(width: _NavItem.gap),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DsText.body(context).copyWith(
-                      color: colors.navMuted,
-                      fontWeight: DsFontWeight.strong,
-                    ),
-                  ),
-                ),
-              ],
+    final entry = BarButton(
+      key: Key(id),
+      onPressed: () {
+        if (InputModeScope.heldLong(context)) return;
+        onTap();
+      },
+      height: height,
+      radius: _markRadius,
+      ink: colors.navForeground,
+      child: switch (label) {
+        null => sign,
+        final label => Row(
+          children: [
+            const SizedBox(width: _NavItem.padding),
+            SizedBox(
+              width: _NavItem.picture,
+              child: Center(child: sign),
             ),
-          },
+            const SizedBox(width: _NavItem.gap),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DsText.body(context).copyWith(
+                  color: colors.navMuted,
+                  fontWeight: DsFontWeight.strong,
+                ),
+              ),
+            ),
+          ],
         ),
-      ),
+      },
     );
-    return withSemanticsId('action:$id', switch (tooltip) {
+    return switch (tooltip) {
       null => entry,
       final tooltip => _named(tooltip, wide: wide, child: entry),
-    });
+    };
   }
 }
 
 /// The part of the menu a section belongs to: the start, the daily work, the
 /// taxes and reports, the service part. A line parts one from another.
-int _groupOf(SectionInfo s) => switch (s.accent) {
-  _ when s.code == SideNavigation.homeCode => 0,
-  AccountingArea.general ||
-  AccountingArea.money ||
-  AccountingArea.sales ||
-  AccountingArea.purchases ||
-  AccountingArea.stock ||
-  AccountingArea.people => 1,
-  AccountingArea.taxes || AccountingArea.reporting => 2,
-  AccountingArea.service => 3,
-  null => 1,
-};
+int _groupOf(SectionInfo s) => s.code == SideNavigation.homeCode
+    ? 0
+    : switch (s.accent) {
+        AccountingArea.general ||
+        AccountingArea.money ||
+        AccountingArea.sales ||
+        AccountingArea.purchases ||
+        AccountingArea.stock ||
+        AccountingArea.people ||
+        null => 1,
+        AccountingArea.taxes || AccountingArea.reporting => 2,
+        AccountingArea.service => 3,
+      };
 
 /// The line over a part of the menu.
 class _GroupLine extends StatelessWidget {
@@ -480,10 +476,6 @@ class NavStatus extends StatelessWidget {
               onPressed: onRetry,
               icon: const Icon(DsIcons.refresh),
               label: const Text('Повторити'),
-              style: TextButton.styleFrom(
-                foregroundColor: colors.navForeground,
-                iconColor: colors.navForeground,
-              ),
             )
           : ToolbarIconButton(
               key: const Key('sections-retry'),

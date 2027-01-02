@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../semantics_id.dart';
 import '../../tokens/ds_density.dart';
+import '../../tokens/ds_shape.dart';
 import '../../tokens/ds_tokens.dart';
 import '../grid_style.dart';
 
@@ -113,12 +114,6 @@ class SimpleTable extends StatelessWidget {
       },
       // Like the dense grids: a line under the header, stripes between rows.
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      border: TableBorder(
-        top: style.divider,
-        bottom: style.divider,
-        left: style.divider,
-        right: style.divider,
-      ),
       children: [
         if (header)
           TableRow(
@@ -142,7 +137,19 @@ class SimpleTable extends StatelessWidget {
           ),
       ],
     );
-    return withSemanticsId(grid == null ? null : 'grid:$grid', table);
+    // A small sheet with the corners of a field.
+    final corners = BorderRadius.circular(DsShape.of(context).radiusControl);
+    return withSemanticsId(
+      grid == null ? null : 'grid:$grid',
+      DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: corners,
+          border: Border.fromBorderSide(style.divider),
+        ),
+        child: ClipRRect(borderRadius: corners, child: table),
+      ),
+    );
   }
 }
 

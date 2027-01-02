@@ -86,9 +86,9 @@ abstract final class AvatarShapes {
   static final sleeveEdges = _path(
     'M-16.5 9 C-19 28 -23 50 -27 80 M16.5 9 C19 28 24 48 29 80',
   );
-  static final cuff = RRect.fromRectAndRadius(
-    const Rect.fromLTWH(-15.5, 1.5, 31, 12),
-    const Radius.circular(4),
+  static final cuff = _path(
+    'M-11.5 1.5 L11.5 1.5 Q15.5 1.5 15.5 5.5 L15.5 9.5 Q15.5 13.5 11.5 13.5 '
+    'L-11.5 13.5 Q-15.5 13.5 -15.5 9.5 L-15.5 5.5 Q-15.5 1.5 -11.5 1.5 Z',
   );
   static final palm = _path(
     'M-10 9 L-10.5 -4 C-13 -12 -16.4 -20 -16.4 -30 C-16.4 -38 -9 -41 0 -41 '

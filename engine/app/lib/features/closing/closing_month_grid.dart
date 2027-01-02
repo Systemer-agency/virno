@@ -64,7 +64,7 @@ class ClosingMonthGrid extends StatelessWidget {
   /// The narrowest small tile and the narrowest cell of the full grid, so that
   /// «Листопад» and «Закритий» are not cut in the full one.
   static const double _stripCell = 70;
-  static const double _cell = 124;
+  static const double _cell = 136;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(

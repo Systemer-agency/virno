@@ -34,7 +34,11 @@ class VersionHistoryTableHarness extends Harness {
 
   /// A click on the first version with a cell [text] (the author, the
   /// changes).
-  Future<void> selectVersion(String text) => table.rowWithText(text).select();
+  Future<void> selectVersion(String text) async {
+    final version = table.rowWithText(text);
+    await version.ensureVisible();
+    await version.select();
+  }
 
   /// «Порівняти з поточною»: the compare dialog on the screen.
   Future<void> compareWithCurrent() => compareCurrentButton.tap();

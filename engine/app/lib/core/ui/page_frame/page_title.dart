@@ -23,6 +23,7 @@ class _PageTitle extends StatelessWidget {
     required this.subtitle,
     required this.subtitleCopyLabel,
     required this.copySubtitle,
+    required this.status,
     required this.narrow,
     required this.phone,
   });
@@ -32,6 +33,9 @@ class _PageTitle extends StatelessWidget {
   final String? subtitle;
   final String? subtitleCopyLabel;
   final bool copySubtitle;
+
+  /// Beside the subtitle.
+  final Widget? status;
   final bool narrow;
   final bool phone;
 
@@ -83,12 +87,20 @@ class _PageTitle extends StatelessWidget {
               ),
             )
           else
-            subtitleLine(
-              OverflowText(
-                sub,
-                key: PageFrame.subtitleKey,
-                style: DsText.muted(context),
-              ),
+            Row(
+              spacing: DsSpace.md,
+              children: [
+                Flexible(
+                  child: subtitleLine(
+                    OverflowText(
+                      sub,
+                      key: PageFrame.subtitleKey,
+                      style: DsText.muted(context),
+                    ),
+                  ),
+                ),
+                ?status,
+              ],
             ),
       ],
     );

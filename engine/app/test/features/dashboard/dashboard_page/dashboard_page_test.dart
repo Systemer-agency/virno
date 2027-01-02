@@ -142,22 +142,22 @@ void main() {
 
     // The key balances come from one `report.keyBalance.list` at the end of
     // March, with the figures as the server gives them.
-    expect(screen, showsText('Ключові залишки на 31.03.2026'));
+    expect(screen, showsText('Ключові залишки на 31.03.2026, грн'));
     expect(dash.openingImbalance, isNotShown);
     expect(rpc.paramsOf('report.keyBalance.list'), [
       {'org': orgId, 'date': '2026-03-31', 'ifNoneMatch': '-'},
     ]);
     expect(rpc.count('report.run'), 0);
     // 1 500,50 + 120 000,00 = 121 500,50.
-    expect(dash.moneyTile, showsText('121${_nb}500,50 грн'));
+    expect(dash.moneyTile, showsText('121${_nb}500,50'));
     expect(dash.moneyTile, showsText('1${_nb}500,50'));
     expect(dash.moneyTile, showsText('120${_nb}000,00'));
-    expect(dash.receivablesTile, showsText('48${_nb}200,00 грн'));
+    expect(dash.receivablesTile, showsText('48${_nb}200,00'));
     // Advances received: credit of 681, expanded 3 000,00 + 1 200,00 =
     // 4 200,00 (not the net 4 050,00 and not the credit of 36).
     expect(dash.receivablesTile, showsText('Аванси отримані (681)'));
     expect(dash.receivablesTile, showsText('4${_nb}200,00'));
-    expect(dash.payablesTile, showsText('35${_nb}750,25 грн'));
+    expect(dash.payablesTile, showsText('35${_nb}750,25'));
     // Advances issued: debit of 371.
     expect(dash.payablesTile, showsText('Аванси видані (371)'));
     expect(dash.payablesTile, showsText('2${_nb}500,00'));
@@ -285,7 +285,7 @@ void main() {
     expect(dash.unpostedCard, isShown);
     rpc.on('report.keyBalance.list', (_) => _keyBalances());
     await dash.balancesError.retry();
-    expect(dash.moneyTile, showsText('121${_nb}500,50 грн'));
+    expect(dash.moneyTile, showsText('121${_nb}500,50'));
   });
 
   testWidgets('«notModified» keeps the balances as they are; the first change '
@@ -309,7 +309,7 @@ void main() {
     await tester.pump();
     expect(rpc.count('report.keyBalance.list'), 2);
     expect(rpc.lastParams('report.keyBalance.list')['ifNoneMatch'], etag);
-    expect(dash.moneyTile, showsText('121${_nb}500,50 грн'));
+    expect(dash.moneyTile, showsText('121${_nb}500,50'));
 
     // Changes within the second after it are not asked about yet…
     await tester.pump(const Duration(milliseconds: 300));
@@ -329,7 +329,7 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     expect(rpc.count('report.keyBalance.list'), 4);
-    expect(dash.moneyTile, showsText('125${_nb}500,50 грн'));
+    expect(dash.moneyTile, showsText('125${_nb}500,50'));
     // The window of the last change ends with nothing to ask.
     await tester.pump(KeyBalancesNotifier.followDelay);
     expect(rpc.count('report.keyBalance.list'), 4);
@@ -354,7 +354,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(rpc.count('report.keyBalance.list'), 2);
     expect(rpc.lastParams('report.keyBalance.list')['ifNoneMatch'], etag);
-    expect(dash.moneyTile, showsText('125${_nb}500,50 грн'));
+    expect(dash.moneyTile, showsText('125${_nb}500,50'));
   });
 
   testWidgets('the party column of the unposted documents is named by their '
@@ -398,6 +398,7 @@ void main() {
 
     app.router.pop();
     await tester.pumpAndSettle();
+    await dash.vatTable.rowWithText('ПН-0007').ensureVisible();
     await dash.vatTable.rowWithText('ПН-0007').select();
     await dash.keys.enter();
     expect(app.location, '/documents/$draftId');

@@ -245,14 +245,20 @@ class _Dashboard extends ConsumerWidget {
     // side is the documents that wait, the narrow one what one looks up: the
     // period, the reports, the details of the organization, which seldom change.
     // A narrow window reads the same tiles one under another.
-    final todo = tasks ? DashboardTasksCard(dashKey: _key) : null;
+    final beside = tasks && closing != null && width >= _besideFrom;
     final head = [
-      if (todo != null && closing != null && width >= _besideFrom)
-        EvenRow(flex: const [4, 3], gap: DsPage.gap, children: [todo, closing])
-      else ...[
-        ?todo,
-        ?closing,
-      ],
+      // The tasks keep their place in the tree when the closing comes beside
+      // them or leaves: a card built anew would count them again.
+      if (tasks)
+        EvenRow(
+          flex: beside ? const [4, 3] : const [1],
+          gap: DsPage.gap,
+          children: [
+            DashboardTasksCard(dashKey: _key),
+            if (beside) closing,
+          ],
+        ),
+      if (!beside) ?closing,
       ...overBalances,
       ?balances,
     ];

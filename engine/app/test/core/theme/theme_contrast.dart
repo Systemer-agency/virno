@@ -128,12 +128,6 @@ List<ContrastPair> contrastPairs(DsThemeSpec spec) {
     text('navForeground / navBackground', c.navForeground, c.navBackground),
     text('navBrand / navBackground', c.navBrand, c.navBackground),
     text('navMuted / navBackground', c.navMuted, c.navBackground),
-    text(
-      'navForeground / navField (місяць, пошук)',
-      c.navForeground,
-      c.navField,
-    ),
-    text('navMuted / navField (пошук)', c.navMuted, c.navField),
     text('navForeground / topBar', c.navForeground, c.topBarBackground),
     text('navMuted / topBar', c.navMuted, c.topBarBackground),
     text(

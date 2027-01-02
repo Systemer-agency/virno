@@ -108,7 +108,8 @@ void main() {
       'name': 'ТОВ «Приклад Трейд» 2026',
     });
     expect(p.name, 'ТОВ «Приклад Трейд» 2026');
-    expect(app.screen, showsText('База: ТОВ «Приклад Трейд» 2026'));
+    final menu = await app.shell.openAppMenu();
+    expect(menu.labels, contains('База: ТОВ «Приклад Трейд» 2026'));
   });
 
   testWidgets('«Копія…» offers a free name and refuses a taken one; the copy '

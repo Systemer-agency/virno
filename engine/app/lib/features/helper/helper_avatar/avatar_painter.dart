@@ -367,8 +367,8 @@ class AvatarPainter extends CustomPainter {
         _fill(DsCharacter.skinShade.withValues(alpha: 0.55)),
       )
       ..restore()
-      ..drawRRect(AvatarShapes.cuff, _fill(DsCharacter.white))
-      ..drawRRect(AvatarShapes.cuff, _line(DsCharacter.shirtShade, 1.4))
+      ..drawPath(AvatarShapes.cuff, _fill(DsCharacter.white))
+      ..drawPath(AvatarShapes.cuff, _line(DsCharacter.shirtShade, 1.4))
       ..restore();
   }
 

@@ -28,6 +28,9 @@ const componentHarnessMap = <String, String>{
   'OrganizationSelector': 'TopBarHarness',
   'PeriodSelector': 'TopBarHarness',
   'SearchButton': 'TopBarHarness',
+  'WaitingNotice': 'TopBarHarness',
+  // `AppSegmentedHarness.labels` reads the label on the tile of each segment.
+  'SegmentChip': 'AppSegmentedHarness',
   // The kind matches `AsyncView` and `CompactAsync`.
   'CompactAsync': 'AsyncViewHarness',
   // The kind matches `LoadingIndicator` and `CompactLoading`.

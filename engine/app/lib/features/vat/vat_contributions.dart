@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../core/models/sections.dart';
 import '../../core/modules/slot.dart';
+import '../../core/ui/ds/ds.dart';
 import '../dashboard/dashboard_slots.dart';
 import '../documents/document_extensions.dart';
 import '../documents/document_slots.dart';
@@ -32,8 +33,10 @@ final vatContributions = <Contribution>[
   for (final type in const [
     'vat.incoming_tax_invoice',
     'vat.incoming_tax_adjustment',
-  ])
+  ]) ...[
     documentJournal.on(type, importIncomingCommand),
+    documentPicture.on(type, GlassIcons.docVatIn),
+  ],
   // Shows the ЄРПН state (`extra.erpn`) of a saved tax invoice or adjustment of
   // any type: the server says which documents have one.
   documentForm.add(

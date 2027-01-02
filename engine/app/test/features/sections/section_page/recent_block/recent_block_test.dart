@@ -358,7 +358,7 @@ void main() {
     expect(recent.mode.selectedLabel, 'Усі');
     expect(recent.caption.text, 'Останні в розділі');
     expect(recent.hint.text, "Тут з'являться документи, які ви відкриватимете");
-    expect(recent.table.rowCount, 8);
+    expect(recent.table.rowCount, 7);
     expect(recent.table.textAt(0, 'Внутрішній №'), 'РН-000107');
   });
 
@@ -392,7 +392,7 @@ void main() {
     // the section.
     await recent.mode.select('Усі');
     expect(recent.caption.text, 'Останні в розділі');
-    expect(recent.table.rowCount, 8);
+    expect(recent.table.rowCount, 7);
     await recent.mode.select('Мої');
     expect(recent.table.rowCount, 2);
   });
@@ -405,7 +405,7 @@ void main() {
     );
     expect(recent.mode.selectedLabel, 'Усі');
     expect(recent.hint.exists, isTrue);
-    expect(recent.table.rowCount, 8);
+    expect(recent.table.rowCount, 7);
   });
 
   testWidgets('an opened document goes first at once; the list is written '

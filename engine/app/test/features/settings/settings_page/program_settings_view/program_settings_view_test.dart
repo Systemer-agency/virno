@@ -26,8 +26,14 @@ Future<(TestApp, ProgramSettingsViewHarness)> _open(
   WidgetTester tester,
   FakeRpc rpc, {
   String location = AppRoutes.programSettings,
+  bool foldedMenu = false,
 }) async {
-  final app = await pumpApp(tester, rpc, location: location);
+  final app = await pumpApp(
+    tester,
+    rpc,
+    location: location,
+    foldedMenu: foldedMenu,
+  );
   return (app, app.harness(ProgramSettingsViewHarness.kind));
 }
 
@@ -297,7 +303,13 @@ void main() {
 
     testWidgets('the list and the panel fill the window and follow a live '
         'resize: 1280×700 … 2560×1440', (tester) async {
-      final (_, view) = await _open(tester, programSettingsRpc());
+      // The test font is wide: beside the whole menu the filters of the list
+      // take two rows.
+      final (app, view) = await _open(
+        tester,
+        programSettingsRpc(),
+        foldedMenu: true,
+      );
       await view.focusRow(_window);
       for (final size in const [
         Size(1280, 700),
@@ -322,7 +334,7 @@ void main() {
         // The table takes the space the panel leaves, so a taller window shows
         // more rows.
         expect(table.height, greaterThan(area.height / 3), reason: '$size');
-        expect(area.bottom, size.height, reason: '$size');
+        expect(area.bottom, app.shell.pageRect.bottom, reason: '$size');
         expect(view.panel.title, _window, reason: '$size');
       }
     });

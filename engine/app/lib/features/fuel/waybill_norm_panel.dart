@@ -386,13 +386,20 @@ class _WaybillWithNormState extends ConsumerState<WaybillWithNorm> {
                   onCollapse: () => _setOpen(false),
                 ),
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            : Stack(
+                fit: StackFit.expand,
                 children: [
-                  Expanded(child: fields),
-                  _CollapsedNorm(
-                    calc: calc,
-                    onExpand: key == null ? null : () => _setOpen(true),
+                  fields,
+                  // In the gutter of the page, so the fields and the rows keep
+                  // the width they have in every document.
+                  PositionedDirectional(
+                    end: 0,
+                    top: 0,
+                    width: DsPage.gutter,
+                    child: _CollapsedNorm(
+                      calc: calc,
+                      onExpand: key == null ? null : () => _setOpen(true),
+                    ),
                   ),
                 ],
               );
@@ -557,43 +564,37 @@ class _CollapsedNorm extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final summary = calc.summary;
     final over = summary != null && summary.isOver;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: BorderDirectional(
-          start: BorderSide(color: scheme.outlineVariant),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
-        child: Column(
-          children: [
-            ToolbarIconButton(
-              key: const Key('waybill-norm-expand'),
-              icon: DsIcons.fuel,
-              tooltip: onExpand == null
-                  ? _emptyText
-                  : AppCommands.withKey(
-                      context,
-                      'Розрахунок норми — розгорнути',
-                      waybillNormToggleKey,
-                    ),
-              dense: true,
-              inTabOrder: false,
-              onPressed: onExpand,
-            ),
-            if (calc.busy) const DsSpinner(),
-            if (over)
-              Tooltip(
-                key: const Key('waybill-norm-over-mark'),
-                message: 'Перевитрата ${Fmt.litres(summary.over)} л',
-                child: Icon(
-                  DsIcons.warning,
-                  size: DsSize.fieldIcon,
-                  color: scheme.toneColor(StatusTone.warning),
-                ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: DsSpace.sm),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ToolbarIconButton(
+            key: const Key('waybill-norm-expand'),
+            icon: DsIcons.fuel,
+            tooltip: onExpand == null
+                ? _emptyText
+                : AppCommands.withKey(
+                    context,
+                    'Розрахунок норми — розгорнути',
+                    waybillNormToggleKey,
+                  ),
+            dense: true,
+            inTabOrder: false,
+            onPressed: onExpand,
+          ),
+          if (calc.busy) const DsSpinner(),
+          if (over)
+            Tooltip(
+              key: const Key('waybill-norm-over-mark'),
+              message: 'Перевитрата ${Fmt.litres(summary.over)} л',
+              child: Icon(
+                DsIcons.warning,
+                size: DsSize.fieldIcon,
+                color: scheme.toneColor(StatusTone.warning),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

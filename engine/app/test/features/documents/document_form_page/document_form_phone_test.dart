@@ -196,6 +196,8 @@ void main() {
     // A short table part keeps its least height, not the whole scroll: the
     // totals and the postings follow right under it.
     expect(rest.height, DsForm.tableMinHeight);
+    // The table part is under the fold: what is far below is not drawn yet.
+    await body.scrollBy(rest.height);
     expect(app.documentForm.table('lines').rowCount, 2);
     // Scrolling reaches the postings, and the strip scrolls off the top.
     await body.scrollToEnd();

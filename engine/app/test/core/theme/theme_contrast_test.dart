@@ -168,7 +168,6 @@ List<DsThemeSpec> _spoilers(DsThemeSpec spec, Color what, Color on) {
     final colors = <DsColors>[
       if (v(c.page) case final x?) c.copyWith(page: x),
       if (v(c.navBackground) case final x?) c.copyWith(navBackground: x),
-      if (v(c.navField) case final x?) c.copyWith(navField: x),
       if (v(c.navCheck) case final x?) c.copyWith(navCheck: x),
       if (v(c.check) case final x?) c.copyWith(check: x),
       if (v(c.brandGround) case final x?) c.copyWith(brandGround: x),

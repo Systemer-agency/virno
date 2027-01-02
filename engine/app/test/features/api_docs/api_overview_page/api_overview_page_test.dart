@@ -222,13 +222,14 @@ void main() {
       final app = await pumpApiDocs(tester);
       await resizeWindow(tester, size);
       final page = app.harness(ApiOverviewPageHarness.kind);
+      final sheet = app.shell.pageRect;
       // The cards take the width of the page, to its right gutter.
       final card = page.card('Поняття').rect;
-      expect(card.right, closeTo(size.width - DsPage.gutter, 1));
+      expect(card.right, closeTo(sheet.right - DsPage.gutter, 1));
       await page.tabs.select('Модулі й простори (48)');
       // The list lies on its sheet at the margins of the page.
-      expect(page.places.rect.right, size.width - DsPage.gutter);
-      expect(page.places.rect.bottom, size.height - DsPage.gutter);
+      expect(page.places.rect.right, sheet.right - DsPage.gutter);
+      expect(page.places.rect.bottom, sheet.bottom - DsPage.gutter);
       expect(tester.takeException(), isNull);
     });
   }

@@ -161,7 +161,7 @@ extension LoginLookup on Harness {
   /// session.
   String? get signedIn {
     final shell = screen.first(AppShellHarness.kind);
-    return shell.logoutButton.exists ? shell.tipOf(shell.logoutButton) : null;
+    return shell.logoutButton.exists ? shell.logoutButton.tooltip : null;
   }
 
   /// «Вийти» of the user's items in «⋮».

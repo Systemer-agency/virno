@@ -132,7 +132,8 @@ void main() {
       failed: 0,
     );
     expect(many.text, 'Найперше: виплатити зарплату.');
-    expect(many.rest, 'Усього справ: 6, прострочено: 1');
+    expect(many.count, 'Усього справ: 6, прострочено: 1');
+    expect(many.rest, isNull);
     expect(many.checked, isFalse);
 
     final none = TasksSentence.of(const [], failed: 0);
@@ -178,7 +179,8 @@ void main() {
       expect(first, showsText(text), reason: text);
     }
     expect(dash.task('closing.failed'), showsText('Помилка'));
-    expect(dash.task('closing.unclosed_months'), showsText('Увага'));
+    // Only what is late or has failed says so in a word.
+    expect(dash.task('closing.unclosed_months'), hidesText('Увага'));
     expect(dash.taskButton('payroll.salary_overdue').look, ButtonLook.filled);
     expect(dash.taskButton('closing.failed').look, ButtonLook.outlined);
     final calls = rpc.paramsOf('review.signal.list');

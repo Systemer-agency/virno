@@ -59,11 +59,11 @@ export 'side_navigation/side_navigation.dart' show SideNavigation;
 /// a narrower window it is folded, and «Розгорнути меню» slides the whole of it
 /// out over the page.
 ///
-/// In a phone-sized window ([CompactWindow]) the side menu is a drawer opened
-/// by «☰» in the top bar ([ShellDrawer], using the motion tokens): the same
-/// [SideNavigation] with the same sections, over the page. Choosing a section
-/// closes it, as do Esc, the scrim, a swipe and the system «назад». The
-/// shortcuts still work.
+/// A phone ([CompactWindow]) held upright has a bar under the page ([PhoneBar]);
+/// its «Розділи» opens the sections as a page of tiles ([SectionTiles]). Held
+/// sideways it has «☰» in the top bar, which slides the same [SideNavigation] out
+/// over the page. Both are in the [ShellDrawer]: choosing a section closes it, as
+/// do Esc, the scrim, a swipe and the system «назад». The shortcuts still work.
 ///
 /// The side menu changes its width smoothly between the pictures and the
 /// names ([DsDuration.navResize]).
@@ -105,6 +105,14 @@ class _AppShellState extends ConsumerState<AppShell> {
     DsSpace.lg,
     DsSpace.lg,
     DsSpace.lg,
+  );
+
+  /// The same in a low window, where the rows of the page need the room.
+  static const _sheetMarginLow = EdgeInsets.fromLTRB(
+    0,
+    DsSpace.xs,
+    DsSpace.lg,
+    DsSpace.xs,
   );
 
   bool _paletteOpen = false;
@@ -235,11 +243,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       context,
       builder: (_) => CreateSheet(actions: actions, allTypes: false),
     );
-    if (choice
-        case CreateSheetAction(
-          action: WorkspaceAction(target: NewDocumentTarget(:final type)),
-        )
-        when mounted) {
+    if (!mounted) return;
+    if (choice case CreateSheetAction(
+      action: WorkspaceAction(target: NewDocumentTarget(:final type)),
+    )) {
       await pushPage<void>(context, AppRoutes.newDocument(type));
     }
   }
@@ -635,7 +642,11 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: Material(
                 color: DsColors.of(context).navBackground,
                 child: Padding(
-                  padding: beside ? _sheetMargin : EdgeInsets.zero,
+                  padding: !beside
+                      ? EdgeInsets.zero
+                      : DsBreakpoint.isLowWindow(size)
+                      ? _sheetMarginLow
+                      : _sheetMargin,
                   child: sheet,
                 ),
               ),

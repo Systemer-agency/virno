@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/models/sections.dart';
 import '../../../../core/ui/ds/ds.dart';
+import '../../../documents/document_picture.dart';
 import '../workspace_actions/workspace_actions.dart';
 
 /// What the user chose in [CreateSheet].
@@ -22,17 +24,17 @@ final class CreateSheetAllTypes extends CreateSheetChoice {
   const CreateSheetAllTypes();
 }
 
-/// «Створити» of a phone: the floating button opens it over the page — the main
-/// actions of the area in the order of the metadata, a row of
-/// [DsWorkspace.touchRow] each (the icon, the name, the line under it, «›»),
-/// and last «Усі види документів…» when the section has document types to
-/// create. No keys on the rows: the sheet is a finger's (the keys 1…5 act on
-/// the page).
+/// «Створити» of a phone: the «+» of the bar under the page and «Ще N» of a
+/// section open it over the page — the main actions of the area in the order of
+/// the metadata, a row of [DsWorkspace.touchRow] each (the picture of the
+/// document, the name, the line under it, «›»), and last «Усі види документів…»
+/// when the section has document types to create. No keys on the rows: the sheet
+/// is a finger's (the keys 1…5 act on the page).
 ///
 /// It is a dialog of the app (`showAppDialog`): on a phone it slides up over
 /// the whole window with «Назад»; the system «назад» and Esc close it too. It
 /// pops the [CreateSheetChoice]; `null`: nothing.
-class CreateSheet extends StatelessWidget {
+class CreateSheet extends ConsumerWidget {
   const CreateSheet({super.key, required this.actions, required this.allTypes});
 
   final List<WorkspaceAction> actions;
@@ -41,7 +43,7 @@ class CreateSheet extends StatelessWidget {
   final bool allTypes;
 
   @override
-  Widget build(BuildContext context) => AppDialog(
+  Widget build(BuildContext context, WidgetRef ref) => AppDialog(
     key: const Key('ws-create-sheet'),
     title: workspaceActionsVerb(actions),
     size: DialogSize.medium,
@@ -59,7 +61,10 @@ class CreateSheet extends StatelessWidget {
               key: Key('ws-create-${a.code}'),
               semanticsId: 'tile:create.${a.code}',
               icon: workspaceActionIcon(a.target),
-              picture: workspaceActionPicture(a.target),
+              picture: workspaceActionPicture(
+                a.target,
+                ref.watch(documentPictureProvider),
+              ),
               label: a.label,
               hint: a.hint,
               autofocus: i == 0,

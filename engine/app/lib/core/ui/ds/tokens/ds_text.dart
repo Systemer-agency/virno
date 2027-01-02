@@ -56,6 +56,14 @@ abstract final class DsText {
       _theme(context).titleLarge ??
       const TextStyle(fontSize: DsFontSize.headline);
 
+  /// The title of a page in a low window (20 px).
+  static TextStyle headlineLow(BuildContext context) =>
+      headline(context).copyWith(
+        fontSize: DsFontSize.headlineLow,
+        height: 24 / DsFontSize.headlineLow,
+        letterSpacing: DsFontSize.headlineLow * DsFont.tight,
+      );
+
   /// The title of a page in a wide window (34 px).
   static TextStyle page(BuildContext context) => headline(context).copyWith(
     fontSize: DsFontSize.display,

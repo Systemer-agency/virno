@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 
 import '../../../core/format/formatters.dart';
 import '../../../core/format/period.dart';
-import '../../../core/models/document_picture.dart';
 import '../../../core/models/models.dart';
 import '../../../core/models/sections.dart';
 import '../../../core/modules/active_modules.dart';
@@ -34,6 +33,7 @@ import '../../print/print_button.dart';
 import '../../sections/sections_provider.dart';
 import '../../users/others_changes.dart';
 import '../document_form_page/document_form_page.dart' show newDraftDate;
+import '../document_picture.dart';
 import '../document_slots.dart';
 import '../document_status.dart';
 import '../period_note.dart' show periodGenitive;
@@ -120,8 +120,10 @@ class DocumentJournalPage extends ConsumerStatefulWidget {
 }
 
 /// The words «Вид документа» and «Контрагент» of the journal keep readable
-/// in a narrow window (they were cut to a few letters at 1280×700).
-const _readableName = 'Реалізація товарів';
+/// in a narrow window (they were cut to a few letters at 1280×700). The kind has
+/// a picture before its words, so it needs fewer of them.
+const _readableKind = 'Рахунок-фактура';
+const _readableParty = 'ТОВ «Альфа-Сервіс»';
 
 class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
     with PrintingState<DocumentJournalPage> {
@@ -962,16 +964,17 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
         role: ColumnRole.name,
         label: 'Вид документа',
         value: (d) => d.typeLabel,
-        picture: (d) => documentPicture(d.type),
+        picture: (d) => ref.read(documentPictureProvider)(d.type),
         sortKey: 'type',
         flex: 3,
         card: _type == null ? RowCardPlace.title : null,
+        essential: false,
         // In the journal of one kind every row would repeat the title of
         // the page; «Колонки…» brings it back.
         hiddenByDefault: _type != null,
         // A narrow window keeps the kind readable; the comment and the
         // state give way first.
-        sample: _readableName,
+        sample: _readableKind,
       ),
       // The operation kind (`operation$`) is shown only if some row on the
       // page has one: most document kinds have none.
@@ -995,7 +998,7 @@ class _DocumentJournalPageState extends ConsumerState<DocumentJournalPage>
         sortKey: 'counterparty',
         flex: 3,
         essential: true,
-        sample: _readableName,
+        sample: _readableParty,
       ),
       // The counterparty's role in the document: «Покупець»,
       // «Постачальник», «Казначейство» (the row's `counterparty$role$`).

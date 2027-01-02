@@ -13,6 +13,41 @@ class DsGround extends ThemeExtension<DsGround> {
   final ThemeData sheet;
   final DsSection section;
 
+  /// [theme] with [extension] in it and in the theme of the sheets on it: what a
+  /// part of a page chooses (the height of the rows) holds on its white cards too.
+  /// The same [theme] and [extension] give the same theme, so that a part that is
+  /// built again does not build what is in it.
+  static ThemeData themeWith(
+    ThemeData theme,
+    ThemeExtension<dynamic> extension,
+  ) {
+    if (_lastWith case (final of, final put, final result)?
+        when identical(put, extension) &&
+            (identical(of, theme) || of == theme)) {
+      return result;
+    }
+    final result = _themeWith(theme, extension);
+    _lastWith = (theme, extension, result);
+    return result;
+  }
+
+  static (ThemeData, ThemeExtension<dynamic>, ThemeData)? _lastWith;
+
+  static ThemeData _themeWith(
+    ThemeData theme,
+    ThemeExtension<dynamic> extension,
+  ) {
+    ThemeData put(ThemeData theme, [ThemeExtension<dynamic>? ground]) => theme
+        .copyWith(extensions: [...theme.extensions.values, extension, ?ground]);
+    final ground = theme.extension<DsGround>();
+    return put(
+      theme,
+      ground == null
+          ? null
+          : DsGround(sheet: put(ground.sheet), section: ground.section),
+    );
+  }
+
   @override
   DsGround copyWith() => this;
 

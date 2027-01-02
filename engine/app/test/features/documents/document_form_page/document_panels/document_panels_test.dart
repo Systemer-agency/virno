@@ -14,6 +14,7 @@ import 'package:oblik/features/documents/document_form_page/document_form_page.d
 import 'package:oblik/features/documents/document_form_page/document_panels/document_panels.dart';
 
 import '../../../../harness_core/harness.dart';
+import '../../../../support/app_fonts.dart';
 import '../../../../support/fake_rpc.dart';
 import '../../../../support/fixtures.dart';
 import '../../../../support/test_app.dart';
@@ -221,6 +222,10 @@ FakeRpc _rpc({String status = 'POSTED'}) => standardRpc()
   });
 
 void main() {
+  // How many rows and how much of an amount fit depends on the widths of the real
+  // letters.
+  setUpAll(loadAppFonts);
+
   testWidgets(
     'a posted document opens with its entries at the bottom, names and total',
     (tester) async {
@@ -1280,6 +1285,8 @@ void main() {
         tester,
         _rpc()..onValue('links.get', forest),
         location: '/documents/$invoiceId',
+        // All eleven rows of the tree are in sight.
+        window: const Size(1600, 1400),
       );
       final panels = app.documentForm.panels;
       await panels.showRelated();

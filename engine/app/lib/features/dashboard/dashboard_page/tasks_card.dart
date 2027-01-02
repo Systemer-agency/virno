@@ -112,23 +112,25 @@ class _DashboardTasksCardState extends ConsumerState<DashboardTasksCard> {
     );
   }
 
+  /// The pictures of what signals are about, by a word of their codes.
+  static final _pictures = <String, GlassIconData>{
+    'deadline': GlassIcons.deadline,
+    'calendar': GlassIcons.deadline,
+    'taxes_and_reports': GlassIcons.deadline,
+    'rates': GlassIcons.currency,
+    'criteria': GlassIcons.checkUp,
+  };
+
   /// The picture of what the signal [code] is about: a term, a currency, a check,
   /// else the section that counts it.
   GlassIconData _pictureOf(String code) {
-    if (code.contains('deadline') || code.contains('calendar')) {
-      return GlassIcons.deadline;
+    for (final MapEntry(key: word, value: picture) in _pictures.entries) {
+      if (code.contains(word)) return picture;
     }
-    return switch (code) {
-      'fop.taxes_and_reports' => GlassIcons.deadline,
-      'cash.rates_not_entered' => GlassIcons.currency,
-      'hr.reservation_criteria' => GlassIcons.checkUp,
-      _ => switch ((ref.watch(sectionsProvider).value ?? const <SectionInfo>[])
-          .where((s) => workspaceSignals(s).any((i) => i.code == code))
-          .firstOrNull) {
-        final section? => sectionPicture(section),
-        null => GlassIcons.desk,
-      },
-    };
+    final section = (ref.watch(sectionsProvider).value ?? const <SectionInfo>[])
+        .where((s) => workspaceSignals(s).any((i) => i.code == code))
+        .firstOrNull;
+    return section == null ? GlassIcons.desk : sectionPicture(section);
   }
 
   Widget _body(SectionSignals signals) {

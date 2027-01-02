@@ -178,7 +178,14 @@ class NoticeBanner extends StatelessWidget {
     final bg = highlight
         ? scheme.secondaryContainer
         : scheme.toneContainer(tone);
-    final textStyle = (dense ? DsText.caption(context) : DsText.body(context))
+    // A strip of several lines over a form gives its height to the rows under it
+    // in a low window.
+    final small =
+        dense ||
+        strip &&
+            details.isNotEmpty &&
+            DsBreakpoint.isLowWindow(MediaQuery.sizeOf(context));
+    final textStyle = (small ? DsText.caption(context) : DsText.body(context))
         .copyWith(color: fg);
     final message = Column(
       mainAxisSize: MainAxisSize.min,

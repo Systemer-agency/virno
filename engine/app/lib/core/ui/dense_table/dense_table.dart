@@ -96,12 +96,13 @@ class GridColumn<T> {
     this.sample,
     this.strong = false,
     RowCardPlace? card,
-    bool essential = false,
+    bool? essential,
   }) : assert(
          role != ColumnRole.text || sample == null,
          'a column of words keeps readable words as ColumnRole.name',
        ),
-       card = card ?? (essential ? RowCardPlace.auto : null);
+       _essential = essential,
+       card = card ?? (essential == true ? RowCardPlace.auto : null);
 
   /// What the column holds; it sizes the column ([ColumnRole]).
   final ColumnRole role;
@@ -150,9 +151,13 @@ class GridColumn<T> {
   /// counterparty and the amount of a row. A table that fits keeps the order of
   /// [DenseTable.columns], and so does a table without essential columns.
   ///
-  /// This is the same property as [card]: the columns a collapsed card shows
-  /// are the ones a narrow table keeps in view.
-  bool get essential => card != null && card != RowCardPlace.hidden;
+  /// The columns a collapsed card shows ([card]) are the ones a narrow table
+  /// keeps in view, unless `essential: false` says that a column of the card
+  /// has no room there (the kind of a document, which would push its amount
+  /// past the edge).
+  bool get essential =>
+      _essential ?? (card != null && card != RowCardPlace.hidden);
+  final bool? _essential;
 
   /// The column's stable name: the key of its field («amount», «counterparty»),
   /// never derived from its position. In the semantics tree its cell in the row
@@ -369,9 +374,9 @@ List<({double? width, int flex, double minWidth})> giveEmptyRoom(
 /// registry of tax invoices at 1280×700). The columns of [names]
 /// ([ColumnRole.name]) keep their words while the other stretching columns can
 /// make the room with a quarter of their widths («Працівник» of an accrual on a
-/// page of 1844 px). No column is cut under the width of its label
-/// ([labels]): what the stretching ones cannot give comes from the widest of
-/// the rest.
+/// page of 1844 px). No column is cut under its least width ([labels]: of its
+/// label, or of the numbers it shows): what the stretching ones cannot give comes
+/// from the widest of the rest.
 List<double> layoutColumnsWithGutter(
   List<({double? width, int flex, double minWidth})> cols,
   double available,
@@ -2480,8 +2485,17 @@ class DenseTableState<T> extends State<DenseTable<T>>
         for (final (i, c) in columns.indexed)
           if (c.role == ColumnRole.name) i,
       },
+      labels: {
+        for (final (i, c) in columns.indexed)
+          i: c.role == ColumnRole.amount ? _floorOf(specs[i]) : _labelWidth(c),
+      },
     );
   }
+
+  /// The width of a column of numbers, which gives up none of it: a number is
+  /// never cut.
+  static double _floorOf(({double? width, int flex, double minWidth}) spec) =>
+      spec.width ?? spec.minWidth;
 
   /// The least width that a measured column [c], empty in every row, may shrink
   /// to when it gives up room: its label in two lines ([giveEmptyRoom]). `null`

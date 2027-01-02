@@ -29,8 +29,10 @@ import '../helper_screen.dart';
 import 'page_below.dart';
 
 /// The button of the helper in the corner of the page: its face and its name; on
-/// a phone the face alone. A press opens the window of the helper ([dock]); it
-/// can be dragged up and down, and its menu hides it.
+/// a phone and in a low window the face alone. A press opens the window of the
+/// helper ([dock]); it can be dragged up and down, and its menu hides it. A phone
+/// held sideways has no room for it ([fitsIn]): the button is on the bar at the
+/// top there.
 ///
 /// A button or the total ([KeepClear]) of the page under it stays the page's: it
 /// steps aside, up or down, and comes back when the button is gone.
@@ -57,8 +59,8 @@ class HelperCorner extends ConsumerStatefulWidget {
   /// Its height; on a phone also its width.
   static const height = 64.0;
 
-  /// Its height in a low window ([DsBreakpoint.isLowWindow]), where the page under
-  /// it has no room to spare.
+  /// Its height and its width in a low window ([DsBreakpoint.isLowWindow]), where
+  /// the page under it has no room to spare.
   static const lowHeight = 48.0;
 
   /// The face on it, and the face in the bubble.
@@ -67,6 +69,9 @@ class HelperCorner extends ConsumerStatefulWidget {
 
   static double heightIn(Size window) =>
       DsBreakpoint.isLowWindow(window) ? lowHeight : height;
+
+  /// Whether a page of this [window] has room for it.
+  static bool fitsIn(Size window) => !DsBreakpoint.isPhoneAside(window);
 
   /// The widest bubble.
   static const bubble = 320.0;
@@ -244,8 +249,9 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
               Offset(own.width * x / (looks - 1), own.height * y / (looks - 1)),
         );
         if (control == null) continue;
-        if (own.intersect(control).width * 4 > control.width) {
-          found.add(control);
+        final (:place, :whole) = control;
+        if (whole || own.intersect(place).width * 4 > place.width) {
+          found.add(place);
         }
       }
     }
@@ -434,6 +440,7 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     final habits = ref.watch(helperHabitsProvider);
     final gone =
         habits.hidden ||
+        !HelperCorner.fitsIn(MediaQuery.sizeOf(context)) ||
         ref.watch(helperOpenProvider) ||
         ShellDockArea.isOverPage(context) ||
         // The keyboard of a phone leaves the page no room to spare.
@@ -580,15 +587,16 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
     final scheme = Theme.of(context).colorScheme;
     final shape = DsShape.of(context);
     final motion = DsMotion.of(context, DsDuration.collapse);
-    final compact = CompactWindow.of(context);
+    final compact = CompactWindow.of(context) || CompactWindow.lowOf(context);
     final height = _height;
     final side = height == HelperCorner.height
         ? HelperCorner.face
         : HelperCorner.lowFace;
+    // The paper of the button around the face.
+    final around = (height - side) / 2;
     final face = HelperAvatar(size: side, mood: mood, sign: sign, rests: true);
     return Semantics(
       button: true,
-      identifier: 'action:helper-corner',
       label: 'Помічник',
       onTap: _open,
       excludeSemantics: true,
@@ -656,14 +664,17 @@ class _HelperCornerState extends ConsumerState<HelperCorner> {
                         shadows: shape.overlayShadow(scheme),
                       ),
                       child: Padding(
-                        padding: EdgeInsets.all((height - side) / 2),
+                        padding: EdgeInsets.all(compact ? around : 0),
                         child: compact
                             ? face
                             : Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  face,
-                                  const SizedBox(width: DsSpace.lg),
+                                  Padding(
+                                    padding: EdgeInsets.all(around),
+                                    child: face,
+                                  ),
+                                  SizedBox(width: DsSpace.lg - around),
                                   Column(
                                     mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment:

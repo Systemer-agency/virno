@@ -43,12 +43,24 @@ abstract final class DsPage {
   /// Height of the title bar of a page.
   static const double titleBarHeight = 68;
 
+  /// Height of the title bar in a low window ([DsBreakpoint.isLowWindow]),
+  /// where the rows of the page need the room.
+  static const double titleBarHeightLow = 52;
+
   /// Padding of the title bar of a page.
   static const EdgeInsets titleBarPadding = EdgeInsets.fromLTRB(
     gutter,
     18,
     gutter,
     14,
+  );
+
+  /// Padding of the title bar in a low window.
+  static const EdgeInsets titleBarPaddingLow = EdgeInsets.fromLTRB(
+    gutter,
+    DsSpace.xs,
+    gutter,
+    DsSpace.xs,
   );
 
   /// Readable width of a settings card or a form card in a wide window.
@@ -104,7 +116,7 @@ abstract final class DsWorkspace {
 
   /// The minimum width of a line: the sheet has as many columns of lines as fit,
   /// all equally wide.
-  static const double signalLineMinWidth = 340;
+  static const double signalLineMinWidth = 300;
 
   /// The minimum height of a line: the number, the name and a sentence under it.
   /// A longer name or sentence makes the line taller.

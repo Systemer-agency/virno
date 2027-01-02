@@ -1,6 +1,7 @@
 // Drives the row «Усе в розділі» of a section's page (`SectionBar`): the button
 // that opens the index over the page and the starred reports beside it.
 import 'package:material_ui/material_ui.dart';
+import 'package:oblik/core/ui/ds/ds.dart';
 import 'package:oblik/features/sections/section_page/section_bar/section_bar.dart';
 
 import '../../../../harness_core/harness.dart';
@@ -31,10 +32,10 @@ class SectionBarHarness extends Harness {
   WidgetHarness get contents =>
       byKey(WidgetHarness.kind, const Key('ws-contents'));
 
-  /// A tap on the dimmed page under the card.
+  /// A tap on the dimmed page under the card, over the round corner of the page.
   Future<void> tapBeside() async {
     final scrim = byKey(WidgetHarness.kind, const Key('ws-index-scrim'));
-    await tester.tapAt(scrim.rect.bottomRight - const Offset(2, 2));
+    await tester.tapAt(scrim.rect.bottomRight - const Offset(2, DsRadius.page));
     await settle();
   }
 

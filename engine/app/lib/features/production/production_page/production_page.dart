@@ -147,7 +147,7 @@ class _CostingViewState extends State<_CostingView> {
   String _code = ProductionCodes.costSheet;
 
   static const _reports = [
-    (ProductionCodes.costSheet, 'Калькуляція фактичної собівартості'),
+    (ProductionCodes.costSheet, 'Фактична собівартість'),
     (ProductionCodes.overheadSheet, 'Розподіл ЗВВ'),
     (ProductionCodes.wipStatement, 'НЗВ (рахунок 23)'),
     (ProductionCodes.outputReport, 'Випуск продукції'),

@@ -39,11 +39,7 @@ abstract final class UserMenu {
   ];
 
   /// Runs the item [value]; returns `false` if it is not one of them.
-  static bool handle(
-    BuildContext context,
-    WidgetRef ref,
-    String value,
-  ) {
+  static bool handle(BuildContext context, WidgetRef ref, String value) {
     final user = ref.read(authProvider).user;
     if (user == null || !value.startsWith('user.')) return false;
     switch (value) {

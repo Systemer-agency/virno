@@ -31,10 +31,10 @@ import '../shell_slots.dart';
 ///
 /// A bar narrower than [labelledWidth] shows the search as an icon; one narrower
 /// than [roomyWidth] has smaller tiles and keeps the arrows of the period in
-/// `⋮`. A phone (`DsBreakpoint.isPhone`) has «☰» ([onOpenMenu]), the period, the
-/// link, the search, the module dock buttons, the bug report and `⋮`; the
-/// organization and the other module actions are items of `⋮` there. The keys are
-/// the same at any width.
+/// `⋮`. A phone (`DsBreakpoint.isPhone`) has the logo or, held sideways, «☰»
+/// ([onOpenMenu]) with the search, then the period, the link, the module dock
+/// buttons, the bug report and `⋮`; the organization and the other module actions
+/// are items of `⋮` there. The keys are the same at any width.
 ///
 /// **A dock button is always on the bar** ([TopBarAction.openDock]; the
 /// assistant button is always visible): at any width, with the face the module
@@ -116,7 +116,16 @@ class TopBar extends ConsumerWidget {
         !phone && !CompactWindow.of(context) && room >= labelledWidth + extra;
     final cramped = phone || room < roomyWidth + extra;
     final gap = cramped ? DsSpace.sm : DsSpace.md + DsSpace.xxs;
-    final side = cramped ? DsSize.barTileDense : DsSize.barTile;
+    // A low window keeps its height for the page.
+    final window = MediaQuery.sizeOf(context);
+    // A phone held sideways too, but its tiles stay as large as a finger needs.
+    final aside = DsBreakpoint.isPhoneAside(window);
+    final low = DsBreakpoint.isLowWindow(window) || aside;
+    final side = low && !aside
+        ? DsSize.barTileLow
+        : cramped || aside
+        ? DsSize.barTileDense
+        : DsSize.barTile;
     void help() =>
         onHelp == null ? context.go(AppRoutes.helpRoot) : onHelp!.call();
     return Padding(
@@ -124,7 +133,7 @@ class TopBar extends ConsumerWidget {
         horizontal: cramped ? DsSpace.xl : DsPage.gutter,
       ),
       child: SizedBox(
-        height: DsSize.topBar,
+        height: low ? DsSize.topBarLow : DsSize.topBar,
         child: Align(
           alignment: Alignment.bottomCenter,
           child: DsButtonStyle.onTopBar(
@@ -186,8 +195,12 @@ class TopBar extends ConsumerWidget {
                   ),
                 for (final action in actions)
                   if (action.dock != null) ...[
-                    if (!action.hasOwnButton(ref)) SizedBox(width: gap),
-                    DockButton(action: action, aside: action.hasOwnButton(ref)),
+                    if (!action.hasOwnButton(context, ref))
+                      SizedBox(width: gap),
+                    DockButton(
+                      action: action,
+                      aside: action.hasOwnButton(context, ref),
+                    ),
                   ] else if (!phone) ...[
                     SizedBox(width: gap),
                     ToolbarIconButton(

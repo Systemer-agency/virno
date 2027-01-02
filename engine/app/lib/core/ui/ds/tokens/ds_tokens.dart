@@ -82,6 +82,9 @@ abstract final class DsFontSize {
   /// Block and dialog titles.
   static const double title = 17;
 
+  /// Page titles in a low window, which has no room to spare.
+  static const double headlineLow = 20;
+
   /// Page titles.
   static const double headline = 26;
 
@@ -213,8 +216,17 @@ abstract final class DsSize {
   static const double barTile = 46;
   static const double barTileDense = 40;
 
+  /// The same in a low window ([DsBreakpoint.isLowWindow]), which a mouse works.
+  static const double barTileLow = 36;
+
   /// The bar over the page with the room over its tiles.
   static const double topBar = 64;
+
+  /// The same bar in a low window ([DsBreakpoint.isLowWindow]).
+  static const double topBarLow = 46;
+
+  /// The bar at the bottom of a phone (`PhoneBar`).
+  static const double phoneBar = 76;
 
   /// Widest tooltip: a long reason wraps instead of crossing the window.
   static const double tooltipMaxWidth = 420;
@@ -346,6 +358,10 @@ abstract final class DsForm {
   static const double footerInSight =
       DsSize.fieldLabel + DsSize.control + DsSpace.md + DsSpace.lg + DsSpace.xs;
 
+  /// The same in a low window, where the label of the comment stands beside its
+  /// box and the divider of the panel gives the space below.
+  static const double footerInSightLow = DsSize.control + DsSpace.lg;
+
   /// Minimum height of the panel under the fields of a catalog card (its
   /// divider `split.catalogCard.<type>`, `SplitPane.minSecond`): the tabs, two
   /// rows of controls (the period and the buttons of «Проводки», the title of a
@@ -361,6 +377,10 @@ abstract final class DsForm {
       3 * DsSize.gridRow +
       2 * DsSpace.lg +
       DsSpace.xl;
+
+  /// The same on a phone, where the bar at the bottom takes its height from the
+  /// page: the table of the panel scrolls sooner, and the panel stays in sight.
+  static const double panelInSightPhone = panelInSight - DsSize.phoneBar;
 
   /// Minimum height of a side panel of a catalog card without tabs: a title
   /// with its button, the grid header and three rows (the status of «Дія Сіті»
@@ -443,6 +463,10 @@ abstract final class DsBreakpoint {
   /// content. A phone keeps the sizes of a finger.
   static bool isLowWindow(Size window) =>
       window.height < lowHeight && !isCompactWindow(window);
+
+  /// Whether [window] is that of a phone held sideways: the bars over and under
+  /// its page are lower.
+  static bool isPhoneAside(Size window) => window.height < compactHeight;
 }
 
 /// Opacities that are not colours of a theme.

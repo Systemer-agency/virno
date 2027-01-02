@@ -92,9 +92,10 @@ void main() {
           .harness(ApiModelPageHarness.kind)
           .list('documents')
           .table;
+      final sheet = app.shell.pageRect;
       // The list lies on its sheet at the margins of the page.
-      expect(table.rect.right, size.width - DsPage.gutter);
-      expect(table.rect.bottom, size.height - DsPage.gutter);
+      expect(table.rect.right, sheet.right - DsPage.gutter);
+      expect(table.rect.bottom, sheet.bottom - DsPage.gutter);
       expect(tester.takeException(), isNull);
     });
   }

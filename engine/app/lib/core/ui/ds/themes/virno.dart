@@ -90,7 +90,6 @@ abstract final class VirnoTheme {
     navMuted: _muted,
     navSelectedForeground: _ink,
     navSelectedBackground: Color(0xFFDAE6D8),
-    navField: _tint,
     navBrand: _ink,
     navCheck: _done,
     navIconLight: Color(0xFFA9DB8C),

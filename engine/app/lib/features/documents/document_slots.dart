@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart' show BuildContext;
 
 import '../../core/modules/active_modules.dart';
 import '../../core/modules/slot.dart';
+import '../../core/ui/ds/ds.dart' show GlassIconData;
 import 'document_extensions.dart';
 
 /// What modules add to the generic document form: `documentForm.on(type, …)`
@@ -17,6 +18,11 @@ DocumentExtensions documentExtensionsOf(ActiveModules modules, String type) =>
       ...modules.of(documentForm),
       ...modules.of(documentForm, type),
     ]);
+
+/// The picture of a document type that its module draws (`documentPicture.on`):
+/// for the documents met every day. The rest have the picture of their section
+/// (`documentPictureProvider`).
+const documentPicture = Slot<GlassIconData>('documents.picture');
 
 /// A command a module adds to the journal of its document type
 /// (`documentJournal.on(type, …)`): something the accountant looks for among

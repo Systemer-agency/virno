@@ -76,7 +76,6 @@ abstract final class InkwellTheme {
     navMuted: Color(0xFFD5DCD3),
     navSelectedForeground: _ink,
     navSelectedBackground: _white,
-    navField: Color(0xFF2B2F2B),
     navBrand: _white,
     navCheck: _doneOnInk,
     navIconLight: Color(0xFF2F7A4C),

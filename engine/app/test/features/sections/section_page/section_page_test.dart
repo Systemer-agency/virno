@@ -148,7 +148,9 @@ void main() {
       for (final c in page.actions.cards) {
         expect(
           c.height,
-          lessThanOrEqualTo(page.actions.rowCount == 1 ? 66 : 48),
+          lessThanOrEqualTo(
+            page.actions.rowCount == 1 ? 72 : DsWorkspace.actionHeight,
+          ),
         );
       }
       // The zeros are not shown.
@@ -736,7 +738,9 @@ void main() {
       await app.screen.keys.arrowUp();
       expect(page.index.hasFocus, isTrue);
       await page.actions.card('counterparty').focus();
-      await app.screen.keys.arrowDown();
+      for (var row = 0; row < page.actions.rowCount; row++) {
+        await app.screen.keys.arrowDown();
+      }
       expect(page.annexIndex.hasFocus, isTrue);
       await lists.item('catalog', 'currency').tap();
       expect(app.location, '/catalogs/currency');

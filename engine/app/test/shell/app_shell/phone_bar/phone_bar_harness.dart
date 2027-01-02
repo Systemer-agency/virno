@@ -1,4 +1,3 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oblik/shell/app_shell/phone_bar/phone_bar.dart';
 
@@ -35,13 +34,6 @@ class PhoneBarHarness extends Harness {
   PhonePlace? get place => widgetAs<PhoneBar>().place;
 
   /// The colour under the entry [button]: that of the section when it is open.
-  Color? fillOf(ButtonHarness button) => tester
-      .widgetList<Material>(
-        find.ancestor(
-          of: find.byWidget(button.element.widget),
-          matching: find.byType(Material),
-        ),
-      )
-      .first
-      .color;
+  Color? fillOf(ButtonHarness button) =>
+      button.first(WidgetHarness.ofType<Material>()).widgetAs<Material>().color;
 }

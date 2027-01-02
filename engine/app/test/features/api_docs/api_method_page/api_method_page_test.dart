@@ -367,14 +367,15 @@ void main() {
       );
       await resizeWindow(tester, size);
       final page = app.harness(ApiMethodPageHarness.kind);
+      final sheet = app.shell.pageRect;
       await page.tabs.select('Результат');
-      expect(page.result.rect.right, size.width);
-      expect(page.result.rect.bottom, size.height);
+      expect(page.result.rect.right, sheet.right);
+      expect(page.result.rect.bottom, sheet.bottom);
       await page.tabs.select('Приклади (4)');
-      expect(page.examples.rect.right, size.width);
+      expect(page.examples.rect.right, sheet.right);
       await page.tabs.select('Помилки (6)');
       // The list lies on its sheet at the margins of the page.
-      expect(page.errors.rect.bottom, size.height - DsPage.gutter);
+      expect(page.errors.rect.bottom, sheet.bottom - DsPage.gutter);
       expect(tester.takeException(), isNull);
     });
   }

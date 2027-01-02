@@ -403,8 +403,14 @@ void main() {
         _rpc(),
         location: '/statements?to=2026-12-31&tab=category',
         window: window,
+        // The test font is twice as wide as that of the program.
+        foldedMenu: !scrolls,
       );
       final page = app.harness(StatementsPageHarness.kind);
+      if (scrolls) {
+        // The criteria are under the fields, a screen down.
+        await page.swipe(const Offset(0, -400));
+      }
       final table = page.categoryCriteria.rect;
       expect(table.width > window.width, scrolls);
       expect(table.right <= window.width, !scrolls);
@@ -705,7 +711,9 @@ void main() {
     final page = app.harness(StatementsPageHarness.kind);
     // The waiting line keeps moving until the package arrives.
     HarnessSettle.framesOnly();
-    await page.tab('package').tap();
+    final tab = page.tab('package');
+    await tab.ensureVisible();
+    await tab.tap();
     await tester.pump(DsDuration.loadingDelay);
     expect(app.screen, showsTextContaining('Рахуємо форми'));
     package.complete(_package());

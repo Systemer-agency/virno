@@ -20,4 +20,10 @@ class GlassIconHarness extends Harness {
 
   /// Whether it stands for something that is not in use.
   bool get isFaded => widgetAs<GlassIcon>().faded;
+
+  /// How much of it is seen.
+  double get opacity {
+    final over = all(WidgetHarness.ofType<Opacity>()).firstOrNull;
+    return over?.widgetAs<Opacity>().opacity ?? 1;
+  }
 }

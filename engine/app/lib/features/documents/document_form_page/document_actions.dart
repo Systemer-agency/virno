@@ -1003,8 +1003,16 @@ extension _DocumentActions on _DocumentFormPageState {
     return null;
   }
 
-  /// The title bar: the status, the buttons of the actions, «На підставі
-  /// ▾», «Друк», «⋮».
+  /// The state of the document in the title bar.
+  Widget _status(DocumentFormContext form) => DocStatusBadge(
+    status: form.doc.status,
+    deletionMark: form.doc.deletionMark,
+    // A new document has not been saved yet, so it does not say «Записано».
+    postable: form.meta.postable || form.doc.isNew,
+    prominent: true,
+  );
+
+  /// The title bar: the buttons of the actions, «На підставі ▾», «Друк», «⋮».
   List<Widget> _toolbar(
     DocumentFormContext form,
     List<AppAction> actions,
@@ -1015,8 +1023,6 @@ extension _DocumentActions on _DocumentFormPageState {
     final print = actions.where((a) => a.id == _Ids.print).firstOrNull;
     final reason = print?.disabledReason;
     final buttons = _buttonIds(form, actions);
-    // A new document has not been saved yet, so it does not say «Записано».
-    final postable = form.meta.postable || doc.isNew;
     // A phone: «Записати», the main «Провести» and «⋮» with the rest.
     if (DsBreakpoint.isPhone(MediaQuery.sizeOf(context).width)) {
       final phone = {
@@ -1024,13 +1030,6 @@ extension _DocumentActions on _DocumentFormPageState {
           if (_onPhone(a)) a.id,
       };
       return [
-        DocStatusBadge(
-          status: doc.status,
-          deletionMark: doc.deletionMark,
-          postable: postable,
-          prominent: true,
-        ),
-        const SizedBox(width: DsSpace.md),
         ActionButtons(
           only: [
             for (final id in buttons)
@@ -1043,13 +1042,6 @@ extension _DocumentActions on _DocumentFormPageState {
       ];
     }
     return [
-      DocStatusBadge(
-        status: doc.status,
-        deletionMark: doc.deletionMark,
-        postable: postable,
-        prominent: true,
-      ),
-      const SizedBox(width: DsSpace.md),
       ..._buttonsWithPostPlace(buttons, post),
       // No button «Дт/Кт» (the tabs of the panel under the form are always
       // there, and its divider sets its size): Ctrl+Shift+D and

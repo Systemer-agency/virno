@@ -42,7 +42,10 @@ extension _RequisitesStep on _SetupWizardPageState {
                 SizedBox(
                   height: math.min(
                     _SetupWizardPageState._tablesMinHeight,
-                    math.max(0.0, box.maxHeight - FormBody.flowGrip),
+                    math.max(
+                      _SetupWizardPageState._tablesLeastHeight,
+                      box.maxHeight - FormBody.flowGrip,
+                    ),
                   ),
                   child: _requisitesTables(),
                 ),

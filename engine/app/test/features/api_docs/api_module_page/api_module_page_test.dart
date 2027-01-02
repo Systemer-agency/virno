@@ -309,14 +309,15 @@ void main() {
       final app = await pumpApiDocs(tester, location: '/api-docs/module/vat');
       await resizeWindow(tester, size);
       final page = app.harness(ApiModulePageHarness.kind);
+      final sheet = app.shell.pageRect;
       // The list lies on its sheet at the margins of the page.
-      expect(page.methods.rect.right, size.width - DsPage.gutter);
-      expect(page.methods.rect.bottom, size.height - DsPage.gutter);
-      // Every method is on the screen or one scroll away: no empty band. Ten
+      expect(page.methods.rect.right, sheet.right - DsPage.gutter);
+      expect(page.methods.rect.bottom, sheet.bottom - DsPage.gutter);
+      // Every method is on the screen or one scroll away: no empty band. Nine
       // rows of «Звичайна» density fit even the lowest window.
-      expect(page.methods.rowsShown, greaterThanOrEqualTo(10));
+      expect(page.methods.rowsShown, greaterThanOrEqualTo(9));
       await page.tabs.select('Документи (7)');
-      expect(page.model('documents').rect.bottom, size.height - DsPage.gutter);
+      expect(page.model('documents').rect.bottom, sheet.bottom - DsPage.gutter);
       expect(tester.takeException(), isNull);
     });
   }

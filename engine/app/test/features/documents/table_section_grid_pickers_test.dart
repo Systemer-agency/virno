@@ -178,7 +178,13 @@ void main() {
 
   testWidgets('F4 in a month cell opens the month picker', (tester) async {
     final rpc = _rpc();
-    final app = await pumpApp(tester, rpc, location: '/documents/$invoiceId');
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/documents/$invoiceId',
+      // The test font is wide: the last column needs the room of the menu.
+      foldedMenu: true,
+    );
     final goods = await _select(app, 'Місяць', '01.2024');
     await goods.openPicker();
     final months = app.screen.monthPicker;
@@ -192,7 +198,13 @@ void main() {
     tester,
   ) async {
     final rpc = _rpc();
-    final app = await pumpApp(tester, rpc, location: '/documents/$invoiceId');
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/documents/$invoiceId',
+      // The test font is wide: the last column needs the room of the menu.
+      foldedMenu: true,
+    );
     final goods = await _select(app, 'Код', 'Х');
     expect(goods.pickButton, isShown);
     // The fake catalog searches by name: «Т» of «ТОВ «Альфа»».
@@ -209,7 +221,13 @@ void main() {
 
   testWidgets('F4 in a code cell opens the catalog picker', (tester) async {
     final rpc = _rpc();
-    final app = await pumpApp(tester, rpc, location: '/documents/$invoiceId');
+    final app = await pumpApp(
+      tester,
+      rpc,
+      location: '/documents/$invoiceId',
+      // The test font is wide: the last column needs the room of the menu.
+      foldedMenu: true,
+    );
     final goods = await _select(app, 'Код', 'Х');
     await goods.openPicker();
     expect(app.screen.picker.title, 'Вибір: Контрагенти');

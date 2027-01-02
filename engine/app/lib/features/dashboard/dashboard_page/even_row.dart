@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -39,6 +40,7 @@ class _RenderEvenRow extends RenderBox
 
   List<int> _flex;
   set flex(List<int> value) {
+    if (listEquals(value, _flex)) return;
     _flex = value;
     markNeedsLayout();
   }

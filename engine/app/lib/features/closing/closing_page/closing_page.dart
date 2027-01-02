@@ -1006,6 +1006,10 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
     return _yearParts(context, org, status, month, busy, scheme, reloading);
   }
 
+  /// The least height of the month under the year: its name and buttons, the
+  /// tabs and four steps. In a lower window the page scrolls.
+  static const double _monthMinHeight = 420;
+
   /// The months, the year summary and the month. [pane] is the height of the
   /// phone's scroll ([_phone]) and `null` elsewhere, where the month takes the
   /// rest of the page.
@@ -1020,9 +1024,9 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
     double? pane,
   }) {
     final panel = _monthPanel(context, org, status, month, busy, pane: pane);
-    return Column(
+    final year = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: pane == null ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -1066,7 +1070,24 @@ class _ClosingPageState extends ConsumerState<ClosingPage> {
           ),
         ),
         BusyBar(busy: busy != null || reloading),
-        if (pane == null) Expanded(child: panel) else panel,
+        if (pane != null) panel,
+      ],
+    );
+    if (pane != null) return year;
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(child: year),
+        SliverLayoutBuilder(
+          builder: (context, view) => SliverToBoxAdapter(
+            child: SizedBox(
+              height: math.max(
+                _monthMinHeight,
+                view.viewportMainAxisExtent - view.precedingScrollExtent,
+              ),
+              child: panel,
+            ),
+          ),
+        ),
       ],
     );
   }

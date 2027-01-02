@@ -21,9 +21,9 @@ class RenderPageBelow extends RenderProxyBox {
 
   /// The place in this box of the button, the link or the switch of the page
   /// that a press at [position] would reach if nothing lay over it, or of what
-  /// must stay in sight there ([KeepClear]); `null` if there is none, or one that
-  /// cannot be pressed now.
-  Rect? controlAt(Offset position) {
+  /// must stay in sight there ([KeepClear], `whole`: no part of it may be
+  /// covered); `null` if there is none, or one that cannot be pressed now.
+  ({Rect place, bool whole})? controlAt(Offset position) {
     var over = parent;
     while (over != null && over is! RenderStack) {
       over = over.parent;
@@ -38,6 +38,7 @@ class RenderPageBelow extends RenderProxyBox {
     }
     for (final hit in hits.path) {
       final RenderBox box;
+      var whole = false;
       switch (hit.target) {
         case final RenderSemanticsAnnotations control:
           final says = control.properties;
@@ -51,13 +52,15 @@ class RenderPageBelow extends RenderProxyBox {
           box = control;
         case final RenderMetaData kept when kept.metaData is KeepClear:
           box = kept;
+          whole = true;
         default:
           continue;
       }
-      return MatrixUtils.transformRect(
+      final place = MatrixUtils.transformRect(
         box.getTransformTo(over),
         Offset.zero & box.size,
       ).shift(-localToGlobal(Offset.zero, ancestor: over));
+      return (place: place, whole: whole);
     }
     return null;
   }
