@@ -436,6 +436,39 @@ class Website(unittest.TestCase):
         for way in ("'script'", "eval(", "innerHTML", "import("):
             self.assertNotIn(way, script)
 
+    def test_the_chat_asks_for_nothing_before_a_hand_is_on_its_button(self):
+        script = (Path(__file__).parent / "public/js/chat.js").read_text("utf-8")
+        calls = re.findall(r"(?<!function )\b(soon|load)(?=\(\)|,|\))", script)
+        # Loaded by show() and soon(); soon() by a pointer that stays, by a press and in a tab that has talked.
+        self.assertEqual(sorted(calls), ["load", "load", "soon", "soon", "soon", "soon"])
+        self.assertIn("if (e.pointerType === 'mouse' && way(e)) near = setTimeout(soon, NEAR);", script)
+        self.assertIn("document.addEventListener('pointerdown', function (e) { if (way(e)) soon(); });", script)
+        self.assertIn("closest('.chat-b,a[data-chat]')", script)
+        self.assertIn("if (talked()) { if (document.readyState === 'complete') soon(); else addEventListener('load', soon); }", script)
+        self.assertEqual(script.count("frame.src ="), 1)
+
+    def test_the_chat_wears_the_colours_of_the_brand(self):
+        root = Path(__file__).parent
+        script = (root / "public/js/chat.js").read_text("utf-8")
+        look = dict(re.findall(r"'?([\w-]+)'?: '(#\w+|\d+px)'", re.search(r"var LOOK = \{(.*?)\};", script)[1]))
+        tokens = json.loads((root.parent / "docs/brand/tokens.json").read_text("utf-8"))
+        palette = {c for t in tokens["color"]["tokens"] for c in t["value"].values()}
+        self.assertGreater(len(look), 10)
+        for name, value in look.items():
+            with self.subTest(token=name):
+                if name.startswith("radius"):
+                    self.assertIn(value, {t["value"] for t in tokens["radius"]["tokens"]})
+                else:
+                    self.assertIn(value[:7], palette)  # the two digits after it are the opacity
+
+    def test_the_face_of_the_chat_is_the_helper_of_the_brand_book(self):
+        root = Path(__file__).parent
+        drawn = (root.parent / "docs/brand/helper/vitaietsia.svg").read_text("utf-8")
+        face = (root / "public/img/pomichnyk.svg").read_text("utf-8")
+        colour = re.search(r"\.chat\{--c:(#\w{6});", (root / "public/css/site.css").read_text("utf-8"))[1]
+        circle = re.search(r'<radialGradient id="ag".*?</radialGradient>', drawn)[0]
+        self.assertEqual(face, drawn.replace(circle, circle.replace("#FFFFFF", colour)))
+
     def test_the_chat_is_never_told_the_key_of_a_client(self):
         """/oplata/?k=<key> lets its holder see and cancel a payment, so no query of a page leaves it."""
         root = Path(__file__).parent
